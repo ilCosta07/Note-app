@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { db, type Note } from '../db';
+import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
 import { getTheme, hasPin, setPin, setTheme, type Theme } from '../settings';
 
 export default function SettingsView({ onBack }: { onBack: () => void }) {
@@ -78,12 +79,69 @@ export default function SettingsView({ onBack }: { onBack: () => void }) {
             <label className="btn">Importa<input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importAll(e.target.files[0])} /></label>
           </div>
         </section>
-        <section>
-          <h2>Sincronizzazione</h2>
-          <p className="muted small">In arrivo: accesso con Google e sincronizzazione tra telefono, tablet e computer.</p>
-        </section>
+        <Account />
         {msg && <p className="toast">{msg}</p>}
       </main>
     </div>
   );
+}
+
+const STATE_LABEL = { off: '', syncing: 'Sincronizzazione in corso…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };
+
+function Account() {
+  const { state, lastError, email } = useSync();
+  const [mail, setMail] = useState('');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  const run = async (f: () => Promise<void>) => {
+    setBusy(true); setMsg('');
+    try { await f(); } catch (e) { setMsg(translate(e instanceof Error ? e.message : String(e))); }
+    setBusy(false);
+  };
+
+  if (email) {
+    return (
+      <section>
+        <h2>Sincronizzazione</h2>
+        <p className="small">Accesso come <b>{email}</b></p>
+        <p className="muted small">{STATE_LABEL[state]}{state === 'error' && lastError ? `: ${translate(lastError)}` : ''}</p>
+        <div className="row">
+          <button className="btn" disabled={busy} onClick={() => run(syncNow)}>Sincronizza ora</button>
+          <button className="btn" disabled={busy} onClick={() => confirm('Uscire? Le note restano su questo dispositivo.') && run(signOut)}>Esci</button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section>
+      <h2>Sincronizzazione</h2>
+      <p className="muted small">Accedi con lo stesso account su telefono, tablet e computer per avere le stesse note ovunque. Le note già presenti qui verranno caricate.</p>
+      <form className="login" onSubmit={(e) => { e.preventDefault(); run(() => signIn(mail, pw)); }}>
+        <input type="email" autoComplete="email" placeholder="Email" value={mail} onChange={(e) => setMail(e.target.value)} required />
+        <input type="password" autoComplete="current-password" placeholder="Password (almeno 6 caratteri)" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
+        <div className="row">
+          <button className="btn primary" disabled={busy} type="submit">Accedi</button>
+          <button className="btn" disabled={busy} type="button" onClick={() => run(async () => {
+            if (!mail || pw.length < 6) throw new Error('Inserisci email e una password di almeno 6 caratteri.');
+            const ok = await signUp(mail, pw);
+            if (!ok) setMsg("Account creato. Conferma l'indirizzo dal link che ti è arrivato via email, poi torna qui e tocca Accedi.");
+          })}>Crea account</button>
+        </div>
+      </form>
+      {msg && <p className="toast">{msg}</p>}
+    </section>
+  );
+}
+
+function translate(m: string) {
+  if (/invalid login/i.test(m)) return 'Email o password errati.';
+  if (/email not confirmed/i.test(m)) return "Devi prima confermare l'email dal link che ti è arrivato.";
+  if (/already registered/i.test(m)) return 'Esiste già un account con questa email: usa Accedi.';
+  if (/signups not allowed|signup.*disabled/i.test(m)) return 'La creazione di nuovi account è disattivata.';
+  if (/failed to fetch|network/i.test(m)) return 'Nessuna connessione.';
+  if (/relation .*notes.* does not exist|could not find the table/i.test(m)) return 'Il database non è ancora configurato (manca la tabella delle note).';
+  return m;
 }

@@ -1,20 +1,22 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, matches, newNote, noteText, saveNote, type Note } from '../db';
+import { db, matches, newNote, noteText, purgeNotes, saveNote, type Note } from '../db';
+import { useSync } from '../sync';
 import type { View } from '../App';
 
 export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v: View) => void; onBack: () => void }) {
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
+  const sync = useSync();
   const all = useLiveQuery(() => db.notes.toArray(), []) ?? [];
 
   const tags = useMemo(
-    () => [...new Set(all.filter((n) => !n.deletedAt).flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b)),
+    () => [...new Set(all.filter((n) => !n.deletedAt && !n.purged).flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b)),
     [all],
   );
 
   const notes = all
-    .filter((n) => (trash ? !!n.deletedAt : !n.deletedAt))
+    .filter((n) => !n.purged && (trash ? !!n.deletedAt : !n.deletedAt))
     .filter((n) => !tag || n.tags.includes(tag))
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
@@ -28,8 +30,7 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
 
   const emptyTrash = async () => {
     if (!confirm('Eliminare definitivamente tutte le note nel cestino?')) return;
-    // Hard delete happens locally; once sync exists, it will be sent as a tombstone first.
-    await db.notes.bulkDelete(notes.map((n) => n.id));
+    await purgeNotes(notes);
   };
 
   return (
@@ -44,6 +45,9 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
         ) : (
           <>
             <input className="search" type="search" placeholder="Cerca nelle note" value={q} onChange={(e) => setQ(e.target.value)} />
+            {sync.state !== 'off' && (
+              <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
+            )}
             <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino">🗑</button>
             <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni">⚙</button>
           </>
@@ -91,3 +95,5 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
     </article>
   );
 }
+
+const SYNC_LABEL = { off: '', syncing: 'Sincronizzazione…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };

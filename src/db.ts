@@ -18,6 +18,8 @@ export interface Note {
   updatedAt: number;
   /** Soft delete: notes go to the trash first. Kept as a field so deletions can sync. */
   deletedAt: number | null;
+  /** Deleted for good: kept only as a marker so the deletion reaches the other devices. */
+  purged?: boolean;
   /** 1 = changed locally and not yet sent to the server (used by sync). */
   dirty: 0 | 1;
 }
@@ -52,7 +54,18 @@ export function newNote(): Note {
 
 export async function saveNote(note: Note) {
   await db.notes.put({ ...note, updatedAt: Date.now(), dirty: 1 });
+  onLocalChange();
 }
+
+/** Delete for good, leaving a small marker so other devices delete it too. */
+export async function purgeNotes(notes: Note[]) {
+  const now = Date.now();
+  await db.notes.bulkPut(notes.map((n) => ({ ...n, title: '', blocks: [], tags: [], purged: true, deletedAt: n.deletedAt ?? now, updatedAt: now, dirty: 1 as const })));
+  onLocalChange();
+}
+
+let onLocalChange = () => {};
+export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 
 export function noteText(n: Note): string {
   return n.blocks

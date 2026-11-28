@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { db, noteText, saveNote, uid, type Block, type ChecklistBlock, type Note } from '../db';
+import { db, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type Note } from '../db';
 import { COLORS } from './colors';
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
@@ -25,7 +25,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       flush();
       // Don't keep notes that were opened and left empty.
       db.notes.get(id).then((n) => {
-        if (n && !n.deletedAt && !n.title.trim() && !n.tags.length && !noteText(n).trim()) db.notes.delete(n.id);
+        if (n && !n.deletedAt && !n.purged && !n.title.trim() && !n.tags.length && !noteText(n).trim()) {
+          // Never synced yet: just drop it. Otherwise delete it everywhere.
+          n.dirty && n.createdAt === n.updatedAt ? db.notes.delete(n.id) : purgeNotes([n]);
+        }
       });
     };
   }, [id]);
@@ -58,7 +61,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const deleteForever = async () => {
     if (!confirm('Eliminare definitivamente questa nota?')) return;
     pending.current = null;
-    await db.notes.delete(note.id);
+    await purgeNotes([note]);
     onBack();
   };
 

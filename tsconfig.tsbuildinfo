@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/db.ts","./src/main.tsx","./src/settings.ts","./src/components/Editor.tsx","./src/components/LockScreen.tsx","./src/components/NoteList.tsx","./src/components/SettingsView.tsx","./src/components/colors.ts"],"version":"5.6.3"}
+{"root":["./src/App.tsx","./src/config.ts","./src/db.ts","./src/main.tsx","./src/settings.ts","./src/sync.ts","./src/components/Editor.tsx","./src/components/LockScreen.tsx","./src/components/NoteList.tsx","./src/components/SettingsView.tsx","./src/components/colors.ts"],"version":"5.6.3"}

@@ -19,6 +19,6 @@ npm run build && npx cap sync android
 
 ## Fasi
 - [x] Fase 1a: note, checklist, ricerca, etichette, colori, fissate, cestino, tema scuro, PIN, backup
-- [ ] Fase 1b: sincronizzazione (Supabase, accesso con Google)
+- [x] Fase 1b: sincronizzazione (Supabase, accesso con email; Google in arrivo)
 - [ ] Fase 2: scrittura a mano con S Pen (fogli, penne, strato d'inchiostro sopra la nota)
 - [ ] Fase 3: immagini libere nella nota, PDF annotabili, promemoria su Google Calendar, esportazione PDF

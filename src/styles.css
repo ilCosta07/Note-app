@@ -142,3 +142,14 @@ button { cursor: pointer; }
 .pin-dots span.on { background: var(--text); border-color: var(--text); }
 .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px; margin-top: 20px; }
 .keypad button { height: 72px; border-radius: 36px; border: 1px solid var(--border); background: var(--surface); font-size: 1.5rem; }
+
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn:disabled { opacity: 0.6; }
+.login { display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+.login input { height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); outline: none; }
+.login input:focus { border-color: var(--accent); }
+.sync-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 4px; background: var(--muted); }
+.sync-dot.s-ok { background: #2e9d4f; }
+.sync-dot.s-syncing { background: var(--accent); animation: pulse 1s infinite alternate; }
+.sync-dot.s-error { background: var(--danger); }
+@keyframes pulse { to { opacity: 0.3; } }
