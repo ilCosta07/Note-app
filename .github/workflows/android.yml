@@ -60,7 +60,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Build Windows app
-        run: npx electron-builder --win portable nsis --publish never -c.extraMetadata.version=${{ env.APP_VERSION }}.${{ github.run_number }}
+        shell: bash
+        run: npx electron-builder --win portable nsis --publish never --config.extraMetadata.version=${{ env.APP_VERSION }}.${{ github.run_number }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Add to the release
