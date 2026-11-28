@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -10,7 +10,10 @@ import {
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon } from './icons';
-import { getRuler, setRuler, useRuler } from '../ruler';
+import { toggleMeasure, useRuler } from '../ruler';
+import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
+import { maybeTour } from './Tutorial';
+import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
 import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
@@ -62,8 +65,10 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const tool = currentTool(st);
   // First handwritten note on this device: ask how the user writes (can be changed any time from the pen case).
   useEffect(() => {
+    // The note tour (first time) asks it itself.
+    if (maybeTour('tourNote')) return;
     let asked = false;
-    try { asked = !!localStorage.getItem('fingerChosen') || !!localStorage.getItem('tutorialRunning'); } catch { /* ignore */ }
+    try { asked = !!localStorage.getItem('fingerChosen'); } catch { /* ignore */ }
     if (asked) return;
     const t = setTimeout(async () => {
       const i = await choose('Come scrivi su questo dispositivo?', [
@@ -80,18 +85,18 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [open, setOpen] = useState<Sheet>('none');
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
-  const [bar, setBar] = useState<string[]>(loadBarItems);
-  const rulerOn = useRuler().on;
+  const { items: bar, pos } = useBar();
+  const ruler = useRuler();
+  const rulerOn = ruler.on && ruler.kind === 'ruler';
+  const squareOn = ruler.on && ruler.kind.startsWith('square');
+  const protOn = ruler.on && ruler.kind === 'protractor';
   const magOn = useMag().on;
-  const [pos, setPos] = useState<BarPos>(() => { try { return (localStorage.getItem('toolbarPos') as BarPos) || 'top'; } catch { return 'top'; } });
-  const savePos = (p: BarPos) => { setPos(p); try { localStorage.setItem('toolbarPos', p); } catch { /* ignore */ } };
   // Gestures and other screens can show / hide the bar.
   useEffect(() => {
     const t = () => setHidden((h) => { const n = !h; try { localStorage.setItem('toolbarHidden', n ? '1' : '0'); } catch { /* ignore */ } return n; });
     addEventListener('toolbar-toggle', t);
     return () => removeEventListener('toolbar-toggle', t);
   }, []);
-  const saveBar = (b: string[]) => { setBar(b); try { localStorage.setItem('toolbarItems', JSON.stringify(b)); } catch { /* ignore */ } };
   // Everything the bar can show. What is not on the bar is in "Altro" (more).
   const items: BarItem[] = [
     { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
@@ -102,7 +107,9 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: 'Tutte le pagine (griglia)', icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: 'Inserisci', icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
-    { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => setRuler({ on: !getRuler().on }), on: rulerOn, show: !!sheet },
+    { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
+    { id: 'square', label: 'Squadra', icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
+    { id: 'protractor', label: 'Goniometro', icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
     { id: 'extend', label: 'Allarga la pagina', icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
     { id: 'magnifier', label: 'Lente per scrivere', icon: <ZoomIn size={19} />, on: magOn, show: !!sheet, run: () => {
       if (getMag().on) { setMag({ on: false }); return; }
@@ -148,7 +155,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -159,22 +166,25 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'more' && (
-              <div className="more-list">
-                {items.filter((it) => it.show && !bar.includes(it.id)).map((it) => (
-                  <button key={it.id} className="more-item" disabled={it.disabled} onClick={() => { setOpen('none'); it.run(); }}><span className="more-ic">{it.icon}</span>{it.label}</button>
-                ))}
-                <button className="more-item" onClick={() => setOpen('customize')}><span className="more-ic"><SlidersHorizontal size={19} /></span>Personalizza la barra…</button>
+              <div className="tool-grid">
+                {TOOL_GROUPS.map((g) => {
+                  const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
+                  return its.length ? (
+                    <div key={g.name} className="tool-group">
+                      <p className="panel-label">{g.name}</p>
+                      <div className="tiles">
+                        {its.map((it) => (
+                          <button key={it.id} className={it.on ? 'tile on' : 'tile'} disabled={it.disabled} onClick={() => { setOpen('none'); it.run(); }} aria-label={it.label} title={it.label}>
+                            {TOOL_ICONS[it.id] ?? it.icon}<span>{toolInfo(it.id)?.short ?? it.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null;
+                })}
+                <button className="text-btn tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> Scegli cosa mettere nella barra</button>
               </div>
             )}
-            {open === 'customize' && <>
-              <p className="panel-label">Posizione della barra</p>
-              <div className="seg full">
-                {(['top', 'bottom', 'left', 'right'] as BarPos[]).map((p) => (
-                  <button key={p} className={pos === p ? 'on' : ''} onClick={() => savePos(p)}>{{ top: 'Sopra', bottom: 'Sotto', left: 'Sinistra', right: 'Destra' }[p]}</button>
-                ))}
-              </div>
-              <CustomizeBar items={items} bar={bar} onChange={saveBar} />
-            </>}
           </div>
         </div>
       )}
@@ -184,39 +194,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
 
-type BarPos = 'top' | 'bottom' | 'left' | 'right';
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
-const DEFAULT_BAR = ['undo', 'redo', 'zoom', 'layers', 'pages', 'paper'];
-// Which tools the bar shows is chosen per device (phone, tablet and PC are used differently).
-function loadBarItems(): string[] {
-  try { const b = JSON.parse(localStorage.getItem('toolbarItems') || 'null'); if (Array.isArray(b)) return b; } catch { /* ignore */ }
-  return DEFAULT_BAR;
-}
-
-function CustomizeBar({ items, bar, onChange }: { items: BarItem[]; bar: string[]; onChange: (b: string[]) => void }) {
-  const all = [...items].sort((x, y) => (bar.includes(x.id) ? bar.indexOf(x.id) : 99) - (bar.includes(y.id) ? bar.indexOf(y.id) : 99));
-  const move = (id: string, d: number) => { const i = bar.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= bar.length) return; const b = [...bar]; [b[i], b[j]] = [b[j], b[i]]; onChange(b); };
-  return (
-    <>
-      <p className="muted small">Scegli cosa mostrare nella barra su questo dispositivo. Il resto rimane nel menu “Altro” (⋯).</p>
-      <div className="more-list">
-        {all.map((it) => (
-          <div key={it.id} className="cust-row">
-            <span className="more-ic">{it.id === 'zoom' ? <ZoomIn size={19} /> : it.icon}</span>
-            <span className="cust-label">{it.label}</span>
-            {bar.includes(it.id) && <>
-              <button className="icon small" onClick={() => move(it.id, -1)} aria-label="Sposta prima"><ArrowUp size={15} /></button>
-              <button className="icon small" onClick={() => move(it.id, 1)} aria-label="Sposta dopo"><ArrowDown size={15} /></button>
-            </>}
-            <input type="checkbox" className="switch" checked={bar.includes(it.id)} aria-label={`Mostra ${it.label}`}
-              onChange={(e) => onChange(e.target.checked ? [...bar, it.id] : bar.filter((x) => x !== it.id))} />
-          </div>
-        ))}
-      </div>
-      <button className="text-btn" onClick={() => onChange(DEFAULT_BAR)}>Ripristina predefinita</button>
-    </>
-  );
-}
 
 /** The floating pen case: drag it by its handle, turn it vertical, or shrink it to one round button. */
 function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: PenTool; openTool: () => void; openCase: () => void }) {

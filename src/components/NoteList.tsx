@@ -14,6 +14,7 @@ import { createAgenda } from '../agenda';
 import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
 import { FolderCard, FolderSheet, TagSheet } from './Folders';
+import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, confirmAsk } from '../dialogs';
@@ -98,6 +99,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
 
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
+  useEffect(() => { if (!secure && !trash) maybeTour('tourList'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** One "Importa file" for everything: the kind of file is recognised by itself. */
   const importFile = async (file: File) => {
     setMenu('closed');

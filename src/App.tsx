@@ -11,7 +11,7 @@ import { TimerSheet, TimerWidget } from './components/Timer';
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
   | { name: 'edit'; id: string; secure?: boolean }
-  | { name: 'settings' }
+  | { name: 'settings'; section?: string }
   | { name: 'secure' };
 
 const LOCK_AFTER_MS = 60_000;
@@ -124,6 +124,12 @@ export default function App() {
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   }, []);
+  // Other screens can open a part of Settings directly (e.g. "Scegli cosa mettere nella barra").
+  useEffect(() => {
+    const f = (e: Event) => go({ name: 'settings', section: (e as CustomEvent).detail });
+    addEventListener('open-settings', f);
+    return () => removeEventListener('open-settings', f);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
   return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}</>;
@@ -144,7 +150,7 @@ export default function App() {
       );
     }
     case 'settings':
-      return <SettingsView onBack={back} go={go} />;
+      return <SettingsView key={view.section ?? 'menu'} section={view.section} onBack={back} go={go} />;
     case 'secure':
       return <SecureView go={go} onBack={back} />;
     default:

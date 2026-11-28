@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
@@ -36,7 +36,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
-  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
+  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -336,19 +336,26 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           </>
         ) : (
           <>
-            <button className={note.pinned ? 'icon on' : 'icon'} onClick={() => update({ pinned: !note.pinned })} title="Fissa in alto" aria-label="Fissa in alto"><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /></button>
-            <button className="icon" onClick={() => setPanel(panel === 'color' ? 'none' : 'color')} title="Colore" aria-label="Colore"><Palette size={20} /></button>
-            <button className="icon" onClick={() => setPanel(panel === 'tags' ? 'none' : 'tags')} title="Etichette" aria-label="Etichette"><Hash size={20} /></button>
-            {(note.secure || (sec.config && sec.unlocked)) && (
-              <button className={panel === 'secure' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'secure' ? 'none' : 'secure')} title="Privacy" aria-label="Privacy"><ShieldCheck size={20} /></button>
-            )}
-            {!note.secure && <button className="icon" onClick={() => setPanel(panel === 'move' ? 'none' : 'move')} title="Sposta in cartella" aria-label="Sposta in cartella"><FolderInput size={20} /></button>}
+            {note.pinned && <span className="pin-flag" title="Fissata in alto"><Pin size={15} fill="currentColor" /></span>}
             <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title="Esporta e condividi" aria-label="Esporta e condividi"><Share2 size={20} /></button>
-            <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino"><Trash2 size={20} /></button>
+            <button className={panel === 'menu' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'menu' ? 'none' : 'menu')} title="Altre azioni" aria-label="Altre azioni"><MoreVertical size={20} /></button>
           </>
         )}
       </header>
 
+      {panel === 'menu' && (
+        <div className="note-menu-backdrop" onPointerDown={() => setPanel('none')}>
+          <div className="note-menu" onPointerDown={(e) => e.stopPropagation()}>
+            <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={18} />{note.pinned ? 'Togli da in alto' : 'Fissa in alto'}</button>
+            <button onClick={() => setPanel('color')}><Palette size={18} />Colore</button>
+            <button onClick={() => setPanel('tags')}><Hash size={18} />Etichette</button>
+            {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />Sposta in cartella</button>}
+            {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />Privacy</button>}
+            <button onClick={() => setPanel('history')}><HistoryIcon size={18} />Cronologia versioni</button>
+            <button className="danger" onClick={toTrash}><Trash2 size={18} />Sposta nel cestino</button>
+          </div>
+        </div>
+      )}
       {panel === 'color' && (
         <div className="panel colors">
           {COLORS.map((c) => (
