@@ -55,17 +55,62 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // Open notes stay as tabs; one more note can be shown beside the current one (split screen).
+  const [tabs, setTabs] = useState<string[]>([]);
+  const [sideId, setSideId] = useState<string | null>(null);
+  const [split, setSplit] = useState(50);
+  const addTab = (id: string) => setTabs((t) => (t.includes(id) ? t : [...t, id].slice(-8)));
+
   const go = (v: View) => {
     history.pushState({ depth: stackRef.current.length }, '');
+    if (v.name === 'edit') addTab(v.id);
     setStack((s) => [...s, v]);
   };
+  const showTab = (id: string) => {
+    if (id === sideId) setSideId(null);
+    setStack((s) => [...s.slice(0, -1), { name: 'edit', id }]);
+  };
+  const closeTab = (id: string) => {
+    const rest = tabs.filter((t) => t !== id);
+    setTabs(rest);
+    if (sideId === id) setSideId(null);
+    if (view.name === 'edit' && view.id === id) { if (rest.length) showTab(rest[rest.length - 1]); else back(); }
+  };
+  // A link was tapped: open its note beside the current one (or switch to it), then show the spot.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const t = (e as CustomEvent).detail as { note: string; page?: string };
+      const cur = stackRef.current[stackRef.current.length - 1];
+      addTab(t.note);
+      if (cur.name === 'edit' && cur.id !== t.note) setSideId(t.note);
+      else if (cur.name !== 'edit') go({ name: 'edit', id: t.note });
+      setTimeout(() => dispatchEvent(new CustomEvent('goto', { detail: t })), 300);
+    };
+    addEventListener('open-link', f);
+    return () => removeEventListener('open-link', f);
+  });
+  useEffect(() => {
+    const on = !!sideId && view.name === 'edit';
+    document.documentElement.classList.toggle('split-on', on);
+    document.documentElement.style.setProperty('--split', `${split}%`);
+  }, [sideId, view, split]);
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
 
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
 
   switch (view.name) {
-    case 'edit':
-      return <Editor key={view.id} id={view.id} onBack={back} />;
+    case 'edit': {
+      const main = <Editor key={view.id} id={view.id} onBack={back} tabs={tabs} onTab={showTab} onCloseTab={closeTab} onSplit={(id) => setSideId(id)} />;
+      if (!sideId || sideId === view.id) return main;
+      return (
+        <div className="split">
+          <div className="pane" style={{ width: `${split}%` }}>{main}</div>
+          <div className="split-divider" onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+            onPointerMove={(e) => { if (e.buttons) setSplit(Math.min(80, Math.max(20, (e.clientX / innerWidth) * 100))); }} />
+          <div className="pane side"><Editor key={'side-' + sideId} id={sideId} pane="side" onBack={() => setSideId(null)} /></div>
+        </div>
+      );
+    }
     case 'settings':
       return <SettingsView onBack={back} go={go} />;
     case 'secure':

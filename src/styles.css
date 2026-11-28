@@ -551,3 +551,25 @@ html, body { overflow-x: hidden; }
 .grid-page.over { border-color: var(--accent); border-style: dashed; }
 .grid-page.dragging { opacity: 0.4; }
 .grid-no { font-size: 0.8rem; color: var(--muted); }
+
+/* ---- tabs, split screen, links ---- */
+.tabs { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 4px; }
+.tab { flex: none; display: inline-flex; align-items: center; max-width: 180px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.tab.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.tab-title { border: 0; background: transparent; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; color: var(--text); font-size: 0.85rem; }
+.tab-x { border: 0; background: transparent; width: 22px; height: 26px; display: grid; place-items: center; color: var(--muted); }
+.split { display: flex; height: 100vh; overflow: hidden; }
+.split .pane { height: 100vh; overflow-y: auto; position: relative; }
+.split .pane.side { flex: 1; border-left: 1px solid var(--border); }
+.split .pane .screen { min-height: 100%; }
+.split-divider { width: 10px; flex: none; cursor: col-resize; background: var(--bg); border-left: 1px solid var(--border); touch-action: none; position: relative; }
+.split-divider::after { content: ''; position: absolute; left: 3px; top: 50%; width: 3px; height: 40px; margin-top: -20px; border-radius: 2px; background: var(--muted); opacity: 0.5; }
+.split-on .ink-topbar.at-top, .split-on .ink-topbar.at-bottom { right: calc(100% - var(--split)); }
+.split-on .ink-topbar.at-right { right: calc(100% - var(--split)); }
+.split-on .page-scroller { right: calc(100% - var(--split) + 2px); }
+.link-chip { display: inline-flex; align-items: center; margin: 6px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); max-width: 100%; }
+.link-main { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 8px 12px; color: var(--accent); font-weight: 600; text-align: left; }
+.link-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-x { border: 0; background: transparent; padding: 6px; color: var(--muted); }
+.page-wrap.flash .ink-sheet { box-shadow: 0 0 0 4px var(--accent); transition: box-shadow 0.3s; }
+.link-item { pointer-events: auto; width: auto !important; }

@@ -13,15 +13,20 @@ export interface InkPage {
   /** Own size in page units (pages of an imported PDF can differ). */ w?: number; h?: number;
   /** Extra writing space added to the right / bottom of the page, in page units. */ ext?: { r?: number; b?: number };
   /** Objects placed on the page: sticky notes, images, stickers. */ items?: PageItem[];
+  /** Page drawn by the planner (year / month / week) instead of the note's paper. */ tpl?: import('./agenda').AgendaTpl;
 }
 export interface PageItem {
   id: string;
-  type: 'sticky' | 'image' | 'sticker';
+  type: 'sticky' | 'image' | 'sticker' | 'link';
   x: number; y: number; w: number; h: number; rot?: number;
   text?: string; color?: string;   // sticky notes
   file?: string;                   // images (file id)
   sticker?: string;                // built-in sticker name
+  url?: string;                    // web / video links
+  target?: LinkTarget;             // links to a note, page or part of a page
 }
+export interface LinkTarget { note: string; page?: string; x?: number; y?: number }
+export type LinkBlock = { id: string; type: 'link'; url?: string; target?: LinkTarget; label: string };
 export interface StoredFile { hash: string; blob: Blob; type: string; size: number; uploaded: 0 | 1 }
 export type InkBlock = {
   id: string; type: 'ink'; paper: PaperSpec; format: PageFormat; landscape?: boolean; pages: InkPage[];
@@ -62,7 +67,7 @@ export function convertFormat(raw: InkBlock, format: PageFormat, landscape: bool
 }
 
 export const inkStrokes = (b: InkBlock) => normInk(b).pages.flatMap((p) => p.strokes);
-export type Block = TextBlock | ChecklistBlock | InkBlock;
+export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
 
@@ -172,7 +177,7 @@ export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 
 export function noteText(n: Note): string {
   return n.blocks
-    .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : ''))
+    .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label : ''))
     .join('\n');
 }
 

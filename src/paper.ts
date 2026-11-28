@@ -1,6 +1,7 @@
 // Sheet styles for handwritten areas: pattern, spacing, colours.
 import type React from 'react';
 import { MM_PER_UNIT } from './ink';
+import { agendaSvg, type AgendaTpl } from './agenda';
 import { svgUrl, templateSvg, TEMPLATE_KINDS, type TemplateKind } from './templates-paper';
 export const isTemplate = (k: string): k is TemplateKind => (TEMPLATE_KINDS as string[]).includes(k);
 import { markPrefsChanged } from './prefs';
@@ -122,8 +123,19 @@ export function templateFor(s: PaperSpec, wmm: number, hmm: number) {
   return templateSvg(s.kind as TemplateKind, wmm, hmm, line, strong);
 }
 
+/** Background of one page: its own planner layout if it has one, otherwise the note's paper. */
+export function pageSvg(s: PaperSpec, tpl: AgendaTpl | undefined, wmm: number, hmm: number) {
+  if (!tpl) return isTemplate(s.kind) ? templateFor(s, wmm, hmm) : null;
+  const dark = paperIsDark(s);
+  return agendaSvg(tpl, dark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)', dark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.55)');
+}
+
 /** CSS background for the sheet, at the given scale (screen px per page unit). Templates need the page size (units). */
-export function paperStyle(s: PaperSpec, scale: number, page?: { w: number; h: number }): React.CSSProperties {
+export function paperStyle(s: PaperSpec, scale: number, page?: { w: number; h: number }, tpl?: AgendaTpl): React.CSSProperties {
+  if (tpl) {
+    const pw = page?.w ?? 800, ph = page?.h ?? 1131;
+    return { backgroundColor: s.bg, backgroundImage: svgUrl(pageSvg(s, tpl, pw * MM_PER_UNIT, ph * MM_PER_UNIT)!), backgroundSize: `${pw * scale}px ${ph * scale}px`, backgroundRepeat: 'no-repeat' };
+  }
   if (isTemplate(s.kind)) {
     const pw = page?.w ?? 800, ph = page?.h ?? 1131;
     return { backgroundColor: s.bg, backgroundImage: svgUrl(templateFor(s, pw * MM_PER_UNIT, ph * MM_PER_UNIT)), backgroundSize: `${pw * scale}px ${ph * scale}px`, backgroundRepeat: 'no-repeat' };

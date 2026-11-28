@@ -3,13 +3,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
 import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
 import { useSync } from '../sync';
+import { createAgenda } from '../agenda';
 import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
 import { FolderCard, FolderSheet, TagSheet } from './Folders';
@@ -203,6 +204,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
+                <button onClick={() => { const y = Number(prompt('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)))); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda collegata<small>Anno, mesi e settimane collegati</small></span></button>
                 {!secure && <button onClick={newFolder}><FolderPlus size={20} /><span className="mi">{folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}</span></button>}
               </>
             )}

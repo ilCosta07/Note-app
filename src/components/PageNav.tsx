@@ -151,7 +151,7 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
       <canvas ref={ref} className="thumb-canvas over" style={size} />
     </span>
   );
-  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale, { w, h }) }} />;
+  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale, { w, h }, page.tpl) }} />;
 }
 
 /** All pages as a grid: tap to select (several at once), drag to reorder, then move / copy / delete. */

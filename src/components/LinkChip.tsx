@@ -1,0 +1,37 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Columns2, Globe, Link2, PlayCircle, X } from 'lucide-react';
+import { db, type LinkTarget } from '../db';
+import { isVideo, openTarget, openUrl } from '../links';
+
+/** A link to a web page / video, or to another note or part of it. */
+export function LinkChip({ label, url, target, onRemove, compact }: { label: string; url?: string; target?: LinkTarget; onRemove?: () => void; compact?: boolean }) {
+  const Icon = url ? (isVideo(url) ? PlayCircle : Globe) : Link2;
+  return (
+    <span className={compact ? 'link-chip compact' : 'link-chip'} onPointerDown={(e) => e.stopPropagation()}>
+      <button className="link-main" onClick={(e) => { e.stopPropagation(); if (url) openUrl(url); else if (target) openTarget(target); }} title={url ?? 'Apri il collegamento'}>
+        <Icon size={compact ? 14 : 16} /> <span>{label}</span>
+      </button>
+      {onRemove && <button className="link-x" onClick={() => confirm('Togliere il collegamento?') && onRemove()} aria-label="Togli collegamento"><X size={13} /></button>}
+    </span>
+  );
+}
+
+/** Open notes as tabs (like a browser); a tab can also be shown beside the current one. */
+export function Tabs({ ids, current, onTab, onClose, onSplit }: { ids: string[]; current: string; onTab?: (id: string) => void; onClose?: (id: string) => void; onSplit?: (id: string) => void }) {
+  const notes = useLiveQuery(() => db.notes.bulkGet(ids), [ids.join()]) ?? [];
+  return (
+    <div className="tabs">
+      {ids.map((id, i) => {
+        const n = notes[i];
+        const title = n ? (n.enc ? 'Nota privata' : n.title || 'Senza titolo') : '…';
+        return (
+          <span key={id} className={id === current ? 'tab on' : 'tab'}>
+            <button className="tab-title" onClick={() => onTab?.(id)} title={title}>{title}</button>
+            {id !== current && onSplit && <button className="tab-x" onClick={() => onSplit(id)} title="Apri affiancata" aria-label="Apri affiancata"><Columns2 size={13} /></button>}
+            <button className="tab-x" onClick={() => onClose?.(id)} title="Chiudi scheda" aria-label="Chiudi scheda"><X size={13} /></button>
+          </span>
+        );
+      })}
+    </div>
+  );
+}

@@ -11,12 +11,24 @@ import { currentCase, getTools, onSPen, selectTool } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
+import { LinkChip, Tabs } from './LinkChip';
+import { isVideo, linkClipboard, normalizeUrl } from '../links';
 import { MoveSheet } from './Folders';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
-export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
+export interface EditorPaneProps {
+  /** 'side' = second note shown beside the main one (no tool bar of its own). */
+  pane?: 'main' | 'side';
+  tabs?: string[];
+  onTab?: (id: string) => void;
+  onCloseTab?: (id: string) => void;
+  onSplit?: (id: string) => void;
+}
+
+export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
+  const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move'>('none');
   const [exporting, setExporting] = useState('');
@@ -41,6 +53,32 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       if (!n) return setNote(null);
       try { setNote(await openNote(n)); } catch { onBack(); } // encrypted and the folder is locked
     });
+  }, [id]);
+
+  // Another screen changed this note (for example a back-link was added): reload it.
+  useEffect(() => {
+    const f = (e: Event) => {
+      if ((e as CustomEvent).detail !== id || pending.current) return;
+      db.notes.get(id).then(async (n) => { if (n) setNote(await openNote(n)); });
+    };
+    addEventListener('note-updated', f);
+    return () => removeEventListener('note-updated', f);
+  }, [id]);
+  // Show the spot a link points to.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const t = (e as CustomEvent).detail as { note: string; page?: string };
+      if (t.note !== id) return;
+      setTimeout(() => {
+        const el = t.page ? document.querySelector<HTMLElement>(`[data-page-id="${t.page}"]`) : null;
+        if (!el) return;
+        el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        el.classList.add('flash');
+        setTimeout(() => el.classList.remove('flash'), 1600);
+      }, 250);
+    };
+    addEventListener('goto', f);
+    return () => removeEventListener('goto', f);
   }, [id]);
 
   const flush = () => {
@@ -252,10 +290,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const inTrash = !!note.deletedAt;
 
   return (
-    <div className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
+    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
-        <span className="spacer" />
+        <button className="icon" onClick={onBack} aria-label={side ? 'Chiudi nota affiancata' : 'Indietro'}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
+        {!side && tabs.length > 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>Ripristina</button>
@@ -325,7 +363,9 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
               onChange={(text) => setBlock(i, { ...b, text })}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
-            <InkBlock key={b.id} block={b} zoom={zoom} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
+            <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
+          ) : b.type === 'link' ? (
+            <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
             <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
@@ -335,15 +375,22 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
             <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
+            <button className="text-btn" onClick={() => {
+              if (linkClipboard && confirm(`Inserire il collegamento a "${linkClipboard.label}"?`)) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
+              const u = prompt('Indirizzo del sito o del video (es. youtube.com/…)');
+              if (!u) return;
+              const url = normalizeUrl(u);
+              addBlock({ id: uid(), type: 'link', url, label: prompt('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, '')) || url });
+            }}>+ Link</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
-      {currentInk && <Ruler />}
-      {currentInk && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
+      {currentInk && !side && <Ruler />}
+      {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
       {currentInk && grid && <PageGrid block={currentInk} onChange={(b) => setInk(b)} onClose={() => setGrid(false)} />}
       {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
-      {!inTrash && currentInk && (
+      {!inTrash && currentInk && !side && (
         <InkToolbar sheet={currentInk}
           onSheet={(paper, format, landscape, custom) => setInk(currentInk.pages.some((pg) => pg.bg) || format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
           onBlock={(b) => setInk(b)}

@@ -14,6 +14,10 @@ import { getRuler, setRuler, useRuler } from '../ruler';
 import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
+import { isVideo, linkClipboard, normalizeUrl, setLinkClipboard } from '../links';
+import { Globe, Link2 } from 'lucide-react';
+/** The note a handwriting block belongs to (read from the editor on screen). */
+const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -562,6 +566,13 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <p className="panel-label">Adesivi</p>
       <div className="stickers">
         {STICKERS.map((st) => <button key={st.id} className="sticker" title={st.label} aria-label={st.label} onClick={() => send({ item: { id: id(), type: 'sticker', sticker: st.id, x: 0, y: 0, w: 90, h: 90 } })}><img src={st.src} alt="" /></button>)}
+      </div>
+      <p className="panel-label">Collegamenti</p>
+      <div className="row">
+        <button className="btn" onClick={() => { const u = prompt('Indirizzo del sito o del video'); if (!u) return; const url = normalizeUrl(u); const label = prompt('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, '')) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> Link a sito o video</button>
+        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); alert('Collegamento a questa pagina copiato: incollalo in un\'altra nota da Inserisci.'); onDone(); }}><Link2 size={16} /> Copia link a questa pagina</button>
+        {linkClipboard && <button className="btn" onClick={() => send({ link: true })}><Link2 size={16} /> Incolla collegamento</button>}
+        {linkClipboard && clipboard.strokes.length > 0 && <button className="btn" onClick={() => send({ link: true, excerpt: true })}><Link2 size={16} /> Incolla estratto con collegamento</button>}
       </div>
       <div className="row">
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> Immagine o adesivo tuo</button>

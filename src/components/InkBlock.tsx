@@ -13,6 +13,9 @@ interface Props {
   onRemove: () => void;
   onActivate: () => void;
   onUndo: () => void;
+  /** Note this block belongs to (for links). */
+  noteId?: string;
+  noteTitle?: string;
 }
 
 /** Writing below this fraction of the last page adds a new blank page under it. */
@@ -20,7 +23,7 @@ const AUTO_PAGE_AT = 0.75;
 
 export const newPage = (infinite: boolean): InkPageT => ({ id: uid(), strokes: [], ...(infinite ? { height: 1100 } : {}) });
 
-export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo }: Props) {
+export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo, noteId, noteTitle }: Props) {
   const block = normInk(raw);
   const wrap = useRef<HTMLDivElement>(null);
   const [availW, setAvailW] = useState(0);
@@ -67,11 +70,12 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
       <div className="ink-pages" data-block={block.id}>
         <div className="ink-pages-inner">
           {scale > 0 && block.pages.map((p, i) => (
-            <div key={p.id} className="page-wrap" data-page={i}>
+            <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
-                onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo} />
+                onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}
+                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || 'Nota'} · p. ${i + 1}` } : undefined} />
             </div>
           ))}
         </div>

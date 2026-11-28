@@ -6,9 +6,10 @@ import {
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
-import { pointInPolygon, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
+import { boxOf, pointInPolygon, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
+import { linkClipboard, setLinkClipboard } from '../links';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
-import { uid, type PageItem } from '../db';
+import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
@@ -30,6 +31,8 @@ interface Props {
   onChange: (p: InkPageT, prev?: Stroke[], lastY?: number) => void;
   onActivate: () => void;
   onUndo: () => void;
+  /** Where this page is, for links made from it. */
+  linkInfo?: { note: string; page: string; label: string };
 }
 
 type Active = {
@@ -44,7 +47,27 @@ const BUFFER = 200;
  * One handwritten page. Only the part of the page that is on screen (plus a margin) is drawn,
  * at the full screen resolution: writing stays sharp at any zoom and memory stays small.
  */
-export default function InkPage({ page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
+/** Put a link back to `from` on the page `to` points at (stored straight into that note). */
+async function addBackLink(to: LinkTarget, from: LinkTarget, label: string) {
+  const { db, openNote, saveNote, normInk } = await import('../db');
+  const raw = await db.notes.get(to.note);
+  if (!raw) return;
+  const note = await openNote(raw).catch(() => null);
+  if (!note) return;
+  const back: PageItem = { id: uid(), type: 'link', target: from, text: '↩ ' + label, x: (to.x ?? 40) + 8, y: Math.max(0, (to.y ?? 40) - 50), w: 200, h: 40 };
+  let done = false;
+  const blocks = note.blocks.map((b) => {
+    if (b.type !== 'ink' || done) return b;
+    const nb = normInk(b as InkBlockT);
+    const pages = nb.pages.map((p) => (p.id === to.page ? ((done = true), { ...p, items: [...(p.items ?? []), back] }) : p));
+    return done ? { ...nb, pages } : b;
+  });
+  if (!done) return;
+  await saveNote({ ...note, blocks });
+  dispatchEvent(new CustomEvent('note-updated', { detail: to.note }));
+}
+
+export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const pdf = useRef<HTMLCanvasElement>(null);
@@ -53,6 +76,8 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
   const cssW = width * scale;
   const cssH = height * scale;
   const auto = autoInk(paper);
+  const linkRef = useRef(linkInfo);
+  linkRef.current = linkInfo;
   const props = useRef({ page, scale, layers, activeLayer, width, height, auto, bgWidth });
   props.current = { page, scale, layers, activeLayer, width, height, auto, bgWidth };
   useEffect(() => () => cancelPdf.current?.(), []);
@@ -387,11 +412,23 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
   // Paste and insert (sticky notes, stickers, images) on this page.
   useEffect(() => {
     const onIns = (ev: Event) => {
-      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem };
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean };
       if (d.pageId !== props.current.page.id) return;
       const pg = props.current.page;
       const v = visible();
       const cx = ((v.x0 + v.x1) / 2) / props.current.scale, cy = ((v.y0 + v.y1) / 2) / props.current.scale;
+      if (d.link && linkClipboard) {
+        // A link here, and a link back on the page it points to.
+        const lc = linkClipboard;
+        const here = { id: uid(), type: 'link' as const, target: lc.target, text: lc.label, x: cx - 110, y: cy - 22, w: 220, h: 44 };
+        const strokes = d.excerpt ? clipboard.strokes.map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined })) : [];
+        const items = d.excerpt ? clipboard.items.map((i) => ({ ...i, id: uid() })) : [];
+        onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items, here] }, pg.strokes);
+        setSel({ strokes, items: [...items, here] });
+        const li = linkRef.current;
+        if (li && lc.target.note) addBackLink(lc.target, { note: li.note, page: li.page, x: cx, y: cy }, li.label);
+        return;
+      }
       if (d.paste) {
         const strokes = clipboard.strokes.map((s) => ({ ...s, pts: s.pts.map((n, i) => (i % 3 === 2 ? n : n + 20)), layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
         const items = clipboard.items.map((i) => ({ ...i, id: uid(), x: i.x + 20, y: i.y + 20 }));
@@ -432,7 +469,7 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
   };
 
   return (
-    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) })) }}
+    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
@@ -443,6 +480,13 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
           onPreview={(st, it) => setPreview({ strokes: st, items: it })}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
+          onLink={(excerpt) => {
+            if (!linkInfo) return;
+            const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
+            if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
+            alert(excerpt ? 'Estratto copiato. In un\'altra nota: Inserisci → Incolla estratto con collegamento.' : 'Collegamento copiato. In un\'altra nota: Inserisci → Incolla collegamento.');
+          }}
           onEditText={(it) => { const t = prompt('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
       )}
