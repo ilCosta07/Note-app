@@ -15,6 +15,7 @@ import { LinkChip, Tabs } from './LinkChip';
 import { CodeEditor, TableEditor } from './Blocks';
 import WebSnapshot, { snapshotPage } from './WebSnapshot';
 import { isVideo, linkClipboard, normalizeUrl } from '../links';
+import { hwAvailable, recognizeStrokes } from '../textrec';
 import { MoveSheet } from './Folders';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
@@ -66,6 +67,31 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     addEventListener('note-updated', f);
     return () => removeEventListener('note-updated', f);
   }, [id]);
+  // Android: recognise the handwriting in the background so it can be searched (also from the PC).
+  useEffect(() => {
+    if (!note || !hwAvailable()) return;
+    const t = setTimeout(async () => {
+      for (const b of note.blocks) {
+        if (b.type !== 'ink') continue;
+        const nb = normInk(b as InkBlockT);
+        for (const p of nb.pages) {
+          const sig = `${p.strokes.length}:${p.strokes[p.strokes.length - 1]?.pts.length ?? 0}`;
+          if (p.hwSig === sig || !p.strokes.length) continue;
+          const text = await recognizeStrokes(p.strokes).catch(() => null);
+          if (text === null) return;
+          update((n) => ({ blocks: n.blocks.map((x) => (x.id !== b.id ? x : { ...normInk(x as InkBlockT), pages: normInk(x as InkBlockT).pages.map((q) => (q.id === p.id ? { ...q, hw: text, hwSig: sig } : q)) })) }));
+        }
+      }
+    }, 4000);
+    return () => clearTimeout(t);
+  }, [note]);
+  // Text found with the lasso can be added to the note.
+  useEffect(() => {
+    const f = (e: Event) => { const d = (e as CustomEvent).detail as { note: string; text: string }; if (d.note === id) update((n) => ({ blocks: [...n.blocks, { id: uid(), type: 'text', text: d.text }] })); };
+    addEventListener('append-text', f);
+    return () => removeEventListener('append-text', f);
+  }, [id]);
+
   // Show the spot a link points to.
   useEffect(() => {
     const f = (e: Event) => {

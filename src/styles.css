@@ -614,3 +614,4 @@ html, body { overflow-x: hidden; }
 .seq-main { flex: 1; border: 0; background: transparent; text-align: left; padding: 8px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
 .step-row { display: flex; align-items: center; gap: 6px; }
 .step-row input:not(.num) { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; background: var(--bg); }
+.text-result { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg); font: inherit; resize: vertical; }

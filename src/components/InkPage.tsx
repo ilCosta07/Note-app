@@ -8,6 +8,9 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, pointInPolygon, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
+import { hwAvailable, ocr, pdfText, recognizeStrokes } from '../textrec';
+import { getFile } from '../files';
+import TextResult from './TextResult';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
@@ -166,9 +169,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // ---- input ----
   const active = useRef<Active | null>(null);
   // Lasso selection / shape being edited on this page.
-  const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
+  const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
+  const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
   const laserLoop = () => {
@@ -385,7 +389,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly));
     const items = (pg.items ?? []).filter((i) => pointInPolygon(i.x + i.w / 2, i.y + i.h / 2, poly));
-    if (strokes.length || items.length) setSel({ strokes, items });
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    const area = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    // On an imported PDF an empty area can be selected too, to read its text.
+    if (strokes.length || items.length || pg.bg) setSel({ strokes, items, area });
   };
   /** Put the changed strokes/items in place of the selected ones (or remove them, or add new ones). */
   const replaceSel = (strokes: Stroke[], items: PageItem[], keep = false, add = false) => {
@@ -476,7 +483,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
       {sel && (
-        <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items}
+        <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items} area={!sel.strokes.length && !sel.items.length ? sel.area : undefined}
           onPreview={(st, it) => setPreview({ strokes: st, items: it })}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
@@ -487,8 +494,29 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
             alert(excerpt ? 'Estratto copiato. In un\'altra nota: Inserisci → Incolla estratto con collegamento.' : 'Collegamento copiato. In un\'altra nota: Inserisci → Incolla collegamento.');
           }}
+          onText={async () => {
+            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            setTextRes({ busy: true, text: '' });
+            try {
+              const parts: string[] = [];
+              if (sel.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sel.strokes));
+              const pg = props.current.page;
+              if (pg.bg && b) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, b));
+              for (const it of sel.items) {
+                if (it.type === 'sticky' || it.type === 'link') { if (it.text) parts.push(it.text); continue; }
+                if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
+              }
+              const found = parts.filter(Boolean).join('\n').trim();
+              setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? 'Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).' : 'Nessun testo trovato.') });
+            } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
+          }}
           onEditText={(it) => { const t = prompt('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
+      )}
+      {textRes && (
+        <TextResult res={textRes} onClose={() => setTextRes(null)}
+          onSticky={(text) => { dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: props.current.page.id, item: { id: uid(), type: 'sticky', color: '#cdeffd', text, x: 0, y: 0, w: 260, h: 160 } } })); setTextRes(null); }}
+          onAppend={(text) => { if (linkRef.current) dispatchEvent(new CustomEvent('append-text', { detail: { note: linkRef.current.note, text } })); setTextRes(null); }} />
       )}
       {shapeEdit && (
         <ShapeEditor scale={scale} stroke={shapeEdit}

@@ -14,6 +14,7 @@ export interface InkPage {
   /** Extra writing space added to the right / bottom of the page, in page units. */ ext?: { r?: number; b?: number };
   /** Objects placed on the page: sticky notes, images, stickers. */ items?: PageItem[];
   /** Page drawn by the planner (year / month / week) instead of the note's paper. */ tpl?: import('./agenda').AgendaTpl;
+  /** Searchable text: of the imported PDF page, and of the handwriting (recognised on Android). */ text?: string; hw?: string; hwSig?: string;
 }
 export interface PageItem {
   id: string;
@@ -181,7 +182,8 @@ export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 export function noteText(n: Note): string {
   return n.blocks
     .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label
-      : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'web' ? b.title + ' ' + b.url : ''))
+      : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'web' ? b.title + ' ' + b.url
+      : b.type === 'ink' ? ((b as InkBlock).pages ?? []).map((p) => [p.text, p.hw, ...(p.items ?? []).map((i) => i.text ?? '')].filter(Boolean).join(' ')).join('\n') : ''))
     .join('\n');
 }
 

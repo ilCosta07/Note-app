@@ -110,6 +110,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       const blk = newInkBlock({ kind: 'blank', spacing: 5, bg: '#ffffff', line: 'auto', margin: false }, 'custom', false,
         { w: Math.round((sizes[0].w / 72) * 25.4), h: Math.round((sizes[0].h / 72) * 25.4) });
       blk.pages = sizes.map((sz, i) => ({ id: crypto.randomUUID(), strokes: [], bg: { file: hash, page: i + 1 }, w: sz.w / ptPerUnit, h: sz.h / ptPerUnit }));
+      // The PDF's own text, so the note can be found by searching for words in it.
+      const { pdfText } = await import('../textrec');
+      for (let i = 0; i < blk.pages.length; i++) { setBusy(`Leggo il testo… ${i + 1}/${blk.pages.length}`); blk.pages[i].text = (await pdfText(hash, i + 1, blk.pages[i].w!).catch(() => '')).slice(0, 20000); }
       setBusy('');
       await create('text', undefined, { ...newNote(), title: file.name.replace(/\.pdf$/i, ''), blocks: [blk] });
     } catch (e) {

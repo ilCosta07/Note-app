@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
 import type { Stroke } from '../ink';
@@ -27,13 +27,17 @@ interface SelProps {
   onEditText: (it: PageItem) => void;
   /** Copy a link to the selection (excerpt = also copy what is selected). */
   onLink?: (excerpt: boolean) => void;
+  /** Read the text of the selection (handwriting, PDF or picture). */
+  onText?: () => void;
+  /** Selected area with nothing in it (on a PDF), for reading its text. */
+  area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
-  const box = boxOf(strokes, items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+  const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
@@ -90,6 +94,7 @@ export function SelectionBox({ scale, strokes, items, onPreview, onCommit, onAdd
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title="Duplica" aria-label="Duplica"><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title="Colore" aria-label="Colore"><Palette size={17} /></button>}
           {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title="Modifica testo" aria-label="Modifica testo"><Type size={17} /></button>}
+          {onText && <button onClick={onText} title="Testo" aria-label="Riconosci testo"><ScanText size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title="Collega" aria-label="Collega"><Link2 size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title="Elimina" aria-label="Elimina"><Trash2 size={17} /></button>
           <button onClick={onClose} title="Fine" aria-label="Fine selezione"><X size={17} /></button>

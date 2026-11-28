@@ -1,10 +1,17 @@
 package it.ilcosta.note;
 
+import android.os.Bundle;
 import android.view.MotionEvent;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     private boolean spenDown = false;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(HandwritingPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
 
     // The WebView does not reliably report the S Pen side button to the page,
     // so read it here from the raw Android events and forward it as a 'spenbutton' event.
