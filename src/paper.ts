@@ -1,9 +1,11 @@
 // Sheet styles for handwritten areas: pattern, spacing, colours.
 import type React from 'react';
 import { MM_PER_UNIT } from './ink';
+import { svgUrl, templateSvg, TEMPLATE_KINDS, type TemplateKind } from './templates-paper';
+export const isTemplate = (k: string): k is TemplateKind => (TEMPLATE_KINDS as string[]).includes(k);
 import { markPrefsChanged } from './prefs';
 
-export type PaperKind = 'blank' | 'lines' | 'grid' | 'dots' | 'millimeter' | 'music';
+export type PaperKind = 'blank' | 'lines' | 'grid' | 'dots' | 'millimeter' | 'music' | TemplateKind;
 
 export interface PaperSpec {
   kind: PaperKind;
@@ -24,6 +26,13 @@ export const PAPER_KINDS: { id: PaperKind; label: string; spacings: number[] }[]
   { id: 'dots', label: 'Puntini', spacings: [4, 5, 7, 10] },
   { id: 'millimeter', label: 'Millimetrata', spacings: [1] },
   { id: 'music', label: 'Pentagramma', spacings: [2, 2.5, 3] },
+  { id: 'cornell', label: 'Cornell', spacings: [] },
+  { id: 'todo', label: 'Cose da fare', spacings: [] },
+  { id: 'habit', label: 'Abitudini', spacings: [] },
+  { id: 'timetable', label: 'Orario', spacings: [] },
+  { id: 'daily', label: 'Agenda del giorno', spacings: [] },
+  { id: 'weekly', label: 'Settimana', spacings: [] },
+  { id: 'football', label: 'Campo da calcio', spacings: [] },
 ];
 
 export const PAPER_BGS: { color: string; label: string }[] = [
@@ -57,6 +66,13 @@ export const PAPER_PRESETS: { label: string; spec: PaperSpec }[] = [
   { label: 'Lavagna', spec: { kind: 'blank', spacing: 5, bg: '#1d3b2a', line: 'auto', margin: false } },
   { label: 'Quadretti su nero', spec: { kind: 'grid', spacing: 5, bg: '#000000', line: 'auto', margin: false } },
   { label: 'Pentagramma', spec: { kind: 'music', spacing: 2.5, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Cornell', spec: { kind: 'cornell', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Cose da fare', spec: { kind: 'todo', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Abitudini', spec: { kind: 'habit', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Orario', spec: { kind: 'timetable', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Agenda del giorno', spec: { kind: 'daily', spacing: 8, bg: '#fbf6e9', line: 'auto', margin: false } },
+  { label: 'Settimana', spec: { kind: 'weekly', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Campo da calcio', spec: { kind: 'football', spacing: 8, bg: '#e3f2d5', line: '#2e7d32', margin: false } },
 ];
 
 /** Older notes stored just the pattern name. */
@@ -98,8 +114,20 @@ export const paperIsDark = (s: PaperSpec) => luminance(s.bg) < 0.3;
 /** "Automatic" ink colour for this sheet: black on light paper, white on dark paper. */
 export const autoInk = (s: PaperSpec) => (paperIsDark(s) ? '#f2f2f2' : '#1c1d21');
 
-/** CSS background for the sheet, at the given scale (screen px per page unit). */
-export function paperStyle(s: PaperSpec, scale: number): React.CSSProperties {
+/** Template drawing for a page (mm sizes), with colours that suit the paper. */
+export function templateFor(s: PaperSpec, wmm: number, hmm: number) {
+  const dark = paperIsDark(s);
+  const line = s.line !== 'auto' ? s.line : dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.18)';
+  const strong = s.line !== 'auto' ? s.line : dark ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.5)';
+  return templateSvg(s.kind as TemplateKind, wmm, hmm, line, strong);
+}
+
+/** CSS background for the sheet, at the given scale (screen px per page unit). Templates need the page size (units). */
+export function paperStyle(s: PaperSpec, scale: number, page?: { w: number; h: number }): React.CSSProperties {
+  if (isTemplate(s.kind)) {
+    const pw = page?.w ?? 800, ph = page?.h ?? 1131;
+    return { backgroundColor: s.bg, backgroundImage: svgUrl(templateFor(s, pw * MM_PER_UNIT, ph * MM_PER_UNIT)), backgroundSize: `${pw * scale}px ${ph * scale}px`, backgroundRepeat: 'no-repeat' };
+  }
   const dark = paperIsDark(s);
   const bg = s.bg;
   const line = s.line !== 'auto' ? s.line : dark ? 'rgb(255 255 255 / 0.16)' : 'rgb(0 0 0 / 0.13)';

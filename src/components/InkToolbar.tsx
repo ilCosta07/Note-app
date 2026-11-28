@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -75,6 +75,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'zoom', label: 'Zoom', icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
     { id: 'layers', label: 'Livelli', icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
     { id: 'pages', label: 'Pagine (barra laterale)', icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'grid', label: 'Tutte le pagine (griglia)', icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: 'Inserisci', icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
     { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => setRuler({ on: !getRuler().on }), on: rulerOn, show: !!sheet },

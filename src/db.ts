@@ -77,6 +77,8 @@ export interface Note {
   updatedAt: number;
   /** Soft delete: notes go to the trash first. Kept as a field so deletions can sync. */
   deletedAt: number | null;
+  /** Folder it belongs to (none = top level). */
+  folder?: string;
   /** In the secure folder: hidden from the normal list and search. */
   secure?: boolean;
   /** Encrypted with the secure folder's secret (only for secure notes). */

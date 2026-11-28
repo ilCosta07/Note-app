@@ -3,16 +3,23 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
 import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
 import { useSync } from '../sync';
+import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
+import FolderIcon from './FolderIcon';
+import { FolderCard, FolderSheet, TagSheet } from './Folders';
+import type { InkBlock } from '../db';
 import type { View } from '../App';
 
-export default function NoteList({ trash, secure = false, go, onBack }: { trash: boolean; secure?: boolean; go: (v: View) => void; onBack: () => void }) {
+export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
+  const orgs = useOrgs();
+  const [pdfOnly, setPdfOnly] = useState(false);
+  const [editFolder, setEditFolder] = useState<Folder | null>(null);
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
   const [secSettings, setSecSettings] = useState(false);
@@ -56,13 +63,25 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
     [all],
   );
 
+  // Searching, filtering by tag or by PDF looks everywhere; otherwise the list shows the current folder.
+  const flat = !!q || !!tag || pdfOnly || trash || secure;
+  const known = new Set(orgs.folders.map((f) => f.id));
   const notes = all
     .filter((n) => !n.purged && (trash ? !!n.deletedAt : !n.deletedAt))
+    .filter((n) => flat || (folder ? n.folder === folder : !n.folder || !known.has(n.folder)))
     .filter((n) => !tag || n.tags.includes(tag))
+    .filter((n) => !pdfOnly || n.blocks.some((b) => b.type === 'ink' && (b as InkBlock).pages?.some((p) => p.bg)))
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template' | 'custom'>('closed');
+  const [tagSheet, setTagSheet] = useState(false);
+  const newFolder = () => {
+    setMenu('closed');
+    const name = prompt(folder ? 'Nome della sottocartella (o sezione)' : 'Nome della cartella (o quaderno)');
+    if (!name) return;
+    saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
+  };
   const [custom, setCustom] = useState(getDefaultSheet());
 
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
@@ -70,6 +89,7 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
     const n = made ?? newNote(kind, paper);
     if (secure) { n.secure = true; n.encrypt = !!config?.encryptNew; }
     if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
+    if (folder) n.folder = folder;
     await saveNote(n);
     go({ name: 'edit', id: n.id, secure });
   };
@@ -133,20 +153,40 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
         )}
       </header>
 
-      {!trash && tags.length > 0 && (
+      {!trash && !secure && folder && (
+        <nav className="crumbs">
+          <button onClick={() => go({ name: 'list' })}>Note</button>
+          {pathOf(folder).map((f) => <span key={f.id}><ChevronRight size={14} /><button onClick={() => go({ name: 'list', folder: f.id })}>{f.name}</button></span>)}
+          <button className="icon small" onClick={() => setEditFolder(orgs.folders.find((f) => f.id === folder) ?? null)} aria-label="Modifica cartella" title="Modifica cartella"><Pencil size={15} /></button>
+        </nav>
+      )}
+      {!trash && (tags.length > 0 || !secure) && (
         <div className="chips">
-          <button className={!tag ? 'chip on' : 'chip'} onClick={() => setTag(null)}>Tutte</button>
-          {tags.map((t) => (
-            <button key={t} className={tag === t ? 'chip on' : 'chip'} onClick={() => setTag(tag === t ? null : t)}>#{t}</button>
-          ))}
+          <button className={!tag && !pdfOnly ? 'chip on' : 'chip'} onClick={() => { setTag(null); setPdfOnly(false); }}>Tutte</button>
+          {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setPdfOnly(!pdfOnly)}><FileText size={13} /> PDF</button>}
+          {tags.map((t) => {
+            const m = orgs.tags[t];
+            return (
+              <button key={t} className={tag === t ? 'chip on' : 'chip'} style={m ? { borderColor: m.color, ...(tag === t ? { background: m.color, color: '#fff' } : {}) } : undefined} onClick={() => setTag(tag === t ? null : t)}>
+                {m?.icon ? <FolderIcon name={m.icon} size={13} /> : '#'}{t}
+              </button>
+            );
+          })}
+          {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title="Colori e icone delle etichette"><Palette size={13} /></button>}
         </div>
       )}
+      {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
+      {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
 
       <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importPdf(f); }} />
       {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <main className="grid">
-        {notes.length === 0 && (
+        {!flat && childrenOf(folder).map((f) => (
+          <FolderCard key={f.id} f={f} count={all.filter((n) => !n.deletedAt && !n.purged && n.folder && subtree(f.id).has(n.folder)).length}
+            onOpen={() => go({ name: 'list', folder: f.id })} onEdit={() => setEditFolder(f)} />
+        ))}
+        {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
           <p className="empty">{trash ? 'Il cestino è vuoto.' : q || tag ? 'Nessuna nota trovata.' : secure ? 'La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.' : 'Nessuna nota. Tocca + per crearne una.'}</p>
         )}
         {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} />)}
@@ -163,6 +203,7 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
+                {!secure && <button onClick={newFolder}><FolderPlus size={20} /><span className="mi">{folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}</span></button>}
               </>
             )}
             {menu === 'paper' && (
@@ -211,7 +252,7 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
       {!note.title && !preview && !hasInk(note) && <p className="muted">Nota vuota</p>}
       <footer>
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
-        {note.tags.map((t) => <span key={t} className="tag">#{t}</span>)}
+        {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: '#fff' } : undefined}>#{t}</span>; })}
         {trash && (
           <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>Ripristina</button>
         )}

@@ -522,3 +522,32 @@ html, body { overflow-x: hidden; }
 .r-angle { position: absolute; right: 64px; bottom: 6px; font-size: 11px; color: #33415c; font-weight: 600; }
 .r-rot, .r-close { position: absolute; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #8aa4d6; background: #fff; display: grid; place-items: center; color: #33415c; }
 .r-rot { right: 34px; } .r-close { right: 6px; }
+
+/* ---- folders, notebooks, tags ---- */
+.crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 8px 12px 0; font-size: 0.9rem; }
+.crumbs button:not(.icon) { border: 0; background: transparent; color: var(--accent); padding: 4px 6px; border-radius: 6px; font-weight: 600; }
+.crumbs span { display: inline-flex; align-items: center; color: var(--muted); }
+.folder-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; }
+.folder-cover, .folder-preview { position: relative; height: 92px; }
+.folder-preview { height: 110px; border-radius: 12px; }
+.folder-badge { position: absolute; left: 10px; bottom: -14px; width: 34px; height: 34px; border-radius: 10px; background: var(--surface); display: grid; place-items: center; box-shadow: 0 2px 8px rgb(0 0 0 / 0.15); }
+.folder-preview .folder-badge { bottom: 10px; }
+.folder-info { padding: 20px 12px 10px; display: flex; flex-direction: column; gap: 2px; }
+.folder-more { position: absolute; right: 4px; bottom: 6px; }
+.covers { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; }
+.cover { height: 64px; border-radius: 8px; border: 2px solid transparent; }
+.cover.on { border-color: var(--accent); }
+.cover.own { background: var(--bg); border: 1px dashed var(--border); font-size: 0.8rem; color: var(--muted); }
+.chip.ghost { color: var(--muted); }
+.chip svg { margin-right: 2px; }
+.tag-dot { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+.tag-edit { padding: 4px 8px 12px 40px; display: flex; flex-direction: column; gap: 8px; }
+.more-item.on { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.page-grid { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: flex; flex-direction: column; }
+.grid-hint { padding: 6px 16px 0; margin: 0; }
+.grid-pages { flex: 1; overflow-y: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; align-content: start; }
+.grid-page { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; border: 2px solid transparent; touch-action: none; user-select: none; }
+.grid-page.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.grid-page.over { border-color: var(--accent); border-style: dashed; }
+.grid-page.dragging { opacity: 0.4; }
+.grid-no { font-size: 0.8rem; color: var(--muted); }

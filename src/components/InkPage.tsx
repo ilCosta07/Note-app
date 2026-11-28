@@ -432,7 +432,7 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
   };
 
   return (
-    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale)) }}
+    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) })) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}

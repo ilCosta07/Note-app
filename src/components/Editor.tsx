@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
@@ -11,13 +11,14 @@ import { currentCase, getTools, onSPen, selectTool } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
-import { PageScroller, PageSidebar, useCurrentPage } from './PageNav';
+import { MoveSheet } from './Folders';
+import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
-  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export'>('none');
+  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -124,6 +125,8 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); };
   }, [hasNoteG]);
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
+  const [grid, setGrid] = useState(false);
+  useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
   useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
   // With free scrolling the pages start centred; you can then move them in any direction.
   useLayoutEffect(() => {
@@ -266,6 +269,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
             {(note.secure || (sec.config && sec.unlocked)) && (
               <button className={panel === 'secure' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'secure' ? 'none' : 'secure')} title="Privacy" aria-label="Privacy"><ShieldCheck size={20} /></button>
             )}
+            {!note.secure && <button className="icon" onClick={() => setPanel(panel === 'move' ? 'none' : 'move')} title="Sposta in cartella" aria-label="Sposta in cartella"><FolderInput size={20} /></button>}
             <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title="Esporta e condividi" aria-label="Esporta e condividi"><Share2 size={20} /></button>
             <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino"><Trash2 size={20} /></button>
           </>
@@ -280,6 +284,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
         </div>
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+      {panel === 'move' && <MoveSheet note={note} onMove={(folder) => { update({ folder }); setPanel('none'); }} onClose={() => setPanel('none')} />}
       {panel === 'export' && (
         <div className="panel">
           <button className="btn" disabled={!!exporting} onClick={async () => {
@@ -336,6 +341,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       </main>
       {currentInk && <Ruler />}
       {currentInk && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
+      {currentInk && grid && <PageGrid block={currentInk} onChange={(b) => setInk(b)} onClose={() => setGrid(false)} />}
       {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
       {!inTrash && currentInk && (
         <InkToolbar sheet={currentInk}

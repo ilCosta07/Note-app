@@ -8,7 +8,7 @@ import SettingsView from './components/SettingsView';
 import SecureView from './components/SecureView';
 
 export type View =
-  | { name: 'list'; trash?: boolean; secure?: boolean }
+  | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
   | { name: 'edit'; id: string; secure?: boolean }
   | { name: 'settings' }
   | { name: 'secure' };
@@ -71,6 +71,6 @@ export default function App() {
     case 'secure':
       return <SecureView go={go} onBack={back} />;
     default:
-      return <NoteList key={`${view.trash}-${view.secure}`} trash={!!view.trash} secure={!!view.secure} go={go} onBack={back} />;
+      return <NoteList key={`${view.trash}-${view.secure}-${view.folder}`} trash={!!view.trash} secure={!!view.secure} folder={view.folder ?? null} go={go} onBack={back} />;
   }
 }

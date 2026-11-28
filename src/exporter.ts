@@ -5,7 +5,7 @@ import { stickerSrc } from './stickers';
 import { normInk, type InkBlock, type InkPage, type Note, type PageItem } from './db';
 import { getFile, renderPdfRegion } from './files';
 import { drawAll, layersFor, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
-import { autoInk, pageSize, paperIsDark, type PaperSpec } from './paper';
+import { autoInk, isTemplate, pageSize, paperIsDark, templateFor, type PaperSpec } from './paper';
 
 const PT_PER_MM = 72 / 25.4;
 const PT_PER_UNIT = MM_PER_UNIT * PT_PER_MM;
@@ -100,6 +100,16 @@ function drawPaper(page: PDFPage, spec: PaperSpec, wPt: number, hPt: number) {
   if (spec.margin && (spec.kind === 'lines' || spec.kind === 'grid')) {
     page.drawLine({ start: { x: 25 * PT_PER_MM, y: 0 }, end: { x: 25 * PT_PER_MM, y: hPt }, thickness: 0.8, color: rgb(0.9, 0.22, 0.21), opacity: 0.55 });
   }
+}
+
+/** Lined/grid papers are drawn as vector lines; templates (Cornell, planner…) as a sharp image. */
+async function drawPaperAny(doc: PDFDocument, page: PDFPage, spec: PaperSpec, wPt: number, hPt: number) {
+  if (!isTemplate(spec.kind)) return drawPaper(page, spec, wPt, hPt);
+  page.drawRectangle({ x: 0, y: 0, width: wPt, height: hPt, color: hex(spec.bg) });
+  const wmm = wPt / PT_PER_MM, hmm = hPt / PT_PER_MM;
+  const svg = templateFor(spec, wmm, hmm);
+  const png = await pngOf(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`, Math.min(2480, wmm * 8), Math.min(3508, hmm * 8));
+  if (png) page.drawImage(await doc.embedPng(png), { x: 0, y: 0, width: wPt, height: hPt });
 }
 
 // ---- text blocks ----
@@ -209,12 +219,12 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
         // Extra space added to the page makes the exported page bigger too.
         const wPt = baseW + (p.ext?.r ?? 0) * PT_PER_UNIT, hPt = baseH + (p.ext?.b ?? 0) * PT_PER_UNIT;
         const page = doc.addPage([wPt, hPt]);
-        if (p.ext) drawPaper(page, blk.paper, wPt, hPt);
+        if (p.ext) await drawPaperAny(doc, page, blk.paper, wPt, hPt);
         if (p.bg) {
           // The original PDF page, kept as it is (vector text and images), with the writing on top.
           const src = await sourcePdf(p.bg.file);
           if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
-        } else drawPaper(page, blk.paper, wPt, hPt);
+        } else await drawPaperAny(doc, page, blk.paper, wPt, hPt);
         if (p.items?.length) await drawItems(doc, page, p.items, hPt, font);
         drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
       }
@@ -247,6 +257,11 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
     const bgc = document.createElement('canvas'); bgc.width = c.width; bgc.height = c.height;
     await new Promise<void>((res) => { renderPdfRegion(p.bg!.file, p.bg!.page, bgc, c.width, 0, 0, 1); setTimeout(res, 1500); });
     ctx.drawImage(bgc, 0, 0);
+  } else if (isTemplate(blk.paper.kind)) {
+    ctx.fillStyle = blk.paper.bg; ctx.fillRect(0, 0, c.width, c.height);
+    const img = new Image();
+    img.src = `data:image/svg+xml;utf8,${encodeURIComponent(templateFor(blk.paper, w * MM_PER_UNIT, hu * MM_PER_UNIT))}`;
+    try { await img.decode(); ctx.drawImage(img, 0, 0, c.width, c.height); } catch { /* ignore */ }
   } else drawPaperCanvas(ctx, blk.paper, scale, c.width, c.height);
 
   ctx.setTransform(scale, 0, 0, scale, 0, 0);

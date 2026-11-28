@@ -121,7 +121,7 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
   );
 }
 
-function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
+export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page: InkPage; width?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { w: bw, h: ph } = pageSize(block.format, block.landscape, block.custom);
   const w = page.w ?? bw;
@@ -130,10 +130,10 @@ function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
   useEffect(() => {
     if (!page.bg || !bgRef.current) return;
     const c = bgRef.current, dpr = window.devicePixelRatio || 1;
-    c.width = 110 * dpr; c.height = h * (110 / w) * dpr;
-    return renderPdfRegion(page.bg.file, page.bg.page, c, 110, 0, 0, dpr);
+    c.width = W * dpr; c.height = h * (W / w) * dpr;
+    return renderPdfRegion(page.bg.file, page.bg.page, c, W, 0, 0, dpr);
   }, [page.bg?.file, page.bg?.page]);
-  const W = 110;
+  const W = width;
   const scale = W / w;
   useEffect(() => {
     const c = ref.current;
@@ -151,5 +151,74 @@ function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
       <canvas ref={ref} className="thumb-canvas over" style={size} />
     </span>
   );
-  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale) }} />;
+  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale, { w, h }) }} />;
+}
+
+/** All pages as a grid: tap to select (several at once), drag to reorder, then move / copy / delete. */
+export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChange: (b: InkBlock) => void; onClose: () => void }) {
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [drag, setDrag] = useState<{ id: string; over: number } | null>(null);
+  const start = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
+  const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const pages = block.pages;
+  const selected = pages.filter((p) => sel.has(p.id));
+  const set = (ps: InkPage[]) => onChange({ ...block, pages: ps });
+  const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
+  const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
+  const del = () => {
+    if (selected.length >= pages.length) return alert('Non puoi eliminare tutte le pagine.');
+    if (!confirm(`Eliminare ${selected.length} pagine?`)) return;
+    set(pages.filter((p) => !sel.has(p.id))); setSel(new Set());
+  };
+  const indexAt = (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)?.closest('[data-grid-i]') as HTMLElement | null;
+    return el ? Number(el.dataset.gridI) : null;
+  };
+  const drop = () => {
+    if (!drag) return;
+    const from = pages.findIndex((p) => p.id === drag.id);
+    // Dragging a selected page moves the whole selection.
+    const moving = sel.has(drag.id) ? selected : [pages[from]];
+    const ids = new Set(moving.map((p) => p.id));
+    const target = pages[drag.over];
+    const rest = pages.filter((p) => !ids.has(p.id));
+    let at = target ? rest.findIndex((p) => p.id === target.id) : rest.length;
+    if (at < 0) at = rest.length;
+    if (drag.over > from) at += 1;
+    rest.splice(Math.min(at, rest.length), 0, ...moving);
+    set(rest);
+    setDrag(null);
+  };
+  return (
+    <div className="page-grid">
+      <header className="bar">
+        <button className="icon" onClick={onClose} aria-label="Chiudi"><X size={22} /></button>
+        <h1>{sel.size ? `${sel.size} selezionate` : `${pages.length} pagine`}</h1>
+        {sel.size > 0 && <>
+          <button className="text-btn" onClick={() => moveTo(true)}>All'inizio</button>
+          <button className="text-btn" onClick={() => moveTo(false)}>Alla fine</button>
+          <button className="icon" onClick={dup} title="Duplica" aria-label="Duplica"><Copy size={19} /></button>
+          <button className="icon" onClick={del} title="Elimina" aria-label="Elimina"><Trash2 size={19} /></button>
+        </>}
+      </header>
+      <p className="muted small grid-hint">Tocca per selezionare, tieni premuto e trascina per spostare. Doppio tocco per aprire la pagina.</p>
+      <div className="grid-pages">
+        {pages.map((p, i) => (
+          <div key={p.id} data-grid-i={i} className={`grid-page${sel.has(p.id) ? ' on' : ''}${drag?.over === i ? ' over' : ''}${drag?.id === p.id ? ' dragging' : ''}`}
+            onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); start.current = { id: p.id, x: e.clientX, y: e.clientY, moved: false }; }}
+            onPointerMove={(e) => {
+              const s = start.current;
+              if (!s) return;
+              if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) { s.moved = true; setDrag({ id: s.id, over: i }); }
+              if (s.moved) { const t = indexAt(e.clientX, e.clientY); if (t !== null) setDrag({ id: s.id, over: t }); }
+            }}
+            onPointerUp={() => { const s = start.current; start.current = null; if (s?.moved) drop(); else toggle(p.id); }}
+            onDoubleClick={() => { onClose(); setTimeout(() => goToPage(block.id, i), 80); }}>
+            <PageThumb block={block} page={p} width={130} />
+            <span className="grid-no">{i + 1}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
