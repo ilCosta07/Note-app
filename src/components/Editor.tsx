@@ -221,6 +221,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       const r = inner.getBoundingClientRect();
       g = { d: dist(e.touches), z: zoomRef.current, pages, inner, ox: cx - r.left, oy: cy - r.top, cx, cy, k: 1 };
       inner.style.transformOrigin = `${g.ox}px ${g.oy}px`;
+      // Only while the fingers move: the pages become one picture that is just enlarged (fast);
+      // keeping this on all the time made huge zoomed pages run out of graphics memory.
+      inner.style.willChange = 'transform';
     };
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
@@ -233,6 +236,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       const done = g;
       g = null;
       done.inner.style.transform = '';
+      done.inner.style.willChange = '';
       if (Math.abs(done.k - 1) > 0.01) {
         anchor.current = { inner: done.inner, pages: done.pages, ox: done.ox, oy: done.oy, cx: done.cx, cy: done.cy, k: done.k };
         setZoom(clampZoom(done.z * done.k));

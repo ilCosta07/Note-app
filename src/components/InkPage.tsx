@@ -101,7 +101,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   /** Size and place both canvases over `reg` and return a context for each, in page units. */
   const place = (c: HTMLCanvasElement, reg: { x0: number; y0: number; x1: number; y1: number }) => {
     const { scale } = props.current;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1); // sharp enough, and much lighter on memory
     const w = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr)), h = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
@@ -122,7 +122,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current, c = pdf.current, bg = props.current.page.bg;
     cancelPdf.current?.();
     if (!reg || !c || !bg) return;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr));
     c.height = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
     c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
@@ -345,6 +345,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!a || a.id !== e.pointerId) return;
     const events = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
+    // The S Pen button can be reported a moment after the pen touches: a line that has just
+    // started becomes an eraser stroke (when the pen case uses the button as eraser).
+    if (a.mode === 'draw' && e.pointerType === 'pen' && (isSPenDown() || (e.buttons & 2)) && !a.shaped && (a.stroke?.pts.length ?? 0) < 60) {
+      const pc = currentCase(getTools());
+      const eraser = pc.tools.find((x) => x.kind === 'eraser');
+      if (pc.spen === 'eraser') {
+        a.mode = 'erase'; a.stroke = undefined; clearInterval(a.hold);
+        a.eraserR = (eraser ? toolUnits(eraser, props.current.scale) : 5 / (210 / 800)) / 2;
+        a.eraseMode = eraser?.eraseMode ?? 'area';
+        drawLive();
+      }
+    }
     if (a.mode === 'draw') {
       if (a.shaped) return; // already turned into a shape
       if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }

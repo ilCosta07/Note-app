@@ -295,7 +295,7 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 /* ---- v8: viewport rendering, page navigation, layers ---- */
 .ink-canvas { inset: auto; pointer-events: none; }
 .ink-sheet { touch-action: pan-x pan-y; }
-.ink-pages-inner { width: fit-content; min-width: 100%; will-change: transform; }
+.ink-pages-inner { width: fit-content; min-width: 100%; }
 .page-scroller {
   position: fixed; right: 2px; top: 70px; bottom: 90px; width: 28px; z-index: 15;
   opacity: 0; transition: opacity 0.3s; touch-action: none;
@@ -669,3 +669,12 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 @media (max-width: 600px) { .bar .tabs { visibility: hidden; } }
 .timer-widget { top: calc(env(safe-area-inset-top) + 66px); left: auto; right: 12px; transform: none; }
 .topbar-on.bar-top .timer-widget { top: calc(env(safe-area-inset-top) + 116px); }
+/* ---- 1.1: finger / pen switch in the pen case ---- */
+.finger-wrap { position: relative; display: inline-flex; }
+.pen-btn.finger { border: 1px solid var(--border); }
+.pen-btn.finger.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border-color: var(--accent); }
+.finger-tip { position: absolute; bottom: calc(100% + 10px); left: 0; white-space: nowrap; background: var(--text); color: var(--bg); font-size: 0.82rem; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); pointer-events: none; z-index: 30; }
+.dlg-choices { display: flex; flex-direction: column; gap: 8px; }
+.dlg-choice { text-align: left; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; font: inherit; }
+.dlg-choice span { color: var(--muted); font-size: 0.88rem; }
+.dlg-choice:hover, .dlg-choice:focus-visible { border-color: var(--accent); }

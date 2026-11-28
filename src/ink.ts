@@ -195,6 +195,7 @@ export function notePenSeen() {
   try {
     if (localStorage.getItem('penSeen')) return;
     localStorage.setItem('penSeen', '1');
+    if (localStorage.getItem('fingerChosen')) return; // the user already chose
   } catch { return; }
   setTools({ fingerDraws: false });
 }
@@ -229,18 +230,26 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     ctx.fill();
   } else if ((usePressure && s.tool !== 'pencil') || s.tool === 'calligraphy') {
     // Variable width: one short curve per segment, width from pen pressure (and, for the calligraphy nib, direction).
+    // Pieces with (almost) the same width are joined in one path: far fewer drawing calls,
+    // which keeps zooming and scrolling smooth on pages full of writing.
     let mx = p[0], my = p[1];
+    let curW = -1;
     for (let i = 1; i < n; i++) {
       const x = p[i * 3], y = p[i * 3 + 1];
       const nx = i < n - 1 ? (x + p[i * 3 + 3]) / 2 : x;
       const ny = i < n - 1 ? (y + p[i * 3 + 4]) / 2 : y;
-      ctx.lineWidth = width(s, (p[i * 3 - 1] + p[i * 3 + 2]) / 2, usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
-      ctx.beginPath();
-      ctx.moveTo(mx, my);
+      const w = width(s, (p[i * 3 - 1] + p[i * 3 + 2]) / 2, usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
+      if (curW < 0 || Math.abs(w - curW) > Math.max(0.04, curW * 0.06)) {
+        if (curW >= 0) ctx.stroke();
+        curW = w;
+        ctx.lineWidth = w;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+      }
       ctx.quadraticCurveTo(x, y, nx, ny);
-      ctx.stroke();
       mx = nx; my = ny;
     }
+    if (curW >= 0) ctx.stroke();
   } else {
     // One path, so translucent tools don't get darker where they overlap.
     ctx.lineWidth = width(s, avgPressure(p), usePressure);

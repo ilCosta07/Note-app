@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -22,7 +22,7 @@ const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-bl
 import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
-import { ask, confirmAsk, notify } from '../dialogs';
+import { ask, choose, confirmAsk, notify } from '../dialogs';
 
 interface Props {
   sheet: InkBlock | null;
@@ -60,6 +60,23 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const st = useTools();
   const pc = currentCase(st);
   const tool = currentTool(st);
+  // First handwritten note on this device: ask how the user writes (can be changed any time from the pen case).
+  useEffect(() => {
+    let asked = false;
+    try { asked = !!localStorage.getItem('fingerChosen') || !!localStorage.getItem('tutorialRunning'); } catch { /* ignore */ }
+    if (asked) return;
+    const t = setTimeout(async () => {
+      const i = await choose('Come scrivi su questo dispositivo?', [
+        { label: 'Con la penna', hint: 'Il dito scorre e ingrandisce la pagina, il palmo non lascia segni' },
+        { label: 'Con il dito', hint: 'Il dito scrive; per scorrere usa due dita' },
+      ]);
+      if (i === null) return;
+      setTools({ fingerDraws: i === 1 });
+      try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
+      void notify('Puoi cambiarlo quando vuoi dal primo pulsante del portapenne (penna o mano).');
+    }, 600);
+    return () => clearTimeout(t);
+  }, []);
   const [open, setOpen] = useState<Sheet>('none');
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
@@ -263,11 +280,30 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
   return (
     <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }} onPointerDown={(e) => e.stopPropagation()}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title="Trascina"><GripVertical size={16} /></span>
+      <FingerToggle />
       <button className="pc-name" onClick={openCase} title="Portapenne">{pc.name.slice(0, 1).toUpperCase()}</button>
       {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} onClick={() => tap(t)} />)}
       <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title="Aggiungi" aria-label="Aggiungi strumento"><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title="Riduci" aria-label="Riduci portapenne"><Minimize2 size={15} /></button>
     </div>
+  );
+}
+
+/** Always in view: does the finger write, or scroll the page? */
+function FingerToggle() {
+  const st = useTools();
+  const [tip, setTip] = useState('');
+  useEffect(() => { if (!tip) return; const t = setTimeout(() => setTip(''), 1800); return () => clearTimeout(t); }, [tip]);
+  const on = st.fingerDraws;
+  return (
+    <span className="finger-wrap">
+      <button className={on ? 'pen-btn finger on' : 'pen-btn finger'} aria-pressed={on} aria-label={on ? 'Il dito scrive: tocca per scorrere col dito' : 'Il dito scorre: tocca per scrivere col dito'}
+        title={on ? 'Il dito scrive' : 'Il dito scorre la pagina'}
+        onClick={() => { setTools({ fingerDraws: !on }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } setTip(!on ? 'Ora scrivi anche col dito' : 'Ora il dito scorre la pagina; scrivi con la penna'); }}>
+        {on ? <Hand size={19} /> : <PenLineIcon size={19} />}
+      </button>
+      {tip && <span className="finger-tip">{tip}</span>}
+    </span>
   );
 }
 

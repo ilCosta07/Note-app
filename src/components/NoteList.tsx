@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Presentation, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -76,7 +76,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
 
-  const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template' | 'custom'>('closed');
+  const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template' | 'custom'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
   const newFolder = async () => {
     setMenu('closed');
@@ -97,14 +97,19 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   };
 
   const fileInput = useRef<HTMLInputElement>(null);
-  const officeInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
-  const importPdf = async (file: File) => {
+  /** One "Importa file" for everything: the kind of file is recognised by itself. */
+  const importFile = async (file: File) => {
     setMenu('closed');
-    setBusy('Importo il PDF…');
+    const name = file.name.toLowerCase();
+    setBusy('Importo il file…');
     try {
-      const { pdfNote } = await import('../importers');
-      const n = await pdfNote(file, file.name, setBusy);
+      let n: Note;
+      if (file.type === 'application/pdf' || name.endsWith('.pdf')) { const { pdfNote } = await import('../importers'); n = await pdfNote(file, file.name, setBusy); }
+      else if (name.endsWith('.docx') || name.endsWith('.pptx')) { const { importOffice } = await import('../officeimport'); n = await importOffice(file, setBusy); }
+      else if (file.type.startsWith('image/')) { const { imageNote } = await import('../importers'); n = await imageNote(file, file.name); }
+      else if (file.type.startsWith('text/') || /\.(txt|md)$/.test(name)) { const { textNote } = await import('../importers'); n = textNote(await file.text(), file.name.replace(/\.[^.]+$/, '')); }
+      else throw new Error('questo tipo di file non è supportato (PDF, Word, PowerPoint, immagini o testo)');
       setBusy('');
       await create('text', undefined, n);
     } catch (e) {
@@ -143,6 +148,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
+            <button className="icon" onClick={newFolder} aria-label={folder ? 'Nuova sottocartella' : 'Nuova cartella'} title={folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}><FolderPlus size={20} /></button>
             <button className="icon" onClick={() => dispatchEvent(new Event('open-timer'))} aria-label="Timer di studio" title="Timer di studio"><TimerIcon size={20} /></button>
             <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
             <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni"><Settings size={20} /></button>
@@ -175,15 +181,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
       {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
 
-      <input ref={officeInput} type="file" accept=".docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden
-        onChange={async (e) => {
-          const f = e.target.files?.[0]; e.target.value = '';
-          if (!f) return;
-          setMenu('closed'); setBusy('Importo il file…');
-          try { const { importOffice } = await import('../officeimport'); const n = await importOffice(f, setBusy); setBusy(''); await create('text', undefined, n); }
-          catch (err) { setBusy('Impossibile importare: ' + (err instanceof Error ? err.message : String(err))); }
-        }} />
-      <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importPdf(f); }} />
+      <input ref={fileInput} type="file" hidden
+        accept="application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
       {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <main className="grid">
@@ -202,15 +202,19 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
             {menu === 'main' && (
               <>
-                <button onClick={() => create('ink')}><PenLine size={20} /><span className="mi">Nota a mano<small>{sheetLabel()}</small></span></button>
-                <button onClick={() => setMenu('paper')}><SlidersHorizontal size={20} /><span className="mi">Nota a mano: scegli foglio…</span></button>
-                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Nota di testo</span></button>
+                <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">Nota rapida<small>{sheetLabel()}</small></span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
-                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
-                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
-                <button onClick={() => officeInput.current?.click()}><Presentation size={20} /><span className="mi">Importa Word o PowerPoint<small>Pagine e diapositive su cui scrivere</small></span></button>
-                <button onClick={async () => { const y = Number(await ask('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)))); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda collegata<small>Anno, mesi e settimane collegati</small></span></button>
-                {!secure && <button onClick={newFolder}><FolderPlus size={20} /><span className="mi">{folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}</span></button>}
+                <button onClick={() => setMenu('new')}><Plus size={20} /><span className="mi">Nuova nota…<small>A mano con un altro foglio, testo, modello, agenda</small></span></button>
+                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa file<small>PDF, Word, PowerPoint, immagini, testo</small></span></button>
+              </>
+            )}
+            {menu === 'new' && (
+              <>
+                <p className="menu-title">Nuova nota</p>
+                <button onClick={() => setMenu('paper')}><PenLine size={20} /><span className="mi">A mano<small>Scegli formato e foglio</small></span></button>
+                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Di testo<small>Testo, tabelle, codice e link</small></span></button>
+                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello<small>Lista della spesa, diario, lezione…</small></span></button>
+                <button onClick={async () => { const y = Number(await ask('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)), { numeric: true })); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda<small>Anno, mesi e settimane collegati</small></span></button>
               </>
             )}
             {menu === 'paper' && (
