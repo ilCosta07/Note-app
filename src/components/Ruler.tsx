@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { RotateCw, X, Repeat } from 'lucide-react';
-import { PROTRACTOR_R, SQUARE_LEG, setRuler, squareH, useRuler } from '../ruler';
+import { protractorR, rulerLen, setRuler, squareH, squareLeg, useRuler } from '../ruler';
 
 /**
  * On-screen measuring tools: ruler, set square and protractor.
@@ -39,21 +39,23 @@ export default function Ruler() {
   if (r.kind === 'ruler') {
     const ticks = [];
     const step = mm < 2 ? 5 : 1;
-    for (let i = 0; i * mm <= r.len; i += step) {
+    const len = rulerLen();
+    for (let i = 0; i * mm <= len; i += step) {
       const h = i % 10 === 0 ? 18 : i % 5 === 0 ? 12 : 7;
       ticks.push(<span key={i} className="r-tick" style={{ left: i * mm, height: h }}>{i % 10 === 0 && i > 0 ? <b>{i / 10}</b> : null}</span>);
     }
     return (
-      <div className="ruler" style={{ left: r.x, top: r.y, width: r.len, transform: `rotate(${deg}deg)` }}
+      <div className="ruler" style={{ left: r.x, top: r.y, width: len, transform: `rotate(${deg}deg)` }}
         onPointerDown={down('move')} onPointerMove={move} onPointerUp={up}>
         <div className="r-ticks">{ticks}</div>
-        {angle}{rot()}{close()}
+        {/* Controls under the start of the ruler: always reachable, even when it is longer than the screen. */}
+        <span className="m-tools" style={{ left: 0, top: 64 }}>{angle}{rot({ position: 'static' })}{close({ position: 'static' })}</span>
       </div>
     );
   }
 
   if (r.kind === 'square45' || r.kind === 'square60') {
-    const L = SQUARE_LEG, H = squareH(r.kind);
+    const L = squareLeg(), H = squareH(r.kind);
     const ticks: React.ReactNode[] = [];
     const step = mm < 2 ? 5 : 1;
     for (let i = step; i * mm < L - 8; i += step) {
@@ -64,7 +66,7 @@ export default function Ruler() {
     for (let i = step; i * mm < H - 8; i += step) {
       const h = i % 10 === 0 ? 14 : i % 5 === 0 ? 9 : 5;
       ticks.push(<line key={'y' + i} x1={0} y1={i * mm} x2={h} y2={i * mm} />);
-      if (i % 10 === 0) ticks.push(<text key={'ty' + i} x={20} y={i * mm + 4}>{i / 10}</text>);
+      if (i % 10 === 0 && i > 10) ticks.push(<text key={'ty' + i} x={20} y={i * mm + 4}>{i / 10}</text>); // no second "1" next to the corner
     }
     const small = r.kind === 'square45' ? '45°' : '30°';
     return (
@@ -72,11 +74,13 @@ export default function Ruler() {
         <svg width={L} height={H} className="m-svg">
           <polygon points={`0,0 ${L},0 0,${H}`} className="m-body" onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} />
           <g className="m-ticks">{ticks}</g>
-          <text x={L * (1 - 44 / H) - 30} y={40} className="m-label">{small}</text>
-          <text x={26} y={H - 52} className="m-label">{r.kind === 'square45' ? '45°' : '60°'}</text>
-          <text x={34} y={44} className="m-label">90°</text>
+          {L >= 240 && <>
+            <text x={L * (1 - 44 / H) - 30} y={40} className="m-label">{small}</text>
+            <text x={30} y={H - 52} className="m-label">{r.kind === 'square45' ? '45°' : '60°'}</text>
+            <text x={34} y={44} className="m-label">90°</text>
+          </>}
         </svg>
-        <span className="m-tools" style={{ left: L * 0.18, top: H * 0.38 }}>
+        <span className="m-tools" style={{ left: 0, top: H + 10 }}>
           {angle}
           <button className="r-btn" onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ kind: r.kind === 'square45' ? 'square60' : 'square45' })} aria-label="Cambia squadra" title={r.kind === 'square45' ? 'Passa alla squadra 30/60°' : 'Passa alla squadra 45°'}><Repeat size={13} /></button>
           {rot({ position: 'static' })}{close({ position: 'static' })}
@@ -86,13 +90,13 @@ export default function Ruler() {
   }
 
   // Protractor: the centre is (x, y); 0° on the right, 180° on the left.
-  const R = PROTRACTOR_R;
+  const R = protractorR();
   const ticks: React.ReactNode[] = [];
   for (let d = 0; d <= 180; d++) {
     const t = (d * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
     const len = d % 10 === 0 ? 16 : d % 5 === 0 ? 10 : 5;
     ticks.push(<line key={d} x1={R + c * R} y1={R - s * R} x2={R + c * (R - len)} y2={R - s * (R - len)} />);
-    if (d % 10 === 0) ticks.push(<text key={'t' + d} x={R + c * (R - 28)} y={R - s * (R - 28) + 4} textAnchor="middle">{d}</text>);
+    if (d % (R >= 150 ? 10 : 30) === 0) ticks.push(<text key={'t' + d} x={R + c * (R - 28)} y={R - s * (R - 28) + 4} textAnchor="middle">{d}</text>);
     if (d % 30 === 0 && d > 0 && d < 180) ticks.push(<line key={'g' + d} className="m-guide" x1={R + c * 22} y1={R - s * 22} x2={R + c * (R - 40)} y2={R - s * (R - 40)} />);
   }
   return (
@@ -102,7 +106,7 @@ export default function Ruler() {
         <g className="m-ticks">{ticks}</g>
         <line className="m-centre" x1={R - 8} y1={R} x2={R + 8} y2={R} /><line className="m-centre" x1={R} y1={R - 8} x2={R} y2={R} />
       </svg>
-      <span className="m-tools" style={{ left: R - 52, top: R - 64 }}>{angle}{rot({ position: 'static' })}{close({ position: 'static' })}</span>
+      <span className="m-tools" style={{ left: R - 50, top: R + 10 }}>{angle}{rot({ position: 'static' })}{close({ position: 'static' })}</span>
     </div>
   );
 }

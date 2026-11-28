@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, type PageItem } from '../db';
-import { currentCase, getTools, layersFor, selectTool, type Stroke } from '../ink';
+import { MM_PER_UNIT, currentCase, getTools, layersFor, selectTool, type Stroke } from '../ink';
+import { setRuler } from '../ruler';
 import { pageSize } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
@@ -48,6 +49,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   const eh = (p: InkPageT) => ph(p) + (p.ext?.b ?? 0);
   const maxW = Math.max(...block.pages.map(pw));
   const scale = availW ? (availW / maxW) * zoom : 0;
+  // Measuring tools follow the zoom, so their centimetres always match the sheet.
+  useEffect(() => { if (scale > 0) setRuler({ pxPerMm: scale / MM_PER_UNIT }); }, [scale]);
 
   const setPage = (i: number, p: InkPageT, prev?: Stroke[], lastY?: number) => {
     const b = blockRef.current;

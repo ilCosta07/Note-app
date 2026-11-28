@@ -20,24 +20,30 @@ export function toggleMeasure(kind: MeasureKind) {
   const fresh = !st.on || !sameFamily(st.kind, kind);
   // Open it well inside the screen, over the page (the protractor is placed by its centre).
   const pos = kind === 'protractor'
-    ? { x: Math.max(PROTRACTOR_R + 16, Math.min(innerWidth / 2, 360)), y: Math.min(innerHeight * 0.55, PROTRACTOR_R + 280) }
+    ? { x: Math.max(protractorR() + 16, Math.min(innerWidth / 2, 360)), y: Math.min(innerHeight * 0.6, protractorR() + 280) }
     : { x: Math.max(24, Math.min(160, innerWidth / 6)), y: Math.min(320, innerHeight / 3) };
   setRuler({ on: true, kind, ...(fresh ? { ...pos, a: 0 } : {}) });
 }
 
-/** Sizes in screen pixels. */
-export const SQUARE_LEG = 300;
-export const PROTRACTOR_R = 170;
-export const squareH = (k: MeasureKind) => (k === 'square45' ? SQUARE_LEG : SQUARE_LEG * Math.tan(Math.PI / 6));
+/**
+ * Real sizes, like the objects on a desk: a 15 cm ruler, a 10 cm set square, a 10 cm protractor.
+ * They follow the zoom (pxPerMm), so the centimetres on them always match the sheet; when zoomed a lot
+ * they are cut to the screen, showing the part that fits, still at the right scale.
+ */
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+export const rulerLen = () => clamp(150 * st.pxPerMm, 160, innerWidth - 24);
+export const squareLeg = () => clamp(100 * st.pxPerMm, 140, Math.min(innerWidth, innerHeight) - 60);
+export const protractorR = () => clamp(50 * st.pxPerMm, 110, Math.min(innerWidth / 2, innerHeight / 2) - 20);
+export const squareH = (k: MeasureKind) => (k === 'square45' ? squareLeg() : squareLeg() * Math.tan(Math.PI / 6));
 
 export type Edge = { kind: 'line'; ox: number; oy: number; c: number; s: number } | { kind: 'arc'; cx: number; cy: number; r: number };
 
 /** Straight edges of the current tool, in the tool's own coordinates (from its corner / centre). */
 function localEdges(): ([number, number, number, number])[] {
-  if (st.kind === 'ruler') return [[0, 0, st.len, 0]];
-  if (st.kind === 'protractor') return [[-PROTRACTOR_R, 0, PROTRACTOR_R, 0]];
-  const h = squareH(st.kind);
-  return [[0, 0, SQUARE_LEG, 0], [0, 0, 0, h], [SQUARE_LEG, 0, 0, h]];
+  if (st.kind === 'ruler') return [[0, 0, rulerLen(), 0]];
+  if (st.kind === 'protractor') return [[-protractorR(), 0, protractorR(), 0]];
+  const h = squareH(st.kind), L = squareLeg();
+  return [[0, 0, L, 0], [0, 0, 0, h], [L, 0, 0, h]];
 }
 
 /** If (px, py) is close to an edge of the tool, that edge (the closest one). */
@@ -59,8 +65,9 @@ export function rulerEdge(px: number, py: number, maxDist = 28): Edge | null {
     best = { kind: 'line', ox, oy, c: ux * c - uy * s, s: ux * s + uy * c };
   }
   if (st.kind === 'protractor' && ly <= 4) {
-    const d = Math.abs(Math.hypot(lx, ly) - PROTRACTOR_R);
-    if (d < bestD) best = { kind: 'arc', cx: st.x, cy: st.y, r: PROTRACTOR_R };
+    const R = protractorR();
+    const d = Math.abs(Math.hypot(lx, ly) - R);
+    if (d < bestD) best = { kind: 'arc', cx: st.x, cy: st.y, r: R };
   }
   return best;
 }
