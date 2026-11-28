@@ -1,0 +1,93 @@
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db, matches, newNote, noteText, saveNote, type Note } from '../db';
+import type { View } from '../App';
+
+export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v: View) => void; onBack: () => void }) {
+  const [q, setQ] = useState('');
+  const [tag, setTag] = useState<string | null>(null);
+  const all = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+
+  const tags = useMemo(
+    () => [...new Set(all.filter((n) => !n.deletedAt).flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b)),
+    [all],
+  );
+
+  const notes = all
+    .filter((n) => (trash ? !!n.deletedAt : !n.deletedAt))
+    .filter((n) => !tag || n.tags.includes(tag))
+    .filter((n) => matches(n, q))
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+
+  const create = async () => {
+    const n = newNote();
+    if (tag) n.tags = [tag];
+    await db.notes.put(n);
+    go({ name: 'edit', id: n.id });
+  };
+
+  const emptyTrash = async () => {
+    if (!confirm('Eliminare definitivamente tutte le note nel cestino?')) return;
+    // Hard delete happens locally; once sync exists, it will be sent as a tombstone first.
+    await db.notes.bulkDelete(notes.map((n) => n.id));
+  };
+
+  return (
+    <div className="screen">
+      <header className="bar">
+        {trash ? (
+          <>
+            <button className="icon" onClick={onBack} aria-label="Indietro">←</button>
+            <h1>Cestino</h1>
+            {notes.length > 0 && <button className="text-btn" onClick={emptyTrash}>Svuota</button>}
+          </>
+        ) : (
+          <>
+            <input className="search" type="search" placeholder="Cerca nelle note" value={q} onChange={(e) => setQ(e.target.value)} />
+            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino">🗑</button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni">⚙</button>
+          </>
+        )}
+      </header>
+
+      {!trash && tags.length > 0 && (
+        <div className="chips">
+          <button className={!tag ? 'chip on' : 'chip'} onClick={() => setTag(null)}>Tutte</button>
+          {tags.map((t) => (
+            <button key={t} className={tag === t ? 'chip on' : 'chip'} onClick={() => setTag(tag === t ? null : t)}>#{t}</button>
+          ))}
+        </div>
+      )}
+
+      <main className="grid">
+        {notes.length === 0 && (
+          <p className="empty">{trash ? 'Il cestino è vuoto.' : q || tag ? 'Nessuna nota trovata.' : 'Nessuna nota. Tocca + per crearne una.'}</p>
+        )}
+        {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id })} />)}
+      </main>
+
+      {!trash && <button className="fab" onClick={create} aria-label="Nuova nota">+</button>}
+    </div>
+  );
+}
+
+function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () => void }) {
+  const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
+  const done = checklists.filter((i) => i.done).length;
+  const preview = noteText(note).trim().slice(0, 220);
+  return (
+    <article className={`card c-${note.color}`} onClick={onOpen}>
+      {note.pinned && <span className="pin-mark" title="Fissata">📌</span>}
+      {note.title && <h2>{note.title}</h2>}
+      {preview && <p>{preview}</p>}
+      {!note.title && !preview && <p className="muted">Nota vuota</p>}
+      <footer>
+        {checklists.length > 0 && <span className="muted">☑ {done}/{checklists.length}</span>}
+        {note.tags.map((t) => <span key={t} className="tag">#{t}</span>)}
+        {trash && (
+          <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>Ripristina</button>
+        )}
+      </footer>
+    </article>
+  );
+}

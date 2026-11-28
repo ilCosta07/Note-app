@@ -1,0 +1,188 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { db, noteText, saveNote, uid, type Block, type ChecklistBlock, type Note } from '../db';
+import { COLORS } from './colors';
+
+export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
+  const [note, setNote] = useState<Note | null>(null);
+  const [panel, setPanel] = useState<'none' | 'color' | 'tags'>('none');
+  const pending = useRef<Note | null>(null);
+  const timer = useRef<number>();
+
+  useEffect(() => {
+    db.notes.get(id).then((n) => setNote(n ?? null));
+  }, [id]);
+
+  const flush = () => {
+    window.clearTimeout(timer.current);
+    if (pending.current) { saveNote(pending.current); pending.current = null; }
+  };
+  // Save when leaving the editor or when the app goes to the background.
+  useEffect(() => {
+    const onHide = () => document.hidden && flush();
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      flush();
+      // Don't keep notes that were opened and left empty.
+      db.notes.get(id).then((n) => {
+        if (n && !n.deletedAt && !n.title.trim() && !n.tags.length && !noteText(n).trim()) db.notes.delete(n.id);
+      });
+    };
+  }, [id]);
+
+  const update = (patch: Partial<Note>) => {
+    setNote((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, ...patch };
+      pending.current = next;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(flush, 400);
+      return next;
+    });
+  };
+
+  if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack}>←</button></header></div>;
+
+  const setBlock = (i: number, b: Block) => update({ blocks: note.blocks.map((x, j) => (j === i ? b : x)) });
+  const removeBlock = (i: number) => {
+    const blocks = note.blocks.filter((_, j) => j !== i);
+    update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
+  };
+  const addBlock = (b: Block) => update({ blocks: [...note.blocks, b] });
+
+  const toTrash = async () => {
+    flush();
+    await saveNote({ ...note, deletedAt: Date.now() });
+    onBack();
+  };
+  const deleteForever = async () => {
+    if (!confirm('Eliminare definitivamente questa nota?')) return;
+    pending.current = null;
+    await db.notes.delete(note.id);
+    onBack();
+  };
+
+  const inTrash = !!note.deletedAt;
+
+  return (
+    <div className={`screen editor c-${note.color}`}>
+      <header className="bar">
+        <button className="icon" onClick={onBack} aria-label="Indietro">←</button>
+        <span className="spacer" />
+        {inTrash ? (
+          <>
+            <button className="text-btn" onClick={() => update({ deletedAt: null })}>Ripristina</button>
+            <button className="text-btn danger" onClick={deleteForever}>Elimina</button>
+          </>
+        ) : (
+          <>
+            <button className={note.pinned ? 'icon on' : 'icon'} onClick={() => update({ pinned: !note.pinned })} title="Fissa in alto" aria-label="Fissa in alto">📌</button>
+            <button className="icon" onClick={() => setPanel(panel === 'color' ? 'none' : 'color')} title="Colore" aria-label="Colore">🎨</button>
+            <button className="icon" onClick={() => setPanel(panel === 'tags' ? 'none' : 'tags')} title="Etichette" aria-label="Etichette">#</button>
+            <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino">🗑</button>
+          </>
+        )}
+      </header>
+
+      {panel === 'color' && (
+        <div className="panel colors">
+          {COLORS.map((c) => (
+            <button key={c.id} className={`swatch c-${c.id}${note.color === c.id ? ' on' : ''}`} title={c.label} aria-label={c.label} onClick={() => update({ color: c.id })} />
+          ))}
+        </div>
+      )}
+      {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+
+      <main className="page">
+        <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })} />
+        {note.blocks.map((b, i) =>
+          b.type === 'text' ? (
+            <AutoText key={b.id} value={b.text} autoFocus={note.blocks.length === 1 && !note.title && !b.text}
+              onChange={(text) => setBlock(i, { ...b, text })}
+              onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
+          ) : (
+            <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+          ),
+        )}
+        {!inTrash && (
+          <div className="add-row">
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
+          </div>
+        )}
+        <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
+      </main>
+    </div>
+  );
+}
+
+function AutoText({ value, onChange, onRemove, autoFocus }: { value: string; onChange: (v: string) => void; onRemove?: () => void; autoFocus?: boolean }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+  }, [value]);
+  return (
+    <div className="block">
+      <textarea ref={ref} className="text-block" rows={1} placeholder="Scrivi qui…" value={value} autoFocus={autoFocus}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Backspace' && !value && onRemove) { e.preventDefault(); onRemove(); } }} />
+    </div>
+  );
+}
+
+function Checklist({ block, onChange, onRemove }: { block: ChecklistBlock; onChange: (b: ChecklistBlock) => void; onRemove: () => void }) {
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const setItems = (items: ChecklistBlock['items']) => onChange({ ...block, items });
+  const ordered = [...block.items.filter((i) => !i.done), ...block.items.filter((i) => i.done)];
+
+  return (
+    <div className="block checklist">
+      {ordered.map((it) => (
+        <div key={it.id} className={it.done ? 'check done' : 'check'}>
+          <input type="checkbox" checked={it.done} aria-label="Fatto"
+            onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
+          <input className="check-text" value={it.text} placeholder="Elemento" autoFocus={focusId === it.id}
+            onChange={(e) => setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const nid = uid();
+                const idx = block.items.findIndex((x) => x.id === it.id);
+                const items = [...block.items];
+                items.splice(idx + 1, 0, { id: nid, text: '', done: false });
+                setFocusId(nid);
+                setItems(items);
+              } else if (e.key === 'Backspace' && !it.text) {
+                e.preventDefault();
+                const items = block.items.filter((x) => x.id !== it.id);
+                items.length ? setItems(items) : onRemove();
+              }
+            }} />
+          <button className="icon small" aria-label="Rimuovi" onClick={() => {
+            const items = block.items.filter((x) => x.id !== it.id);
+            items.length ? setItems(items) : onRemove();
+          }}>×</button>
+        </div>
+      ))}
+      <button className="text-btn" onClick={() => { const nid = uid(); setFocusId(nid); setItems([...block.items, { id: nid, text: '', done: false }]); }}>+ Elemento</button>
+    </div>
+  );
+}
+
+function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) => void }) {
+  const [v, setV] = useState('');
+  const add = () => {
+    const t = v.trim().replace(/^#/, '').toLowerCase();
+    if (t && !tags.includes(t)) onChange([...tags, t]);
+    setV('');
+  };
+  return (
+    <div className="panel tags">
+      {tags.map((t) => (
+        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title="Rimuovi">#{t} ×</button>
+      ))}
+      <input placeholder="Nuova etichetta" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+    </div>
+  );
+}

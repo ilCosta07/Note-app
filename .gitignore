@@ -1,0 +1,8 @@
+node_modules
+dist
+android/app/build
+android/build
+android/.gradle
+*.keystore
+.env
+!android/app/notes-signing.jks
