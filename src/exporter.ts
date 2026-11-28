@@ -2,6 +2,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import { normInk, type InkBlock, type InkPage, type Note } from './db';
+import { getFile, renderPdfRegion } from './files';
 import { drawAll, layersFor, MM_PER_UNIT, revealedTapes, strokeLayer, type Layer, type Stroke } from './ink';
 import { autoInk, pageSize, paperIsDark, type PaperSpec } from './paper';
 
@@ -126,6 +127,12 @@ class TextFlow {
   gap(h = 6) { this.y -= h; }
 }
 
+const sources = new Map<string, Promise<PDFDocument | null>>();
+function sourcePdf(hash: string) {
+  if (!sources.has(hash)) sources.set(hash, getFile(hash).then(async (b) => (b ? PDFDocument.load(await b.arrayBuffer(), { ignoreEncryption: true }) : null)).catch(() => null));
+  return sources.get(hash)!;
+}
+
 export async function notePdf(note: Note): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(note.title || 'Nota');
@@ -133,8 +140,11 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const flow = new TextFlow(doc, font, bold);
-  if (note.title) { flow.line(note.title, 18, true); flow.gap(); }
+  // The title goes on the first text page; notes made only of handwriting (or an imported PDF) get no extra page.
+  let titled = !note.title;
+  const title = () => { if (!titled) { titled = true; flow.line(note.title, 18, true); flow.gap(); } };
   for (const b of note.blocks) {
+    if (b.type !== 'ink') title();
     if (b.type === 'text') { for (const para of b.text.split('\n')) flow.line(para); flow.gap(); }
     else if (b.type === 'checklist') { for (const it of b.items) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
     else {
@@ -142,10 +152,14 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
       const blk = normInk(b as InkBlock);
       const { w, h } = pageSize(blk.format, blk.landscape, blk.custom);
       for (const p of blk.pages) {
-        const hu = blk.format === 'infinite' ? inkHeight(p) : h;
-        const wPt = w * PT_PER_UNIT, hPt = hu * PT_PER_UNIT;
+        const hu = blk.format === 'infinite' ? inkHeight(p) : p.h ?? h;
+        const wPt = (p.w ?? w) * PT_PER_UNIT, hPt = hu * PT_PER_UNIT;
         const page = doc.addPage([wPt, hPt]);
-        drawPaper(page, blk.paper, wPt, hPt);
+        if (p.bg) {
+          // The original PDF page, kept as it is (vector text and images), with the writing on top.
+          const src = await sourcePdf(p.bg.file);
+          if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: 0, width: wPt, height: hPt }); }
+        } else drawPaper(page, blk.paper, wPt, hPt);
         drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
       }
     }
@@ -165,14 +179,19 @@ function inkHeight(p: InkPage) {
 export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): Promise<Blob> {
   const blk = normInk(blkRaw);
   const p = blk.pages[pageIndex];
-  const { w, h } = pageSize(blk.format, blk.landscape, blk.custom);
-  const hu = blk.format === 'infinite' ? inkHeight(p) : h;
+  const { w: bw, h } = pageSize(blk.format, blk.landscape, blk.custom);
+  const w = p.w ?? bw;
+  const hu = blk.format === 'infinite' ? inkHeight(p) : p.h ?? h;
   const scale = px / w;
   const c = document.createElement('canvas');
   c.width = px; c.height = Math.round(hu * scale);
   const ctx = c.getContext('2d')!;
   ctx.fillStyle = blk.paper.bg; ctx.fillRect(0, 0, c.width, c.height);
-  drawPaperCanvas(ctx, blk.paper, scale, c.width, c.height);
+  if (p.bg) {
+    const bgc = document.createElement('canvas'); bgc.width = c.width; bgc.height = c.height;
+    await new Promise<void>((res) => { renderPdfRegion(p.bg!.file, p.bg!.page, bgc, c.width, 0, 0, 1); setTimeout(res, 1500); });
+    ctx.drawImage(bgc, 0, 0);
+  } else drawPaperCanvas(ctx, blk.paper, scale, c.width, c.height);
 
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   // Tape is exported covered.

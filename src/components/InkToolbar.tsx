@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -53,7 +53,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // Leave room for the fixed bar at the top of the note.
   useEffect(() => {
     document.documentElement.classList.toggle('topbar-on', !hidden);
-    return () => document.documentElement.classList.remove('topbar-on');
+    return () => document.documentElement.classList.remove('topbar-on', 'reading');
   }, [hidden]);
 
   return (
@@ -72,10 +72,12 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           {sheet && sheet.format !== 'infinite' && <button className={sidebar ? 'tb on' : 'tb'} onClick={onSidebar} title="Pagine" aria-label="Pagine"><PanelLeft size={19} /></button>}
           {sheet && <button className={open === 'paper' ? 'tb on' : 'tb'} onClick={() => toggle('paper')} title={`Foglio: ${paperLabel(sheet.paper)}`} aria-label="Foglio"><Grid3x3 size={19} /></button>}
           <span className="spacer" />
+          <button className="tb" onClick={() => document.documentElement.classList.add('reading')} title="Modalità lettura / presentazione" aria-label="Modalità lettura"><BookOpen size={19} /></button>
           <button className="tb" onClick={() => hide(true)} title="Nascondi barra" aria-label="Nascondi barra"><ChevronUp size={19} /></button>
         </div>
       )}
 
+      <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label="Esci dalla modalità lettura" title="Esci dalla modalità lettura"><X size={18} /></button>
       <PenCaseFloat pc={pc} tool={tool} openTool={() => toggle('tool')} openCase={() => toggle('case')} />
 
       {open !== 'none' && (
@@ -406,6 +408,9 @@ function CaseEditor({ pc }: { pc: PenCase }) {
         {spenSeen === null ? 'Prova: avvicina la S Pen allo schermo e premi il tasto.' : spenSeen ? 'Tasto premuto: rilevato ✓' : 'Tasto rilasciato: funziona ✓'}
       </p>
 
+      <p className="panel-label">Stabilizzazione del tratto: <b>{(st.stabilize ?? 0) === 0 ? 'spenta' : st.stabilize}</b></p>
+      <input className="slider" type="range" min={0} max={10} value={st.stabilize ?? 0} onChange={(e) => setTools({ stabilize: +e.target.value })} aria-label="Stabilizzazione" />
+      <p className="muted small">Rende il tratto più morbido e regolare; più è alta, più la linea "segue" la penna con calma.</p>
       <label className="check-opt">
         <input type="checkbox" checked={st.fingerDraws} onChange={(e) => setTools({ fingerDraws: e.target.checked })} />
         Disegna anche col dito (se disattivo, il dito scorre la pagina e scopre il nastro)

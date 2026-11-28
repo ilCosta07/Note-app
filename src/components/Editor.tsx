@@ -281,7 +281,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
       {!inTrash && currentInk && (
         <InkToolbar sheet={currentInk}
-          onSheet={(paper, format, landscape, custom) => setInk(format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
+          onSheet={(paper, format, landscape, custom) => setInk(currentInk.pages.some((pg) => pg.bg) || format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
           onBlock={(b) => setInk(b)}
           sidebar={sidebar} onSidebar={toggleSidebar}
           zoom={zoom} onZoom={(z) => zoomAt(z)}

@@ -6,8 +6,8 @@ import { markPrefsChanged } from './prefs';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
-export type Kind = 'pen' | 'fountain' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'eraser';
-export type DrawKind = Exclude<Kind, 'eraser'>;
+export type Kind = 'pen' | 'fountain' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'eraser';
+export type DrawKind = Exclude<Kind, 'eraser' | 'laser'>;
 
 export interface Stroke {
   tool: DrawKind;
@@ -41,6 +41,7 @@ export const KINDS: { id: Kind; label: string }[] = [
   { id: 'pencil', label: 'Matita' },
   { id: 'highlighter', label: 'Evidenziatore' },
   { id: 'tape', label: 'Nastro (copri e scopri)' },
+  { id: 'laser', label: 'Puntatore laser' },
   { id: 'eraser', label: 'Gomma' },
 ];
 export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
@@ -94,6 +95,8 @@ export interface ToolState {
   prevToolId: string | null;
   recentColors: string[];
   fingerDraws: boolean;
+  /** Stroke stabilisation, 0 (off) to 10 (strong). */
+  stabilize?: number;
 }
 
 const rid = () => Math.random().toString(36).slice(2, 10);

@@ -37,8 +37,11 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
 
   const { w, h } = pageSize(block.format, block.landscape, block.custom);
   const infinite = block.format === 'infinite';
-  // 100% = the page fills the available width.
-  const scale = availW ? (availW / w) * zoom : 0;
+  // Pages of an imported PDF keep their own size; 100% = the widest page fills the available width.
+  const pw = (p: InkPageT) => p.w ?? w;
+  const ph = (p: InkPageT) => (infinite ? p.height ?? 1100 : p.h ?? h);
+  const maxW = Math.max(...block.pages.map(pw));
+  const scale = availW ? (availW / maxW) * zoom : 0;
 
   const setPage = (i: number, p: InkPageT, prev?: Stroke[], lastY?: number) => {
     const b = blockRef.current;
@@ -47,7 +50,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
       if (infinite && lastY > (p.height ?? 1100) - 300) {
         // The infinite page grows when writing near its end.
         pages = pages.map((x, j) => (j === i ? { ...x, height: (x.height ?? 1100) + 800 } : x));
-      } else if (!infinite && i === pages.length - 1 && lastY > h * AUTO_PAGE_AT) {
+      } else if (!infinite && !p.bg && i === pages.length - 1 && lastY > ph(p) * AUTO_PAGE_AT) {
         // Writing in the last quarter of the last page: a blank page appears underneath.
         pages = [...pages, newPage(false)];
       }
@@ -62,7 +65,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
         <div className="ink-pages-inner">
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i}>
-              <InkPage page={p} width={w} height={infinite ? p.height ?? 1100 : h} scale={scale} paper={block.paper}
+              <InkPage page={p} width={pw(p)} height={ph(p)} scale={scale} paper={block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo} />

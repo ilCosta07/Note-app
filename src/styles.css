@@ -406,3 +406,14 @@ html, body { overflow-x: hidden; }
 .switch:checked { background: var(--accent); } .switch:checked::after { left: 21px; }
 .opts-foot { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 8px; }
 .opts-foot .text-btn { display: inline-flex; align-items: center; gap: 6px; }
+.thumb-stack { position: relative; display: block; }
+.thumb-stack .thumb-canvas { position: absolute; inset: 0; }
+.thumb-canvas.over { border: 0; box-shadow: none; background: transparent; }
+.toast.busy { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 40; box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
+.topbar-on .editor > .panel { margin-top: 46px; position: relative; z-index: 13; }
+/* reading / presentation mode: only the pages (and the pen case, minimised by the user if wanted) */
+.reading-exit { display: none; }
+.reading .editor .bar, .reading .ink-topbar, .reading .bar-show, .reading .editor .title, .reading .add-row, .reading .editor .page > p.muted, .reading .page-foot { display: none !important; }
+.reading.topbar-on .editor .page { padding-top: 8px; }
+.reading .reading-exit { display: grid; place-items: center; position: fixed; top: 10px; right: 10px; z-index: 25; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 80%, transparent); opacity: 0.6; }
+.reading .editor .page { max-width: none; }

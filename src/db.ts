@@ -6,7 +6,13 @@ import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } fr
 export type TextBlock = { id: string; type: 'text'; text: string };
 export type CheckItem = { id: string; text: string; done: boolean };
 export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[] };
-export interface InkPage { id: string; strokes: Stroke[]; /** Only for the infinite page, in page units. */ height?: number }
+export interface InkPage {
+  id: string; strokes: Stroke[];
+  /** Only for the infinite page, in page units. */ height?: number;
+  /** Page of an imported PDF shown under the writing (file id + page number from 1). */ bg?: { file: string; page: number };
+  /** Own size in page units (pages of an imported PDF can differ). */ w?: number; h?: number;
+}
+export interface StoredFile { hash: string; blob: Blob; type: string; size: number; uploaded: 0 | 1 }
 export type InkBlock = {
   id: string; type: 'ink'; paper: PaperSpec; format: PageFormat; landscape?: boolean; pages: InkPage[];
   /** Size in mm for the 'custom' format. */ custom?: { w: number; h: number };
@@ -75,9 +81,11 @@ export interface Note {
 
 class NotesDB extends Dexie {
   notes!: Table<Note, string>;
+  files!: Table<StoredFile, string>;
   constructor() {
     super('note-app');
     this.version(1).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags' });
+    this.version(2).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded' });
   }
 }
 

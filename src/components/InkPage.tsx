@@ -6,6 +6,7 @@ import {
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
+import { renderPdfRegion } from '../files';
 
 interface Props {
   page: InkPageT;
@@ -33,12 +34,15 @@ const BUFFER = 200;
 export default function InkPage({ page, width, height, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
+  const pdf = useRef<HTMLCanvasElement>(null);
+  const cancelPdf = useRef<() => void>();
   const live = useRef<HTMLCanvasElement>(null);
   const cssW = width * scale;
   const cssH = height * scale;
   const auto = autoInk(paper);
   const props = useRef({ page, scale, layers, activeLayer, width, height, auto });
   props.current = { page, scale, layers, activeLayer, width, height, auto };
+  useEffect(() => () => cancelPdf.current?.(), []);
   /** Region currently rendered, in CSS px of this page. */
   const region = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
 
@@ -69,6 +73,19 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     return { x0: reg.x0 / s, y0: reg.y0 / s, x1: reg.x1 / s, y1: reg.y1 / s };
   };
 
+  /** The PDF page under the writing (imported PDFs), drawn sharp for the same region as the ink. */
+  const renderBg = () => {
+    const reg = region.current, c = pdf.current, bg = props.current.page.bg;
+    cancelPdf.current?.();
+    if (!reg || !c || !bg) return;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr));
+    c.height = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
+    c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
+    c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
+    cancelPdf.current = renderPdfRegion(bg.file, bg.page, c, props.current.width * props.current.scale, reg.x0, reg.y0, dpr);
+  };
+
   const render = (strokes = props.current.page.strokes) => {
     const reg = region.current;
     if (!reg || !base.current) return;
@@ -94,6 +111,7 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
       x1: Math.min(r.width, v.x1 + BUFFER), y1: Math.min(r.height, v.y1 + BUFFER),
     };
     render();
+    renderBg();
     clearLive();
   };
 
@@ -108,7 +126,31 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
   }, []);
 
   // ---- input ----
-  const active = useRef<{ id: number; mode: 'draw' | 'erase'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
+  const active = useRef<{ id: number; mode: 'draw' | 'erase' | 'laser'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[]; trail?: number[][] } | null>(null);
+  const laser = useRef<number[][]>([]);
+  const laserRaf = useRef(0);
+  const laserLoop = () => {
+    cancelAnimationFrame(laserRaf.current);
+    const tick = () => {
+      const now = performance.now();
+      const t = active.current?.trail ?? laser.current;
+      laser.current = t.filter((p) => now - p[2] < 700);
+      if (active.current?.trail) active.current.trail = laser.current;
+      if (!region.current || !live.current) return;
+      const ctx = place(live.current, region.current);
+      const sc = props.current.scale;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      for (let i = 1; i < laser.current.length; i++) {
+        const [x0, y0, t0] = laser.current[i - 1], [x1, y1] = laser.current[i];
+        const a = Math.max(0, 1 - (now - t0) / 700);
+        ctx.strokeStyle = `rgba(255,40,40,${a})`; ctx.shadowColor = 'rgba(255,0,0,0.8)'; ctx.shadowBlur = 8;
+        ctx.lineWidth = 5 / sc;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
+      if (laser.current.length || active.current?.mode === 'laser') laserRaf.current = requestAnimationFrame(tick);
+    };
+    tick();
+  };
 
   useEffect(() => {
     // Stop the page from scrolling while the pen (or a drawing finger) is down;
@@ -159,6 +201,12 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     const sc = props.current.scale;
     const eraserR = (eraser ? toolUnits(eraser, sc) : 5 / (210 / 800)) / 2;
     const eraseMode: EraseMode = eraser?.eraseMode ?? 'area';
+    if (tool.kind === 'laser') {
+      // Laser pointer: a glowing trail that fades away, never saved.
+      active.current = { id: e.pointerId, mode: 'laser', eraserR, eraseMode, strokes, before: strokes, trail: [[x, y, performance.now()]] };
+      laserLoop();
+      return;
+    }
     if (erase) {
       active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes };
       eraseAt(x, y);
@@ -223,22 +271,35 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
     for (const ev of events.length ? events : [e.nativeEvent]) {
       const { x, y } = toPage(ev);
+      if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
       if (a.mode === 'erase') eraseAt(x, y);
       else {
         const p = a.stroke!.pts;
-        if (Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) < minStep) continue;
-        p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, Math.round(pressure(ev) * 100) / 100);
+        // Stabilisation: each point moves only part of the way towards the pen, smoothing out the shake.
+        const k = Math.min(0.85, (getTools().stabilize ?? 0) * 0.085);
+        const lx = p[p.length - 3], ly = p[p.length - 2];
+        const sx = lx + (x - lx) * (1 - k), sy = ly + (y - ly) * (1 - k);
+        if (Math.hypot(sx - lx, sy - ly) < minStep) continue;
+        p.push(Math.round(sx * 100) / 100, Math.round(sy * 100) / 100, Math.round(pressure(ev) * 100) / 100);
       }
     }
     if (a.mode === 'draw') drawLive();
   };
+  useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
     active.current = null;
+    if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     clearLive();
     const pg = props.current.page;
+    if (a.mode === 'draw') {
+      // With stabilisation the line lags behind the pen: finish it exactly where the pen lifted.
+      const { x, y } = toPage(e);
+      const p = a.stroke!.pts;
+      if ((getTools().stabilize ?? 0) > 0 && Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > 0.5) p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, p[p.length - 1]);
+    }
     if (a.mode === 'erase') {
       if (a.strokes !== a.before) onChange({ ...pg, strokes: a.strokes }, a.before);
       return;
@@ -249,8 +310,9 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
   };
 
   return (
-    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...paperStyle(paper, scale) }}
+    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg ? { background: '#fff' } : paperStyle(paper, scale)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
+      {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
     </div>

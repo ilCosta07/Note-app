@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { ArrowLeft, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -74,6 +74,28 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
     go({ name: 'edit', id: n.id, secure });
   };
 
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState('');
+  const importPdf = async (file: File) => {
+    setMenu('closed');
+    setBusy('Importo il PDF…');
+    try {
+      const { addFile, getPdf, pdfPageSizes } = await import('../files');
+      const hash = await addFile(file, 'application/pdf');
+      const doc = await getPdf(hash);
+      if (!doc) throw new Error('il file non sembra un PDF valido');
+      const sizes = await pdfPageSizes(doc);
+      const ptPerUnit = (210 / 800) * (72 / 25.4);
+      const blk = newInkBlock({ kind: 'blank', spacing: 5, bg: '#ffffff', line: 'auto', margin: false }, 'custom', false,
+        { w: Math.round((sizes[0].w / 72) * 25.4), h: Math.round((sizes[0].h / 72) * 25.4) });
+      blk.pages = sizes.map((sz, i) => ({ id: crypto.randomUUID(), strokes: [], bg: { file: hash, page: i + 1 }, w: sz.w / ptPerUnit, h: sz.h / ptPerUnit }));
+      setBusy('');
+      await create('text', undefined, { ...newNote(), title: file.name.replace(/\.pdf$/i, ''), blocks: [blk] });
+    } catch (e) {
+      setBusy('Impossibile importare: ' + (e instanceof Error ? e.message : String(e)));
+    }
+  };
+
   const emptyTrash = async () => {
     if (!confirm('Eliminare definitivamente tutte le note nel cestino?')) return;
     await purgeNotes(notes);
@@ -120,6 +142,8 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
         </div>
       )}
 
+      <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importPdf(f); }} />
+      {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <main className="grid">
         {notes.length === 0 && (
@@ -138,6 +162,7 @@ export default function NoteList({ trash, secure = false, go, onBack }: { trash:
                 <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Nota di testo</span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
+                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
               </>
             )}
             {menu === 'paper' && (

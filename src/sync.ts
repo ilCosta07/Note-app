@@ -2,6 +2,7 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { db, type Note } from './db';
+import { setRemote, uploadPending } from './files';
 import { getTools, setTools, type PenCase } from './ink';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from './paper';
 import { markPrefsSynced, prefsDirty, prefsUpdatedAt } from './prefs';
@@ -104,6 +105,7 @@ async function pull() {
 }
 
 async function push() {
+  await uploadPending(supabase, session!.user.id);
   if (prefsDirty()) {
     const at = prefsUpdatedAt();
     const t = getTools();
@@ -140,11 +142,13 @@ export function scheduleSync() {
 export function startSync() {
   supabase.auth.getSession().then(({ data }) => {
     session = data.session;
+    setRemote(session ? { supabase, uid: session.user.id } : null);
     if (session) syncNow(); else emit('off');
   });
   supabase.auth.onAuthStateChange((_e, s) => {
     const changed = s?.user.id !== session?.user.id;
     session = s;
+    setRemote(s ? { supabase, uid: s.user.id } : null);
     if (!s) emit('off');
     else if (changed) syncNow();
   });

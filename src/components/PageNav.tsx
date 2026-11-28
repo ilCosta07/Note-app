@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Copy, FilePlus2, Trash2, X } from 'lucide-react';
 import { uid, type InkBlock, type InkPage } from '../db';
 import { drawAll, layersFor } from '../ink';
 import { autoInk, pageSize, paperStyle } from '../paper';
+import { renderPdfRegion } from '../files';
 import { newPage } from './InkBlock';
 
 const pageEls = (blockId: string) =>
@@ -122,8 +123,16 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
 
 function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const { w, h: ph } = pageSize(block.format, block.landscape, block.custom);
-  const h = block.format === 'infinite' ? page.height ?? 1100 : ph;
+  const { w: bw, h: ph } = pageSize(block.format, block.landscape, block.custom);
+  const w = page.w ?? bw;
+  const h = block.format === 'infinite' ? page.height ?? 1100 : page.h ?? ph;
+  const bgRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!page.bg || !bgRef.current) return;
+    const c = bgRef.current, dpr = window.devicePixelRatio || 1;
+    c.width = 110 * dpr; c.height = h * (110 / w) * dpr;
+    return renderPdfRegion(page.bg.file, page.bg.page, c, 110, 0, 0, dpr);
+  }, [page.bg?.file, page.bg?.page]);
   const W = 110;
   const scale = W / w;
   useEffect(() => {
@@ -135,5 +144,12 @@ function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     drawAll(ctx, page.strokes, autoInk(block.paper), layersFor(block.layers ?? [], page.id).length ? layersFor(block.layers ?? [], page.id) : undefined);
   }, [page.strokes, block.paper, block.layers, scale, h]);
-  return <canvas ref={ref} className="thumb-canvas" style={{ width: W, height: h * scale, ...paperStyle(block.paper, scale) }} />;
+  const size = { width: W, height: h * scale };
+  if (page.bg) return (
+    <span className="thumb-stack" style={size}>
+      <canvas ref={bgRef} className="thumb-canvas" style={size} />
+      <canvas ref={ref} className="thumb-canvas over" style={size} />
+    </span>
+  );
+  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale) }} />;
 }

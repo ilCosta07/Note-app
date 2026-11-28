@@ -1,4 +1,4 @@
-import { Bandage, Brush, Eraser, Highlighter, Pen, Pencil, PenTool, type LucideProps } from 'lucide-react';
+import { Bandage, Brush, Crosshair, Eraser, Highlighter, Pen, Pencil, PenTool, type LucideProps } from 'lucide-react';
 import type { Kind } from '../ink';
 
 const MAP: Record<Kind, React.ComponentType<LucideProps>> = {
@@ -8,6 +8,7 @@ const MAP: Record<Kind, React.ComponentType<LucideProps>> = {
   pencil: Pencil,
   highlighter: Highlighter,
   tape: Bandage,
+  laser: Crosshair,
   eraser: Eraser,
 };
 

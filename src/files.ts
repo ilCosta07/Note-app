@@ -1,0 +1,111 @@
+// Files attached to notes (imported PDFs, later images). Each file is stored once, named by the
+// SHA-256 of its content, so the same PDF imported twice takes space only once. Files are kept on
+// the device and uploaded to Supabase Storage in parts (the free plan accepts up to 50 MB per object).
+import * as pdfjs from 'pdfjs-dist';
+import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { db } from './db';
+
+pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+
+const PART = 40 * 1024 * 1024;
+const BUCKET = 'files';
+
+export async function hashBlob(b: Blob) {
+  const buf = await crypto.subtle.digest('SHA-256', await b.arrayBuffer());
+  return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+/** Keep a file on this device (and queue it for upload). Returns its id. */
+export async function addFile(blob: Blob, type: string) {
+  const hash = await hashBlob(blob);
+  if (!(await db.files.get(hash))) await db.files.put({ hash, blob, type, size: blob.size, uploaded: 0 });
+  return hash;
+}
+
+// ---- remote storage (used by sync.ts) ----
+type Supa = typeof import('./sync').supabase;
+
+export async function uploadPending(supabase: Supa, uid: string) {
+  const pending = await db.files.where('uploaded').equals(0).toArray();
+  for (const f of pending) {
+    const dir = `${uid}/${f.hash}`;
+    const parts = Math.max(1, Math.ceil(f.size / PART));
+    for (let i = 0; i < parts; i++) {
+      const { error } = await supabase.storage.from(BUCKET).upload(`${dir}/part-${i}`, f.blob.slice(i * PART, (i + 1) * PART), { upsert: true, contentType: 'application/octet-stream' });
+      if (error && !/exists/i.test(error.message)) throw error;
+    }
+    const meta = new Blob([JSON.stringify({ size: f.size, type: f.type, parts })], { type: 'application/json' });
+    const { error } = await supabase.storage.from(BUCKET).upload(`${dir}/meta.json`, meta, { upsert: true, contentType: 'application/json' });
+    if (error) throw error;
+    await db.files.update(f.hash, { uploaded: 1 });
+  }
+}
+
+let remote: { supabase: Supa; uid: string } | null = null;
+export const setRemote = (r: typeof remote) => { remote = r; };
+
+/** The file's content: from the device, or downloaded once from the account's storage. */
+export async function getFile(hash: string): Promise<Blob | null> {
+  const local = await db.files.get(hash);
+  if (local) return local.blob;
+  if (!remote) return null;
+  const dir = `${remote.uid}/${hash}`;
+  const m = await remote.supabase.storage.from(BUCKET).download(`${dir}/meta.json`);
+  if (m.error || !m.data) return null;
+  const meta = JSON.parse(await m.data.text()) as { size: number; type: string; parts: number };
+  const chunks: Blob[] = [];
+  for (let i = 0; i < meta.parts; i++) {
+    const r = await remote.supabase.storage.from(BUCKET).download(`${dir}/part-${i}`);
+    if (r.error || !r.data) return null;
+    chunks.push(r.data);
+  }
+  const blob = new Blob(chunks, { type: meta.type });
+  await db.files.put({ hash, blob, type: meta.type, size: meta.size, uploaded: 1 });
+  return blob;
+}
+
+// ---- PDF documents ----
+const docs = new Map<string, Promise<pdfjs.PDFDocumentProxy | null>>();
+export function getPdf(hash: string) {
+  let p = docs.get(hash);
+  if (!p) {
+    p = getFile(hash).then(async (b) => (b ? pdfjs.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise : null)).catch(() => null);
+    docs.set(hash, p);
+    p.then((d) => { if (!d) docs.delete(hash); });
+  }
+  return p;
+}
+
+/** Page sizes of a PDF, in points. */
+export async function pdfPageSizes(doc: pdfjs.PDFDocumentProxy) {
+  const sizes: { w: number; h: number }[] = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const pg = await doc.getPage(i);
+    const v = pg.getViewport({ scale: 1 });
+    sizes.push({ w: v.width, h: v.height });
+  }
+  return sizes;
+}
+
+/**
+ * Draw part of a PDF page into a canvas: the page is shown `cssW` CSS pixels wide, and the canvas
+ * covers the region starting at (x0, y0) of it. Returns a function that cancels the drawing.
+ */
+export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number) {
+  let task: { cancel: () => void; promise: Promise<void> } | null = null;
+  let cancelled = false;
+  (async () => {
+    const doc = await getPdf(hash);
+    if (!doc || cancelled) return;
+    const page = await doc.getPage(pageNo);
+    if (cancelled) return;
+    const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
+    try { await task.promise; } catch { /* cancelled */ }
+  })();
+  return () => { cancelled = true; task?.cancel(); };
+}
