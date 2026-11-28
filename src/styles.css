@@ -492,3 +492,33 @@ html, body { overflow-x: hidden; }
 .gesture-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
 .free-scroll .ink-pages-inner { padding: 8vh 40vw 40vh; }
 .free-scroll .ink-pages { overflow: auto; }
+
+/* ---- lasso selection, shapes, items, ruler ---- */
+.page-items { position: absolute; inset: 0; pointer-events: none; }
+.item { position: absolute; object-fit: contain; transform-origin: center; user-select: none; }
+.item.sticky { box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); padding: 0.6em; overflow: hidden; color: #222; line-height: 1.3; white-space: pre-wrap; word-break: break-word; border-radius: 2px; }
+.sticky-empty { opacity: 0.45; }
+.item.loading { background: rgb(0 0 0 / 0.06); }
+.sel-box { position: absolute; border: 1.5px dashed #1f6feb; background: rgb(31 111 235 / 0.04); cursor: move; touch-action: none; z-index: 3; }
+.sel-handle { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #1f6feb; touch-action: none; }
+.sel-handle.scale { right: -10px; bottom: -10px; cursor: nwse-resize; }
+.sel-handle.rotate { left: calc(50% - 11px); top: -34px; width: 22px; height: 22px; display: grid; place-items: center; color: #1f6feb; cursor: grab; }
+.sel-bar { position: absolute; z-index: 4; display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
+.sel-bar button { width: 36px; height: 36px; border: 0; background: transparent; border-radius: 8px; display: grid; place-items: center; color: var(--text); }
+.sel-bar button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sel-colors { position: absolute; top: 48px; left: 0; display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; }
+.shape-edit { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.shape-handle { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; border: 2.5px solid #1f6feb; pointer-events: auto; touch-action: none; cursor: grab; }
+.shape-label { position: absolute; transform: translate(-50%, -50%); background: #1f6feb; color: #fff; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.shape-label.len { background: rgb(0 0 0 / 0.65); }
+.shape-done { position: absolute; pointer-events: auto; transform: translateX(-50%); border: 0; background: #1f6feb; color: #fff; border-radius: 10px; padding: 6px 12px; font-weight: 600; }
+.stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.sticker { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 6px; }
+.sticker img { width: 100%; aspect-ratio: 1; display: block; }
+.ruler { position: fixed; z-index: 18; height: 56px; transform-origin: 0 0; background: rgb(240 244 252 / 0.82); border: 1px solid #8aa4d6; border-radius: 4px; box-shadow: 0 3px 12px rgb(0 0 0 / 0.18); touch-action: none; backdrop-filter: blur(1px); }
+.r-ticks { position: absolute; inset: 0; overflow: hidden; }
+.r-tick { position: absolute; top: 0; width: 1px; background: #33415c; }
+.r-tick b { position: absolute; top: 18px; left: 3px; font-size: 10px; color: #33415c; font-weight: 600; }
+.r-angle { position: absolute; right: 64px; bottom: 6px; font-size: 11px; color: #33415c; font-weight: 600; }
+.r-rot, .r-close { position: absolute; bottom: 6px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid #8aa4d6; background: #fff; display: grid; place-items: center; color: #33415c; }
+.r-rot { right: 34px; } .r-close { right: 6px; }

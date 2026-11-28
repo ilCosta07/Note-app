@@ -12,6 +12,15 @@ export interface InkPage {
   /** Page of an imported PDF shown under the writing (file id + page number from 1). */ bg?: { file: string; page: number };
   /** Own size in page units (pages of an imported PDF can differ). */ w?: number; h?: number;
   /** Extra writing space added to the right / bottom of the page, in page units. */ ext?: { r?: number; b?: number };
+  /** Objects placed on the page: sticky notes, images, stickers. */ items?: PageItem[];
+}
+export interface PageItem {
+  id: string;
+  type: 'sticky' | 'image' | 'sticker';
+  x: number; y: number; w: number; h: number; rot?: number;
+  text?: string; color?: string;   // sticky notes
+  file?: string;                   // images (file id)
+  sticker?: string;                // built-in sticker name
 }
 export interface StoredFile { hash: string; blob: Blob; type: string; size: number; uploaded: 0 | 1 }
 export type InkBlock = {

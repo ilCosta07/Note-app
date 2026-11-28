@@ -1,7 +1,8 @@
 // Export a note as PDF (real page sizes, vector ink) or a page as PNG, then share / save it.
 import { Capacitor } from '@capacitor/core';
-import { LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
-import { normInk, type InkBlock, type InkPage, type Note } from './db';
+import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
+import { stickerSrc } from './stickers';
+import { normInk, type InkBlock, type InkPage, type Note, type PageItem } from './db';
 import { getFile, renderPdfRegion } from './files';
 import { drawAll, layersFor, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, pageSize, paperIsDark, type PaperSpec } from './paper';
@@ -27,6 +28,12 @@ function strokePath(p: number[]) {
   return d + ` L ${p[(n - 1) * 3]} ${p[(n - 1) * 3 + 1]}`;
 }
 
+function straightPath(p: number[]) {
+  let d = `M ${p[0]} ${p[1]}`;
+  for (let i = 3; i < p.length; i += 3) d += ` L ${p[i]} ${p[i + 1]}`;
+  return d;
+}
+
 function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: number, top: number) {
   const color = hex(s.color === 'ink' ? auto : s.color);
   const alpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha;
@@ -44,7 +51,7 @@ function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: numbe
   } else {
     let w = s.size;
     if (s.pressure !== false && s.tool === 'pencil') { let t = 0; for (let i = 2; i < p.length; i += 3) t += p[i]; w = s.size * (0.5 + t / (p.length / 3)); }
-    page.drawSvgPath(strokePath(p), { ...opts, borderWidth: w });
+    page.drawSvgPath(s.shape && s.shape.kind !== 'ellipse' ? straightPath(p) : strokePath(p), { ...opts, borderWidth: w });
   }
 }
 
@@ -128,6 +135,49 @@ class TextFlow {
   gap(h = 6) { this.y -= h; }
 }
 
+// ---- page items (sticky notes, images, stickers) ----
+async function pngOf(src: string, w: number, h: number): Promise<Uint8Array | null> {
+  const img = new Image();
+  img.src = src;
+  try { await img.decode(); } catch { return null; }
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+  const b = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+  return b ? new Uint8Array(await b.arrayBuffer()) : null;
+}
+async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt: number, font: PDFFont) {
+  for (const it of items) {
+    const w = it.w * PT_PER_UNIT, h = it.h * PT_PER_UNIT;
+    // PDF rotates around the corner; place the corner so the item turns around its centre.
+    const th = (-(it.rot ?? 0) * Math.PI) / 180;
+    const cx = it.x * PT_PER_UNIT + w / 2, cy = hPt - it.y * PT_PER_UNIT - h / 2;
+    const x = cx - (Math.cos(th) * w / 2 - Math.sin(th) * h / 2), y = cy - (Math.sin(th) * w / 2 + Math.cos(th) * h / 2);
+    const rotate = degrees(-(it.rot ?? 0));
+    if (it.type === 'sticky') {
+      page.drawRectangle({ x, y, width: w, height: h, color: hex(it.color ?? '#fff3a3'), rotate });
+      const size = 13 * PT_PER_UNIT;
+      if (!it.rot) {
+        let ty = y + h - size * 1.4;
+        for (const line of safe(it.text ?? '').split('\n')) {
+          if (ty < y) break;
+          page.drawText(line, { x: x + size * 0.6, y: ty, size, font, color: rgb(0.13, 0.13, 0.13), maxWidth: w - size * 1.2 });
+          ty -= size * 1.35;
+        }
+      }
+      continue;
+    }
+    let src = '';
+    if (it.type === 'sticker') src = stickerSrc(it.sticker);
+    else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
+    if (!src) continue;
+    const png = await pngOf(src, Math.min(1600, w * 3), Math.min(1600, h * 3));
+    if (!png) continue;
+    const im = await doc.embedPng(png);
+    page.drawImage(im, { x, y, width: w, height: h, rotate });
+  }
+}
+
 const sources = new Map<string, Promise<PDFDocument | null>>();
 function sourcePdf(hash: string) {
   if (!sources.has(hash)) sources.set(hash, getFile(hash).then(async (b) => (b ? PDFDocument.load(await b.arrayBuffer(), { ignoreEncryption: true }) : null)).catch(() => null));
@@ -164,6 +214,7 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
           const src = await sourcePdf(p.bg.file);
           if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
         } else drawPaper(page, blk.paper, wPt, hPt);
+        if (p.items?.length) await drawItems(doc, page, p.items, hPt, font);
         drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
       }
     }

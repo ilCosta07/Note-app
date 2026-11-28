@@ -6,6 +6,12 @@ import {
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
+import { pointInPolygon, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
+import { rulerEdge, setRuler, snapToEdge } from '../ruler';
+import { uid, type PageItem } from '../db';
+import Items from './Items';
+import { clipboard, SelectionBox, ShapeEditor } from './Selection';
+import { useState } from 'react';
 import { renderPdfRegion } from '../files';
 
 interface Props {
@@ -25,6 +31,11 @@ interface Props {
   onActivate: () => void;
   onUndo: () => void;
 }
+
+type Active = {
+    id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number;
+};
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
 const BUFFER = 200;
@@ -128,7 +139,11 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
   }, []);
 
   // ---- input ----
-  const active = useRef<{ id: number; mode: 'draw' | 'erase' | 'laser'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[]; trail?: number[][] } | null>(null);
+  const active = useRef<Active | null>(null);
+  // Lasso selection / shape being edited on this page.
+  const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
+  const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
+  const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
   const laserLoop = () => {
@@ -214,6 +229,11 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
       laserLoop();
       return;
     }
+    if (tool.kind === 'lasso' && !erase) {
+      setSel(null); setShapeEdit(null);
+      active.current = { id: e.pointerId, mode: 'lasso', eraserR, eraseMode, strokes, before: strokes, poly: [[x, y]] };
+      return;
+    }
     if (erase) {
       active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes };
       eraseAt(x, y);
@@ -222,7 +242,23 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
         tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure,
         pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
       };
-      active.current = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes };
+      // Near the ruler, the line follows its edge.
+      const edge = rulerEdge(e.clientX, e.clientY);
+      if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
+      setRuler({ pxPerMm: sc / (210 / 800) });
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      active.current = a;
+      // Draw and hold the pen still: the line becomes a neat shape.
+      if (!edge && tool.kind !== 'highlighter' && tool.kind !== 'tape') a.hold = window.setInterval(() => {
+        const cur = active.current;
+        if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
+        const sh = recognize(cur.stroke!.pts);
+        clearInterval(cur.hold);
+        if (!sh) return;
+        cur.shaped = true;
+        cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
+        drawLive();
+      }, 100);
       drawLive();
     }
   };
@@ -276,9 +312,15 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
     if (!a || a.id !== e.pointerId) return;
     const events = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
+    if (a.mode === 'draw') {
+      if (a.shaped) return; // already turned into a shape
+      if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }
+    }
     for (const ev of events.length ? events : [e.nativeEvent]) {
-      const { x, y } = toPage(ev);
+      let { x, y } = toPage(ev);
+      if (a.edge) { const [sx, sy] = snapToEdge(a.edge, ev.clientX, ev.clientY); const r = sheet.current!.getBoundingClientRect(); x = (sx - r.left) / props.current.scale; y = (sy - r.top) / props.current.scale; }
       if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
+      if (a.mode === 'lasso') { a.poly!.push([x, y]); continue; }
       if (a.mode === 'erase') eraseAt(x, y);
       else {
         const p = a.stroke!.pts;
@@ -291,21 +333,94 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
       }
     }
     if (a.mode === 'draw') drawLive();
+    if (a.mode === 'lasso') drawLasso(a.poly!);
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
+
+  const drawLasso = (poly: Pt[]) => {
+    if (!region.current || !live.current) return;
+    const ctx = place(live.current, region.current);
+    const sc = props.current.scale;
+    ctx.strokeStyle = '#1f6feb'; ctx.lineWidth = 1.5 / sc; ctx.setLineDash([6 / sc, 4 / sc]);
+    ctx.fillStyle = 'rgba(31,111,235,0.06)';
+    ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+  };
+
+  // ---- selection ----
+  const mineLayer = (s: Stroke) => strokeLayer(s) === props.current.activeLayer || (props.current.activeLayer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
+  const finishLasso = (poly: Pt[]) => {
+    const pg = props.current.page;
+    let len = 0; for (let i = 1; i < poly.length; i++) len += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+    if (len < 12 / props.current.scale) {
+      // A tap: edit the shape under it, if any.
+      const [x, y] = poly[0];
+      const hit = [...pg.strokes].reverse().find((s) => s.shape && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
+      if (hit) setShapeEdit(hit);
+      return;
+    }
+    const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly));
+    const items = (pg.items ?? []).filter((i) => pointInPolygon(i.x + i.w / 2, i.y + i.h / 2, poly));
+    if (strokes.length || items.length) setSel({ strokes, items });
+  };
+  /** Put the changed strokes/items in place of the selected ones (or remove them, or add new ones). */
+  const replaceSel = (strokes: Stroke[], items: PageItem[], keep = false, add = false) => {
+    const pg = props.current.page;
+    const old = sel ?? { strokes: [], items: [] };
+    let ns: Stroke[];
+    if (add) ns = [...pg.strokes, ...strokes];
+    else if (strokes.length === old.strokes.length) { const m = new Map(old.strokes.map((s, i) => [s, strokes[i]])); ns = pg.strokes.map((s) => m.get(s) ?? s); }
+    else { const gone = new Set(old.strokes); ns = [...pg.strokes.filter((s) => !gone.has(s)), ...strokes]; }
+    const oldIds = new Set(old.items.map((i) => i.id));
+    const ni = add ? [...(pg.items ?? []), ...items] : [...(pg.items ?? []).filter((i) => !oldIds.has(i.id)), ...items];
+    setPreview(null);
+    onChange({ ...pg, strokes: ns, items: ni.length ? ni : undefined }, pg.strokes);
+    setSel(keep || add ? { strokes, items } : null);
+  };
+  // Preview while dragging the selection.
+  useLayoutEffect(() => {
+    if (!sel) { render(); return; }
+    if (!preview) { render(); return; }
+    const m = new Map(sel.strokes.map((s, i) => [s, preview.strokes[i]]));
+    render(props.current.page.strokes.map((s) => m.get(s) ?? s));
+  }, [preview]);
+
+  // Paste and insert (sticky notes, stickers, images) on this page.
+  useEffect(() => {
+    const onIns = (ev: Event) => {
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem };
+      if (d.pageId !== props.current.page.id) return;
+      const pg = props.current.page;
+      const v = visible();
+      const cx = ((v.x0 + v.x1) / 2) / props.current.scale, cy = ((v.y0 + v.y1) / 2) / props.current.scale;
+      if (d.paste) {
+        const strokes = clipboard.strokes.map((s) => ({ ...s, pts: s.pts.map((n, i) => (i % 3 === 2 ? n : n + 20)), layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
+        const items = clipboard.items.map((i) => ({ ...i, id: uid(), x: i.x + 20, y: i.y + 20 }));
+        onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items] }, pg.strokes);
+        setSel({ strokes, items });
+      } else if (d.item) {
+        const it = { ...d.item, x: cx - d.item.w / 2, y: cy - d.item.h / 2 };
+        onChange({ ...pg, items: [...(pg.items ?? []), it] }, pg.strokes);
+        setSel({ strokes: [], items: [it] });
+      }
+    };
+    addEventListener('ink-insert', onIns);
+    return () => removeEventListener('ink-insert', onIns);
+  }, []);
 
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
     active.current = null;
+    if (a.hold) clearInterval(a.hold);
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
+    if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
     clearLive();
     const pg = props.current.page;
     if (a.mode === 'draw') {
       // With stabilisation the line lags behind the pen: finish it exactly where the pen lifted.
       const { x, y } = toPage(e);
       const p = a.stroke!.pts;
-      if ((getTools().stabilize ?? 0) > 0 && Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > 0.5) p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, p[p.length - 1]);
+      if (!a.shaped && !a.edge && (getTools().stabilize ?? 0) > 0 && Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > 0.5) p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, p[p.length - 1]);
     }
     if (a.mode === 'erase') {
       if (a.strokes !== a.before) onChange({ ...pg, strokes: a.strokes }, a.before);
@@ -320,8 +435,23 @@ export default function InkPage({ page, width, height, bgWidth, scale, paper, la
     <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
+      {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
+      {sel && (
+        <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items}
+          onPreview={(st, it) => setPreview({ strokes: st, items: it })}
+          onCommit={(st, it, keep) => replaceSel(st, it, keep)}
+          onAdd={(st, it) => replaceSel(st, it, false, true)}
+          onEditText={(it) => { const t = prompt('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
+          onClose={() => setSel(null)} />
+      )}
+      {shapeEdit && (
+        <ShapeEditor scale={scale} stroke={shapeEdit}
+          onPreview={(n) => render(props.current.page.strokes.map((s) => (s === shapeEdit ? n : s)))}
+          onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
+          onClose={() => setShapeEdit(null)} />
+      )}
     </div>
   );
 }

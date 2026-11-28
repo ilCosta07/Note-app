@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, Maximize2, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -10,6 +10,10 @@ import {
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon } from './icons';
+import { getRuler, setRuler, useRuler } from '../ruler';
+import { STICKERS } from '../stickers';
+import { STICKY_COLORS } from './Items';
+import { clipboard } from './Selection';
 import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -31,7 +35,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -54,6 +58,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
   const [bar, setBar] = useState<string[]>(loadBarItems);
+  const rulerOn = useRuler().on;
   const [pos, setPos] = useState<BarPos>(() => { try { return (localStorage.getItem('toolbarPos') as BarPos) || 'top'; } catch { return 'top'; } });
   const savePos = (p: BarPos) => { setPos(p); try { localStorage.setItem('toolbarPos', p); } catch { /* ignore */ } };
   // Gestures and other screens can show / hide the bar.
@@ -71,6 +76,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'layers', label: 'Livelli', icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
     { id: 'pages', label: 'Pagine (barra laterale)', icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
+    { id: 'insert', label: 'Inserisci', icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => setRuler({ on: !getRuler().on }), on: rulerOn, show: !!sheet },
     { id: 'extend', label: 'Allarga la pagina', icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
     { id: 'reading', label: 'Modalità lettura', icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
@@ -108,7 +115,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -117,6 +124,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
             {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
+            {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'more' && (
               <div className="more-list">
                 {items.filter((it) => it.show && !bar.includes(it.id)).map((it) => (
@@ -232,7 +240,7 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title="Portapenne: tocca per aprire, trascina per spostare">
         <KindIcon kind={tool.kind} size={22} />
-        {tool.kind !== 'eraser' && <span className="dot-color" style={{ background: tool.color === 'ink' ? 'var(--text)' : tool.color }} />}
+        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? 'var(--text)' : tool.color }} />}
       </div>
     );
   }
@@ -252,7 +260,7 @@ function ToolButton({ t, on, onClick }: { t: PenTool; on: boolean; onClick: () =
   return (
     <button className={on ? 'pen-btn on' : 'pen-btn'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? ' — tocca di nuovo per le opzioni' : ''}`} aria-label={kindLabel(t.kind)}>
       <KindIcon kind={t.kind} size={19} />
-      {t.kind !== 'eraser' && <span className="dot-color" style={{ background: color }} />}
+      {!['eraser', 'lasso', 'laser'].includes(t.kind) && <span className="dot-color" style={{ background: color }} />}
     </button>
   );
 }
@@ -522,6 +530,44 @@ function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
           <button className="text-btn" onClick={() => set(undefined)}>Togli lo spazio extra</button>
         </div>
       )}
+    </>
+  );
+}
+
+/** Insert on the current page: sticky note, sticker, own image; paste what was copied. */
+function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
+  const { page: i } = useCurrentPage(block.id);
+  const pageId = block.pages[Math.min(i, block.pages.length - 1)].id;
+  const file = useRef<HTMLInputElement>(null);
+  const send = (detail: object) => { dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, ...detail } })); onDone(); };
+  const id = () => Math.random().toString(36).slice(2, 10);
+  const addImage = async (f: File) => {
+    const { addFile } = await import('../files');
+    const hash = await addFile(f, f.type || 'image/png');
+    const img = new Image();
+    img.src = URL.createObjectURL(f);
+    await img.decode().catch(() => {});
+    const w = 300, h = img.naturalWidth ? (300 * img.naturalHeight) / img.naturalWidth : 200;
+    send({ item: { id: id(), type: 'image', file: hash, x: 0, y: 0, w, h } });
+  };
+  return (
+    <>
+      <p className="panel-label">Post-it</p>
+      <div className="sw-row">
+        {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label="Post-it"
+          onClick={() => { const t = prompt('Testo del post-it', ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
+        <StickyNote size={18} className="muted" />
+      </div>
+      <p className="panel-label">Adesivi</p>
+      <div className="stickers">
+        {STICKERS.map((st) => <button key={st.id} className="sticker" title={st.label} aria-label={st.label} onClick={() => send({ item: { id: id(), type: 'sticker', sticker: st.id, x: 0, y: 0, w: 90, h: 90 } })}><img src={st.src} alt="" /></button>)}
+      </div>
+      <div className="row">
+        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> Immagine o adesivo tuo</button>
+        <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> Incolla</button>
+      </div>
+      <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addImage(f); }} />
+      <p className="muted small">Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.</p>
     </>
   );
 }

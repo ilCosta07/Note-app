@@ -10,6 +10,7 @@ import InkBlock, { runSPenAction } from './InkBlock';
 import { currentCase, getTools, onSPen, selectTool } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
+import Ruler from './Ruler';
 import { PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
@@ -333,6 +334,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
+      {currentInk && <Ruler />}
       {currentInk && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
       {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
       {!inTrash && currentInk && (

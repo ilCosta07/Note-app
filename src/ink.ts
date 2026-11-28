@@ -6,8 +6,8 @@ import { markPrefsChanged } from './prefs';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
-export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'eraser';
-export type DrawKind = Exclude<Kind, 'eraser' | 'laser'>;
+export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'lasso' | 'eraser';
+export type DrawKind = Exclude<Kind, 'eraser' | 'laser' | 'lasso'>;
 
 export interface Stroke {
   tool: DrawKind;
@@ -21,6 +21,8 @@ export interface Stroke {
   pts: number[];
   /** Layer id (missing = the first layer). */
   layer?: string;
+  /** For recognised shapes: the geometry, so corners and angles can be edited later. */
+  shape?: import('./geometry').Shape;
 }
 
 export interface Layer {
@@ -44,6 +46,7 @@ export const KINDS: { id: Kind; label: string }[] = [
   { id: 'highlighter', label: 'Evidenziatore' },
   { id: 'tape', label: 'Nastro (copri e scopri)' },
   { id: 'laser', label: 'Puntatore laser' },
+  { id: 'lasso', label: 'Lazo (seleziona)' },
   { id: 'eraser', label: 'Gomma' },
 ];
 export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
@@ -122,11 +125,11 @@ export function defaultCases(): PenCase[] {
   return [
     {
       id: rid(), name: 'Appunti', spen: 'eraser',
-      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }],
+      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1)],
     },
     {
       id: rid(), name: 'Presentazioni', spen: 'undo',
-      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }],
+      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }, t('lasso', '', 1)],
     },
   ];
 }
@@ -134,7 +137,11 @@ export function defaultCases(): PenCase[] {
 const load = (): ToolState => {
   try {
     const s = JSON.parse(localStorage.getItem('penCases') || 'null') as ToolState | null;
-    if (s?.cases?.length) return s;
+    if (s?.cases?.length) {
+      // Pen cases made before the lasso existed get one.
+      for (const c of s.cases) if (!c.tools.some((x) => x.kind === 'lasso')) c.tools.push({ id: rid(), kind: 'lasso', color: '', mm: 1, pressure: false });
+      return s;
+    }
   } catch { /* ignore */ }
   const cases = defaultCases();
   return { cases, caseId: cases[0].id, toolId: cases[0].tools[0].id, prevToolId: null, recentColors: [], fingerDraws: true };
@@ -239,11 +246,14 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     ctx.lineWidth = width(s, avgPressure(p), usePressure);
     ctx.beginPath();
     ctx.moveTo(p[0], p[1]);
-    for (let i = 1; i < n - 1; i++) {
+    // Recognised shapes keep sharp corners: straight segments, no smoothing.
+    if (s.shape && s.shape.kind !== 'ellipse') for (let i = 1; i < n; i++) ctx.lineTo(p[i * 3], p[i * 3 + 1]);
+    else for (let i = 1; i < n - 1; i++) {
       const x = p[i * 3], y = p[i * 3 + 1];
       ctx.quadraticCurveTo(x, y, (x + p[i * 3 + 3]) / 2, (y + p[i * 3 + 4]) / 2);
     }
     ctx.lineTo(p[(n - 1) * 3], p[(n - 1) * 3 + 1]);
+    if (s.shape?.kind === 'polygon') ctx.lineJoin = 'miter';
     ctx.stroke();
     if (s.tool === 'tape' && revealedTapes.has(s)) {
       ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke();
