@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
@@ -17,6 +17,7 @@ import WebSnapshot, { snapshotPage } from './WebSnapshot';
 import { isVideo, linkClipboard, normalizeUrl } from '../links';
 import { hwAvailable, recognizeStrokes } from '../textrec';
 import { MoveSheet } from './Folders';
+import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
@@ -33,7 +34,7 @@ export interface EditorPaneProps {
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
-  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move'>('none');
+  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -350,6 +351,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         </div>
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+      {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={(v) => { flush(); setNote({ ...v }); pending.current = { ...v }; flush(); setPanel('none'); }} />}
       {panel === 'move' && <MoveSheet note={note} onMove={(folder) => { update({ folder }); setPanel('none'); }} onClose={() => setPanel('none')} />}
       {panel === 'export' && (
         <div className="panel">
@@ -364,6 +366,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); }
             }}><ImageDown size={16} /> Pagina {curPage + 1} come immagine</button>
           )}
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting('Creo il documento Word…'); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> Word (.docx)</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> Testo (.txt)</button>
+          <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> Cronologia versioni</button>
           <span className="muted small">{exporting || 'Le pagine a mano mantengono il formato reale (A4, A3…), quindi si stampano in scala. Dal menu di condivisione puoi salvare, inviare o stampare.'}</span>
         </div>
       )}

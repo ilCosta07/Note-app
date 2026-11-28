@@ -103,10 +103,12 @@ export interface Note {
 class NotesDB extends Dexie {
   notes!: Table<Note, string>;
   files!: Table<StoredFile, string>;
+  versions!: Table<{ id?: number; noteId: string; at: number; note: Note }, number>;
   constructor() {
     super('note-app');
     this.version(1).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags' });
     this.version(2).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded' });
+    this.version(3).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded', versions: '++id, noteId, at' });
   }
 }
 
@@ -147,8 +149,21 @@ export function newNote(kind: NoteKind = 'text', paper?: PaperSpec, format?: Pag
 }
 
 export async function saveNote(note: Note) {
-  await db.notes.put(await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 }));
+  const stored = await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 });
+  await db.notes.put(stored);
+  await keepVersion(stored);
   onLocalChange();
+}
+
+/** Version history (on this device): a copy at most every 10 minutes while editing, the last 30 per note. */
+const VERSION_EVERY = 10 * 60_000, VERSIONS_KEPT = 30;
+async function keepVersion(n: Note) {
+  if (n.purged) return;
+  const last = await db.versions.where('noteId').equals(n.id).last();
+  if (last && n.updatedAt - last.at < VERSION_EVERY) { await db.versions.update(last.id!, { note: n, at: last.at }); return; }
+  await db.versions.add({ noteId: n.id, at: n.updatedAt, note: n });
+  const all = await db.versions.where('noteId').equals(n.id).primaryKeys();
+  if (all.length > VERSIONS_KEPT) await db.versions.bulkDelete(all.slice(0, all.length - VERSIONS_KEPT));
 }
 
 /** Stored form of a note: encrypted notes keep their content only in `enc`. */

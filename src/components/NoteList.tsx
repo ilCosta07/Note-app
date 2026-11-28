@@ -96,6 +96,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   };
 
   const fileInput = useRef<HTMLInputElement>(null);
+  const officeInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
   const importPdf = async (file: File) => {
     setMenu('closed');
@@ -183,6 +184,14 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
       {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
 
+      <input ref={officeInput} type="file" accept=".docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0]; e.target.value = '';
+          if (!f) return;
+          setMenu('closed'); setBusy('Importo il file…');
+          try { const { importOffice } = await import('../officeimport'); const n = await importOffice(f, setBusy); setBusy(''); await create('text', undefined, n); }
+          catch (err) { setBusy('Impossibile importare: ' + (err instanceof Error ? err.message : String(err))); }
+        }} />
       <input ref={fileInput} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importPdf(f); }} />
       {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
@@ -208,6 +217,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
+                <button onClick={() => officeInput.current?.click()}><FileUp size={20} /><span className="mi">Importa Word o PowerPoint<small>Pagine e diapositive su cui scrivere</small></span></button>
                 <button onClick={() => { const y = Number(prompt('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)))); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda collegata<small>Anno, mesi e settimane collegati</small></span></button>
                 {!secure && <button onClick={newFolder}><FolderPlus size={20} /><span className="mi">{folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}</span></button>}
               </>
