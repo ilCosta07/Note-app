@@ -4,6 +4,7 @@ import { db, saveNote, type Note } from '../db';
 import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, FOLDER_ICONS, getOrgs, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
 import { useFileUrl } from './Items';
+import { ask, confirmAsk } from '../dialogs';
 
 /** Cover background for a folder: preset pattern in the folder colour, or an own photo. */
 function useCover(f: Folder): React.CSSProperties {
@@ -21,7 +22,7 @@ export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: num
       <div className="folder-cover" style={cover}><span className="folder-badge" style={{ color: f.color }}><FolderIcon name={f.icon} size={18} /></span></div>
       <div className="folder-info">
         <b>{f.name}</b>
-        <span className="muted small">{count} note{subs ? ` · ${subs} ${subs === 1 ? 'sezione' : 'sezioni'}` : ''}</span>
+        <span className="muted small">{count === 1 ? '1 nota' : `${count} note`}{subs ? ` · ${subs} ${subs === 1 ? 'sezione' : 'sezioni'}` : ''}</span>
       </div>
       <button className="icon small folder-more" onClick={(e) => { e.stopPropagation(); onEdit(); }} aria-label="Modifica cartella"><MoreVertical size={16} /></button>
     </article>
@@ -39,7 +40,10 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
   const parents = orgs.folders.filter((x) => !inside.has(x.id));
   const remove = async () => {
     const own = notes.filter((n) => n.folder === f.id);
-    if (!confirm(`Eliminare la cartella "${f.name}"? Le sue ${own.length} note e le sottocartelle passano ${f.parent ? 'alla cartella superiore' : 'nella schermata principale'}; nessuna nota viene eliminata.`)) return;
+    const subs = orgs.folders.filter((x) => x.parent === f.id).length;
+    const where = f.parent ? 'nella cartella superiore' : 'nella schermata principale';
+    const what = [own.length ? (own.length === 1 ? 'la nota' : `le ${own.length} note`) : '', subs ? (subs === 1 ? 'la sottocartella' : `le ${subs} sottocartelle`) : ''].filter(Boolean).join(' e ');
+    if (!await confirmAsk(`Eliminare la cartella “${f.name}”?` + (what ? `\n${what[0].toUpperCase() + what.slice(1)} che contiene passa${own.length + subs > 1 ? 'no' : ''} ${where}: nessuna nota viene eliminata.` : ''))) return;
     for (const n of own) await saveNote({ ...n, folder: f.parent ?? undefined });
     deleteFolder(f.id);
     onDeleted();
@@ -108,7 +112,7 @@ export function TagSheet({ tags, onClose }: { tags: string[]; onClose: () => voi
   const orgs = useOrgs();
   const [open, setOpen] = useState<string | null>(null);
   const rename = async (t: string) => {
-    const n = prompt('Nuovo nome dell’etichetta', t)?.trim().replace(/^#/, '').toLowerCase();
+    const n = (await ask('Nuovo nome dell’etichetta', t))?.trim().replace(/^#/, '').toLowerCase();
     if (!n || n === t) return;
     for (const note of await db.notes.toArray()) if (note.tags.includes(t)) await saveNote({ ...note, tags: [...new Set(note.tags.map((x) => (x === t ? n : x)))] });
     if (orgs.tags[t]) { setTagMeta(n, orgs.tags[t]); setTagMeta(t, null); }

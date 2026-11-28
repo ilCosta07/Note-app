@@ -35,7 +35,7 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     transform: it.rot ? `rotate(${it.rot}deg)` : undefined,
   };
   if (it.type === 'link') {
-    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: Math.max(11, 13 * scale) }}><LinkChip compact label={it.text ?? 'Collegamento'} url={it.url} target={it.target} /></div>;
+    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: Math.max(8, 13 * scale) }}><LinkChip compact label={it.text ?? 'Collegamento'} url={it.url} target={it.target} /></div>;
   }
   if (it.type === 'sticky') {
     return (

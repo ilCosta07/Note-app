@@ -20,6 +20,7 @@ import xml from 'highlight.js/lib/languages/xml';
 import matlab from 'highlight.js/lib/languages/matlab';
 import { Copy, Minus, Plus, Trash2 } from 'lucide-react';
 import type { CodeBlock, TableBlock } from '../db';
+import { confirmAsk } from '../dialogs';
 
 const LANGS: [string, string, unknown][] = [
   ['python', 'Python', python], ['javascript', 'JavaScript', javascript], ['typescript', 'TypeScript', typescript], ['java', 'Java', java],
@@ -31,7 +32,7 @@ for (const [id, , def] of LANGS) hljs.registerLanguage(id, def as Parameters<typ
 export const CODE_LANGS = LANGS.map(([id, label]) => ({ id, label }));
 
 /** Code with syntax colours: a transparent text box over the highlighted copy. */
-export function CodeEditor({ block, onChange, onRemove }: { block: CodeBlock; onChange: (b: CodeBlock) => void; onRemove: () => void }) {
+export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: CodeBlock; onChange: (b: CodeBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const html = useMemo(() => {
     try { return hljs.highlight(block.code + '\n', { language: block.lang, ignoreIllegals: true }).value; } catch { return block.code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!); }
@@ -45,11 +46,11 @@ export function CodeEditor({ block, onChange, onRemove }: { block: CodeBlock; on
         </select>
         <span className="spacer" />
         <button className="icon small" onClick={() => navigator.clipboard?.writeText(block.code)} title="Copia codice" aria-label="Copia codice"><Copy size={15} /></button>
-        <button className="icon small" onClick={() => confirm('Eliminare il blocco di codice?') && onRemove()} title="Elimina" aria-label="Elimina blocco"><Trash2 size={15} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk('Eliminare il blocco di codice?')) && onRemove()} title="Elimina" aria-label="Elimina blocco"><Trash2 size={15} /></button>
       </div>
       <div className="code-area">
         <pre className="hljs" aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
-        <textarea ref={ta} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder="Scrivi il codice…"
+        <textarea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder="Scrivi il codice…"
           onChange={(e) => onChange({ ...block, code: e.target.value })}
           onKeyDown={(e) => {
             // Tab inserts spaces instead of leaving the box.
@@ -65,7 +66,7 @@ export function CodeEditor({ block, onChange, onRemove }: { block: CodeBlock; on
 }
 
 /** Simple table: type in the cells, add or remove rows and columns. */
-export function TableEditor({ block, onChange, onRemove }: { block: TableBlock; onChange: (b: TableBlock) => void; onRemove: () => void }) {
+export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: TableBlock; onChange: (b: TableBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const [focus, setFocus] = useState<[number, number] | null>(null);
   const rows = block.rows, cols = rows[0]?.length ?? 0;
   const setCell = (r: number, c: number, v: string) => onChange({ ...block, rows: rows.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) });
@@ -82,7 +83,7 @@ export function TableEditor({ block, onChange, onRemove }: { block: TableBlock; 
               <tr key={r} className={r === 0 && block.header ? 'th' : ''}>
                 {row.map((cell, c) => (
                   <td key={c}>
-                    <textarea rows={1} value={cell} onFocus={() => setFocus([r, c])}
+                    <textarea rows={1} value={cell} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
                       onChange={(e) => { setCell(r, c, e.target.value); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} />
                   </td>
                 ))}
@@ -98,7 +99,7 @@ export function TableEditor({ block, onChange, onRemove }: { block: TableBlock; 
         {focus && <button className="text-btn" onClick={() => { delCol(focus[1]); setFocus(null); }}><Minus size={14} /> Colonna</button>}
         <label className="check-opt"><input type="checkbox" checked={!!block.header} onChange={(e) => onChange({ ...block, header: e.target.checked })} />Intestazione</label>
         <span className="spacer" />
-        <button className="icon small" onClick={() => confirm('Eliminare la tabella?') && onRemove()} aria-label="Elimina tabella"><Trash2 size={15} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk('Eliminare la tabella?')) && onRemove()} aria-label="Elimina tabella"><Trash2 size={15} /></button>
       </div>
     </div>
   );

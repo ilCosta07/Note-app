@@ -4,6 +4,7 @@ import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, typ
 import { currentCase, getTools, layersFor, selectTool, type Stroke } from '../ink';
 import { pageSize } from '../paper';
 import InkPage from './InkPage';
+import { confirmAsk } from '../dialogs';
 
 interface Props {
   block: InkBlockT;
@@ -63,7 +64,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     // Undo restores the page's strokes and its objects (sticky notes, images, stickers) together.
     onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev, items: b.pages[i]?.items } : undefined);
   };
-  const deleteSheet = () => { if (confirm('Eliminare questo foglio a mano?')) onRemove(); };
+  const deleteSheet = async () => { if (await confirmAsk('Eliminare questo foglio a mano?')) onRemove(); };
 
   return (
     <div className="block ink-block" ref={wrap}>

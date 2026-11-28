@@ -66,6 +66,8 @@ export default function App() {
     history.pushState({ depth: stackRef.current.length }, '');
     if (v.name === 'edit') addTab(v.id);
     setStack((s) => [...s, v]);
+    // A new screen starts from its top.
+    requestAnimationFrame(() => window.scrollTo(0, 0));
   };
   const showTab = (id: string) => {
     if (id === sideId) setSideId(null);
@@ -112,6 +114,16 @@ export default function App() {
     return () => removeEventListener('share-in', check);
   }, []);
   const [timerSheet, setTimerSheet] = useState(false);
+  // Esc (keyboard on PC) closes the sheet on top.
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('.dlg-backdrop')) return;
+      const bd = [...document.querySelectorAll('.sheet-backdrop, .fab-backdrop')].pop();
+      if (bd) { bd.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); bd.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  }, []);
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
   return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}</>;

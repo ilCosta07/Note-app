@@ -10,6 +10,7 @@ import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
 import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
 import { getTheme, hasPin, setPin, setTheme, THEMES, type Theme } from '../settings';
+import { ask, confirmAsk, notify } from '../dialogs';
 
 export default function SettingsView({ onBack, go }: { onBack: () => void; go: (v: View) => void }) {
   const { config: secureCfg } = useSecure();
@@ -20,10 +21,10 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
   const choose = (t: Theme) => { setTheme(t); setT(t); };
 
   const newPin = async () => {
-    const a = prompt('Nuovo PIN (da 4 a 8 cifre)');
+    const a = await ask('Nuovo PIN (da 4 a 8 cifre)', '', { secret: true, numeric: true });
     if (!a) return;
-    if (!/^\d{4,8}$/.test(a)) return alert('Il PIN deve avere da 4 a 8 cifre.');
-    if (prompt('Ripeti il PIN') !== a) return alert('I due PIN non coincidono.');
+    if (!/^\d{4,8}$/.test(a)) return void notify('Il PIN deve avere da 4 a 8 cifre.');
+    if ((await ask('Ripeti il PIN', '', { secret: true, numeric: true })) !== a) return void notify('I due PIN non coincidono.');
     await setPin(a);
     setPinOn(true);
     setMsg('PIN impostato.');
@@ -106,7 +107,7 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
         </section>
         <Account />
         <ResetSecure />
-        <p className="muted small">Note {import.meta.env.VITE_APP_VERSION ?? '0.9'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
+        <p className="muted small">Note {import.meta.env.VITE_APP_VERSION ?? '1.0'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
         {msg && <p className="toast">{msg}</p>}
       </main>
     </div>
@@ -136,7 +137,7 @@ function Account() {
         <p className="muted small">{STATE_LABEL[state]}{state === 'error' && lastError ? `: ${translate(lastError)}` : ''}</p>
         <div className="row">
           <button className="btn" disabled={busy} onClick={() => run(syncNow)}>Sincronizza ora</button>
-          <button className="btn" disabled={busy} onClick={() => confirm('Uscire? Le note restano su questo dispositivo.') && run(signOut)}>Esci</button>
+          <button className="btn" disabled={busy} onClick={async () => (await confirmAsk('Uscire dall’account? Le note restano su questo dispositivo.', { ok: 'Esci' })) && run(signOut)}>Esci</button>
         </div>
       </section>
     );

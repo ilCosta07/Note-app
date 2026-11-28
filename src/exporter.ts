@@ -44,10 +44,16 @@ function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: numbe
   const opts = { x: 0, y: top, scale: PT_PER_UNIT, borderColor: color, borderOpacity: alpha, borderLineCap: cap };
   const p = s.pts;
   if (segmented && p.length > 6) {
-    // Variable width: one short segment per point pair.
-    for (let i = 3; i < p.length; i += 3) {
-      const w = inkWidth(s, (p[i - 1] + p[i + 2]) / 2, usePressure) * nib(s, p[i - 3], p[i - 2], p[i], p[i + 1]);
-      page.drawSvgPath(`M ${p[i - 3]} ${p[i - 2]} L ${p[i]} ${p[i + 1]}`, { ...opts, borderWidth: w });
+    // Variable width: one short curved piece per point (same smoothing as on screen).
+    const n = p.length / 3;
+    let sx = p[0], sy = p[1];
+    for (let i = 1; i < n; i++) {
+      const x = p[i * 3], y = p[i * 3 + 1];
+      const last = i === n - 1;
+      const ex = last ? x : (x + p[i * 3 + 3]) / 2, ey = last ? y : (y + p[i * 3 + 4]) / 2;
+      const w = inkWidth(s, p[i * 3 + 2], usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
+      page.drawSvgPath(last ? `M ${sx} ${sy} L ${ex} ${ey}` : `M ${sx} ${sy} Q ${x} ${y} ${ex} ${ey}`, { ...opts, borderWidth: w });
+      sx = ex; sy = ey;
     }
   } else {
     let w = s.size;
@@ -115,7 +121,8 @@ async function drawPaperAny(doc: PDFDocument, page: PDFPage, spec: PaperSpec, wP
 
 // ---- text blocks ----
 /** Standard PDF fonts only know Western characters: replace anything else. */
-const safe = (t: string) => t.replace(/[^\x09\x0a\x20-\x7e\xa0-\xff€‘’“”–—•…]/gu, '?');
+const SUBST: Record<string, string> = { '→': '->', '←': '<-', '⇒': '=>', '′': "'", '″': '"', '✓': 'v', '≤': '<=', '≥': '>=', '≠': '!=', '\t': '    ' };
+const safe = (t: string) => t.replace(/[→←⇒′″✓≤≥≠\t]/g, (c) => SUBST[c]).replace(/[^\x0a\x20-\x7e\xa0-\xff€‘’“”–—•…]/gu, '?');
 
 class TextFlow {
   page: PDFPage | null = null;
@@ -126,21 +133,56 @@ class TextFlow {
   private readonly M = 20 * PT_PER_MM;
   private newPage() { this.page = this.doc.addPage([this.W, this.H]); this.y = this.H - this.M; }
   end() { this.page = null; }
-  line(text: string, size = 11, bold = false, indent = 0) {
-    const f = bold ? this.bold : this.font;
-    const maxW = this.W - 2 * this.M - indent;
-    const words = safe(text).split(/(\s+)/);
-    let cur = '';
+  mono: PDFFont | null = null;
+  private wrap(text: string, f: PDFFont, size: number, maxW: number) {
     const out: string[] = [];
-    for (const w of words) {
-      const t = cur + w;
-      if (f.widthOfTextAtSize(t, size) > maxW && cur.trim()) { out.push(cur); cur = w.trimStart(); } else cur = t;
+    for (const para of safe(text).split('\n')) {
+      let cur = '';
+      for (const w of para.split(/(\s+)/)) {
+        const t = cur + w;
+        if (f.widthOfTextAtSize(t, size) > maxW && cur.trim()) { out.push(cur); cur = w.trimStart(); } else cur = t;
+      }
+      out.push(cur);
     }
-    out.push(cur);
-    for (const l of out) {
-      if (!this.page || this.y - size * 1.4 < this.M) this.newPage();
+    return out;
+  }
+  private room(h: number) { if (!this.page || this.y - h < this.M) this.newPage(); }
+  line(text: string, size = 11, bold = false, indent = 0, color = rgb(0.11, 0.11, 0.13)) {
+    const f = bold ? this.bold : this.font;
+    for (const l of this.wrap(text, f, size, this.W - 2 * this.M - indent)) {
+      this.room(size * 1.4);
       this.y -= size * 1.4;
-      this.page!.drawText(l, { x: this.M + indent, y: this.y, size, font: f, color: rgb(0.11, 0.11, 0.13) });
+      this.page!.drawText(l, { x: this.M + indent, y: this.y, size, font: f, color });
+    }
+  }
+  /** A table with borders; each cell wraps its text. */
+  table(rows: string[][], header: boolean) {
+    const cols = Math.max(1, ...rows.map((r) => r.length));
+    const cw = (this.W - 2 * this.M) / cols, size = 10, lh = size * 1.35, pad = 4;
+    rows.forEach((r, ri) => {
+      const f = header && ri === 0 ? this.bold : this.font;
+      const cells = Array.from({ length: cols }, (_, ci) => this.wrap(r[ci] ?? '', f, size, cw - 2 * pad));
+      const h = Math.max(...cells.map((c) => c.length)) * lh + 2 * pad;
+      this.room(h);
+      const top = this.y;
+      if (header && ri === 0) this.page!.drawRectangle({ x: this.M, y: top - h, width: cw * cols, height: h, color: rgb(0.92, 0.94, 0.98) });
+      cells.forEach((c, ci) => {
+        const x = this.M + ci * cw;
+        this.page!.drawRectangle({ x, y: top - h, width: cw, height: h, borderColor: rgb(0.75, 0.77, 0.8), borderWidth: 0.6 });
+        c.forEach((l, li) => this.page!.drawText(l, { x: x + pad, y: top - pad - (li + 1) * lh + 3, size, font: f, color: rgb(0.11, 0.11, 0.13) }));
+      });
+      this.y = top - h;
+    });
+  }
+  /** Code: monospaced on a light grey band. */
+  code(text: string) {
+    const f = this.mono!, size = 9.5, lh = size * 1.4;
+    const lines = this.wrap(text.replace(/\t/g, '    '), f, size, this.W - 2 * this.M - 12);
+    for (const l of lines) {
+      this.room(lh);
+      this.page!.drawRectangle({ x: this.M, y: this.y - lh, width: this.W - 2 * this.M, height: lh, color: rgb(0.95, 0.95, 0.96) });
+      this.y -= lh;
+      this.page!.drawText(l, { x: this.M + 6, y: this.y + 3.5, size, font: f, color: rgb(0.15, 0.15, 0.2) });
     }
   }
   gap(h = 6) { this.y -= h; }
@@ -175,11 +217,20 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
       // Text lines are placed in the note's own (rotated) frame, measured from its centre.
       const c = Math.cos(th), sn = Math.sin(th);
       let ly = h / 2 - size * 1.4;
-      for (const line of safe(it.text ?? '').split('\n')) {
-        if (ly < -h / 2) break;
+      const lines: string[] = [];
+      for (const para of safe(it.text ?? '').split('\n')) {
+        let cur = '';
+        for (const word of para.split(' ')) {
+          const t = cur ? cur + ' ' + word : word;
+          if (font.widthOfTextAtSize(t, size) > w - size * 1.2 && cur) { lines.push(cur); cur = word; } else cur = t;
+        }
+        lines.push(cur);
+      }
+      for (const line of lines) {
+        if (ly < -h / 2 + size * 0.4) break;
         const lx = -w / 2 + size * 0.6;
-        page.drawText(line, { x: cx + lx * c - ly * sn, y: cy + lx * sn + ly * c, size, font, color: rgb(0.13, 0.13, 0.13), maxWidth: w - size * 1.2, rotate });
-        ly -= size * 1.35;
+        page.drawText(line, { x: cx + lx * c - ly * sn, y: cy + lx * sn + ly * c, size, font, color: rgb(0.13, 0.13, 0.13), rotate });
+        ly -= size * 1.3;
       }
       continue;
     }
@@ -207,14 +258,19 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const flow = new TextFlow(doc, font, bold);
+  flow.mono = await doc.embedFont(StandardFonts.Courier);
   // The title goes on the first text page; notes made only of handwriting (or an imported PDF) get no extra page.
   let titled = !note.title;
   const title = () => { if (!titled) { titled = true; flow.line(note.title, 18, true); flow.gap(); } };
   for (const b of note.blocks) {
     if (b.type !== 'ink') title();
-    if (b.type === 'text') { for (const para of b.text.split('\n')) flow.line(para); flow.gap(); }
-    else if (b.type === 'checklist') { for (const it of b.items) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
-    else {
+    if (b.type === 'text') { if (b.text.trim()) { for (const para of b.text.split('\n')) flow.line(para); flow.gap(); } }
+    else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
+    else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { flow.table(b.rows, !!b.header); flow.gap(10); } }
+    else if (b.type === 'code') { if (b.code.trim()) { flow.code(b.code); flow.gap(10); } }
+    else if (b.type === 'link') { flow.line(b.url ? `${b.label} (${b.url})` : b.label, 11, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
+    else if (b.type === 'web') { flow.line(`Pagina web: ${b.title}`, 11, true); flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
+    else if (b.type === 'ink') {
       flow.end(); // handwritten pages start on their own page, at their real size
       const blk = normInk(b as InkBlock);
       const { w, h } = pageSize(blk.format, blk.landscape, blk.custom);
@@ -270,6 +326,36 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
   } else drawPaperCanvas(ctx, blk.paper, scale, c.width, c.height);
 
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  // Sticky notes, pictures, stickers and links: under the ink, as on screen.
+  for (const it of p.items ?? []) {
+    ctx.save();
+    ctx.translate(it.x + it.w / 2, it.y + it.h / 2);
+    if (it.rot) ctx.rotate((it.rot * Math.PI) / 180);
+    ctx.translate(-it.w / 2, -it.h / 2);
+    if (it.type === 'sticky') {
+      ctx.fillStyle = it.color ?? '#fff3a3'; ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.fillRect(0, 0, it.w, it.h); ctx.shadowColor = 'transparent';
+      ctx.fillStyle = '#222'; ctx.font = '13px system-ui, sans-serif'; ctx.textBaseline = 'top';
+      let y = 8;
+      for (const para of (it.text ?? '').split('\n')) {
+        let line = '';
+        for (const word of para.split(' ')) {
+          const t = line ? line + ' ' + word : word;
+          if (ctx.measureText(t).width > it.w - 16 && line) { ctx.fillText(line, 8, y); y += 17; line = word; } else line = t;
+        }
+        ctx.fillText(line, 8, y); y += 17;
+        if (y > it.h - 12) break;
+      }
+    } else if (it.type === 'link') {
+      ctx.fillStyle = '#1e6feb'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.fillText(it.text ?? '', 4, 6);
+    } else {
+      let src = '';
+      if (it.type === 'sticker') src = stickerSrc(it.sticker);
+      else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
+      if (src) { const img = new Image(); img.src = src; try { await img.decode(); ctx.drawImage(img, 0, 0, it.w, it.h); } catch { /* skip */ } }
+    }
+    ctx.restore();
+  }
   // Tape is exported covered.
   const tapes = p.strokes.filter((s) => s.tool === 'tape' && revealedTapes.has(s));
   tapes.forEach((t) => revealedTapes.delete(t));

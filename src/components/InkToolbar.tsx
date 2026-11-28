@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -22,6 +22,7 @@ const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-bl
 import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
+import { ask, confirmAsk, notify } from '../dialogs';
 
 interface Props {
   sheet: InkBlock | null;
@@ -152,7 +153,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <p className="panel-label">Posizione della barra</p>
               <div className="seg full">
                 {(['top', 'bottom', 'left', 'right'] as BarPos[]).map((p) => (
-                  <button key={p} className={pos === p ? 'on' : ''} onClick={() => savePos(p)}>{{ top: 'In alto', bottom: 'In basso', left: 'A sinistra', right: 'A destra' }[p]}</button>
+                  <button key={p} className={pos === p ? 'on' : ''} onClick={() => savePos(p)}>{{ top: 'Sopra', bottom: 'Sotto', left: 'Sinistra', right: 'Destra' }[p]}</button>
                 ))}
               </div>
               <CustomizeBar items={items} bar={bar} onChange={saveBar} />
@@ -184,7 +185,7 @@ function CustomizeBar({ items, bar, onChange }: { items: BarItem[]; bar: string[
       <div className="more-list">
         {all.map((it) => (
           <div key={it.id} className="cust-row">
-            <span className="more-ic">{it.icon}</span>
+            <span className="more-ic">{it.id === 'zoom' ? <ZoomIn size={19} /> : it.icon}</span>
             <span className="cust-label">{it.label}</span>
             {bar.includes(it.id) && <>
               <button className="icon small" onClick={() => move(it.id, -1)} aria-label="Sposta prima"><ArrowUp size={15} /></button>
@@ -334,10 +335,10 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   const counts = new Map<string, number>();
   for (const pg of block.pages) for (const s of pg.strokes) counts.set(s.layer ?? 'base', (counts.get(s.layer ?? 'base') ?? 0) + 1);
   const move = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= layers.length) return; const ls = [...layers]; [ls[i], ls[j]] = [ls[j], ls[i]]; set(ls); };
-  const remove = (id: string) => {
+  const remove = async (id: string) => {
     if (layers.length === 1) return;
     const n = counts.get(id) ?? 0;
-    if (n && !confirm(`Eliminare il livello e i suoi ${n} tratti?`)) return;
+    if (n && !(await confirmAsk(`Eliminare il livello e i suoi ${n} tratti?`))) return;
     const left = layers.filter((l) => l.id !== id);
     onChange({ ...block, layers: left, activeLayer: block.activeLayer === id ? left[left.length - 1].id : block.activeLayer,
       pages: block.pages.map((p) => ({ ...p, strokes: p.strokes.filter((s) => (s.layer ?? 'base') !== id) })) });
@@ -353,8 +354,8 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
             <button className="icon small" onClick={() => upd(l.id, { visible: !l.visible })} aria-label={l.visible ? 'Nascondi' : 'Mostra'} title={l.visible ? 'Nascondi' : 'Mostra'}>
               {l.visible ? <Eye size={17} /> : <EyeOff size={17} />}
             </button>
-            <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={() => { const n = prompt('Nome del livello', l.name); if (n) upd(l.id, { name: n }); }}>
-              {l.name} <small className="muted">{l.pageId ? `solo pagina ${pageNo(l.pageId)}` : 'tutta la nota'} · {counts.get(l.id) ?? 0} tratti</small>
+            <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask('Nome del livello', l.name); if (n) upd(l.id, { name: n }); }}>
+              {l.name} <small className="muted">{l.pageId ? `solo pagina ${pageNo(l.pageId)}` : 'tutta la nota'} · {(counts.get(l.id) ?? 0) === 1 ? '1 tratto' : `${counts.get(l.id) ?? 0} tratti`}</small>
             </button>
             <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label="Trasparenza"
               onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={`Opacità ${Math.round(l.opacity * 100)}%`} />
@@ -369,7 +370,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
         {block.format !== 'infinite' && block.pages.length > 1 && curPage && (
           <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> Solo su questa pagina ({curIdx + 1})</button>
         )}
-        <button className="btn" onClick={() => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && prompt('Nome del livello', l.name); if (l && n) upd(l.id, { name: n }); }}>Rinomina</button>
+        <button className="btn" onClick={async () => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && await ask('Nome del livello', l.name); if (l && n) upd(l.id, { name: n }); }}>Rinomina</button>
       </div>
     </>
   );
@@ -478,16 +479,16 @@ function CaseEditor({ pc }: { pc: PenCase }) {
   useEffect(() => onSPen((down) => setSpenSeen(down)), []);
 
   const choose = (c: PenCase) => setTools({ caseId: c.id, toolId: c.tools[0].id, prevToolId: null });
-  const create = () => {
-    const name = prompt('Nome del nuovo portapenne', 'Nuovo portapenne');
+  const create = async () => {
+    const name = await ask('Nome del nuovo portapenne', 'Nuovo portapenne');
     if (!name) return;
     const c: PenCase = { id: Math.random().toString(36).slice(2, 10), name, spen: 'eraser', tools: currentCase().tools.map((t) => ({ ...t, id: Math.random().toString(36).slice(2, 10) })) };
     setTools({ cases: [...st.cases, c] });
     choose(c);
   };
-  const rename = () => { const name = prompt('Nuovo nome', pc.name); if (name) updateCase({ ...pc, name }); };
-  const remove = () => {
-    if (st.cases.length <= 1 || !confirm(`Eliminare il portapenne "${pc.name}"?`)) return;
+  const rename = async () => { const name = await ask('Nuovo nome del portapenne', pc.name); if (name) updateCase({ ...pc, name }); };
+  const remove = async () => {
+    if (st.cases.length <= 1 || !(await confirmAsk(`Eliminare il portapenne "${pc.name}"?`))) return;
     const left = st.cases.filter((c) => c.id !== pc.id);
     setTools({ cases: left, caseId: left[0].id, toolId: left[0].tools[0].id, prevToolId: null });
   };
@@ -514,7 +515,7 @@ function CaseEditor({ pc }: { pc: PenCase }) {
 
       <p className="panel-label">Stabilizzazione del tratto: <b>{(st.stabilize ?? 0) === 0 ? 'spenta' : st.stabilize}</b></p>
       <input className="slider" type="range" min={0} max={10} value={st.stabilize ?? 0} onChange={(e) => setTools({ stabilize: +e.target.value })} aria-label="Stabilizzazione" />
-      <p className="muted small">Rende il tratto più morbido e regolare; più è alta, più la linea "segue" la penna con calma.</p>
+      <p className="muted small">Rende il tratto più morbido e regolare; più è alta, più la linea “segue” la penna con calma.</p>
       <label className="check-opt">
         <input type="checkbox" checked={st.fingerDraws} onChange={(e) => setTools({ fingerDraws: e.target.checked })} />
         Disegna anche col dito (se disattivo, il dito scorre la pagina e scopre il nastro)
@@ -570,8 +571,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <p className="panel-label">Post-it</p>
       <div className="sw-row">
         {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label="Post-it"
-          onClick={() => { const t = prompt('Testo del post-it', ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
-        <StickyNote size={18} className="muted" />
+          onClick={async () => { const t = await ask('Testo del post-it', ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
       </div>
       <p className="panel-label">Adesivi</p>
       <div className="stickers">
@@ -579,8 +579,8 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       </div>
       <p className="panel-label">Collegamenti</p>
       <div className="row">
-        <button className="btn" onClick={() => { const u = prompt('Indirizzo del sito o del video'); if (!u) return; const url = normalizeUrl(u); const label = prompt('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, '')) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> Link a sito o video</button>
-        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); alert('Collegamento a questa pagina copiato: incollalo in un\'altra nota da Inserisci.'); onDone(); }}><Link2 size={16} /> Copia link a questa pagina</button>
+        <button className="btn" onClick={async () => { const u = await ask('Indirizzo del sito o del video'); if (!u) return; const url = normalizeUrl(u); const label = (await ask('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, ''))) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> Link a sito o video</button>
+        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); void notify('Collegamento a questa pagina copiato: incollalo in un\'altra nota da Inserisci.'); onDone(); }}><Link2 size={16} /> Copia link a questa pagina</button>
         {linkClipboard && <button className="btn" onClick={() => send({ link: true })}><Link2 size={16} /> Incolla collegamento</button>}
         {linkClipboard && clipboard.strokes.length > 0 && <button className="btn" onClick={() => send({ link: true, excerpt: true })}><Link2 size={16} /> Incolla estratto con collegamento</button>}
       </div>

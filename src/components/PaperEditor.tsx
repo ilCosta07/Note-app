@@ -13,7 +13,7 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
       <div className="paper-presets">
         {PAPER_PRESETS.map((p) => (
           <button key={p.label} className={JSON.stringify(p.spec) === JSON.stringify(value) ? 'preset on' : 'preset'} onClick={() => onChange(p.spec)}>
-            <span className="preset-sample" style={paperStyle(p.spec, 0.25)} />
+            <span className="preset-sample" style={paperStyle(p.spec, p.spec.kind === 'millimeter' ? 0.8 : 0.25)} />
             <span>{p.label}</span>
           </button>
         ))}

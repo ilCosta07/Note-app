@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Presentation, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -16,6 +16,7 @@ import FolderIcon from './FolderIcon';
 import { FolderCard, FolderSheet, TagSheet } from './Folders';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
+import { ask, confirmAsk } from '../dialogs';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
@@ -77,9 +78,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template' | 'custom'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
-  const newFolder = () => {
+  const newFolder = async () => {
     setMenu('closed');
-    const name = prompt(folder ? 'Nome della sottocartella (o sezione)' : 'Nome della cartella (o quaderno)');
+    const name = await ask(folder ? 'Nome della sottocartella (o sezione)' : 'Nome della cartella (o quaderno)');
     if (!name) return;
     saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
   };
@@ -112,7 +113,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   };
 
   const emptyTrash = async () => {
-    if (!confirm('Eliminare definitivamente tutte le note nel cestino?')) return;
+    if (!(await confirmAsk('Eliminare definitivamente tutte le note nel cestino?', { ok: 'Svuota' }))) return;
     await purgeNotes(notes);
   };
 
@@ -137,7 +138,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         ) : (
           <>
             <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>Note</span>
-            <input className="search" type="search" placeholder="Cerca nelle note" value={q} onChange={(e) => onSearch(e.target.value)} />
+            <input className="search" type="search" placeholder="Cerca" value={q} onChange={(e) => onSearch(e.target.value)} />
             {config?.access.visible && <button className="icon" onClick={openSecure} aria-label="Cartella sicura" title="Cartella sicura"><ShieldCheck size={20} /></button>}
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
@@ -207,8 +208,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa PDF<small>Per scriverci sopra</small></span></button>
-                <button onClick={() => officeInput.current?.click()}><FileUp size={20} /><span className="mi">Importa Word o PowerPoint<small>Pagine e diapositive su cui scrivere</small></span></button>
-                <button onClick={() => { const y = Number(prompt('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)))); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda collegata<small>Anno, mesi e settimane collegati</small></span></button>
+                <button onClick={() => officeInput.current?.click()}><Presentation size={20} /><span className="mi">Importa Word o PowerPoint<small>Pagine e diapositive su cui scrivere</small></span></button>
+                <button onClick={async () => { const y = Number(await ask('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)))); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda collegata<small>Anno, mesi e settimane collegati</small></span></button>
                 {!secure && <button onClick={newFolder}><FolderPlus size={20} /><span className="mi">{folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}</span></button>}
               </>
             )}
@@ -248,13 +249,15 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
 function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () => void }) {
   const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
   const done = checklists.filter((i) => i.done).length;
-  const preview = noteText(note).trim().slice(0, 220);
+  const preview = noteText(note).split('\n').map((l) => l.trim()).filter(Boolean).join('\n').slice(0, 220);
+  const ink = note.blocks[0]?.type === 'ink';
   return (
     <article className={`card c-${note.color}`} onClick={onOpen}>
       {note.pinned && <span className="pin-mark" title="Fissata"><Pin size={14} fill="currentColor" /></span>}
       {note.title && <h2>{note.title}</h2>}
-      {preview && <p>{preview}</p>}
-      <InkThumb note={note} />
+      {ink && <InkThumb note={note} />}
+      {preview && <p className={ink ? 'short' : undefined}>{preview}</p>}
+      {!ink && <InkThumb note={note} />}
       {!note.title && !preview && !hasInk(note) && <p className="muted">Nota vuota</p>}
       <footer>
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}

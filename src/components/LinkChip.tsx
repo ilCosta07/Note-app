@@ -1,7 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Columns2, Globe, Link2, PlayCircle, X } from 'lucide-react';
 import { db, type LinkTarget } from '../db';
 import { isVideo, openTarget, openUrl } from '../links';
+import { confirmAsk } from '../dialogs';
 
 /** A link to a web page / video, or to another note or part of it. */
 export function LinkChip({ label, url, target, onRemove, compact }: { label: string; url?: string; target?: LinkTarget; onRemove?: () => void; compact?: boolean }) {
@@ -11,18 +13,23 @@ export function LinkChip({ label, url, target, onRemove, compact }: { label: str
       <button className="link-main" onClick={(e) => { e.stopPropagation(); if (url) openUrl(url); else if (target) openTarget(target); }} title={url ?? 'Apri il collegamento'}>
         <Icon size={compact ? 14 : 16} /> <span>{label}</span>
       </button>
-      {onRemove && <button className="link-x" onClick={() => confirm('Togliere il collegamento?') && onRemove()} aria-label="Togli collegamento"><X size={13} /></button>}
+      {onRemove && <button className="link-x" onClick={async () => (await confirmAsk('Togliere il collegamento?')) && onRemove()} aria-label="Togli collegamento"><X size={13} /></button>}
     </span>
   );
 }
 
 /** Open notes as tabs (like a browser); a tab can also be shown beside the current one. */
 export function Tabs({ ids, current, onTab, onClose, onSplit }: { ids: string[]; current: string; onTab?: (id: string) => void; onClose?: (id: string) => void; onSplit?: (id: string) => void }) {
-  const notes = useLiveQuery(() => db.notes.bulkGet(ids), [ids.join()]) ?? [];
+  const loaded = useLiveQuery(() => db.notes.bulkGet(ids), [ids.join()]);
+  const notes = loaded ?? [];
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => { bar.current?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [current, ids.length]);
   return (
-    <div className="tabs">
+    <div className="tabs" ref={bar}>
       {ids.map((id, i) => {
         const n = notes[i];
+        // Notes deleted meanwhile (e.g. empty ones removed on leaving) lose their tab.
+        if (loaded && id !== current && (!n || n.deletedAt || n.purged)) return null;
         const title = n ? (n.enc ? 'Nota privata' : n.title || 'Senza titolo') : '…';
         return (
           <span key={id} className={id === current ? 'tab on' : 'tab'}>

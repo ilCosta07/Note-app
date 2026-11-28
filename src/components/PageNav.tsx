@@ -5,6 +5,7 @@ import { drawAll, layersFor } from '../ink';
 import { autoInk, pageSize, paperStyle } from '../paper';
 import { renderPdfRegion } from '../files';
 import { newPage } from './InkBlock';
+import { confirmAsk, notify } from '../dialogs';
 
 const pageEls = (blockId: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${blockId}"] .page-wrap`));
@@ -81,9 +82,9 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
     setPages(pages);
     setTimeout(() => goToPage(block.id, j), 50);
   };
-  const remove = (i: number) => {
-    if (block.pages.length === 1) return alert("È l'unica pagina: per eliminarla elimina il foglio.");
-    if (block.pages[i].strokes.length && !confirm(`Eliminare la pagina ${i + 1}?`)) return;
+  const remove = async (i: number) => {
+    if (block.pages.length === 1) return void notify("È l'unica pagina: per eliminarla elimina il foglio.");
+    if (block.pages[i].strokes.length && !(await confirmAsk(`Eliminare la pagina ${i + 1}?`))) return;
     setPages(block.pages.filter((_, j) => j !== i));
   };
   const insert = (at: number, p: InkPage) => {
@@ -165,9 +166,9 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   const set = (ps: InkPage[]) => onChange({ ...block, pages: ps });
   const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
   const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
-  const del = () => {
-    if (selected.length >= pages.length) return alert('Non puoi eliminare tutte le pagine.');
-    if (!confirm(`Eliminare ${selected.length} pagine?`)) return;
+  const del = async () => {
+    if (selected.length >= pages.length) return void notify('Non puoi eliminare tutte le pagine.');
+    if (!(await confirmAsk(selected.length === 1 ? 'Eliminare la pagina selezionata?' : `Eliminare ${selected.length} pagine?`))) return;
     set(pages.filter((p) => !sel.has(p.id))); setSel(new Set());
   };
   const indexAt = (x: number, y: number) => {
@@ -193,7 +194,7 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
     <div className="page-grid">
       <header className="bar">
         <button className="icon" onClick={onClose} aria-label="Chiudi"><X size={22} /></button>
-        <h1>{sel.size ? `${sel.size} selezionate` : `${pages.length} pagine`}</h1>
+        <h1>{sel.size ? (sel.size === 1 ? '1 selezionata' : `${sel.size} selezionate`) : (pages.length === 1 ? '1 pagina' : `${pages.length} pagine`)}</h1>
         {sel.size > 0 && <>
           <button className="text-btn" onClick={() => moveTo(true)}>All'inizio</button>
           <button className="text-btn" onClick={() => moveTo(false)}>Alla fine</button>

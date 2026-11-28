@@ -4,6 +4,7 @@ import { ExternalLink, Maximize2, Minimize2, PenLine, Trash2 } from 'lucide-reac
 import { db, newInkBlock, openNote, saveNote, uid, type WebBlock } from '../db';
 import { addFile, getFile } from '../files';
 import { openUrl } from '../links';
+import { confirmAsk } from '../dialogs';
 
 async function getText(url: string) {
   if (Capacitor.isNativePlatform()) {
@@ -116,7 +117,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
         <button className="icon small" onClick={() => openUrl(block.url)} title="Apri il sito" aria-label="Apri il sito"><ExternalLink size={16} /></button>
         <button className="icon small" onClick={() => setBig(!big)} title={big ? 'Riduci' : 'Ingrandisci'} aria-label="Ingrandisci">{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
         <button className="icon small" onClick={toPages} title="Scrivici sopra" aria-label="Scrivici sopra"><PenLine size={16} /></button>
-        <button className="icon small" onClick={() => confirm('Togliere la pagina web dalla nota?') && onRemove()} aria-label="Elimina"><Trash2 size={16} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk('Togliere la pagina web dalla nota?')) && onRemove()} aria-label="Elimina"><Trash2 size={16} /></button>
       </div>
       {busy && <p className="muted small" style={{ padding: '0 10px' }}>{busy}</p>}
       {/* No scripts run in the saved copy. */}

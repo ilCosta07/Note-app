@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
@@ -41,6 +41,18 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   const [colors, setColors] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
+  // Keep the action bar inside the screen (on a phone the selection can be near the right edge).
+  const barRef = useRef<HTMLDivElement>(null);
+  const [nudge, setNudge] = useState(0);
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const over = r.right - nudge - (window.innerWidth - 8);
+    const under = 8 - (r.left - nudge);
+    const n = over > 0 ? -Math.min(over, Math.max(0, r.left - nudge - 8)) : under > 0 ? under : 0;
+    if (n !== nudge) setNudge(n);
+  });
   if (!box) return null;
   const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
   const pad = 6 / scale;
@@ -88,7 +100,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
         <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title="Ruota"><RotateCw size={12} /></span>
       </div>
       {!t && (
-        <div className="sel-bar" style={{ left: Math.max(0, L), top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
+        <div ref={barRef} className="sel-bar" style={{ left: Math.max(0, L) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title="Copia" aria-label="Copia"><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title="Taglia" aria-label="Taglia"><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title="Duplica" aria-label="Duplica"><CopyPlus size={17} /></button>

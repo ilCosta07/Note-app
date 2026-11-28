@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { normInk, type InkBlock, type InkPage, type Note } from '../db';
 import { drawAll } from '../ink';
-import { autoInk, pageSize, type PaperSpec } from '../paper';
+import { autoInk, pageSize, paperStyle, type PaperSpec } from '../paper';
 
 /** Small preview of the first handwritten page of a note, cropped to where there is ink. */
 export default function InkThumb({ note }: { note: Note }) {
@@ -14,6 +14,7 @@ export default function InkThumb({ note }: { note: Note }) {
     if (page) { found = { page, paper: nb.paper, w: pageSize(nb.format, nb.landscape).w }; break; }
   }
 
+  const [scale, setScale] = useState(0);
   useEffect(() => {
     const c = ref.current;
     if (!c || !found) return;
@@ -23,6 +24,7 @@ export default function InkThumb({ note }: { note: Note }) {
     const w = c.clientWidth || 160;
     const dpr = window.devicePixelRatio || 1;
     const scale = w / found.w;
+    setScale(scale);
     c.width = w * dpr; c.height = h * scale * dpr;
     c.style.height = `${h * scale}px`;
     const ctx = c.getContext('2d')!;
@@ -31,5 +33,5 @@ export default function InkThumb({ note }: { note: Note }) {
   }, [found?.page]);
 
   // The preview keeps the sheet's own colour, like the sheet itself.
-  return found ? <canvas ref={ref} className="ink-thumb" style={{ background: found.paper.bg }} /> : null;
+  return found ? <canvas ref={ref} className="ink-thumb" style={scale ? { ...paperStyle(found.paper, scale), backgroundColor: found.paper.bg } : { background: found.paper.bg }} /> : null;
 }

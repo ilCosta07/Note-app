@@ -5,6 +5,7 @@ import { db, openNote, sealNote } from '../db';
 import { biometricAvailable, biometricOn, disableBiometric, enableBiometric, unlockWithBiometric, AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
 import NoteList from './NoteList';
 import SecretInput from './SecretInput';
+import { confirmAsk } from '../dialogs';
 
 const KINDS: { id: SecretKind; label: string }[] = [
   { id: 'pin', label: 'PIN' },
@@ -123,7 +124,7 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
   };
 
   const reset = async () => {
-    if (!confirm('Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare.')) return;
+    if (!await confirmAsk('Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare.')) return;
     const secure = (await db.notes.toArray()).filter((n) => n.secure);
     const { purgeNotes } = await import('../db');
     await purgeNotes(secure);

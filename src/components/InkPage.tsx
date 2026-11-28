@@ -19,6 +19,7 @@ import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { renderPdfRegion } from '../files';
+import { ask, notify } from '../dialogs';
 
 interface Props {
   page: InkPageT;
@@ -229,7 +230,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     else if (e.pointerType === 'touch' && (!st.fingerDraws || !e.isPrimary)) { if (e.isPrimary) toggleTape(e); return; } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     const layer = props.current.layers.find((l) => l.id === props.current.activeLayer);
-    if (layer && !layer.visible) { alert(`Il livello "${layer.name}" è nascosto: rendilo visibile per scriverci.`); return; }
+    if (layer && !layer.visible) { void notify(`Il livello "${layer.name}" è nascosto: rendilo visibile per scriverci.`); return; }
     onActivate();
     if (!region.current) update(true);
     const tool: PenTool = currentTool(st);
@@ -495,7 +496,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
-            alert(excerpt ? 'Estratto copiato. In un\'altra nota: Inserisci → Incolla estratto con collegamento.' : 'Collegamento copiato. In un\'altra nota: Inserisci → Incolla collegamento.');
+            void notify(excerpt ? 'Estratto copiato. In un\'altra nota: Inserisci → Incolla estratto con collegamento.' : 'Collegamento copiato. In un\'altra nota: Inserisci → Incolla collegamento.');
           }}
           onText={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
@@ -513,7 +514,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? 'Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).' : 'Nessun testo trovato.') });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
-          onEditText={(it) => { const t = prompt('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
+          onEditText={async (it) => { const t = await ask('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
       )}
       {mag.on && mag.pageId === page.id && (

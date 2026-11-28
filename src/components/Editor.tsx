@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
@@ -19,6 +19,7 @@ import { hwAvailable, recognizeStrokes } from '../textrec';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
+import { ask, confirmAsk, notify } from '../dialogs';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
@@ -34,6 +35,7 @@ export interface EditorPaneProps {
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
+  const [justAdded, setJustAdded] = useState<string | null>(null);
   const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
@@ -264,7 +266,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const blocks = note.blocks.filter((_, j) => j !== i);
     update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
   };
-  const addBlock = (b: Block) => update({ blocks: [...note.blocks, b] });
+  const addBlock = (b: Block) => { setJustAdded(b.id); update({ blocks: [...note.blocks, b] }); };
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
   const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }) => {
@@ -310,7 +312,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     onBack();
   };
   const deleteForever = async () => {
-    if (!confirm('Eliminare definitivamente questa nota?')) return;
+    if (!(await confirmAsk('Eliminare definitivamente questa nota?'))) return;
     pending.current = null;
     await purgeNotes([note]);
     onBack();
@@ -389,45 +391,46 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       )}
 
       <main className="page" ref={mainRef}>
-        <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })} />
+        <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
-            <AutoText key={b.id} value={b.text} autoFocus={note.blocks.length === 1 && !note.title && !b.text}
+            <AutoText key={b.id} value={b.text} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && !b.text)}
               onChange={(text) => setBlock(i, { ...b, text })}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
             <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
           ) : b.type === 'table' ? (
-            <TableEditor key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+            <TableEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'code' ? (
-            <CodeEditor key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'web' ? (
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
           ) : b.type === 'link' ? (
             <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
-            <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+            <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
         )}
         {!inTrash && (
           <div className="add-row">
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
-            <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
-            <button className="text-btn" onClick={() => {
-              if (linkClipboard && confirm(`Inserire il collegamento a "${linkClipboard.label}"?`)) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
-              const u = prompt('Indirizzo del sito o del video (es. youtube.com/…)');
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> Testo</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> Checklist</button>
+            <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}><PenLine size={16} /> A mano</button>
+            <button className="text-btn" onClick={async () => {
+              if (linkClipboard && await confirmAsk(`Inserire il collegamento a "${linkClipboard.label}"?`)) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
+              const u = await ask('Indirizzo del sito o del video (es. youtube.com/…)');
               if (!u) return;
               const url = normalizeUrl(u);
-              addBlock({ id: uid(), type: 'link', url, label: prompt('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, '')) || url });
-            }}>+ Link</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}>+ Tabella</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}>+ Codice</button>
+              addBlock({ id: uid(), type: 'link', url, label: (await ask('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, ''))) || url });
+            }}><Link2 size={16} /> Link</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}><Sheet size={16} /> Tabella</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}><Code2 size={16} /> Codice</button>
             <button className="text-btn" onClick={async () => {
-              const u = prompt('Indirizzo della pagina web da salvare nella nota');
+              const u = await ask('Indirizzo della pagina web da salvare nella nota');
               if (!u) return;
-              try { addBlock(await snapshotPage(normalizeUrl(u))); } catch (e) { alert('Non riesco a salvare la pagina: ' + (e instanceof Error ? e.message : String(e))); }
-            }}>+ Pagina web</button>
+              try { addBlock(await snapshotPage(normalizeUrl(u))); } catch (e) { void notify('Non riesco a salvare la pagina: ' + (e instanceof Error ? e.message : String(e))); }
+            }}><Globe size={16} /> Pagina web</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
@@ -464,8 +467,8 @@ function AutoText({ value, onChange, onRemove, autoFocus }: { value: string; onC
   );
 }
 
-function Checklist({ block, onChange, onRemove }: { block: ChecklistBlock; onChange: (b: ChecklistBlock) => void; onRemove: () => void }) {
-  const [focusId, setFocusId] = useState<string | null>(null);
+function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistBlock; onChange: (b: ChecklistBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
+  const [focusId, setFocusId] = useState<string | null>(autoFocus ? block.items[0]?.id ?? null : null);
   const setItems = (items: ChecklistBlock['items']) => onChange({ ...block, items });
   const ordered = [...block.items.filter((i) => !i.done), ...block.items.filter((i) => i.done)];
 

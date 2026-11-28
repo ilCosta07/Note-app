@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pause, Play, Plus, SkipForward, Square, Timer as TimerIcon, Trash2, X } from 'lucide-react';
 import { allSteps, getCustomSeqs, left, next, pause, PRESETS, resume, setCustomSeqs, start, stop, useTimer, type Sequence, type Step } from '../timer';
+import { confirmAsk } from '../dialogs';
 
 const fmt = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const total = (s: Sequence) => allSteps(s).reduce((a, b) => a + b.min, 0);
@@ -20,7 +21,7 @@ export function TimerWidget() {
           <div className="row">
             {r.pausedLeft ? <button className="icon small" onClick={resume} aria-label="Riprendi"><Play size={16} /></button> : <button className="icon small" onClick={pause} aria-label="Pausa"><Pause size={16} /></button>}
             <button className="icon small" onClick={next} aria-label="Passo successivo"><SkipForward size={16} /></button>
-            <button className="icon small" onClick={() => confirm('Fermare il timer?') && stop()} aria-label="Ferma"><Square size={16} /></button>
+            <button className="icon small" onClick={async () => (await confirmAsk('Fermare il timer?', { ok: 'Ferma' })) && stop()} aria-label="Ferma"><Square size={16} /></button>
           </div>
         </div>
       )}
@@ -71,7 +72,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
       </button>
       {!s.preset && <>
         <button className="text-btn" onClick={() => setEdit(s)}>Modifica</button>
-        <button className="icon small" onClick={() => confirm(`Eliminare "${s.name}"?`) && save(seqs.filter((x) => x.id !== s.id))} aria-label="Elimina"><Trash2 size={15} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk(`Eliminare "${s.name}"?`)) && save(seqs.filter((x) => x.id !== s.id))} aria-label="Elimina"><Trash2 size={15} /></button>
       </>}
     </div>
   );
