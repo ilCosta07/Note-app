@@ -157,13 +157,14 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
     if (it.type === 'sticky') {
       page.drawRectangle({ x, y, width: w, height: h, color: hex(it.color ?? '#fff3a3'), rotate });
       const size = 13 * PT_PER_UNIT;
-      if (!it.rot) {
-        let ty = y + h - size * 1.4;
-        for (const line of safe(it.text ?? '').split('\n')) {
-          if (ty < y) break;
-          page.drawText(line, { x: x + size * 0.6, y: ty, size, font, color: rgb(0.13, 0.13, 0.13), maxWidth: w - size * 1.2 });
-          ty -= size * 1.35;
-        }
+      // Text lines are placed in the note's own (rotated) frame, measured from its centre.
+      const c = Math.cos(th), sn = Math.sin(th);
+      let ly = h / 2 - size * 1.4;
+      for (const line of safe(it.text ?? '').split('\n')) {
+        if (ly < -h / 2) break;
+        const lx = -w / 2 + size * 0.6;
+        page.drawText(line, { x: cx + lx * c - ly * sn, y: cy + lx * sn + ly * c, size, font, color: rgb(0.13, 0.13, 0.13), maxWidth: w - size * 1.2, rotate });
+        ly -= size * 1.35;
       }
       continue;
     }

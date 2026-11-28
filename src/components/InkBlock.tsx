@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
-import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT } from '../db';
+import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, type PageItem } from '../db';
 import { currentCase, getTools, layersFor, selectTool, type Stroke } from '../ink';
 import { pageSize } from '../paper';
 import InkPage from './InkPage';
@@ -9,7 +9,7 @@ interface Props {
   block: InkBlockT;
   zoom: number;
   /** undo = the page and its strokes before this change (omitted for changes that should not be undoable). */
-  onChange: (b: InkBlockT, undo?: { pageId: string; strokes: Stroke[] }) => void;
+  onChange: (b: InkBlockT, undo?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }) => void;
   onRemove: () => void;
   onActivate: () => void;
   onUndo: () => void;
@@ -57,7 +57,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
         pages = [...pages, newPage(false)];
       }
     }
-    onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev } : undefined);
+    // Undo restores the page's strokes and its objects (sticky notes, images, stickers) together.
+    onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev, items: b.pages[i]?.items } : undefined);
   };
   const deleteSheet = () => { if (confirm('Eliminare questo foglio a mano?')) onRemove(); };
 

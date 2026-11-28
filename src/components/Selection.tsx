@@ -81,7 +81,7 @@ export function SelectionBox({ scale, strokes, items, onPreview, onCommit, onAdd
         <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title="Ruota"><RotateCw size={12} /></span>
       </div>
       {!t && (
-        <div className="sel-bar" style={{ left: Math.max(0, L), top: Math.max(0, T - 52) }} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="sel-bar" style={{ left: Math.max(0, L), top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title="Copia" aria-label="Copia"><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title="Taglia" aria-label="Taglia"><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title="Duplica" aria-label="Duplica"><CopyPlus size={17} /></button>

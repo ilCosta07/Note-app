@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
+import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
 import { ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
@@ -13,7 +13,7 @@ import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
 import { PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
-type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
+type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
@@ -197,7 +197,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const addBlock = (b: Block) => update({ blocks: [...note.blocks, b] });
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
-  const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[] }) => {
+  const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }) => {
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
     if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); }
   };
@@ -209,8 +209,8 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     const blk = normInk(raw);
     const page = blk.pages.find((p) => p.id === e.pageId);
     if (!page) return;
-    to((s) => [...s, { blockId: blk.id, pageId: page.id, strokes: page.strokes }]);
-    const nb = { ...blk, pages: blk.pages.map((p) => (p.id === page.id ? { ...p, strokes: e.strokes } : p)) };
+    to((s) => [...s, { blockId: blk.id, pageId: page.id, strokes: page.strokes, items: page.items }]);
+    const nb = { ...blk, pages: blk.pages.map((p) => (p.id === page.id ? { ...p, strokes: e.strokes, items: e.items } : p)) };
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? nb : x)) }));
   };
   undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
