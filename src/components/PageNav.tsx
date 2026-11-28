@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, FilePlus2, Trash2, X } from 'lucide-react';
 import { uid, type InkBlock, type InkPage } from '../db';
-import { drawAll } from '../ink';
+import { drawAll, layersFor } from '../ink';
 import { autoInk, pageSize, paperStyle } from '../paper';
 import { newPage } from './InkBlock';
 
@@ -133,7 +133,7 @@ function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
     c.width = W * dpr; c.height = h * scale * dpr;
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    drawAll(ctx, page.strokes, autoInk(block.paper), block.layers);
+    drawAll(ctx, page.strokes, autoInk(block.paper), layersFor(block.layers ?? [], page.id).length ? layersFor(block.layers ?? [], page.id) : undefined);
   }, [page.strokes, block.paper, block.layers, scale, h]);
   return <canvas ref={ref} className="thumb-canvas" style={{ width: W, height: h * scale, ...paperStyle(block.paper, scale) }} />;
 }

@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import { defaultLayers, type Layer, type Stroke } from './ink';
+import { open, seal, type Sealed } from './secure';
 import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } from './paper';
 
 export type TextBlock = { id: string; type: 'text'; text: string };
@@ -60,6 +61,12 @@ export interface Note {
   updatedAt: number;
   /** Soft delete: notes go to the trash first. Kept as a field so deletions can sync. */
   deletedAt: number | null;
+  /** In the secure folder: hidden from the normal list and search. */
+  secure?: boolean;
+  /** Encrypted with the secure folder's secret (only for secure notes). */
+  encrypt?: boolean;
+  /** Encrypted title, blocks and tags; the plain fields are then empty. */
+  enc?: Sealed;
   /** Deleted for good: kept only as a marker so the deletion reaches the other devices. */
   purged?: boolean;
   /** 1 = changed locally and not yet sent to the server (used by sync). */
@@ -111,8 +118,22 @@ export function newNote(kind: NoteKind = 'text', paper?: PaperSpec, format?: Pag
 }
 
 export async function saveNote(note: Note) {
-  await db.notes.put({ ...note, updatedAt: Date.now(), dirty: 1 });
+  await db.notes.put(await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 }));
   onLocalChange();
+}
+
+/** Stored form of a note: encrypted notes keep their content only in `enc`. */
+export async function sealNote(n: Note): Promise<Note> {
+  if (!(n.secure && n.encrypt)) { const { enc: _e, ...plain } = n; return plain; }
+  const enc = await seal({ title: n.title, blocks: n.blocks, tags: n.tags });
+  return { ...n, title: '', blocks: [], tags: [], enc };
+}
+/** Readable form of a stored note (needs the secure folder unlocked if it is encrypted). */
+export async function openNote(n: Note): Promise<Note> {
+  if (!n.enc) return n;
+  const c = await open<{ title: string; blocks: Block[]; tags: string[] }>(n.enc);
+  const { enc: _e, ...rest } = n;
+  return { ...rest, ...c };
 }
 
 /** Delete for good, leaving a small marker so other devices delete it too. */

@@ -17,9 +17,9 @@ npm run dev        # versione web
 npm run build && npx cap sync android
 ```
 
-## Fasi
-- [x] Fase 1a: note, checklist, ricerca, etichette, colori, fissate, cestino, tema scuro, PIN, backup
-- [x] Fase 1b: sincronizzazione (Supabase, accesso con email; Google in arrivo)
-- [x] Fase 2a: fogli a mano con S Pen (penna, matita, evidenziatore, gomma, tasto laterale, fogli, annulla/ripeti), menu del +, modelli
-- [ ] Fase 2b: strato d'inchiostro sopra tutta la nota, immagini libere, selezione a lazo
-- [ ] Fase 3: tabelle e grafici, quaderni, audio con trascrizione, ricerca nella scrittura a mano, condivisione verso l'app, widget, cronologia versioni, collegamenti tra note, immagini libere nella nota, PDF annotabili, promemoria su Google Calendar, esportazione PDF
+## Fatto
+- Note di testo, checklist, ricerca, etichette, colori, cestino, tema, backup, sincronizzazione (Supabase)
+- Scrittura a mano: portapenne sincronizzati, barra mobile, gomma parziale/intera, tasto S Pen configurabile
+- Pagine: formati A6–A3, B5, B4, Letter, Legal, Executive, Tabloid, 16:9, 4:3, personalizzato, pagina infinita; pagina automatica; barra laterale con miniature
+- Zoom 10–1600% con preferiti e blocco; nitidezza a ogni zoom; penne in mm o in px; livelli (nota o pagina)
+- Cartella sicura nascosta con PIN/password/sequenza, blocco automatico e cifratura per nota

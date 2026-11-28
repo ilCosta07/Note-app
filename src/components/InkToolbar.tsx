@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
+import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
 import { getZoomPrefs, setZoomPrefs, useZoomPrefs } from '../zoom';
 import {
@@ -201,6 +202,9 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
 
 function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBlock) => void }) {
   const layers = block.layers!;
+  const { page: curIdx } = useCurrentPage(block.id);
+  const curPage = block.pages[Math.min(curIdx, block.pages.length - 1)];
+  const pageNo = (id?: string) => block.pages.findIndex((p) => p.id === id) + 1;
   const set = (ls: typeof layers, active = block.activeLayer) => onChange({ ...block, layers: ls, activeLayer: active });
   const upd = (id: string, p: Partial<(typeof layers)[0]>) => set(layers.map((l) => (l.id === id ? { ...l, ...p } : l)));
   const counts = new Map<string, number>();
@@ -216,6 +220,8 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   };
   return (
     <>
+      {(() => { const a = layers.find((l) => l.id === block.activeLayer); return a?.pageId && a.pageId !== curPage?.id
+        ? <p className="small warn">Il livello selezionato esiste solo a pagina {pageNo(a.pageId)}: sulle altre pagine scrivi sul Livello 1.</p> : null; })()}
       <p className="muted small">Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.</p>
       <div className="layers">
         {[...layers].map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
@@ -224,7 +230,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
               {l.visible ? <Eye size={17} /> : <EyeOff size={17} />}
             </button>
             <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={() => { const n = prompt('Nome del livello', l.name); if (n) upd(l.id, { name: n }); }}>
-              {l.name} <small className="muted">{counts.get(l.id) ?? 0} tratti</small>
+              {l.name} <small className="muted">{l.pageId ? `solo pagina ${pageNo(l.pageId)}` : 'tutta la nota'} · {counts.get(l.id) ?? 0} tratti</small>
             </button>
             <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label="Trasparenza"
               onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={`Opacità ${Math.round(l.opacity * 100)}%`} />
@@ -235,7 +241,10 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
         ))}
       </div>
       <div className="row">
-        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> Nuovo livello</button>
+        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> Livello su tutta la nota</button>
+        {block.format !== 'infinite' && block.pages.length > 1 && curPage && (
+          <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> Solo su questa pagina ({curIdx + 1})</button>
+        )}
         <button className="btn" onClick={() => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && prompt('Nome del livello', l.name); if (l && n) upd(l.id, { name: n }); }}>Rinomina</button>
       </div>
     </>

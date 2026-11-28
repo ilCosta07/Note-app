@@ -6,9 +6,10 @@ import { getTools, setTools, type PenCase } from './ink';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from './paper';
 import { markPrefsSynced, prefsDirty, prefsUpdatedAt } from './prefs';
 import { getZoomPrefs, setZoomPrefs, type ZoomPrefs } from './zoom';
+import { getSecureConfig, setSecureConfig, type SecureConfig } from './secure';
 
 /** Preferences are stored as one extra row in the notes table, whose id is the user's id. */
-interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs }
+interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs; secure?: SecureConfig | null }
 
 function applyPrefs(d: PrefsData, updatedAt: number) {
   if (updatedAt <= prefsUpdatedAt() && !(prefsUpdatedAt() === 0)) return;
@@ -19,6 +20,7 @@ function applyPrefs(d: PrefsData, updatedAt: number) {
   }
   if (d.sheet) setDefaultSheet(d.sheet, true);
   if (d.zoom) setZoomPrefs(d.zoom, true);
+  if (d.secure !== undefined) setSecureConfig(d.secure, true);
   markPrefsSynced(updatedAt);
 }
 
@@ -105,7 +107,7 @@ async function push() {
   if (prefsDirty()) {
     const at = prefsUpdatedAt();
     const t = getTools();
-    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs() };
+    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs(), secure: getSecureConfig() };
     const { error } = await supabase.from('notes').upsert({ id: session!.user.id, user_id: session!.user.id, data, updated_at: at });
     if (error) throw error;
     markPrefsSynced(at, prefsUpdatedAt() !== at);

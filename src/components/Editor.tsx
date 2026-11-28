@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { convertFormat, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
+import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { ArrowLeft, Hash, Palette, Pin, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Hash, Lock, LockOpen, Palette, Pin, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
 import { currentCase, onSPen } from '../ink';
@@ -13,7 +14,8 @@ type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
-  const [panel, setPanel] = useState<'none' | 'color' | 'tags'>('none');
+  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure'>('none');
+  const sec = useSecure();
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [redo, setRedo] = useState<UndoEntry[]>([]);
@@ -28,7 +30,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
 
   useEffect(() => {
-    db.notes.get(id).then((n) => setNote(n ?? null));
+    db.notes.get(id).then(async (n) => {
+      if (!n) return setNote(null);
+      try { setNote(await openNote(n)); } catch { onBack(); } // encrypted and the folder is locked
+    });
   }, [id]);
 
   const flush = () => {
@@ -44,7 +49,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       flush();
       // Don't keep notes that were opened and left empty.
       db.notes.get(id).then((n) => {
-        if (n && !n.deletedAt && !n.purged && !n.title.trim() && !n.tags.length && !noteText(n).trim() && !hasInk(n)) {
+        if (n && !n.deletedAt && !n.purged && !n.enc && !n.title.trim() && !n.tags.length && !noteText(n).trim() && !hasInk(n)) {
           // Never synced yet: just drop it. Otherwise delete it everywhere.
           n.dirty && n.createdAt === n.updatedAt ? db.notes.delete(n.id) : purgeNotes([n]);
         }
@@ -194,6 +199,9 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
             <button className={note.pinned ? 'icon on' : 'icon'} onClick={() => update({ pinned: !note.pinned })} title="Fissa in alto" aria-label="Fissa in alto"><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /></button>
             <button className="icon" onClick={() => setPanel(panel === 'color' ? 'none' : 'color')} title="Colore" aria-label="Colore"><Palette size={20} /></button>
             <button className="icon" onClick={() => setPanel(panel === 'tags' ? 'none' : 'tags')} title="Etichette" aria-label="Etichette"><Hash size={20} /></button>
+            {(note.secure || (sec.config && sec.unlocked)) && (
+              <button className={panel === 'secure' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'secure' ? 'none' : 'secure')} title="Privacy" aria-label="Privacy"><ShieldCheck size={20} /></button>
+            )}
             <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino"><Trash2 size={20} /></button>
           </>
         )}
@@ -207,6 +215,21 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
         </div>
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+      {panel === 'secure' && (
+        <div className="panel">
+          {!note.secure ? (
+            <button className="btn" onClick={() => { update({ secure: true, encrypt: !!sec.config?.encryptNew }); setPanel('none'); }}><ShieldCheck size={16} /> Sposta nella cartella sicura</button>
+          ) : (
+            <>
+              <button className="btn" onClick={() => update({ encrypt: !note.encrypt })}>
+                {note.encrypt ? <><LockOpen size={16} /> Non cifrare</> : <><Lock size={16} /> Cifra questa nota</>}
+              </button>
+              <button className="btn" onClick={() => { update({ secure: false, encrypt: false }); setPanel('none'); }}><ShieldOff size={16} /> Togli dalla cartella sicura</button>
+              <span className="muted small">{note.encrypt ? 'Cifrata: illeggibile senza il codice, anche sul server.' : 'Nascosta e protetta dal codice, ma non cifrata.'}</span>
+            </>
+          )}
+        </div>
+      )}
 
       <main className="page" ref={mainRef}>
         <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })} />

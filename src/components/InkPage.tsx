@@ -97,7 +97,8 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     clearLive();
   };
 
-  useLayoutEffect(() => { update(true); }, [page.strokes, width, height, scale, auto, layers]);
+  const layersKey = JSON.stringify(layers);
+  useLayoutEffect(() => { update(true); }, [page.strokes, width, height, scale, auto, layersKey]);
   useEffect(() => {
     let raf = 0;
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };

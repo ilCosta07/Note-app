@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT } from '../db';
-import { currentCase, getTools, selectTool, type Stroke } from '../ink';
+import { currentCase, getTools, layersFor, selectTool, type Stroke } from '../ink';
 import { pageSize } from '../paper';
 import InkPage from './InkPage';
 
@@ -63,7 +63,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i}>
               <InkPage page={p} width={w} height={infinite ? p.height ?? 1100 : h} scale={scale} paper={block.paper}
-                layers={block.layers!} activeLayer={block.activeLayer!}
+                layers={layersFor(block.layers!, p.id)}
+                activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo} />
             </div>
           ))}

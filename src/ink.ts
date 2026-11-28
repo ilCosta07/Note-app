@@ -23,7 +23,13 @@ export interface Stroke {
   layer?: string;
 }
 
-export interface Layer { id: string; name: string; visible: boolean; opacity: number }
+export interface Layer {
+  id: string; name: string; visible: boolean; opacity: number;
+  /** Set when the layer exists only on one page; missing = on every page of the note. */
+  pageId?: string;
+}
+/** Layers that apply to a given page. */
+export const layersFor = (layers: Layer[], pageId: string) => layers.filter((l) => !l.pageId || l.pageId === pageId);
 export const BASE_LAYER = 'base';
 export const defaultLayers = (): Layer[] => [{ id: BASE_LAYER, name: 'Livello 1', visible: true, opacity: 1 }];
 export const strokeLayer = (s: Stroke) => s.layer ?? BASE_LAYER;

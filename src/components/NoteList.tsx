@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, hasInk, matches, newNote, noteText, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
-import { ArrowLeft, FileText, LayoutTemplate, ListChecks, PenLine, Pin, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
+import { getSecureConfig, lock, useSecure } from '../secure';
+import { SecureSettings } from './SecureView';
+import { ArrowLeft, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -10,11 +12,44 @@ import InkThumb from './InkThumb';
 import { useSync } from '../sync';
 import type { View } from '../App';
 
-export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v: View) => void; onBack: () => void }) {
+export default function NoteList({ trash, secure = false, go, onBack }: { trash: boolean; secure?: boolean; go: (v: View) => void; onBack: () => void }) {
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
+  const [secSettings, setSecSettings] = useState(false);
   const sync = useSync();
-  const all = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+  const { config } = useSecure();
+  const stored = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+  // Secure notes never appear outside the secure folder (not even in search); inside it, encrypted ones are decrypted.
+  const [opened, setOpened] = useState(new Map<string, Note>());
+  useEffect(() => {
+    if (!secure) return;
+    let alive = true;
+    (async () => {
+      const m = new Map<string, Note>();
+      for (const n of stored) if (n.secure && n.enc) { try { m.set(n.id, await openNote(n)); } catch { /* locked */ } }
+      if (alive) setOpened(m);
+    })();
+    return () => { alive = false; };
+  }, [stored, secure]);
+  const all = stored.filter((n) => !!n.secure === secure).map((n) => opened.get(n.id) ?? n);
+
+  // Hidden ways to open the secure folder, as chosen inside the folder.
+  const taps = useRef<number[]>([]);
+  const press = useRef<number>();
+  const openSecure = () => go({ name: 'secure' });
+  const titleDown = () => { if (config?.access.longpress) press.current = window.setTimeout(openSecure, 2000); };
+  const titleUp = () => {
+    clearTimeout(press.current);
+    if (!config?.access.taps) return;
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < 2500), now];
+    if (taps.current.length >= 5) { taps.current = []; openSecure(); }
+  };
+  const onSearch = (v: string) => {
+    const code = getSecureConfig()?.access.code;
+    if (!secure && code && v.trim().toLowerCase() === code.toLowerCase()) { setQ(''); openSecure(); return; }
+    setQ(v);
+  };
 
   const tags = useMemo(
     () => [...new Set(all.filter((n) => !n.deletedAt && !n.purged).flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b)),
@@ -33,9 +68,10 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
     setMenu('closed');
     const n = made ?? newNote(kind, paper);
+    if (secure) { n.secure = true; n.encrypt = !!config?.encryptNew; }
     if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
-    await db.notes.put(n);
-    go({ name: 'edit', id: n.id });
+    await saveNote(n);
+    go({ name: 'edit', id: n.id, secure });
   };
 
   const emptyTrash = async () => {
@@ -46,7 +82,16 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
   return (
     <div className="screen">
       <header className="bar">
-        {trash ? (
+        {secure && !trash ? (
+          <>
+            <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
+            <span className="app-title secure-badge"><ShieldCheck size={18} /> Cartella sicura</span>
+            <input className="search" type="search" placeholder="Cerca" value={q} onChange={(e) => setQ(e.target.value)} />
+            <button className="icon" onClick={() => go({ name: 'list', trash: true, secure: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
+            <button className="icon" onClick={() => setSecSettings(!secSettings)} aria-label="Impostazioni cartella" title="Impostazioni cartella"><Settings size={20} /></button>
+            <button className="icon" onClick={() => lock()} aria-label="Blocca" title="Blocca"><Lock size={20} /></button>
+          </>
+        ) : trash ? (
           <>
             <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
             <h1>Cestino</h1>
@@ -54,7 +99,9 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
           </>
         ) : (
           <>
-            <input className="search" type="search" placeholder="Cerca nelle note" value={q} onChange={(e) => setQ(e.target.value)} />
+            <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>Note</span>
+            <input className="search" type="search" placeholder="Cerca nelle note" value={q} onChange={(e) => onSearch(e.target.value)} />
+            {config?.access.visible && <button className="icon" onClick={openSecure} aria-label="Cartella sicura" title="Cartella sicura"><ShieldCheck size={20} /></button>}
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
@@ -73,11 +120,12 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
         </div>
       )}
 
+      {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <main className="grid">
         {notes.length === 0 && (
-          <p className="empty">{trash ? 'Il cestino è vuoto.' : q || tag ? 'Nessuna nota trovata.' : 'Nessuna nota. Tocca + per crearne una.'}</p>
+          <p className="empty">{trash ? 'Il cestino è vuoto.' : q || tag ? 'Nessuna nota trovata.' : secure ? 'La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.' : 'Nessuna nota. Tocca + per crearne una.'}</p>
         )}
-        {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id })} />)}
+        {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} />)}
       </main>
 
       {!trash && menu !== 'closed' && (

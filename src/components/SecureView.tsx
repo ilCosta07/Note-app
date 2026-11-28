@@ -1,0 +1,150 @@
+import { useState } from 'react';
+import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import type { View } from '../App';
+import { db, openNote, sealNote } from '../db';
+import { AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
+import NoteList from './NoteList';
+import SecretInput from './SecretInput';
+
+const KINDS: { id: SecretKind; label: string }[] = [
+  { id: 'pin', label: 'PIN' },
+  { id: 'password', label: 'Password' },
+  { id: 'pattern', label: 'Sequenza' },
+];
+
+export default function SecureView({ go, onBack }: { go: (v: View) => void; onBack: () => void }) {
+  const { config, unlocked } = useSecure();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (!config) return <Setup onBack={onBack} />;
+  if (unlocked) return <NoteList trash={false} secure go={go} onBack={onBack} />;
+
+  return (
+    <div className="screen">
+      <header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button><h1>Cartella sicura</h1></header>
+      <div className="secure-center">
+        <ShieldCheck size={40} strokeWidth={1.5} />
+        <SecretInput kind={config.kind} error={error} busy={busy} onDone={async (s) => {
+          setBusy(true);
+          const ok = await unlock(s);
+          setBusy(false);
+          setError(ok ? '' : config.kind === 'pattern' ? 'Sequenza errata' : config.kind === 'pin' ? 'PIN errato' : 'Password errata');
+        }} />
+        {busy && <p className="muted small">Verifica…</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Choose how to open the folder (and how to find it), then the secret. */
+export function AccessSettings({ value, onChange }: { value: Pick<SecureConfig, 'access' | 'autolock' | 'encryptNew'>; onChange: (v: Pick<SecureConfig, 'access' | 'autolock' | 'encryptNew'>) => void }) {
+  const a = value.access;
+  const setA = (p: Partial<SecureConfig['access']>) => onChange({ ...value, access: { ...a, ...p } });
+  return (
+    <>
+      <p className="panel-label">Come si apre la cartella (scegline uno o più)</p>
+      <label className="check-opt"><input type="checkbox" checked={a.longpress} onChange={(e) => setA({ longpress: e.target.checked })} />Tieni premuto 2 secondi il titolo “Note” nella schermata principale</label>
+      <label className="check-opt"><input type="checkbox" checked={a.taps} onChange={(e) => setA({ taps: e.target.checked })} />Tocca 5 volte di fila il titolo “Note”</label>
+      <label className="check-opt"><input type="checkbox" checked={!!a.code} onChange={(e) => setA({ code: e.target.checked ? 'apriti' : '' })} />Scrivi un codice nella ricerca</label>
+      {!!a.code && <input className="secret-pw" value={a.code} onChange={(e) => setA({ code: e.target.value.trim() })} placeholder="Codice da scrivere nella ricerca" />}
+      <label className="check-opt"><input type="checkbox" checked={a.visible} onChange={(e) => setA({ visible: e.target.checked })} />Mostra la cartella (icona nella schermata principale): non è nascosta</label>
+      {!a.longpress && !a.taps && !a.code && !a.visible && <p className="warn small">Scegli almeno un modo, altrimenti non potrai più aprirla.</p>}
+      <p className="panel-label">Blocca di nuovo la cartella</p>
+      <select className="select" value={value.autolock} onChange={(e) => onChange({ ...value, autolock: e.target.value as AutoLock })}>
+        {AUTOLOCK.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+      </select>
+      <label className="check-opt"><input type="checkbox" checked={value.encryptNew} onChange={(e) => onChange({ ...value, encryptNew: e.target.checked })} />Cifra automaticamente le nuove note della cartella</label>
+    </>
+  );
+}
+
+function Setup({ onBack }: { onBack: () => void }) {
+  const [kind, setKind] = useState<SecretKind>('pin');
+  const [first, setFirst] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [opts, setOpts] = useState<Pick<SecureConfig, 'access' | 'autolock' | 'encryptNew'>>({
+    access: { longpress: true, taps: false, code: '', visible: false }, autolock: '1m', encryptNew: true,
+  });
+  const ok = opts.access.longpress || opts.access.taps || !!opts.access.code || opts.access.visible;
+
+  const done = async (s: string) => {
+    if (!first) { setFirst(s); setError(''); return; }
+    if (s !== first) { setFirst(null); setError('I due codici non coincidono: riprova.'); return; }
+    const sec = await createSecret(kind, s);
+    setKey(sec.aes); // unlock first, so the folder does not count as "just locked"
+    setSecureConfig({ kind, salt: sec.salt, verifier: sec.verifier, ...opts });
+  };
+
+  return (
+    <div className="screen">
+      <header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button><h1>Nuova cartella sicura</h1></header>
+      <main className="page settings">
+        <section>
+          <p className="muted small">Le note nella cartella sicura non compaiono nella lista né nella ricerca. Per vederle serve il codice che scegli qui. Le note cifrate non possono essere lette da nessun altro, neanche dal server: <b>se dimentichi il codice non si possono recuperare</b>.</p>
+          <AccessSettings value={opts} onChange={setOpts} />
+        </section>
+        <section>
+          <h2>Codice di sblocco</h2>
+          <div className="seg">{KINDS.map((k) => <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => { setKind(k.id); setFirst(null); }}>{k.label}</button>)}</div>
+          <p className="small">{first ? 'Ripeti per conferma' : kind === 'pattern' ? 'Disegna la sequenza' : kind === 'pin' ? 'Scegli un PIN (almeno 4 cifre)' : 'Scegli una password (almeno 4 caratteri)'}</p>
+          {ok ? <SecretInput key={kind + (first ? '2' : '1')} kind={kind} onDone={done} error={error} /> : <p className="warn small">Prima scegli almeno un modo per aprire la cartella.</p>}
+        </section>
+      </main>
+    </div>
+  );
+}
+
+/** Settings shown only inside the unlocked folder. */
+export function SecureSettings({ onClose }: { onClose: () => void }) {
+  const { config } = useSecure();
+  const [changing, setChanging] = useState<SecretKind | null>(null);
+  const [first, setFirst] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
+  if (!config) return null;
+
+  const changeSecret = async (s: string) => {
+    if (!first) { setFirst(s); return; }
+    if (s !== first) { setFirst(null); setMsg('I due codici non coincidono.'); return; }
+    // Re-encrypt every encrypted note with the new key.
+    const oldKey = getKey();
+    const sec = await createSecret(changing!, s);
+    const notes = (await db.notes.toArray()).filter((n) => n.enc);
+    const re = [];
+    for (const n of notes) { const plain = await openNote(n); setKey(sec.aes); re.push({ ...(await sealNote(plain)), dirty: 1 as const, updatedAt: Date.now() }); setKey(oldKey); }
+    await db.notes.bulkPut(re);
+    setKey(sec.aes);
+    setSecureConfig({ ...config, kind: changing!, salt: sec.salt, verifier: sec.verifier });
+    setChanging(null); setFirst(null);
+    setMsg(`Codice cambiato. ${re.length} note cifrate aggiornate.`);
+  };
+
+  const reset = async () => {
+    if (!confirm('Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare.')) return;
+    const secure = (await db.notes.toArray()).filter((n) => n.secure);
+    const { purgeNotes } = await import('../db');
+    await purgeNotes(secure);
+    setSecureConfig(null);
+    lock();
+    onClose();
+  };
+
+  return (
+    <div className="ink-popover secure-settings" style={{ top: 70, right: 8 }}>
+      <div className="panel-head"><b>Impostazioni cartella sicura</b><button className="icon small" onClick={onClose} aria-label="Chiudi">×</button></div>
+      <AccessSettings value={config} onChange={(v) => setSecureConfig({ ...config, ...v })} />
+      <p className="panel-label">Codice di sblocco</p>
+      {changing ? (
+        <>
+          <p className="small">{first ? 'Ripeti il nuovo codice' : 'Nuovo codice'}</p>
+          <SecretInput key={changing + (first ? '2' : '1')} kind={changing} onDone={changeSecret} />
+          <button className="text-btn" onClick={() => { setChanging(null); setFirst(null); }}>Annulla</button>
+        </>
+      ) : (
+        <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => setChanging(k.id)}>Nuovo {k.label}</button>)}</div>
+      )}
+      {msg && <p className="toast">{msg}</p>}
+      <button className="btn danger" onClick={reset}>Elimina cartella sicura</button>
+    </div>
+  );
+}

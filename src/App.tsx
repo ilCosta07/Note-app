@@ -1,22 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hasPin } from './settings';
+import { onSecureChange, isUnlocked } from './secure';
 import LockScreen from './components/LockScreen';
 import NoteList from './components/NoteList';
 import Editor from './components/Editor';
 import SettingsView from './components/SettingsView';
+import SecureView from './components/SecureView';
 
 export type View =
-  | { name: 'list'; trash?: boolean }
-  | { name: 'edit'; id: string }
-  | { name: 'settings' };
+  | { name: 'list'; trash?: boolean; secure?: boolean }
+  | { name: 'edit'; id: string; secure?: boolean }
+  | { name: 'settings' }
+  | { name: 'secure' };
 
 const LOCK_AFTER_MS = 60_000;
+const inSecure = (v: View) => v.name === 'secure' || ((v.name === 'list' || v.name === 'edit') && !!v.secure);
 
 export default function App() {
   const [locked, setLocked] = useState(hasPin());
-  const [view, setView] = useState<View>({ name: 'list' });
+  // Screens form a stack: "back" (button or Android back) returns to the previous one.
+  const [stack, setStack] = useState<View[]>([{ name: 'list' }]);
+  const stackRef = useRef(stack);
+  stackRef.current = stack;
+  const view = stack[stack.length - 1];
+  const skipPop = useRef(false);
 
-  // Re-lock when the app comes back after being in the background for a while.
+  // Optional lock of the whole app (off unless a PIN is set in Settings).
   useEffect(() => {
     let hiddenAt = 0;
     const onVis = () => {
@@ -27,28 +36,41 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Android back button / browser back: go back to the list instead of leaving the app.
+  // When the secure folder locks, leave every screen that belongs to it.
+  useEffect(() => onSecureChange(() => {
+    if (!isUnlocked() && stackRef.current.some(inSecure)) {
+      const keep = stackRef.current.findIndex(inSecure);
+      const n = stackRef.current.length - keep;
+      setStack((s) => (s.slice(0, keep).length ? s.slice(0, keep) : [{ name: 'list' }]));
+      if (n > 0) { skipPop.current = true; history.go(-n); }
+    }
+  }), []);
+
   useEffect(() => {
-    const onPop = () => setView({ name: 'list' });
+    const onPop = () => {
+      if (skipPop.current) { skipPop.current = false; return; }
+      setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  // Every screen other than the main list adds one history entry, so "back" always returns to the list.
   const go = (v: View) => {
-    if (view.name === 'list' && !view.trash) history.pushState({ sub: true }, '');
-    setView(v);
+    history.pushState({ depth: stackRef.current.length }, '');
+    setStack((s) => [...s, v]);
   };
-  const back = () => (history.state?.sub ? history.back() : setView({ name: 'list' }));
+  const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
 
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
 
   switch (view.name) {
     case 'edit':
-      return <Editor id={view.id} onBack={back} />;
+      return <Editor key={view.id} id={view.id} onBack={back} />;
     case 'settings':
-      return <SettingsView onBack={back} />;
+      return <SettingsView onBack={back} go={go} />;
+    case 'secure':
+      return <SecureView go={go} onBack={back} />;
     default:
-      return <NoteList trash={!!view.trash} go={go} onBack={back} />;
+      return <NoteList key={`${view.trash}-${view.secure}`} trash={!!view.trash} secure={!!view.secure} go={go} onBack={back} />;
   }
 }

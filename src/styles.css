@@ -327,3 +327,16 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 @media (max-width: 600px) { .with-sidebar .page, .with-sidebar .bar { margin-left: 0; } .page-sidebar { width: 140px; box-shadow: 4px 0 20px rgb(0 0 0 / 0.2); } }
 
 html, body { overflow-x: hidden; }
+.warn { color: #b26a00; margin: 0; }
+
+/* ---- secure folder ---- */
+.secret { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.secret-error { color: var(--danger); margin: 0; font-size: 0.9rem; }
+.secret-pw { height: 48px; width: min(320px, 80vw); border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 0 14px; font-size: 1.1rem; }
+.keypad .kp-ok { font-size: 1rem; font-weight: 700; }
+.keypad button { display: grid; place-items: center; }
+.pattern { touch-action: none; user-select: none; }
+.secure-center { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; text-align: center; }
+.secure-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; }
+.app-title { font-weight: 700; font-size: 1.15rem; padding: 0 6px; user-select: none; -webkit-user-select: none; flex: none; }
+.panel .btn { display: inline-flex; align-items: center; gap: 6px; }

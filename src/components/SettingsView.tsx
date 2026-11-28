@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import type { View } from '../App';
+import { useSecure } from '../secure';
 import { ArrowLeft } from 'lucide-react';
 import { SheetEditor } from './PaperEditor';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
@@ -6,7 +8,8 @@ import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
 import { getTheme, hasPin, setPin, setTheme, type Theme } from '../settings';
 
-export default function SettingsView({ onBack }: { onBack: () => void }) {
+export default function SettingsView({ onBack, go }: { onBack: () => void; go: (v: View) => void }) {
+  const { config: secureCfg } = useSecure();
   const [theme, setT] = useState<Theme>(getTheme());
   const [pinOn, setPinOn] = useState(hasPin());
   const [msg, setMsg] = useState('');
@@ -66,9 +69,17 @@ export default function SettingsView({ onBack }: { onBack: () => void }) {
           </div>
         </section>
         <DefaultPaper />
+        {/* Once configured, the secure folder leaves no trace here unless it was made visible. */}
+        {(!secureCfg || secureCfg.access.visible) && (
+          <section>
+            <h2>Cartella sicura</h2>
+            <p className="muted small">{secureCfg ? 'Note private protette da codice.' : 'Note private, nascoste dalla lista e dalla ricerca, protette da PIN, password o sequenza, anche cifrate. Dopo la configurazione questa voce sparisce dalle impostazioni (a meno che tu non scelga di mostrarla).'}</p>
+            <button className="btn" onClick={() => go({ name: 'secure' })}>{secureCfg ? 'Apri' : 'Configura'}</button>
+          </section>
+        )}
         <section>
-          <h2>Blocco con PIN</h2>
-          <p className="muted small">Il PIN vale solo su questo dispositivo. L'app si blocca all'avvio e dopo un minuto in background.</p>
+          <h2>Blocco dell'intera app (facoltativo)</h2>
+          <p className="muted small">Disattivato se non imposti un PIN. Vale solo su questo dispositivo: l'app si blocca all'avvio e dopo un minuto in background. Per proteggere solo alcune note usa la cartella sicura.</p>
           {pinOn ? (
             <div className="row"><button className="btn" onClick={newPin}>Cambia PIN</button><button className="btn" onClick={removePin}>Rimuovi PIN</button></div>
           ) : (
