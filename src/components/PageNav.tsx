@@ -1,0 +1,139 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Copy, FilePlus2, Trash2, X } from 'lucide-react';
+import { uid, type InkBlock, type InkPage } from '../db';
+import { drawAll } from '../ink';
+import { autoInk, pageSize, paperStyle } from '../paper';
+import { newPage } from './InkBlock';
+
+const pageEls = (blockId: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${blockId}"] .page-wrap`));
+
+/** Index of the page in the middle of the screen. */
+function currentPage(blockId: string) {
+  const els = pageEls(blockId);
+  const mid = innerHeight / 2;
+  let best = 0, bestD = Infinity;
+  els.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
+export const goToPage = (blockId: string, i: number) => { const el = pageEls(blockId)[i]; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70 }); };
+
+export function useCurrentPage(blockId: string | undefined) {
+  const [page, setPage] = useState(0);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (!blockId) return;
+    let raf = 0, timer = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setPage(currentPage(blockId)));
+      setMoving(true);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => setMoving(false), 1500);
+    };
+    on();
+    addEventListener('scroll', on, { capture: true, passive: true });
+    return () => { removeEventListener('scroll', on, { capture: true }); cancelAnimationFrame(raf); clearTimeout(timer); };
+  }, [blockId]);
+  return { page, moving };
+}
+
+/** Scroll handle on the right edge showing "page n of N"; drag it to jump through the pages. */
+export function PageScroller({ blockId, count }: { blockId: string; count: number }) {
+  const { page, moving } = useCurrentPage(blockId);
+  const [drag, setDrag] = useState<number | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  if (count < 2) return null;
+  const shown = drag ?? page;
+  const pick = (clientY: number) => {
+    const r = track.current!.getBoundingClientRect();
+    const i = Math.min(count - 1, Math.max(0, Math.floor(((clientY - r.top) / r.height) * count)));
+    setDrag(i);
+    goToPage(blockId, i);
+  };
+  return (
+    <div ref={track} className={moving || drag !== null ? 'page-scroller show' : 'page-scroller'}
+      onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); pick(e.clientY); }}
+      onPointerMove={(e) => drag !== null && pick(e.clientY)}
+      onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
+      <div className="page-thumb-handle" style={{ top: `${(shown / Math.max(1, count - 1)) * 100}%` }}>
+        {shown + 1} / {count}
+      </div>
+    </div>
+  );
+}
+
+/** Side panel with page thumbnails: jump, add, duplicate, move, delete. */
+export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onChange: (b: InkBlock) => void; onClose: () => void }) {
+  const { page: current } = useCurrentPage(block.id);
+  const infinite = block.format === 'infinite';
+  const setPages = (pages: InkPage[]) => onChange({ ...block, pages });
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= block.pages.length) return;
+    const pages = [...block.pages];
+    [pages[i], pages[j]] = [pages[j], pages[i]];
+    setPages(pages);
+    setTimeout(() => goToPage(block.id, j), 50);
+  };
+  const remove = (i: number) => {
+    if (block.pages.length === 1) return alert("È l'unica pagina: per eliminarla elimina il foglio.");
+    if (block.pages[i].strokes.length && !confirm(`Eliminare la pagina ${i + 1}?`)) return;
+    setPages(block.pages.filter((_, j) => j !== i));
+  };
+  const insert = (at: number, p: InkPage) => {
+    const pages = [...block.pages];
+    pages.splice(at, 0, p);
+    setPages(pages);
+    setTimeout(() => goToPage(block.id, at), 50);
+  };
+
+  return (
+    <aside className="page-sidebar">
+      <div className="panel-head"><b>Pagine</b><button className="icon small" onClick={onClose} aria-label="Chiudi"><X size={18} /></button></div>
+      <div className="thumbs">
+        {block.pages.map((p, i) => (
+          <div key={p.id} className={i === current ? 'thumb on' : 'thumb'}>
+            <button className="thumb-btn" onClick={() => goToPage(block.id, i)} aria-label={`Vai alla pagina ${i + 1}`}>
+              <PageThumb block={block} page={p} />
+              <span>{i + 1}</span>
+            </button>
+            {i === current && (
+              <div className="thumb-actions">
+                <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} title="Sposta su" aria-label="Sposta su"><ArrowUp size={15} /></button>
+                <button className="icon small" onClick={() => move(i, 1)} disabled={i === block.pages.length - 1} title="Sposta giù" aria-label="Sposta giù"><ArrowDown size={15} /></button>
+                <button className="icon small" onClick={() => insert(i + 1, { ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) })} title="Duplica" aria-label="Duplica pagina"><Copy size={15} /></button>
+                <button className="icon small" onClick={() => remove(i)} title="Elimina" aria-label="Elimina pagina"><Trash2 size={15} /></button>
+              </div>
+            )}
+          </div>
+        ))}
+        {!infinite && (
+          <button className="thumb-add" onClick={() => insert(block.pages.length, newPage(false))}><FilePlus2 size={18} /> Aggiungi pagina</button>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+function PageThumb({ block, page }: { block: InkBlock; page: InkPage }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const { w, h: ph } = pageSize(block.format, block.landscape, block.custom);
+  const h = block.format === 'infinite' ? page.height ?? 1100 : ph;
+  const W = 110;
+  const scale = W / w;
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = W * dpr; c.height = h * scale * dpr;
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    drawAll(ctx, page.strokes, autoInk(block.paper), block.layers);
+  }, [page.strokes, block.paper, block.layers, scale, h]);
+  return <canvas ref={ref} className="thumb-canvas" style={{ width: W, height: h * scale, ...paperStyle(block.paper, scale) }} />;
+}

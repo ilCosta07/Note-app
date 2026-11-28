@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, FilePlus2, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT } from '../db';
 import { currentCase, getTools, selectTool, type Stroke } from '../ink';
 import { pageSize } from '../paper';
@@ -14,6 +14,11 @@ interface Props {
   onActivate: () => void;
   onUndo: () => void;
 }
+
+/** Writing below this fraction of the last page adds a new blank page under it. */
+const AUTO_PAGE_AT = 0.75;
+
+export const newPage = (infinite: boolean): InkPageT => ({ id: uid(), strokes: [], ...(infinite ? { height: 1100 } : {}) });
 
 export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo }: Props) {
   const block = normInk(raw);
@@ -30,46 +35,46 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     return () => ro.disconnect();
   }, []);
 
-  const { w, h } = pageSize(block.format, block.landscape);
+  const { w, h } = pageSize(block.format, block.landscape, block.custom);
   const infinite = block.format === 'infinite';
   // 100% = the page fills the available width.
   const scale = availW ? (availW / w) * zoom : 0;
 
-  const setPage = (i: number, p: InkPageT, prev?: Stroke[]) => {
+  const setPage = (i: number, p: InkPageT, prev?: Stroke[], lastY?: number) => {
     const b = blockRef.current;
-    onChange({ ...b, pages: b.pages.map((x, j) => (j === i ? p : x)) }, prev ? { pageId: p.id, strokes: prev } : undefined);
+    let pages = b.pages.map((x, j) => (j === i ? p : x));
+    if (lastY !== undefined) {
+      if (infinite && lastY > (p.height ?? 1100) - 300) {
+        // The infinite page grows when writing near its end.
+        pages = pages.map((x, j) => (j === i ? { ...x, height: (x.height ?? 1100) + 800 } : x));
+      } else if (!infinite && i === pages.length - 1 && lastY > h * AUTO_PAGE_AT) {
+        // Writing in the last quarter of the last page: a blank page appears underneath.
+        pages = [...pages, newPage(false)];
+      }
+    }
+    onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev } : undefined);
   };
-  const insertPage = (at: number) => {
-    const pages = [...block.pages];
-    pages.splice(at, 0, { id: uid(), strokes: [], ...(infinite ? { height: 1100 } : {}) });
-    onChange({ ...block, pages });
-  };
-  const deletePage = (i: number) => {
-    if (block.pages.length === 1) { if (confirm('Eliminare questo foglio a mano?')) onRemove(); return; }
-    if (block.pages[i].strokes.length && !confirm(`Eliminare la pagina ${i + 1}?`)) return;
-    onChange({ ...block, pages: block.pages.filter((_, j) => j !== i) });
-  };
+  const deleteSheet = () => { if (confirm('Eliminare questo foglio a mano?')) onRemove(); };
 
   return (
     <div className="block ink-block" ref={wrap}>
-      <div className="ink-pages">
-        {scale > 0 && block.pages.map((p, i) => (
-          <div key={p.id} className="page-wrap">
-            <InkPage page={p} width={w} height={infinite ? p.height ?? 1100 : h} scale={scale} paper={block.paper} grows={infinite}
-              onChange={(np, prev) => setPage(i, np, prev)} onActivate={onActivate} onUndo={onUndo} />
-            <div className="page-foot" style={{ width: Math.min(w * scale, availW) }}>
-              {!infinite && <span className="muted small">Pagina {i + 1} di {block.pages.length}</span>}
-              <span className="spacer" />
-              {infinite ? (
-                <button className="text-btn" onClick={() => setPage(i, { ...p, height: (p.height ?? 1100) + 600 })}><ArrowDownToLine size={16} /> Più spazio</button>
-              ) : (
-                <button className="text-btn" onClick={() => insertPage(i + 1)} title="Aggiungi una pagina dopo questa"><FilePlus2 size={16} /> Pagina</button>
-              )}
-              <button className="icon small" onClick={() => deletePage(i)} title={block.pages.length > 1 ? 'Elimina pagina' : 'Elimina foglio'} aria-label="Elimina pagina"><Trash2 size={16} /></button>
+      <div className="ink-pages" data-block={block.id}>
+        <div className="ink-pages-inner">
+          {scale > 0 && block.pages.map((p, i) => (
+            <div key={p.id} className="page-wrap" data-page={i}>
+              <InkPage page={p} width={w} height={infinite ? p.height ?? 1100 : h} scale={scale} paper={block.paper}
+                layers={block.layers!} activeLayer={block.activeLayer!}
+                onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo} />
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+      {infinite && (
+        <div className="page-foot">
+          <button className="text-btn" onClick={() => setPage(0, { ...block.pages[0], height: (block.pages[0].height ?? 1100) + 800 })}><ArrowDownToLine size={16} /> Più spazio</button>
+          <button className="icon small" onClick={deleteSheet} title="Elimina foglio" aria-label="Elimina foglio"><Trash2 size={16} /></button>
+        </div>
+      )}
     </div>
   );
 }

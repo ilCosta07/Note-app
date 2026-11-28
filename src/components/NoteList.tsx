@@ -103,8 +103,8 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
             )}
             {menu === 'custom' && (
               <div className="custom-paper">
-                <SheetEditor paper={custom.paper} format={custom.format} landscape={custom.landscape} onChange={(paper, format, landscape) => setCustom({ paper, format, landscape })} />
-                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape)] })}>Crea nota</button>
+                <SheetEditor paper={custom.paper} format={custom.format} landscape={custom.landscape} custom={custom.custom} onChange={(paper, format, landscape, c) => setCustom({ paper, format, landscape, custom: c })} />
+                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape, custom.custom)] })}>Crea nota</button>
               </div>
             )}
             {menu === 'template' && (
@@ -152,5 +152,5 @@ const SYNC_LABEL = { off: '', syncing: 'Sincronizzazione…', ok: 'Sincronizzato
 function sheetLabel() {
   const d = getDefaultSheet();
   const f = PAGE_FORMATS.find((x) => x.id === d.format)!;
-  return `${f.label}${d.landscape ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`;
+  return `${f.id === 'custom' && d.custom ? `${d.custom.w}×${d.custom.h} mm` : f.label}${d.landscape ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`;
 }

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { Stroke } from './ink';
+import { defaultLayers, type Layer, type Stroke } from './ink';
 import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } from './paper';
 
 export type TextBlock = { id: string; type: 'text'; text: string };
@@ -8,26 +8,30 @@ export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[]
 export interface InkPage { id: string; strokes: Stroke[]; /** Only for the infinite page, in page units. */ height?: number }
 export type InkBlock = {
   id: string; type: 'ink'; paper: PaperSpec; format: PageFormat; landscape?: boolean; pages: InkPage[];
+  /** Size in mm for the 'custom' format. */ custom?: { w: number; h: number };
+  layers?: Layer[]; activeLayer?: string;
   /** Older notes: a single sheet. */ strokes?: Stroke[]; height?: number;
 };
 
 /** Brings older handwritten blocks to the current shape (pages + format). */
 export function normInk(b: InkBlock): InkBlock {
-  if (b.pages?.length) return { ...b, paper: toSpec(b.paper) };
-  return { id: b.id, type: 'ink', paper: toSpec(b.paper), format: 'infinite', pages: [{ id: b.id + '-p1', strokes: b.strokes ?? [], height: b.height ?? 1100 }] };
+  const layers = b.layers?.length ? b.layers : defaultLayers();
+  const activeLayer = layers.some((l) => l.id === b.activeLayer) ? b.activeLayer : layers[0].id;
+  if (b.pages?.length) return { ...b, paper: toSpec(b.paper), layers, activeLayer };
+  return { id: b.id, type: 'ink', paper: toSpec(b.paper), format: 'infinite', layers, activeLayer, pages: [{ id: b.id + '-p1', strokes: b.strokes ?? [], height: b.height ?? 1100 }] };
 }
 /** Change page format, moving the writing between pages so nothing is lost. */
-export function convertFormat(raw: InkBlock, format: PageFormat, landscape: boolean): InkBlock {
+export function convertFormat(raw: InkBlock, format: PageFormat, landscape: boolean, custom?: { w: number; h: number }): InkBlock {
   const b = normInk(raw);
   const shift = (s: Stroke, dy: number): Stroke => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 1 ? Math.round((v + dy) * 10) / 10 : v)) });
   // Lay all pages out one under the other...
-  const oldH = (p: InkPage) => (b.format === 'infinite' ? p.height ?? 1100 : pageSize(b.format, b.landscape).h);
+  const oldH = (p: InkPage) => (b.format === 'infinite' ? p.height ?? 1100 : pageSize(b.format, b.landscape, b.custom).h);
   let y = 0;
   const all: Stroke[] = [];
   for (const p of b.pages) { all.push(...p.strokes.map((s) => shift(s, y))); y += oldH(p); }
   if (format === 'infinite') return { ...b, format, landscape: false, pages: [{ id: b.pages[0].id, strokes: all, height: Math.max(1100, y) }] };
   // ...then cut them into pages of the new size.
-  const h = pageSize(format, landscape).h;
+  const h = pageSize(format, landscape, custom).h;
   // Enough pages for the writing (and never fewer than before).
   let maxY = 0;
   for (const s of all) for (let i = 1; i < s.pts.length; i += 3) maxY = Math.max(maxY, s.pts[i]);
@@ -37,7 +41,7 @@ export function convertFormat(raw: InkBlock, format: PageFormat, landscape: bool
     const i = Math.min(count - 1, Math.max(0, Math.floor(s.pts[1] / h)));
     pages[i].strokes.push(shift(s, -i * h));
   }
-  return { ...b, format, landscape, pages };
+  return { ...b, format, landscape, custom, pages };
 }
 
 export const inkStrokes = (b: InkBlock) => normInk(b).pages.flatMap((p) => p.strokes);
@@ -76,10 +80,14 @@ export const uid = () => crypto.randomUUID();
 
 export type NoteKind = 'text' | 'ink' | 'checklist';
 
-export function newInkBlock(paper?: PaperSpec, format?: PageFormat, landscape?: boolean, height = 1100): InkBlock {
+export function newInkBlock(paper?: PaperSpec, format?: PageFormat, landscape?: boolean, custom?: { w: number; h: number }): InkBlock {
   const d = getDefaultSheet();
   const f = format ?? d.format;
-  return { id: uid(), type: 'ink', paper: paper ?? d.paper, format: f, landscape: landscape ?? (format ? false : d.landscape), pages: [{ id: uid(), strokes: [], ...(f === 'infinite' ? { height } : {}) }] };
+  return {
+    id: uid(), type: 'ink', paper: paper ?? d.paper, format: f, landscape: landscape ?? (format ? false : d.landscape),
+    custom: custom ?? (format ? undefined : d.custom), layers: defaultLayers(), activeLayer: 'base',
+    pages: [{ id: uid(), strokes: [], ...(f === 'infinite' ? { height: 1100 } : {}) }],
+  };
 }
 
 export function newNote(kind: NoteKind = 'text', paper?: PaperSpec, format?: PageFormat): Note {

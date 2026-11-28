@@ -21,5 +21,5 @@ export function useZoomPrefs() {
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);
   return prefs;
 }
-export const MIN_ZOOM = 0.25, MAX_ZOOM = 4;
+export const MIN_ZOOM = 0.1, MAX_ZOOM = 16;
 export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));

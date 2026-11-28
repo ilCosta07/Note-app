@@ -19,7 +19,14 @@ export interface Stroke {
   pressure?: boolean;
   /** Flat list of x, y, pressure triples. */
   pts: number[];
+  /** Layer id (missing = the first layer). */
+  layer?: string;
 }
+
+export interface Layer { id: string; name: string; visible: boolean; opacity: number }
+export const BASE_LAYER = 'base';
+export const defaultLayers = (): Layer[] => [{ id: BASE_LAYER, name: 'Livello 1', visible: true, opacity: 1 }];
+export const strokeLayer = (s: Stroke) => s.layer ?? BASE_LAYER;
 
 export const KINDS: { id: Kind; label: string }[] = [
   { id: 'pen', label: 'Penna a sfera' },
@@ -53,7 +60,18 @@ export const PALETTE: string[][] = [
 
 // ---- pen cases ("portapenne"), remembered on this device ----
 export type EraseMode = 'stroke' | 'area';
-export interface PenTool { id: string; kind: Kind; color: string; mm: number; pressure: boolean; eraseMode?: EraseMode }
+export type SizeMode = 'paper' | 'screen';
+export interface PenTool {
+  id: string; kind: Kind; color: string; pressure: boolean; eraseMode?: EraseMode;
+  /** 'paper': size in mm on the sheet, grows with zoom. 'screen': size in screen pixels, the same at every zoom. */
+  sizeMode?: SizeMode;
+  mm: number;
+  px?: number;
+}
+/** Width of a tool in page units at the given zoom scale (screen px per page unit). */
+export const toolUnits = (t: PenTool, scale: number) => (t.sizeMode === 'screen' ? (t.px ?? 3) / scale : mmToUnits(t.mm));
+export const fmtPx = (px: number) => (px < 10 ? px.toFixed(1) : px.toFixed(0)).replace('.', ',') + ' px';
+export const fmtSize = (t: PenTool) => (t.sizeMode === 'screen' ? fmtPx(t.px ?? 3) : fmtMm(t.mm));
 export type SPenAction = 'eraser' | 'undo' | 'previous' | 'none';
 export const SPEN_ACTIONS: { id: SPenAction; label: string }[] = [
   { id: 'eraser', label: 'Gomma (tieni premuto)' },
@@ -159,6 +177,7 @@ export function inkColor(c: string) {
   return c === 'ink' ? autoInkColor : c;
 }
 
+let layerAlpha = 1;
 export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: string) {
   if (auto) autoInkColor = auto;
   const p = s.pts;
@@ -169,8 +188,8 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.lineCap = s.tool === 'highlighter' || s.tool === 'tape' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
-  ctx.globalAlpha = s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1;
-  if (s.tool === 'tape' && revealedTapes.has(s)) ctx.globalAlpha = 0.18;
+  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha;
+  if (s.tool === 'tape' && revealedTapes.has(s)) ctx.globalAlpha = 0.18 * layerAlpha;
 
   if (n === 1) {
     ctx.beginPath();
@@ -215,12 +234,39 @@ function width(s: Stroke, pressure: number, usePressure: boolean) {
 }
 const avgPressure = (p: number[]) => { let t = 0; for (let i = 2; i < p.length; i += 3) t += p[i]; return t / (p.length / 3); };
 
-export function drawAll(ctx: CanvasRenderingContext2D, strokes: Stroke[], auto = '#1c1d21') {
+// Bounding boxes, cached per stroke, so only strokes on screen get drawn.
+const boxes = new WeakMap<Stroke, [number, number, number, number]>();
+export function strokeBox(s: Stroke) {
+  let b = boxes.get(s);
+  if (!b) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < s.pts.length; i += 3) {
+      const x = s.pts[i], y = s.pts[i + 1];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const m = s.size * 1.5 + 1;
+    b = [x0 - m, y0 - m, x1 + m, y1 + m];
+    boxes.set(s, b);
+  }
+  return b;
+}
+
+export interface View { x0: number; y0: number; x1: number; y1: number }
+export function drawAll(ctx: CanvasRenderingContext2D, strokes: Stroke[], auto = '#1c1d21', layers: Layer[] = defaultLayers(), view?: View) {
   autoInkColor = auto;
-  // Highlighter goes underneath, like a real marker under ink; tape goes on top.
-  for (const s of strokes) if (s.tool === 'highlighter') drawStroke(ctx, s);
-  for (const s of strokes) if (s.tool !== 'highlighter' && s.tool !== 'tape') drawStroke(ctx, s);
-  for (const s of strokes) if (s.tool === 'tape') drawStroke(ctx, s);
+  const inView = (s: Stroke) => { if (!view) return true; const b = strokeBox(s); return b[2] >= view.x0 && b[0] <= view.x1 && b[3] >= view.y0 && b[1] <= view.y1; };
+  const known = new Set(layers.map((l) => l.id));
+  for (const l of layers) {
+    if (!l.visible || l.opacity <= 0) continue;
+    // Strokes whose layer was deleted fall back to the first layer.
+    const mine = strokes.filter((s) => (known.has(strokeLayer(s)) ? strokeLayer(s) : layers[0].id) === l.id && inView(s));
+    layerAlpha = l.opacity;
+    // Highlighter goes underneath, like a real marker under ink; tape goes on top.
+    for (const s of mine) if (s.tool === 'highlighter') drawStroke(ctx, s);
+    for (const s of mine) if (s.tool !== 'highlighter' && s.tool !== 'tape') drawStroke(ctx, s);
+    for (const s of mine) if (s.tool === 'tape') drawStroke(ctx, s);
+  }
+  layerAlpha = 1;
 }
 
 // ---- eraser hit test ----

@@ -84,28 +84,44 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
 }
 
 /** Page format + orientation, then the sheet style. */
-export function SheetEditor({ paper, format, landscape, onChange }: {
-  paper: PaperSpec; format: PageFormat; landscape: boolean;
-  onChange: (paper: PaperSpec, format: PageFormat, landscape: boolean) => void;
+export function SheetEditor({ paper, format, landscape, custom, onChange }: {
+  paper: PaperSpec; format: PageFormat; landscape: boolean; custom?: { w: number; h: number };
+  onChange: (paper: PaperSpec, format: PageFormat, landscape: boolean, custom?: { w: number; h: number }) => void;
 }) {
+  const [cw, setCw] = useState(String(custom?.w ?? 210));
+  const [ch, setCh] = useState(String(custom?.h ?? 297));
+  const cust = () => ({ w: Math.min(1000, Math.max(50, parseFloat(cw) || 210)), h: Math.min(2000, Math.max(50, parseFloat(ch) || 297)) });
+  const fmt = (v: number) => String(v).replace('.', ',');
   return (
     <div className="paper-editor">
       <p className="panel-label">Formato pagina</p>
       <div className="ink-row wrap">
         {PAGE_FORMATS.map((f) => (
-          <button key={f.id} className={format === f.id ? 'chip on' : 'chip'} onClick={() => onChange(paper, f.id, landscape)}>
-            {f.label}{f.id !== 'infinite' && <small className="muted"> {String(f.w).replace('.', ',')}×{String(f.h).replace('.', ',')}</small>}
+          <button key={f.id} className={format === f.id ? 'chip on' : 'chip'}
+            onClick={() => onChange(paper, f.id, f.id === 'slide169' || f.id === 'slide43' ? false : landscape, f.id === 'custom' ? cust() : undefined)}>
+            {f.label}{f.id !== 'infinite' && f.id !== 'custom' && <small className="muted"> {fmt(f.w)}×{fmt(f.h)}</small>}
           </button>
         ))}
       </div>
-      {format !== 'infinite' && (
-        <div className="seg">
-          <button className={!landscape ? 'on' : ''} onClick={() => onChange(paper, format, false)}>Verticale</button>
-          <button className={landscape ? 'on' : ''} onClick={() => onChange(paper, format, true)}>Orizzontale</button>
+      {format === 'custom' && (
+        <div className="ink-row">
+          <input className="num" type="number" min={50} max={1000} value={cw} onChange={(e) => setCw(e.target.value)} aria-label="Larghezza in mm" />
+          <span>×</span>
+          <input className="num" type="number" min={50} max={2000} value={ch} onChange={(e) => setCh(e.target.value)} aria-label="Altezza in mm" />
+          <span>mm</span>
+          <button className="chip" onClick={() => onChange(paper, 'custom', landscape, cust())}>Applica</button>
         </div>
       )}
-      {format === 'infinite' && <p className="muted small">La pagina infinita si allunga da sola mentre scrivi.</p>}
-      <PaperEditor value={paper} onChange={(p) => onChange(p, format, landscape)} />
+      {format !== 'infinite' && (
+        <div className="seg">
+          <button className={!landscape ? 'on' : ''} onClick={() => onChange(paper, format, false, custom)}>Verticale</button>
+          <button className={landscape ? 'on' : ''} onClick={() => onChange(paper, format, true, custom)}>Orizzontale</button>
+        </div>
+      )}
+      {format === 'infinite'
+        ? <p className="muted small">La pagina infinita si allunga da sola mentre scrivi.</p>
+        : <p className="muted small">Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.</p>}
+      <PaperEditor value={paper} onChange={(p) => onChange(p, format, landscape, custom)} />
     </div>
   );
 }

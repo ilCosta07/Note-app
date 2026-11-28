@@ -148,28 +148,37 @@ export function paperStyle(s: PaperSpec, scale: number): React.CSSProperties {
 }
 
 // ---- page formats ----
-export type PageFormat = 'infinite' | 'A5' | 'A4' | 'A3' | 'letter' | 'legal' | 'square';
+export type PageFormat = 'infinite' | 'A6' | 'A5' | 'A4' | 'A3' | 'B5' | 'B4' | 'letter' | 'legal' | 'executive' | 'tabloid' | 'square' | 'slide169' | 'slide43' | 'custom';
 export const PAGE_FORMATS: { id: PageFormat; label: string; w: number; h: number }[] = [
   { id: 'infinite', label: 'Pagina infinita', w: 210, h: 297 },
+  { id: 'A6', label: 'A6', w: 105, h: 148 },
   { id: 'A5', label: 'A5', w: 148, h: 210 },
   { id: 'A4', label: 'A4', w: 210, h: 297 },
   { id: 'A3', label: 'A3', w: 297, h: 420 },
-  { id: 'letter', label: 'Letter (USA)', w: 215.9, h: 279.4 },
-  { id: 'legal', label: 'Legal (USA)', w: 215.9, h: 355.6 },
+  { id: 'B5', label: 'B5', w: 176, h: 250 },
+  { id: 'B4', label: 'B4', w: 250, h: 353 },
+  { id: 'letter', label: 'Letter', w: 215.9, h: 279.4 },
+  { id: 'legal', label: 'Legal', w: 215.9, h: 355.6 },
+  { id: 'executive', label: 'Executive', w: 184.2, h: 266.7 },
+  { id: 'tabloid', label: 'Tabloid', w: 279.4, h: 431.8 },
   { id: 'square', label: 'Quadrato', w: 210, h: 210 },
+  { id: 'slide169', label: 'Presentazione 16:9', w: 254, h: 142.9 },
+  { id: 'slide43', label: 'Presentazione 4:3', w: 254, h: 190.5 },
+  { id: 'custom', label: 'Personalizzato', w: 210, h: 297 },
 ];
 /** Page size in page units (width, height); for the infinite page only the width is fixed. */
-export function pageSize(format: PageFormat, landscape = false) {
+export function pageSize(format: PageFormat, landscape = false, custom?: { w: number; h: number }) {
   const f = PAGE_FORMATS.find((x) => x.id === format) ?? PAGE_FORMATS[0];
-  const [w, h] = landscape && format !== 'infinite' ? [f.h, f.w] : [f.w, f.h];
+  const base = format === 'custom' && custom ? custom : f;
+  const [w, h] = landscape && format !== 'infinite' ? [base.h, base.w] : [base.w, base.h];
   return { w: w / MM_PER_UNIT, h: h / MM_PER_UNIT };
 }
 
-export interface SheetDefaults { paper: PaperSpec; format: PageFormat; landscape: boolean }
+export interface SheetDefaults { paper: PaperSpec; format: PageFormat; landscape: boolean; custom?: { w: number; h: number } }
 export function getDefaultSheet(): SheetDefaults {
   try {
     const d = JSON.parse(localStorage.getItem('defaultSheet') || 'null');
-    if (d) return { paper: toSpec(d.paper), format: d.format ?? 'A4', landscape: !!d.landscape };
+    if (d) return { paper: toSpec(d.paper), format: d.format ?? 'A4', landscape: !!d.landscape, custom: d.custom };
   } catch { /* ignore */ }
   return { paper: getDefaultPaper(), format: 'A4', landscape: false };
 }

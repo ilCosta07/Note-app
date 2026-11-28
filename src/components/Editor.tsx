@@ -7,6 +7,7 @@ import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
 import { currentCase, onSPen } from '../ink';
 import InkToolbar from './InkToolbar';
+import { PageScroller, PageSidebar } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
 
@@ -23,6 +24,8 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const zoomRef = useRef(1);
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
+  const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
+  const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
 
   useEffect(() => {
     db.notes.get(id).then((n) => setNote(n ?? null));
@@ -55,22 +58,61 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     if (down && (action === 'undo' || action === 'previous')) runSPenAction(action, () => undoRef.current());
   }), []);
 
-  // Two-finger pinch zooms the handwritten pages (unless the zoom is locked).
+  /** Zoom keeping the page point under (cx, cy) on screen where it is. */
+  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number } | null>(null);
+  const zoomAt = (z: number, cx = innerWidth / 2, cy = innerHeight / 2, target?: HTMLElement | null) => {
+    const nz = clampZoom(z);
+    const pages = target ?? document.querySelector<HTMLElement>('.ink-pages');
+    const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
+    if (pages && inner) {
+      const r = inner.getBoundingClientRect();
+      anchor.current = { inner, pages, ox: cx - r.left, oy: cy - r.top, cx, cy, k: nz / zoomRef.current };
+    }
+    setZoom(nz);
+  };
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    if (!a) return;
+    anchor.current = null;
+    const r = a.inner.getBoundingClientRect();
+    a.pages.scrollLeft += r.left + a.ox * a.k - a.cx;
+    window.scrollBy(0, r.top + a.oy * a.k - a.cy);
+  }, [zoom]);
+
+  // Two-finger pinch: the pages are scaled with a cheap CSS transform while the fingers move,
+  // then redrawn sharp at the new zoom when they lift. Locked zoom: two fingers just scroll.
   const hasNote = !!note;
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    let start: { d: number; z: number } | null = null;
+    let g: { d: number; z: number; pages: HTMLElement; inner: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number } | null = null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const onStart = (e: TouchEvent) => {
-      if (e.touches.length === 2 && !getZoomPrefs().locked && (e.target as Element).closest?.('.ink-pages')) start = { d: dist(e.touches), z: zoomRef.current };
+      if (e.touches.length !== 2 || getZoomPrefs().locked) return;
+      const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
+      const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
+      if (!pages || !inner) return;
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      const r = inner.getBoundingClientRect();
+      g = { d: dist(e.touches), z: zoomRef.current, pages, inner, ox: cx - r.left, oy: cy - r.top, cx, cy, k: 1 };
+      inner.style.transformOrigin = `${g.ox}px ${g.oy}px`;
     };
     const onMove = (e: TouchEvent) => {
-      if (!start || e.touches.length !== 2) return;
+      if (!g || e.touches.length !== 2) return;
       e.preventDefault();
-      setZoom(clampZoom(start.z * (dist(e.touches) / start.d)));
+      g.k = clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      g.inner.style.transform = `scale(${g.k})`;
     };
-    const onEnd = (e: TouchEvent) => { if (e.touches.length < 2) start = null; };
+    const onEnd = (e: TouchEvent) => {
+      if (!g || e.touches.length >= 2) return;
+      const done = g;
+      g = null;
+      done.inner.style.transform = '';
+      if (Math.abs(done.k - 1) > 0.01) {
+        anchor.current = { inner: done.inner, pages: done.pages, ox: done.ox, oy: done.oy, cx: done.cx, cy: done.cy, k: done.k };
+        setZoom(clampZoom(done.z * done.k));
+      }
+    };
     el.addEventListener('touchstart', onStart, { passive: true });
     el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);
@@ -138,7 +180,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const inTrash = !!note.deletedAt;
 
   return (
-    <div className={`screen editor c-${note.color}`}>
+    <div className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
         <span className="spacer" />
@@ -188,9 +230,14 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
+      {currentInk && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
+      {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
       {!inTrash && currentInk && (
-        <InkToolbar sheet={currentInk} onSheet={(paper, format, landscape) => setInk(format === currentInk.format && landscape === !!currentInk.landscape ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape), paper })}
-          zoom={zoom} onZoom={(z) => setZoom(clampZoom(z))}
+        <InkToolbar sheet={currentInk}
+          onSheet={(paper, format, landscape, custom) => setInk(format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
+          onBlock={(b) => setInk(b)}
+          sidebar={sidebar} onSidebar={toggleSidebar}
+          zoom={zoom} onZoom={(z) => zoomAt(z)}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}

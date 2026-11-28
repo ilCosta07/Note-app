@@ -156,8 +156,8 @@ function DefaultPaper() {
     <section>
       <h2>Nota a mano predefinita</h2>
       <p className="muted small">Formato e foglio usati quando crei una “Nota a mano” dal pulsante +. Vale su tutti i tuoi dispositivi.</p>
-      <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape}
-        onChange={(paper, format, landscape) => { const v = { paper, format, landscape }; setD(v); setDefaultSheet(v); }} />
+      <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape} custom={d.custom}
+        onChange={(paper, format, landscape, custom) => { const v = { paper, format, landscape, custom }; setD(v); setDefaultSheet(v); }} />
     </section>
   );
 }

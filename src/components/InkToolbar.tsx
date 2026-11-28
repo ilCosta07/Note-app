@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, GripVertical, Grid3x3, Lock, Minimize2, Minus, Plus, Redo2, RotateCw, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { uid } from '../db';
 import type { InkBlock } from '../db';
 import { getZoomPrefs, setZoomPrefs, useZoomPrefs } from '../zoom';
 import {
-  addTool, currentCase, currentTool, fmtMm, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
+  addTool, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
   setTools, SPEN_ACTIONS, updateCase, updateTool, useTools, type Kind, type PenCase, type PenTool,
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
@@ -12,7 +13,10 @@ import { SheetEditor } from './PaperEditor';
 
 interface Props {
   sheet: InkBlock | null;
-  onSheet: (paper: PaperSpec, format: PageFormat, landscape: boolean) => void;
+  onSheet: (paper: PaperSpec, format: PageFormat, landscape: boolean, custom?: { w: number; h: number }) => void;
+  onBlock: (b: InkBlock) => void;
+  sidebar: boolean;
+  onSidebar: () => void;
   zoom: number;
   onZoom: (z: number) => void;
   canUndo: boolean;
@@ -21,7 +25,7 @@ interface Props {
   onRedo: () => void;
 }
 
-type Panel = 'none' | 'tool' | 'case' | 'paper' | 'zoom';
+type Panel = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers';
 
 // Position / shape of the floating toolbar: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -31,7 +35,7 @@ const loadFloat = (): Float => {
 };
 const saveFloat = (f: Float) => { try { localStorage.setItem('toolbarFloat', JSON.stringify(f)); } catch { /* ignore */ } };
 
-export default function InkToolbar({ sheet, onSheet, zoom, onZoom, canUndo, canRedo, onUndo, onRedo }: Props) {
+export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, canUndo, canRedo, onUndo, onRedo }: Props) {
   const st = useTools();
   const pc = currentCase(st);
   const tool = currentTool(st);
@@ -110,12 +114,13 @@ export default function InkToolbar({ sheet, onSheet, zoom, onZoom, canUndo, canR
       {panel !== 'none' && (
         <div className="ink-popover" style={popStyle} onPointerDown={(e) => e.stopPropagation()}>
           <div className="panel-head">
-            <b>{panel === 'tool' ? 'Strumento' : panel === 'case' ? 'Portapenne' : panel === 'zoom' ? 'Zoom' : 'Pagina e foglio'}</b>
+            <b>{panel === 'tool' ? 'Strumento' : panel === 'case' ? 'Portapenne' : panel === 'zoom' ? 'Zoom' : panel === 'layers' ? 'Livelli' : 'Pagina e foglio'}</b>
             <button className="icon small" onClick={() => setPanel('none')} aria-label="Chiudi"><X size={18} /></button>
           </div>
           {panel === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
           {panel === 'case' && <CaseEditor pc={pc} />}
-          {panel === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} onChange={onSheet} />}
+          {panel === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
+          {panel === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
           {panel === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
         </div>
       )}
@@ -134,6 +139,12 @@ export default function InkToolbar({ sheet, onSheet, zoom, onZoom, canUndo, canR
           {getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%
         </button>
         {sheet && (
+          <button className={panel === 'layers' ? 'tool on' : 'tool'} onClick={() => toggle('layers')} title="Livelli" aria-label="Livelli"><Layers size={20} /></button>
+        )}
+        {sheet && sheet.format !== 'infinite' && (
+          <button className={sidebar ? 'tool on' : 'tool'} onClick={onSidebar} title="Pagine" aria-label="Pagine"><PanelLeft size={20} /></button>
+        )}
+        {sheet && (
           <button className={panel === 'paper' ? 'tool on' : 'tool'} onClick={() => toggle('paper')} title={`Foglio: ${paperLabel(sheet.paper)}`} aria-label="Foglio"><Grid3x3 size={20} /></button>
         )}
         <span className="sep" />
@@ -147,15 +158,18 @@ export default function InkToolbar({ sheet, onSheet, zoom, onZoom, canUndo, canR
 function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void }) {
   const zp = useZoomPrefs();
   const [editing, setEditing] = useState(false);
+  const [fav, setFav] = useState('');
   const pct = Math.round(zoom * 100);
+  const favNum = parseInt(fav, 10);
+  const favOk = favNum >= MIN_PCT && favNum <= MAX_PCT;
   return (
     <>
       <div className="ink-row">
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom - 0.1)} aria-label="Riduci zoom"><Minus size={18} /></button>
-        <input className="num" type="number" min={25} max={400} step={5} value={pct} disabled={zp.locked} aria-label="Zoom in percentuale"
-          onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 25 && v <= 400) onZoom(v / 100); }} />
+        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label="Riduci zoom"><Minus size={18} /></button>
+        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label="Zoom in percentuale"
+          onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
         <span>%</span>
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom + 0.1)} aria-label="Aumenta zoom"><Plus size={18} /></button>
+        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label="Aumenta zoom"><Plus size={18} /></button>
         <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>Adatta alla larghezza</button>
       </div>
       <p className="panel-label">Preferiti</p>
@@ -166,26 +180,78 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
             {p}%{editing && <X size={12} />}
           </button>
         ))}
-        {!zp.presets.includes(pct) && <button className="chip" onClick={() => setZoomPrefs({ presets: [...zp.presets, pct] })}><Plus size={12} /> {pct}%</button>}
         <button className="text-btn" onClick={() => setEditing(!editing)}>{editing ? 'Fatto' : 'Modifica'}</button>
+      </div>
+      <div className="ink-row">
+        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} placeholder={String(pct)} value={fav} aria-label="Nuovo preferito in percentuale"
+          onChange={(e) => setFav(e.target.value)} />
+        <span>%</span>
+        <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
+          <Plus size={12} /> Aggiungi ai preferiti
+        </button>
       </div>
       <label className="check-opt">
         <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
-        Blocca lo zoom (le due dita non cambiano più lo zoom)
+        Blocca lo zoom (con due dita la pagina scorre invece di zoomare)
       </label>
-      <p className="muted small">Con due dita sul foglio puoi zoomare da 25% a 400%.</p>
+      <p className="muted small">Zoom da {MIN_PCT}% a {MAX_PCT}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.</p>
     </>
   );
 }
+
+function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBlock) => void }) {
+  const layers = block.layers!;
+  const set = (ls: typeof layers, active = block.activeLayer) => onChange({ ...block, layers: ls, activeLayer: active });
+  const upd = (id: string, p: Partial<(typeof layers)[0]>) => set(layers.map((l) => (l.id === id ? { ...l, ...p } : l)));
+  const counts = new Map<string, number>();
+  for (const pg of block.pages) for (const s of pg.strokes) counts.set(s.layer ?? 'base', (counts.get(s.layer ?? 'base') ?? 0) + 1);
+  const move = (i: number, d: number) => { const j = i + d; if (j < 0 || j >= layers.length) return; const ls = [...layers]; [ls[i], ls[j]] = [ls[j], ls[i]]; set(ls); };
+  const remove = (id: string) => {
+    if (layers.length === 1) return;
+    const n = counts.get(id) ?? 0;
+    if (n && !confirm(`Eliminare il livello e i suoi ${n} tratti?`)) return;
+    const left = layers.filter((l) => l.id !== id);
+    onChange({ ...block, layers: left, activeLayer: block.activeLayer === id ? left[left.length - 1].id : block.activeLayer,
+      pages: block.pages.map((p) => ({ ...p, strokes: p.strokes.filter((s) => (s.layer ?? 'base') !== id) })) });
+  };
+  return (
+    <>
+      <p className="muted small">Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.</p>
+      <div className="layers">
+        {[...layers].map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
+          <div key={l.id} className={block.activeLayer === l.id ? 'layer on' : 'layer'}>
+            <button className="icon small" onClick={() => upd(l.id, { visible: !l.visible })} aria-label={l.visible ? 'Nascondi' : 'Mostra'} title={l.visible ? 'Nascondi' : 'Mostra'}>
+              {l.visible ? <Eye size={17} /> : <EyeOff size={17} />}
+            </button>
+            <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={() => { const n = prompt('Nome del livello', l.name); if (n) upd(l.id, { name: n }); }}>
+              {l.name} <small className="muted">{counts.get(l.id) ?? 0} tratti</small>
+            </button>
+            <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label="Trasparenza"
+              onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={`Opacità ${Math.round(l.opacity * 100)}%`} />
+            <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label="Sposta sopra" title="Sposta sopra"><ArrowUp size={15} /></button>
+            <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Sposta sotto" title="Sposta sotto"><ArrowDown size={15} /></button>
+            {layers.length > 1 && <button className="icon small" onClick={() => remove(l.id)} aria-label="Elimina livello" title="Elimina livello"><Trash2 size={15} /></button>}
+          </div>
+        ))}
+      </div>
+      <div className="row">
+        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> Nuovo livello</button>
+        <button className="btn" onClick={() => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && prompt('Nome del livello', l.name); if (l && n) upd(l.id, { name: n }); }}>Rinomina</button>
+      </div>
+    </>
+  );
+}
+
+const MIN_PCT = 10, MAX_PCT = 1600;
 
 function ToolButton({ t, on, onClick }: { t: PenTool; on: boolean; onClick: () => void }) {
   const label = KINDS.find((k) => k.id === t.kind)!.label;
   const color = t.color === 'ink' ? 'var(--text)' : t.color;
   return (
-    <button className={on ? 'tool pen on' : 'tool pen'} onClick={onClick} title={`${label} ${fmtMm(t.mm)}`} aria-label={label}>
+    <button className={on ? 'tool pen on' : 'tool pen'} onClick={onClick} title={`${label} ${fmtSize(t)}`} aria-label={label}>
       <KindIcon kind={t.kind} size={20} />
-      {t.kind !== 'eraser' ? <span className="pen-swatch" style={{ background: color, height: Math.min(7, 2 + t.mm * 1.5) }} /> : <span className="pen-swatch none" />}
-      <span className="pen-size">{fmtMm(t.mm).replace(' mm', '')}</span>
+      {t.kind !== 'eraser' ? <span className="pen-swatch" style={{ background: color, height: Math.min(7, 2 + (t.sizeMode === 'screen' ? (t.px ?? 3) / 4 : t.mm * 1.5)) }} /> : <span className="pen-swatch none" />}
+      <span className="pen-size">{fmtSize(t).replace(' mm', '')}</span>
     </button>
   );
 }
@@ -196,6 +262,11 @@ const toSlider = (mm: number, max: number) => Math.round((Math.log(mm / MIN_MM) 
 const fromSlider = (v: number, max: number) => { const mm = MIN_MM * Math.pow(max / MIN_MM, v / 1000); return mm < 1 ? Math.round(mm * 100) / 100 : Math.round(mm * 10) / 10; };
 const PEN_PRESETS = [0.1, 0.25, 0.4, 0.5, 0.7, 1, 2, 5, 10];
 const ERASER_PRESETS = [1, 2, 5, 10, 20, 40];
+const PEN_PX = [0.5, 1, 2, 3, 5, 8, 12, 20];
+const ERASER_PX = [5, 10, 20, 40, 80, 150];
+const pxRange = (eraser: boolean) => (eraser ? [2, 300] : [0.3, 60]);
+const pxToSlider = (px: number, eraser: boolean) => { const [a, b] = pxRange(eraser); return Math.round((Math.log(px / a) / Math.log(b / a)) * 1000); };
+const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(eraser); const px = a * Math.pow(b / a, v / 1000); return px < 10 ? Math.round(px * 10) / 10 : Math.round(px); };
 
 function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) {
   const st = useTools();
@@ -254,11 +325,31 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         </>
       )}
 
-      <p className="panel-label">{isEraser ? 'Dimensione' : 'Spessore'}: <b>{fmtMm(tool.mm)}</b></p>
-      <input className="slider" type="range" min={0} max={1000} value={toSlider(tool.mm, max)} onChange={(e) => set({ mm: fromSlider(+e.target.value, max) })} />
-      <div className="ink-row wrap">
-        {(isEraser ? ERASER_PRESETS : PEN_PRESETS).map((mm) => <button key={mm} className={tool.mm === mm ? 'chip on' : 'chip'} onClick={() => set({ mm })}>{fmtMm(mm)}</button>)}
+      <p className="panel-label">{isEraser ? 'Dimensione' : 'Spessore'}</p>
+      <div className="seg">
+        <button className={tool.sizeMode !== 'screen' ? 'on' : ''} onClick={() => set({ sizeMode: 'paper' })}>Sul foglio (mm)</button>
+        <button className={tool.sizeMode === 'screen' ? 'on' : ''} onClick={() => set({ sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) })}>Sullo schermo (px)</button>
       </div>
+      <p className="muted small">{tool.sizeMode === 'screen'
+        ? 'Il tratto ha sempre questa dimensione sullo schermo, a qualsiasi zoom: zoomando tanto puoi fare dettagli finissimi.'
+        : 'Il tratto ha questa dimensione sul foglio: zoomando si vede più grande, come su carta.'}</p>
+      {tool.sizeMode === 'screen' ? (
+        <>
+          <p className="panel-label"><b>{fmtPx(tool.px ?? 3)}</b></p>
+          <input className="slider" type="range" min={0} max={1000} value={pxToSlider(tool.px ?? 3, isEraser)} onChange={(e) => set({ px: pxFromSlider(+e.target.value, isEraser) })} />
+          <div className="ink-row wrap">
+            {(isEraser ? ERASER_PX : PEN_PX).map((px) => <button key={px} className={tool.px === px ? 'chip on' : 'chip'} onClick={() => set({ px })}>{fmtPx(px)}</button>)}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="panel-label"><b>{fmtMm(tool.mm)}</b></p>
+          <input className="slider" type="range" min={0} max={1000} value={toSlider(tool.mm, max)} onChange={(e) => set({ mm: fromSlider(+e.target.value, max) })} />
+          <div className="ink-row wrap">
+            {(isEraser ? ERASER_PRESETS : PEN_PRESETS).map((mm) => <button key={mm} className={tool.mm === mm ? 'chip on' : 'chip'} onClick={() => set({ mm })}>{fmtMm(mm)}</button>)}
+          </div>
+        </>
+      )}
 
       {hasPressure && (
         <label className="check-opt">
