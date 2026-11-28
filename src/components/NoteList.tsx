@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, matches, newNote, noteText, purgeNotes, saveNote, type Note } from '../db';
+import { db, matches, newNote, noteText, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
+import { PAPERS, type Paper } from '../ink';
+import { TEMPLATES } from '../templates';
+import InkThumb from './InkThumb';
 import { useSync } from '../sync';
 import type { View } from '../App';
 
@@ -21,9 +24,12 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
 
-  const create = async () => {
-    const n = newNote();
-    if (tag) n.tags = [tag];
+  const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template'>('closed');
+
+  const create = async (kind: NoteKind, paper?: Paper, made?: Note) => {
+    setMenu('closed');
+    const n = made ?? newNote(kind, paper);
+    if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
     await db.notes.put(n);
     go({ name: 'edit', id: n.id });
   };
@@ -70,7 +76,39 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
         {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id })} />)}
       </main>
 
-      {!trash && <button className="fab" onClick={create} aria-label="Nuova nota">+</button>}
+      {!trash && menu !== 'closed' && (
+        <div className="fab-backdrop" onClick={() => setMenu('closed')}>
+          <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
+            {menu === 'main' && (
+              <>
+                <button onClick={() => create('text')}><span>📝</span>Nota di testo</button>
+                <button onClick={() => setMenu('paper')}><span>✍️</span>Nota a mano…</button>
+                <button onClick={() => create('checklist')}><span>☑️</span>Checklist</button>
+                <button onClick={() => setMenu('template')}><span>📋</span>Da modello…</button>
+              </>
+            )}
+            {menu === 'paper' && (
+              <>
+                <p className="menu-title">Scegli il foglio</p>
+                {PAPERS.map((p) => (
+                  <button key={p.id} onClick={() => create('ink', p.id)}><span className={`paper-icon p-${p.id}`} />{p.label}</button>
+                ))}
+              </>
+            )}
+            {menu === 'template' && (
+              <>
+                <p className="menu-title">Scegli un modello</p>
+                {TEMPLATES.map((t) => (
+                  <button key={t.id} onClick={() => create('text', undefined, t.make())}><span>{t.icon}</span>{t.label}</button>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {!trash && (
+        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label="Nuova nota">+</button>
+      )}
     </div>
   );
 }
@@ -84,7 +122,8 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
       {note.pinned && <span className="pin-mark" title="Fissata">📌</span>}
       {note.title && <h2>{note.title}</h2>}
       {preview && <p>{preview}</p>}
-      {!note.title && !preview && <p className="muted">Nota vuota</p>}
+      <InkThumb note={note} />
+      {!note.title && !preview && !note.blocks.some((b) => b.type === 'ink' && b.strokes.length) && <p className="muted">Nota vuota</p>}
       <footer>
         {checklists.length > 0 && <span className="muted">☑ {done}/{checklists.length}</span>}
         {note.tags.map((t) => <span key={t} className="tag">#{t}</span>)}

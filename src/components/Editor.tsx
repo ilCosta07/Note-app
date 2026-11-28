@@ -1,10 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { db, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type Note } from '../db';
+import { db, hasInk, newInkBlock, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
+import type { Stroke } from '../ink';
 import { COLORS } from './colors';
+import InkBlock from './InkBlock';
+import InkToolbar from './InkToolbar';
+
+type UndoEntry = { blockId: string; strokes: Stroke[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
   const [panel, setPanel] = useState<'none' | 'color' | 'tags'>('none');
+  const [activeInk, setActiveInk] = useState<string | null>(null);
+  const [undo, setUndo] = useState<UndoEntry[]>([]);
+  const [redo, setRedo] = useState<UndoEntry[]>([]);
   const pending = useRef<Note | null>(null);
   const timer = useRef<number>();
 
@@ -25,7 +33,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       flush();
       // Don't keep notes that were opened and left empty.
       db.notes.get(id).then((n) => {
-        if (n && !n.deletedAt && !n.purged && !n.title.trim() && !n.tags.length && !noteText(n).trim()) {
+        if (n && !n.deletedAt && !n.purged && !n.title.trim() && !n.tags.length && !noteText(n).trim() && !hasInk(n)) {
           // Never synced yet: just drop it. Otherwise delete it everywhere.
           n.dirty && n.createdAt === n.updatedAt ? db.notes.delete(n.id) : purgeNotes([n]);
         }
@@ -33,10 +41,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     };
   }, [id]);
 
-  const update = (patch: Partial<Note>) => {
+  const update = (patch: Partial<Note> | ((n: Note) => Partial<Note>)) => {
     setNote((prev) => {
       if (!prev) return prev;
-      const next = { ...prev, ...patch };
+      const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
       pending.current = next;
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(flush, 400);
@@ -52,6 +60,22 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
   };
   const addBlock = (b: Block) => update({ blocks: [...note.blocks, b] });
+
+  // Ink changes arrive from pointer events, so update by id on the latest state.
+  const setInk = (b: InkBlockT, prev?: Stroke[]) => {
+    update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
+    if (prev) { setUndo((u) => [...u.slice(-99), { blockId: b.id, strokes: prev }]); setRedo([]); }
+  };
+  const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
+    const e = from[from.length - 1];
+    const blk = note.blocks.find((x) => x.id === e?.blockId);
+    if (!e || !blk || blk.type !== 'ink') { setFrom((s) => s.slice(0, -1)); return; }
+    setFrom((s) => s.slice(0, -1));
+    to((s) => [...s, { blockId: blk.id, strokes: blk.strokes }]);
+    update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? { ...blk, strokes: e.strokes } : x)) }));
+  };
+  const inkBlocks = note.blocks.filter((b): b is InkBlockT => b.type === 'ink');
+  const currentInk = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
 
   const toTrash = async () => {
     flush();
@@ -103,6 +127,8 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
             <AutoText key={b.id} value={b.text} autoFocus={note.blocks.length === 1 && !note.title && !b.text}
               onChange={(text) => setBlock(i, { ...b, text })}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
+          ) : b.type === 'ink' ? (
+            <InkBlock key={b.id} block={b} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} />
           ) : (
             <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
@@ -111,10 +137,16 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
           <div className="add-row">
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
+            <button className="text-btn" onClick={() => { const b = newInkBlock('lines', 600); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
+      {!inTrash && currentInk && (
+        <InkToolbar paper={currentInk.paper} onPaper={(paper) => setInk({ ...currentInk, paper })}
+          canUndo={undo.length > 0} canRedo={redo.length > 0}
+          onUndo={() => swapStrokes(undo, setRedo, setUndo)} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
+      )}
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import Dexie, { type Table } from 'dexie';
+import type { Paper, Stroke } from './ink';
 
 export type TextBlock = { id: string; type: 'text'; text: string };
 export type CheckItem = { id: string; text: string; done: boolean };
 export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[] };
-export type Block = TextBlock | ChecklistBlock;
+export type InkBlock = { id: string; type: 'ink'; paper: Paper; height: number; strokes: Stroke[] };
+export type Block = TextBlock | ChecklistBlock | InkBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
 
@@ -36,12 +38,20 @@ export const db = new NotesDB();
 
 export const uid = () => crypto.randomUUID();
 
-export function newNote(): Note {
+export type NoteKind = 'text' | 'ink' | 'checklist';
+
+export const newInkBlock = (paper: Paper = 'lines', height = 1100): InkBlock => ({ id: uid(), type: 'ink', paper, height, strokes: [] });
+
+export function newNote(kind: NoteKind = 'text', paper?: Paper): Note {
   const now = Date.now();
+  const first: Block =
+    kind === 'ink' ? newInkBlock(paper)
+    : kind === 'checklist' ? { id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] }
+    : { id: uid(), type: 'text', text: '' };
   return {
     id: uid(),
     title: '',
-    blocks: [{ id: uid(), type: 'text', text: '' }],
+    blocks: [first],
     tags: [],
     color: 'none',
     pinned: false,
@@ -69,9 +79,11 @@ export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 
 export function noteText(n: Note): string {
   return n.blocks
-    .map((b) => (b.type === 'text' ? b.text : b.items.map((i) => i.text).join('\n')))
+    .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : ''))
     .join('\n');
 }
+
+export const hasInk = (n: Note) => n.blocks.some((b) => b.type === 'ink' && b.strokes.length > 0);
 
 export function matches(n: Note, q: string): boolean {
   if (!q) return true;
