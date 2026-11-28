@@ -2,20 +2,24 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
 import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { ArrowLeft, Hash, Lock, LockOpen, Palette, Pin, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
 import { currentCase, onSPen } from '../ink';
 import InkToolbar from './InkToolbar';
-import { PageScroller, PageSidebar } from './PageNav';
+import { PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
-  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure'>('none');
+  const [panel, setPanel] = useState<'none' | 'color' | 'tags' | 'secure' | 'export'>('none');
+  const [exporting, setExporting] = useState('');
   const sec = useSecure();
+  const [inkId, setInkId] = useState<string | undefined>();
+  const curPageInfo = useCurrentPage(inkId);
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [redo, setRedo] = useState<UndoEntry[]>([]);
@@ -166,9 +170,12 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? nb : x)) }));
   };
   undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
+  const firstInkId = note.blocks.find((b) => b.type === 'ink')?.id;
+  if ((activeInk ?? firstInkId) !== inkId) queueMicrotask(() => setInkId(activeInk ?? firstInkId));
   const inkBlocks = note.blocks.filter((b): b is InkBlockT => b.type === 'ink');
   const curRaw = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
   const currentInk = curRaw && normInk(curRaw);
+  const curPage = curPageInfo.page;
 
   const toTrash = async () => {
     flush();
@@ -202,6 +209,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
             {(note.secure || (sec.config && sec.unlocked)) && (
               <button className={panel === 'secure' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'secure' ? 'none' : 'secure')} title="Privacy" aria-label="Privacy"><ShieldCheck size={20} /></button>
             )}
+            <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title="Esporta e condividi" aria-label="Esporta e condividi"><Share2 size={20} /></button>
             <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino"><Trash2 size={20} /></button>
           </>
         )}
@@ -215,6 +223,22 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
         </div>
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+      {panel === 'export' && (
+        <div className="panel">
+          <button className="btn" disabled={!!exporting} onClick={async () => {
+            setExporting('Creo il PDF…');
+            try { flush(); await shareFile(await notePdf(note), note.title, 'pdf'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); }
+          }}><FileDown size={16} /> PDF di tutta la nota</button>
+          {currentInk && (
+            <button className="btn" disabled={!!exporting} onClick={async () => {
+              setExporting('Creo l’immagine…');
+              try { await shareFile(await pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), `${note.title || 'Nota'} - pagina ${curPage + 1}`, 'png'); setExporting(''); }
+              catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); }
+            }}><ImageDown size={16} /> Pagina {curPage + 1} come immagine</button>
+          )}
+          <span className="muted small">{exporting || 'Le pagine a mano mantengono il formato reale (A4, A3…), quindi si stampano in scala. Dal menu di condivisione puoi salvare, inviare o stampare.'}</span>
+        </div>
+      )}
       {panel === 'secure' && (
         <div className="panel">
           {!note.secure ? (
