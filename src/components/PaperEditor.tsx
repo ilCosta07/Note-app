@@ -1,0 +1,84 @@
+import { useState } from 'react';
+import { PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, paperStyle, type PaperSpec } from '../paper';
+
+/** Pick a sheet style: presets, pattern, spacing, colours. */
+export default function PaperEditor({ value, onChange }: { value: PaperSpec; onChange: (p: PaperSpec) => void }) {
+  const kind = PAPER_KINDS.find((k) => k.id === value.kind)!;
+  const set = (p: Partial<PaperSpec>) => onChange({ ...value, ...p });
+  const [customBg, setCustomBg] = useState(PAPER_BGS.some((b) => b.color === value.bg) ? '' : value.bg);
+
+  return (
+    <div className="paper-editor">
+      <p className="panel-label">Modelli pronti</p>
+      <div className="paper-presets">
+        {PAPER_PRESETS.map((p) => (
+          <button key={p.label} className={JSON.stringify(p.spec) === JSON.stringify(value) ? 'preset on' : 'preset'} onClick={() => onChange(p.spec)}>
+            <span className="preset-sample" style={paperStyle(p.spec, 0.25)} />
+            <span>{p.label}</span>
+          </button>
+        ))}
+      </div>
+
+      <p className="panel-label">Tipo di foglio</p>
+      <div className="ink-row wrap">
+        {PAPER_KINDS.map((k) => (
+          <button key={k.id} className={value.kind === k.id ? 'chip on' : 'chip'}
+            onClick={() => set({ kind: k.id, spacing: k.spacings.includes(value.spacing) ? value.spacing : k.spacings[Math.min(1, k.spacings.length - 1)] ?? 5 })}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+
+      {kind.spacings.length > 1 && (
+        <>
+          <p className="panel-label">{value.kind === 'lines' ? 'Distanza tra le righe' : value.kind === 'music' ? 'Distanza tra le linee' : 'Dimensione'}: <b>{String(value.spacing).replace('.', ',')} mm</b></p>
+          <div className="ink-row wrap">
+            {kind.spacings.map((sp) => (
+              <button key={sp} className={value.spacing === sp ? 'chip on' : 'chip'} onClick={() => set({ spacing: sp })}>{String(sp).replace('.', ',')} mm</button>
+            ))}
+            <input className="num" type="number" min={1} max={40} step={0.5} value={value.spacing} aria-label="Misura personalizzata in mm"
+              onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 1 && v <= 40) set({ spacing: v }); }} />
+          </div>
+        </>
+      )}
+
+      <p className="panel-label">Sfondo</p>
+      <div className="ink-row wrap">
+        {PAPER_BGS.map((b) => (
+          <button key={b.color} className={value.bg === b.color ? 'bg-chip on' : 'bg-chip'} onClick={() => set({ bg: b.color })} title={b.label}>
+            <span style={{ background: b.color === 'auto' ? 'linear-gradient(135deg, #fff 50%, #222 50%)' : b.color }} />
+            {b.label}
+          </button>
+        ))}
+        <span className="bg-chip">
+          <input type="color" value={/^#[0-9a-f]{6}$/i.test(customBg) ? customBg : '#ffffff'} aria-label="Sfondo personalizzato"
+            onChange={(e) => { setCustomBg(e.target.value); set({ bg: e.target.value }); }} />
+          Altro
+        </span>
+      </div>
+
+      {value.kind !== 'blank' && (
+        <>
+          <p className="panel-label">Colore delle linee</p>
+          <div className="ink-row wrap">
+            <button className={value.line === 'auto' ? 'chip on' : 'chip'} onClick={() => set({ line: 'auto' })}>Automatico</button>
+            {['#9fb6d6', '#e8833a', '#7cb87c', '#d98c8c', '#9e9e9e'].map((c) => (
+              <button key={c} className={value.line === c ? 'cell on' : 'cell'} style={{ background: c }} aria-label={c} onClick={() => set({ line: c })} />
+            ))}
+            <input type="color" value={/^#[0-9a-f]{6}$/i.test(value.line) ? value.line : '#9fb6d6'} aria-label="Colore linee personalizzato" onChange={(e) => set({ line: e.target.value })} />
+          </div>
+        </>
+      )}
+
+      {(value.kind === 'lines' || value.kind === 'grid') && (
+        <label className="check-opt">
+          <input type="checkbox" checked={value.margin} onChange={(e) => set({ margin: e.target.checked })} />
+          Margine rosso a sinistra
+        </label>
+      )}
+
+      <p className="panel-label">Anteprima</p>
+      <div className="paper-preview" style={paperStyle(value, 0.6)} />
+    </div>
+  );
+}

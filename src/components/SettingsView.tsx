@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import PaperEditor from './PaperEditor';
+import { getDefaultPaper, setDefaultPaper, type PaperSpec } from '../paper';
 import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
 import { getTheme, hasPin, setPin, setTheme, type Theme } from '../settings';
@@ -48,7 +51,7 @@ export default function SettingsView({ onBack }: { onBack: () => void }) {
   return (
     <div className="screen">
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label="Indietro">←</button>
+        <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
         <h1>Impostazioni</h1>
       </header>
       <main className="page settings">
@@ -62,6 +65,7 @@ export default function SettingsView({ onBack }: { onBack: () => void }) {
             ))}
           </div>
         </section>
+        <DefaultPaper />
         <section>
           <h2>Blocco con PIN</h2>
           <p className="muted small">Il PIN vale solo su questo dispositivo. L'app si blocca all'avvio e dopo un minuto in background.</p>
@@ -144,4 +148,15 @@ function translate(m: string) {
   if (/failed to fetch|network/i.test(m)) return 'Nessuna connessione.';
   if (/relation .*notes.* does not exist|could not find the table/i.test(m)) return 'Il database non è ancora configurato (manca la tabella delle note).';
   return m;
+}
+
+function DefaultPaper() {
+  const [p, setP] = useState<PaperSpec>(getDefaultPaper());
+  return (
+    <section>
+      <h2>Nota a mano predefinita</h2>
+      <p className="muted small">Il foglio usato quando crei una “Nota a mano” dal pulsante +.</p>
+      <PaperEditor value={p} onChange={(v) => { setP(v); setDefaultPaper(v); }} />
+    </section>
+  );
 }

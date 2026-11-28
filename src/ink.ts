@@ -7,7 +7,6 @@ export const PAGE_W = 800;
 
 export type Kind = 'pen' | 'fountain' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'eraser';
 export type DrawKind = Exclude<Kind, 'eraser'>;
-export type Paper = 'blank' | 'lines' | 'grid' | 'dots';
 
 export interface Stroke {
   tool: DrawKind;
@@ -21,14 +20,14 @@ export interface Stroke {
   pts: number[];
 }
 
-export const KINDS: { id: Kind; icon: string; label: string }[] = [
-  { id: 'pen', icon: '🖊', label: 'Penna a sfera' },
-  { id: 'fountain', icon: '✒️', label: 'Stilografica' },
-  { id: 'marker', icon: '🖍', label: 'Pennarello' },
-  { id: 'pencil', icon: '✏️', label: 'Matita' },
-  { id: 'highlighter', icon: '🟨', label: 'Evidenziatore' },
-  { id: 'tape', icon: '🩹', label: 'Nastro (copri e scopri)' },
-  { id: 'eraser', icon: '🧽', label: 'Gomma' },
+export const KINDS: { id: Kind; label: string }[] = [
+  { id: 'pen', label: 'Penna a sfera' },
+  { id: 'fountain', label: 'Stilografica' },
+  { id: 'marker', label: 'Pennarello' },
+  { id: 'pencil', label: 'Matita' },
+  { id: 'highlighter', label: 'Evidenziatore' },
+  { id: 'tape', label: 'Nastro (copri e scopri)' },
+  { id: 'eraser', label: 'Gomma' },
 ];
 export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
 
@@ -51,15 +50,9 @@ export const PALETTE: string[][] = [
   ['#d7ccc8', '#a1887f', '#795548', '#5d4037', '#4e342e', '#3e2723'],
 ];
 
-export const PAPERS: { id: Paper; label: string }[] = [
-  { id: 'blank', label: 'Bianco' },
-  { id: 'lines', label: 'Righe' },
-  { id: 'grid', label: 'Quadretti' },
-  { id: 'dots', label: 'Puntini' },
-];
-
 // ---- pen cases ("portapenne"), remembered on this device ----
-export interface PenTool { id: string; kind: Kind; color: string; mm: number; pressure: boolean }
+export type EraseMode = 'stroke' | 'area';
+export interface PenTool { id: string; kind: Kind; color: string; mm: number; pressure: boolean; eraseMode?: EraseMode }
 export type SPenAction = 'eraser' | 'undo' | 'previous' | 'none';
 export const SPEN_ACTIONS: { id: SPenAction; label: string }[] = [
   { id: 'eraser', label: 'Gomma (tieni premuto)' },
@@ -85,11 +78,11 @@ export function defaultCases(): PenCase[] {
   return [
     {
       id: rid(), name: 'Appunti', spen: 'eraser',
-      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), t('eraser', '', 4)],
+      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }],
     },
     {
       id: rid(), name: 'Presentazioni', spen: 'undo',
-      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), t('eraser', '', 6)],
+      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }],
     },
   ];
 }
@@ -127,7 +120,8 @@ export function updateTool(tool: PenTool) {
 }
 export function addTool(kind: Kind = 'pen') {
   const c = currentCase();
-  const nt = t(kind, kind === 'highlighter' ? '#ffeb3b' : 'ink', kind === 'highlighter' || kind === 'tape' ? 5 : kind === 'eraser' ? 4 : 0.4);
+  const nt = t(kind, kind === 'highlighter' ? '#ffeb3b' : 'ink', kind === 'highlighter' || kind === 'tape' ? 5 : kind === 'eraser' ? 5 : 0.4);
+  if (kind === 'eraser') nt.eraseMode = 'area';
   updateCase({ ...c, tools: [...c.tools, nt] });
   selectTool(nt.id);
   return nt;
@@ -156,12 +150,14 @@ export function notePenSeen() {
 export const revealedTapes = new WeakSet<Stroke>();
 
 // ---- rendering ----
+/** Colour used for 'ink' (automatic) strokes on the sheet being drawn. */
+let autoInkColor = '#1c1d21';
 export function inkColor(c: string) {
-  if (c !== 'ink') return c;
-  return getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#000';
+  return c === 'ink' ? autoInkColor : c;
 }
 
-export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke) {
+export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: string) {
+  if (auto) autoInkColor = auto;
   const p = s.pts;
   const n = p.length / 3;
   if (!n) return;
@@ -216,7 +212,8 @@ function width(s: Stroke, pressure: number, usePressure: boolean) {
 }
 const avgPressure = (p: number[]) => { let t = 0; for (let i = 2; i < p.length; i += 3) t += p[i]; return t / (p.length / 3); };
 
-export function drawAll(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
+export function drawAll(ctx: CanvasRenderingContext2D, strokes: Stroke[], auto = '#1c1d21') {
+  autoInkColor = auto;
   // Highlighter goes underneath, like a real marker under ink; tape goes on top.
   for (const s of strokes) if (s.tool === 'highlighter') drawStroke(ctx, s);
   for (const s of strokes) if (s.tool !== 'highlighter' && s.tool !== 'tape') drawStroke(ctx, s);
@@ -238,21 +235,43 @@ export function strokeHit(s: Stroke, x: number, y: number, r: number) {
   return false;
 }
 
-/** CSS background for the paper, at the given scale (screen px per page unit). */
-export function paperStyle(paper: Paper, scale: number): React.CSSProperties {
-  const g = 32 * scale; // 32 page units between lines
-  const line = 'var(--paper-line)';
-  switch (paper) {
-    case 'lines':
-      return { backgroundImage: `linear-gradient(to bottom, transparent ${g - 1}px, ${line} ${g - 1}px)`, backgroundSize: `100% ${g}px` };
-    case 'grid':
-      return {
-        backgroundImage: `linear-gradient(to bottom, transparent ${g - 1}px, ${line} ${g - 1}px), linear-gradient(to right, transparent ${g - 1}px, ${line} ${g - 1}px)`,
-        backgroundSize: `${g}px ${g}px`,
-      };
-    case 'dots':
-      return { backgroundImage: `radial-gradient(circle at 1.5px 1.5px, var(--paper-dot) 1.5px, transparent 2px)`, backgroundSize: `${g}px ${g}px` };
-    default:
-      return {};
+/** Pixel eraser: cut away the parts of a stroke within r of (x, y). Returns the pieces left. */
+export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] | null {
+  const reach = r + s.size / 2;
+  const p = s.pts;
+  // Quick reject: no point or segment close enough.
+  if (!strokeHit(s, x, y, r)) return null;
+  // Resample so long straight segments get cut where the eraser actually passes.
+  const step = Math.max(0.5, reach / 3);
+  const pts: number[] = [p[0], p[1], p[2]];
+  for (let i = 3; i < p.length; i += 3) {
+    const ax = p[i - 3], ay = p[i - 2], ap = p[i - 1], bx = p[i], by = p[i + 1], bp = p[i + 2];
+    const d = Math.hypot(bx - ax, by - ay);
+    const k = Math.ceil(d / step);
+    for (let j = 1; j <= k; j++) { const t = j / k; pts.push(ax + (bx - ax) * t, ay + (by - ay) * t, ap + (bp - ap) * t); }
   }
+  const pieces: Stroke[] = [];
+  let cur: number[] = [];
+  for (let i = 0; i < pts.length; i += 3) {
+    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) {
+      if (cur.length >= 6) pieces.push({ ...s, pts: cur });
+      cur = [];
+    } else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
+  }
+  if (cur.length >= 6) pieces.push({ ...s, pts: cur });
+  return pieces;
+}
+
+// ---- S Pen side button, reported by the Android app (MainActivity) ----
+let spenDown = false;
+const spenSubs = new Set<(down: boolean) => void>();
+export const isSPenDown = () => spenDown;
+export const onSPen = (f: (down: boolean) => void) => { spenSubs.add(f); return () => void spenSubs.delete(f); };
+if (typeof window !== 'undefined') {
+  window.addEventListener('spenbutton', (e) => {
+    const down = !!(e as CustomEvent).detail?.down;
+    if (down === spenDown) return;
+    spenDown = down;
+    spenSubs.forEach((f) => f(down));
+  });
 }

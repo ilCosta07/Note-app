@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, matches, newNote, noteText, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
-import { PAPERS, type Paper } from '../ink';
+import { ArrowLeft, FileText, LayoutTemplate, ListChecks, PenLine, Pin, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { getDefaultPaper, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
+import PaperEditor from './PaperEditor';
 import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
 import { useSync } from '../sync';
@@ -24,9 +26,10 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
 
-  const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template'>('closed');
+  const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template' | 'custom'>('closed');
+  const [custom, setCustom] = useState<PaperSpec>(getDefaultPaper());
 
-  const create = async (kind: NoteKind, paper?: Paper, made?: Note) => {
+  const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
     setMenu('closed');
     const n = made ?? newNote(kind, paper);
     if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
@@ -44,7 +47,7 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
       <header className="bar">
         {trash ? (
           <>
-            <button className="icon" onClick={onBack} aria-label="Indietro">←</button>
+            <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
             <h1>Cestino</h1>
             {notes.length > 0 && <button className="text-btn" onClick={emptyTrash}>Svuota</button>}
           </>
@@ -54,8 +57,8 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino">🗑</button>
-            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni">⚙</button>
+            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni"><Settings size={20} /></button>
           </>
         )}
       </header>
@@ -81,25 +84,33 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
           <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
             {menu === 'main' && (
               <>
-                <button onClick={() => create('text')}><span>📝</span>Nota di testo</button>
-                <button onClick={() => setMenu('paper')}><span>✍️</span>Nota a mano…</button>
-                <button onClick={() => create('checklist')}><span>☑️</span>Checklist</button>
-                <button onClick={() => setMenu('template')}><span>📋</span>Da modello…</button>
+                <button onClick={() => create('ink', getDefaultPaper())}><PenLine size={20} /><span className="mi">Nota a mano<small>{paperLabel(getDefaultPaper())}</small></span></button>
+                <button onClick={() => setMenu('paper')}><SlidersHorizontal size={20} /><span className="mi">Nota a mano: scegli foglio…</span></button>
+                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Nota di testo</span></button>
+                <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
+                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello…</span></button>
               </>
             )}
             {menu === 'paper' && (
               <>
                 <p className="menu-title">Scegli il foglio</p>
-                {PAPERS.map((p) => (
-                  <button key={p.id} onClick={() => create('ink', p.id)}><span className={`paper-icon p-${p.id}`} />{p.label}</button>
+                {PAPER_PRESETS.map((p) => (
+                  <button key={p.label} onClick={() => create('ink', p.spec)}><span className="paper-sample" style={paperStyle(p.spec, 0.2)} /><span className="mi">{p.label}</span></button>
                 ))}
+                <button onClick={() => setMenu('custom')}><SlidersHorizontal size={20} /><span className="mi">Personalizza…</span></button>
               </>
+            )}
+            {menu === 'custom' && (
+              <div className="custom-paper">
+                <PaperEditor value={custom} onChange={setCustom} />
+                <button className="btn primary" onClick={() => create('ink', custom)}>Crea nota</button>
+              </div>
             )}
             {menu === 'template' && (
               <>
                 <p className="menu-title">Scegli un modello</p>
                 {TEMPLATES.map((t) => (
-                  <button key={t.id} onClick={() => create('text', undefined, t.make())}><span>{t.icon}</span>{t.label}</button>
+                  <button key={t.id} onClick={() => create('text', undefined, t.make())}><t.icon size={20} /><span className="mi">{t.label}</span></button>
                 ))}
               </>
             )}
@@ -107,7 +118,7 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
         </div>
       )}
       {!trash && (
-        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label="Nuova nota">+</button>
+        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label="Nuova nota"><Plus size={30} /></button>
       )}
     </div>
   );
@@ -119,7 +130,7 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
   const preview = noteText(note).trim().slice(0, 220);
   return (
     <article className={`card c-${note.color}`} onClick={onOpen}>
-      {note.pinned && <span className="pin-mark" title="Fissata">📌</span>}
+      {note.pinned && <span className="pin-mark" title="Fissata"><Pin size={14} fill="currentColor" /></span>}
       {note.title && <h2>{note.title}</h2>}
       {preview && <p>{preview}</p>}
       <InkThumb note={note} />

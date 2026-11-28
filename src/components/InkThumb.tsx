@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { InkBlock, Note } from '../db';
 import { drawAll, PAGE_W } from '../ink';
+import { autoInk, toSpec } from '../paper';
 
 /** Small preview of the first handwritten sheet of a note, cropped to where there is ink. */
 export default function InkThumb({ note }: { note: Note }) {
@@ -20,7 +21,7 @@ export default function InkThumb({ note }: { note: Note }) {
     c.style.height = `${h * scale}px`;
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    drawAll(ctx, blk.strokes);
+    drawAll(ctx, blk.strokes, autoInk(toSpec(blk.paper)));
   }, [blk]);
 
   return blk ? <canvas ref={ref} className="ink-thumb" /> : null;

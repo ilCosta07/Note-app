@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { db, hasInk, newInkBlock, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
 import type { Stroke } from '../ink';
+import { ArrowLeft, Hash, Palette, Pin, Trash2, X } from 'lucide-react';
 import { COLORS } from './colors';
-import InkBlock from './InkBlock';
+import InkBlock, { runSPenAction } from './InkBlock';
+import { currentCase, onSPen } from '../ink';
 import InkToolbar from './InkToolbar';
 
 type UndoEntry = { blockId: string; strokes: Stroke[] };
@@ -42,6 +44,12 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     };
   }, [id]);
 
+  // S Pen button pressed (reported by the Android app): instant actions run once, here.
+  useEffect(() => onSPen((down) => {
+    const action = currentCase().spen;
+    if (down && (action === 'undo' || action === 'previous')) runSPenAction(action, () => undoRef.current());
+  }), []);
+
   const update = (patch: Partial<Note> | ((n: Note) => Partial<Note>)) => {
     setNote((prev) => {
       if (!prev) return prev;
@@ -53,7 +61,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     });
   };
 
-  if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack}>←</button></header></div>;
+  if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button></header></div>;
 
   const setBlock = (i: number, b: Block) => update({ blocks: note.blocks.map((x, j) => (j === i ? b : x)) });
   const removeBlock = (i: number) => {
@@ -96,7 +104,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   return (
     <div className={`screen editor c-${note.color}`}>
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label="Indietro">←</button>
+        <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
         <span className="spacer" />
         {inTrash ? (
           <>
@@ -105,10 +113,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
           </>
         ) : (
           <>
-            <button className={note.pinned ? 'icon on' : 'icon'} onClick={() => update({ pinned: !note.pinned })} title="Fissa in alto" aria-label="Fissa in alto">📌</button>
-            <button className="icon" onClick={() => setPanel(panel === 'color' ? 'none' : 'color')} title="Colore" aria-label="Colore">🎨</button>
-            <button className="icon" onClick={() => setPanel(panel === 'tags' ? 'none' : 'tags')} title="Etichette" aria-label="Etichette">#</button>
-            <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino">🗑</button>
+            <button className={note.pinned ? 'icon on' : 'icon'} onClick={() => update({ pinned: !note.pinned })} title="Fissa in alto" aria-label="Fissa in alto"><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /></button>
+            <button className="icon" onClick={() => setPanel(panel === 'color' ? 'none' : 'color')} title="Colore" aria-label="Colore"><Palette size={20} /></button>
+            <button className="icon" onClick={() => setPanel(panel === 'tags' ? 'none' : 'tags')} title="Etichette" aria-label="Etichette"><Hash size={20} /></button>
+            <button className="icon" onClick={toTrash} title="Sposta nel cestino" aria-label="Sposta nel cestino"><Trash2 size={20} /></button>
           </>
         )}
       </header>
@@ -139,7 +147,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
           <div className="add-row">
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
-            <button className="text-btn" onClick={() => { const b = newInkBlock('lines', 600); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
+            <button className="text-btn" onClick={() => { const b = newInkBlock(undefined, 600); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
@@ -199,7 +207,7 @@ function Checklist({ block, onChange, onRemove }: { block: ChecklistBlock; onCha
           <button className="icon small" aria-label="Rimuovi" onClick={() => {
             const items = block.items.filter((x) => x.id !== it.id);
             items.length ? setItems(items) : onRemove();
-          }}>×</button>
+          }}><X size={16} /></button>
         </div>
       ))}
       <button className="text-btn" onClick={() => { const nid = uid(); setFocusId(nid); setItems([...block.items, { id: nid, text: '', done: false }]); }}>+ Elemento</button>
@@ -217,7 +225,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
   return (
     <div className="panel tags">
       {tags.map((t) => (
-        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title="Rimuovi">#{t} ×</button>
+        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title="Rimuovi">#{t} <X size={12} /></button>
       ))}
       <input placeholder="Nuova etichetta" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>

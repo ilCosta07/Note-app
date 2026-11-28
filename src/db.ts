@@ -1,10 +1,11 @@
 import Dexie, { type Table } from 'dexie';
-import type { Paper, Stroke } from './ink';
+import type { Stroke } from './ink';
+import { getDefaultPaper, type PaperSpec } from './paper';
 
 export type TextBlock = { id: string; type: 'text'; text: string };
 export type CheckItem = { id: string; text: string; done: boolean };
 export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[] };
-export type InkBlock = { id: string; type: 'ink'; paper: Paper; height: number; strokes: Stroke[] };
+export type InkBlock = { id: string; type: 'ink'; paper: PaperSpec; height: number; strokes: Stroke[] };
 export type Block = TextBlock | ChecklistBlock | InkBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
@@ -40,9 +41,9 @@ export const uid = () => crypto.randomUUID();
 
 export type NoteKind = 'text' | 'ink' | 'checklist';
 
-export const newInkBlock = (paper: Paper = 'lines', height = 1100): InkBlock => ({ id: uid(), type: 'ink', paper, height, strokes: [] });
+export const newInkBlock = (paper: PaperSpec = getDefaultPaper(), height = 1100): InkBlock => ({ id: uid(), type: 'ink', paper, height, strokes: [] });
 
-export function newNote(kind: NoteKind = 'text', paper?: Paper): Note {
+export function newNote(kind: NoteKind = 'text', paper?: PaperSpec): Note {
   const now = Date.now();
   const first: Block =
     kind === 'ink' ? newInkBlock(paper)

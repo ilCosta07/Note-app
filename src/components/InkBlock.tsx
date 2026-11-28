@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { InkBlock as InkBlockT } from '../db';
-import { currentCase, currentTool, drawAll, drawStroke, getTools, mmToUnits, notePenSeen, PAGE_W, paperStyle, revealedTapes, selectTool, strokeHit, type DrawKind, type PenTool, type Stroke } from '../ink';
+import { currentCase, currentTool, drawAll, drawStroke, eraseArea, getTools, isSPenDown, mmToUnits, notePenSeen, PAGE_W, revealedTapes, selectTool, strokeHit, type DrawKind, type EraseMode, type PenTool, type Stroke } from '../ink';
+import { autoInk, paperStyle, toSpec } from '../paper';
 
 interface Props {
   block: InkBlockT;
@@ -17,6 +18,8 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
   const live = useRef<HTMLCanvasElement>(null);
   const [cssW, setCssW] = useState(0);
   const scale = cssW / PAGE_W;
+  const spec = toSpec(block.paper);
+  const auto = autoInk(spec);
   const blockRef = useRef(block);
   blockRef.current = block;
 
@@ -45,12 +48,12 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
 
   const redraw = (strokes: Stroke[]) => {
     const ctx = setup(base.current);
-    if (ctx) drawAll(ctx, strokes);
+    if (ctx) drawAll(ctx, strokes, auto);
   };
-  useEffect(() => { redraw(block.strokes); setup(live.current); }, [block.strokes, block.height, cssW]);
+  useEffect(() => { redraw(block.strokes); setup(live.current); }, [block.strokes, block.height, cssW, auto]);
 
   // ---- input ----
-  const active = useRef<{ id: number; mode: 'draw' | 'erase'; eraserMm: number; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
+  const active = useRef<{ id: number; mode: 'draw' | 'erase'; eraserMm: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
 
   useEffect(() => {
     // Stop the page from scrolling while the pen (or a drawing finger) is down;
@@ -75,29 +78,34 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
     else if (e.pointerType === 'touch' && !getTools().fingerDraws) { toggleTape(e); return; } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     onActivate();
-    let tool: PenTool = currentTool(st);
-    // S Pen side button (or the eraser end of a stylus): action chosen per pen case.
-    const sideButton = e.pointerType === 'pen' && !!(e.buttons & 2);
+    const tool: PenTool = currentTool(st);
+    const pc = currentCase(st);
+    // S Pen side button: action chosen per pen case. The Android app reports the button itself
+    // (and runs "undo" / "previous tool" as soon as it is pressed); the browser fallback is buttons & 2.
+    const nativeDown = isSPenDown();
+    const sideButton = e.pointerType === 'pen' && (nativeDown || !!(e.buttons & 2));
     let erase = tool.kind === 'eraser' || (e.pointerType === 'pen' && !!(e.buttons & 32));
+    let eraser: PenTool | undefined = tool.kind === 'eraser' ? tool : undefined;
     if (sideButton) {
-      const action = currentCase(st).spen;
-      if (action === 'undo') { onUndo(); return; }
-      if (action === 'previous') {
-        if (st.prevToolId && currentCase(st).tools.some((x) => x.id === st.prevToolId)) selectTool(st.prevToolId);
+      if (pc.spen === 'eraser') {
+        erase = true;
+        eraser = pc.tools.find((x) => x.kind === 'eraser');
+      } else if (pc.spen !== 'none') {
+        if (!nativeDown) runSPenAction(pc.spen, onUndo);
         return;
       }
-      if (action === 'eraser') erase = true;
     }
     live.current!.setPointerCapture(e.pointerId);
     const { x, y } = toPage(e);
     const strokes = blockRef.current.strokes;
-    const eraserMm = tool.kind === 'eraser' ? tool.mm : 4;
+    const eraserMm = eraser?.mm ?? 5;
+    const eraseMode: EraseMode = eraser?.eraseMode ?? 'area';
     if (erase) {
-      active.current = { id: e.pointerId, mode: 'erase', eraserMm, strokes, before: strokes };
+      active.current = { id: e.pointerId, mode: 'erase', eraserMm, eraseMode, strokes, before: strokes };
       eraseAt(x, y);
     } else {
       const stroke: Stroke = { tool: tool.kind as DrawKind, color: tool.color, size: Math.round(mmToUnits(tool.mm) * 100) / 100, pressure: tool.pressure, pts: [x, y, pressure(e.nativeEvent)] };
-      active.current = { id: e.pointerId, mode: 'draw', eraserMm, stroke, strokes, before: strokes };
+      active.current = { id: e.pointerId, mode: 'draw', eraserMm, eraseMode, stroke, strokes, before: strokes };
       drawLive();
     }
   };
@@ -114,13 +122,30 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
   const eraseAt = (x: number, y: number) => {
     const a = active.current!;
     const r = mmToUnits(a.eraserMm) / 2;
-    const left = a.strokes.filter((s) => !strokeHit(s, x, y, r));
-    if (left.length !== a.strokes.length) { a.strokes = left; redraw(left); }
+    let changed = false;
+    let left: Stroke[];
+    if (a.eraseMode === 'stroke') {
+      left = a.strokes.filter((s) => !strokeHit(s, x, y, r));
+      changed = left.length !== a.strokes.length;
+    } else {
+      left = [];
+      for (const s of a.strokes) {
+        const pieces = eraseArea(s, x, y, r);
+        if (pieces) { changed = true; left.push(...pieces); } else left.push(s);
+      }
+    }
+    if (changed) { a.strokes = left; redraw(left); }
+    // Show the eraser outline.
+    const ctx = setup(live.current);
+    if (ctx) {
+      ctx.save(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1 / scale; ctx.setLineDash([3 / scale, 3 / scale]);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
   };
 
   const drawLive = () => {
     const ctx = setup(live.current);
-    if (ctx && active.current?.stroke) drawStroke(ctx, active.current.stroke);
+    if (ctx && active.current?.stroke) drawStroke(ctx, active.current.stroke, auto);
   };
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -160,7 +185,7 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
 
   return (
     <div className="block ink-block">
-      <div ref={wrap} className="ink-sheet" style={{ height: block.height * scale, ...paperStyle(block.paper, scale) }}>
+      <div ref={wrap} className="ink-sheet" style={{ height: block.height * scale, ...paperStyle(spec, scale) }}>
         <canvas ref={base} className="ink-canvas" style={{ width: cssW, height: block.height * scale }} />
         <canvas ref={live} className="ink-canvas live" style={{ width: cssW, height: block.height * scale }}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
@@ -172,4 +197,13 @@ export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo
       </div>
     </div>
   );
+}
+
+/** Runs an instant S Pen action ("undo" or "previous tool"). */
+export function runSPenAction(action: string, onUndo: () => void) {
+  if (action === 'undo') onUndo();
+  else if (action === 'previous') {
+    const st = getTools();
+    if (st.prevToolId && currentCase(st).tools.some((x) => x.id === st.prevToolId)) selectTool(st.prevToolId);
+  }
 }

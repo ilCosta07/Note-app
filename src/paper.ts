@@ -1,0 +1,141 @@
+// Sheet styles for handwritten areas: pattern, spacing, colours.
+import type React from 'react';
+import { MM_PER_UNIT } from './ink';
+
+export type PaperKind = 'blank' | 'lines' | 'grid' | 'dots' | 'millimeter' | 'music';
+
+export interface PaperSpec {
+  kind: PaperKind;
+  /** Distance between lines / squares / dots, in millimetres. */
+  spacing: number;
+  /** Background colour, or 'auto' to follow the app theme. */
+  bg: string;
+  /** Pattern colour, or 'auto' for a soft colour that suits the background. */
+  line: string;
+  /** Red margin line on the left (lined and squared paper). */
+  margin: boolean;
+}
+
+export const PAPER_KINDS: { id: PaperKind; label: string; spacings: number[] }[] = [
+  { id: 'blank', label: 'Bianco', spacings: [] },
+  { id: 'lines', label: 'Righe', spacings: [6, 7, 8, 10, 12] },
+  { id: 'grid', label: 'Quadretti', spacings: [4, 5, 7, 10] },
+  { id: 'dots', label: 'Puntini', spacings: [4, 5, 7, 10] },
+  { id: 'millimeter', label: 'Millimetrata', spacings: [1] },
+  { id: 'music', label: 'Pentagramma', spacings: [2, 2.5, 3] },
+];
+
+export const PAPER_BGS: { color: string; label: string }[] = [
+  { color: 'auto', label: 'Come il tema' },
+  { color: '#ffffff', label: 'Bianco' },
+  { color: '#fbf6e9', label: 'Avorio' },
+  { color: '#fff9c4', label: 'Giallo' },
+  { color: '#e8f1fb', label: 'Azzurro' },
+  { color: '#e9e9e9', label: 'Grigio chiaro' },
+  { color: '#2b2d31', label: 'Grigio scuro' },
+  { color: '#16233a', label: 'Blu notte' },
+  { color: '#1d3b2a', label: 'Lavagna' },
+  { color: '#000000', label: 'Nero' },
+];
+
+export const DEFAULT_PAPER: PaperSpec = { kind: 'grid', spacing: 5, bg: 'auto', line: 'auto', margin: false };
+
+export const PAPER_PRESETS: { label: string; spec: PaperSpec }[] = [
+  { label: 'Quadretti 5 mm', spec: { kind: 'grid', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Quadretti 4 mm (piccoli)', spec: { kind: 'grid', spacing: 4, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Quadretti 10 mm (grandi)', spec: { kind: 'grid', spacing: 10, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Millimetrata', spec: { kind: 'millimeter', spacing: 1, bg: '#ffffff', line: '#e8833a', margin: false } },
+  { label: 'Righe 8 mm con margine', spec: { kind: 'lines', spacing: 8, bg: 'auto', line: 'auto', margin: true } },
+  { label: 'Puntini 5 mm', spec: { kind: 'dots', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Bianco', spec: { kind: 'blank', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Lavagna', spec: { kind: 'blank', spacing: 5, bg: '#1d3b2a', line: 'auto', margin: false } },
+  { label: 'Quadretti su nero', spec: { kind: 'grid', spacing: 5, bg: '#000000', line: 'auto', margin: false } },
+  { label: 'Pentagramma', spec: { kind: 'music', spacing: 2.5, bg: '#ffffff', line: 'auto', margin: false } },
+];
+
+/** Older notes stored just the pattern name. */
+export function toSpec(p: unknown): PaperSpec {
+  if (p && typeof p === 'object') return { ...DEFAULT_PAPER, ...(p as PaperSpec) };
+  const kind = (['blank', 'lines', 'grid', 'dots'].includes(p as string) ? p : 'grid') as PaperKind;
+  return { ...DEFAULT_PAPER, kind, spacing: kind === 'lines' ? 8 : 5 };
+}
+
+export function paperLabel(s: PaperSpec) {
+  const k = PAPER_KINDS.find((x) => x.id === s.kind)!;
+  const sp = k.spacings.length > 1 ? ` ${String(s.spacing).replace('.', ',')} mm` : '';
+  const bg = PAPER_BGS.find((b) => b.color === s.bg);
+  return k.label + sp + (bg && s.bg !== 'auto' ? `, ${bg.label.toLowerCase()}` : s.bg !== 'auto' ? ', sfondo personalizzato' : '');
+}
+
+// ---- default sheet for new handwritten notes (per device) ----
+export function getDefaultPaper(): PaperSpec {
+  try { return toSpec(JSON.parse(localStorage.getItem('defaultPaper') || 'null') ?? DEFAULT_PAPER); } catch { return DEFAULT_PAPER; }
+}
+export function setDefaultPaper(p: PaperSpec) {
+  try { localStorage.setItem('defaultPaper', JSON.stringify(p)); } catch { /* ignore */ }
+}
+
+// ---- colours ----
+function luminance(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return 1;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const themeIsDark = () => {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+  return luminance(bg) < 0.3;
+};
+export const paperIsDark = (s: PaperSpec) => (s.bg === 'auto' ? themeIsDark() : luminance(s.bg) < 0.3);
+/** "Automatic" ink colour for this sheet: black on light paper, white on dark paper. */
+export const autoInk = (s: PaperSpec) => (paperIsDark(s) ? '#f2f2f2' : '#1c1d21');
+
+/** CSS background for the sheet, at the given scale (screen px per page unit). */
+export function paperStyle(s: PaperSpec, scale: number): React.CSSProperties {
+  const dark = paperIsDark(s);
+  const bg = s.bg === 'auto' ? 'var(--surface)' : s.bg;
+  const line = s.line !== 'auto' ? s.line : dark ? 'rgb(255 255 255 / 0.16)' : 'rgb(0 0 0 / 0.13)';
+  const strong = s.line !== 'auto' ? s.line : dark ? 'rgb(255 255 255 / 0.3)' : 'rgb(0 0 0 / 0.25)';
+  const px = (mm: number) => (mm / MM_PER_UNIT) * scale;
+  const g = px(s.spacing);
+  const h = (step: number, c: string, w = 1) => `linear-gradient(to bottom, transparent ${step - w}px, ${c} ${step - w}px)`;
+  const v = (step: number, c: string, w = 1) => `linear-gradient(to right, transparent ${step - w}px, ${c} ${step - w}px)`;
+  const layers: string[] = [];
+  const sizes: string[] = [];
+  const pos: string[] = [];
+
+  if (s.margin && (s.kind === 'lines' || s.kind === 'grid')) {
+    const m = px(25);
+    layers.push(`linear-gradient(to right, transparent ${m}px, rgb(229 57 53 / 0.55) ${m}px, rgb(229 57 53 / 0.55) ${m + 1.5}px, transparent ${m + 1.5}px)`);
+    sizes.push('100% 100%'); pos.push('0 0');
+  }
+  switch (s.kind) {
+    case 'lines':
+      layers.push(h(g, line)); sizes.push(`100% ${g}px`); pos.push(`0 ${px(12)}px`);
+      break;
+    case 'grid':
+      layers.push(h(g, line), v(g, line)); sizes.push(`${g}px ${g}px`, `${g}px ${g}px`); pos.push('0 0', '0 0');
+      break;
+    case 'dots': {
+      const r = Math.max(1, scale * 1.6);
+      layers.push(`radial-gradient(circle at ${r}px ${r}px, ${strong} ${r}px, transparent ${r + 0.6}px)`); sizes.push(`${g}px ${g}px`); pos.push(`${g / 2}px ${g / 2}px`);
+      break;
+    }
+    case 'millimeter': {
+      const g10 = px(10), g5 = px(5);
+      layers.push(h(g10, strong, 1.5), v(g10, strong, 1.5), h(g5, line), v(g5, line), h(g, line, 0.5), v(g, line, 0.5));
+      sizes.push(`${g10}px ${g10}px`, `${g10}px ${g10}px`, `${g5}px ${g5}px`, `${g5}px ${g5}px`, `${g}px ${g}px`, `${g}px ${g}px`);
+      pos.push('0 0', '0 0', '0 0', '0 0', '0 0', '0 0');
+      break;
+    }
+    case 'music': {
+      // Staves of 5 lines, `spacing` apart, with a gap of 6 spaces between staves.
+      const block = g * 10;
+      const stops = [0, 1, 2, 3, 4].map((i) => `transparent ${g * (2 + i) - 1}px, ${strong} ${g * (2 + i) - 1}px, ${strong} ${g * (2 + i)}px, transparent ${g * (2 + i)}px`).join(', ');
+      layers.push(`linear-gradient(to bottom, ${stops})`); sizes.push(`100% ${block}px`); pos.push('0 0');
+      break;
+    }
+  }
+  return { backgroundColor: bg, backgroundImage: layers.join(', ') || 'none', backgroundSize: sizes.join(', '), backgroundPosition: pos.join(', ') };
+}
