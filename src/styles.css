@@ -340,3 +340,4 @@ html, body { overflow-x: hidden; }
 .secure-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; }
 .app-title { font-weight: 700; font-size: 1.15rem; padding: 0 6px; user-select: none; -webkit-user-select: none; flex: none; }
 .panel .btn { display: inline-flex; align-items: center; gap: 6px; }
+.reset-box { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--danger); border-radius: 12px; padding: 12px; }

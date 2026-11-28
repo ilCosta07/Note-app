@@ -139,7 +139,11 @@ export async function openNote(n: Note): Promise<Note> {
 /** Delete for good, leaving a small marker so other devices delete it too. */
 export async function purgeNotes(notes: Note[]) {
   const now = Date.now();
-  await db.notes.bulkPut(notes.map((n) => ({ ...n, title: '', blocks: [], tags: [], purged: true, deletedAt: n.deletedAt ?? now, updatedAt: now, dirty: 1 as const })));
+  // Only an empty marker is kept (so other devices delete the note too): no title, content, tags or encrypted data.
+  await db.notes.bulkPut(notes.map((n) => {
+    const { enc: _e, secure: _s, encrypt: _c, ...rest } = n;
+    return { ...rest, title: '', blocks: [], tags: [], color: 'none' as const, pinned: false, purged: true, deletedAt: n.deletedAt ?? now, updatedAt: now, dirty: 1 as const };
+  }));
   onLocalChange();
 }
 

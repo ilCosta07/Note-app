@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { View } from '../App';
-import { useSecure } from '../secure';
+import { lock, setSecureConfig, useSecure } from '../secure';
+import { purgeNotes } from '../db';
 import { ArrowLeft } from 'lucide-react';
 import { SheetEditor } from './PaperEditor';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
@@ -28,7 +29,8 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
   const removePin = async () => { await setPin(null); setPinOn(false); setMsg('PIN rimosso.'); };
 
   const exportAll = async () => {
-    const notes = await db.notes.toArray();
+    // Notes of the secure folder never go into backup files.
+    const notes = (await db.notes.toArray()).filter((n) => !n.secure);
     const blob = new Blob([JSON.stringify({ app: 'note-app', version: 1, notes }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -95,6 +97,7 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
           </div>
         </section>
         <Account />
+        <ResetSecure />
         {msg && <p className="toast">{msg}</p>}
       </main>
     </div>
@@ -169,6 +172,44 @@ function DefaultPaper() {
       <p className="muted small">Formato e foglio usati quando crei una “Nota a mano” dal pulsante +. Vale su tutti i tuoi dispositivi.</p>
       <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape} custom={d.custom}
         onChange={(paper, format, landscape, custom) => { const v = { paper, format, landscape, custom }; setD(v); setDefaultSheet(v); }} />
+    </section>
+  );
+}
+
+/**
+ * Always shown (whether or not a secure folder exists), so it gives nothing away.
+ * Deletes every note of the secure folder everywhere and removes its code, keeping all other notes.
+ */
+function ResetSecure() {
+  const [open, setOpen] = useState(false);
+  const [word, setWord] = useState('');
+  const [msg, setMsg] = useState('');
+  const run = async () => {
+    const secure = (await db.notes.toArray()).filter((n) => n.secure);
+    await purgeNotes(secure);
+    lock();
+    setSecureConfig(null);
+    await syncNow().catch(() => {});
+    setOpen(false); setWord('');
+    setMsg('Cartella sicura reimpostata. Puoi configurarne una nuova.');
+  };
+  return (
+    <section>
+      <h2>Avanzate</h2>
+      {!open ? (
+        <button className="btn danger" onClick={() => { setOpen(true); setMsg(''); }}>Reimposta cartella sicura</button>
+      ) : (
+        <div className="reset-box">
+          <p className="small"><b>Attenzione:</b> se esiste una cartella sicura, tutte le sue note (cifrate e non) vengono eliminate definitivamente da questo dispositivo e dal server di sincronizzazione, e il suo codice viene cancellato. Le altre note non vengono toccate. Gli altri dispositivi le eliminano alla prossima sincronizzazione. Eventuali file di backup salvati da te fuori dall'app non contengono le note della cartella sicura.</p>
+          <p className="small">Per confermare scrivi <b>ELIMINA</b>:</p>
+          <input className="secret-pw" value={word} onChange={(e) => setWord(e.target.value)} placeholder="ELIMINA" />
+          <div className="row">
+            <button className="btn danger" disabled={word.trim().toUpperCase() !== 'ELIMINA'} onClick={run}>Elimina tutto e reimposta</button>
+            <button className="btn" onClick={() => { setOpen(false); setWord(''); }}>Annulla</button>
+          </div>
+        </div>
+      )}
+      {msg && <p className="toast">{msg}</p>}
     </section>
   );
 }
