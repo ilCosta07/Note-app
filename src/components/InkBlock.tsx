@@ -40,6 +40,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   // Pages of an imported PDF keep their own size; 100% = the widest page fills the available width.
   const pw = (p: InkPageT) => p.w ?? w;
   const ph = (p: InkPageT) => (infinite ? p.height ?? 1100 : p.h ?? h);
+  const ew = (p: InkPageT) => pw(p) + (p.ext?.r ?? 0);
+  const eh = (p: InkPageT) => ph(p) + (p.ext?.b ?? 0);
   const maxW = Math.max(...block.pages.map(pw));
   const scale = availW ? (availW / maxW) * zoom : 0;
 
@@ -65,7 +67,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
         <div className="ink-pages-inner">
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i}>
-              <InkPage page={p} width={pw(p)} height={ph(p)} scale={scale} paper={block.paper}
+              <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo} />

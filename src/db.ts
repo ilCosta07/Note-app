@@ -11,6 +11,7 @@ export interface InkPage {
   /** Only for the infinite page, in page units. */ height?: number;
   /** Page of an imported PDF shown under the writing (file id + page number from 1). */ bg?: { file: string; page: number };
   /** Own size in page units (pages of an imported PDF can differ). */ w?: number; h?: number;
+  /** Extra writing space added to the right / bottom of the page, in page units. */ ext?: { r?: number; b?: number };
 }
 export interface StoredFile { hash: string; blob: Blob; type: string; size: number; uploaded: 0 | 1 }
 export type InkBlock = {

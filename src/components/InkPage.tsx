@@ -13,6 +13,8 @@ interface Props {
   /** Page size in page units. */
   width: number;
   height: number;
+  /** Width of the imported PDF page (without extra space), in page units. */
+  bgWidth?: number;
   /** Screen pixels per page unit (includes zoom). */
   scale: number;
   paper: PaperSpec;
@@ -31,7 +33,7 @@ const BUFFER = 200;
  * One handwritten page. Only the part of the page that is on screen (plus a margin) is drawn,
  * at the full screen resolution: writing stays sharp at any zoom and memory stays small.
  */
-export default function InkPage({ page, width, height, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
+export default function InkPage({ page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const pdf = useRef<HTMLCanvasElement>(null);
@@ -40,8 +42,8 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
   const cssW = width * scale;
   const cssH = height * scale;
   const auto = autoInk(paper);
-  const props = useRef({ page, scale, layers, activeLayer, width, height, auto });
-  props.current = { page, scale, layers, activeLayer, width, height, auto };
+  const props = useRef({ page, scale, layers, activeLayer, width, height, auto, bgWidth });
+  props.current = { page, scale, layers, activeLayer, width, height, auto, bgWidth };
   useEffect(() => () => cancelPdf.current?.(), []);
   /** Region currently rendered, in CSS px of this page. */
   const region = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -83,7 +85,7 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     c.height = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
     c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
     c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
-    cancelPdf.current = renderPdfRegion(bg.file, bg.page, c, props.current.width * props.current.scale, reg.x0, reg.y0, dpr);
+    cancelPdf.current = renderPdfRegion(bg.file, bg.page, c, (props.current.bgWidth ?? props.current.width) * props.current.scale, reg.x0, reg.y0, dpr);
   };
 
   const render = (strokes = props.current.page.strokes) => {
@@ -315,7 +317,7 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
   };
 
   return (
-    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg ? { background: '#fff' } : paperStyle(paper, scale)) }}
+    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       <canvas ref={base} className="ink-canvas" />

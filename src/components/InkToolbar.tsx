@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Maximize2, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -31,7 +31,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -54,6 +54,14 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
   const [bar, setBar] = useState<string[]>(loadBarItems);
+  const [pos, setPos] = useState<BarPos>(() => { try { return (localStorage.getItem('toolbarPos') as BarPos) || 'top'; } catch { return 'top'; } });
+  const savePos = (p: BarPos) => { setPos(p); try { localStorage.setItem('toolbarPos', p); } catch { /* ignore */ } };
+  // Gestures and other screens can show / hide the bar.
+  useEffect(() => {
+    const t = () => setHidden((h) => { const n = !h; try { localStorage.setItem('toolbarHidden', n ? '1' : '0'); } catch { /* ignore */ } return n; });
+    addEventListener('toolbar-toggle', t);
+    return () => removeEventListener('toolbar-toggle', t);
+  }, []);
   const saveBar = (b: string[]) => { setBar(b); try { localStorage.setItem('toolbarItems', JSON.stringify(b)); } catch { /* ignore */ } };
   // Everything the bar can show. What is not on the bar is in "Altro" (more).
   const items: BarItem[] = [
@@ -63,22 +71,26 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'layers', label: 'Livelli', icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
     { id: 'pages', label: 'Pagine (barra laterale)', icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
+    { id: 'extend', label: 'Allarga la pagina', icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
     { id: 'reading', label: 'Modalità lettura', icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
   // Leave room for the fixed bar at the top of the note.
   useEffect(() => {
-    document.documentElement.classList.toggle('topbar-on', !hidden);
-    return () => document.documentElement.classList.remove('topbar-on', 'reading');
-  }, [hidden]);
+    const el = document.documentElement;
+    el.classList.remove('bar-top', 'bar-bottom', 'bar-left', 'bar-right');
+    el.classList.toggle('topbar-on', !hidden);
+    if (!hidden) el.classList.add(`bar-${pos}`);
+    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right');
+  }, [hidden, pos]);
 
   return (
     <>
       {hidden ? (
-        <button className="bar-show" onClick={() => hide(false)} aria-label="Mostra barra strumenti" title="Mostra barra strumenti"><ChevronDown size={18} /></button>
+        <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label="Mostra barra strumenti" title="Mostra barra strumenti"><ChevronDown size={18} /></button>
       ) : (
-        <div className="ink-topbar" onPointerDown={(e) => e.stopPropagation()}>
+        <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
           {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (
             <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
           ))}
@@ -96,7 +108,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -104,6 +116,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
             {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
+            {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'more' && (
               <div className="more-list">
                 {items.filter((it) => it.show && !bar.includes(it.id)).map((it) => (
@@ -112,7 +125,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
                 <button className="more-item" onClick={() => setOpen('customize')}><span className="more-ic"><SlidersHorizontal size={19} /></span>Personalizza la barra…</button>
               </div>
             )}
-            {open === 'customize' && <CustomizeBar items={items} bar={bar} onChange={saveBar} />}
+            {open === 'customize' && <>
+              <p className="panel-label">Posizione della barra</p>
+              <div className="seg full">
+                {(['top', 'bottom', 'left', 'right'] as BarPos[]).map((p) => (
+                  <button key={p} className={pos === p ? 'on' : ''} onClick={() => savePos(p)}>{{ top: 'In alto', bottom: 'In basso', left: 'A sinistra', right: 'A destra' }[p]}</button>
+                ))}
+              </div>
+              <CustomizeBar items={items} bar={bar} onChange={saveBar} />
+            </>}
           </div>
         </div>
       )}
@@ -122,6 +143,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
 
+type BarPos = 'top' | 'bottom' | 'left' | 'right';
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
 const DEFAULT_BAR = ['undo', 'redo', 'zoom', 'layers', 'pages', 'paper'];
 // Which tools the bar shows is chosen per device (phone, tablet and PC are used differently).
@@ -474,6 +496,32 @@ function CaseEditor({ pc }: { pc: PenCase }) {
         <input type="checkbox" checked={st.fingerDraws} onChange={(e) => setTools({ fingerDraws: e.target.checked })} />
         Disegna anche col dito (se disattivo, il dito scorre la pagina e scopre il nastro)
       </label>
+    </>
+  );
+}
+
+/** Extra writing space to the right / below the current page (like wider margins). */
+function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBlock) => void }) {
+  const { page: i } = useCurrentPage(block.id);
+  const idx = Math.min(i, block.pages.length - 1);
+  const pg = block.pages[idx];
+  const STEP = 50 / (210 / 800); // 5 cm in page units
+  const set = (ext: { r?: number; b?: number } | undefined) => onChange({ ...block, pages: block.pages.map((p, j) => (j === idx ? { ...p, ext } : p)) });
+  const r = pg.ext?.r ?? 0, b = pg.ext?.b ?? 0;
+  const cm = (u: number) => Math.round((u * 210) / 800 / 10);
+  return (
+    <>
+      <p className="muted small">Pagina {idx + 1}: aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.</p>
+      <div className="row">
+        <button className="btn" onClick={() => set({ r: r + STEP, b })}>+ 5 cm a destra</button>
+        <button className="btn" onClick={() => set({ r, b: b + STEP })}>+ 5 cm sotto</button>
+      </div>
+      {(r > 0 || b > 0) && (
+        <div className="row">
+          <span className="muted small">Spazio extra: {cm(r)} cm a destra, {cm(b)} cm sotto</span>
+          <button className="text-btn" onClick={() => set(undefined)}>Togli lo spazio extra</button>
+        </div>
+      )}
     </>
   );
 }

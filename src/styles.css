@@ -349,7 +349,7 @@ html, body { overflow-x: hidden; }
   display: flex; align-items: center; gap: 2px; padding: 0 8px;
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
-.topbar-on .editor .page { padding-top: 62px; }
+.bar-top .editor .page { padding-top: 62px; }
 .with-sidebar .ink-topbar { left: 160px; }
 .tb { flex: none; height: 38px; min-width: 40px; border: 0; background: transparent; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; color: var(--text); }
 .tb.on, .tb:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -410,11 +410,11 @@ html, body { overflow-x: hidden; }
 .thumb-stack .thumb-canvas { position: absolute; inset: 0; }
 .thumb-canvas.over { border: 0; box-shadow: none; background: transparent; }
 .toast.busy { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); z-index: 40; box-shadow: 0 4px 16px rgb(0 0 0 / 0.2); }
-.topbar-on .editor > .panel { margin-top: 46px; position: relative; z-index: 13; }
+.bar-top .editor > .panel { margin-top: 46px; position: relative; z-index: 13; }
 /* reading / presentation mode: only the pages (and the pen case, minimised by the user if wanted) */
 .reading-exit { display: none; }
 .reading .editor .bar, .reading .ink-topbar, .reading .bar-show, .reading .editor .title, .reading .add-row, .reading .editor .page > p.muted, .reading .page-foot { display: none !important; }
-.reading.topbar-on .editor .page { padding-top: 8px; }
+.reading .editor .page { padding-top: 8px !important; padding-left: 16px !important; padding-right: 16px !important; }
 .reading .reading-exit { display: grid; place-items: center; position: fixed; top: 10px; right: 10px; z-index: 25; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 80%, transparent); opacity: 0.6; }
 .reading .editor .page { max-width: none; }
 .cwheel { display: flex; flex-direction: column; gap: 8px; }
@@ -430,3 +430,65 @@ html, body { overflow-x: hidden; }
 .more-ic { width: 28px; display: inline-grid; place-items: center; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
 .cust-row { display: flex; align-items: center; gap: 6px; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .cust-label { flex: 1; }
+
+/* toolbar on any edge (chosen per device) */
+.ink-topbar.at-bottom { top: auto; bottom: 0; border-bottom: 0; border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); height: calc(46px + env(safe-area-inset-bottom)); }
+.ink-topbar.at-left, .ink-topbar.at-right { top: calc(env(safe-area-inset-top) + 61px); bottom: 0; width: 50px; height: auto; flex-direction: column; padding: 6px 0; border-bottom: 0; overflow-y: auto; }
+.ink-topbar.at-left { left: 0; right: auto; border-right: 1px solid var(--border); }
+.ink-topbar.at-right { right: 0; left: auto; border-left: 1px solid var(--border); }
+.ink-topbar.at-left .tb-sep, .ink-topbar.at-right .tb-sep { width: 24px; height: 1px; margin: 4px 0; }
+.ink-topbar.at-left .tb.zoom, .ink-topbar.at-right .tb.zoom { font-size: 0.7rem; padding: 0 2px; }
+.with-sidebar .ink-topbar.at-left { left: 160px; }
+.bar-bottom .editor .page { padding-bottom: 70px; }
+.bar-left .editor .page { padding-left: 62px; }
+.bar-right .editor .page { padding-right: 62px; }
+.bar-show.at-bottom { top: auto; bottom: 0; border-top: 1px solid var(--border); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.bar-show.at-left { right: auto; left: 0; border-left: 0; border-top: 1px solid var(--border); border-radius: 0 10px 10px 0; width: 24px; height: 36px; }
+.bar-show.at-right { right: 0; border-right: 0; border-top: 1px solid var(--border); border-radius: 10px 0 0 10px; width: 24px; height: 36px; }
+
+/* ---- extra themes (the sheets keep their own colour) ---- */
+:root[data-theme='paper'] {
+  --bg: #f3ecdd; --surface: #fbf6ea; --text: #3b2f23; --muted: #7d6a55; --border: #e2d6c0;
+  --accent: #9a5b2e; --accent-text: #ffffff; --danger: #c62828;
+  --n-red: #f6d9cf; --n-orange: #f8e0c2; --n-yellow: #f5e9b4; --n-green: #dde9c9; --n-teal: #cfe6df; --n-blue: #d6e1ef; --n-purple: #e5dbef; --n-pink: #f3d9e1;
+  color-scheme: light;
+}
+:root[data-theme='night'] {
+  --bg: #0f1730; --surface: #17213f; --text: #e8ecf8; --muted: #9aa6c7; --border: #2a3760;
+  --accent: #f2c14e; --accent-text: #1b1b1b; --danger: #ff6b6b;
+  --n-red: #4a2524; --n-orange: #4a3420; --n-yellow: #46401f; --n-green: #24402a; --n-teal: #1f3f3d; --n-blue: #22324d; --n-purple: #362a4d; --n-pink: #47283a;
+  color-scheme: dark;
+}
+:root[data-theme='green'] {
+  --bg: #eef5ef; --surface: #ffffff; --text: #1d2b22; --muted: #5d7366; --border: #d5e5d9;
+  --accent: #2f8f5b; --accent-text: #ffffff; --danger: #c62828;
+  --n-red: #fde2e1; --n-orange: #fee6cc; --n-yellow: #fff4b8; --n-green: #ddf3d6; --n-teal: #d3f1ee; --n-blue: #dbe8fd; --n-purple: #ebe0fb; --n-pink: #fbe0ee;
+  color-scheme: light;
+}
+:root[data-theme='graphite'] {
+  --bg: #1b1b1b; --surface: #262626; --text: #ececec; --muted: #a0a0a0; --border: #3a3a3a;
+  --accent: #e0e0e0; --accent-text: #111111; --danger: #ff6b6b;
+  --n-red: #4a2524; --n-orange: #4a3420; --n-yellow: #46401f; --n-green: #24402a; --n-teal: #1f3f3d; --n-blue: #22324d; --n-purple: #362a4d; --n-pink: #47283a;
+  color-scheme: dark;
+}
+:root[data-theme='lavender'] {
+  --bg: #f3f0fa; --surface: #ffffff; --text: #26203a; --muted: #6f6888; --border: #e2dcf2;
+  --accent: #7b5cc7; --accent-text: #ffffff; --danger: #c62828;
+  --n-red: #fde2e1; --n-orange: #fee6cc; --n-yellow: #fff4b8; --n-green: #ddf3d6; --n-teal: #d3f1ee; --n-blue: #dbe8fd; --n-purple: #ebe0fb; --n-pink: #fbe0ee;
+  color-scheme: light;
+}
+:root[data-theme='sand'] {
+  --bg: #2a241d; --surface: #332c23; --text: #f1e6d6; --muted: #b7a68f; --border: #4a4033;
+  --accent: #e0a85c; --accent-text: #1e1a14; --danger: #ff6b6b;
+  --n-red: #4a2524; --n-orange: #4a3420; --n-yellow: #46401f; --n-green: #24402a; --n-teal: #1f3f3d; --n-blue: #22324d; --n-purple: #362a4d; --n-pink: #47283a;
+  color-scheme: dark;
+}
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.theme { border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 0.85rem; color: var(--text); }
+.theme.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.theme-sample { position: relative; width: 100%; height: 46px; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; }
+.theme-sample span { position: absolute; left: 8px; right: 8px; bottom: 0; top: 10px; border-radius: 6px 6px 0 0; }
+.theme-sample i { position: absolute; right: 12px; top: 18px; width: 14px; height: 14px; border-radius: 50%; }
+.gesture-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.free-scroll .ink-pages-inner { padding: 8vh 40vw 40vh; }
+.free-scroll .ink-pages { overflow: auto; }

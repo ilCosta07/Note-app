@@ -154,12 +154,15 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
       const { w, h } = pageSize(blk.format, blk.landscape, blk.custom);
       for (const p of blk.pages) {
         const hu = blk.format === 'infinite' ? inkHeight(p) : p.h ?? h;
-        const wPt = (p.w ?? w) * PT_PER_UNIT, hPt = hu * PT_PER_UNIT;
+        const baseW = (p.w ?? w) * PT_PER_UNIT, baseH = hu * PT_PER_UNIT;
+        // Extra space added to the page makes the exported page bigger too.
+        const wPt = baseW + (p.ext?.r ?? 0) * PT_PER_UNIT, hPt = baseH + (p.ext?.b ?? 0) * PT_PER_UNIT;
         const page = doc.addPage([wPt, hPt]);
+        if (p.ext) drawPaper(page, blk.paper, wPt, hPt);
         if (p.bg) {
           // The original PDF page, kept as it is (vector text and images), with the writing on top.
           const src = await sourcePdf(p.bg.file);
-          if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: 0, width: wPt, height: hPt }); }
+          if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
         } else drawPaper(page, blk.paper, wPt, hPt);
         drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
       }

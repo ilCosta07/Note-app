@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
 import type { View } from '../App';
 import { lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
@@ -7,7 +8,7 @@ import { SheetEditor } from './PaperEditor';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
 import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
-import { getTheme, hasPin, setPin, setTheme, type Theme } from '../settings';
+import { getTheme, hasPin, setPin, setTheme, THEMES, type Theme } from '../settings';
 
 export default function SettingsView({ onBack, go }: { onBack: () => void; go: (v: View) => void }) {
   const { config: secureCfg } = useSecure();
@@ -62,15 +63,20 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
       <main className="page settings">
         <section>
           <h2>Tema</h2>
-          <div className="seg">
-            {(['system', 'light', 'dark'] as Theme[]).map((t) => (
-              <button key={t} className={theme === t ? 'on' : ''} onClick={() => choose(t)}>
-                {t === 'system' ? 'Automatico' : t === 'light' ? 'Chiaro' : 'Scuro'}
+          <div className="themes">
+            {THEMES.map((t) => (
+              <button key={t.id} className={theme === t.id ? 'theme on' : 'theme'} onClick={() => choose(t.id)}>
+                <span className="theme-sample" style={{ background: t.id === 'system' ? `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` : t.colors[0] }}>
+                  <span style={{ background: t.id === 'system' ? 'transparent' : t.colors[1] }} /><i style={{ background: t.colors[2] }} />
+                </span>
+                {t.label}
               </button>
             ))}
           </div>
+          <p className="muted small">Il colore dei fogli non cambia col tema.</p>
         </section>
         <DefaultPaper />
+        <GestureSection />
         {/* Once configured, the secure folder leaves no trace here unless it was made visible. */}
         {(!secureCfg || secureCfg.access.visible) && (
           <section>
@@ -211,6 +217,33 @@ function ResetSecure() {
         </div>
       )}
       {msg && <p className="toast">{msg}</p>}
+    </section>
+  );
+}
+
+function GestureSection() {
+  const [g, setG] = useState<GestureSettings>(getGestures());
+  const upd = (p: Partial<GestureSettings>) => { const v = { ...g, ...p }; setG(v); setGestures(v); };
+  const row = (key: 'two' | 'three' | 'double', label: string) => (
+    <label className="gesture-row">
+      <span>{label}</span>
+      <select className="select" value={g[key]} onChange={(e) => upd({ [key]: e.target.value as GestureAction })}>
+        {GESTURE_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+      </select>
+    </label>
+  );
+  return (
+    <section>
+      <h2>Gesti sulle pagine a mano</h2>
+      <p className="muted small">Valgono solo su questo dispositivo. Un tocco rapido con le dita, senza trascinare.</p>
+      {row('two', 'Tocco con due dita')}
+      {row('three', 'Tocco con tre dita')}
+      {row('double', 'Doppio tocco con un dito')}
+      <p className="muted small">Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).</p>
+      <label className="switch-row">
+        <span>Scorrimento libero <small className="muted">(la pagina si può spostare oltre i bordi, non resta centrata)</small></span>
+        <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
+      </label>
     </section>
   );
 }

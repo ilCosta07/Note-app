@@ -7,7 +7,8 @@ import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
-import { currentCase, onSPen } from '../ink';
+import { currentCase, getTools, onSPen, selectTool } from '../ink';
+import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import { PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 
@@ -87,6 +88,48 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     a.pages.scrollLeft += r.left + a.ox * a.k - a.cx;
     window.scrollBy(0, r.top + a.oy * a.k - a.cy);
   }, [zoom]);
+
+  const hasNoteG = !!note;
+  // Finger taps on the pages: 2 fingers, 3 fingers, double tap (actions chosen in Settings).
+  const gestureRun = useRef<(a: GestureAction) => void>(() => {});
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    let start = 0, max = 0, moved = false, sx = 0, sy = 0, lastTap = 0;
+    const onStart = (e: TouchEvent) => {
+      if (!(e.target as Element).closest?.('.ink-pages')) return;
+      if (e.touches.length === 1 || !start) { start = performance.now(); max = 0; moved = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+      max = Math.max(max, e.touches.length);
+    };
+    const onMove = (e: TouchEvent) => { if (start && Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true; };
+    const onEnd = (e: TouchEvent) => {
+      if (!start || e.touches.length > 0) return;
+      const quick = performance.now() - start < 300 && !moved;
+      const n = max;
+      start = 0;
+      if (!quick) return;
+      const g = getGestures();
+      if (n === 2) gestureRun.current(g.two);
+      else if (n === 3) gestureRun.current(g.three);
+      else if (n === 1 && !getTools().fingerDraws) {
+        // Double tap with one finger (only when the finger does not draw).
+        const now = performance.now();
+        if (now - lastTap < 320) { lastTap = 0; gestureRun.current(g.double); } else lastTap = now;
+      }
+    };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: true });
+    el.addEventListener('touchend', onEnd);
+    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); };
+  }, [hasNoteG]);
+  const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
+  useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
+  // With free scrolling the pages start centred; you can then move them in any direction.
+  useLayoutEffect(() => {
+    if (!freeScroll) return;
+    const t = setTimeout(() => document.querySelectorAll<HTMLElement>('.ink-pages').forEach((el) => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; }), 50);
+    return () => clearTimeout(t);
+  }, [freeScroll, hasNoteG]);
 
   // Two-finger pinch: the pages are scaled with a cheap CSS transform while the fingers move,
   // then redrawn sharp at the new zoom when they lift. Locked zoom: two fingers just scroll.
@@ -170,6 +213,19 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? nb : x)) }));
   };
   undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
+  gestureRun.current = (a: GestureAction) => {
+    const st = getTools();
+    const pc = currentCase(st);
+    if (a === 'undo') swapStrokes(undo, setRedo, setUndo);
+    else if (a === 'redo') swapStrokes(redo, setUndo, setRedo);
+    else if (a === 'previous') runSPenAction('previous', () => {});
+    else if (a === 'eraser') {
+      const cur = pc.tools.find((t) => t.id === st.toolId);
+      const er = pc.tools.find((t) => t.kind === 'eraser');
+      if (cur?.kind === 'eraser') { if (st.prevToolId) selectTool(st.prevToolId); } else if (er) selectTool(er.id);
+    } else if (a === 'reading') document.documentElement.classList.toggle('reading');
+    else if (a === 'toolbar') dispatchEvent(new Event('toolbar-toggle'));
+  };
   const firstInkId = note.blocks.find((b) => b.type === 'ink')?.id;
   if ((activeInk ?? firstInkId) !== inkId) queueMicrotask(() => setInkId(activeInk ?? firstInkId));
   const inkBlocks = note.blocks.filter((b): b is InkBlockT => b.type === 'ink');
@@ -192,7 +248,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const inTrash = !!note.deletedAt;
 
   return (
-    <div className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}`}>
+    <div className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
         <span className="spacer" />
