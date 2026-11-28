@@ -14,6 +14,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [redo, setRedo] = useState<UndoEntry[]>([]);
   const pending = useRef<Note | null>(null);
+  const undoRef = useRef<() => void>(() => {});
   const timer = useRef<number>();
 
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     to((s) => [...s, { blockId: blk.id, strokes: blk.strokes }]);
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? { ...blk, strokes: e.strokes } : x)) }));
   };
+  undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
   const inkBlocks = note.blocks.filter((b): b is InkBlockT => b.type === 'ink');
   const currentInk = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
 
@@ -128,7 +130,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
               onChange={(text) => setBlock(i, { ...b, text })}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
-            <InkBlock key={b.id} block={b} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} />
+            <InkBlock key={b.id} block={b} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
           ) : (
             <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
@@ -145,7 +147,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       {!inTrash && currentInk && (
         <InkToolbar paper={currentInk.paper} onPaper={(paper) => setInk({ ...currentInk, paper })}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
-          onUndo={() => swapStrokes(undo, setRedo, setUndo)} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
+          onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}
     </div>
   );

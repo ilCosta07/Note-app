@@ -210,3 +210,23 @@ button { cursor: pointer; }
 .paper-icon.p-lines { background-image: linear-gradient(to bottom, transparent 5px, var(--muted) 5px); background-size: 100% 6px; }
 .paper-icon.p-grid { background-image: linear-gradient(to bottom, transparent 5px, var(--muted) 5px), linear-gradient(to right, transparent 5px, var(--muted) 5px); background-size: 6px 6px; }
 .paper-icon.p-dots { background-image: radial-gradient(circle, var(--muted) 1px, transparent 1.5px); background-size: 6px 6px; }
+
+/* ---- pen cases ---- */
+.case-btn { flex: none; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+.case-btn.on { border-color: var(--accent); }
+.tool.pen { width: 46px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; }
+.pen-icon { font-size: 1.1rem; line-height: 1; }
+.pen-swatch { width: 24px; border-radius: 4px; border: 1px solid var(--border); min-height: 3px; }
+.pen-size { font-size: 0.62rem; color: var(--muted); line-height: 1; min-height: 0.62rem; }
+.ink-panel { max-height: 55vh; overflow-y: auto; padding: 4px 4px 10px; border-bottom: 1px solid var(--border); margin-bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.panel-label { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); }
+.palette { display: grid; grid-template-rows: repeat(6, 30px); grid-auto-flow: column; grid-auto-columns: 30px; gap: 4px; overflow-x: auto; padding: 4px; }
+.cell { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); flex: none; color: var(--bg); font-weight: 700; font-size: 0.75rem; }
+.cell.on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.hex { width: 110px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0 8px; font-family: ui-monospace, monospace; }
+input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 2px; background: var(--bg); }
+.slider { width: 100%; max-width: 420px; accent-color: var(--accent); }
+.select { height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 0 8px; max-width: 360px; }
+.btn.danger { color: var(--danger); }
+.ink-panel > * { flex-shrink: 0; }

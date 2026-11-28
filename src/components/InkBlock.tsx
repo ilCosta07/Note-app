@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { InkBlock as InkBlockT } from '../db';
-import { drawAll, drawStroke, getTools, notePenSeen, PAGE_W, paperStyle, SIZES, strokeHit, type Stroke } from '../ink';
+import { currentCase, currentTool, drawAll, drawStroke, getTools, mmToUnits, notePenSeen, PAGE_W, paperStyle, revealedTapes, selectTool, strokeHit, type DrawKind, type PenTool, type Stroke } from '../ink';
 
 interface Props {
   block: InkBlockT;
@@ -8,9 +8,10 @@ interface Props {
   onChange: (b: InkBlockT, prev?: Stroke[]) => void;
   onRemove: () => void;
   onActivate: () => void;
+  onUndo: () => void;
 }
 
-export default function InkBlock({ block, onChange, onRemove, onActivate }: Props) {
+export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
   const live = useRef<HTMLCanvasElement>(null);
@@ -49,7 +50,7 @@ export default function InkBlock({ block, onChange, onRemove, onActivate }: Prop
   useEffect(() => { redraw(block.strokes); setup(live.current); }, [block.strokes, block.height, cssW]);
 
   // ---- input ----
-  const active = useRef<{ id: number; mode: 'draw' | 'erase'; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
+  const active = useRef<{ id: number; mode: 'draw' | 'erase'; eraserMm: number; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
 
   useEffect(() => {
     // Stop the page from scrolling while the pen (or a drawing finger) is down;
@@ -69,30 +70,50 @@ export default function InkBlock({ block, onChange, onRemove, onActivate }: Prop
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
-    const t = getTools();
+    const st = getTools();
     if (e.pointerType === 'pen') notePenSeen();
-    else if (e.pointerType === 'touch' && !getTools().fingerDraws) return; // finger scrolls
+    else if (e.pointerType === 'touch' && !getTools().fingerDraws) { toggleTape(e); return; } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     onActivate();
-    // S Pen side button (or the eraser end of a stylus) erases while held.
-    const erase = t.tool === 'eraser' || (e.pointerType === 'pen' && (e.buttons & 2 || e.buttons & 32));
+    let tool: PenTool = currentTool(st);
+    // S Pen side button (or the eraser end of a stylus): action chosen per pen case.
+    const sideButton = e.pointerType === 'pen' && !!(e.buttons & 2);
+    let erase = tool.kind === 'eraser' || (e.pointerType === 'pen' && !!(e.buttons & 32));
+    if (sideButton) {
+      const action = currentCase(st).spen;
+      if (action === 'undo') { onUndo(); return; }
+      if (action === 'previous') {
+        if (st.prevToolId && currentCase(st).tools.some((x) => x.id === st.prevToolId)) selectTool(st.prevToolId);
+        return;
+      }
+      if (action === 'eraser') erase = true;
+    }
     live.current!.setPointerCapture(e.pointerId);
     const { x, y } = toPage(e);
     const strokes = blockRef.current.strokes;
+    const eraserMm = tool.kind === 'eraser' ? tool.mm : 4;
     if (erase) {
-      active.current = { id: e.pointerId, mode: 'erase', strokes, before: strokes };
+      active.current = { id: e.pointerId, mode: 'erase', eraserMm, strokes, before: strokes };
       eraseAt(x, y);
     } else {
-      const tool = t.tool as Stroke['tool'];
-      const stroke: Stroke = { tool, color: t.colors[tool], size: SIZES[tool][t.sizeIdx[tool]], pts: [x, y, pressure(e.nativeEvent)] };
-      active.current = { id: e.pointerId, mode: 'draw', stroke, strokes, before: strokes };
+      const stroke: Stroke = { tool: tool.kind as DrawKind, color: tool.color, size: Math.round(mmToUnits(tool.mm) * 100) / 100, pressure: tool.pressure, pts: [x, y, pressure(e.nativeEvent)] };
+      active.current = { id: e.pointerId, mode: 'draw', eraserMm, stroke, strokes, before: strokes };
       drawLive();
     }
   };
 
+  // Tap on a piece of tape to uncover / cover what is underneath.
+  const toggleTape = (e: React.PointerEvent) => {
+    const { x, y } = toPage(e);
+    const tape = [...blockRef.current.strokes].reverse().find((s) => s.tool === 'tape' && strokeHit(s, x, y, 2));
+    if (!tape) return;
+    if (revealedTapes.has(tape)) revealedTapes.delete(tape); else revealedTapes.add(tape);
+    redraw(blockRef.current.strokes);
+  };
+
   const eraseAt = (x: number, y: number) => {
     const a = active.current!;
-    const r = SIZES.eraser[getTools().sizeIdx.eraser] / 2;
+    const r = mmToUnits(a.eraserMm) / 2;
     const left = a.strokes.filter((s) => !strokeHit(s, x, y, r));
     if (left.length !== a.strokes.length) { a.strokes = left; redraw(left); }
   };
