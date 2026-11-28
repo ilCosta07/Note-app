@@ -4,4 +4,5 @@
     <string name="title_activity_main">Note</string>
     <string name="package_name">it.ilcosta.note</string>
     <string name="custom_url_scheme">it.ilcosta.note</string>
+    <string name="widget_desc">Nuova nota con un tocco</string>
 </resources>

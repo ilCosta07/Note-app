@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Fingerprint, ShieldCheck } from 'lucide-react';
 import type { View } from '../App';
 import { db, openNote, sealNote } from '../db';
-import { AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
+import { biometricAvailable, biometricOn, disableBiometric, enableBiometric, unlockWithBiometric, AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
 import NoteList from './NoteList';
 import SecretInput from './SecretInput';
 
@@ -16,6 +16,8 @@ export default function SecureView({ go, onBack }: { go: (v: View) => void; onBa
   const { config, unlocked } = useSecure();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  // Ask for the fingerprint straight away when it is turned on.
+  useEffect(() => { if (config && !unlocked && biometricOn()) unlockWithBiometric().catch(() => {}); }, []);
 
   if (!config) return <Setup onBack={onBack} />;
   if (unlocked) return <NoteList trash={false} secure go={go} onBack={onBack} />;
@@ -25,6 +27,7 @@ export default function SecureView({ go, onBack }: { go: (v: View) => void; onBa
       <header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button><h1>Cartella sicura</h1></header>
       <div className="secure-center">
         <ShieldCheck size={40} strokeWidth={1.5} />
+        {biometricOn() && <button className="btn" onClick={() => unlockWithBiometric().then((ok) => !ok && setError('Impronta non valida')).catch((e) => setError(String(e.message ?? e)))}><Fingerprint size={18} /> Usa l’impronta digitale</button>}
         <SecretInput kind={config.kind} error={error} busy={busy} onDone={async (s) => {
           setBusy(true);
           const ok = await unlock(s);
@@ -126,6 +129,7 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
     await purgeNotes(secure);
     setSecureConfig(null);
     lock();
+    await disableBiometric();
     onClose();
   };
 
@@ -143,8 +147,33 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
       ) : (
         <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => setChanging(k.id)}>Nuovo {k.label}</button>)}</div>
       )}
+      <BioSetting kind={config.kind} />
       {msg && <p className="toast">{msg}</p>}
       <button className="btn danger" onClick={reset}>Elimina cartella sicura</button>
     </div>
+  );
+}
+
+/** Fingerprint on/off (Android); turning it on asks for the folder code once. */
+function BioSetting({ kind }: { kind: SecretKind }) {
+  const [avail, setAvail] = useState(false);
+  const [on, setOn] = useState(biometricOn());
+  const [asking, setAsking] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { biometricAvailable().then(setAvail); }, []);
+  if (!avail) return null;
+  return (
+    <>
+      <label className="switch-row">
+        <span><Fingerprint size={15} /> Apri con l’impronta digitale</span>
+        <input type="checkbox" className="switch" checked={on} onChange={async (e) => { if (e.target.checked) setAsking(true); else { await disableBiometric(); setOn(false); } }} />
+      </label>
+      {asking && (
+        <>
+          <p className="small">Inserisci il codice della cartella per collegarlo all’impronta</p>
+          <SecretInput kind={kind} error={err} onDone={async (s) => { if (await enableBiometric(s)) { setOn(true); setAsking(false); setErr(''); } else setErr('Codice errato'); }} />
+        </>
+      )}
+    </>
   );
 }

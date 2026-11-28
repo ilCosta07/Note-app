@@ -615,3 +615,8 @@ html, body { overflow-x: hidden; }
 .step-row { display: flex; align-items: center; gap: 6px; }
 .step-row input:not(.num) { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 8px; background: var(--bg); }
 .text-result { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--bg); font: inherit; resize: vertical; }
+.mag-target { position: absolute; border: 2px solid #1f6feb; background: rgb(31 111 235 / 0.06); border-radius: 4px; z-index: 3; cursor: move; touch-action: none; }
+.mag-panel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 22; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.2); overflow: hidden; }
+.mag-panel canvas { display: block; background: #fff; touch-action: none; }
+.mag-tools { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-top: 1px solid var(--border); }
+.mag-tools input[type=range] { flex: 1; accent-color: var(--accent); }

@@ -11,6 +11,8 @@ import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, ocr, pdfText, recognizeStrokes } from '../textrec';
 import { getFile } from '../files';
 import TextResult from './TextResult';
+import Magnifier from './Magnifier';
+import { useMag } from '../magnifier';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
@@ -172,6 +174,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
+  const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
@@ -512,6 +515,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           }}
           onEditText={(it) => { const t = prompt('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
+      )}
+      {mag.on && mag.pageId === page.id && (
+        <Magnifier pageW={width} pageH={height} scale={scale} strokes={page.strokes} layers={layers} layer={activeLayer} auto={auto}
+          onStroke={(st) => { const pg = props.current.page; onChange({ ...pg, strokes: [...pg.strokes, st] }, pg.strokes); }} />
       )}
       {textRes && (
         <TextResult res={textRes} onClose={() => setTextRes(null)}

@@ -97,6 +97,20 @@ export default function App() {
   }, [sideId, view, split]);
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
 
+  // Android: something shared to the app, or a widget button → open it as a new note.
+  useEffect(() => {
+    const check = async () => {
+      const { takeShared } = await import('./importers');
+      const n = await takeShared().catch(() => null);
+      if (!n) return;
+      const { saveNote } = await import('./db');
+      await saveNote(n);
+      go({ name: 'edit', id: n.id });
+    };
+    check();
+    addEventListener('share-in', check);
+    return () => removeEventListener('share-in', check);
+  }, []);
   const [timerSheet, setTimerSheet] = useState(false);
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;

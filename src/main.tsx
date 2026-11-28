@@ -10,6 +10,8 @@ applyTheme();
 setLocalChangeHandler(scheduleSync);
 setPrefsChangeHandler(scheduleSync);
 startSync();
+// Automatic local backup (if turned on in Settings).
+import('./backup').then(({ backupIfDue }) => { backupIfDue(); setInterval(backupIfDue, 3_600_000); });
 createRoot(document.getElementById('root')!).render(
   <App />,
 );

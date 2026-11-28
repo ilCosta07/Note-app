@@ -1,0 +1,59 @@
+// Turning files and shared content into notes (used by the + menu, "Condividi → Note" and the widget).
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { newInkBlock, newNote, uid, type Note, type NoteKind } from './db';
+import { normalizeUrl } from './links';
+
+const WHITE = { kind: 'blank' as const, spacing: 5, bg: '#ffffff', line: 'auto', margin: false };
+
+/** A PDF becomes a note whose pages show the PDF, ready to write on; its text is kept for searching. */
+export async function pdfNote(file: Blob, name: string, progress: (s: string) => void = () => {}): Promise<Note> {
+  const { addFile, getPdf, pdfPageSizes } = await import('./files');
+  const hash = await addFile(file, 'application/pdf');
+  const doc = await getPdf(hash);
+  if (!doc) throw new Error('il file non sembra un PDF valido');
+  const sizes = await pdfPageSizes(doc);
+  const ptPerUnit = (210 / 800) * (72 / 25.4);
+  const blk = newInkBlock(WHITE, 'custom', false, { w: Math.round((sizes[0].w / 72) * 25.4), h: Math.round((sizes[0].h / 72) * 25.4) });
+  blk.pages = sizes.map((sz, i) => ({ id: uid(), strokes: [], bg: { file: hash, page: i + 1 }, w: sz.w / ptPerUnit, h: sz.h / ptPerUnit }));
+  const { pdfText } = await import('./textrec');
+  for (let i = 0; i < blk.pages.length; i++) { progress(`Leggo il testo… ${i + 1}/${blk.pages.length}`); blk.pages[i].text = (await pdfText(hash, i + 1, blk.pages[i].w!).catch(() => '')).slice(0, 20000); }
+  return { ...newNote(), title: name.replace(/\.pdf$/i, ''), blocks: [blk] };
+}
+
+/** A picture becomes a handwriting page with the picture on it. */
+export async function imageNote(file: Blob, name: string): Promise<Note> {
+  const { addFile } = await import('./files');
+  const hash = await addFile(file, file.type || 'image/jpeg');
+  const img = new Image(); img.src = URL.createObjectURL(file); await img.decode().catch(() => {});
+  const w = 720, h = img.naturalWidth ? (w * img.naturalHeight) / img.naturalWidth : 500;
+  const blk = newInkBlock(WHITE, 'A4', false);
+  blk.pages[0].items = [{ id: uid(), type: 'image', file: hash, x: 40, y: 40, w, h }];
+  return { ...newNote(), title: name.replace(/\.[a-z0-9]+$/i, ''), blocks: [blk] };
+}
+
+/** Shared text: a web address becomes a link, anything else a text note. */
+export function textNote(text: string, subject?: string): Note {
+  const t = text.trim();
+  const url = /^(https?:\/\/|www\.)\S+$/i.test(t) ? normalizeUrl(t) : null;
+  const n = newNote();
+  if (url) return { ...n, title: subject || new URL(url).hostname, blocks: [{ id: uid(), type: 'link', url, label: subject || url.replace(/^https?:\/\//, '') }] };
+  return { ...n, title: subject ?? '', blocks: [{ id: uid(), type: 'text', text: t }] };
+}
+
+// ---- Android: shared to the app / widget buttons ----
+const ShareIn = registerPlugin<{ take(): Promise<{ data?: { action?: string; text?: string; subject?: string; path?: string; mime?: string; name?: string } }> }>('ShareIn');
+
+export async function takeShared(): Promise<Note | null> {
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('ShareIn')) return null;
+  const { data } = await ShareIn.take();
+  if (!data) return null;
+  if (data.action) return newNote((data.action === 'ink' ? 'ink' : data.action === 'checklist' ? 'checklist' : 'text') as NoteKind);
+  if (data.path) {
+    const blob = await (await fetch(Capacitor.convertFileSrc('file://' + data.path))).blob();
+    const name = data.name ?? 'condiviso';
+    if (data.mime === 'application/pdf' || /\.pdf$/i.test(name)) return pdfNote(blob, name);
+    if (data.mime?.startsWith('image/')) return imageNote(blob, name);
+  }
+  if (data.text) return textNote(data.text, data.subject);
+  return null;
+}

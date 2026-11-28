@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, StickyNote, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
@@ -11,6 +11,7 @@ import {
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon } from './icons';
 import { getRuler, setRuler, useRuler } from '../ruler';
+import { getMag, setMag, useMag } from '../magnifier';
 import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
@@ -63,6 +64,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [hidden, setHidden] = useState(loadBar);
   const [bar, setBar] = useState<string[]>(loadBarItems);
   const rulerOn = useRuler().on;
+  const magOn = useMag().on;
   const [pos, setPos] = useState<BarPos>(() => { try { return (localStorage.getItem('toolbarPos') as BarPos) || 'top'; } catch { return 'top'; } });
   const savePos = (p: BarPos) => { setPos(p); try { localStorage.setItem('toolbarPos', p); } catch { /* ignore */ } };
   // Gestures and other screens can show / hide the bar.
@@ -84,6 +86,13 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'insert', label: 'Inserisci', icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
     { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => setRuler({ on: !getRuler().on }), on: rulerOn, show: !!sheet },
     { id: 'extend', label: 'Allarga la pagina', icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'magnifier', label: 'Lente per scrivere', icon: <ZoomIn size={19} />, on: magOn, show: !!sheet, run: () => {
+      if (getMag().on) { setMag({ on: false }); return; }
+      const els = Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${sheet!.id}"] .page-wrap`));
+      const mid = innerHeight / 2;
+      const el = els.find((x) => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }) ?? els[0];
+      setMag({ on: true, pageId: el?.dataset.pageId ?? sheet!.pages[0].id, x: 60, y: 120 });
+    } },
     { id: 'timer', label: 'Timer di studio', icon: <TimerIcon size={19} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
     { id: 'reading', label: 'Modalità lettura', icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),

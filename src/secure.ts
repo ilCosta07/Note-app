@@ -105,3 +105,35 @@ if (typeof document !== 'undefined') {
     } else if (hiddenAt && Date.now() - hiddenAt >= ms) lock();
   });
 }
+
+// ---- fingerprint (Android): the folder code is kept in the phone's protected storage ----
+const BIO_KEY = 'secureFolderSecret';
+export async function biometricAvailable() {
+  try {
+    const { Capacitor } = await import('@capacitor/core');
+    if (!Capacitor.isNativePlatform()) return false;
+    const { BiometricAuth } = await import('@aparajita/capacitor-biometric-auth');
+    return (await BiometricAuth.checkBiometry()).isAvailable;
+  } catch { return false; }
+}
+export const biometricOn = () => { try { return localStorage.getItem('secureBio') === '1'; } catch { return false; } };
+/** Turn on: needs the folder code once (checked), then it is stored protected by the device. */
+export async function enableBiometric(secret: string) {
+  if (!(await unlock(secret))) return false;
+  const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
+  await SecureStorage.set(BIO_KEY, secret);
+  try { localStorage.setItem('secureBio', '1'); } catch { /* ignore */ }
+  return true;
+}
+export async function disableBiometric() {
+  try { const { SecureStorage } = await import('@aparajita/capacitor-secure-storage'); await SecureStorage.remove(BIO_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem('secureBio'); } catch { /* ignore */ }
+}
+export async function unlockWithBiometric() {
+  const { BiometricAuth } = await import('@aparajita/capacitor-biometric-auth');
+  await BiometricAuth.authenticate({ reason: 'Apri la cartella sicura', cancelTitle: 'Annulla', allowDeviceCredential: false, androidTitle: 'Cartella sicura', androidSubtitle: 'Usa l’impronta digitale' });
+  const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
+  const secret = (await SecureStorage.get(BIO_KEY)) as string | null;
+  if (!secret) throw new Error('Impronta non configurata');
+  return unlock(secret);
+}

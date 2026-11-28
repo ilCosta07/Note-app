@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
 import type { View } from '../App';
-import { lock, setSecureConfig, useSecure } from '../secure';
+import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
 import { ArrowLeft } from 'lucide-react';
 import { SheetEditor } from './PaperEditor';
@@ -94,6 +95,7 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
             <button className="btn" onClick={newPin}>Imposta PIN</button>
           )}
         </section>
+        <AutoBackup />
         <section>
           <h2>Backup</h2>
           <p className="muted small">Salva tutte le note in un file, o ripristinale da un backup.</p>
@@ -195,6 +197,7 @@ function ResetSecure() {
     const secure = (await db.notes.toArray()).filter((n) => n.secure);
     await purgeNotes(secure);
     lock();
+    await disableBiometric();
     setSecureConfig(null);
     await syncNow().catch(() => {});
     setOpen(false); setWord('');
@@ -244,6 +247,30 @@ function GestureSection() {
         <span>Scorrimento libero <small className="muted">(la pagina si può spostare oltre i bordi, non resta centrata)</small></span>
         <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
       </label>
+    </section>
+  );
+}
+
+function AutoBackup() {
+  const [p, setP] = useState(getBackupPrefs());
+  const [msg, setMsg] = useState('');
+  const upd = (x: Partial<BackupPrefs>) => { const v = { ...p, ...x }; setP(v); setBackupPrefs(v); };
+  return (
+    <section>
+      <h2>Backup automatico</h2>
+      {!backupSupported() ? <p className="muted small">Disponibile nelle app Android e Windows.</p> : (
+        <>
+          <label className="switch-row"><span>Salva una copia di tutte le note sul dispositivo</span>
+            <input type="checkbox" className="switch" checked={p.on} onChange={(e) => upd({ on: e.target.checked })} /></label>
+          {p.on && <>
+            <div className="seg"><button className={p.every === 'day' ? 'on' : ''} onClick={() => upd({ every: 'day' })}>Ogni giorno</button><button className={p.every === 'week' ? 'on' : ''} onClick={() => upd({ every: 'week' })}>Ogni settimana</button></div>
+            <label className="gesture-row"><span>Copie da tenere</span><input className="num" type="number" min={1} max={60} value={p.keep} onChange={(e) => upd({ keep: Math.max(1, Number(e.target.value)) })} /></label>
+          </>}
+          <p className="muted small">{p.last ? `Ultimo backup: ${new Date(p.last).toLocaleString('it-IT')}${p.where ? ` · in ${p.where}` : ''}` : 'Nessun backup ancora.'} Le note della cartella sicura non vengono incluse.</p>
+          <button className="btn" onClick={async () => { try { const w = await backupNow(); setP(getBackupPrefs()); setMsg('Backup salvato in ' + w); } catch (e) { setMsg('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}>Fai un backup adesso</button>
+          {msg && <p className="toast">{msg}</p>}
+        </>
+      )}
     </section>
   );
 }

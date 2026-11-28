@@ -1,0 +1,73 @@
+import { useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, CornerDownLeft, X } from 'lucide-react';
+import { currentTool, drawAll, drawStroke, getTools, toolUnits, type DrawKind, type Layer, type Stroke } from '../ink';
+import { setMag, useMag } from '../magnifier';
+
+const PANEL_H = 210;
+
+/** The box on the page (drag it to move) and the big writing panel at the bottom of the screen. */
+export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer, auto, onStroke }: {
+  pageW: number; pageH: number; scale: number; strokes: Stroke[]; layers: Layer[]; layer: string; auto: string; onStroke: (s: Stroke) => void;
+}) {
+  const m = useMag();
+  const cv = useRef<HTMLCanvasElement>(null);
+  const live = useRef<Stroke | null>(null);
+  const panelW = Math.min(innerWidth - 16, 980);
+  const k = panelW / m.w; // panel px per page unit
+  const h = PANEL_H / k;
+
+  const draw = () => {
+    const c = cv.current; if (!c) return;
+    const dpr = window.devicePixelRatio || 1;
+    c.width = panelW * dpr; c.height = PANEL_H * dpr;
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, -m.x * dpr * k, -m.y * dpr * k);
+    drawAll(ctx, strokes, auto, layers, { x0: m.x, y0: m.y, x1: m.x + m.w, y1: m.y + h });
+    if (live.current) drawStroke(ctx, live.current, auto);
+    // Guide line two thirds down, like a ruled line.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.strokeStyle = 'rgba(31,111,235,0.25)'; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(0, PANEL_H * 0.72); ctx.lineTo(panelW, PANEL_H * 0.72); ctx.stroke();
+  };
+  useEffect(draw);
+
+  const toPage = (e: React.PointerEvent) => { const r = cv.current!.getBoundingClientRect(); return [m.x + (e.clientX - r.left) / k, m.y + (e.clientY - r.top) / k]; };
+  const advance = () => { const nx = m.x + m.w * 0.6; if (nx + m.w > pageW) newLine(); else setMag({ x: nx }); };
+  const newLine = () => setMag({ x: 40, y: Math.min(pageH - h, m.y + h * 0.9) });
+
+  return (
+    <>
+      <div className="mag-target" style={{ left: m.x * scale, top: m.y * scale, width: m.w * scale, height: h * scale }}
+        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+        onPointerMove={(e) => { if (!e.buttons) return; const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect(); setMag({ x: Math.max(0, (e.clientX - r.left) / scale - m.w / 2), y: Math.max(0, (e.clientY - r.top) / scale - h / 2) }); }} />
+      <div className="mag-panel" style={{ width: panelW }} onPointerDown={(e) => e.stopPropagation()}>
+        <canvas ref={cv} style={{ width: panelW, height: PANEL_H }}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch' && !getTools().fingerDraws) return;
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            const t = currentTool();
+            if (t.kind === 'eraser' || t.kind === 'lasso' || t.kind === 'laser') return;
+            const [x, y] = toPage(e);
+            live.current = { tool: t.kind as DrawKind, color: t.color, size: toolUnits(t, scale), pressure: t.pressure, pts: [x, y, e.pressure || 0.5], ...(layer !== 'base' ? { layer } : {}) };
+            draw();
+          }}
+          onPointerMove={(e) => { if (!live.current) return; for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) { const r = cv.current!.getBoundingClientRect(); live.current.pts.push(m.x + (ev.clientX - r.left) / k, m.y + (ev.clientY - r.top) / k, ev.pressure || 0.5); } draw(); }}
+          onPointerUp={(e) => {
+            const s = live.current; live.current = null;
+            if (!s) return;
+            onStroke(s);
+            // Writing near the right edge moves the box on, like turning to new paper.
+            const r = cv.current!.getBoundingClientRect();
+            if (e.clientX - r.left > panelW * 0.85) advance();
+          }} />
+        <div className="mag-tools">
+          <button className="icon small" onClick={() => setMag({ x: Math.max(0, m.x - m.w * 0.6) })} aria-label="Indietro"><ArrowLeft size={18} /></button>
+          <button className="icon small" onClick={advance} aria-label="Avanti"><ArrowRight size={18} /></button>
+          <button className="icon small" onClick={newLine} aria-label="A capo"><CornerDownLeft size={18} /></button>
+          <input type="range" min={80} max={600} value={m.w} onChange={(e) => setMag({ w: Number(e.target.value) })} aria-label="Ingrandimento" title="Ingrandimento" />
+          <button className="icon small" onClick={() => setMag({ on: false })} aria-label="Chiudi lente"><X size={18} /></button>
+        </div>
+      </div>
+    </>
+  );
+}
