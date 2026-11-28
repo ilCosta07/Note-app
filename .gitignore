@@ -6,3 +6,4 @@ android/.gradle
 *.keystore
 .env
 !android/app/notes-signing.jks
+release

@@ -1,4 +1,4 @@
-name: Build APK
+name: Build app
 
 on:
   push:
@@ -8,9 +8,16 @@ on:
 permissions:
   contents: write
 
+env:
+  APP_VERSION: '0.9'
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      VITE_APP_VERSION: '0.9'
+      VITE_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,11 +35,36 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease -PversionCode=${{ github.run_number }}
-      - name: Publish as a GitHub release
+          ./gradlew assembleRelease -PversionCode=${{ github.run_number }} -PversionName=${{ env.APP_VERSION }}.${{ github.run_number }}
+      - run: mv android/app/build/outputs/apk/release/app-release.apk Note-${{ env.APP_VERSION }}-build${{ github.run_number }}.apk
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Note — versione ${{ github.run_number }}
-          files: android/app/build/outputs/apk/release/app-release.apk
-          make_latest: true
+          tag_name: v${{ env.APP_VERSION }}-build${{ github.run_number }}
+          name: Note ${{ env.APP_VERSION }} (build ${{ github.run_number }})
+          prerelease: true
+          files: Note-${{ env.APP_VERSION }}-build${{ github.run_number }}.apk
+
+  windows:
+    needs: apk
+    runs-on: windows-latest
+    env:
+      VITE_APP_VERSION: '0.9'
+      VITE_BUILD: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build Windows app
+        run: npx electron-builder --win portable nsis --publish never -c.extraMetadata.version=${{ env.APP_VERSION }}.${{ github.run_number }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Add to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.APP_VERSION }}-build${{ github.run_number }}
+          files: release/*.exe

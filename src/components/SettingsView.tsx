@@ -98,6 +98,7 @@ export default function SettingsView({ onBack, go }: { onBack: () => void; go: (
         </section>
         <Account />
         <ResetSecure />
+        <p className="muted small">Note {import.meta.env.VITE_APP_VERSION ?? '0.9'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
         {msg && <p className="toast">{msg}</p>}
       </main>
     </div>
