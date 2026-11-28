@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import PaperEditor from './PaperEditor';
-import { getDefaultPaper, setDefaultPaper, type PaperSpec } from '../paper';
+import { SheetEditor } from './PaperEditor';
+import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
 import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
 import { getTheme, hasPin, setPin, setTheme, type Theme } from '../settings';
@@ -151,12 +151,13 @@ function translate(m: string) {
 }
 
 function DefaultPaper() {
-  const [p, setP] = useState<PaperSpec>(getDefaultPaper());
+  const [d, setD] = useState<SheetDefaults>(getDefaultSheet());
   return (
     <section>
       <h2>Nota a mano predefinita</h2>
-      <p className="muted small">Il foglio usato quando crei una “Nota a mano” dal pulsante +.</p>
-      <PaperEditor value={p} onChange={(v) => { setP(v); setDefaultPaper(v); }} />
+      <p className="muted small">Formato e foglio usati quando crei una “Nota a mano” dal pulsante +. Vale su tutti i tuoi dispositivi.</p>
+      <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape}
+        onChange={(paper, format, landscape) => { const v = { paper, format, landscape }; setD(v); setDefaultSheet(v); }} />
     </section>
   );
 }

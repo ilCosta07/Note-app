@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, matches, newNote, noteText, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
+import { db, hasInk, matches, newNote, noteText, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { ArrowLeft, FileText, LayoutTemplate, ListChecks, PenLine, Pin, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { getDefaultPaper, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
-import PaperEditor from './PaperEditor';
+import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
+import { SheetEditor } from './PaperEditor';
+import { newInkBlock } from '../db';
 import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
 import { useSync } from '../sync';
@@ -27,7 +28,7 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'template' | 'custom'>('closed');
-  const [custom, setCustom] = useState<PaperSpec>(getDefaultPaper());
+  const [custom, setCustom] = useState(getDefaultSheet());
 
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
     setMenu('closed');
@@ -84,7 +85,7 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
           <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
             {menu === 'main' && (
               <>
-                <button onClick={() => create('ink', getDefaultPaper())}><PenLine size={20} /><span className="mi">Nota a mano<small>{paperLabel(getDefaultPaper())}</small></span></button>
+                <button onClick={() => create('ink')}><PenLine size={20} /><span className="mi">Nota a mano<small>{sheetLabel()}</small></span></button>
                 <button onClick={() => setMenu('paper')}><SlidersHorizontal size={20} /><span className="mi">Nota a mano: scegli foglio…</span></button>
                 <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Nota di testo</span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
@@ -102,8 +103,8 @@ export default function NoteList({ trash, go, onBack }: { trash: boolean; go: (v
             )}
             {menu === 'custom' && (
               <div className="custom-paper">
-                <PaperEditor value={custom} onChange={setCustom} />
-                <button className="btn primary" onClick={() => create('ink', custom)}>Crea nota</button>
+                <SheetEditor paper={custom.paper} format={custom.format} landscape={custom.landscape} onChange={(paper, format, landscape) => setCustom({ paper, format, landscape })} />
+                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape)] })}>Crea nota</button>
               </div>
             )}
             {menu === 'template' && (
@@ -134,9 +135,9 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
       {note.title && <h2>{note.title}</h2>}
       {preview && <p>{preview}</p>}
       <InkThumb note={note} />
-      {!note.title && !preview && !note.blocks.some((b) => b.type === 'ink' && b.strokes.length) && <p className="muted">Nota vuota</p>}
+      {!note.title && !preview && !hasInk(note) && <p className="muted">Nota vuota</p>}
       <footer>
-        {checklists.length > 0 && <span className="muted">☑ {done}/{checklists.length}</span>}
+        {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
         {note.tags.map((t) => <span key={t} className="tag">#{t}</span>)}
         {trash && (
           <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>Ripristina</button>
@@ -147,3 +148,9 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
 }
 
 const SYNC_LABEL = { off: '', syncing: 'Sincronizzazione…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };
+
+function sheetLabel() {
+  const d = getDefaultSheet();
+  const f = PAGE_FORMATS.find((x) => x.id === d.format)!;
+  return `${f.label}${d.landscape ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`;
+}

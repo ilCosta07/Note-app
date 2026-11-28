@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { db, hasInk, newInkBlock, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
+import { convertFormat, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note } from '../db';
+import { clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
 import { ArrowLeft, Hash, Palette, Pin, Trash2, X } from 'lucide-react';
 import { COLORS } from './colors';
@@ -7,7 +8,7 @@ import InkBlock, { runSPenAction } from './InkBlock';
 import { currentCase, onSPen } from '../ink';
 import InkToolbar from './InkToolbar';
 
-type UndoEntry = { blockId: string; strokes: Stroke[] };
+type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[] };
 
 export default function Editor({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState<Note | null>(null);
@@ -18,6 +19,10 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const pending = useRef<Note | null>(null);
   const undoRef = useRef<() => void>(() => {});
   const timer = useRef<number>();
+  const [zoom, setZoom] = useState(1);
+  const zoomRef = useRef(1);
+  zoomRef.current = zoom;
+  const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     db.notes.get(id).then((n) => setNote(n ?? null));
@@ -50,6 +55,32 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
     if (down && (action === 'undo' || action === 'previous')) runSPenAction(action, () => undoRef.current());
   }), []);
 
+  // Two-finger pinch zooms the handwritten pages (unless the zoom is locked).
+  const hasNote = !!note;
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    let start: { d: number; z: number } | null = null;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onStart = (e: TouchEvent) => {
+      if (e.touches.length === 2 && !getZoomPrefs().locked && (e.target as Element).closest?.('.ink-pages')) start = { d: dist(e.touches), z: zoomRef.current };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start || e.touches.length !== 2) return;
+      e.preventDefault();
+      setZoom(clampZoom(start.z * (dist(e.touches) / start.d)));
+    };
+    const onEnd = (e: TouchEvent) => { if (e.touches.length < 2) start = null; };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd); el.removeEventListener('touchcancel', onEnd);
+    };
+  }, [hasNote]);
+
   const update = (patch: Partial<Note> | ((n: Note) => Partial<Note>)) => {
     setNote((prev) => {
       if (!prev) return prev;
@@ -71,21 +102,26 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
   const addBlock = (b: Block) => update({ blocks: [...note.blocks, b] });
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
-  const setInk = (b: InkBlockT, prev?: Stroke[]) => {
+  const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[] }) => {
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
-    if (prev) { setUndo((u) => [...u.slice(-99), { blockId: b.id, strokes: prev }]); setRedo([]); }
+    if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); }
   };
   const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
     const e = from[from.length - 1];
-    const blk = note.blocks.find((x) => x.id === e?.blockId);
-    if (!e || !blk || blk.type !== 'ink') { setFrom((s) => s.slice(0, -1)); return; }
     setFrom((s) => s.slice(0, -1));
-    to((s) => [...s, { blockId: blk.id, strokes: blk.strokes }]);
-    update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? { ...blk, strokes: e.strokes } : x)) }));
+    const raw = note.blocks.find((x) => x.id === e?.blockId);
+    if (!e || !raw || raw.type !== 'ink') return;
+    const blk = normInk(raw);
+    const page = blk.pages.find((p) => p.id === e.pageId);
+    if (!page) return;
+    to((s) => [...s, { blockId: blk.id, pageId: page.id, strokes: page.strokes }]);
+    const nb = { ...blk, pages: blk.pages.map((p) => (p.id === page.id ? { ...p, strokes: e.strokes } : p)) };
+    update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? nb : x)) }));
   };
   undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
   const inkBlocks = note.blocks.filter((b): b is InkBlockT => b.type === 'ink');
-  const currentInk = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
+  const curRaw = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
+  const currentInk = curRaw && normInk(curRaw);
 
   const toTrash = async () => {
     flush();
@@ -130,7 +166,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
 
-      <main className="page">
+      <main className="page" ref={mainRef}>
         <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
@@ -138,7 +174,7 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
               onChange={(text) => setBlock(i, { ...b, text })}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
-            <InkBlock key={b.id} block={b} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
+            <InkBlock key={b.id} block={b} zoom={zoom} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
           ) : (
             <Checklist key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
@@ -147,13 +183,14 @@ export default function Editor({ id, onBack }: { id: string; onBack: () => void 
           <div className="add-row">
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}>+ Testo</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}>+ Checklist</button>
-            <button className="text-btn" onClick={() => { const b = newInkBlock(undefined, 600); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
+            <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}>+ A mano</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
       {!inTrash && currentInk && (
-        <InkToolbar paper={currentInk.paper} onPaper={(paper) => setInk({ ...currentInk, paper })}
+        <InkToolbar sheet={currentInk} onSheet={(paper, format, landscape) => setInk(format === currentInk.format && landscape === !!currentInk.landscape ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape), paper })}
+          zoom={zoom} onZoom={(z) => setZoom(clampZoom(z))}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}

@@ -2,6 +2,25 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { db, type Note } from './db';
+import { getTools, setTools, type PenCase } from './ink';
+import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from './paper';
+import { markPrefsSynced, prefsDirty, prefsUpdatedAt } from './prefs';
+import { getZoomPrefs, setZoomPrefs, type ZoomPrefs } from './zoom';
+
+/** Preferences are stored as one extra row in the notes table, whose id is the user's id. */
+interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs }
+
+function applyPrefs(d: PrefsData, updatedAt: number) {
+  if (updatedAt <= prefsUpdatedAt() && !(prefsUpdatedAt() === 0)) return;
+  if (d.cases?.length) {
+    const t = getTools();
+    const pc = d.cases.find((c) => c.id === t.caseId) ?? d.cases[0];
+    setTools({ cases: d.cases, recentColors: d.recentColors ?? t.recentColors, caseId: pc.id, toolId: pc.tools.some((x) => x.id === t.toolId) ? t.toolId : pc.tools[0].id }, true);
+  }
+  if (d.sheet) setDefaultSheet(d.sheet, true);
+  if (d.zoom) setZoomPrefs(d.zoom, true);
+  markPrefsSynced(updatedAt);
+}
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
@@ -70,6 +89,7 @@ async function pull() {
     if (!data.length) return;
     await db.transaction('rw', db.notes, async () => {
       for (const row of data) {
+        if (row.id === session!.user.id) { applyPrefs(row.data as PrefsData, row.updated_at); continue; }
         const local = await db.notes.get(row.id);
         if (!local || row.updated_at > local.updatedAt) await db.notes.put({ ...(row.data as Note), dirty: 0 });
         else if (row.updated_at === local.updatedAt && local.dirty) await db.notes.update(row.id, { dirty: 0 });
@@ -82,6 +102,14 @@ async function pull() {
 }
 
 async function push() {
+  if (prefsDirty()) {
+    const at = prefsUpdatedAt();
+    const t = getTools();
+    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs() };
+    const { error } = await supabase.from('notes').upsert({ id: session!.user.id, user_id: session!.user.id, data, updated_at: at });
+    if (error) throw error;
+    markPrefsSynced(at, prefsUpdatedAt() !== at);
+  }
   const dirty = await db.notes.where('dirty').equals(1).toArray();
   for (let i = 0; i < dirty.length; i += 100) {
     const batch = dirty.slice(i, i + 100);

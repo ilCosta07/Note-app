@@ -1,11 +1,46 @@
 import Dexie, { type Table } from 'dexie';
 import type { Stroke } from './ink';
-import { getDefaultPaper, type PaperSpec } from './paper';
+import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } from './paper';
 
 export type TextBlock = { id: string; type: 'text'; text: string };
 export type CheckItem = { id: string; text: string; done: boolean };
 export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[] };
-export type InkBlock = { id: string; type: 'ink'; paper: PaperSpec; height: number; strokes: Stroke[] };
+export interface InkPage { id: string; strokes: Stroke[]; /** Only for the infinite page, in page units. */ height?: number }
+export type InkBlock = {
+  id: string; type: 'ink'; paper: PaperSpec; format: PageFormat; landscape?: boolean; pages: InkPage[];
+  /** Older notes: a single sheet. */ strokes?: Stroke[]; height?: number;
+};
+
+/** Brings older handwritten blocks to the current shape (pages + format). */
+export function normInk(b: InkBlock): InkBlock {
+  if (b.pages?.length) return { ...b, paper: toSpec(b.paper) };
+  return { id: b.id, type: 'ink', paper: toSpec(b.paper), format: 'infinite', pages: [{ id: b.id + '-p1', strokes: b.strokes ?? [], height: b.height ?? 1100 }] };
+}
+/** Change page format, moving the writing between pages so nothing is lost. */
+export function convertFormat(raw: InkBlock, format: PageFormat, landscape: boolean): InkBlock {
+  const b = normInk(raw);
+  const shift = (s: Stroke, dy: number): Stroke => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 1 ? Math.round((v + dy) * 10) / 10 : v)) });
+  // Lay all pages out one under the other...
+  const oldH = (p: InkPage) => (b.format === 'infinite' ? p.height ?? 1100 : pageSize(b.format, b.landscape).h);
+  let y = 0;
+  const all: Stroke[] = [];
+  for (const p of b.pages) { all.push(...p.strokes.map((s) => shift(s, y))); y += oldH(p); }
+  if (format === 'infinite') return { ...b, format, landscape: false, pages: [{ id: b.pages[0].id, strokes: all, height: Math.max(1100, y) }] };
+  // ...then cut them into pages of the new size.
+  const h = pageSize(format, landscape).h;
+  // Enough pages for the writing (and never fewer than before).
+  let maxY = 0;
+  for (const s of all) for (let i = 1; i < s.pts.length; i += 3) maxY = Math.max(maxY, s.pts[i]);
+  const count = Math.max(b.format === 'infinite' ? 1 : b.pages.length, Math.floor(maxY / h) + 1);
+  const pages: InkPage[] = Array.from({ length: count }, (_, i) => ({ id: b.pages[i]?.id ?? uid(), strokes: [] }));
+  for (const s of all) {
+    const i = Math.min(count - 1, Math.max(0, Math.floor(s.pts[1] / h)));
+    pages[i].strokes.push(shift(s, -i * h));
+  }
+  return { ...b, format, landscape, pages };
+}
+
+export const inkStrokes = (b: InkBlock) => normInk(b).pages.flatMap((p) => p.strokes);
 export type Block = TextBlock | ChecklistBlock | InkBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
@@ -41,12 +76,16 @@ export const uid = () => crypto.randomUUID();
 
 export type NoteKind = 'text' | 'ink' | 'checklist';
 
-export const newInkBlock = (paper: PaperSpec = getDefaultPaper(), height = 1100): InkBlock => ({ id: uid(), type: 'ink', paper, height, strokes: [] });
+export function newInkBlock(paper?: PaperSpec, format?: PageFormat, landscape?: boolean, height = 1100): InkBlock {
+  const d = getDefaultSheet();
+  const f = format ?? d.format;
+  return { id: uid(), type: 'ink', paper: paper ?? d.paper, format: f, landscape: landscape ?? (format ? false : d.landscape), pages: [{ id: uid(), strokes: [], ...(f === 'infinite' ? { height } : {}) }] };
+}
 
-export function newNote(kind: NoteKind = 'text', paper?: PaperSpec): Note {
+export function newNote(kind: NoteKind = 'text', paper?: PaperSpec, format?: PageFormat): Note {
   const now = Date.now();
   const first: Block =
-    kind === 'ink' ? newInkBlock(paper)
+    kind === 'ink' ? newInkBlock(paper, format)
     : kind === 'checklist' ? { id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] }
     : { id: uid(), type: 'text', text: '' };
   return {
@@ -84,7 +123,7 @@ export function noteText(n: Note): string {
     .join('\n');
 }
 
-export const hasInk = (n: Note) => n.blocks.some((b) => b.type === 'ink' && b.strokes.length > 0);
+export const hasInk = (n: Note) => n.blocks.some((b) => b.type === 'ink' && inkStrokes(b).length > 0);
 
 export function matches(n: Note, q: string): boolean {
   if (!q) return true;

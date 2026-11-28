@@ -1,5 +1,6 @@
 // Handwriting model and renderer, shared by the editor and the note previews.
 import { useEffect, useState } from 'react';
+import { markPrefsChanged } from './prefs';
 
 /** All ink is stored in "page units": the page is always PAGE_W wide, whatever the screen,
  *  so strokes line up identically on phone, tablet and computer. */
@@ -98,8 +99,10 @@ const load = (): ToolState => {
 let tools = load();
 const subs = new Set<() => void>();
 export const getTools = () => tools;
-export function setTools(patch: Partial<ToolState>) {
+export function setTools(patch: Partial<ToolState>, fromSync = false) {
   tools = { ...tools, ...patch };
+  // Pen cases and recent colours follow the account; the selected tool stays per device.
+  if (!fromSync && (patch.cases || patch.recentColors)) markPrefsChanged();
   try { localStorage.setItem('penCases', JSON.stringify(tools)); } catch { /* ignore */ }
   subs.forEach((f) => f());
 }

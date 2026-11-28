@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, paperStyle, type PaperSpec } from '../paper';
+import { PAGE_FORMATS, PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, paperStyle, type PageFormat, type PaperSpec } from '../paper';
 
 /** Pick a sheet style: presets, pattern, spacing, colours. */
 export default function PaperEditor({ value, onChange }: { value: PaperSpec; onChange: (p: PaperSpec) => void }) {
@@ -79,6 +79,33 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
 
       <p className="panel-label">Anteprima</p>
       <div className="paper-preview" style={paperStyle(value, 0.6)} />
+    </div>
+  );
+}
+
+/** Page format + orientation, then the sheet style. */
+export function SheetEditor({ paper, format, landscape, onChange }: {
+  paper: PaperSpec; format: PageFormat; landscape: boolean;
+  onChange: (paper: PaperSpec, format: PageFormat, landscape: boolean) => void;
+}) {
+  return (
+    <div className="paper-editor">
+      <p className="panel-label">Formato pagina</p>
+      <div className="ink-row wrap">
+        {PAGE_FORMATS.map((f) => (
+          <button key={f.id} className={format === f.id ? 'chip on' : 'chip'} onClick={() => onChange(paper, f.id, landscape)}>
+            {f.label}{f.id !== 'infinite' && <small className="muted"> {String(f.w).replace('.', ',')}×{String(f.h).replace('.', ',')}</small>}
+          </button>
+        ))}
+      </div>
+      {format !== 'infinite' && (
+        <div className="seg">
+          <button className={!landscape ? 'on' : ''} onClick={() => onChange(paper, format, false)}>Verticale</button>
+          <button className={landscape ? 'on' : ''} onClick={() => onChange(paper, format, true)}>Orizzontale</button>
+        </div>
+      )}
+      {format === 'infinite' && <p className="muted small">La pagina infinita si allunga da sola mentre scrivi.</p>}
+      <PaperEditor value={paper} onChange={(p) => onChange(p, format, landscape)} />
     </div>
   );
 }

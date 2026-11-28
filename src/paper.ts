@@ -1,6 +1,7 @@
 // Sheet styles for handwritten areas: pattern, spacing, colours.
 import type React from 'react';
 import { MM_PER_UNIT } from './ink';
+import { markPrefsChanged } from './prefs';
 
 export type PaperKind = 'blank' | 'lines' | 'grid' | 'dots' | 'millimeter' | 'music';
 
@@ -144,4 +145,35 @@ export function paperStyle(s: PaperSpec, scale: number): React.CSSProperties {
     }
   }
   return { backgroundColor: bg, backgroundImage: layers.join(', ') || 'none', backgroundSize: sizes.join(', '), backgroundPosition: pos.join(', ') };
+}
+
+// ---- page formats ----
+export type PageFormat = 'infinite' | 'A5' | 'A4' | 'A3' | 'letter' | 'legal' | 'square';
+export const PAGE_FORMATS: { id: PageFormat; label: string; w: number; h: number }[] = [
+  { id: 'infinite', label: 'Pagina infinita', w: 210, h: 297 },
+  { id: 'A5', label: 'A5', w: 148, h: 210 },
+  { id: 'A4', label: 'A4', w: 210, h: 297 },
+  { id: 'A3', label: 'A3', w: 297, h: 420 },
+  { id: 'letter', label: 'Letter (USA)', w: 215.9, h: 279.4 },
+  { id: 'legal', label: 'Legal (USA)', w: 215.9, h: 355.6 },
+  { id: 'square', label: 'Quadrato', w: 210, h: 210 },
+];
+/** Page size in page units (width, height); for the infinite page only the width is fixed. */
+export function pageSize(format: PageFormat, landscape = false) {
+  const f = PAGE_FORMATS.find((x) => x.id === format) ?? PAGE_FORMATS[0];
+  const [w, h] = landscape && format !== 'infinite' ? [f.h, f.w] : [f.w, f.h];
+  return { w: w / MM_PER_UNIT, h: h / MM_PER_UNIT };
+}
+
+export interface SheetDefaults { paper: PaperSpec; format: PageFormat; landscape: boolean }
+export function getDefaultSheet(): SheetDefaults {
+  try {
+    const d = JSON.parse(localStorage.getItem('defaultSheet') || 'null');
+    if (d) return { paper: toSpec(d.paper), format: d.format ?? 'A4', landscape: !!d.landscape };
+  } catch { /* ignore */ }
+  return { paper: getDefaultPaper(), format: 'A4', landscape: false };
+}
+export function setDefaultSheet(d: SheetDefaults, fromSync = false) {
+  try { localStorage.setItem('defaultSheet', JSON.stringify(d)); } catch { /* ignore */ }
+  if (!fromSync) markPrefsChanged();
 }

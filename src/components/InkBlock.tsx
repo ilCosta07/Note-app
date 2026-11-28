@@ -1,199 +1,74 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { InkBlock as InkBlockT } from '../db';
-import { currentCase, currentTool, drawAll, drawStroke, eraseArea, getTools, isSPenDown, mmToUnits, notePenSeen, PAGE_W, revealedTapes, selectTool, strokeHit, type DrawKind, type EraseMode, type PenTool, type Stroke } from '../ink';
-import { autoInk, paperStyle, toSpec } from '../paper';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDownToLine, FilePlus2, Trash2 } from 'lucide-react';
+import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT } from '../db';
+import { currentCase, getTools, selectTool, type Stroke } from '../ink';
+import { pageSize } from '../paper';
+import InkPage from './InkPage';
 
 interface Props {
   block: InkBlockT;
-  /** prev = the strokes before this change, for undo (omitted for changes that should not be undoable). */
-  onChange: (b: InkBlockT, prev?: Stroke[]) => void;
+  zoom: number;
+  /** undo = the page and its strokes before this change (omitted for changes that should not be undoable). */
+  onChange: (b: InkBlockT, undo?: { pageId: string; strokes: Stroke[] }) => void;
   onRemove: () => void;
   onActivate: () => void;
   onUndo: () => void;
 }
 
-export default function InkBlock({ block, onChange, onRemove, onActivate, onUndo }: Props) {
+export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo }: Props) {
+  const block = normInk(raw);
   const wrap = useRef<HTMLDivElement>(null);
-  const base = useRef<HTMLCanvasElement>(null);
-  const live = useRef<HTMLCanvasElement>(null);
-  const [cssW, setCssW] = useState(0);
-  const scale = cssW / PAGE_W;
-  const spec = toSpec(block.paper);
-  const auto = autoInk(spec);
+  const [availW, setAvailW] = useState(0);
   const blockRef = useRef(block);
   blockRef.current = block;
 
-  // Track the available width.
   useLayoutEffect(() => {
     const el = wrap.current!;
-    const ro = new ResizeObserver(() => setCssW(el.clientWidth));
+    const ro = new ResizeObserver(() => setAvailW(el.clientWidth));
     ro.observe(el);
-    setCssW(el.clientWidth);
+    setAvailW(el.clientWidth);
     return () => ro.disconnect();
   }, []);
 
-  const setup = (c: HTMLCanvasElement | null) => {
-    if (!c || !cssW) return null;
-    const dpr = window.devicePixelRatio || 1;
-    const h = block.height * scale;
-    if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(h * dpr)) {
-      c.width = Math.round(cssW * dpr);
-      c.height = Math.round(h * dpr);
-    }
-    const ctx = c.getContext('2d', { desynchronized: true })!;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    ctx.clearRect(0, 0, PAGE_W, block.height);
-    return ctx;
-  };
+  const { w, h } = pageSize(block.format, block.landscape);
+  const infinite = block.format === 'infinite';
+  // 100% = the page fills the available width.
+  const scale = availW ? (availW / w) * zoom : 0;
 
-  const redraw = (strokes: Stroke[]) => {
-    const ctx = setup(base.current);
-    if (ctx) drawAll(ctx, strokes, auto);
-  };
-  useEffect(() => { redraw(block.strokes); setup(live.current); }, [block.strokes, block.height, cssW, auto]);
-
-  // ---- input ----
-  const active = useRef<{ id: number; mode: 'draw' | 'erase'; eraserMm: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[] } | null>(null);
-
-  useEffect(() => {
-    // Stop the page from scrolling while the pen (or a drawing finger) is down;
-    // fingers that only scroll keep the normal, smooth scrolling.
-    const el = live.current!;
-    const onTouch = (e: TouchEvent) => { if (active.current) e.preventDefault(); };
-    el.addEventListener('touchstart', onTouch, { passive: false });
-    el.addEventListener('touchmove', onTouch, { passive: false });
-    return () => { el.removeEventListener('touchstart', onTouch); el.removeEventListener('touchmove', onTouch); };
-  }, []);
-
-  const toPage = (e: PointerEvent | React.PointerEvent) => {
-    const r = live.current!.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
-  };
-  const pressure = (e: PointerEvent) => (e.pointerType === 'pen' ? Math.max(0.05, e.pressure || 0.5) : 0.5);
-
-  const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (active.current) return; // one pointer at a time (ignores the palm while writing)
-    const st = getTools();
-    if (e.pointerType === 'pen') notePenSeen();
-    else if (e.pointerType === 'touch' && !getTools().fingerDraws) { toggleTape(e); return; } // finger scrolls / uncovers tape
-    else if (e.pointerType === 'mouse' && e.button !== 0) return;
-    onActivate();
-    const tool: PenTool = currentTool(st);
-    const pc = currentCase(st);
-    // S Pen side button: action chosen per pen case. The Android app reports the button itself
-    // (and runs "undo" / "previous tool" as soon as it is pressed); the browser fallback is buttons & 2.
-    const nativeDown = isSPenDown();
-    const sideButton = e.pointerType === 'pen' && (nativeDown || !!(e.buttons & 2));
-    let erase = tool.kind === 'eraser' || (e.pointerType === 'pen' && !!(e.buttons & 32));
-    let eraser: PenTool | undefined = tool.kind === 'eraser' ? tool : undefined;
-    if (sideButton) {
-      if (pc.spen === 'eraser') {
-        erase = true;
-        eraser = pc.tools.find((x) => x.kind === 'eraser');
-      } else if (pc.spen !== 'none') {
-        if (!nativeDown) runSPenAction(pc.spen, onUndo);
-        return;
-      }
-    }
-    live.current!.setPointerCapture(e.pointerId);
-    const { x, y } = toPage(e);
-    const strokes = blockRef.current.strokes;
-    const eraserMm = eraser?.mm ?? 5;
-    const eraseMode: EraseMode = eraser?.eraseMode ?? 'area';
-    if (erase) {
-      active.current = { id: e.pointerId, mode: 'erase', eraserMm, eraseMode, strokes, before: strokes };
-      eraseAt(x, y);
-    } else {
-      const stroke: Stroke = { tool: tool.kind as DrawKind, color: tool.color, size: Math.round(mmToUnits(tool.mm) * 100) / 100, pressure: tool.pressure, pts: [x, y, pressure(e.nativeEvent)] };
-      active.current = { id: e.pointerId, mode: 'draw', eraserMm, eraseMode, stroke, strokes, before: strokes };
-      drawLive();
-    }
-  };
-
-  // Tap on a piece of tape to uncover / cover what is underneath.
-  const toggleTape = (e: React.PointerEvent) => {
-    const { x, y } = toPage(e);
-    const tape = [...blockRef.current.strokes].reverse().find((s) => s.tool === 'tape' && strokeHit(s, x, y, 2));
-    if (!tape) return;
-    if (revealedTapes.has(tape)) revealedTapes.delete(tape); else revealedTapes.add(tape);
-    redraw(blockRef.current.strokes);
-  };
-
-  const eraseAt = (x: number, y: number) => {
-    const a = active.current!;
-    const r = mmToUnits(a.eraserMm) / 2;
-    let changed = false;
-    let left: Stroke[];
-    if (a.eraseMode === 'stroke') {
-      left = a.strokes.filter((s) => !strokeHit(s, x, y, r));
-      changed = left.length !== a.strokes.length;
-    } else {
-      left = [];
-      for (const s of a.strokes) {
-        const pieces = eraseArea(s, x, y, r);
-        if (pieces) { changed = true; left.push(...pieces); } else left.push(s);
-      }
-    }
-    if (changed) { a.strokes = left; redraw(left); }
-    // Show the eraser outline.
-    const ctx = setup(live.current);
-    if (ctx) {
-      ctx.save(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1 / scale; ctx.setLineDash([3 / scale, 3 / scale]);
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
-  };
-
-  const drawLive = () => {
-    const ctx = setup(live.current);
-    if (ctx && active.current?.stroke) drawStroke(ctx, active.current.stroke, auto);
-  };
-
-  const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const a = active.current;
-    if (!a || a.id !== e.pointerId) return;
-    const events = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
-    for (const ev of events.length ? events : [e.nativeEvent]) {
-      const { x, y } = toPage(ev);
-      if (a.mode === 'erase') eraseAt(x, y);
-      else {
-        const p = a.stroke!.pts;
-        const lx = p[p.length - 3], ly = p[p.length - 2];
-        if (Math.hypot(x - lx, y - ly) < 0.8) continue; // skip jitter
-        p.push(Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(pressure(ev) * 100) / 100);
-      }
-    }
-    if (a.mode === 'draw') drawLive();
-  };
-
-  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const a = active.current;
-    if (!a || a.id !== e.pointerId) return;
-    active.current = null;
-    setup(live.current);
+  const setPage = (i: number, p: InkPageT, prev?: Stroke[]) => {
     const b = blockRef.current;
-    if (a.mode === 'erase') {
-      if (a.strokes !== a.before) onChange({ ...b, strokes: a.strokes }, a.before);
-      return;
-    }
-    const strokes = [...b.strokes, a.stroke!];
-    // Grow the sheet when writing near the bottom.
-    let maxY = 0;
-    for (let i = 1; i < a.stroke!.pts.length; i += 3) maxY = Math.max(maxY, a.stroke!.pts[i]);
-    const height = maxY > b.height - 160 ? b.height + 400 : b.height;
-    onChange({ ...b, strokes, height }, b.strokes);
+    onChange({ ...b, pages: b.pages.map((x, j) => (j === i ? p : x)) }, prev ? { pageId: p.id, strokes: prev } : undefined);
+  };
+  const insertPage = (at: number) => {
+    const pages = [...block.pages];
+    pages.splice(at, 0, { id: uid(), strokes: [], ...(infinite ? { height: 1100 } : {}) });
+    onChange({ ...block, pages });
+  };
+  const deletePage = (i: number) => {
+    if (block.pages.length === 1) { if (confirm('Eliminare questo foglio a mano?')) onRemove(); return; }
+    if (block.pages[i].strokes.length && !confirm(`Eliminare la pagina ${i + 1}?`)) return;
+    onChange({ ...block, pages: block.pages.filter((_, j) => j !== i) });
   };
 
   return (
-    <div className="block ink-block">
-      <div ref={wrap} className="ink-sheet" style={{ height: block.height * scale, ...paperStyle(spec, scale) }}>
-        <canvas ref={base} className="ink-canvas" style={{ width: cssW, height: block.height * scale }} />
-        <canvas ref={live} className="ink-canvas live" style={{ width: cssW, height: block.height * scale }}
-          onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-          onContextMenu={(e) => e.preventDefault()} />
-      </div>
-      <div className="ink-foot">
-        <button className="text-btn" onClick={() => onChange({ ...block, height: block.height + 400 })}>+ Spazio</button>
-        <button className="text-btn danger" onClick={() => confirm('Eliminare questo foglio a mano?') && onRemove()}>Elimina foglio</button>
+    <div className="block ink-block" ref={wrap}>
+      <div className="ink-pages">
+        {scale > 0 && block.pages.map((p, i) => (
+          <div key={p.id} className="page-wrap">
+            <InkPage page={p} width={w} height={infinite ? p.height ?? 1100 : h} scale={scale} paper={block.paper} grows={infinite}
+              onChange={(np, prev) => setPage(i, np, prev)} onActivate={onActivate} onUndo={onUndo} />
+            <div className="page-foot" style={{ width: Math.min(w * scale, availW) }}>
+              {!infinite && <span className="muted small">Pagina {i + 1} di {block.pages.length}</span>}
+              <span className="spacer" />
+              {infinite ? (
+                <button className="text-btn" onClick={() => setPage(i, { ...p, height: (p.height ?? 1100) + 600 })}><ArrowDownToLine size={16} /> Più spazio</button>
+              ) : (
+                <button className="text-btn" onClick={() => insertPage(i + 1)} title="Aggiungi una pagina dopo questa"><FilePlus2 size={16} /> Pagina</button>
+              )}
+              <button className="icon small" onClick={() => deletePage(i)} title={block.pages.length > 1 ? 'Elimina pagina' : 'Elimina foglio'} aria-label="Elimina pagina"><Trash2 size={16} /></button>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

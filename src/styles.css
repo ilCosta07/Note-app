@@ -259,3 +259,35 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 .spen-test.ok { color: #2e9d4f; font-weight: 600; }
 .ink-sheet { background-color: var(--surface); }
 .ink-thumb { border-radius: 6px; border: 1px solid var(--border); }
+
+/* ---- floating pen toolbar ---- */
+.ink-float {
+  position: fixed; z-index: 20; display: flex; align-items: center; gap: 2px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 4px 6px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+  max-width: calc(100vw - 8px); flex-wrap: wrap; touch-action: none;
+}
+.ink-float.vertical { flex-direction: column; max-height: calc(100vh - 8px); padding: 6px 4px; }
+.ink-float.vertical .sep { width: 24px; height: 1px; margin: 4px 0; }
+.ink-float.vertical .case-btn { writing-mode: vertical-rl; padding: 10px 6px; }
+.ink-float .sep { width: 1px; height: 28px; background: var(--border); margin: 0 4px; flex: none; }
+.ink-float.collapsed { width: 56px; height: 56px; border-radius: 28px; padding: 0; flex-direction: column; justify-content: center; gap: 3px; cursor: grab; }
+.ink-float.collapsed .pen-swatch { height: 4px; width: 22px; }
+.grip { flex: none; display: grid; place-items: center; width: 22px; height: 40px; color: var(--muted); cursor: grab; touch-action: none; }
+.tool.zoom { width: auto; min-width: 52px; padding: 0 6px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
+.ink-popover {
+  position: fixed; z-index: 21; width: min(560px, calc(100vw - 16px)); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px 14px; box-shadow: 0 10px 34px rgb(0 0 0 / 0.25);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.ink-popover > * { flex-shrink: 0; }
+
+/* ---- pages ---- */
+.page { max-width: 1100px; }
+.ink-pages { overflow-x: auto; padding-bottom: 4px; }
+.page-wrap { width: fit-content; margin: 0 auto 18px; }
+.page-wrap .ink-sheet { box-shadow: 0 2px 10px rgb(0 0 0 / 0.15); border-radius: 2px; border: 0; }
+.page-foot { display: flex; align-items: center; gap: 4px; padding: 4px 2px 0; position: sticky; left: 0; }
+.page-foot .text-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 0.9rem; }
+.check-count { display: inline-flex; align-items: center; gap: 3px; }
