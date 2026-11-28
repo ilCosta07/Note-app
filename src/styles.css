@@ -258,3 +258,4 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 .spen-test { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .spen-test.ok { color: #2e9d4f; font-weight: 600; }
 .ink-sheet { background-color: var(--surface); }
+.ink-thumb { border-radius: 6px; border: 1px solid var(--border); }

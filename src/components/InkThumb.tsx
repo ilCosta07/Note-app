@@ -24,5 +24,6 @@ export default function InkThumb({ note }: { note: Note }) {
     drawAll(ctx, blk.strokes, autoInk(toSpec(blk.paper)));
   }, [blk]);
 
-  return blk ? <canvas ref={ref} className="ink-thumb" /> : null;
+  // The preview keeps the sheet's own colour, like the sheet itself.
+  return blk ? <canvas ref={ref} className="ink-thumb" style={{ background: toSpec(blk.paper).bg }} /> : null;
 }

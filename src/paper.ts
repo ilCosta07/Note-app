@@ -8,7 +8,7 @@ export interface PaperSpec {
   kind: PaperKind;
   /** Distance between lines / squares / dots, in millimetres. */
   spacing: number;
-  /** Background colour, or 'auto' to follow the app theme. */
+  /** Background colour of the sheet. Always a real colour: it never follows the app theme. */
   bg: string;
   /** Pattern colour, or 'auto' for a soft colour that suits the background. */
   line: string;
@@ -26,28 +26,33 @@ export const PAPER_KINDS: { id: PaperKind; label: string; spacings: number[] }[]
 ];
 
 export const PAPER_BGS: { color: string; label: string }[] = [
-  { color: 'auto', label: 'Come il tema' },
   { color: '#ffffff', label: 'Bianco' },
   { color: '#fbf6e9', label: 'Avorio' },
   { color: '#fff9c4', label: 'Giallo' },
-  { color: '#e8f1fb', label: 'Azzurro' },
-  { color: '#e9e9e9', label: 'Grigio chiaro' },
+  { color: '#ffe0b2', label: 'Pesca' },
+  { color: '#fde2e4', label: 'Rosa' },
+  { color: '#ede1f7', label: 'Lilla' },
+  { color: '#e3f0fd', label: 'Azzurro' },
+  { color: '#dff5ec', label: 'Menta' },
+  { color: '#e3f2d5', label: 'Verde' },
+  { color: '#ececec', label: 'Grigio chiaro' },
   { color: '#2b2d31', label: 'Grigio scuro' },
   { color: '#16233a', label: 'Blu notte' },
   { color: '#1d3b2a', label: 'Lavagna' },
+  { color: '#3b1f2b', label: 'Bordeaux' },
   { color: '#000000', label: 'Nero' },
 ];
 
-export const DEFAULT_PAPER: PaperSpec = { kind: 'grid', spacing: 5, bg: 'auto', line: 'auto', margin: false };
+export const DEFAULT_PAPER: PaperSpec = { kind: 'grid', spacing: 5, bg: '#ffffff', line: 'auto', margin: false };
 
 export const PAPER_PRESETS: { label: string; spec: PaperSpec }[] = [
-  { label: 'Quadretti 5 mm', spec: { kind: 'grid', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
-  { label: 'Quadretti 4 mm (piccoli)', spec: { kind: 'grid', spacing: 4, bg: 'auto', line: 'auto', margin: false } },
-  { label: 'Quadretti 10 mm (grandi)', spec: { kind: 'grid', spacing: 10, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Quadretti 5 mm', spec: { kind: 'grid', spacing: 5, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Quadretti 4 mm (piccoli)', spec: { kind: 'grid', spacing: 4, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Quadretti 10 mm (grandi)', spec: { kind: 'grid', spacing: 10, bg: '#ffffff', line: 'auto', margin: false } },
   { label: 'Millimetrata', spec: { kind: 'millimeter', spacing: 1, bg: '#ffffff', line: '#e8833a', margin: false } },
-  { label: 'Righe 8 mm con margine', spec: { kind: 'lines', spacing: 8, bg: 'auto', line: 'auto', margin: true } },
-  { label: 'Puntini 5 mm', spec: { kind: 'dots', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
-  { label: 'Bianco', spec: { kind: 'blank', spacing: 5, bg: 'auto', line: 'auto', margin: false } },
+  { label: 'Righe 8 mm con margine', spec: { kind: 'lines', spacing: 8, bg: '#ffffff', line: 'auto', margin: true } },
+  { label: 'Puntini 5 mm', spec: { kind: 'dots', spacing: 5, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Bianco', spec: { kind: 'blank', spacing: 5, bg: '#ffffff', line: 'auto', margin: false } },
   { label: 'Lavagna', spec: { kind: 'blank', spacing: 5, bg: '#1d3b2a', line: 'auto', margin: false } },
   { label: 'Quadretti su nero', spec: { kind: 'grid', spacing: 5, bg: '#000000', line: 'auto', margin: false } },
   { label: 'Pentagramma', spec: { kind: 'music', spacing: 2.5, bg: '#ffffff', line: 'auto', margin: false } },
@@ -55,7 +60,12 @@ export const PAPER_PRESETS: { label: string; spec: PaperSpec }[] = [
 
 /** Older notes stored just the pattern name. */
 export function toSpec(p: unknown): PaperSpec {
-  if (p && typeof p === 'object') return { ...DEFAULT_PAPER, ...(p as PaperSpec) };
+  if (p && typeof p === 'object') {
+    const spec = { ...DEFAULT_PAPER, ...(p as PaperSpec) };
+    // Older sheets could follow the app theme; the sheet colour is now always fixed.
+    if (spec.bg === 'auto') spec.bg = '#ffffff';
+    return spec;
+  }
   const kind = (['blank', 'lines', 'grid', 'dots'].includes(p as string) ? p : 'grid') as PaperKind;
   return { ...DEFAULT_PAPER, kind, spacing: kind === 'lines' ? 8 : 5 };
 }
@@ -64,7 +74,7 @@ export function paperLabel(s: PaperSpec) {
   const k = PAPER_KINDS.find((x) => x.id === s.kind)!;
   const sp = k.spacings.length > 1 ? ` ${String(s.spacing).replace('.', ',')} mm` : '';
   const bg = PAPER_BGS.find((b) => b.color === s.bg);
-  return k.label + sp + (bg && s.bg !== 'auto' ? `, ${bg.label.toLowerCase()}` : s.bg !== 'auto' ? ', sfondo personalizzato' : '');
+  return k.label + sp + (bg ? (s.bg === '#ffffff' ? '' : `, ${bg.label.toLowerCase()}`) : ', colore personalizzato');
 }
 
 // ---- default sheet for new handwritten notes (per device) ----
@@ -83,18 +93,14 @@ function luminance(hex: string) {
   const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
-const themeIsDark = () => {
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
-  return luminance(bg) < 0.3;
-};
-export const paperIsDark = (s: PaperSpec) => (s.bg === 'auto' ? themeIsDark() : luminance(s.bg) < 0.3);
+export const paperIsDark = (s: PaperSpec) => luminance(s.bg) < 0.3;
 /** "Automatic" ink colour for this sheet: black on light paper, white on dark paper. */
 export const autoInk = (s: PaperSpec) => (paperIsDark(s) ? '#f2f2f2' : '#1c1d21');
 
 /** CSS background for the sheet, at the given scale (screen px per page unit). */
 export function paperStyle(s: PaperSpec, scale: number): React.CSSProperties {
   const dark = paperIsDark(s);
-  const bg = s.bg === 'auto' ? 'var(--surface)' : s.bg;
+  const bg = s.bg;
   const line = s.line !== 'auto' ? s.line : dark ? 'rgb(255 255 255 / 0.16)' : 'rgb(0 0 0 / 0.13)';
   const strong = s.line !== 'auto' ? s.line : dark ? 'rgb(255 255 255 / 0.3)' : 'rgb(0 0 0 / 0.25)';
   const px = (mm: number) => (mm / MM_PER_UNIT) * scale;

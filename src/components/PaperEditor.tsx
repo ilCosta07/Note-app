@@ -42,11 +42,11 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
         </>
       )}
 
-      <p className="panel-label">Sfondo</p>
+      <p className="panel-label">Colore del foglio <span className="muted">(non cambia col tema dell'app)</span></p>
       <div className="ink-row wrap">
         {PAPER_BGS.map((b) => (
           <button key={b.color} className={value.bg === b.color ? 'bg-chip on' : 'bg-chip'} onClick={() => set({ bg: b.color })} title={b.label}>
-            <span style={{ background: b.color === 'auto' ? 'linear-gradient(135deg, #fff 50%, #222 50%)' : b.color }} />
+            <span style={{ background: b.color }} />
             {b.label}
           </button>
         ))}
