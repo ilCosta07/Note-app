@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { InkPage as InkPageT } from '../db';
 import {
-  currentCase, currentTool, drawAll, drawStroke, eraseArea, getTools, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
+  currentCase, currentTool, drawAll, tiltAmount, drawStroke, eraseArea, getTools, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
@@ -166,7 +166,12 @@ export default function InkPage({ page, width, height, scale, paper, layers, act
     const r = sheet.current!.getBoundingClientRect();
     return { x: (e.clientX - r.left) / props.current.scale, y: (e.clientY - r.top) / props.current.scale };
   };
-  const pressure = (e: PointerEvent) => (e.pointerType === 'pen' ? Math.max(0.05, e.pressure || 0.5) : 0.5);
+  const pressure = (e: PointerEvent) => {
+    if (e.pointerType !== 'pen') return 0.5;
+    const p = Math.max(0.05, e.pressure || 0.5);
+    // With "tilt" on, a slanted pen widens the line (stored as extra pressure).
+    return currentTool().tilt ? Math.min(1, p * (1 + 1.2 * tiltAmount(e))) : p;
+  };
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)

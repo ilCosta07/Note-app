@@ -1,15 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock } from '../db';
 import { getZoomPrefs, setZoomPrefs, useZoomPrefs } from '../zoom';
 import {
-  addTool, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
+  addTool, PRESSURE_KINDS, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
   setTools, SPEN_ACTIONS, updateCase, updateTool, useTools, type Kind, type PenCase, type PenTool,
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon } from './icons';
+import ColorWheel from './ColorWheel';
+import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
 
 interface Props {
@@ -24,10 +26,12 @@ interface Props {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
+  /** More tools added by the editor (timer, page grid, …), shown in the bar or in "Altro". */
+  extraItems?: BarItem[];
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -42,13 +46,26 @@ const loadBar = () => { try { return localStorage.getItem('toolbarHidden') === '
  * Handwriting controls: a fixed tool bar under the note header (undo, zoom, layers, pages, sheet),
  * a floating pen case with the pens, and option panels that open as a sheet from the bottom.
  */
-export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, canUndo, canRedo, onUndo, onRedo }: Props) {
+export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
   const st = useTools();
   const pc = currentCase(st);
   const tool = currentTool(st);
   const [open, setOpen] = useState<Sheet>('none');
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
+  const [bar, setBar] = useState<string[]>(loadBarItems);
+  const saveBar = (b: string[]) => { setBar(b); try { localStorage.setItem('toolbarItems', JSON.stringify(b)); } catch { /* ignore */ } };
+  // Everything the bar can show. What is not on the bar is in "Altro" (more).
+  const items: BarItem[] = [
+    { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
+    { id: 'redo', label: 'Ripeti', icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
+    { id: 'zoom', label: 'Zoom', icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'layers', label: 'Livelli', icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
+    { id: 'pages', label: 'Pagine (barra laterale)', icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
+    { id: 'reading', label: 'Modalità lettura', icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
+    ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
+  ];
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
   // Leave room for the fixed bar at the top of the note.
   useEffect(() => {
@@ -62,17 +79,11 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
         <button className="bar-show" onClick={() => hide(false)} aria-label="Mostra barra strumenti" title="Mostra barra strumenti"><ChevronDown size={18} /></button>
       ) : (
         <div className="ink-topbar" onPointerDown={(e) => e.stopPropagation()}>
-          <button className="tb" disabled={!canUndo} onClick={onUndo} title="Annulla" aria-label="Annulla"><Undo2 size={19} /></button>
-          <button className="tb" disabled={!canRedo} onClick={onRedo} title="Ripeti" aria-label="Ripeti"><Redo2 size={19} /></button>
-          <span className="tb-sep" />
-          <button className={open === 'zoom' ? 'tb on zoom' : 'tb zoom'} onClick={() => toggle('zoom')} title="Zoom" aria-label="Zoom">
-            {getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%
-          </button>
-          {sheet && <button className={open === 'layers' ? 'tb on' : 'tb'} onClick={() => toggle('layers')} title="Livelli" aria-label="Livelli"><Layers size={19} /></button>}
-          {sheet && sheet.format !== 'infinite' && <button className={sidebar ? 'tb on' : 'tb'} onClick={onSidebar} title="Pagine" aria-label="Pagine"><PanelLeft size={19} /></button>}
-          {sheet && <button className={open === 'paper' ? 'tb on' : 'tb'} onClick={() => toggle('paper')} title={`Foglio: ${paperLabel(sheet.paper)}`} aria-label="Foglio"><Grid3x3 size={19} /></button>}
+          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (
+            <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
+          ))}
           <span className="spacer" />
-          <button className="tb" onClick={() => document.documentElement.classList.add('reading')} title="Modalità lettura / presentazione" aria-label="Modalità lettura"><BookOpen size={19} /></button>
+          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title="Altro" aria-label="Altro"><MoreHorizontal size={19} /></button>
           <button className="tb" onClick={() => hide(true)} title="Nascondi barra" aria-label="Nascondi barra"><ChevronUp size={19} /></button>
         </div>
       )}
@@ -85,7 +96,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : 'Pagina e foglio'}</b>
+              <b>{open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altro' : open === 'customize' ? 'Barra strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -93,6 +104,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
             {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
+            {open === 'more' && (
+              <div className="more-list">
+                {items.filter((it) => it.show && !bar.includes(it.id)).map((it) => (
+                  <button key={it.id} className="more-item" disabled={it.disabled} onClick={() => { setOpen('none'); it.run(); }}><span className="more-ic">{it.icon}</span>{it.label}</button>
+                ))}
+                <button className="more-item" onClick={() => setOpen('customize')}><span className="more-ic"><SlidersHorizontal size={19} /></span>Personalizza la barra…</button>
+              </div>
+            )}
+            {open === 'customize' && <CustomizeBar items={items} bar={bar} onChange={saveBar} />}
           </div>
         </div>
       )}
@@ -101,6 +121,39 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 }
 
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
+
+export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
+const DEFAULT_BAR = ['undo', 'redo', 'zoom', 'layers', 'pages', 'paper'];
+// Which tools the bar shows is chosen per device (phone, tablet and PC are used differently).
+function loadBarItems(): string[] {
+  try { const b = JSON.parse(localStorage.getItem('toolbarItems') || 'null'); if (Array.isArray(b)) return b; } catch { /* ignore */ }
+  return DEFAULT_BAR;
+}
+
+function CustomizeBar({ items, bar, onChange }: { items: BarItem[]; bar: string[]; onChange: (b: string[]) => void }) {
+  const all = [...items].sort((x, y) => (bar.includes(x.id) ? bar.indexOf(x.id) : 99) - (bar.includes(y.id) ? bar.indexOf(y.id) : 99));
+  const move = (id: string, d: number) => { const i = bar.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= bar.length) return; const b = [...bar]; [b[i], b[j]] = [b[j], b[i]]; onChange(b); };
+  return (
+    <>
+      <p className="muted small">Scegli cosa mostrare nella barra su questo dispositivo. Il resto rimane nel menu “Altro” (⋯).</p>
+      <div className="more-list">
+        {all.map((it) => (
+          <div key={it.id} className="cust-row">
+            <span className="more-ic">{it.icon}</span>
+            <span className="cust-label">{it.label}</span>
+            {bar.includes(it.id) && <>
+              <button className="icon small" onClick={() => move(it.id, -1)} aria-label="Sposta prima"><ArrowUp size={15} /></button>
+              <button className="icon small" onClick={() => move(it.id, 1)} aria-label="Sposta dopo"><ArrowDown size={15} /></button>
+            </>}
+            <input type="checkbox" className="switch" checked={bar.includes(it.id)} aria-label={`Mostra ${it.label}`}
+              onChange={(e) => onChange(e.target.checked ? [...bar, it.id] : bar.filter((x) => x !== it.id))} />
+          </div>
+        ))}
+      </div>
+      <button className="text-btn" onClick={() => onChange(DEFAULT_BAR)}>Ripristina predefinita</button>
+    </>
+  );
+}
 
 /** The floating pen case: drag it by its handle, turn it vertical, or shrink it to one round button. */
 function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: PenTool; openTool: () => void; openCase: () => void }) {
@@ -297,7 +350,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const set = (p: Partial<PenTool>) => updateTool({ ...tool, ...p });
   const pickColor = (c: string) => { set({ color: c }); if (c !== 'ink') { rememberColor(c); setHex(c); } };
   const isEraser = tool.kind === 'eraser';
-  const hasPressure = tool.kind === 'pen' || tool.kind === 'fountain' || tool.kind === 'pencil';
+  const hasPressure = PRESSURE_KINDS.has(tool.kind);
   const screen = tool.sizeMode === 'screen';
   const max = isEraser ? 50 : 20;
   const swatch = (c: string) => (
@@ -309,7 +362,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       <div className="kind-row">
         {KINDS.map((k) => (
           <button key={k.id} className={tool.kind === k.id ? 'kind on' : 'kind'} title={k.label} aria-label={k.label}
-            onClick={() => set({ kind: k.id as Kind, pressure: k.id === 'pen' || k.id === 'fountain' || k.id === 'pencil' ? tool.pressure : false, eraseMode: tool.eraseMode ?? 'area' })}>
+            onClick={() => set({ kind: k.id as Kind, pressure: PRESSURE_KINDS.has(k.id) ? (tool.pressure || k.id === 'brush' || k.id === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' })}>
             <KindIcon kind={k.id} size={20} />
           </button>
         ))}
@@ -328,10 +381,10 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           </div>
           {more && (
             <>
+              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
               <div className="palette">{PALETTE.flat().map(swatch)}</div>
               {st.recentColors.length > 0 && <div className="sw-row">{st.recentColors.map(swatch)}</div>}
               <div className="sw-row">
-                <input type="color" value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#000000'} onChange={(e) => pickColor(e.target.value)} aria-label="Scegli colore" />
                 <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7}
                   onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                   onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
@@ -356,6 +409,12 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         <label className="switch-row">
           <span>Pressione della penna</span>
           <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
+        </label>
+      )}
+      {hasPressure && (
+        <label className="switch-row">
+          <span>Inclinazione della penna <small className="muted">{tiltSupported() ? '(rilevata su questo dispositivo)' : '(non ancora rilevata: prova a scrivere inclinando la penna)'}</small></span>
+          <input type="checkbox" className="switch" checked={!!tool.tilt} onChange={(e) => set({ tilt: e.target.checked })} />
         </label>
       )}
 

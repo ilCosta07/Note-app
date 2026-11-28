@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import { normInk, type InkBlock, type InkPage, type Note } from './db';
 import { getFile, renderPdfRegion } from './files';
-import { drawAll, layersFor, MM_PER_UNIT, revealedTapes, strokeLayer, type Layer, type Stroke } from './ink';
+import { drawAll, layersFor, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, pageSize, paperIsDark, type PaperSpec } from './paper';
 
 const PT_PER_MM = 72 / 25.4;
@@ -31,14 +31,15 @@ function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: numbe
   const color = hex(s.color === 'ink' ? auto : s.color);
   const alpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha;
   const cap = s.tool === 'highlighter' || s.tool === 'tape' ? LineCapStyle.Butt : LineCapStyle.Round;
-  const usePressure = s.pressure !== false && (s.tool === 'pen' || s.tool === 'fountain');
-  const width = (pr: number) => (s.tool === 'fountain' ? s.size * (0.25 + 1.5 * pr) : s.size * (0.5 + pr));
+  const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool) && s.tool !== 'pencil';
+  const segmented = usePressure || s.tool === 'calligraphy';
   const opts = { x: 0, y: top, scale: PT_PER_UNIT, borderColor: color, borderOpacity: alpha, borderLineCap: cap };
   const p = s.pts;
-  if (usePressure && p.length > 6) {
+  if (segmented && p.length > 6) {
     // Variable width: one short segment per point pair.
     for (let i = 3; i < p.length; i += 3) {
-      page.drawSvgPath(`M ${p[i - 3]} ${p[i - 2]} L ${p[i]} ${p[i + 1]}`, { ...opts, borderWidth: width((p[i - 1] + p[i + 2]) / 2) });
+      const w = inkWidth(s, (p[i - 1] + p[i + 2]) / 2, usePressure) * nib(s, p[i - 3], p[i - 2], p[i], p[i + 1]);
+      page.drawSvgPath(`M ${p[i - 3]} ${p[i - 2]} L ${p[i]} ${p[i + 1]}`, { ...opts, borderWidth: w });
     }
   } else {
     let w = s.size;

@@ -6,7 +6,7 @@ import { markPrefsChanged } from './prefs';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
-export type Kind = 'pen' | 'fountain' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'eraser';
+export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'eraser';
 export type DrawKind = Exclude<Kind, 'eraser' | 'laser'>;
 
 export interface Stroke {
@@ -37,6 +37,8 @@ export const strokeLayer = (s: Stroke) => s.layer ?? BASE_LAYER;
 export const KINDS: { id: Kind; label: string }[] = [
   { id: 'pen', label: 'Penna a sfera' },
   { id: 'fountain', label: 'Stilografica' },
+  { id: 'calligraphy', label: 'Calligrafica' },
+  { id: 'brush', label: 'Pennello' },
   { id: 'marker', label: 'Pennarello' },
   { id: 'pencil', label: 'Matita' },
   { id: 'highlighter', label: 'Evidenziatore' },
@@ -74,6 +76,20 @@ export interface PenTool {
   sizeMode?: SizeMode;
   mm: number;
   px?: number;
+  /** Tilting the pen makes the line wider, like shading with a pencil. */
+  tilt?: boolean;
+}
+
+let tiltSeen = (() => { try { return localStorage.getItem('tiltSeen') === '1'; } catch { return false; } })();
+export const tiltSupported = () => tiltSeen;
+/** 0 (pen upright) … 1 (pen almost flat), or 0 if the device does not report it. */
+export function tiltAmount(e: PointerEvent) {
+  const alt = (e as PointerEvent & { altitudeAngle?: number }).altitudeAngle;
+  let t = 0;
+  if (typeof alt === 'number' && alt < Math.PI / 2 - 0.01) t = 1 - alt / (Math.PI / 2);
+  else if (e.tiltX || e.tiltY) t = Math.min(1, Math.hypot(e.tiltX, e.tiltY) / 70);
+  if (t > 0 && !tiltSeen) { tiltSeen = true; try { localStorage.setItem('tiltSeen', '1'); } catch { /* ignore */ } }
+  return t;
 }
 /** Width of a tool in page units at the given zoom scale (screen px per page unit). */
 export const toolUnits = (t: PenTool, scale: number) => (t.sizeMode === 'screen' ? (t.px ?? 3) / scale : mmToUnits(t.mm));
@@ -192,7 +208,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   const p = s.pts;
   const n = p.length / 3;
   if (!n) return;
-  const usePressure = s.pressure !== false && (s.tool === 'pen' || s.tool === 'fountain' || s.tool === 'pencil');
+  const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool);
   ctx.save();
   ctx.lineCap = s.tool === 'highlighter' || s.tool === 'tape' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
@@ -204,14 +220,14 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     ctx.beginPath();
     ctx.arc(p[0], p[1], width(s, p[2], usePressure) / 2, 0, Math.PI * 2);
     ctx.fill();
-  } else if (usePressure && s.tool !== 'pencil') {
-    // Variable width: one short curve per segment, width from pen pressure.
+  } else if ((usePressure && s.tool !== 'pencil') || s.tool === 'calligraphy') {
+    // Variable width: one short curve per segment, width from pen pressure (and, for the calligraphy nib, direction).
     let mx = p[0], my = p[1];
     for (let i = 1; i < n; i++) {
       const x = p[i * 3], y = p[i * 3 + 1];
       const nx = i < n - 1 ? (x + p[i * 3 + 3]) / 2 : x;
       const ny = i < n - 1 ? (y + p[i * 3 + 4]) / 2 : y;
-      ctx.lineWidth = width(s, (p[i * 3 - 1] + p[i * 3 + 2]) / 2, true);
+      ctx.lineWidth = width(s, (p[i * 3 - 1] + p[i * 3 + 2]) / 2, usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
       ctx.beginPath();
       ctx.moveTo(mx, my);
       ctx.quadraticCurveTo(x, y, nx, ny);
@@ -236,10 +252,18 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.restore();
 }
 
-function width(s: Stroke, pressure: number, usePressure: boolean) {
+export const PRESSURE_KINDS = new Set<string>(['pen', 'fountain', 'calligraphy', 'brush', 'pencil']);
+export function width(s: Stroke, pressure: number, usePressure: boolean) {
   if (!usePressure) return s.size;
   if (s.tool === 'fountain') return s.size * (0.25 + 1.5 * pressure);
+  if (s.tool === 'brush') return s.size * (0.12 + 2 * pressure * pressure);
   return s.size * (0.5 + pressure);
+}
+/** Calligraphy nib held at 45°: thin along the nib, full width across it. */
+export function nib(s: Stroke, x0: number, y0: number, x1: number, y1: number) {
+  if (s.tool !== 'calligraphy') return 1;
+  const a = Math.atan2(y1 - y0, x1 - x0);
+  return 0.18 + 0.82 * Math.abs(Math.sin(a - Math.PI / 4));
 }
 const avgPressure = (p: number[]) => { let t = 0; for (let i = 2; i < p.length; i += 3) t += p[i]; return t / (p.length / 3); };
 
