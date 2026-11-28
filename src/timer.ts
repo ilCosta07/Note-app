@@ -1,0 +1,68 @@
+// Study timer: sequences of named steps (study / break), e.g. "25 min Ripasso, 5 min Pausa, 15 min Esercizi".
+import { useEffect, useState } from 'react';
+import { markPrefsChanged } from './prefs';
+
+export interface Step { label: string; min: number; kind: 'study' | 'break' }
+export interface Sequence { id: string; name: string; steps: Step[]; repeat: number; preset?: boolean }
+
+const S = (label: string, min: number): Step => ({ label, min, kind: 'study' });
+const B = (label: string, min: number): Step => ({ label, min, kind: 'break' });
+export const PRESETS: Sequence[] = [
+  { id: 'pomodoro', name: 'Pomodoro', preset: true, repeat: 1, steps: [S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa lunga', 15)] },
+  { id: 'pomodoro-extra', name: 'Pomodoro extra', preset: true, repeat: 1, steps: [...Array.from({ length: 6 }, () => [S('Studio', 25), B('Pausa', 5)]).flat().slice(0, -1), B('Pausa lunga', 30)] },
+  { id: 'focus', name: 'Concentrazione (50/10)', preset: true, repeat: 3, steps: [S('Studio', 50), B('Pausa', 10)] },
+  { id: 'deep', name: 'Lavoro profondo (90/20)', preset: true, repeat: 2, steps: [S('Studio', 90), B('Pausa', 20)] },
+];
+
+// ---- own sequences (synced) ----
+let custom: Sequence[] = (() => { try { return JSON.parse(localStorage.getItem('timerSeqs') || '[]'); } catch { return []; } })();
+export const getCustomSeqs = () => custom;
+export function setCustomSeqs(s: Sequence[], fromSync = false) {
+  custom = s;
+  try { localStorage.setItem('timerSeqs', JSON.stringify(s)); } catch { /* ignore */ }
+  if (!fromSync) markPrefsChanged();
+  emit();
+}
+
+// ---- running timer (survives closing the app) ----
+export interface Run { seq: Sequence; i: number; endsAt: number; pausedLeft?: number }
+let run: Run | null = (() => { try { return JSON.parse(localStorage.getItem('timerRun') || 'null'); } catch { return null; } })();
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+const persist = () => { try { localStorage.setItem('timerRun', JSON.stringify(run)); } catch { /* ignore */ } emit(); };
+export const allSteps = (s: Sequence) => Array.from({ length: Math.max(1, s.repeat) }, () => s.steps).flat();
+export const getRun = () => run;
+export function useTimer() {
+  const [, force] = useState(0);
+  useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); const t = setInterval(f, 500); return () => { subs.delete(f); clearInterval(t); }; }, []);
+  return run;
+}
+export function start(seq: Sequence) { run = { seq, i: 0, endsAt: Date.now() + allSteps(seq)[0].min * 60_000 }; persist(); }
+export function stop() { run = null; persist(); }
+export function pause() { if (run && !run.pausedLeft) { run = { ...run, pausedLeft: run.endsAt - Date.now() }; persist(); } }
+export function resume() { if (run?.pausedLeft) { run = { ...run, endsAt: Date.now() + run.pausedLeft, pausedLeft: undefined }; persist(); } }
+export function next() {
+  if (!run) return;
+  const steps = allSteps(run.seq);
+  if (run.i + 1 >= steps.length) { stop(); chime(3); return; }
+  run = { ...run, i: run.i + 1, endsAt: Date.now() + steps[run.i + 1].min * 60_000, pausedLeft: undefined };
+  persist();
+}
+export const left = (r: Run) => Math.max(0, r.pausedLeft ?? r.endsAt - Date.now());
+
+/** Short sound + vibration when a step ends. */
+export function chime(times = 2) {
+  try {
+    const ctx = new AudioContext();
+    for (let k = 0; k < times; k++) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime + k * 0.35;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.start(t); o.stop(t + 0.32);
+    }
+  } catch { /* no sound */ }
+  try { navigator.vibrate?.([200, 120, 200]); } catch { /* ignore */ }
+}
+// Advance automatically when a step's time is up.
+if (typeof window !== 'undefined') setInterval(() => { if (run && !run.pausedLeft && Date.now() >= run.endsAt) { chime(); next(); } }, 1000);

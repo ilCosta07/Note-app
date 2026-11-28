@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -148,6 +148,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
+            <button className="icon" onClick={() => dispatchEvent(new Event('open-timer'))} aria-label="Timer di studio" title="Timer di studio"><TimerIcon size={20} /></button>
             <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
             <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni"><Settings size={20} /></button>
           </>

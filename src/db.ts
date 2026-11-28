@@ -67,7 +67,10 @@ export function convertFormat(raw: InkBlock, format: PageFormat, landscape: bool
 }
 
 export const inkStrokes = (b: InkBlock) => normInk(b).pages.flatMap((p) => p.strokes);
-export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock;
+export type TableBlock = { id: string; type: 'table'; rows: string[][]; header?: boolean };
+export type CodeBlock = { id: string; type: 'code'; lang: string; code: string };
+export type WebBlock = { id: string; type: 'web'; url: string; title: string; file: string; savedAt: number };
+export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock | TableBlock | CodeBlock | WebBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
 
@@ -177,7 +180,8 @@ export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 
 export function noteText(n: Note): string {
   return n.blocks
-    .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label : ''))
+    .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label
+      : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'web' ? b.title + ' ' + b.url : ''))
     .join('\n');
 }
 

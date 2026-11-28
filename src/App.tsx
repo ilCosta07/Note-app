@@ -6,6 +6,7 @@ import NoteList from './components/NoteList';
 import Editor from './components/Editor';
 import SettingsView from './components/SettingsView';
 import SecureView from './components/SecureView';
+import { TimerSheet, TimerWidget } from './components/Timer';
 
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
@@ -96,7 +97,12 @@ export default function App() {
   }, [sideId, view, split]);
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
 
+  const [timerSheet, setTimerSheet] = useState(false);
+  useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
+  return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}</>;
+
+  function screen() {
 
   switch (view.name) {
     case 'edit': {
@@ -117,5 +123,6 @@ export default function App() {
       return <SecureView go={go} onBack={back} />;
     default:
       return <NoteList key={`${view.trash}-${view.secure}-${view.folder}`} trash={!!view.trash} secure={!!view.secure} folder={view.folder ?? null} go={go} onBack={back} />;
+  }
   }
 }

@@ -12,6 +12,8 @@ import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
 import { LinkChip, Tabs } from './LinkChip';
+import { CodeEditor, TableEditor } from './Blocks';
+import WebSnapshot, { snapshotPage } from './WebSnapshot';
 import { isVideo, linkClipboard, normalizeUrl } from '../links';
 import { MoveSheet } from './Folders';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
@@ -364,6 +366,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
             <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
+          ) : b.type === 'table' ? (
+            <TableEditor key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+          ) : b.type === 'code' ? (
+            <CodeEditor key={b.id} block={b} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+          ) : b.type === 'web' ? (
+            <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
           ) : b.type === 'link' ? (
             <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
@@ -382,6 +390,13 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               const url = normalizeUrl(u);
               addBlock({ id: uid(), type: 'link', url, label: prompt('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, '')) || url });
             }}>+ Link</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}>+ Tabella</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}>+ Codice</button>
+            <button className="text-btn" onClick={async () => {
+              const u = prompt('Indirizzo della pagina web da salvare nella nota');
+              if (!u) return;
+              try { addBlock(await snapshotPage(normalizeUrl(u))); } catch (e) { alert('Non riesco a salvare la pagina: ' + (e instanceof Error ? e.message : String(e))); }
+            }}>+ Pagina web</button>
           </div>
         )}
         <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>

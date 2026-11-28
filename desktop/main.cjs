@@ -7,7 +7,8 @@ function createWindow() {
     width: 1280, height: 900, minWidth: 420, minHeight: 500,
     title: 'Note', autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { contextIsolation: true, sandbox: true },
+    // webSecurity off: lets the app save copies of web pages (it only ever loads its own local files).
+    webPreferences: { contextIsolation: true, sandbox: true, webSecurity: false },
   });
   win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   // Links open in the normal browser, not inside the app.
