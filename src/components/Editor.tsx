@@ -153,15 +153,23 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => onSPen((down) => spenSwitch(down, () => undoRef.current())), []);
 
   /** Zoom keeping the page point under (cx, cy) on screen where it is. */
-  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean } | null>(null);
+  // The anchor is measured on the page under the point (not on the whole strip of pages): the gaps between
+  // pages and the side margins do not grow with the zoom, the page itself does, exactly.
+  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ref: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean } | null>(null);
+  const pageAtY = (pages: HTMLElement, cy: number) => {
+    let best: HTMLElement | null = null, bd = Infinity;
+    pages.querySelectorAll<HTMLElement>('.page-wrap').forEach((w) => { const r = w.getBoundingClientRect(); const d = cy < r.top ? r.top - cy : cy > r.bottom ? cy - r.bottom : 0; if (d < bd) { bd = d; best = w; } });
+    return best ?? pages.querySelector<HTMLElement>('.ink-pages-inner')!;
+  };
   const zoomAt = (z: number, cx = innerWidth / 2, cy = innerHeight / 2, target?: HTMLElement | null) => {
     const nz = clampZoom(z);
     if (nz === zoomRef.current) return;
     const pages = target ?? document.querySelector<HTMLElement>('.ink-pages');
     const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
     if (pages && inner) {
-      const r = inner.getBoundingClientRect();
-      anchor.current = { inner, pages, ox: cx - r.left, oy: cy - r.top, cx, cy, k: nz / zoomRef.current };
+      const ref = pageAtY(pages, cy);
+      const r = ref.getBoundingClientRect();
+      anchor.current = { inner, pages, ref, ox: cx - r.left, oy: cy - r.top, cx, cy, k: nz / zoomRef.current };
       zoomGate.busy = true;
     }
     setZoom(nz);
@@ -173,7 +181,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     if (!a) return;
     anchor.current = null;
     if (a.pinch) { a.inner.style.transform = ''; a.inner.style.transformOrigin = ''; a.inner.style.willChange = ''; }
-    const r = a.inner.getBoundingClientRect();
+    const r = a.ref.getBoundingClientRect();
     a.pages.scrollLeft += r.left + a.ox * a.k - a.cx;
     const dy = r.top + a.oy * a.k - a.cy;
     const sc = scrollerOf(a.pages);
@@ -233,7 +241,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const el = mainRef.current;
     if (!el) return;
     type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
-      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number };
+      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number };
     let g: G | null = null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const mid = (t: TouchList) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
@@ -255,8 +263,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       const [mx, my] = mid(e.touches);
       const r = inner.getBoundingClientRect();
       const sc = scrollerOf(pages);
+      const ref = pageAtY(pages, my), rr = ref.getBoundingClientRect();
       g = { d: dist(e.touches), z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
-        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0 };
+        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top };
       zoomGate.busy = true;
       inner.style.transformOrigin = '0 0';
       // Only while the fingers move: keeping this on all the time made huge zoomed pages run out of graphics memory.
@@ -284,7 +293,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         return;
       }
       // Lay out at the new zoom: the point (px, py) of the old layout must end under the fingers' last midpoint.
-      anchor.current = { inner: done.inner, pages: done.pages, ox: done.px, oy: done.py, cx: done.mx, cy: done.my, k: nz / done.z, pinch: true };
+      anchor.current = { inner: done.inner, pages: done.pages, ref: done.ref, ox: done.wx, oy: done.wy, cx: done.mx, cy: done.my, k: nz / done.z, pinch: true };
       setZoom(nz);
     };
     el.addEventListener('touchstart', onStart, { passive: false });

@@ -32,12 +32,28 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   const blockRef = useRef(block);
   blockRef.current = block;
 
+  // The pages scroll across the whole width of the note (edge to edge), not only inside the text column:
+  // zoomed in, no empty strips remain at the sides. At 100% the page still sits in the column.
+  const [bleed, setBleed] = useState({ l: 0, r: 0 });
   useLayoutEffect(() => {
     const el = wrap.current!;
-    const ro = new ResizeObserver(() => setAvailW(el.clientWidth));
+    const measure = () => {
+      setAvailW(el.clientWidth);
+      const pane = (el.closest('.editor') as HTMLElement | null)?.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const root = document.documentElement.classList;
+      const minL = Math.max(pane?.left ?? 0, root.contains('bar-left') && !root.contains('reading') ? 62 : 0);
+      const maxR = Math.min(pane?.right ?? innerWidth, innerWidth - (root.contains('bar-right') && !root.contains('reading') ? 62 : 0));
+      const l = Math.max(0, Math.round(r.left - minL)), rr = Math.max(0, Math.round(maxR - r.right));
+      setBleed((b) => (b.l === l && b.r === rr ? b : { l, r: rr }));
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
-    setAvailW(el.clientWidth);
-    return () => ro.disconnect();
+    measure();
+    addEventListener('resize', measure);
+    const mo = new MutationObserver(measure);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => { ro.disconnect(); removeEventListener('resize', measure); mo.disconnect(); };
   }, []);
 
   const { w, h } = pageSize(block.format, block.landscape, block.custom);
@@ -71,8 +87,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
 
   return (
     <div className="block ink-block" ref={wrap}>
-      <div className="ink-pages" data-block={block.id}>
-        <div className="ink-pages-inner">
+      <div className="ink-pages" data-block={block.id} style={{ marginLeft: -bleed.l, marginRight: -bleed.r }}>
+        <div className="ink-pages-inner" style={{ paddingLeft: bleed.l, paddingRight: bleed.r }}>
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}

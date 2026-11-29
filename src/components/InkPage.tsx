@@ -128,8 +128,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     cancelPdf.current?.();
     if (!reg || !c || !bg) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr));
-    c.height = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
+    const w = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr)), h = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
     c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
     cancelPdf.current = renderPdfRegion(bg.file, bg.page, c, (props.current.bgWidth ?? props.current.width) * props.current.scale, reg.x0, reg.y0, dpr);
@@ -204,11 +204,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       return;
     }
     if (!force && reg && v.x0 >= reg.x0 && v.y0 >= reg.y0 && v.x1 <= reg.x1 && v.y1 <= reg.y1) return;
+    // Always the size of the screen plus a margin, even where the page ends: the canvases keep their size
+    // (only their position changes), so they are redrawn but never re-created — re-creating them at every
+    // zoom or scroll near the edge of the page was slow (they are tens of megabytes each).
     const r = sheet.current.getBoundingClientRect();
-    region.current = {
-      x0: Math.max(0, v.x0 - BUFFER), y0: Math.max(0, v.y0 - BUFFER),
-      x1: Math.min(r.width, v.x1 + BUFFER), y1: Math.min(r.height, v.y1 + BUFFER),
-    };
+    const sx0 = Math.floor(-r.left - BUFFER), sy0 = Math.floor(-r.top - BUFFER);
+    region.current = { x0: sx0, y0: sy0, x1: sx0 + innerWidth + 2 * BUFFER, y1: sy0 + innerHeight + 2 * BUFFER };
     render();
     renderBg();
     clearLive();

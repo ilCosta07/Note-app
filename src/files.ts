@@ -102,8 +102,9 @@ export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvas
     const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
     const ctx = canvas.getContext('2d')!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(-x0 * dpr, -y0 * dpr, vp.width, vp.height); // white only where the PDF page is
     task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
     try { await task.promise; } catch { /* cancelled */ }
   })();
