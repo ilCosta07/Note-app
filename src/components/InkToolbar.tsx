@@ -1,3 +1,4 @@
+import { setTextSel, useTextSel } from '../textsel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
@@ -24,7 +25,7 @@ import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
 import { isVideo, linkClipboard, normalizeUrl, setLinkClipboard } from '../links';
 import Highlights from './Highlights';
-import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature } from 'lucide-react';
+import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -99,6 +100,10 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const squareOn = ruler.on && ruler.kind.startsWith('square');
   const protOn = ruler.on && ruler.kind === 'protractor';
   const magOn = useMag().on;
+  const textSel = useTextSel();
+  // Leaving the note, or picking a pen, goes back to writing.
+  useEffect(() => () => setTextSel(false), []);
+  useEffect(() => { if (textSel) setTextSel(false); }, [st.toolId]);
   // Gestures and other screens can show / hide the bar.
   useEffect(() => {
     const t = () => setHidden((h) => { const n = !h; try { localStorage.setItem('toolbarHidden', n ? '1' : '0'); } catch { /* ignore */ } return n; });
@@ -117,6 +122,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'search', label: 'Cerca uno strumento', icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
     { id: 'link', label: 'Link', icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
     { id: 'plane', label: 'Piano cartesiano', icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'textsel', label: textSel ? 'Seleziona testo del PDF: attivo (tocca per tornare a scrivere)' : 'Seleziona testo del PDF', icon: <TextSelect size={19} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast('Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo'); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
     { id: 'highlights', label: 'Evidenziature', icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
     { id: 'signature', label: 'Firma', icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
     { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
@@ -701,7 +707,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
 
 /** Words people may type for each tool, besides its name. */
 const TOOL_WORDS: Record<string, string> = {
-  finger: 'dito penna palmo scrivere', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
+  finger: 'dito penna palmo scrivere', textsel: 'testo pdf seleziona sottolinea sottolineatura barra evidenzia copia', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
   pages: 'miniature pagine barra laterale', grid: 'griglia riordina pagine', paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
   extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
   highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',

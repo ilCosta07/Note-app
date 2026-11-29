@@ -61,3 +61,75 @@ export async function ocr(image: Blob | HTMLCanvasElement): Promise<string> {
   const w = await createWorker(['ita', 'eng']);
   try { return (await w.recognize(image)).data.text.trim(); } finally { await w.terminate(); }
 }
+
+/** One word of a PDF page with its box, in page units; `line` numbers the lines in reading order. */
+export interface PdfWord { s: string; x0: number; y0: number; x1: number; y1: number; line: number }
+const wordCache = new Map<string, Promise<PdfWord[]>>();
+
+/** Every word of an imported PDF page, in the PDF's own reading order, with its position. */
+export function pdfWords(file: string, page: number, pageWidthUnits: number): Promise<PdfWord[]> {
+  const key = `${file}|${page}|${Math.round(pageWidthUnits)}`;
+  if (!wordCache.has(key)) wordCache.set(key, (async () => {
+    const doc = await getPdf(file);
+    if (!doc) return [];
+    const pg = await doc.getPage(page);
+    const vp = pg.getViewport({ scale: 1 });
+    const k = pageWidthUnits / vp.width;
+    const tc = await pg.getTextContent();
+    const out: PdfWord[] = [];
+    let line = -1, lastBase = NaN, lastX = Infinity;
+    for (const it of tc.items as { str: string; transform: number[]; width: number; height: number }[]) {
+      if (!it.str?.trim()) continue;
+      const [a, b, , d, e, f] = it.transform;
+      if (Math.abs(b) > 0.01 * Math.abs(a || 1)) continue; // rotated text: not selectable here
+      const h = (Math.abs(d) || it.height || 10) * k;
+      const base = (vp.height - f) * k, x = e * k, w = (it.width || 0) * k;
+      // A new line when the baseline moves, or the text jumps back to the left.
+      if (!(Math.abs(base - lastBase) < h * 0.5) || x < lastX - h) line++;
+      lastBase = base;
+      const cw = w / Math.max(1, it.str.length);
+      const re = /\S+/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(it.str))) {
+        const x0 = x + m.index * cw;
+        out.push({ s: m[0], x0, x1: x0 + m[0].length * cw, y0: base - h * 0.8, y1: base + h * 0.22, line });
+      }
+      lastX = x + w;
+    }
+    return out;
+  })().catch(() => []));
+  return wordCache.get(key)!;
+}
+
+/** The word nearest to a point (within `max` page units), or -1. */
+export function wordAt(words: PdfWord[], x: number, y: number, max = 40) {
+  let best = -1, bd = max;
+  words.forEach((w, i) => {
+    const dx = x < w.x0 ? w.x0 - x : x > w.x1 ? x - w.x1 : 0;
+    const dy = y < w.y0 ? w.y0 - y : y > w.y1 ? y - w.y1 : 0;
+    const d = Math.hypot(dx, dy * 2); // being on the right line matters more than being near the word
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+
+/** Boxes of the selected words, one per line. */
+export function selRects(words: PdfWord[], a: number, b: number) {
+  const [i0, i1] = a <= b ? [a, b] : [b, a];
+  const rects: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  let cur: (typeof rects)[number] | null = null, curLine = -1;
+  for (let i = i0; i <= i1; i++) {
+    const w = words[i];
+    if (!w) continue;
+    if (w.line !== curLine || !cur) { cur = { x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1 }; rects.push(cur); curLine = w.line; }
+    else { cur.x0 = Math.min(cur.x0, w.x0); cur.x1 = Math.max(cur.x1, w.x1); cur.y0 = Math.min(cur.y0, w.y0); cur.y1 = Math.max(cur.y1, w.y1); }
+  }
+  return rects;
+}
+
+export function selText(words: PdfWord[], a: number, b: number) {
+  const [i0, i1] = a <= b ? [a, b] : [b, a];
+  let t = '';
+  for (let i = i0; i <= i1; i++) t += (i > i0 ? (words[i].line !== words[i - 1].line ? '\n' : ' ') : '') + words[i].s;
+  return t.replace(/-\n(?=\p{Ll})/gu, '');
+}

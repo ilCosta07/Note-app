@@ -9,7 +9,9 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, ocr, pdfText, recognizeStrokes } from '../textrec';
+import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { textSelOn, useTextSel } from '../textsel';
+import TextMarkBar, { type MarkKind } from './TextMarkBar';
 import { getFile } from '../files';
 import TextResult from './TextResult';
 import Magnifier from './Magnifier';
@@ -43,7 +45,7 @@ interface Props {
 }
 
 type Active = {
-    id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
+    id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
     trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number;
 };
 
@@ -228,6 +230,37 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // ---- input ----
   const active = useRef<Active | null>(null);
   // Lasso selection / shape being edited on this page.
+  // Selected words of the PDF page (Seleziona testo): a..b are word indexes, done = the finger lifted.
+  const [tsel, setTsel] = useState<{ words: PdfWord[]; a: number; b: number; done: boolean } | null>(null);
+  const textSel = useTextSel();
+  useEffect(() => { if (!textSel) setTsel(null); }, [textSel]);
+  const startTextSel = async (e: React.PointerEvent<HTMLDivElement>) => {
+    const pg = props.current.page;
+    if (!pg.bg) return;
+    sheet.current!.setPointerCapture(e.pointerId);
+    const { x, y } = toPage(e);
+    active.current = { id: e.pointerId, mode: 'text', eraserR: 0, eraseMode: 'area', strokes: pg.strokes, before: pg.strokes };
+    setSel(null);
+    const words = await pdfWords(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width);
+    if (!words.length) { active.current = null; setTsel(null); toast('Questa pagina non ha testo selezionabile (è una scansione o un’immagine)'); return; }
+    const i = wordAt(words, x, y);
+    if (i < 0) { setTsel(null); if (active.current?.mode === 'text') active.current = null; return; }
+    setTsel({ words, a: i, b: i, done: !active.current });
+  };
+  const applyMark = (kind: MarkKind, color: string) => {
+    if (!tsel) return;
+    const pg = props.current.page;
+    const rects = selRects(tsel.words, tsel.a, tsel.b);
+    const layer = props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {};
+    const add: Stroke[] = rects.map((r) => {
+      const h = r.y1 - r.y0;
+      if (kind === 'highlight') return { tool: 'highlighter', color, size: h * 1.02, pressure: false, pts: [r.x0, (r.y0 + r.y1) / 2, 0.5, r.x1, (r.y0 + r.y1) / 2, 0.5], ...layer };
+      const y = kind === 'underline' ? r.y1 - h * 0.06 : r.y0 + h * 0.52;
+      return { tool: 'pen', color, size: Math.max(1, h * 0.075), pressure: false, pts: [r.x0, y, 0.5, r.x1, y, 0.5], ...layer };
+    });
+    onChange({ ...pg, strokes: [...pg.strokes, ...add] }, pg.strokes);
+    setTsel(null);
+  };
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
@@ -282,13 +315,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     const st = getTools();
+    const pdfSel = textSelOn() && !!props.current.page.bg;
     if (e.pointerType === 'pen') notePenSeen();
-    else if (e.pointerType === 'touch' && (!st.fingerDraws || !e.isPrimary)) { if (e.isPrimary) toggleTape(e); return; } // finger scrolls / uncovers tape
+    else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) { if (e.isPrimary) toggleTape(e); return; } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     const layer = props.current.layers.find((l) => l.id === props.current.activeLayer);
     if (layer && !layer.visible) { void notify(`Il livello "${layer.name}" è nascosto: rendilo visibile per scriverci.`); return; }
     onActivate();
     if (!region.current) update(true);
+    if (pdfSel) { startTextSel(e); return; }
     const tool: PenTool = currentTool(st);
     const pc = currentCase(st);
     // S Pen side button. In the Android app the button itself switches the selected tool (see spenSwitch);
@@ -396,6 +431,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
+    if (a.mode === 'text') {
+      const { x, y } = toPage(e);
+      setTsel((t) => { if (!t || !t.words.length) return t; const i = wordAt(t.words, x, y, 400); return i < 0 || i === t.b ? t : { ...t, b: i }; });
+      return;
+    }
     const events = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent];
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
     // The S Pen button can be reported a moment after the pen touches: a line that has just
@@ -549,6 +589,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.hold) clearInterval(a.hold);
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
+    if (a.mode === 'text') { setTsel((t) => (t ? { ...t, done: true } : t)); return; }
     clearLive();
     const pg = props.current.page;
     if (a.mode === 'draw') {
@@ -567,7 +608,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
 
   return (
-    <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
+    <div ref={sheet} className={textSel && page.bg ? 'ink-sheet tsel' : 'ink-sheet'} style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       <div ref={loWrap} className="ink-lo" aria-hidden>
         {page.bg && <canvas ref={loPdf} className="lo-pdf" />}
@@ -577,6 +618,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
+      {tsel && (
+        <div className="tsel-layer" aria-hidden>
+          {selRects(tsel.words, tsel.a, tsel.b).map((r, i) => <i key={i} style={{ left: r.x0 * scale, top: r.y0 * scale, width: (r.x1 - r.x0) * scale, height: (r.y1 - r.y0) * scale }} />)}
+        </div>
+      )}
+      {tsel?.done && (() => {
+        const rs = selRects(tsel.words, tsel.a, tsel.b);
+        const top = Math.min(...rs.map((r) => r.y0)), bottom = Math.max(...rs.map((r) => r.y1)), left = Math.min(...rs.map((r) => r.x0));
+        return <TextMarkBar x={left * scale} y={top * scale} below={bottom * scale} maxX={cssW}
+          onMark={applyMark}
+          onCopy={async () => { const t = selText(tsel.words, tsel.a, tsel.b); try { await navigator.clipboard.writeText(t); toast('Testo copiato'); } catch { setTextRes({ busy: false, text: t }); } setTsel(null); }}
+          onSticky={() => { const t = selText(tsel.words, tsel.a, tsel.b); dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: props.current.page.id, item: { id: uid(), type: 'sticky', color: '#fff3a3', text: t, x: 0, y: 0, w: 260, h: 160 } } })); setTsel(null); }}
+          onClose={() => setTsel(null)} />;
+      })()}
       {sel && (
         <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items} area={!sel.strokes.length && !sel.items.length ? sel.area : undefined}
           onPreview={(st, it) => setPreview({ strokes: st, items: it })}

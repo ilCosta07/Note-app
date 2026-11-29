@@ -33,6 +33,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'protractor', label: 'Goniometro', short: 'Goniometro', group: '' },
   ] },
   { name: 'Studio e vista', tools: [
+    { id: 'textsel', label: 'Seleziona testo del PDF', short: 'Testo PDF', group: '' },
     { id: 'highlights', label: 'Evidenziature', short: 'Evidenziate', group: '' },
     { id: 'magnifier', label: 'Lente per scrivere', short: 'Lente', group: '' },
     { id: 'reading', label: 'Modalità lettura', short: 'Lettura', group: '' },
@@ -44,7 +45,7 @@ export const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 
 /** A short bar to start with; everything else is one tap away in "Altro". */
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'link', 'search'];
+export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'link', 'textsel', 'search'];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {
@@ -57,6 +58,12 @@ function load(): BarPrefs {
       if (!localStorage.getItem('bar12')) {
         items = ['finger', ...b.filter((x: string) => x !== 'finger'), ...['link', 'search'].filter((x) => !b.includes(x))];
         localStorage.setItem('bar12', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
+      // 1.3: "Seleziona testo del PDF" joins saved bars (it shows only in notes with PDF pages).
+      if (!localStorage.getItem('bar13')) {
+        if (!items.includes('textsel')) { const i = items.indexOf('search'); items = i >= 0 ? [...items.slice(0, i), 'textsel', ...items.slice(i)] : [...items, 'textsel']; }
+        localStorage.setItem('bar13', '1');
         localStorage.setItem('toolbarItems', JSON.stringify(items));
       }
     }
