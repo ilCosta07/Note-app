@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, BookOpen, ChartSpline, Grid3x3, Hand, ImagePlus, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Highlighter, ChartSpline, Grid3x3, Hand, ImagePlus, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn } from 'lucide-react';
 import { DEFAULT_BAR, TOOL_GROUPS, setBar, useBar, type BarPos } from '../toolbar';
 
 /** Half a circle with a centre mark, drawn like the other line icons. */
@@ -13,7 +13,7 @@ export const TOOL_ICONS: Record<string, React.ReactNode> = {
   pages: <PanelLeft size={19} />, grid: <LayoutGrid size={19} />, paper: <Grid3x3 size={19} />, layers: <Layers size={19} />, extend: <Maximize2 size={19} />,
   insert: <ImagePlus size={19} />,
   ruler: <Ruler size={19} />, square: <Triangle size={19} />, protractor: <ProtractorIcon />,
-  magnifier: <ZoomIn size={19} />, reading: <BookOpen size={19} />, timer: <TimerIcon size={19} />,
+  highlights: <Highlighter size={19} />, magnifier: <ZoomIn size={19} />, reading: <BookOpen size={19} />, timer: <TimerIcon size={19} />,
 };
 
 /** Settings → Barra strumenti: where the bar sits and which tools it shows, by group. */

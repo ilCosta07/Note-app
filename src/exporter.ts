@@ -38,7 +38,7 @@ function straightPath(p: number[]) {
 
 function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: number, top: number) {
   const color = hex(s.color === 'ink' ? auto : s.color);
-  const alpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha;
+  const alpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha * (s.opacity ?? 1);
   const cap = s.tool === 'highlighter' || s.tool === 'tape' ? LineCapStyle.Butt : LineCapStyle.Round;
   const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool) && s.tool !== 'pencil';
   const segmented = usePressure || s.tool === 'calligraphy';

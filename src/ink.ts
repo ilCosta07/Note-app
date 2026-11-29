@@ -23,6 +23,8 @@ export interface Stroke {
   layer?: string;
   /** For recognised shapes: the geometry, so corners and angles can be edited later. */
   shape?: import('./geometry').Shape;
+  /** 0–1, missing = the tool's normal look. */
+  opacity?: number;
 }
 
 export interface Layer {
@@ -81,6 +83,8 @@ export interface PenTool {
   px?: number;
   /** Tilting the pen makes the line wider, like shading with a pencil. */
   tilt?: boolean;
+  /** 0.1–1: lighter, see-through ink. */
+  opacity?: number;
 }
 
 let tiltSeen = (() => { try { return localStorage.getItem('tiltSeen') === '1'; } catch { return false; } })();
@@ -227,7 +231,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.lineCap = s.tool === 'highlighter' || s.tool === 'tape' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
-  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha;
+  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha * (s.opacity ?? 1);
   if (s.tool === 'tape' && revealedTapes.has(s)) ctx.globalAlpha = 0.18 * layerAlpha;
 
   if (n === 1) {

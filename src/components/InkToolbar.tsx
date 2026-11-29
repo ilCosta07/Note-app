@@ -23,7 +23,8 @@ import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
 import { isVideo, linkClipboard, normalizeUrl, setLinkClipboard } from '../links';
-import { ChartSpline, Check, Globe, Link2, Search, Signature } from 'lucide-react';
+import Highlights from './Highlights';
+import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -48,7 +49,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -116,6 +117,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'search', label: 'Cerca uno strumento', icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
     { id: 'link', label: 'Link', icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
     { id: 'plane', label: 'Piano cartesiano', icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'highlights', label: 'Evidenziature', icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
     { id: 'signature', label: 'Firma', icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
     { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
     { id: 'redo', label: 'Ripeti', icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
@@ -173,7 +175,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'highlights' ? 'Evidenziature' : open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -186,6 +188,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const c = currentCase(); const t = c.tools.find((x) => x.kind === k); if (t) selectTool(t.id); else addTool(k); }} />}
             {open === 'link' && sheet && <LinkPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'plane' && sheet && <PlanePanel block={sheet} onDone={() => setOpen('none')} />}
+            {open === 'highlights' && sheet && <Highlights block={sheet} onDone={() => setOpen('none')} />}
             {open === 'signature' && sheet && <SignaturePanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'planeData' && sheet && planeId && <PlaneData block={sheet} id={planeId} onChange={onBlock} />}
             {open === 'more' && (
@@ -430,7 +433,7 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
     const pts: number[] = [];
     for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(12 + t * (W - 24), H / 2 + Math.sin(t * Math.PI * 2) * H * 0.22, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
-    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, pts }, getComputedStyle(document.body).color);
+    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, opacity: tool.opacity, pts }, getComputedStyle(document.body).color);
   });
   return <canvas ref={cv} className="stroke-preview" aria-hidden />;
 }
@@ -517,6 +520,12 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <More>
+          {!isEraser && tool.kind !== 'tape' && (
+            <div>
+              <p className="set-sub">Opacità: <b>{Math.round((tool.opacity ?? 1) * 100)}%</b></p>
+              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round((tool.opacity ?? 1) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} aria-label="Opacità" />
+            </div>
+          )}
           <label className="opt">
             <span className="opt-l"><span>Spessore uguale a ogni zoom</span><small>{screen ? 'In pixel sullo schermo' : 'In mm sul foglio: cresce con lo zoom'}</small></span>
             <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
@@ -634,6 +643,11 @@ function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
           <button className="text-btn" onClick={() => set(undefined)}>Togli lo spazio extra</button>
         </div>
       )}
+      {block.pages.length > 1 && (
+        <button className="btn" onClick={() => onChange({ ...block, pages: block.pages.map((p) => ({ ...p, ext: r || b ? { r, b } : undefined })) })}>
+          Applica a tutte le {block.pages.length} pagine
+        </button>
+      )}
     </>
   );
 }
@@ -690,7 +704,7 @@ const TOOL_WORDS: Record<string, string> = {
   finger: 'dito penna palmo scrivere', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
   pages: 'miniature pagine barra laterale', grid: 'griglia riordina pagine', paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
   extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
-  plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
+  highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
   protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
 };
 

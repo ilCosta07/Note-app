@@ -33,6 +33,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'protractor', label: 'Goniometro', short: 'Goniometro', group: '' },
   ] },
   { name: 'Studio e vista', tools: [
+    { id: 'highlights', label: 'Evidenziature', short: 'Evidenziate', group: '' },
     { id: 'magnifier', label: 'Lente per scrivere', short: 'Lente', group: '' },
     { id: 'reading', label: 'Modalità lettura', short: 'Lettura', group: '' },
     { id: 'timer', label: 'Timer di studio', short: 'Timer', group: '' },

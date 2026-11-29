@@ -325,7 +325,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       eraseAt(x, y);
     } else {
       const stroke: Stroke = {
-        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure,
+        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}),
         pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
       };
       // Near the ruler, the line follows its edge.
@@ -531,7 +531,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       } else if (d.item) {
         // Something already there: the new object goes a little lower and to the right, not on top of it.
         let x = cx - d.item.w / 2, y = cy - d.item.h / 2;
-        while ((pg.items ?? []).some((o) => Math.abs(o.x - x) < 12 && Math.abs(o.y - y) < 12)) { x += 28; y += 28; }
+        const w = d.item.w, h = d.item.h;
+        for (let i = 0; i < 12 && (pg.items ?? []).some((o) => Math.abs(o.x + o.w / 2 - (x + w / 2)) < 30 && Math.abs(o.y + o.h / 2 - (y + h / 2)) < Math.max(24, Math.min(o.h, h) * 0.6)); i++) { x += 24; y += Math.min(h, 60) + 10; }
         const it = { ...d.item, x, y };
         onChange({ ...pg, items: [...(pg.items ?? []), it] }, pg.strokes);
         setSel({ strokes: [], items: [it] });
