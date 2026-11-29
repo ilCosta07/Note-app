@@ -1,0 +1,2 @@
+0	{0} · ruajtur më {1}
+1	Nuk mund t'i shkarkoj shkronjat ({0}). Libri hapet gjithsesi, por disa germa do të zëvendësohen me “?”.

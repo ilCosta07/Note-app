@@ -1,0 +1,14 @@
+0	{0} - faqja {1}
+1	Faqja {0} si imazh
+2	Të gjitha ({0})
+3	 — prek përsëri për opsionet
+4	Zmadhimi nga {0}% deri në {1}%. Me dy gishta mbi fletë zmadhimi nis nga pika mes gishtave.
+5	Shtresa e përzgjedhur ekziston vetëm në faqen {0}: në faqet e tjera shkruan në Shtresën 1.
+6	Shtresa {0}
+7	Vetëm në këtë faqe ({0})
+8	Faqja {0}: shto hapësirë për të shkruar përtej skajit të fletës. Në PDF-në e eksportuar faqja bëhet më e madhe.
+9	Hapësirë shtesë: {0} cm djathtas, {1} cm poshtë
+10	Zbato në të {0} faqet
+11	 · {0} shënime të lexuara
+12	· hapi {0} nga {1}
+13	Gjithsej: {0} minuta
