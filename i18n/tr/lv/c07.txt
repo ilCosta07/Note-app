@@ -1,0 +1,135 @@
+0	Dzēst “{0}”?
+1	Tavi taimeri
+2	Mans taimeris
+3	Atkārtošana
+4	Vingrinājumi
+5	Izveidot pielāgotu taimeri
+6	Novietojums
+7	Augšā
+8	Apakšā
+9	Pa kreisi
+10	Pa labi
+11	Joslā
+12	Vienmēr pie rokas, šādā secībā. Pārējais ir sadaļā “Vairāk” (⋯). Attiecas tikai uz šo ierīci.
+13	Pārvietot agrāk
+14	Pārvietot vēlāk
+15	Noņemt {0} no joslas
+16	Josla ir tukša: palicis tikai “Vairāk”.
+17	Var pievienot
+18	Pievienot {0} joslai
+19	Atjaunot noklusējuma joslu
+20	Laipni lūdzam Note
+21	Ar roku rakstītas un drukātas piezīmes, PDF anotēšanai, viss sinhronizēts tālrunī, planšetē un datorā. Minūtē parādīšu galveno: izlaist vari jebkurā brīdī.
+22	Poga +
+23	No šejienes tu veido visu. “Ātrā piezīme” uzreiz atver ar roku rakstītu piezīmi ar tavu iecienīto lapu; tad Kontrolsaraksts, “Jauna piezīme…”, lai izvēlētos lapu, tekstu, veidni vai plānotāju, un “Importēt failu” PDF, e-grāmatām, Word, PowerPoint un attēliem.
+24	Mapes un burtnīcas
+25	Veido mapes ar krāsu, ikonu un vāku, pat vienu otrā (kā burtnīcas ar sadaļām).
+26	Atrodi piezīmes pēc nosaukuma, teksta, birkām, PDF teksta un rokraksta.
+27	Motīvs, ātrās piezīmes lapa, pildspalva vai pirksts, rīkjosla, drošība un dublējumi. Sadaļā “Palīdzība” atradīsi visu funkciju ceļvedi un varēsi vēlreiz noskatīties šo apmācību.
+28	Gatavs!
+29	Izveido ar roku rakstītu piezīmi: pirmo reizi parādīšu arī penāli un rīkus.
+30	Penālis
+31	Tavas pildspalvas, katra savā krāsā; punkts apakšā rāda biezumu. Pieskaries pildspalvai, lai to izvēlētos, un vēlreiz – veidam, krāsai un biezumam. Velc to aiz roktura, kur vēlies; poga ar bultiņām to samazina līdz aplim.
+32	Pirmā joslas poga nosaka, vai raksta pirksts (roka), vai raksta tikai pildspalva, bet pirksts ritina un tuvina lappusi (pildspalva). Kā tu raksti šajā ierīcē?
+33	Dažādi penāļi
+34	Pieskaries burtam, lai izveidotu dažādus penāļus (piem., Piezīmes un Prezentācijas), izvēlētos, ko dara S Pen poga, un cik daudz gludināt vilcienu.
+35	Rīkjosla
+36	Atsaukt, atcelt atsaukšanu, tālummaiņa un visbiežāk lietotie rīki. Pieskaries procentiem precīzai tālummaiņai un izlasei; ar diviem pirkstiem lappusē tuvini no jebkuras vietas.
+37	Nevari kaut ko atrast? Ieraksti nosaukumu (piem., “lineāls”, “grafiks”, “dzēšgumija”) un uzreiz atver.
+38	Visi pārējie rīki, pa grupām: lappuses, ievietot (līmlapiņas, attēli, saites, koordinātu sistēma, paraksts), mērīt (lineāls, stūrenis, transportieris), lupa, lasīšana un taimeris. Ko paturēt joslā, izvēlies sadaļā Iestatījumi → Rīkjosla.
+39	PDF, attēls, Word vai teksts. Blakus – izvēlne ⋯ ar krāsu, birkām, mapi, vēsturi un atkritni.
+40	Padomi
+41	Pieskāriens ar diviem pirkstiem = atsaukt, ar trim = atcelt atsaukšanu. Uzzīmē figūru un notur pildspalvu: tā kļūst perfekta. Ar laso (noslēdz cilpu) pārvieto, maini izmēru un kopē. Veiksmīgas mācības!
+42	Pirksts ritina lappusi, plauksta neatstāj pēdas
+43	Izlaist
+45	vietne atbildēja {0}
+46	no pārlūka vietnes nevar nokopēt: izmanto Android vai Windows lietotni
+47	Sagatavoju lappuses…
+48	zero:Piezīmes beigās pievienotas {0} lappuses anotēšanai.|one:Piezīmes beigās pievienota {0} lappuse anotēšanai.|other:Piezīmes beigās pievienotas {0} lappuses anotēšanai.
+49	Nevaru pārveidot šo lappusi: 
+51	Atvērt vietni
+52	Rakstīt virsū
+53	Noņemt tīmekļa lapu no piezīmes?
+54	Nav
+55	Sarkana
+56	Oranža
+57	Dzeltena
+58	Zaļa
+59	Tirkīza
+60	Violeta
+61	Rozā
+63	Vairāk opciju
+64	Tīmekļa lapa:
+65	{0}. lappuse
+66	*({0} ar roku rakstītas lappuses: eksportē tās PDF formātā, lai tās redzētu)*
+67	Nederīgs EPUB
+68	šī e-grāmata ir aizsargāta (DRM), un to nevar atvērt
+69	nederīgs FB2 fails
+70	Grāmata
+71	Maketēju grāmatu… {0}. nodaļa no {1}
+72	grāmatā neatradu tekstu
+73	Atveru grāmatu…
+74	nevaru nolasīt šo Kindle failu: 
+75	Šajā grāmatā izmantots: {0}. Lejupielādēt vajadzīgās rakstzīmes (aptuveni {1}, tikai vienreiz, pēc tam tās paliek ierīcē)?
+78	Tīmekļa lapa: {0}
+79	Kopīgot vai saglabāt
+80	Grieķu, kirilica (krievu, ukraiņu, bulgāru…), īpaši latīņu burti (poļu, čehu, turku, rumāņu…) un vjetnamiešu
+81	Armēņu
+82	Gruzīnu
+83	Etiopiešu raksts (amharu, tigrinja…)
+84	Vienkāršotā ķīniešu
+85	Tradicionālā ķīniešu
+86	Japāņu
+87	Korejiešu
+88	lejupielāde neizdevās ({0})
+89	Lejupielādēju alfabētu: {0} {1}
+90	Nav darbības
+91	Iepriekšējais rīks
+92	Dzēšgumija ↔ pildspalva
+93	Rādīt / slēpt joslu
+94	Izveide un imports
+95	Poga + → Ātrā piezīme: ar roku rakstīta piezīme ar iecienīto lapu, gatava ar vienu pieskārienu. Lapu izvēlas sadaļā Iestatījumi → Pildspalva un rakstīšana → Ātrā piezīme.
+96	Poga + → Kontrolsaraksts. Enter pievieno punktu, Dzēst uz tukša punkta to noņem; izpildītie punkti noslīd uz leju.
+97	Poga + → Jauna piezīme: ar roku ar citu formātu un lapu, teksta, no veidnes (iepirkumu saraksts, dienasgrāmata, protokols, lekcija…) vai plānotājs ar saistītu gadu, mēnešiem un nedēļām.
+98	Poga + → Importēt failu: PDF, e-grāmatas (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML tīmekļa lapas, Word, PowerPoint, attēli vai teksts. Lietotne pati atpazīst veidu. E-grāmatas maketē kā grāmatu (A5 lappuses, nodaļas, attēli), ko lasīt, meklēt, izcelt un kur rakstīt; ar DRM aizsargātās nevar atvērt. Grāmatas grieķu, kirilicā, armēņu, gruzīnu, etiopiešu, ķīniešu, japāņu vai korejiešu rakstā: lietotne piedāvā lejupielādēt tikai tās grāmatas vajadzīgās rakstzīmes (pēc tam tās paliek ierīcē; pārvalda sadaļā Iestatījumi → Izskats → Alfabēti). Arābu, ivrita, hindi, taju un līdzīgas rakstības izmanto ierīces fontus un ir meklējamas.
+99	Kopīgot → Note (Android)
+100	Citā lietotnē izvēlies Kopīgot → Note: PDF, attēli, teksts un saites kļūst par piezīmi. Sākuma ekrāna logrīks izveido piezīmi acumirklī.
+101	Kārtošana
+102	Mapes ikona ar + saraksta augšā (vai “Jauna mape” sānjoslā planšetē). Katrai mapei ir krāsa, vāks un ikona no aptuveni 80, pa priekšmetiem (skola, matemātika, dabaszinātnes, valodas, vēsture, māksla, datorika…). Tajā var būt apakšmapes (sadaļas). Ar ⋮ to rediģē vai dzēs (piezīmes nepazūd).
+103	Piezīmju saraksts
+104	Filtri Visas, Ar roku, Teksts un PDF; kārtošana pēc izmaiņām, izveides vai nosaukuma; režģa vai kompakta saraksta skats. Planšetē horizontāli pa kreisi ir josla ar visām mapēm, birkām un atkritni.
+105	Piezīmē: izvēlne ⋯ → Birkas, tad ieraksti birku. Sarakstā birkas kļūst par filtriem; ar paletes ikonu tām dod krāsu un ikonu.
+106	Meklēšana
+107	Meklē nosaukumā, tekstā, birkās, PDF tekstā un (Android) rokrakstā.
+108	Piezīmē, izvēlne ⋯ augšā pa labi: Piespraust augšā, Krāsa, Birkas, Pārvietot uz mapi, Privātums, Versiju vēsture un Pārvietot uz atkritni.
+109	Dzēstās piezīmes paliek atkritnē, līdz to iztukšo; no turienes tās atjauno.
+110	Cilnes un sadalīts ekrāns
+111	Atvērtās piezīmes paliek kā cilnes augšā (planšetē un datorā). Ikona blakus cilnei atver to blakus.
+112	Rakstīšana ar roku
+113	Peldošā josla ar pildspalvām: katra uzzīmēta savā krāsā, punkts apakšā rāda biezumu. Pieskaries pildspalvai, lai to izvēlētos, vēlreiz – veidam, krāsai, biezumam un (sadaļā Vairāk opciju) necaurredzamībai, spiedienam un slīpumam; priekšskatījums rāda vilcienu. Velc to aiz roktura; poga ar bultiņām to samazina līdz aplim.
+114	Pirmā rīkjoslas poga: roka = raksta pirksts; pildspalva = raksta tikai pildspalva, bet pirksts ritina un tuvina. Attiecas uz visiem penāļiem. Tiklīdz izmanto S Pen, pirksts pats pārslēdzas uz ritināšanu.
+115	Vairāk penāļu
+116	Pieskaries burtam penāļa sākumā: izvēlies vai izveido dažādus penāļus (piem., Piezīmes, Prezentācijas), S Pen pogu, cik gludināt vilcienu un vai penālis ir horizontāls vai vertikāls. Tie sinhronizējas visās ierīcēs.
+117	Pildspalvas
+118	Lodīšu pildspalva, tintes pildspalva, kaligrāfijas pildspalva, ota, flomāsters, zīmulis, marķieris, lente (aizsedz un atsedzas ar pieskārienu), lāzera rādītājs, laso un dzēšgumija.
+119	“Tikai tur, kur pārvelku” vai “Visu vilcienu”: izvēlas, vēlreiz pieskaroties dzēšgumijai. Dzēš tikai atlasītajā slānī.
+120	Pārslēdz uz dzēšgumiju, laso vai marķieri (penālis rāda aktīvo rīku), vai atsauc, vai atgriežas pie iepriekšējās pildspalvas. Darbojas “kamēr turi to nospiestu” (pat ja nospied pirms lapas aizskaršanas) vai “nospiest vienreiz / atkal”. Izvēlas penālī vai sadaļā Iestatījumi → Pildspalva un rakstīšana, kur ir arī izmēģinājuma lauks.
+121	Perfektas figūras
+122	Uzzīmē figūru un notur pildspalvu: tā kļūst par precīzu līniju, taisnstūri, trijstūri vai elipsi. Tad vari pārvietot virsotnes un redzēt leņķus un garumus.
+123	Apvelc cilpu ap vilcieniem un objektiem: atlase sākas, kad noslēdz cilpu (vai gandrīz). Tā paņem arī to, kam pieskaries tikai daļēji (maināms sadaļā Iestatījumi → Pildspalva un rakstīšana). Tad vari pārvietot, mainīt izmēru, pagriezt, pārkrāsot, kopēt, dublēt, dzēst, nolasīt tekstu vai sasaistīt.
+124	Atsaukt un atcelt atsaukšanu
+125	Bultiņas joslā; ar žestiem pieskāriens ar diviem pirkstiem = atsaukt, ar trim = atcelt atsaukšanu (maināms Iestatījumos).
+126	Lappuses un lapas
+127	Formāti
+128	Bezgalīga lappuse, A6–A3, B5, B4, Letter, Legal, kvadrāts, prezentācija 16:9 un 4:3 vai pielāgots, vertikāli vai horizontāli. Kad raksti pēdējās lappuses pēdējā ceturtdaļā, tiek pievienota jauna.
+129	Lapas
+130	Tukša, līniju, rūtiņu, punktu, milimetru, notis un veidnes (Cornell, darāmie darbi, ieradumi, stundu saraksts, diena, nedēļa, futbola laukums, McKinsey metode ar faktiem / interpretāciju / darbībām, Tokijas Universitāte ar punktētām līnijām). Lapas krāsa nemainās līdz ar motīvu.
+131	Sānjosla ar sīktēliem (pievienot, pārvietot, dublēt, dzēst) vai visu lappušu režģis to pārkārtošanai ar vilkšanu.
+132	Pievieno vietu pa labi vai apakšā, lai rakstītu aiz lapas malas (ērti blakus PDF), vienā lappusē vai visās.
+133	Raksti atsevišķos slāņos, kurus vari paslēpt vai padarīt caurspīdīgus, visai piezīmei vai vienai lappusei.
+134	Ar diviem pirkstiem: tālummaiņa paliek centrā starp pirkstiem un seko tiem; tālummaiņas laikā raksts ir redzams un atkal kļūst ass, tiklīdz pacel pirkstus. No procentiem joslā: no 10% līdz 1600%, izlase un tālummaiņas bloķēšana.
+135	Rīki
+136	Biežāk lietotie rīki ir joslā; visi pārējie sadaļā “Vairāk” (⋯), pa grupām. Ko likt joslā un kur (augšā, apakšā, sānos), izvēlies sadaļā Iestatījumi → Rīkjosla, katrai ierīcei.
+137	Lupa joslā: ieraksti, kas vajadzīgs (piem., “lineāls”, “grafiks”, “dzēšgumija”, “paraksts”), un uzreiz atver, ieskaitot pildspalvas.
+138	Rīks Saite: vietne, video vai cita piezīme četros veidos: priekšskatījums (nosaukums, kopsavilkums un attēls, kā Vikipēdijā), poga, īsa saite vai pilna adrese.
+139	Ar 1, 2 vai 4 kvadrantiem. Brīvs, lai funkciju uzzīmētu ar roku, vai ar x un y vērtību tabulu, kas kļūst par punktiem (arī savienotiem ar līniju); poga Dati atkal atver tabulu, un “Pielāgot asis datiem” iestata mērogu. Ar pildspalvu tajā vienmēr var rakstīt.
