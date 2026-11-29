@@ -1,0 +1,135 @@
+0	Excluir "{0}"?
+1	Seus timers
+2	Meu timer
+3	Revisão
+4	Exercícios
+5	Criar um timer personalizado
+6	Posição
+7	Em cima
+8	Embaixo
+9	À esquerda
+10	À direita
+11	Na barra
+12	Sempre à mão, nesta ordem. O resto fica em “Mais” (⋯). Vale só neste dispositivo.
+13	Mover para antes
+14	Mover para depois
+15	Remover {0} da barra
+16	A barra está vazia: sobrou só “Mais”.
+17	Para adicionar
+18	Adicionar {0} à barra
+19	Restaurar a barra padrão
+20	Boas-vindas ao Note
+21	Anotações à mão e digitadas, PDFs para anotar, tudo sincronizado no celular, tablet e computador. Vou mostrar o principal em um minuto: você pode pular quando quiser.
+22	O botão +
+23	Daqui você cria tudo. “Nota rápida” abre na hora uma nota à mão com sua folha preferida; depois Checklist, “Nova nota…” para escolher folha, texto, modelo ou agenda, e “Importar arquivo” para PDFs, e-books, Word, PowerPoint e imagens.
+24	Pastas e cadernos
+25	Crie pastas com cor, ícone e capa, até uma dentro da outra (como cadernos com seções).
+26	Encontre as notas pelo título, texto, etiquetas, texto dos PDFs e escrita à mão.
+27	Tema, folha da Nota rápida, caneta ou dedo, barra de ferramentas, segurança e backup. Em “Ajuda” você encontra o guia de todas as funções e pode rever este tutorial.
+28	Pronto!
+29	Crie uma nota à mão: na primeira vez também mostro o estojo e as ferramentas.
+30	O estojo
+31	Suas canetas, cada uma com sua cor; o ponto embaixo mostra a espessura. Toque em uma caneta para escolhê-la e toque de novo para tipo, cor e espessura. Arraste-o pela alça para onde quiser; o botão com as setas o reduz a um círculo.
+32	O primeiro botão da barra decide se o dedo escreve (mão) ou se só a caneta escreve e o dedo rola e amplia a página (caneta). Como você escreve neste dispositivo?
+33	Estojos diferentes
+34	Toque na letra para criar estojos diferentes (ex.: Anotações e Apresentações), escolher o que o botão da S Pen faz e quanto suavizar o traço.
+35	A barra de ferramentas
+36	Desfazer, refazer, zoom e as ferramentas que você mais usa. Toque na porcentagem para zoom preciso e favoritos; com dois dedos na página você amplia a partir do ponto que quiser.
+37	Não encontra algo? Digite o nome (ex.: “régua”, “gráfico”, “borracha”) e abra na hora.
+38	Todas as outras ferramentas, por grupos: páginas, inserir (post-its, imagens, links, plano cartesiano, assinatura), medir (régua, esquadro, transferidor), lupa, leitura e timer. O que fica na barra você escolhe em Configurações → Barra de ferramentas.
+39	PDF, imagem, Word ou texto. Ao lado, o menu ⋯ com cor, etiquetas, pasta, histórico e lixeira.
+40	Dicas
+41	Toque com dois dedos = desfazer, com três = refazer. Desenhe uma forma e segure a caneta parada: ela fica perfeita. Com o laço (feche a volta) você move, redimensiona e copia. Bons estudos!
+42	O dedo rola a página, a palma não deixa marcas
+43	Pular
+45	o site respondeu {0}
+46	pelo navegador os sites não deixam ser copiados: use o app para Android ou Windows
+47	Preparando as páginas…
+48	one:{0} página para anotar foi adicionada ao final da nota.|other:{0} páginas para anotar foram adicionadas ao final da nota.
+49	Não consigo converter esta página: 
+51	Abrir o site
+52	Escrever em cima
+53	Remover a página da web da nota?
+54	Nenhuma
+55	Vermelho
+56	Laranja
+57	Amarelo
+58	Verde
+59	Turquesa
+60	Roxo
+61	Rosa
+63	Mais opções
+64	Página da web:
+65	Página {0}
+66	*({0} páginas escritas à mão: exporte em PDF para vê-las)*
+67	EPUB inválido
+68	este e-book é protegido (DRM) e não pode ser aberto
+69	arquivo FB2 inválido
+70	Livro
+71	Diagramando o livro… capítulo {0} de {1}
+72	não encontrei texto no livro
+73	Abrindo o livro…
+74	não consigo ler este arquivo Kindle: 
+75	Este livro usa: {0}. Baixar os caracteres necessários (cerca de {1}, uma vez só, depois ficam no dispositivo)?
+78	Página da web: {0}
+79	Compartilhar ou salvar
+80	Grego, cirílico (russo, ucraniano, búlgaro…), letras latinas especiais (polonês, tcheco, turco, romeno…) e vietnamita
+81	Armênio
+82	Georgiano
+83	Etíope (amárico, tigrínia…)
+84	Chinês simplificado
+85	Chinês tradicional
+86	Japonês
+87	Coreano
+88	falha no download ({0})
+89	Baixando o alfabeto: {0} {1}
+90	Nenhuma ação
+91	Ferramenta anterior
+92	Borracha ↔ caneta
+93	Mostrar / ocultar barra
+94	Criar e importar
+95	Botão + → Nota rápida: uma nota à mão com sua folha preferida, pronta com um toque. A folha é escolhida em Configurações → Caneta e escrita → Nota rápida.
+96	Botão + → Checklist. Enter adiciona um item, Apagar em um item vazio o remove; os itens feitos descem para o final.
+97	Botão + → Nova nota: à mão com outro formato e folha, de texto, a partir de modelo (lista de compras, diário, ata, aula…) ou agenda com ano, meses e semanas vinculados.
+98	Botão + → Importar arquivo: PDF, e-books (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), páginas da web HTML, Word, PowerPoint, imagens ou texto. O app reconhece o tipo sozinho. Os e-books são diagramados como um livro (páginas A5, capítulos, imagens) para ler, pesquisar, destacar e escrever; os protegidos por DRM não podem ser abertos. Livros em grego, cirílico, armênio, georgiano, etíope, chinês, japonês ou coreano: o app pede para baixar só os caracteres de que aquele livro precisa (depois ficam no dispositivo; são gerenciados em Configurações → Aparência → Alfabetos). Árabe, hebraico, hindi, tailandês e parecidos usam as fontes do dispositivo e continuam pesquisáveis.
+99	Compartilhar → Note (Android)
+100	Em outro app escolha Compartilhar → Note: PDFs, imagens, texto e links viram uma nota. O widget na tela inicial cria uma nota na hora.
+101	Organizar
+102	Ícone de pasta com + no topo da lista (ou “Nova pasta” na barra lateral no tablet). Cada pasta tem cor, capa e um ícone escolhido entre cerca de 80, por matéria (escola, matemática, ciências, idiomas, história, arte, computação…). Pode conter subpastas (seções). Pelo ⋮ você edita ou exclui (as notas não se perdem).
+103	Lista de notas
+104	Filtros Todas, À mão, Texto e PDF; ordem por modificação, criação ou título; visualização em grade ou lista compacta. No tablet na horizontal, à esquerda fica a barra com todas as pastas, as etiquetas e a lixeira.
+105	Na nota: menu ⋯ → Etiquetas, depois digite uma etiqueta. Na lista as etiquetas viram filtros; com o ícone de paleta você dá cor e ícone a elas.
+106	Pesquisa
+107	Pesquisa no título, no texto, nas etiquetas, no texto dos PDFs e (no Android) na escrita à mão.
+108	Na nota, menu ⋯ no canto superior direito: Fixar no topo, Cor, Etiquetas, Mover para pasta, Privacidade, Histórico de versões e Mover para a lixeira.
+109	As notas excluídas ficam na lixeira até você esvaziá-la; de lá você as restaura.
+110	Abas e tela dividida
+111	As notas abertas ficam como abas em cima (no tablet e no PC). O ícone ao lado de uma aba a abre lado a lado.
+112	Escrever à mão
+113	A barra flutuante com as canetas: cada caneta é desenhada com sua cor e o ponto embaixo mostra a espessura. Toque em uma caneta para escolhê-la, toque de novo para tipo, cor, espessura e (em Mais opções) opacidade, pressão e inclinação; uma prévia mostra o traço. Arraste-a pela alça; o botão com as setas a reduz a um círculo.
+114	O primeiro botão da barra de ferramentas: mão = o dedo escreve; caneta = só a caneta escreve e o dedo rola e amplia. Vale para todos os estojos. Assim que você usa a S Pen, o dedo passa a rolar sozinho.
+115	Mais estojos
+116	Toque na letra no início do estojo: escolha ou crie estojos diferentes (ex.: Anotações, Apresentações), o botão da S Pen, quanto suavizar o traço e se o estojo fica na horizontal ou na vertical. Eles sincronizam em todos os dispositivos.
+117	Canetas
+118	Esferográfica, tinteiro, caligráfica, pincel, canetinha, lápis, marca-texto, fita (cobre e se revela com um toque), apontador laser, laço e borracha.
+119	“Só por onde passo” ou “O traço inteiro”: escolha tocando de novo na borracha. Apaga só na camada selecionada.
+120	Muda para a borracha, o laço ou o marca-texto (o estojo mostra a ferramenta ativa), ou desfaz ou volta à caneta anterior. Funciona “enquanto você segura” (mesmo se apertar antes de tocar a folha) ou “apertar uma vez / de novo”. Escolha no estojo ou em Configurações → Caneta e escrita, onde também há uma área de teste.
+121	Formas perfeitas
+122	Desenhe uma forma e segure a caneta parada: ela vira uma linha, um retângulo, um triângulo ou uma elipse precisos. Depois você pode mover os vértices e ver ângulos e comprimentos.
+123	Desenhe uma volta em torno de traços e objetos: a seleção começa quando você fecha a volta (ou quase). Ela pega também o que você toca só em parte (dá para mudar em Configurações → Caneta e escrita). Depois você pode mover, redimensionar, girar, mudar a cor, copiar, duplicar, excluir, ler o texto ou vincular.
+124	Desfazer e refazer
+125	Setas na barra; com gestos, toque com dois dedos = desfazer, com três = refazer (alteráveis em Configurações).
+126	Páginas e folhas
+127	Formatos
+128	Página infinita, A6–A3, B5, B4, Carta, Ofício, quadrado, apresentação 16:9 e 4:3 ou personalizado, retrato ou paisagem. Ao escrever no último quarto da última página, outra é adicionada.
+129	Folhas
+130	Em branco, pautada, quadriculada, pontilhada, milimetrada, pauta musical e modelos (Cornell, tarefas, hábitos, horário, dia, semana, campo de futebol, método McKinsey com fatos / interpretação / ações, Universidade de Tóquio com linhas pontilhadas). A cor da folha não muda com o tema.
+131	Barra lateral com miniaturas (adicionar, mover, duplicar, excluir) ou grade de todas as páginas para reordenar arrastando.
+132	Adiciona espaço à direita ou embaixo para escrever além da borda da folha (útil ao lado dos PDFs), em uma página ou em todas.
+133	Escreva em camadas separadas que você pode ocultar ou deixar transparentes, para a nota inteira ou para uma página.
+134	Com dois dedos: o zoom fica centralizado entre os dedos e os acompanha se você os move; enquanto amplia, a escrita continua visível e fica nítida de novo assim que você levanta os dedos. Pela porcentagem na barra: de 10% a 1600%, favoritos e bloqueio do zoom.
+135	Ferramentas
+136	As ferramentas que você mais usa ficam na barra; todas as outras em “Mais” (⋯), por grupos. O que colocar na barra e onde (em cima, embaixo, na lateral) é escolhido em Configurações → Barra de ferramentas, para cada dispositivo.
+137	A lupa na barra: digite o que você precisa (ex.: “régua”, “gráfico”, “borracha”, “assinatura”) e abra na hora, inclusive as canetas.
+138	Ferramenta Link: um site, um vídeo ou outra nota, em quatro aparências: prévia (título, resumo e imagem, como a Wikipédia), botão, link curto ou endereço completo.
+139	Com 1, 2 ou 4 quadrantes. Livre, para desenhar a função à mão, ou com uma tabela de valores x e y que viram pontos (também ligados por uma linha); o botão Dados reabre a tabela e “Ajustar os eixos aos dados” acerta a escala. Sempre dá para escrever em cima com a caneta.
