@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
 import { SheetEditor } from './PaperEditor';
 import { newInkBlock } from '../db';
@@ -21,7 +21,13 @@ import { ask, confirmAsk } from '../dialogs';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
-  const [pdfOnly, setPdfOnly] = useState(false);
+  // What kind of notes to show, in which order and how (remembered on this device).
+  const [kind, setKind] = useState<'all' | 'ink' | 'text' | 'pdf'>('all');
+  const pdfOnly = kind === 'pdf';
+  const [sort, setSortS] = useState<'updated' | 'created' | 'title'>(() => { try { return (localStorage.getItem('listSort') as 'updated') || 'updated'; } catch { return 'updated'; } });
+  const [view, setViewS] = useState<'grid' | 'list'>(() => { try { return (localStorage.getItem('listView') as 'grid') || 'grid'; } catch { return 'grid'; } });
+  const setSort = (v: typeof sort) => { setSortS(v); try { localStorage.setItem('listSort', v); } catch { /* ignore */ } };
+  const setView = (v: typeof view) => { setViewS(v); try { localStorage.setItem('listView', v); } catch { /* ignore */ } };
   const [editFolder, setEditFolder] = useState<Folder | null>(null);
   const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -67,15 +73,18 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   );
 
   // Searching, filtering by tag or by PDF looks everywhere; otherwise the list shows the current folder.
-  const flat = !!q || !!tag || pdfOnly || trash || secure;
+  const flat = !!q || !!tag || kind !== 'all' || trash || secure;
+  const isInk = (n: Note) => n.blocks[0]?.type === 'ink';
+  const isPdf = (n: Note) => n.blocks.some((b) => b.type === 'ink' && (b as InkBlock).pages?.some((p) => p.bg));
   const known = new Set(orgs.folders.map((f) => f.id));
   const notes = all
     .filter((n) => !n.purged && (trash ? !!n.deletedAt : !n.deletedAt))
     .filter((n) => flat || (folder ? n.folder === folder : !n.folder || !known.has(n.folder)))
     .filter((n) => !tag || n.tags.includes(tag))
-    .filter((n) => !pdfOnly || n.blocks.some((b) => b.type === 'ink' && (b as InkBlock).pages?.some((p) => p.bg)))
+    .filter((n) => kind === 'all' || (kind === 'pdf' ? isPdf(n) : kind === 'ink' ? isInk(n) && !isPdf(n) : !isInk(n)))
     .filter((n) => matches(n, q))
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt);
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned)
+      || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', 'it') : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template' | 'custom'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
@@ -165,10 +174,43 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <button className="icon small" onClick={() => setEditFolder(orgs.folders.find((f) => f.id === folder) ?? null)} aria-label="Modifica cartella" title="Modifica cartella"><Pencil size={15} /></button>
         </nav>
       )}
-      {!trash && (tags.length > 0 || !secure) && (
-        <div className="chips">
-          <button className={!tag && !pdfOnly ? 'chip on' : 'chip'} onClick={() => { setTag(null); setPdfOnly(false); }}>Tutte</button>
-          {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setPdfOnly(!pdfOnly)}><FileText size={13} /> PDF</button>}
+      {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
+      {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
+
+      <input ref={fileInput} type="file" hidden
+        accept="application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
+        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
+      {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
+      {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
+      <div className="lib">
+      {!trash && !secure && (
+        <aside className="lib-side" aria-label="Cartelle ed etichette">
+          <button className={!folder && !tag && kind === 'all' ? 'side-row on' : 'side-row'} onClick={() => { setTag(null); setKind('all'); go({ name: 'list' }); }}><Home size={17} /> Tutte le note</button>
+          <p className="side-head">Cartelle</p>
+          {(() => {
+            const rows: React.ReactNode[] = [];
+            const walk = (parent: string | null, depth: number) => childrenOf(parent).forEach((f) => {
+              rows.push(<button key={f.id} className={folder === f.id ? 'side-row on' : 'side-row'} style={{ paddingLeft: 12 + depth * 16 }} onClick={() => go({ name: 'list', folder: f.id })}><span style={{ color: f.color }}><FolderIcon name={f.icon} size={17} /></span> {f.name}</button>);
+              walk(f.id, depth + 1);
+            });
+            walk(null, 0);
+            return rows.length ? rows : <p className="side-empty">Nessuna cartella</p>;
+          })()}
+          <button className="side-row ghost" onClick={newFolder}><FolderPlus size={17} /> Nuova cartella</button>
+          {tags.length > 0 && <p className="side-head">Etichette</p>}
+          {tags.map((t) => { const m = orgs.tags[t]; return <button key={t} className={tag === t ? 'side-row on' : 'side-row'} onClick={() => setTag(tag === t ? null : t)}><span className="tag-dot" style={{ background: m?.color ?? 'var(--border)' }} /> {t}</button>; })}
+          <p className="side-head" />
+          <button className="side-row" onClick={() => go({ name: 'list', trash: true })}><Trash2 size={17} /> Cestino</button>
+        </aside>
+      )}
+      <div className="lib-main">
+      {!trash && (
+        <div className="chips-row"><div className="chips">
+          <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>Tutte</button>
+          <button className={kind === 'ink' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'ink' ? 'all' : 'ink')}><PenLine size={13} /> A mano</button>
+          <button className={kind === 'text' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'text' ? 'all' : 'text')}><Type size={13} /> Testo</button>
+          {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setKind(pdfOnly ? 'all' : 'pdf')}><FileText size={13} /> PDF</button>}
+          {tags.length > 0 && <span className="chip-sep" />}
           {tags.map((t) => {
             const m = orgs.tags[t];
             return (
@@ -179,16 +221,20 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           })}
           {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title="Colori e icone delle etichette"><Palette size={13} /></button>}
         </div>
+        <div className="list-tools">
+          <select className="select small" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Ordina">
+            <option value="updated">Modificate di recente</option>
+            <option value="created">Create di recente</option>
+            <option value="title">Titolo (A–Z)</option>
+          </select>
+          <div className="seg mini" role="group" aria-label="Vista">
+            <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label="Vista a griglia" title="Griglia"><LayoutGrid size={15} /></button>
+            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label="Vista a elenco" title="Elenco"><List size={15} /></button>
+          </div>
+        </div>
+        </div>
       )}
-      {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
-      {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
-
-      <input ref={fileInput} type="file" hidden
-        accept="application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
-        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
-      {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
-      {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
-      <main className="grid">
+      <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
           <FolderCard key={f.id} f={f} count={all.filter((n) => !n.deletedAt && !n.purged && n.folder && subtree(f.id).has(n.folder)).length}
             onOpen={() => go({ name: 'list', folder: f.id })} onEdit={() => setEditFolder(f)} />
@@ -198,6 +244,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         )}
         {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} />)}
       </main>
+      </div>
+      </div>
 
       {!trash && menu !== 'closed' && (
         <div className="fab-backdrop" onClick={() => setMenu('closed')}>
@@ -266,6 +314,7 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
       {!ink && <InkThumb note={note} />}
       {!note.title && !preview && !hasInk(note) && <p className="muted">Nota vuota</p>}
       <footer>
+        <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
         {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: '#fff' } : undefined}>#{t}</span>; })}
         {trash && (
@@ -275,6 +324,12 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
     </article>
   );
 }
+
+const fmtDate = (t: number) => {
+  const d = new Date(t), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+};
 
 const SYNC_LABEL = { off: '', syncing: 'Sincronizzazione…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };
 

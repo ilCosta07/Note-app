@@ -502,9 +502,9 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           <p className="set-sub">Spessore: <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
           {!screen && (
             <div className="size-quick">
-              {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm) => (
+              {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm, qi) => (
                 <button key={mm} className={Math.abs(tool.mm - mm) < 0.01 ? 'on' : ''} onClick={() => set({ mm })} aria-label={fmtMm(mm)} title={fmtMm(mm)}>
-                  <SizeDot mm={mm} color={tool.color} eraser={isEraser} />
+                  <SizeDot mm={mm} color={tool.color} eraser={isEraser} px={[4, 7, 11, 15, 20][qi]} />
                 </button>
               ))}
             </div>

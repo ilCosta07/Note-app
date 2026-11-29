@@ -19,13 +19,14 @@ const LIST_TOUR: Step[] = [
 ];
 
 const NOTE_TOUR: Step[] = [
-  { sel: '.pencase', title: 'Il portapenne', text: 'Le tue penne. Tocca una penna per sceglierla e toccala di nuovo per colore, spessore e pressione. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.' },
-  { sel: '.pen-btn.finger', title: 'Penna o dito', text: 'Questo pulsante decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?', finger: true },
-  { sel: '.pencase .pc-name', title: 'Portapenne diversi', text: 'Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni) e scegliere cosa fa il tasto della S Pen.' },
+  { sel: '.pencase', title: 'Il portapenne', text: 'Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.' },
+  { sel: '.ink-topbar .tb[aria-label^="Il dito"]', title: 'Penna o dito', text: 'Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?', finger: true },
+  { sel: '.pencase .pc-name', title: 'Portapenne diversi', text: 'Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.' },
   { sel: '.ink-topbar', title: 'La barra strumenti', text: 'Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.' },
-  { sel: '.ink-topbar [aria-label="Altro"]', title: 'Altri strumenti', text: 'Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.' },
+  { sel: '.ink-topbar [aria-label="Cerca uno strumento"]', title: 'Cerca uno strumento', text: 'Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.' },
+  { sel: '.ink-topbar [aria-label="Altro"]', title: 'Altri strumenti', text: 'Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.' },
   { sel: '.bar [aria-label="Esporta e condividi"]', title: 'Esporta e condividi', text: 'PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.' },
-  { title: 'Trucchi', text: 'Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo sposti, ridimensioni e copi. Buono studio!' },
+  { title: 'Trucchi', text: 'Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo (chiudi il giro) sposti, ridimensioni e copi. Buono studio!' },
 ];
 
 export default function Tutorial() {

@@ -529,7 +529,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items] }, pg.strokes);
         setSel({ strokes, items });
       } else if (d.item) {
-        const it = { ...d.item, x: cx - d.item.w / 2, y: cy - d.item.h / 2 };
+        // Something already there: the new object goes a little lower and to the right, not on top of it.
+        let x = cx - d.item.w / 2, y = cy - d.item.h / 2;
+        while ((pg.items ?? []).some((o) => Math.abs(o.x - x) < 12 && Math.abs(o.y - y) < 12)) { x += 28; y += 28; }
+        const it = { ...d.item, x, y };
         onChange({ ...pg, items: [...(pg.items ?? []), it] }, pg.strokes);
         setSel({ strokes: [], items: [it] });
       }

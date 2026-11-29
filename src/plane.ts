@@ -40,6 +40,7 @@ export function planeSvg(it: PageItem) {
   const sy = (v: number) => H - pad - ((v - y0) / (y1 - y0)) * (H - 2 * pad);
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="system-ui, sans-serif">`);
+  out.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="4" fill="#ffffff" stroke="#d5dbe3"/>`);
   const stx = niceStep(x1 - x0), sty = niceStep(y1 - y0);
   // grid
   for (let v = Math.ceil(x0 / stx) * stx; v <= x1 + 1e-9; v += stx) out.push(`<line x1="${sx(v)}" y1="${sy(y0)}" x2="${sx(v)}" y2="${sy(y1)}" stroke="#cfd6e0" stroke-width="0.6"/>`);

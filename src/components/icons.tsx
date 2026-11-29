@@ -41,14 +41,14 @@ export function PenArt({ kind, color }: { kind: Kind; color: string }) {
     case 'highlighter': return svg(<>{barrel(`color-mix(in srgb, ${c} 55%, ${body})`, 18)}<path d="M5 18 L19 18 L19 9 L5 13 Z" fill={body} stroke={edge} /><path d="M7 12.5 L17 9.5 L17 5 L7 9 Z" fill={c} opacity={0.9} /></>);
     case 'tape': return svg(<><circle cx={12} cy={34} r={10} fill={c} stroke={edge} /><circle cx={12} cy={34} r={4} fill={body} stroke={edge} /><path d="M2 34 L2 14 L9 14" fill="none" stroke={c} strokeWidth={4} /></>);
     case 'laser': return svg(<>{barrel('#3a3d44', 14)}<circle cx={12} cy={8} r={4.5} fill="#ff2b2b" opacity={0.35} /><circle cx={12} cy={8} r={2.2} fill="#ff2b2b" /><rect x={9} y={24} width={6} height={4} rx={1} fill="#ff2b2b" /></>);
-    case 'eraser': return svg(<><rect x={4} y={10} width={16} height={22} rx={3} fill="#f3f3f3" stroke={edge} /><rect x={4} y={28} width={16} height={32} rx={2} fill="#7aa7e0" stroke={edge} /></>);
+    case 'eraser': return svg(<><rect x={4} y={8} width={16} height={26} rx={4} fill="#f4a7b4" stroke={edge} /><rect x={3.5} y={30} width={17} height={30} rx={2} fill={body} stroke={edge} /><path d="M3.5 38 H20.5" stroke={edge} /></>);
     case 'lasso': return <span className="pen-art icon-art"><Lasso size={22} strokeWidth={1.75} /></span>;
   }
 }
 
 /** Size of the tool as a dot (bigger dot = thicker line), in the ink colour. */
-export function SizeDot({ mm, color, eraser }: { mm: number; color: string; eraser?: boolean }) {
-  const d = Math.max(3, Math.min(16, 3 + Math.log(mm / 0.1) / Math.log(200) * 13));
+export function SizeDot({ mm, color, eraser, px }: { mm: number; color: string; eraser?: boolean; px?: number }) {
+  const d = px ?? Math.max(3, Math.min(16, 3 + Math.log(mm / 0.1) / Math.log(200) * 13));
   const c = color === 'ink' || !color ? 'var(--text)' : color;
   return <span className="size-dot" style={{ width: d, height: d, ...(eraser ? { border: '1.5px solid var(--muted)' } : { background: c }) }} />;
 }
