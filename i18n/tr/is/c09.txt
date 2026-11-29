@@ -1,0 +1,127 @@
+0	Örugg mappa læst
+1	Opna öruggu möppuna
+2	Fingrafar ekki uppsett
+3	Ljóst
+4	Dökkt
+5	Grafít
+6	Lofnarblóm
+7	Sandur
+8	Vínrautt
+9	Slökkt
+10	Vægt
+11	Miðlungs
+12	Stjarna
+13	Hjarta
+14	Rangt
+15	Mikilvægt
+16	Spurning
+17	Hugmynd
+18	Teiknibóla
+19	Fáni
+20	Ör
+21	Skilafrestur
+22	Bros
+23	Áríðandi
+24	Markmið
+25	Efni
+26	Samantekt
+27	Venjuskráning
+28	Forgangur
+29	Dagsetning
+30	Lykilspurning / vandamál til að leysa
+31	Túlkun
+32	Aðgerðir
+33	Niðurstaða (í einni setningu)
+34	Mínar útskýringar
+35	Innkaupalisti
+36	Innkaup
+37	Dagbók
+38	Hvernig dagurinn gekk:⏎⏎
+39	Það sem ég er þakklátur fyrir:⏎⏎
+40	Fundargerð
+41	Fundur — {0}
+42	Þátttakendur:⏎⏎Umræðuefni:⏎⏎Ákvarðanir:⏎
+43	Vikuáætlun
+44	Helgi
+45	Greining — {0}
+46	Glósubók Tókýóháskóla
+47	Kennslustund — {0}
+48	Fyrirlestrarglósur
+49	Staðlað
+50	Mjög læsilegt
+51	Ávalt
+52	Glæsilegt
+53	Handskrifað
+54	Ritvél
+55	Handskriftargreining virkar í Android-forritinu.
+56	Pomodoro
+57	Auka-pomodoro
+58	Einbeiting (50/10)
+59	Djúpvinna (90/20)
+60	Grunnatriði
+61	Penni/fingur
+62	Blað
+63	Stækka
+64	Graf
+65	Mæling
+66	Nám og skjár
+67	Gluggi
+68	PDF-texti
+69	Áherslur
+70	Stækkunargler
+71	Lestur
+72	Tímamælir
+73	Ítalska
+74	Enska
+75	Spænska (Spánn)
+76	Franska
+77	Þýska
+78	Portúgalska (Portúgal)
+79	Hollenska
+80	Pólska
+81	Rúmenska
+82	Tékkneska
+83	Slóvakíska
+84	Ungverska
+85	Sænska
+86	Danska
+87	Norska
+88	Finnska
+89	Íslenska
+90	Gríska
+91	Búlgarska
+92	Króatíska
+93	Bosníska
+94	Serbneska
+95	Slóvenska
+96	Makedónska
+97	Albanska
+98	Úkraínska
+99	Hvítrússneska
+100	Rússneska
+101	Litháíska
+102	Lettneska
+103	Eistneska
+104	Írska
+105	Maltneska
+106	Katalónska
+107	Baskneska
+108	Galisíska
+109	Tyrkneska
+110	Hindí
+111	Bengalska
+112	Tamílska
+113	Úrdú
+114	Indónesíska
+115	Malasíska
+116	Filippseyska
+117	Taílenska
+118	Víetnamska
+119	Arabíska
+120	Persneska
+121	Hebreska
+122	Spænska (Rómanska Ameríka)
+123	Portúgalska (Brasilía)
+124	Evrópa
+125	Asía og Mið-Austurlönd
+126	Ameríka

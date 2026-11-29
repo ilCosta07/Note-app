@@ -1,0 +1,4 @@
+0	1 undirmappa
+1	one:{0} undirmappa|other:{0} undirmöppur
+2	 og 
+3	Innihaldið ({0}) fer {1}: engum glósum er eytt.

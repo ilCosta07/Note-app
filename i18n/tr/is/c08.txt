@@ -1,0 +1,140 @@
+0	Þú teiknar undirskriftina einu sinni (líka í Stillingar → Penni og skrift) og setur hana svo á glósur og PDF-skjöl með einu ýti, þegar valda svo þú getir fært hana og breytt stærðinni.
+1	Allir áherslumerktir kaflar glósunnar í einum lista, síanlegir eftir lit; í PDF-skjölum sést líka áherslumerkti textinn. Ýttu á kafla til að fara á síðuna hans.
+2	Reglustika, horn og gráðubogi
+3	Undir Meira → Mæling. Færðu þau með fingrinum, snúðu þeim með hringlaga hnappinum; penninn rennur eftir brúnunum fyrir beinar línur, nákvæm horn og boga. Hornið skiptir úr 45° í 30/60° með örvahnappinum.
+4	Minnismiðar, límmiðar, eigin myndir, tenglar á vefsíður eða myndskeið, tengill á síðu og líma.
+5	Skrifaðu stórt í reit neðst og strikið lendir smátt á síðunni; reiturinn færist sjálfur áfram.
+6	Sýnir aðeins síðurnar, án stika.
+7	Pomodoro, einbeiting eða eigin raðir með skrefum og nöfnum; sést áfram efst þótt þú skiptir um glósu.
+8	Texti, PDF og tengingar
+9	Kubbar
+10	Neðst í glósunni: texti, gátlisti, handskrift, tengill, tafla, kóði og vistuð vefsíða. Í kóða ýtirðu á heiti málsins til að leita að því (yfir 30, í flokkum, nýleg efst); langar línur brotna.
+11	Sniðinn texti
+12	Þegar þú skrifar texta birtist stika: letur (staðlað, mjög læsilegt, ávalt, bók, glæsilegt, handskrifað, ritvél), stærð, feitletrað, skáletrað, undirstrikað, yfirstrikað, litir, áherslupenni, jöfnun (vinstri, miðja, hægri, jafnað) og listar. Upphafsletur og -stærð velurðu í Stillingar → Útlit.
+13	Skrifaðu ofan á innfluttar síður; texti PDF-skjalsins er leitarhæfur og má afrita hann með því að velja hann með snörunni og ýta á Texti.
+14	Verkfærið „Fljótandi gluggi“ (undir Meira, eða ýttu á tengil): myndskeið frá YouTube, Vimeo eða Dailymotion, vefsíða, eða myndskeið eða hljóð úr tækinu verður í litlum glugga ofan á glósunni á meðan þú skrifar. Þú færir hann á stikunni, stækkar hann í horninu og minnkar í ræmu. Engu er hlaðið niður. Ef vefsíða helst auð sýnir hnappurinn með bókinni lesútgáfuna. Þú getur líka valið að tenglar opnist frekar í vafranum.
+15	Hnappurinn með línunum á stikunni (birtist í glósum með PDF-skjölum eða rafbókum): dragðu fingurinn eða pennann yfir textann og lítil stika birtist til að áherslumerkja, undirstrika eða yfirstrika hann í þeim lit sem þú vilt, afrita hann eða setja á minnismiða. Merkin raðast sjálf eftir textalínunum. Ýttu aftur á hnappinn (eða veldu penna) til að skrifa aftur.
+16	Texti úr handskrift og myndum
+17	Með snöru → Texti lestu handskrift (Android) eða texta myndar og bætir honum við glósuna.
+18	Með snöru → Tengja afritarðu tengingu við þann hluta eða tengdan útdrátt; límdu hann í aðra glósu úr Setja inn. Bakvísanir verða líka til.
+19	Flytja út og vernda
+20	Deilingartáknið í glósunni: PDF af allri glósunni (í raunstærð), síða sem mynd, Word, vefsíða, Markdown eða hreinn texti. PDF, Word og vefsíða halda letri, litum, feitletri, skáletri, undirstrikun, yfirstrikun, áherslum, jöfnun og listum.
+21	Valmynd ⋯ → Útgáfusaga: forritið geymir afrit á 10 mínútna fresti meðan þú vinnur (síðustu 30) og þú getur farið til baka.
+22	Faldar glósur varðar með PIN-númeri, lykilorði eða mynstri (líka fingrafari), dulkóðaðar ef vill. Stillt í Stillingar → Öryggi.
+23	Samstilling og öryggisafrit
+24	Með aðgangi eru glósurnar eins í síma, spjaldtölvu og tölvu. Auk þess geturðu vistað sjálfvirk öryggisafrit í tækinu eða flutt allt út í skrá.
+25	Að lána forritið
+26	Vinur getur notað forritið með eigin aðgangi: glósurnar haldast aðskildar en taka pláss á þjóni forritsins. Annars geturðu í Stillingar → Aðgangur → „Nota eigin þjón“ tengt ókeypis Supabase-verkefni hans með því að fylgja skrefunum þremur (uppsetningarskriftan er afrituð með einu ýti). Án aðgangs virkar forritið samt, aðeins á því tæki.
+27	Í Android-forritinu er það sem þú handskrifar lesið í bakgrunni og finnst með glósuleitinni, líka úr tölvunni. Í fyrsta skipti er greinirinn sóttur (um 20 MB). Í Stillingar → Penni og skrift sérðu stöðuna, getur prófað hann og látið lesa allar glósur aftur.
+28	Útlit og stillingar
+29	Þemu
+30	Grunnþemað er í grátónum. Til eru hlutlaus þemu (ljóst, dökkt, hvítt, grafít, svart, mikil birtuskil) og litrík, auk „Þitt þema“: veldu með litavalinu eða hex-kóða lit bakgrunns, spjalda, texta, hnappa og tákna.
+31	Gerir litina hlýrri í fjórum styrkleikum, jafnvel aðeins á kvöldin (20–7). Breytir ekki glósunum.
+32	Í fyrsta sinn sem þú opnar forritið á hverjum degi, stutt setning um nám. Slökkt á því í Stillingar → Útlit.
+33	Skipt í Sérsníða, Gögnin þín og Hjálp, með leit efst til að finna stillingu strax. Sjaldnar notaðir valkostir eru faldir undir „Fleiri valkostir“.
+34	skráin virðist ekki vera gilt PDF
+35	Les textann… {0}/{1}
+36	Lag 1
+37	Kúlupenni
+38	Límband (hylja og afhjúpa)
+39	Leysibendill
+40	Snara (velja)
+41	Skipta yfir í strokleður
+42	Skipta yfir í snöru
+43	Skipta yfir í áherslupenna
+44	Afturkalla síðustu aðgerð
+45	Aftur í fyrra verkfæri
+46	Glósur
+47	Kynningar
+48	Síða {0} af {1}…
+49	Glæra {0} af {1}…
+50	engar síður fundust í skránni
+51	Einlitt
+52	Rendur
+53	Doppur
+54	Rúður
+55	Sólarlag
+56	Haf
+57	Skógur
+58	Pappír
+59	Nótt
+60	Leður
+61	Autt
+62	Punktað
+63	Millimetrapappír
+64	Nótnastrengur
+65	Cornell
+66	Verkefni
+67	Venjur
+68	Stundaskrá
+69	Dagskipulag
+70	Vika
+71	Fótboltavöllur
+72	McKinsey-aðferðin
+73	Tókýóháskóli
+74	Fílabein
+75	Ferskja
+76	Lilla
+77	Ljósblátt
+78	Mynta
+79	Ljósgrátt
+80	Dökkgrátt
+81	Miðnæturblátt
+82	Krítartafla
+83	Vínrautt
+84	Rúður 5 mm
+85	Rúður 4 mm (litlar)
+86	Rúður 10 mm (stórar)
+87	Línur 8 mm með spássíu
+88	Punktar 5 mm
+89	Rúður á svörtu
+90	Tókýóháskóli (punktalínur)
+91	Óendanleg síða
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Ferningur
+103	Kynning 16:9
+104	Kynning 4:3
+105	Sérsniðið
+106	Eitt skref í einu: dagurinn í dag skiptir líka máli.
+107	Þú þarft ekki að vera fullkominn, heldur þrautseigur.
+108	Það sem þú lærir í dag er gjöf til þín á morgun.
+109	Tuttugu og fimm mínútna einbeiting er meira virði en þrjár klukkustundir af truflunum.
+110	Hver síða sem þú skilur er síða sem situr eftir.
+111	Mistök eru leiðin til að læra í raun.
+112	Byrjaðu á því erfiðasta: restin virðist þá auðveld.
+113	Hvatning kemur þér af stað, venja heldur þér gangandi.
+114	Útskýrðu með eigin orðum: það er besta leiðin til að skilja.
+115	Vel tekið hlé er hluti af náminu.
+116	Ekki bera þig saman við aðra: berðu þig saman við þig í gær.
+117	Litlar framfarir á hverjum degi skila miklum árangri.
+118	Ef eitthvað virðist ómögulegt, skiptu því í minni hluta.
+119	Að rifja upp í dag er að gleyma minna á morgun.
+120	Forvitni er besti hvati til að læra.
+121	Gerðu í dag það sem þú á morgun munt þakka þér fyrir.
+122	Einbeittu þér að einu: heilinn þakkar þér.
+123	Að læra er ekki að fylla ílát, heldur að kveikja eld.
+124	Sá sem spyr lærir tvöfalt.
+125	Teiknaðu, gerðu skýringarmyndir, litaðu: minnið elskar myndir.
+126	Leyndarmálið við að komast áfram er að byrja.
+127	Jafnvel tíu mínútur eru betri en ekkert.
+128	Allir sérfræðingar voru einu sinni byrjendur.
+129	Treystu á vinnu dagsins: árangurinn kemur.
+130	Leggðu símann frá þér í hálftíma: þú munt finna muninn.
+131	Góður svefn er hluti af undirbúningnum.
+132	Að skilja er betra en að læra utan að.
+133	Erfiði dagsins er öryggi morgundagsins í prófinu.
+134	Lestu glósurnar þínar eins og þú ættir að útskýra þær fyrir vini.
+135	Fagnaðu líka litlu sigrunum.
+136	Í hvert skipti sem þú ferð úr forritinu
+137	Eftir 30 sekúndur
+138	Eftir 1 mínútu
+139	Eftir 5 mínútur

@@ -1,0 +1,14 @@
+0	{0} - síða {1}
+1	Síða {0} sem mynd
+2	Allt ({0})
+3	 — ýttu aftur fyrir valkosti
+4	Aðdráttur frá {0}% til {1}%. Með tveimur fingrum á blaðinu byrjar aðdrátturinn frá punktinum milli fingranna.
+5	Valda lagið er aðeins til á síðu {0}: á hinum síðunum skrifarðu á Lag 1.
+6	Lag {0}
+7	Aðeins á þessari síðu ({0})
+8	Síða {0}: bættu við plássi til að skrifa út fyrir brún blaðsins. Í útfluttu PDF-skjali verður síðan stærri.
+9	Aukapláss: {0} cm til hægri, {1} cm fyrir neðan
+10	Nota á allar {0} síðurnar
+11	 · {0} glósur lesnar
+12	· skref {0} af {1}
+13	Samtals: {0} mínútur

@@ -1,0 +1,2 @@
+0	{0} · vistuð {1}
+1	Ekki tókst að sækja letrið ({0}). Bókin opnast samt, en sumum stöfum verður skipt út fyrir „?“.

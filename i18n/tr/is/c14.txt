@@ -1,0 +1,2 @@
+0	Opnaðu {0} í verkefninu, límdu skriftuna hér fyrir neðan og ýttu á {1}.
+1	Í {0} skaltu afrita vistfang verkefnisins og {1}-lykilinn og líma þau hér.
