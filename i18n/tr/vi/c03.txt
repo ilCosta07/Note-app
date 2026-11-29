@@ -1,0 +1,133 @@
+0	Bút chì
+1	Bút dạ quang
+2	Băng dính
+3	Laser
+4	Lasso
+5	Tẩy
+6	Tự động
+7	Tự động (đen / trắng)
+8	Xóa những gì
+9	Chỉ chỗ tôi đi qua
+10	Cả nét
+11	Thêm màu
+12	Mã hex của màu
+13	Độ dày
+14	Độ mờ đục:
+15	Độ mờ đục
+16	Độ dày như nhau ở mọi mức thu phóng
+17	Theo điểm ảnh màn hình
+18	Theo mm trên giấy: to lên khi phóng to
+19	Lực nhấn bút
+20	Nhấn mạnh hơn thì nét rộng hơn
+21	Độ nghiêng bút
+22	Bút nghiêng = nét rộng hơn
+23	Chưa phát hiện trên thiết bị này
+24	Nhân bản
+25	Bỏ khỏi hộp bút
+26	Tắt
+27	Nhẹ
+28	Vừa
+29	Mạnh
+30	Tên hộp bút mới
+31	Hộp bút mới
+32	Tên mới của hộp bút
+33	Xóa hộp bút “{0}”?
+34	Hộp bút của bạn
+36	Nút S Pen
+37	Trong “{0}”
+38	Nét mượt hơn (ổn định)
+39	Bố cục
+40	Ngang
+41	Dọc
+42	Khi bạn giữ nút
+43	Nhấn một lần / lần nữa
+45	+ 5 cm bên phải
+46	+ 5 cm bên dưới
+50	Bỏ khoảng trống thêm
+52	Giấy ghi chú
+53	Nhãn dán
+54	Liên kết
+55	Địa chỉ trang hoặc video
+56	Liên kết đến trang hoặc video
+57	Ghi chú
+58	tr. {0}
+59	Đã sao chép liên kết đến trang này: dán vào ghi chú khác qua Chèn.
+60	Sao chép liên kết đến trang này
+61	Dán liên kết
+62	Dán đoạn trích có liên kết
+63	Ảnh hoặc nhãn dán của bạn
+64	Dán
+65	Để di chuyển, đổi kích thước, xoay hoặc xóa một đối tượng, hãy chọn nó bằng lasso.
+66	ngón tay bút lòng bàn tay viết
+67	cửa sổ video youtube trang web hình trong hình phim vlc
+68	văn bản pdf chọn gạch chân gạch ngang tô sáng sao chép
+69	tìm kiếm tìm
+70	quay lại hoàn tác
+71	hình thu nhỏ trang thanh bên
+72	lưới thứ tự trang
+73	Ví dụ: tẩy, thước, đồ thị…
+74	Tên công cụ
+75	Không có công cụ nào tên như vậy.
+76	Xem trước
+77	Tiêu đề, tóm tắt và hình ảnh (như Wikipedia)
+78	Nút
+79	Một nút với chữ của bạn
+80	Liên kết ngắn
+81	Chỉ chữ, có gạch chân
+82	Liên kết đầy đủ
+83	Toàn bộ địa chỉ
+84	Video hoặc trang ở lại trong một cửa sổ nhỏ phía trên ghi chú khi bạn viết: kéo thanh để di chuyển, kéo góc để phóng to và thu nhỏ thành một dải. Không tải gì xuống.
+85	Địa chỉ của video (YouTube, Vimeo…) hoặc trang
+86	Địa chỉ cần mở
+87	Mở trong cửa sổ
+88	Video hoặc âm thanh từ thiết bị
+89	Liên kết trong ghi chú được mở
+90	Trong cửa sổ nổi
+91	Trong trình duyệt
+92	Nhập địa chỉ, hoặc trước tiên hãy sao chép liên kết đến một ghi chú.
+93	Địa chỉ, hoặc để trống cho “{0}”
+94	Địa chỉ
+95	Tiêu đề (không bắt buộc: tôi sẽ lấy từ trang)
+96	Chữ hiển thị (không bắt buộc)
+97	Chữ của liên kết
+98	Tóm tắt…
+99	Mở
+101	Đang đọc trang…
+102	Chèn liên kết
+103	Góc phần tư
+104	1 góc phần tư
+105	2 góc phần tư
+106	4 góc phần tư
+107	Tự do, để vẽ
+108	Có bảng dữ liệu
+109	Ghi giá trị x và y vào bảng: các điểm hiện trên đồ thị. Bạn vẫn có thể viết lên đó bằng bút.
+110	Trục và lưới: tự vẽ hàm số bằng bút.
+111	Dùng lasso để di chuyển hoặc phóng to.
+112	Chèn mặt phẳng tọa độ
+113	Đồ thị không còn nữa.
+114	Tên trục x
+115	Tên trục y
+116	x của điểm {0}
+117	y của điểm {0}
+118	Bỏ điểm
+119	Thêm điểm
+120	Nối các điểm bằng đường thẳng
+121	Đến
+122	Giá trị lớn nhất trên các trục
+123	x lớn nhất
+124	y lớn nhất
+125	Khớp trục với dữ liệu
+126	Vẽ chữ ký của bạn: tôi sẽ lưu lại, sau đó bạn đặt nó chỉ bằng một chạm, cả trên PDF. Bạn tìm thấy nó ở Cài đặt → Bút và viết.
+127	Đặt chữ ký lên trang
+128	Vẽ lại chữ ký
+129	Nó hiện ở giữa màn hình, đã được chọn: kéo đến chỗ cần và đổi kích thước.
+130	Dữ liệu
+131	Liên kết
+132	Mở liên kết
+133	Bỏ liên kết?
+134	Bỏ liên kết
+135	Ghi chú riêng tư
+136	Không có tiêu đề
+137	Mở bên cạnh
+138	Đóng thẻ
+139	PIN sai

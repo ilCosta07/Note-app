@@ -1,0 +1,133 @@
+0	Lapis
+1	Highlighter
+2	Tape
+3	Laser
+4	Lasso
+5	Pambura
+6	Awtomatiko
+7	Awtomatiko (itim / puti)
+8	Ano ang binubura
+9	Kung saan lang ako dumaan
+10	Ang buong guhit
+11	Higit pang kulay
+12	Hex code ng kulay
+13	Kapal
+14	Opacity:
+15	Opacity
+16	Parehong kapal sa anumang zoom
+17	Sa pixel ng screen
+18	Sa mm sa papel: lumalaki kasabay ng zoom
+19	Diin ng pen
+20	Kapag mas madiin, lumalapad ang linya
+21	Hilig ng pen
+22	Nakahilig na pen = mas malapad na guhit
+23	Hindi pa natutukoy sa device na ito
+24	I-duplicate
+25	Alisin sa lalagyan ng pen
+26	Naka-off
+27	Mahina
+28	Katamtaman
+29	Malakas
+30	Pangalan ng bagong lalagyan ng pen
+31	Bagong lalagyan ng pen
+32	Bagong pangalan ng lalagyan ng pen
+33	Burahin ang lalagyan ng pen na “{0}”?
+34	Ang mga lalagyan mo ng pen
+36	Button ng S Pen
+37	Sa “{0}”
+38	Mas makinis na guhit (stabilization)
+39	Ayos
+40	Pahalang
+41	Patayo
+42	Habang pinipindot mo
+43	Pindutin nang isang beses / muli
+45	+ 5 cm sa kanan
+46	+ 5 cm sa ibaba
+50	Alisin ang dagdag na espasyo
+52	Sticky note
+53	Mga sticker
+54	Mga link
+55	Address ng page o video
+56	Link sa isang page o video
+57	Tala
+58	p. {0}
+59	Nakopya ang link sa page na ito: i-paste ito sa ibang tala mula sa Ipasok.
+60	Kopyahin ang link sa page na ito
+61	I-paste ang link
+62	I-paste ang sipi na may link
+63	Sariling larawan o sticker
+64	I-paste
+65	Para ilipat, baguhin ang laki, paikutin o burahin ang isang bagay, piliin ito gamit ang lasso.
+66	daliri pen palad pagsulat
+67	window video youtube page web picture in picture pelikula vlc
+68	teksto pdf piliin salungguhitan guhitan i-highlight kopyahin
+69	hanapin
+70	bumalik i-undo
+71	thumbnail mga page sidebar
+72	grid ayos ng mga page
+73	Hal. pambura, ruler, graph…
+74	Pangalan ng tool
+75	Walang tool na may ganoong pangalan.
+76	Preview
+77	Pamagat, buod at larawan (gaya ng Wikipedia)
+78	Button
+79	Button na may teksto mo
+80	Maikling link
+81	Teksto lang, may salungguhit
+82	Buong link
+83	Ang buong address
+84	Nananatili ang isang video o page sa maliit na window sa ibabaw ng tala habang nagsusulat ka: ilipat ito sa bar, palakihin sa sulok at paliitin hanggang maging piraso. Walang dina-download.
+85	Address ng isang video (YouTube, Vimeo…) o page
+86	Address na bubuksan
+87	Buksan sa window
+88	Video o audio mula sa device
+89	Bumubukas ang mga link sa tala
+90	Sa lumulutang na window
+91	Sa browser
+92	Mag-type ng address, o kopyahin muna ang link sa isang tala.
+93	Address, o iwanang blangko para sa “{0}”
+94	Address
+95	Pamagat (opsyonal: kukunin ko sa page)
+96	Tekstong ipapakita (opsyonal)
+97	Teksto ng link
+98	Buod…
+99	Buksan
+101	Binabasa ang page…
+102	Ipasok ang link
+103	Mga kuwadrante
+104	1 kuwadrante
+105	2 kuwadrante
+106	4 na kuwadrante
+107	Malaya, para gumuhit
+108	May talahanayan ng datos
+109	Isulat ang mga value ng x at y sa talahanayan: lalabas ang mga punto sa graph. Puwede ka pa ring sumulat dito gamit ang pen.
+110	Mga axis at grid: ikaw mismo ang gumuhit ng function gamit ang pen.
+111	Gamitin ang lasso para ilipat o palakihin ito.
+112	Ipasok ang Cartesian plane
+113	Wala na ang graph.
+114	Pangalan ng x axis
+115	Pangalan ng y axis
+116	x ng punto {0}
+117	y ng punto {0}
+118	Alisin ang punto
+119	Magdagdag ng punto
+120	Pagdugtungin ang mga punto ng linya
+121	Hanggang
+122	Pinakamataas na value sa mga axis
+123	Pinakamalaking x
+124	Pinakamalaking y
+125	Iakma ang mga axis sa datos
+126	Iguhit ang pirma mo: ise-save ko ito at pagkatapos ay ilalagay mo ito sa isang tap, pati sa mga PDF. Makikita mo ito sa Mga Setting → Pen at pagsulat.
+127	Ilagay ang pirma sa page
+128	Iguhit muli ang pirma
+129	Lalabas ito sa gitna ng screen, nakapili na: i-drag ito kung saan kailangan at baguhin ang laki.
+130	Datos
+131	Link
+132	Buksan ang link
+133	Alisin ang link?
+134	Alisin ang link
+135	Pribadong tala
+136	Walang pamagat
+137	Buksan sa tabi
+138	Isara ang tab
+139	Maling PIN
