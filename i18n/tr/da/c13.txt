@@ -1,0 +1,4 @@
+0	1 sektion
+1	{0} sektioner
+2	Omdøb “{0}”
+3	Uden adresse fører linket til den kopierede note: “{0}”.

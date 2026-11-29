@@ -1,0 +1,14 @@
+0	{0} - side {1}
+1	Side {0} som billede
+2	Alle ({0})
+3	 — tryk igen for muligheder
+4	Zoom fra {0} % til {1} %. Med to fingre på arket starter zoomen fra punktet mellem fingrene.
+5	Det valgte lag findes kun på side {0}: på de andre sider skriver du på Lag 1.
+6	Lag {0}
+7	Kun på denne side ({0})
+8	Side {0}: tilføj plads til at skrive ud over arkets kant. I den eksporterede PDF bliver siden større.
+9	Ekstra plads: {0} cm til højre, {1} cm nedenunder
+10	Anvend på alle {0} sider
+11	 · {0} noter læst
+12	· trin {0} af {1}
+13	I alt: {0} minutter

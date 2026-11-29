@@ -1,0 +1,4 @@
+0	1 undermapp
+1	{0} undermappar
+2	 och 
+3	Innehållet ({0}) flyttas {1}: inga anteckningar raderas.

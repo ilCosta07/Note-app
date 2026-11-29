@@ -1,0 +1,2 @@
+0	{0} · gemt {1}
+1	Skrifttyperne kan ikke downloades ({0}). Bogen åbner alligevel, men nogle bogstaver erstattes af “?”.
