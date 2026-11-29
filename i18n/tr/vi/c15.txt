@@ -1,0 +1,2 @@
+0	{0} · đã lưu ngày {1}
+1	Không tải được phông chữ ({0}). Sách vẫn mở được, nhưng một số chữ sẽ bị thay bằng "?".

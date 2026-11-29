@@ -1,0 +1,4 @@
+0	1 thư mục con
+1	{0} thư mục con
+2	 và 
+3	Nội dung bên trong ({0}) sẽ chuyển {1}: không ghi chú nào bị xóa.

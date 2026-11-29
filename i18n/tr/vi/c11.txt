@@ -1,0 +1,14 @@
+0	{0} - trang {1}
+1	Trang {0} dưới dạng ảnh
+2	Tất cả ({0})
+3	 — chạm lại để xem tùy chọn
+4	Thu phóng từ {0}% đến {1}%. Khi dùng hai ngón tay trên giấy, thu phóng bắt đầu từ điểm giữa hai ngón tay.
+5	Lớp đang chọn chỉ có ở trang {0}: ở các trang khác bạn viết trên Lớp 1.
+6	Lớp {0}
+7	Chỉ trên trang này ({0})
+8	Trang {0}: thêm khoảng trống để viết ra ngoài mép giấy. Trong PDF đã xuất, trang sẽ lớn hơn.
+9	Khoảng trống thêm: {0} cm bên phải, {1} cm bên dưới
+10	Áp dụng cho cả {0} trang
+11	 · đã đọc {0} ghi chú
+12	· bước {0} / {1}
+13	Tổng: {0} phút
