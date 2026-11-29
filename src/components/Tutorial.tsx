@@ -11,7 +11,7 @@ interface Step { sel?: string; title: string; text: string; finger?: boolean }
 
 const LIST_TOUR: Step[] = [
   { title: 'Benvenuto in Note', text: 'Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.' },
-  { sel: '.fab', title: 'Il pulsante +', text: 'Da qui crei tutto. “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Checklist, “Nuova nota…” per scegliere foglio, testo, modello o agenda, e “Importa file” per PDF, Word, PowerPoint e immagini.' },
+  { sel: '.fab', title: 'Il pulsante +', text: 'Da qui crei tutto. “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Checklist, “Nuova nota…” per scegliere foglio, testo, modello o agenda, e “Importa file” per PDF, e-book, Word, PowerPoint e immagini.' },
   { sel: '.bar [aria-label^="Nuova cartella"], .bar [aria-label^="Nuova sottocartella"]', title: 'Cartelle e quaderni', text: 'Crea cartelle con colore, icona e copertina, anche una dentro l’altra (come quaderni con le sezioni).' },
   { sel: '.bar .search', title: 'Cerca', text: 'Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano.' },
   { sel: '.bar [aria-label="Impostazioni"]', title: 'Impostazioni', text: 'Tema, foglio della Nota rapida, penna o dito, barra strumenti, sicurezza e backup. In “Aiuto” trovi la guida di tutte le funzioni e puoi rivedere questo tutorial.' },

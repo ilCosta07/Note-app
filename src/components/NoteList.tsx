@@ -117,10 +117,11 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     try {
       let n: Note;
       if (file.type === 'application/pdf' || name.endsWith('.pdf')) { const { pdfNote } = await import('../importers'); n = await pdfNote(file, file.name, setBusy); }
+      else if (/\.(epub|mobi|azw3?|prc|fb2|html?|xhtml)$/.test(name)) { const { ebookNote } = await import('../ebook'); n = await ebookNote(file, setBusy); }
       else if (name.endsWith('.docx') || name.endsWith('.pptx')) { const { importOffice } = await import('../officeimport'); n = await importOffice(file, setBusy); }
       else if (file.type.startsWith('image/')) { const { imageNote } = await import('../importers'); n = await imageNote(file, file.name); }
       else if (file.type.startsWith('text/') || /\.(txt|md)$/.test(name)) { const { textNote } = await import('../importers'); n = textNote(await file.text(), file.name.replace(/\.[^.]+$/, '')); }
-      else throw new Error('questo tipo di file non è supportato (PDF, Word, PowerPoint, immagini o testo)');
+      else throw new Error('questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)');
       setBusy('');
       await create('text', undefined, n);
     } catch (e) {
@@ -178,7 +179,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {editFolder && <FolderSheet folder={editFolder} notes={all} onClose={() => setEditFolder(null)} onDeleted={() => { setEditFolder(null); go({ name: 'list', folder: editFolder.parent ?? undefined }); }} />}
 
       <input ref={fileInput} type="file" hidden
-        accept="application/pdf,.pdf,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
+        accept="application/pdf,.pdf,.epub,.mobi,.azw,.azw3,.prc,.fb2,.html,.htm,.xhtml,application/epub+zip,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
         onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
       {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
@@ -255,7 +256,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">Nota rapida<small>{sheetLabel()}</small></span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
                 <button onClick={() => setMenu('new')}><Plus size={20} /><span className="mi">Nuova nota…<small>A mano con un altro foglio, testo, modello, agenda</small></span></button>
-                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa file<small>PDF, Word, PowerPoint, immagini, testo</small></span></button>
+                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa file<small>PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo</small></span></button>
               </>
             )}
             {menu === 'new' && (

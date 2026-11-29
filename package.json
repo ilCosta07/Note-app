@@ -30,6 +30,8 @@
     "dexie-react-hooks": "^1.1.7",
     "docx": "^9.5.0",
     "docx-preview": "^0.3.3",
+    "fflate": "^0.8.2",
+    "foliate-js": "^1.0.1",
     "highlight.js": "^11.10.0",
     "html-to-image": "^1.11.11",
     "lucide-react": "^0.460.0",
