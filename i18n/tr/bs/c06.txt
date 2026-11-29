@@ -1,0 +1,131 @@
+0	Ono što pišeš rukom čita se na uređaju i može se pronaći pretraživanjem bilješki. Prvi put aplikacija preuzima prepoznavač (oko 20 MB, treba internet).
+1	Čitam rukopis… (na čekanju: {0})
+2	Greška: {0}
+3	one:{0} bilješka na čekanju|few:{0} bilješke na čekanju|other:{0} bilješki na čekanju
+4	Isprobaj prepoznavanje
+5	Isprobavam… (prvi put se preuzima prepoznavač)
+6	Radi: pročitao sam „{0}”
+7	Prepoznavač odgovara, ali nije ništa pročitao
+8	Ne radi: 
+9	Isprobaj
+10	Ponovo pročitaj sve rukom pisane bilješke
+11	Ponovo čitam sve bilješke u pozadini: možeš nastaviti koristiti aplikaciju.
+12	Ponovo pročitaj
+13	List koji koristi + → Brza bilješka. Važi na svim tvojim uređajima.
+14	Nacrtaj ga jednom: zatim ga alatom Potpis stavljaš na bilješke i PDF-ove.
+15	Potpis sačuvan
+16	Izbrisati sačuvani potpis?
+17	Nacrtaj svoj potpis
+18	one:Uvezena je {0} bilješka.|few:Uvezene su {0} bilješke.|other:Uvezeno je {0} bilješki.
+19	Nevažeća datoteka.
+20	Sve bilješke u jednoj datoteci
+21	Za čuvanje posebno ili premještanje. Bilješke iz sigurnog foldera nisu uključene.
+22	Izvezi
+23	Uvezi
+24	Novi PIN (od 4 do 8 cifara)
+25	PIN mora imati od 4 do 8 cifara.
+26	Ponovi PIN
+27	PIN-ovi se ne podudaraju.
+28	PIN postavljen
+29	Privatne bilješke zaštićene kodom.
+30	Privatne bilješke, skrivene s liste i iz pretraživanja, zaštićene PIN-om, lozinkom ili uzorkom. Nakon postavljanja ova stavka nestaje odavde, osim ako ne odabereš da se prikazuje.
+31	Postavi
+32	Neobavezno, samo na ovom uređaju: aplikacija traži PIN pri pokretanju i nakon minute izvan aplikacije.
+33	Promijeni PIN
+34	PIN uklonjen
+35	Ukloni PIN
+36	Postavi PIN
+37	Opasna zona
+38	Sinhronizacija u toku…
+39	Adresa mora izgledati kao https://xxxx.supabase.co
+40	Koristiti ovaj server? Aplikacija se ponovo pokreće. Nakon prijave bilješke s ovog uređaja prenose se tamo.
+41	Koristi
+42	Vratiti se na server aplikacije? Aplikacija se ponovo pokreće.
+43	Vrati se
+44	Sada koristiš vlastiti server: {0}
+45	Sada koristiš server aplikacije.
+46	Za onoga ko posuđuje aplikaciju: s vlastitim besplatnim projektom Supabase njegove bilješke ostaju odvojene i ne zauzimaju prostor na tvom.
+47	Na supabase.com napravi račun i novi projekat (besplatno).
+56	Skripta kopirana: zalijepi je u SQL Editor u Supabaseu.
+57	Kopiraj skriptu za postavljanje
+58	Adresa servera
+59	Ključ publishable
+60	Koristi ovaj server
+61	Vrati se na server aplikacije
+62	Sinhronizacija
+63	Prijavljen kao
+64	Sinhronizuj sada
+65	Odjaviti se? Bilješke ostaju na ovom uređaju.
+66	Odjava
+67	Prijava
+68	S istim računom na mobitelu, tabletu i računaru imaš iste bilješke svuda. Bilješke koje su već ovdje prenose se.
+69	E-pošta
+70	Lozinka (najmanje 6 znakova)
+71	Unesi e-poštu i lozinku od najmanje 6 znakova.
+72	Račun je napravljen. Potvrdi adresu linkom koji si dobio e-poštom, zatim se vrati ovdje i dodirni Prijava.
+73	Napravi račun
+74	Koristi vlastiti server (za posudbu aplikacije)
+75	Pogrešna e-pošta ili lozinka.
+76	Prvo moraš potvrditi e-poštu linkom koji si dobio.
+77	Račun s ovom e-poštom već postoji: koristi Prijava.
+78	Pravljenje novih računa je isključeno.
+79	Nema veze.
+80	Baza podataka još nije postavljena (nedostaje tabela bilješki).
+81	Sigurni folder je resetovan. Možeš postaviti novi.
+82	Resetuj sigurni folder
+83	Resetuj sigurni folder
+84	ako postoji sigurni folder, sve njegove bilješke (šifrirane ili ne) trajno se brišu s ovog uređaja i sa servera za sinhronizaciju, a njegov kod se briše. Ostale bilješke ostaju netaknute. Ostali uređaji ih brišu pri sljedećoj sinhronizaciji. Rezervne kopije koje si sačuvao izvan aplikacije ne sadrže bilješke iz sigurnog foldera.
+85	Za potvrdu upiši
+86	IZBRIŠI
+87	Izbriši sve i resetuj
+88	Dodiri na rukom pisanim stranicama
+89	Brzi dodir prstima, bez povlačenja. Važe samo na ovom uređaju.
+90	Dodir s dva prsta
+91	Dodir s tri prsta
+92	Dvostruki dodir jednim prstom
+93	Dvostruki dodir radi kad prst ne crta (dakle kad koristiš olovku).
+94	Slobodno pomjeranje
+95	Stranica se može pomjeriti preko rubova
+96	Kopija svih bilješki sačuvana na uređaju.
+97	Dostupno u aplikacijama za Android i Windows.
+98	Automatska rezervna kopija uključena
+99	Svaki dan
+100	Svake sedmice
+101	Kopije koje se čuvaju
+102	Zadnja kopija: {0}{1}
+103	 · u {0}
+104	Još nema kopije.
+105	Bilješke iz sigurnog foldera nisu uključene.
+106	Kopija sačuvana u 
+107	Napravi kopiju sada
+108	Crna
+109	Tamnoplava
+110	Plava
+111	Počni ispočetka
+112	Sačuvaj potpis
+113	Podvuci
+114	Precrtaj
+115	Kopiraj tekst
+116	Tekst na ljepljivu bilješku
+117	Istakni bojom
+118	Podvuci bojom
+119	Precrtaj bojom
+120	Prepoznati tekst
+121	Čitam tekst… (prvi put se preuzimaju podaci jezika)
+122	Stavi na ljepljivu bilješku
+123	Dodaj u bilješku kao tekst
+125	 · zatim: {0} {1} min
+126	Nastavi
+127	Pauza
+128	Sljedeći korak
+129	Zaustaviti tajmer?
+130	Zaustavi
+131	Prilagođeni tajmer
+132	Naziv (npr. Učenje fizike)
+133	Naziv koraka
+134	Minute
+135	Učenje
+136	Ukloni korak
+137	Ponavljaj niz
+138	Sačuvaj i pokreni
+139	Sačuvaj
