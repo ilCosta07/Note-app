@@ -1,0 +1,140 @@
+0	Maling password
+1	Sinusuri…
+2	Paano bubukas ang folder (pumili ng isa o higit pa)
+3	Pindutin nang matagal nang 2 segundo ang pamagat na “Note” sa pangunahing screen
+4	I-tap nang 5 beses nang sunud-sunod ang pamagat na “Note”
+5	Mag-type ng code sa paghahanap
+6	Code na ita-type sa paghahanap
+7	Ipakita ang folder (icon sa pangunahing screen): hindi ito nakatago
+8	Pumili ng kahit isang paraan, kung hindi ay hindi mo na ito mabubuksan.
+9	I-lock muli ang folder
+10	Awtomatikong i-encrypt ang mga bagong tala sa folder
+11	Hindi magkatugma ang dalawang code: subukan muli.
+12	Bagong ligtas na folder
+13	Hindi lumalabas sa listahan o sa paghahanap ang mga tala sa ligtas na folder. Para makita ang mga ito, kailangan mo ang code na pipiliin mo rito. Walang ibang makakabasa ng mga naka-encrypt na tala, kahit ang server:
+14	kapag nakalimutan mo ang code, hindi na ito mababawi
+15	Code sa pag-unlock
+16	Ulitin para kumpirmahin
+17	Iguhit ang pattern
+18	Pumili ng PIN (hindi bababa sa 4 na digit)
+19	Pumili ng password (hindi bababa sa 4 na character)
+20	Pumili muna ng kahit isang paraan para buksan ang folder.
+21	Hindi magkatugma ang dalawang code.
+22	Napalitan ang code. Na-update ang {0} naka-encrypt na tala.
+23	Burahin ang ligtas na folder at LAHAT ng tala nito? Hindi na ito maibabalik.
+24	Mga setting ng ligtas na folder
+25	Ulitin ang bagong code
+26	Bagong code
+27	Bago
+28	Burahin ang ligtas na folder
+29	Buksan gamit ang fingerprint
+30	Ilagay ang code ng folder para i-link ito sa fingerprint
+31	Maling code
+32	Kopyahin
+33	I-cut
+34	I-edit ang teksto
+35	Kilalanin ang teksto
+36	I-link
+37	Tapos na
+38	Tapusin ang pagpili
+39	Kopyahin ang link sa bahaging ito
+40	Kopyahin bilang naka-link na sipi
+41	Itsura
+42	Tema at mga kulay, blue light filter, mga font ng teksto
+43	Pen at pagsulat
+44	Pen o daliri, button ng S Pen, lasso, mabilis na tala, pirma
+45	Toolbar
+46	Aling mga tool ang ipapakita at saan
+47	Mga galaw ng daliri
+48	Pag-tap gamit ang dalawa o tatlong daliri, double tap
+49	Account at pag-sync
+50	Parehong mga tala sa phone, tablet at PC
+51	Mga awtomatikong backup, pag-export at pag-import
+52	Seguridad
+53	Ligtas na folder, lock ng app
+54	Tulong
+55	Tutorial at gabay sa lahat ng feature
+56	Wika ng app
+57	wika language idioma langue sprache lingua
+58	Tema
+59	Ang tema mo (sariling mga kulay)
+60	Blue light filter
+61	Font at laki ng teksto
+62	Mga alpabeto para sa e-book
+63	Pen o daliri
+64	Lasso: ano ang pinipili
+65	Pagkilala sa sulat-kamay
+66	Papel ng mabilis na tala
+67	Awtomatikong backup
+68	I-export o i-import ang lahat ng tala
+69	PIN ng app
+70	Tutorial
+71	Maghanap ng setting
+72	I-clear ang paghahanap
+73	Walang nahanap na setting.
+74	I-customize
+75	Ang data mo
+76	Lock ng app
+77	 (build {0})
+78	 (development)
+79	Isang maikling guided tour: lalagyan ng pen, toolbar, button na +.
+80	Panoorin muli ang tutorial
+81	Hindi nagbabago ang kulay ng mga papel kasabay ng tema.
+82	Neutral
+83	Makulay
+84	Ang tema mo
+85	Background
+86	Sa likod ng mga listahan at tala
+87	Mga panel
+88	Mga sulat
+89	Mga button
+90	Mga icon
+91	Mga icon ng button
+92	Batayan
+93	Maliwanag o madilim: ito ang nagpapasya sa kulay ng mga sticky note at ng code
+94	Maliwanag
+95	Madilim
+96	Ibalik ang mga halimbawang kulay
+97	Piliin ang kulay: {0}
+98	Hex code: {0}
+99	Mas maiinit na kulay, mas magaan sa mata. Hindi nito binabago ang mga tala.
+100	Sa gabi lang
+101	Mula 8 ng gabi hanggang 7 ng umaga
+102	Tekstong tinipa gamit ang keyboard
+103	Panimulang font at laki; sa bawat tala, puwede mo itong baguhin at gumamit ng bold, mga kulay at alignment.
+104	Ganito ang magiging itsura ng mga tala mo.
+105	Isang kasabihan tungkol sa pag-aaral
+106	Sa unang beses na buksan mo ang app bawat araw
+107	Mapapalitan din agad mula sa unang button ng toolbar. Sa device na ito lang ito may bisa.
+108	Sumusulat ako gamit ang pen
+109	Sumusulat din ako gamit ang daliri
+110	Sumusulat ang daliri; gumamit ng dalawang daliri para mag-scroll.
+111	Nag-i-scroll at nag-zoom ang daliri, walang marka ang palad.
+112	Ano ang ginagawa nito
+113	Sa lalagyan ng pen na “{0}”
+114	Subukan: pindutin nang matagal ang button at idikit ang pen dito.
+115	Napindot ang button: natanggap ✓
+116	Binitawan ang button ✓
+117	Hindi gumagana?
+118	Kapag bumukas ang menu ng S Pen ng Samsung, i-off ang “Air command” sa Settings ng Android → Mga advanced na feature → S Pen.
+119	Pumipili ang lasso kapag isinara mo ang ikot.
+120	Pati ang bahagyang nahahawakan nito
+121	Ang nasa loob lang
+122	Palitan ang wika? Magre-restart ang app (hindi magbabago ang mga tala).
+123	Palitan
+124	Ang bawat wika ay isang maliit na hiwalay na file, na nilo-load lang kapag pinili mo. Mananatili ang mga tala mo kung paano mo isinulat.
+125	Awtomatiko: {0}
+126	Maghanap ng wika
+127	Awtomatiko
+128	Wika ng device: {0}
+129	{0} MB
+130	{0} KB
+131	Latin na alpabeto lang ang laman ng app. Kapag nagbukas ka ng libro sa ibang sulat, dina-download lang nito ang mga character na kailangan ng librong iyon at itinatago rito. Ang Arabic, Hebrew, Hindi, Thai at mga katulad na sulat ay gumagamit ng mga font na nasa device na.
+132	Mga na-download na alpabeto: {0}
+133	Sa device: {0}
+134	Buo: mga {0}
+135	Nabigo ang pag-download: 
+136	Nagda-download…
+137	I-download
+138	Sulat-kamay sa paghahanap
+139	Binabasa ang sulat-kamay sa Android app (sa phone o tablet) at pagkatapos ay mahahanap din ito rito gamit ang paghahanap.

@@ -1,0 +1,140 @@
+0	Kata sandi salah
+1	Memeriksa…
+2	Cara folder dibuka (pilih satu atau lebih)
+3	Tahan judul “Note” di layar utama selama 2 detik
+4	Ketuk judul “Note” 5 kali berturut-turut
+5	Ketik kode di pencarian
+6	Kode untuk diketik di pencarian
+7	Tampilkan folder (ikon di layar utama): tidak disembunyikan
+8	Pilih minimal satu cara, kalau tidak kamu tidak bisa membukanya lagi.
+9	Kunci lagi folder
+10	Enkripsi otomatis catatan baru di folder
+11	Kedua kode tidak cocok: coba lagi.
+12	Folder aman baru
+13	Catatan di folder aman tidak muncul di daftar maupun di pencarian. Untuk melihatnya, perlu kode yang kamu pilih di sini. Catatan terenkripsi tidak bisa dibaca orang lain, bahkan server:
+14	jika kamu lupa kodenya, catatan tidak bisa dipulihkan
+15	Kode buka kunci
+16	Ulangi untuk konfirmasi
+17	Gambar pola
+18	Pilih PIN (minimal 4 angka)
+19	Pilih kata sandi (minimal 4 karakter)
+20	Pilih dulu minimal satu cara membuka folder.
+21	Kedua kode tidak cocok.
+22	Kode diubah. {0} catatan terenkripsi diperbarui.
+23	Hapus folder aman beserta SEMUA catatannya? Tindakan ini tidak bisa dibatalkan.
+24	Pengaturan folder aman
+25	Ulangi kode baru
+26	Kode baru
+27	Baru
+28	Hapus folder aman
+29	Buka dengan sidik jari
+30	Masukkan kode folder untuk menautkannya ke sidik jari
+31	Kode salah
+32	Salin
+33	Potong
+34	Edit teks
+35	Kenali teks
+36	Tautkan
+37	Selesai
+38	Akhiri pilihan
+39	Salin tautan ke bagian ini
+40	Salin sebagai kutipan tertaut
+41	Tampilan
+42	Tema dan warna, filter cahaya biru, font teks
+43	Pena dan tulisan
+44	Pena atau jari, tombol S Pen, laso, catatan cepat, tanda tangan
+45	Bilah alat
+46	Alat apa yang ditampilkan dan di mana
+47	Gerakan jari
+48	Ketuk dengan dua atau tiga jari, ketuk dua kali
+49	Akun dan sinkronisasi
+50	Catatan yang sama di ponsel, tablet, dan PC
+51	Cadangan otomatis, ekspor dan impor
+52	Keamanan
+53	Folder aman, kunci aplikasi
+54	Bantuan
+55	Tutorial dan panduan semua fitur
+56	Bahasa aplikasi
+57	bahasa language idioma langue sprache lingua
+58	Tema
+59	Temamu (warna khusus)
+60	Filter cahaya biru
+61	Font dan ukuran teks
+62	Aksara untuk e-book
+63	Pena atau jari
+64	Laso: apa yang dipilih
+65	Pengenalan tulisan tangan
+66	Lembar catatan cepat
+67	Cadangan otomatis
+68	Ekspor atau impor semua catatan
+69	PIN aplikasi
+70	Tutorial
+71	Cari pengaturan
+72	Hapus pencarian
+73	Pengaturan tidak ditemukan.
+74	Sesuaikan
+75	Datamu
+76	Kunci aplikasi
+77	 (build {0})
+78	 (pengembangan)
+79	Tur singkat: kotak pena, bilah alat, tombol +.
+80	Lihat tutorial lagi
+81	Warna lembar tidak berubah mengikuti tema.
+82	Netral
+83	Berwarna
+84	Temamu
+85	Latar
+86	Di belakang daftar dan catatan
+87	Panel
+88	Tulisan
+89	Tombol
+90	Ikon
+91	Ikon tombol
+92	Dasar
+93	Terang atau gelap: menentukan warna catatan tempel dan kode
+94	Terang
+95	Gelap
+96	Pulihkan warna contoh
+97	Pilih warna: {0}
+98	Kode heks: {0}
+99	Warna lebih hangat, lebih nyaman untuk mata. Tidak mengubah catatan.
+100	Hanya malam hari
+101	Pukul 20.00 sampai 07.00
+102	Teks yang diketik dengan keyboard
+103	Font dan ukuran awal; di setiap catatan kamu bisa mengubahnya dan memakai tebal, warna, serta perataan.
+104	Begini catatanmu akan terlihat.
+105	Sebuah kalimat tentang belajar
+106	Saat pertama kali membuka aplikasi setiap hari
+107	Bisa juga diganti langsung dari tombol pertama di bilah alat. Hanya berlaku di perangkat ini.
+108	Saya menulis dengan pena
+109	Saya juga menulis dengan jari
+110	Jari menulis; untuk menggulir gunakan dua jari.
+111	Jari menggulir dan memperbesar halaman, telapak tangan tidak meninggalkan bekas.
+112	Fungsinya
+113	Di kotak pena “{0}”
+114	Coba: tahan tombolnya dan tempelkan pena di sini.
+115	Tombol ditekan: diterima ✓
+116	Tombol dilepas ✓
+117	Tidak berfungsi?
+118	Jika menu S Pen Samsung terbuka, matikan “Air command” di Pengaturan Android → Fitur lanjutan → S Pen.
+119	Laso memilih saat kamu menutup lingkarannya.
+120	Juga yang tersentuh sebagian
+121	Hanya yang ada di dalam
+122	Ganti bahasa? Aplikasi akan dimulai ulang (catatan tidak berubah).
+123	Ganti
+124	Setiap bahasa adalah file kecil terpisah, yang dimuat hanya saat kamu memilihnya. Catatanmu tetap seperti yang kamu tulis.
+125	Otomatis: {0}
+126	Cari bahasa
+127	Otomatis
+128	Bahasa perangkat: {0}
+129	{0} MB
+130	{0} KB
+131	Aplikasi hanya berisi alfabet Latin. Saat kamu membuka buku dengan aksara lain, aplikasi hanya mengunduh karakter yang dibutuhkan buku itu dan menyimpannya di sini. Aksara Arab, Ibrani, Hindi, Thai, dan sejenisnya memakai font yang sudah ada di perangkat.
+132	Aksara terunduh: {0}
+133	Di perangkat: {0}
+134	Lengkap: sekitar {0}
+135	Gagal mengunduh: 
+136	Mengunduh…
+137	Unduh
+138	Tulisan tangan dalam pencarian
+139	Tulisan tangan dibaca di aplikasi Android (di ponsel atau tablet) lalu bisa ditemukan lewat pencarian juga di sini.
