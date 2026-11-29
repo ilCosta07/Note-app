@@ -20,7 +20,7 @@
 19	Kies een wachtwoord (minstens 4 tekens)
 20	Kies eerst minstens één manier om de map te openen.
 21	De twee codes komen niet overeen.
-22	Code gewijzigd. {0} versleutelde notities bijgewerkt.
+22	one:Code gewijzigd. {0} versleutelde notitie bijgewerkt.|other:Code gewijzigd. {0} versleutelde notities bijgewerkt.
 23	De beveiligde map en AL haar notities verwijderen? Dit kan niet ongedaan worden gemaakt.
 24	Instellingen van de beveiligde map
 25	Herhaal de nieuwe code

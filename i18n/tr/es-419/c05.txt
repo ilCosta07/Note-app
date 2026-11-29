@@ -20,7 +20,7 @@
 19	Elige una contraseña (al menos 4 caracteres)
 20	Primero elige al menos una forma de abrir la carpeta.
 21	Los dos códigos no coinciden.
-22	Código cambiado. {0} notas cifradas actualizadas.
+22	one:Código cambiado. {0} nota cifrada actualizada.|other:Código cambiado. {0} notas cifradas actualizadas.
 23	¿Eliminar la carpeta segura y TODAS sus notas? No se puede deshacer.
 24	Configuración de la carpeta segura
 25	Repite el código nuevo

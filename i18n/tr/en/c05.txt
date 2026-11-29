@@ -20,7 +20,7 @@
 19	Choose a password (at least 4 characters)
 20	First choose at least one way to open the folder.
 21	The two codes don't match.
-22	Code changed. {0} encrypted notes updated.
+22	one:Code changed. {0} encrypted note updated.|other:Code changed. {0} encrypted notes updated.
 23	Delete the secure folder and ALL its notes? This can't be undone.
 24	Secure folder settings
 25	Repeat the new code

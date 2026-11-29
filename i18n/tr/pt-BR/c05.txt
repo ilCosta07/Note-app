@@ -20,7 +20,7 @@
 19	Escolha uma senha (pelo menos 4 caracteres)
 20	Primeiro escolha pelo menos uma forma de abrir a pasta.
 21	Os dois códigos não coincidem.
-22	Código alterado. {0} notas criptografadas atualizadas.
+22	one:Código alterado. {0} nota criptografada atualizada.|other:Código alterado. {0} notas criptografadas atualizadas.
 23	Excluir a pasta segura e TODAS as notas dela? Isso não pode ser desfeito.
 24	Configurações da pasta segura
 25	Repita o novo código

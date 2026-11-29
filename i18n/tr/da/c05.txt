@@ -1,0 +1,140 @@
+0	Forkert adgangskode
+1	Kontrollerer…
+2	Sådan åbnes mappen (vælg én eller flere)
+3	Hold titlen “Note” på hovedskærmen nede i 2 sekunder
+4	Tryk 5 gange i træk på titlen “Note”
+5	Skriv en kode i søgningen
+6	Kode, der skal skrives i søgningen
+7	Vis mappen (ikon på hovedskærmen): den er ikke skjult
+8	Vælg mindst én måde, ellers kan du ikke åbne den igen.
+9	Lås mappen igen
+10	Kryptér nye noter i mappen automatisk
+11	De to koder passer ikke sammen: prøv igen.
+12	Ny sikker mappe
+13	Noter i den sikre mappe vises ikke på listen eller i søgningen. For at se dem skal du bruge den kode, du vælger her. Krypterede noter kan ingen andre læse, heller ikke serveren:
+14	hvis du glemmer koden, kan de ikke gendannes
+15	Oplåsningskode
+16	Gentag for at bekræfte
+17	Tegn mønsteret
+18	Vælg en pinkode (mindst 4 cifre)
+19	Vælg en adgangskode (mindst 4 tegn)
+20	Vælg først mindst én måde at åbne mappen på.
+21	De to koder passer ikke sammen.
+22	one:Koden er ændret. {0} krypteret note opdateret.|other:Koden er ændret. {0} krypterede noter opdateret.
+23	Slet den sikre mappe og ALLE dens noter? Det kan ikke fortrydes.
+24	Indstillinger for sikker mappe
+25	Gentag den nye kode
+26	Ny kode
+27	Ny
+28	Slet sikker mappe
+29	Åbn med fingeraftryk
+30	Indtast mappens kode for at knytte den til dit fingeraftryk
+31	Forkert kode
+32	Kopiér
+33	Klip
+34	Redigér tekst
+35	Genkend tekst
+36	Forbind
+37	Færdig
+38	Afslut markering
+39	Kopiér link til denne del
+40	Kopiér som forbundet uddrag
+41	Udseende
+42	Tema og farver, blåt lys-filter, skrifttyper
+43	Pen og skrivning
+44	Pen eller finger, S Pen-knap, lasso, hurtig note, underskrift
+45	Værktøjslinje
+46	Hvilke værktøjer der vises og hvor
+47	Fingerbevægelser
+48	Tryk med to eller tre fingre, dobbelttryk
+49	Konto og synkronisering
+50	De samme noter på telefon, tablet og pc
+51	Automatiske sikkerhedskopier, eksport og import
+52	Sikkerhed
+53	Sikker mappe, applås
+54	Hjælp
+55	Introduktion og guide til alle funktioner
+56	Appens sprog
+57	sprog language idioma langue sprache lingua
+58	Tema
+59	Dit tema (egne farver)
+60	Blåt lys-filter
+61	Skrifttype og tekststørrelse
+62	Alfabeter til e-bøger
+63	Pen eller finger
+64	Lasso: hvad den markerer
+65	Genkendelse af håndskrift
+66	Ark til hurtig note
+67	Automatisk sikkerhedskopi
+68	Eksportér eller importér alle noter
+69	Appens pinkode
+70	Introduktion
+71	Søg efter en indstilling
+72	Ryd søgning
+73	Ingen indstilling fundet.
+74	Tilpas
+75	Dine data
+76	Applås
+77	 (build {0})
+78	 (udvikling)
+79	En kort guidet tur: penalhus, værktøjslinje, knappen +.
+80	Se introduktionen igen
+81	Arkenes farve ændres ikke med temaet.
+82	Neutrale
+83	Farverige
+84	Dit tema
+85	Baggrund
+86	Bag lister og noter
+87	Paneler
+88	Tekst
+89	Knapper
+90	Ikoner
+91	Knappernes ikoner
+92	Basis
+93	Lys eller mørk: bestemmer farven på sedler og kode
+94	Lys
+95	Mørk
+96	Gendan eksempelfarverne
+97	Vælg farven: {0}
+98	Hexkode: {0}
+99	Varmere farver, mere afslappende for øjnene. Ændrer ikke noterne.
+100	Kun om aftenen
+101	Fra kl. 20 til 7
+102	Tekst skrevet med tastaturet
+103	Skrifttype og størrelse til at starte med; i hver note kan du ændre dem og bruge fed, farver og justering.
+104	Sådan kommer dine noter til at se ud.
+105	En tanke om at studere
+106	Første gang du åbner appen hver dag
+107	Kan også skiftes med det samme fra værktøjslinjens første knap. Gælder kun på denne enhed.
+108	Jeg skriver med pennen
+109	Jeg skriver også med fingeren
+110	Fingeren skriver; brug to fingre til at rulle.
+111	Fingeren ruller og zoomer siden, håndfladen efterlader ingen mærker.
+112	Hvad den gør
+113	I penalhuset “{0}”
+114	Prøv: hold knappen nede, og sæt pennen her.
+115	Knap trykket: modtaget ✓
+116	Knap sluppet ✓
+117	Virker det ikke?
+118	Hvis Samsungs S Pen-menu åbner, så slå “Air command” fra i Android-indstillinger → Avancerede funktioner → S Pen.
+119	Lassoen markerer, når du lukker sløjfen.
+120	Også det, den delvist rører
+121	Kun det, der er indenfor
+122	Skift sprog? Appen genstarter (noterne ændres ikke).
+123	Skift
+124	Hvert sprog er en lille separat fil, der kun indlæses, når du vælger den. Dine noter forbliver, som du skrev dem.
+125	Automatisk: {0}
+126	Søg efter et sprog
+127	Automatisk
+128	Enhedens sprog: {0}
+129	{0} MB
+130	{0} KB
+131	Appen indeholder kun det latinske alfabet. Når du åbner en bog i en anden skrift, downloader den kun de tegn, bogen har brug for, og gemmer dem her. Arabisk, hebraisk, hindi, thai og lignende skrifter bruger de skrifttyper, der allerede er på enheden.
+132	Downloadede alfabeter: {0}
+133	På enheden: {0}
+134	Fuldt: ca. {0}
+135	Download mislykkedes: 
+136	Downloader…
+137	Download
+138	Håndskrift i søgning
+139	Håndskrift læses i Android-appen (på telefon eller tablet) og kan derefter også findes med søgning her.

@@ -20,7 +20,7 @@
 19	Escolhe uma palavra-passe (pelo menos 4 caracteres)
 20	Primeiro escolhe pelo menos uma forma de abrir a pasta.
 21	Os dois códigos não coincidem.
-22	Código alterado. {0} notas cifradas atualizadas.
+22	one:Código alterado. {0} nota cifrada atualizada.|other:Código alterado. {0} notas cifradas atualizadas.
 23	Eliminar a pasta segura e TODAS as suas notas? Não é possível anular.
 24	Definições da pasta segura
 25	Repete o novo código

@@ -20,7 +20,7 @@
 19	Wähle ein Passwort (mindestens 4 Zeichen)
 20	Wähle zuerst mindestens einen Weg, den Ordner zu öffnen.
 21	Die beiden Codes stimmen nicht überein.
-22	Code geändert. {0} verschlüsselte Notizen aktualisiert.
+22	one:Code geändert. {0} verschlüsselte Notiz aktualisiert.|other:Code geändert. {0} verschlüsselte Notizen aktualisiert.
 23	Den sicheren Ordner und ALLE seine Notizen löschen? Das lässt sich nicht rückgängig machen.
 24	Einstellungen des sicheren Ordners
 25	Neuen Code wiederholen

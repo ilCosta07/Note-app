@@ -20,7 +20,7 @@
 19	Choisis un mot de passe (au moins 4 caractères)
 20	Choisis d’abord au moins une façon d’ouvrir le dossier.
 21	Les deux codes ne correspondent pas.
-22	Code modifié. {0} notes chiffrées mises à jour.
+22	one:Code modifié. {0} note chiffrée mise à jour.|other:Code modifié. {0} notes chiffrées mises à jour.
 23	Supprimer le dossier sécurisé et TOUTES ses notes ? C’est irréversible.
 24	Réglages du dossier sécurisé
 25	Répète le nouveau code

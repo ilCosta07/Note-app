@@ -1,0 +1,140 @@
+0	Fel lösenord
+1	Kontrollerar…
+2	Hur mappen öppnas (välj ett eller flera sätt)
+3	Håll ned rubriken ”Note” på startskärmen i 2 sekunder
+4	Tryck 5 gånger i rad på rubriken ”Note”
+5	Skriv en kod i sökningen
+6	Kod att skriva i sökningen
+7	Visa mappen (ikon på startskärmen): den är inte dold
+8	Välj minst ett sätt, annars kan du inte öppna den igen.
+9	Lås mappen igen
+10	Kryptera nya anteckningar i mappen automatiskt
+11	De två koderna stämmer inte överens: försök igen.
+12	Ny säker mapp
+13	Anteckningar i den säkra mappen syns inte i listan eller i sökningen. För att se dem behöver du koden som du väljer här. Krypterade anteckningar kan ingen annan läsa, inte ens servern:
+14	om du glömmer koden kan de inte återställas
+15	Upplåsningskod
+16	Upprepa för att bekräfta
+17	Rita mönstret
+18	Välj en PIN-kod (minst 4 siffror)
+19	Välj ett lösenord (minst 4 tecken)
+20	Välj först minst ett sätt att öppna mappen.
+21	De två koderna stämmer inte överens.
+22	one:Koden har ändrats. {0} krypterad anteckning uppdaterad.|other:Koden har ändrats. {0} krypterade anteckningar uppdaterade.
+23	Radera den säkra mappen och ALLA dess anteckningar? Det går inte att ångra.
+24	Inställningar för säker mapp
+25	Upprepa den nya koden
+26	Ny kod
+27	Ny
+28	Radera säker mapp
+29	Öppna med fingeravtryck
+30	Ange mappens kod för att koppla den till fingeravtrycket
+31	Fel kod
+32	Kopiera
+33	Klipp ut
+34	Redigera text
+35	Känn igen text
+36	Länka
+37	Klar
+38	Avsluta markering
+39	Kopiera länk till den här delen
+40	Kopiera som länkat utdrag
+41	Utseende
+42	Tema och färger, blåljusfilter, typsnitt
+43	Penna och skrivande
+44	Penna eller finger, S Pen-knapp, lasso, snabbanteckning, namnteckning
+45	Verktygsfält
+46	Vilka verktyg som visas och var
+47	Fingergester
+48	Tryck med två eller tre fingrar, dubbeltryck
+49	Konto och synkronisering
+50	Samma anteckningar på telefon, surfplatta och dator
+51	Automatiska säkerhetskopior, export och import
+52	Säkerhet
+53	Säker mapp, applås
+54	Hjälp
+55	Introduktion och guide till alla funktioner
+56	Appens språk
+57	språk language idioma langue sprache lingua
+58	Tema
+59	Ditt tema (egna färger)
+60	Blåljusfilter
+61	Typsnitt och textstorlek
+62	Alfabet för e-böcker
+63	Penna eller finger
+64	Lasso: vad den markerar
+65	Handskriftsigenkänning
+66	Snabbanteckningens ark
+67	Automatisk säkerhetskopiering
+68	Exportera eller importera alla anteckningar
+69	Appens PIN-kod
+70	Introduktion
+71	Sök en inställning
+72	Rensa sökningen
+73	Ingen inställning hittades.
+74	Anpassa
+75	Dina data
+76	Applås
+77	 (version {0})
+78	 (utveckling)
+79	En kort guidad tur: pennskrin, verktygsfält, knappen +.
+80	Se introduktionen igen
+81	Arkens färg ändras inte med temat.
+82	Neutrala
+83	Färgglada
+84	Ditt tema
+85	Bakgrund
+86	Bakom listor och anteckningar
+87	Paneler
+88	Text
+89	Knappar
+90	Ikoner
+91	Knapparnas ikoner
+92	Bas
+93	Ljus eller mörk: avgör färgen på lappar och kod
+94	Ljus
+95	Mörk
+96	Återställ exempelfärgerna
+97	Välj färg: {0}
+98	Hexkod: {0}
+99	Varmare färger, vilsammare för ögonen. Ändrar inte anteckningarna.
+100	Bara på kvällen
+101	Från 20 till 7
+102	Text skriven med tangentbordet
+103	Typsnitt och storlek att börja med; i varje anteckning kan du ändra dem och använda fetstil, färger och justering.
+104	Så här kommer dina anteckningar att se ut.
+105	En tanke om att plugga
+106	Första gången du öppnar appen varje dag
+107	Kan även bytas direkt med verktygsfältets första knapp. Gäller bara på den här enheten.
+108	Jag skriver med pennan
+109	Jag skriver också med fingret
+110	Fingret skriver; använd två fingrar för att rulla.
+111	Fingret rullar och zoomar sidan, handflatan lämnar inga märken.
+112	Vad den gör
+113	I pennskrinet ”{0}”
+114	Prova: håll in knappen och sätt pennan här.
+115	Knappen nedtryckt: mottaget ✓
+116	Knappen släppt ✓
+117	Fungerar det inte?
+118	Om Samsungs S Pen-meny öppnas, stäng av ”Air command” i Androids Inställningar → Avancerade funktioner → S Pen.
+119	Lassot markerar när du sluter slingan.
+120	Även det som den delvis rör
+121	Bara det som är innanför
+122	Byta språk? Appen startar om (anteckningarna ändras inte).
+123	Byt
+124	Varje språk är en liten separat fil som bara laddas när du väljer den. Dina anteckningar förblir som du skrev dem.
+125	Automatiskt: {0}
+126	Sök ett språk
+127	Automatiskt
+128	Enhetens språk: {0}
+129	{0} MB
+130	{0} kB
+131	Appen innehåller bara det latinska alfabetet. När du öppnar en bok i en annan skrift laddar den bara ned de tecken som boken behöver och sparar dem här. Arabiska, hebreiska, hindi, thai och liknande skrifter använder typsnitten som redan finns på enheten.
+132	Nedladdade alfabet: {0}
+133	På enheten: {0}
+134	Fullständigt: cirka {0}
+135	Nedladdningen misslyckades: 
+136	Laddar ned…
+137	Ladda ned
+138	Handskrift i sökningen
+139	Handskriften läses i Android-appen (på telefonen eller surfplattan) och går sedan att hitta med sökningen även här.
