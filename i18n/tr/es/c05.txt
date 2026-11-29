@@ -1,0 +1,140 @@
+0	Contraseña incorrecta
+1	Comprobando…
+2	Cómo se abre la carpeta (elige una o más)
+3	Mantén pulsado 2 segundos el título “Note” en la pantalla principal
+4	Toca 5 veces seguidas el título “Note”
+5	Escribe un código en la búsqueda
+6	Código para escribir en la búsqueda
+7	Mostrar la carpeta (icono en la pantalla principal): no está oculta
+8	Elige al menos una forma; si no, no podrás volver a abrirla.
+9	Volver a bloquear la carpeta
+10	Cifrar automáticamente las notas nuevas de la carpeta
+11	Los dos códigos no coinciden: inténtalo de nuevo.
+12	Nueva carpeta segura
+13	Las notas de la carpeta segura no aparecen en la lista ni en la búsqueda. Para verlas necesitas el código que elijas aquí. Nadie más puede leer las notas cifradas, ni siquiera el servidor:
+14	si olvidas el código no se pueden recuperar
+15	Código de desbloqueo
+16	Repite para confirmar
+17	Dibuja el patrón
+18	Elige un PIN (al menos 4 cifras)
+19	Elige una contraseña (al menos 4 caracteres)
+20	Primero elige al menos una forma de abrir la carpeta.
+21	Los dos códigos no coinciden.
+22	Código cambiado. {0} notas cifradas actualizadas.
+23	¿Eliminar la carpeta segura y TODAS sus notas? No se puede deshacer.
+24	Ajustes de la carpeta segura
+25	Repite el código nuevo
+26	Código nuevo
+27	Nuevo
+28	Eliminar carpeta segura
+29	Abrir con la huella digital
+30	Introduce el código de la carpeta para vincularlo a la huella
+31	Código incorrecto
+32	Copiar
+33	Cortar
+34	Editar texto
+35	Reconocer texto
+36	Enlazar
+37	Listo
+38	Terminar selección
+39	Copiar enlace a esta parte
+40	Copiar como extracto enlazado
+41	Apariencia
+42	Tema y colores, filtro de luz azul, fuentes del texto
+43	Lápiz y escritura
+44	Lápiz o dedo, botón del S Pen, lazo, nota rápida, firma
+45	Barra de herramientas
+46	Qué herramientas mostrar y dónde
+47	Gestos con los dedos
+48	Toques con dos o tres dedos, doble toque
+49	Cuenta y sincronización
+50	Las mismas notas en el teléfono, la tableta y el PC
+51	Copias automáticas, exportar e importar
+52	Seguridad
+53	Carpeta segura, bloqueo de la app
+54	Ayuda
+55	Tutorial y guía de todas las funciones
+56	Idioma de la app
+57	idioma lengua language langue sprache lingua
+58	Tema
+59	Tu tema (colores personalizados)
+60	Filtro de luz azul
+61	Fuente y tamaño del texto
+62	Alfabetos para los e-books
+63	Lápiz o dedo
+64	Lazo: qué selecciona
+65	Reconocimiento de escritura a mano
+66	Hoja de la nota rápida
+67	Copia de seguridad automática
+68	Exportar o importar todas las notas
+69	PIN de la app
+70	Tutorial
+71	Buscar un ajuste
+72	Borrar búsqueda
+73	No se encontró ningún ajuste.
+74	Personalizar
+75	Tus datos
+76	Bloqueo de la app
+77	 (compilación {0})
+78	 (desarrollo)
+79	Una breve visita guiada: estuche, barra de herramientas, botón +.
+80	Volver a ver el tutorial
+81	El color de las hojas no cambia con el tema.
+82	Neutros
+83	De colores
+84	Tu tema
+85	Fondo
+86	Detrás de listas y notas
+87	Paneles
+88	Textos
+89	Botones
+90	Iconos
+91	Iconos de los botones
+92	Base
+93	Clara u oscura: decide el color de los pósits y del código
+94	Clara
+95	Oscura
+96	Restaurar los colores de ejemplo
+97	Elige el color: {0}
+98	Código hexadecimal: {0}
+99	Colores más cálidos, más descansados para la vista. No cambia las notas.
+100	Solo por la noche
+101	De 20:00 a 7:00
+102	Texto escrito con el teclado
+103	Fuente y tamaño iniciales; en cada nota puedes cambiarlos y usar negrita, colores y alineación.
+104	Así se verán tus apuntes.
+105	Una frase sobre el estudio
+106	La primera vez que abres la app cada día
+107	También se cambia al vuelo desde el primer botón de la barra de herramientas. Solo vale en este dispositivo.
+108	Escribo con el lápiz
+109	También escribo con el dedo
+110	El dedo escribe; para desplazarte usa dos dedos.
+111	El dedo desplaza y amplía la página; la palma no deja marcas.
+112	Qué hace
+113	En el estuche “{0}”
+114	Prueba: mantén pulsado el botón y apoya el lápiz aquí.
+115	Botón pulsado: recibido ✓
+116	Botón soltado ✓
+117	¿No funciona?
+118	Si se abre el menú del S Pen de Samsung, desactiva “Air command” en Ajustes de Android → Funciones avanzadas → S Pen.
+119	El lazo selecciona cuando cierras el círculo.
+120	También lo que toca en parte
+121	Solo lo que está dentro
+122	¿Cambiar el idioma? La app se reinicia (las notas no cambian).
+123	Cambiar
+124	Cada idioma es un pequeño archivo aparte, que se carga solo cuando lo eliges. Tus notas quedan como las escribiste.
+125	Automático: {0}
+126	Buscar un idioma
+127	Automático
+128	El idioma del dispositivo: {0}
+129	{0} MB
+130	{0} KB
+131	La app solo contiene el alfabeto latino. Cuando abres un libro en otra escritura, descarga solo los caracteres que necesita ese libro y los guarda aquí. Árabe, hebreo, hindi, tailandés y escrituras similares usan las fuentes que ya hay en el dispositivo.
+132	Alfabetos descargados: {0}
+133	En el dispositivo: {0}
+134	Completo: unos {0}
+135	Descarga fallida: 
+136	Descargando…
+137	Descargar
+138	Escritura a mano en la búsqueda
+139	La escritura a mano se lee en la app de Android (en el teléfono o la tableta) y luego también se encuentra con la búsqueda aquí.

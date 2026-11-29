@@ -1,0 +1,140 @@
+0	Falsches Passwort
+1	Wird geprüft…
+2	Wie sich der Ordner öffnet (eine oder mehrere wählen)
+3	Den Titel „Note“ auf dem Startbildschirm 2 Sekunden gedrückt halten
+4	5-mal hintereinander auf den Titel „Note“ tippen
+5	Einen Code in die Suche eingeben
+6	Code für die Suche
+7	Ordner anzeigen (Symbol auf dem Startbildschirm): nicht versteckt
+8	Wähle mindestens einen Weg, sonst kannst du ihn nicht mehr öffnen.
+9	Ordner wieder sperren
+10	Neue Notizen im Ordner automatisch verschlüsseln
+11	Die beiden Codes stimmen nicht überein: versuch es noch einmal.
+12	Neuer sicherer Ordner
+13	Notizen im sicheren Ordner erscheinen weder in der Liste noch in der Suche. Um sie zu sehen, brauchst du den Code, den du hier wählst. Verschlüsselte Notizen kann niemand sonst lesen, nicht einmal der Server:
+14	wenn du den Code vergisst, lassen sie sich nicht wiederherstellen
+15	Entsperrcode
+16	Zur Bestätigung wiederholen
+17	Muster zeichnen
+18	Wähle eine PIN (mindestens 4 Ziffern)
+19	Wähle ein Passwort (mindestens 4 Zeichen)
+20	Wähle zuerst mindestens einen Weg, den Ordner zu öffnen.
+21	Die beiden Codes stimmen nicht überein.
+22	Code geändert. {0} verschlüsselte Notizen aktualisiert.
+23	Den sicheren Ordner und ALLE seine Notizen löschen? Das lässt sich nicht rückgängig machen.
+24	Einstellungen des sicheren Ordners
+25	Neuen Code wiederholen
+26	Neuer Code
+27	Neu
+28	Sicheren Ordner löschen
+29	Mit Fingerabdruck öffnen
+30	Gib den Ordnercode ein, um ihn mit dem Fingerabdruck zu verknüpfen
+31	Falscher Code
+32	Kopieren
+33	Ausschneiden
+34	Text bearbeiten
+35	Text erkennen
+36	Verknüpfen
+37	Fertig
+38	Auswahl beenden
+39	Link zu diesem Teil kopieren
+40	Als verknüpften Auszug kopieren
+41	Darstellung
+42	Design und Farben, Blaulichtfilter, Schriften
+43	Stift und Schreiben
+44	Stift oder Finger, S-Pen-Taste, Lasso, schnelle Notiz, Unterschrift
+45	Werkzeugleiste
+46	Welche Werkzeuge wo angezeigt werden
+47	Fingergesten
+48	Tippen mit zwei oder drei Fingern, Doppeltippen
+49	Konto und Synchronisierung
+50	Dieselben Notizen auf Handy, Tablet und PC
+51	Automatische Sicherungen, Export und Import
+52	Sicherheit
+53	Sicherer Ordner, App-Sperre
+54	Hilfe
+55	Tutorial und Anleitung zu allen Funktionen
+56	App-Sprache
+57	sprache language idioma langue lingua
+58	Design
+59	Dein Design (eigene Farben)
+60	Blaulichtfilter
+61	Schriftart und -größe
+62	Alphabete für E-Books
+63	Stift oder Finger
+64	Lasso: was es auswählt
+65	Handschrifterkennung
+66	Blatt der schnellen Notiz
+67	Automatische Sicherung
+68	Alle Notizen exportieren oder importieren
+69	App-PIN
+70	Tutorial
+71	Einstellung suchen
+72	Suche löschen
+73	Keine Einstellung gefunden.
+74	Anpassen
+75	Deine Daten
+76	App-Sperre
+77	 (Build {0})
+78	 (Entwicklung)
+79	Eine kurze Tour: Federmäppchen, Werkzeugleiste, Taste +.
+80	Tutorial noch einmal ansehen
+81	Die Farbe der Blätter ändert sich nicht mit dem Design.
+82	Neutral
+83	Farbig
+84	Dein Design
+85	Hintergrund
+86	Hinter Listen und Notizen
+87	Bereiche
+88	Schrift
+89	Tasten
+90	Symbole
+91	Symbole der Tasten
+92	Basis
+93	Hell oder dunkel: bestimmt die Farbe von Haftnotizen und Code
+94	Hell
+95	Dunkel
+96	Beispielfarben wiederherstellen
+97	Farbe wählen: {0}
+98	Hexadezimalcode: {0}
+99	Wärmere Farben, angenehmer für die Augen. Ändert die Notizen nicht.
+100	Nur abends
+101	Von 20 bis 7 Uhr
+102	Mit der Tastatur geschriebener Text
+103	Anfangsschrift und -größe; in jeder Notiz kannst du sie ändern und Fett, Farben und Ausrichtung verwenden.
+104	So sehen deine Notizen aus.
+105	Ein Spruch übers Lernen
+106	Beim ersten Öffnen der App jeden Tag
+107	Lässt sich auch direkt über die erste Taste der Werkzeugleiste umschalten. Gilt nur auf diesem Gerät.
+108	Ich schreibe mit dem Stift
+109	Ich schreibe auch mit dem Finger
+110	Der Finger schreibt; zum Scrollen zwei Finger verwenden.
+111	Der Finger scrollt und zoomt die Seite, die Handfläche hinterlässt keine Spuren.
+112	Was sie macht
+113	Im Federmäppchen „{0}“
+114	Probier es: Taste gedrückt halten und den Stift hier aufsetzen.
+115	Taste gedrückt: empfangen ✓
+116	Taste losgelassen ✓
+117	Funktioniert nicht?
+118	Wenn sich das S-Pen-Menü von Samsung öffnet, schalte „Air Command“ aus unter Android-Einstellungen → Erweiterte Funktionen → S Pen.
+119	Das Lasso wählt aus, wenn du die Schleife schließt.
+120	Auch, was es teilweise berührt
+121	Nur, was innen liegt
+122	Sprache ändern? Die App startet neu (die Notizen ändern sich nicht).
+123	Ändern
+124	Jede Sprache ist eine kleine eigene Datei, die erst geladen wird, wenn du sie wählst. Deine Notizen bleiben, wie du sie geschrieben hast.
+125	Automatisch: {0}
+126	Sprache suchen
+127	Automatisch
+128	Die Sprache des Geräts: {0}
+129	{0} MB
+130	{0} KB
+131	Die App enthält nur das lateinische Alphabet. Wenn du ein Buch in einer anderen Schrift öffnest, lädt sie nur die Zeichen herunter, die dieses Buch braucht, und behält sie hier. Arabisch, Hebräisch, Hindi, Thai und ähnliche Schriften verwenden die Schriftarten, die schon auf dem Gerät sind.
+132	Heruntergeladene Alphabete: {0}
+133	Auf dem Gerät: {0}
+134	Vollständig: etwa {0}
+135	Download fehlgeschlagen: 
+136	Wird geladen…
+137	Herunterladen
+138	Handschrift in der Suche
+139	Die Handschrift wird in der Android-App gelesen (auf Handy oder Tablet) und ist danach auch hier über die Suche auffindbar.

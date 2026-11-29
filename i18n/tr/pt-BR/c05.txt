@@ -1,0 +1,140 @@
+0	Senha incorreta
+1	Verificando…
+2	Como a pasta é aberta (escolha uma ou mais)
+3	Mantenha pressionado por 2 segundos o título “Note” na tela inicial
+4	Toque 5 vezes seguidas no título “Note”
+5	Digite um código na pesquisa
+6	Código para digitar na pesquisa
+7	Mostrar a pasta (ícone na tela inicial): ela não fica oculta
+8	Escolha pelo menos uma forma; senão você não poderá mais abri-la.
+9	Bloquear a pasta de novo
+10	Criptografar automaticamente as notas novas da pasta
+11	Os dois códigos não coincidem: tente de novo.
+12	Nova pasta segura
+13	As notas da pasta segura não aparecem na lista nem na pesquisa. Para vê-las, você precisa do código que escolher aqui. Ninguém mais pode ler as notas criptografadas, nem mesmo o servidor:
+14	se você esquecer o código, elas não podem ser recuperadas
+15	Código de desbloqueio
+16	Repita para confirmar
+17	Desenhe o padrão
+18	Escolha um PIN (pelo menos 4 dígitos)
+19	Escolha uma senha (pelo menos 4 caracteres)
+20	Primeiro escolha pelo menos uma forma de abrir a pasta.
+21	Os dois códigos não coincidem.
+22	Código alterado. {0} notas criptografadas atualizadas.
+23	Excluir a pasta segura e TODAS as notas dela? Isso não pode ser desfeito.
+24	Configurações da pasta segura
+25	Repita o novo código
+26	Novo código
+27	Novo
+28	Excluir pasta segura
+29	Abrir com a impressão digital
+30	Digite o código da pasta para vinculá-lo à impressão digital
+31	Código incorreto
+32	Copiar
+33	Recortar
+34	Editar texto
+35	Reconhecer texto
+36	Vincular
+37	Concluir
+38	Concluir seleção
+39	Copiar link para esta parte
+40	Copiar como trecho vinculado
+41	Aparência
+42	Tema e cores, filtro de luz azul, fontes do texto
+43	Caneta e escrita
+44	Caneta ou dedo, botão da S Pen, laço, nota rápida, assinatura
+45	Barra de ferramentas
+46	Quais ferramentas mostrar e onde
+47	Gestos com os dedos
+48	Toques com dois ou três dedos, toque duplo
+49	Conta e sincronização
+50	As mesmas notas no celular, tablet e PC
+51	Backups automáticos, exportar e importar
+52	Segurança
+53	Pasta segura, bloqueio do app
+54	Ajuda
+55	Tutorial e guia de todas as funções
+56	Idioma do app
+57	idioma língua language langue sprache lingua
+58	Tema
+59	Seu tema (cores personalizadas)
+60	Filtro de luz azul
+61	Fonte e tamanho do texto
+62	Alfabetos para os e-books
+63	Caneta ou dedo
+64	Laço: o que ele seleciona
+65	Reconhecimento da escrita à mão
+66	Folha da nota rápida
+67	Backup automático
+68	Exportar ou importar todas as notas
+69	PIN do app
+70	Tutorial
+71	Pesquisar uma configuração
+72	Limpar pesquisa
+73	Nenhuma configuração encontrada.
+74	Personalizar
+75	Seus dados
+76	Bloqueio do app
+77	 (build {0})
+78	 (desenvolvimento)
+79	Um rápido tour guiado: estojo, barra de ferramentas, botão +.
+80	Ver o tutorial de novo
+81	A cor das folhas não muda com o tema.
+82	Neutros
+83	Coloridos
+84	Seu tema
+85	Fundo
+86	Atrás das listas e notas
+87	Painéis
+88	Textos
+89	Botões
+90	Ícones
+91	Ícones dos botões
+92	Base
+93	Clara ou escura: define a cor dos post-its e do código
+94	Clara
+95	Escura
+96	Restaurar as cores de exemplo
+97	Escolha a cor: {0}
+98	Código hexadecimal: {0}
+99	Cores mais quentes, mais descansadas para os olhos. Não muda as notas.
+100	Só à noite
+101	Das 20h às 7h
+102	Texto digitado no teclado
+103	Fonte e tamanho iniciais; em cada nota você pode mudá-los e usar negrito, cores e alinhamento.
+104	É assim que suas anotações vão ficar.
+105	Uma frase sobre estudo
+106	A primeira vez que você abre o app em cada dia
+107	Também dá para trocar na hora pelo primeiro botão da barra de ferramentas. Vale só neste dispositivo.
+108	Escrevo com a caneta
+109	Também escrevo com o dedo
+110	O dedo escreve; para rolar, use dois dedos.
+111	O dedo rola e amplia a página, a palma não deixa marcas.
+112	O que faz
+113	No estojo “{0}”
+114	Teste: segure o botão e encoste a caneta aqui.
+115	Botão pressionado: recebido ✓
+116	Botão solto ✓
+117	Não funciona?
+118	Se abrir o menu da S Pen da Samsung, desative “Air command” em Configurações do Android → Recursos avançados → S Pen.
+119	O laço seleciona quando você fecha a volta.
+120	Também o que ele toca em parte
+121	Só o que está dentro
+122	Mudar o idioma? O app reinicia (as notas não mudam).
+123	Mudar
+124	Cada idioma é um pequeno arquivo separado, carregado só quando você o escolhe. Suas notas ficam como você as escreveu.
+125	Automático: {0}
+126	Pesquisar um idioma
+127	Automático
+128	O idioma do dispositivo: {0}
+129	{0} MB
+130	{0} KB
+131	O app só contém o alfabeto latino. Quando você abre um livro em outra escrita, ele baixa só os caracteres de que esse livro precisa e os guarda aqui. Árabe, hebraico, hindi, tailandês e escritas parecidas usam as fontes que já estão no dispositivo.
+132	Alfabetos baixados: {0}
+133	No dispositivo: {0}
+134	Completo: cerca de {0}
+135	Falha no download: 
+136	Baixando…
+137	Baixar
+138	Escrita à mão na pesquisa
+139	A escrita à mão é lida no app Android (no celular ou no tablet) e depois também pode ser encontrada aqui pela pesquisa.
