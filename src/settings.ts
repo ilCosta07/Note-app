@@ -16,8 +16,8 @@ export type Theme = string;
 export interface ThemeDef extends ThemeColors { id: Theme; label: string; group: 'neutri' | 'colori' }
 const T = (id: string, label: string, group: ThemeDef['group'], dark: boolean, bg: string, surface: string, text: string, accent: string, icon = text): ThemeDef =>
   ({ id, label, group, dark, bg, surface, text, accent, icon });
-const NEUTRAL_LIGHT = T('light', 'Chiaro', 'neutri', false, '#f4f4f5', '#ffffff', '#1d1d1f', '#3a3a3c', '#3a3a3c');
-const NEUTRAL_DARK = T('dark', 'Scuro', 'neutri', true, '#121212', '#1e1e1f', '#ececec', '#d4d4d6', '#d4d4d6');
+const NEUTRAL_LIGHT = T('light', 'Chiaro', 'neutri', false, '#ececee', '#fafafa', '#1d1d1f', '#3a3a3c', '#3a3a3c');
+const NEUTRAL_DARK = T('dark', 'Scuro', 'neutri', true, '#2f3033', '#3a3b3f', '#ededee', '#d4d4d6', '#d4d4d6');
 export const THEMES: ThemeDef[] = [
   { ...NEUTRAL_LIGHT, id: 'system', label: 'Automatico' },
   NEUTRAL_LIGHT,

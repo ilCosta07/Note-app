@@ -1,3 +1,4 @@
+import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
@@ -174,7 +175,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       )}
 
       <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label="Esci dalla modalità lettura" title="Esci dalla modalità lettura"><X size={18} /></button>
-      <PenCaseFloat pc={pc} tool={tool} openTool={() => toggle('tool')} openCase={() => toggle('case')} />
+      <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} />
 
       {open !== 'none' && (
         <div className="sheet-backdrop" onPointerDown={() => setOpen('none')}>
@@ -229,7 +230,7 @@ const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
 
 /** The floating pen case: drag it by its handle, turn it vertical, or shrink it to one round button. */
-function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: PenTool; openTool: () => void; openCase: () => void }) {
+function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool: PenTool; ink?: string; openTool: () => void; openCase: () => void }) {
   const [fl, setFl] = useState<Float>(loadFloat);
   const box = useRef<HTMLDivElement>(null);
   const flRef = useRef(fl);
@@ -283,7 +284,7 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title="Portapenne: tocca per aprire, trascina per spostare">
         <KindIcon kind={tool.kind} size={22} />
-        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? 'var(--text)' : tool.color }} />}
+        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--text)' : tool.color }} />}
       </div>
     );
   }
@@ -291,19 +292,19 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
     <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }} onPointerDown={(e) => e.stopPropagation()}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title="Trascina"><GripVertical size={16} /></span>
       <button className="pc-name" onClick={openCase} title="Portapenne">{pc.name.slice(0, 1).toUpperCase()}</button>
-      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} onClick={() => tap(t)} />)}
+      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(t)} />)}
       <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title="Aggiungi" aria-label="Aggiungi strumento"><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title="Riduci" aria-label="Riduci portapenne"><Minimize2 size={15} /></button>
     </div>
   );
 }
 
-function ToolButton({ t, on, onClick }: { t: PenTool; on: boolean; onClick: () => void }) {
-  const color = t.color === 'ink' ? 'var(--text)' : t.color;
+function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean }) {
+  const color = t.color === 'ink' ? ink ?? 'var(--text)' : t.color;
   return (
     <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? ' — tocca di nuovo per le opzioni' : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
-      <PenArt kind={t.kind} color={t.color} />
-      {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} eraser={t.kind === 'eraser'} />}
+      <PenArt kind={t.kind} color={t.color} ink={ink} left={left} />
+      {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} ink={ink} eraser={t.kind === 'eraser'} />}
     </button>
   );
 }

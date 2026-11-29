@@ -702,22 +702,21 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 
 /* ---- 1.2: pen case with drawn tools, toast ---- */
 :root { --pen-body: #e9e9ec; --pen-edge: rgb(0 0 0 / 0.28); }
-:root[data-dark] { --pen-body: #4a4c52; --pen-edge: rgb(255 255 255 / 0.25); }
-.pen-btn.art { width: 34px; height: 66px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 0 6px; overflow: hidden; }
-.pen-btn.art .pen-art { transform: translateY(14px); transition: transform 0.15s; flex: none; }
-.pen-btn.art.on { background: color-mix(in srgb, var(--ink) 14%, transparent); }
-.pen-btn.art.on .pen-art { transform: translateY(2px); }
-.pen-btn.art .icon-art { display: grid; place-items: center; height: 40px; transform: none; color: var(--text); }
-.pen-btn.art.on .icon-art { transform: none; color: var(--accent-ink, var(--accent)); }
-.pen-btn.art::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; border-radius: 2px; background: transparent; }
-.pen-btn.art.on::after { background: var(--accent); }
-.size-dot { flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--surface), 0 0 0 2px color-mix(in srgb, var(--text) 18%, transparent); position: relative; z-index: 1; }
+:root[data-dark] { --pen-body: #c9cbd0; --pen-edge: rgb(0 0 0 / 0.4); }
+.pen-btn.art { width: 36px; height: 60px; border-radius: 12px; padding: 0; overflow: hidden; display: block; }
+.pen-btn.art .pen-art { position: absolute; left: 6px; top: 12px; transition: top 0.15s, left 0.15s; }
+.pen-btn.art.on { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent); }
+.pen-btn.art.on .pen-art { top: 2px; }
+.pen-btn.art .size-dot { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); }
+.pen-btn.art .icon-art { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text); }
+.pen-btn.art.on .icon-art { color: var(--accent-ink, var(--accent)); }
+.size-dot { flex: none; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--pen-body), 0 0 0 2.5px color-mix(in srgb, var(--text) 22%, transparent); z-index: 1; }
 .pencase:not(.mini) { align-items: center; }
-.pencase.vertical .pen-btn.art { width: 66px; height: 34px; flex-direction: row-reverse; justify-content: flex-start; padding: 0 0 0 6px; }
-.pencase.vertical .pen-btn.art .pen-art { transform: rotate(90deg) translateY(-2px); margin: 0 -14px; }
-.pencase.vertical .pen-btn.art.on .pen-art { transform: rotate(90deg) translateY(-12px); }
-.pencase.vertical .pen-btn.art .icon-art { transform: none; height: auto; width: 40px; }
-.pencase.vertical .pen-btn.art::after { left: auto; right: 0; top: 8px; bottom: 8px; width: 3px; height: auto; }
+/* Vertical pen case: the pens lie down, tip towards the page. */
+.pencase.vertical .pen-btn.art { width: 60px; height: 36px; }
+.pencase.vertical .pen-btn.art .pen-art { top: 6px; left: 12px; }
+.pencase.vertical .pen-btn.art.on .pen-art { top: 6px; left: 2px; }
+.pencase.vertical .pen-btn.art .size-dot { left: auto; right: 4px; bottom: auto; top: 50%; transform: translateY(-50%); }
 .snack { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%); z-index: 200; background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 12px; font-size: 0.9rem; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); animation: toast-in 0.2s ease-out; max-width: calc(100vw - 32px); text-align: center; pointer-events: none; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 .ink-lo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -909,7 +908,8 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .hl-img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
 .pencase:not(.vertical):not(.mini) { flex-wrap: nowrap; max-width: calc(100vw - 12px); overflow-x: auto; scrollbar-width: none; }
 @media (max-width: 600px) {
-  .pencase:not(.vertical) .pen-btn.art { width: 29px; }
+  .pencase:not(.vertical) .pen-btn.art { width: 30px; }
+  .pencase:not(.vertical) .pen-btn.art .pen-art { left: 3px; }
   .pencase:not(.vertical) { gap: 1px; padding-left: 4px; padding-right: 4px; }
   .pencase .pc-name { width: 26px; height: 26px; }
 }
