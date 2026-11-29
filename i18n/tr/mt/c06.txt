@@ -1,0 +1,131 @@
+0	Dak li tikteb bl-idejn jinqara fuq it-tagħmir u jinstab bit-tfittxija tan-noti. L-ewwel darba l-app tniżżel l-għarrief (madwar 20 MB, trid l-internet).
+1	Qed naqra l-kitba… (fil-kju: {0})
+2	Żball: {0}
+3	{0} noti fil-kju
+4	Ipprova l-għarfien
+5	Qed nipprova… (l-ewwel darba jitniżżel l-għarrief)
+6	Jaħdem: qrajt “{0}”
+7	L-għarrief iwieġeb, imma ma qara xejn
+8	Ma jaħdimx: 
+9	Ipprova
+10	Erġa’ aqra n-noti kollha miktuba bl-idejn
+11	Qed nerġa’ naqra n-noti kollha fl-isfond: tista’ tibqa’ tuża l-app.
+12	Erġa’ aqra
+13	Il-folja li tuża + → Nota mgħaġġla. Tgħodd fuq it-tagħmir kollu tiegħek.
+14	Pinġiha darba: imbagħad tpoġġiha fuq noti u PDF bl-għodda Firma.
+15	Il-firma ġiet salvata
+16	Tħassar il-firma salvata?
+17	Pinġi l-firma tiegħek
+18	{0} noti ġew importati.
+19	Fajl mhux validu.
+20	In-noti kollha f’fajl wieħed
+21	Biex iżżommhom għalihom jew tittrasferihom. In-noti tal-folder sigur mhumiex inklużi.
+22	Esporta
+23	Importa
+24	PIN ġdid (minn 4 sa 8 ċifri)
+25	Il-PIN irid ikollu minn 4 sa 8 ċifri.
+26	Irrepeti l-PIN
+27	Iż-żewġ PINs ma jaqblux.
+28	PIN issettjat
+29	Noti privati protetti b’kodiċi.
+30	Noti privati, moħbija mil-lista u mit-tfittxija, protetti b’PIN, password jew disinn. Wara l-konfigurazzjoni din l-għażla tisparixxi minn hawn, sakemm ma tagħżilx li turiha.
+31	Ikkonfigura
+32	Mhux obbligatorju, biss fuq dan it-tagħmir: l-app titlob il-PIN meta tibda u wara minuta barra mill-app.
+33	Ibdel il-PIN
+34	PIN imneħħi
+35	Neħħi l-PIN
+36	Issettja PIN
+37	Żona perikoluża
+38	Qed nissinkronizza…
+39	L-indirizz irid ikun bħal https://xxxx.supabase.co
+40	Tuża dan is-server? L-app terġa’ tibda. Wara li tidħol, in-noti fuq dan it-tagħmir jittellgħu hemm.
+41	Uża
+42	Terġa’ lura għas-server tal-app? L-app terġa’ tibda.
+43	Lura
+44	Issa qed tuża s-server tiegħek: {0}
+45	Issa qed tuża s-server tal-app.
+46	Għal min jissellef l-app: bi proġett Supabase b’xejn tiegħu, in-noti tiegħu jibqgħu separati u ma jieħdux spazju fuq tiegħek.
+47	Fuq supabase.com oħloq kont u proġett ġdid (b’xejn).
+56	Skript ikkupjat: waħħlu fl-SQL Editor ta’ Supabase.
+57	Ikkopja l-iskript tal-konfigurazzjoni
+58	Indirizz tas-server
+59	Ċavetta publishable
+60	Uża dan is-server
+61	Lura għas-server tal-app
+62	Sinkronizzazzjoni
+63	Dħalt bħala
+64	Issinkronizza issa
+65	Toħroġ mill-kont? In-noti jibqgħu fuq dan it-tagħmir.
+66	Oħroġ
+67	Idħol
+68	Bl-istess kont fuq il-mowbajl, it-tablet u l-kompjuter għandek l-istess noti kullimkien. In-noti li diġà hawn jittellgħu.
+69	Email
+70	Password (mill-inqas 6 karattri)
+71	Daħħal email u password ta’ mill-inqas 6 karattri.
+72	Il-kont inħoloq. Ikkonferma l-indirizz bil-link li wasallek bl-email, imbagħad erġa’ lura hawn u agħfas Idħol.
+73	Oħloq kont
+74	Uża s-server tiegħek (biex issellef l-app)
+75	Email jew password ħżiena.
+76	L-ewwel trid tikkonferma l-email bil-link li wasallek.
+77	Diġà hemm kont b’din l-email: uża Idħol.
+78	Il-ħolqien ta’ kontijiet ġodda huwa mitfi.
+79	L-ebda konnessjoni.
+80	Id-database għadha mhix ikkonfigurata (it-tabella tan-noti nieqsa).
+81	Il-folder sigur ġie ssettjat mill-ġdid. Tista’ tikkonfigura wieħed ġdid.
+82	Issettja mill-ġdid il-folder sigur
+83	Issettja mill-ġdid il-folder sigur
+84	jekk jeżisti folder sigur, in-noti kollha tiegħu (ikkriptati jew le) jitħassru għal kollox minn dan it-tagħmir u mis-server tas-sinkronizzazzjoni, u l-kodiċi tiegħu jitħassar. In-noti l-oħra ma jintmessux. It-tagħmir l-ieħor iħassarhom fis-sinkronizzazzjoni li jmiss. Il-fajls tal-backup li ssalvajt barra mill-app ma fihomx in-noti tal-folder sigur.
+85	Biex tikkonferma ikteb
+86	ĦASSAR
+87	Ħassar kollox u ssettja mill-ġdid
+88	Tokki fuq il-paġni miktuba bl-idejn
+89	Tokk malajr bis-swaba’, mingħajr ma tkaxkar. Jgħoddu biss fuq dan it-tagħmir.
+90	Tokk b’żewġ swaba’
+91	Tokk bi tliet swaba’
+92	Tokk doppju b’saba’ wieħed
+93	It-tokk doppju jaħdem meta s-saba’ ma jpinġix (jiġifieri meta tuża l-pinna).
+94	Skrolljar ħieles
+95	Il-paġna tista’ titmexxa lil hinn mit-truf
+96	Kopja tan-noti kollha salvata fuq it-tagħmir.
+97	Disponibbli fl-apps għal Android u Windows.
+98	Backup awtomatiku mixgħul
+99	Kuljum
+100	Kull ġimgħa
+101	Kopji li jinżammu
+102	L-aħħar backup: {0}{1}
+103	 · f’{0}
+104	Għad m’hemm l-ebda backup.
+105	In-noti tal-folder sigur mhumiex inklużi.
+106	Backup salvat f’
+107	Agħmel backup issa
+108	Iswed
+109	Blu skur
+110	Blu
+111	Ibda mill-ġdid
+112	Issejvja l-firma
+113	Issottolinja
+114	Ingassa
+115	Ikkopja t-test
+116	Test f’nota li teħel
+117	Enfasizza bil-kulur
+118	Issottolinja bil-kulur
+119	Ingassa bil-kulur
+120	Test magħruf
+121	Qed naqra t-test… (l-ewwel darba titniżżel id-dejta tal-lingwa)
+122	Poġġi f’nota li teħel
+123	Żid man-nota bħala test
+125	 · imbagħad: {0} {1} min
+126	Kompli
+127	Waqfa
+128	Il-pass li jmiss
+129	Twaqqaf it-tajmer?
+130	Waqqaf
+131	Tajmer personalizzat
+132	Isem (eż. Studju tal-fiżika)
+133	Isem il-pass
+134	Minuti
+135	Studju
+136	Neħħi l-pass
+137	Irrepeti s-sekwenza
+138	Issejvja u ibda
+139	Issejvja
