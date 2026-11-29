@@ -1,0 +1,135 @@
+0	Izbrisati „{0}”?
+1	Tvoji tajmeri
+2	Moj tajmer
+3	Ponavljanje
+4	Vježbe
+5	Napravi prilagođeni tajmer
+6	Položaj
+7	Gore
+8	Dolje
+9	Lijevo
+10	Desno
+11	Na traci
+12	Uvijek pri ruci, ovim redom. Ostalo je u „Više” (⋯). Važi samo na ovom uređaju.
+13	Pomjeri ranije
+14	Pomjeri kasnije
+15	Ukloni {0} s trake
+16	Traka je prazna: ostaje samo „Više”.
+17	Za dodavanje
+18	Dodaj {0} na traku
+19	Vrati zadanu traku
+20	Dobro došao u Note
+21	Rukom pisane i otkucane bilješke, PDF-ovi za označavanje, sve sinhronizovano na mobitelu, tabletu i računaru. Pokazat ću ti glavno za minutu: možeš preskočiti kad god želiš.
+22	Dugme +
+23	Odavde praviš sve. „Brza bilješka” odmah otvara rukom pisanu bilješku s tvojim omiljenim listom; zatim Lista zadataka, „Nova bilješka…” za izbor lista, teksta, šablona ili planera, i „Uvezi datoteku” za PDF-ove, e-knjige, Word, PowerPoint i slike.
+24	Folderi i sveske
+25	Pravi foldere s bojom, ikonom i naslovnicom, čak i jedan u drugom (kao sveske s odjeljcima).
+26	Pronađi bilješke po naslovu, tekstu, oznakama, tekstu PDF-ova i rukopisu.
+27	Tema, list brze bilješke, olovka ili prst, alatna traka, sigurnost i rezervne kopije. U „Pomoći” ćeš naći vodič kroz sve funkcije i možeš ponovo pogledati ovaj vodič.
+28	Spremno!
+29	Napravi rukom pisanu bilješku: prvi put ću ti pokazati i pernicu i alate.
+30	Pernica
+31	Tvoje olovke, svaka u svojoj boji; tačka ispod pokazuje debljinu. Dodirni olovku da je odabereš i ponovo za vrstu, boju i debljinu. Prevuci je za ručku kud želiš; dugme sa strelicama je smanjuje na krug.
+32	Prvo dugme trake određuje da li piše prst (ruka) ili piše samo olovka, a prst pomjera i zumira stranicu (olovka). Kako pišeš na ovom uređaju?
+33	Različite pernice
+34	Dodirni slovo da napraviš različite pernice (npr. Bilješke i Prezentacije), odabereš šta radi dugme S Pen i koliko izgladiti potez.
+35	Alatna traka
+36	Poništi, ponovi, zum i alati koje najviše koristiš. Dodirni procenat za precizan zum i omiljene; s dva prsta na stranici zumiraš s bilo kojeg mjesta.
+37	Ne možeš nešto naći? Upiši naziv (npr. „lenjir”, „grafikon”, „gumica”) i odmah ga otvori.
+38	Svi ostali alati, po grupama: stranice, umetanje (ljepljive bilješke, slike, linkovi, koordinatni sistem, potpis), mjerenje (lenjir, trougao, uglomjer), lupa, čitanje i tajmer. Šta ostaje na traci biraš u Postavke → Alatna traka.
+39	PDF, slika, Word ili tekst. Pored je meni ⋯ s bojom, oznakama, folderom, historijom i smećem.
+40	Trikovi
+41	Dodir s dva prsta = poništi, s tri = ponovi. Nacrtaj oblik i drži olovku mirno: postaje savršen. Lasom (zatvori petlju) pomjeraš, mijenjaš veličinu i kopiraš. Sretno s učenjem!
+42	Prst pomjera stranicu, dlan ne ostavlja tragove
+43	Preskoči
+45	stranica je odgovorila {0}
+46	iz preglednika se stranice ne mogu kopirati: koristi aplikaciju za Android ili Windows
+47	Pripremam stranice…
+48	one:Na kraj bilješke dodana je {0} stranica za označavanje.|few:Na kraj bilješke dodane su {0} stranice za označavanje.|other:Na kraj bilješke dodano je {0} stranica za označavanje.
+49	Ne mogu pretvoriti ovu stranicu: 
+51	Otvori stranicu
+52	Piši po njoj
+53	Ukloniti web stranicu iz bilješke?
+54	Ništa
+55	Crvena
+56	Narandžasta
+57	Žuta
+58	Zelena
+59	Tirkizna
+60	Ljubičasta
+61	Roza
+63	Više opcija
+64	Web stranica:
+65	Stranica {0}
+66	*({0} rukom pisanih stranica: izvezi ih u PDF da ih vidiš)*
+67	Nevažeći EPUB
+68	ova e-knjiga je zaštićena (DRM) i ne može se otvoriti
+69	nevažeća datoteka FB2
+70	Knjiga
+71	Prelamam knjigu… poglavlje {0} od {1}
+72	u knjizi nisam našao tekst
+73	Otvaram knjigu…
+74	ne mogu pročitati ovu datoteku za Kindle: 
+75	Ova knjiga koristi: {0}. Preuzeti potrebne znakove (oko {1}, samo jednom, zatim ostaju na uređaju)?
+78	Web stranica: {0}
+79	Podijeli ili sačuvaj
+80	Grčko pismo, ćirilica (ruski, ukrajinski, bugarski…), posebna latinična slova (poljski, češki, turski, rumunski…) i vijetnamski
+81	Armenski
+82	Gruzijski
+83	Etiopsko pismo (amharski, tigrinja…)
+84	Pojednostavljeni kineski
+85	Tradicionalni kineski
+86	Japanski
+87	Korejski
+88	preuzimanje nije uspjelo ({0})
+89	Preuzimam pismo: {0} {1}
+90	Bez radnje
+91	Prethodni alat
+92	Gumica ↔ olovka
+93	Prikaži / sakrij traku
+94	Pravljenje i uvoz
+95	Dugme + → Brza bilješka: rukom pisana bilješka s tvojim omiljenim listom, spremna jednim dodirom. List se bira u Postavke → Olovka i pisanje → Brza bilješka.
+96	Dugme + → Lista zadataka. Enter dodaje stavku, Brisanje na praznoj stavci je uklanja; urađene stavke silaze na dno.
+97	Dugme + → Nova bilješka: rukom s drugim formatom i listom, tekstualna, iz šablona (lista za kupovinu, dnevnik, zapisnik, predavanje…) ili planer s povezanim godinom, mjesecima i sedmicama.
+98	Dugme + → Uvezi datoteku: PDF, e-knjige (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML web stranice, Word, PowerPoint, slike ili tekst. Aplikacija sama prepoznaje vrstu. E-knjige se prelamaju kao knjiga (stranice A5, poglavlja, slike) za čitanje, pretraživanje, isticanje i pisanje; one zaštićene DRM-om ne mogu se otvoriti. Knjige na grčkom pismu, ćirilici, armenskom, gruzijskom, etiopskom, kineskom, japanskom ili korejskom: aplikacija nudi preuzimanje samo znakova koji toj knjizi trebaju (zatim ostaju na uređaju; upravljaš njima u Postavke → Izgled → Pisma). Arapski, hebrejski, hindi, tajlandski i slični koriste fontove uređaja i mogu se pretraživati.
+99	Podijeli → Note (Android)
+100	U drugoj aplikaciji odaberi Podijeli → Note: PDF-ovi, slike, tekst i linkovi postaju bilješka. Widget na početnom ekranu pravi bilješku u trenu.
+101	Organizovanje
+102	Ikona foldera s + na vrhu liste (ili „Novi folder” na bočnoj traci na tabletu). Svaki folder ima boju, naslovnicu i ikonu odabranu između oko 80, po predmetima (škola, matematika, prirodne nauke, jezici, historija, umjetnost, informatika…). Može sadržavati podfoldere (odjeljke). Preko ⋮ ga uređuješ ili brišeš (bilješke se ne gube).
+103	Lista bilješki
+104	Filteri Sve, Rukom, Tekst i PDF; redoslijed po izmjeni, pravljenju ili naslovu; prikaz mreže ili sažete liste. Na tabletu vodoravno lijevo je traka sa svim folderima, oznakama i smećem.
+105	U bilješci: meni ⋯ → Oznake, zatim upiši oznaku. Na listi oznake postaju filteri; ikonom palete im daješ boju i ikonu.
+106	Pretraživanje
+107	Pretražuje naslov, tekst, oznake, tekst PDF-ova i (na Androidu) rukopis.
+108	U bilješci, meni ⋯ gore desno: Zakači na vrh, Boja, Oznake, Premjesti u folder, Privatnost, Historija verzija i Premjesti u smeće.
+109	Izbrisane bilješke ostaju u smeću dok ga ne isprazniš; odatle ih vraćaš.
+110	Kartice i podijeljeni ekran
+111	Otvorene bilješke ostaju kao kartice na vrhu (na tabletu i računaru). Ikona pored kartice je otvara jednu uz drugu.
+112	Pisanje rukom
+113	Plutajuća traka s olovkama: svaka olovka je nacrtana svojom bojom, a tačka ispod pokazuje debljinu. Dodirni olovku da je odabereš, ponovo za vrstu, boju, debljinu i (u Više opcija) neprozirnost, pritisak i nagib; pregled pokazuje potez. Prevuci je za ručku; dugme sa strelicama je smanjuje na krug.
+114	Prvo dugme alatne trake: ruka = prst piše; olovka = piše samo olovka, a prst pomjera i zumira. Važi za sve pernice. Čim upotrijebiš S Pen, prst se sam prebaci na pomjeranje.
+115	Više pernica
+116	Dodirni slovo na početku pernice: odaberi ili napravi različite pernice (npr. Bilješke, Prezentacije), dugme S Pen, koliko izgladiti potez i da li je pernica vodoravna ili okomita. Sinhronizuju se na svim uređajima.
+117	Olovke
+118	Hemijska, naliv-pero, kaligrafska, četkica, flomaster, grafitna olovka, marker, traka (prekriva i otkriva se dodirom), laserski pokazivač, laso i gumica.
+119	„Samo gdje prođem” ili „Cijeli potez”: bira se ponovnim dodirom gumice. Briše samo na odabranom sloju.
+120	Prebacuje na gumicu, laso ili marker (pernica pokazuje aktivni alat), ili poništava ili se vraća na prethodnu olovku. Radi „dok ga držiš pritisnutim” (čak i ako pritisneš prije dodira lista) ili „pritisni jednom / ponovo”. Bira se u pernici ili u Postavke → Olovka i pisanje, gdje je i polje za probu.
+121	Savršeni oblici
+122	Nacrtaj oblik i drži olovku mirno: postaje precizna linija, pravougaonik, trougao ili elipsa. Zatim možeš pomjerati vrhove i vidjeti uglove i dužine.
+123	Nacrtaj petlju oko poteza i objekata: odabir počinje kad zatvoriš petlju (ili skoro). Uzima i ono što dodirneš samo djelimično (može se promijeniti u Postavke → Olovka i pisanje). Zatim možeš pomjerati, mijenjati veličinu, rotirati, mijenjati boju, kopirati, duplicirati, brisati, pročitati tekst ili povezati.
+124	Poništi i ponovi
+125	Strelice na traci; gestama dodir s dva prsta = poništi, s tri = ponovi (može se promijeniti u Postavkama).
+126	Stranice i listovi
+127	Formati
+128	Beskonačna stranica, A6–A3, B5, B4, Letter, Legal, kvadrat, prezentacija 16:9 i 4:3 ili prilagođeni, uspravno ili položeno. Kad pišeš u zadnjoj četvrtini zadnje stranice, dodaje se nova.
+129	Listovi
+130	Prazan, na linije, na kvadratiće, tačkasti, milimetarski, notni sistem i šabloni (Cornell, zadaci, navike, raspored, dan, sedmica, fudbalski teren, McKinsey metoda s činjenicama / tumačenjem / radnjama, Univerzitet u Tokiju s tačkastim linijama). Boja lista se ne mijenja s temom.
+131	Bočna traka s minijaturama (dodaj, premjesti, dupliciraj, izbriši) ili mreža svih stranica za promjenu redoslijeda prevlačenjem.
+132	Dodaje prostor desno ili ispod za pisanje preko ruba lista (korisno pored PDF-ova), na jednoj stranici ili na svima.
+133	Piši na odvojenim slojevima koje možeš sakriti ili učiniti providnim, za cijelu bilješku ili jednu stranicu.
+134	S dva prsta: zum ostaje centriran između prstiju i prati ih ako ih pomjeraš; dok zumiraš, rukopis ostaje vidljiv i ponovo postaje oštar čim podigneš prste. Preko procenta na traci: od 10% do 1600%, omiljeni i zaključavanje zuma.
+135	Alati
+136	Alati koje najviše koristiš su na traci; svi ostali u „Više” (⋯), po grupama. Šta staviti na traku i gdje (gore, dolje, sa strane) biraš u Postavke → Alatna traka, za svaki uređaj.
+137	Lupa na traci: upiši šta trebaš (npr. „lenjir”, „grafikon”, „gumica”, „potpis”) i odmah ga otvori, uključujući olovke.
+138	Alat Link: stranica, video ili druga bilješka, u četiri izgleda: pregled (naslov, sažetak i slika, kao Wikipedija), dugme, kratki link ili cijela adresa.
+139	S 1, 2 ili 4 kvadranta. Slobodno, za crtanje funkcije rukom, ili s tabelom vrijednosti x i y koje postaju tačke (i spojene linijom); dugme Podaci ponovo otvara tabelu, a „Prilagodi ose podacima” podešava razmjer. Olovkom uvijek možeš pisati po njemu.
