@@ -16,7 +16,8 @@ import { LinkChip, Tabs } from './LinkChip';
 import { CodeEditor, TableEditor } from './Blocks';
 import WebSnapshot, { snapshotPage } from './WebSnapshot';
 import { isVideo, linkClipboard, normalizeUrl } from '../links';
-import { hwAvailable, recognizeStrokes } from '../textrec';
+import { hwAvailable } from '../textrec';
+import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
@@ -84,21 +85,23 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     return () => removeEventListener('note-updated', f);
   }, [id]);
   // Android: recognise the handwriting in the background so it can be searched (also from the PC).
+  // The open note is read here; when it closes it goes to the background queue (hwindex) in case it
+  // was left before its writing was read.
+  useEffect(() => { setOpenNote(id); return () => { setOpenNote(null); queueHw(id); }; }, [id]);
   useEffect(() => {
     if (!note || !hwAvailable()) return;
     const t = setTimeout(async () => {
-      for (const b of note.blocks) {
-        if (b.type !== 'ink') continue;
-        const nb = normInk(b as InkBlockT);
-        for (const p of nb.pages) {
-          const sig = `${p.strokes.length}:${p.strokes[p.strokes.length - 1]?.pts.length ?? 0}`;
-          if (p.hwSig === sig || !p.strokes.length) continue;
-          const text = await recognizeStrokes(p.strokes).catch(() => null);
-          if (text === null) return;
-          update((n) => ({ blocks: n.blocks.map((x) => (x.id !== b.id ? x : { ...normInk(x as InkBlockT), pages: normInk(x as InkBlockT).pages.map((q) => (q.id === p.id ? { ...q, hw: text, hwSig: sig } : q)) })) }));
-        }
-      }
-    }, 4000);
+      try {
+        const done = await recognizeNote(note);
+        if (!done) return;
+        const byId = new Map(done.blocks.flatMap((b) => (b.type === 'ink' ? normInk(b as InkBlockT).pages : [])).map((p) => [p.id, p]));
+        update((n) => ({ blocks: n.blocks.map((x) => {
+          if (x.type !== 'ink') return x;
+          const nb = normInk(x as InkBlockT);
+          return { ...nb, pages: nb.pages.map((q) => { const r = byId.get(q.id); return r && r.hwSig === hwSig(q) ? { ...q, hw: r.hw, hwSig: r.hwSig } : q; }) };
+        }) }));
+      } catch (e) { console.warn('handwriting', e); }
+    }, 3000);
     return () => clearTimeout(t);
   }, [note]);
   // Text found with the lasso can be added to the note.

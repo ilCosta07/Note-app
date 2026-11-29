@@ -1,3 +1,4 @@
+import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
@@ -45,6 +46,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: 'Penna o dito', keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: 'Tasto della S Pen', keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: 'Lazo: cosa seleziona', keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
+  { label: 'Riconoscimento della scrittura a mano', keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
   { label: 'Foglio della nota rapida', keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
   { label: 'Firma', keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
   { label: 'Barra strumenti', keys: 'posizione strumenti sopra sotto', section: 'toolbar', card: 'toolbar' },
@@ -119,7 +121,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><QuoteCard /></>}
-        {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><HwCard /><QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
         {section === 'account' && <Account />}
@@ -302,6 +304,26 @@ function LassoCard() {
     <Card id="lazo" title="Lazo" hint="Il lazo seleziona quando chiudi il giro.">
       <Seg full value={m} options={[{ id: 'partial', label: 'Anche ciò che tocca in parte' }, { id: 'full', label: 'Solo ciò che è dentro' }]}
         onChange={(v) => { setLassoMode(v); setM(v); }} />
+    </Card>
+  );
+}
+
+function HwCard() {
+  const st = useHwStatus();
+  const [test, setTest] = useState('');
+  if (st.state === 'off') return (
+    <Card id="hw" title="Scrittura a mano nella ricerca" hint="La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.">{null}</Card>
+  );
+  return (
+    <Card id="hw" title="Scrittura a mano nella ricerca" hint="Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).">
+      <p className="set-hint">{st.state === 'working' ? `Sto leggendo la scrittura… (${st.left} note in coda)` : st.state === 'error' ? `Errore: ${st.msg}` : st.left ? `${st.left} note in coda` : `Pronto${st.done ? ` · ${st.done} note lette` : ''}`}</p>
+      <Opt label="Prova il riconoscimento">
+        <button className="btn" onClick={async () => { setTest('Provo… (la prima volta scarica il riconoscitore)'); try { const t = await testHw(); setTest(t ? `Funziona: ho letto “${t}”` : 'Il riconoscitore risponde, ma non ha letto niente'); } catch (e) { setTest('Non funziona: ' + (e instanceof Error ? e.message : String(e))); } }}>Prova</button>
+      </Opt>
+      {test && <p className="set-msg">{test}</p>}
+      <Opt label="Rileggi tutte le note scritte a mano">
+        <button className="btn" onClick={() => { void rereadAllHw(); setTest('Rileggo tutte le note in sottofondo: puoi continuare a usare l’app.'); }}>Rileggi</button>
+      </Opt>
     </Card>
   );
 }

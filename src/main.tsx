@@ -10,6 +10,8 @@ import './styles.css';
 
 applyTheme();
 applyBlueLight();
+// Android: handwriting written before (or on another device) becomes searchable in the background.
+setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
 setLocalChangeHandler(scheduleSync);
 setPrefsChangeHandler(scheduleSync);
 startSync();
