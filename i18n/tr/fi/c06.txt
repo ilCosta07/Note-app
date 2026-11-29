@@ -1,0 +1,131 @@
+0	Käsin kirjoittamasi teksti luetaan laitteella, ja sen löytää muistiinpanojen haulla. Ensimmäisellä kerralla sovellus lataa tunnistimen (noin 20 Mt, vaatii internetin).
+1	Luetaan käsialaa… (jonossa {0})
+2	Virhe: {0}
+3	one:{0} muistiinpano jonossa|other:{0} muistiinpanoa jonossa
+4	Kokeile tunnistusta
+5	Kokeillaan… (ensimmäisellä kerralla tunnistin ladataan)
+6	Toimii: luin ”{0}”
+7	Tunnistin vastaa, mutta ei lukenut mitään
+8	Ei toimi: 
+9	Kokeile
+10	Lue kaikki käsin kirjoitetut muistiinpanot uudelleen
+11	Luen kaikki muistiinpanot uudelleen taustalla: voit jatkaa sovelluksen käyttöä.
+12	Lue uudelleen
+13	Arkki, jota + → Pikamuistiinpano käyttää. Koskee kaikkia laitteitasi.
+14	Piirrä se kerran: sen jälkeen lisäät sen muistiinpanoihin ja PDF-tiedostoihin Allekirjoitus-työkalulla.
+15	Allekirjoitus tallennettu
+16	Poistetaanko tallennettu allekirjoitus?
+17	Piirrä allekirjoituksesi
+18	one:{0} muistiinpano tuotu.|other:{0} muistiinpanoa tuotu.
+19	Virheellinen tiedosto.
+20	Kaikki muistiinpanot yhdessä tiedostossa
+21	Erillistä säilytystä tai siirtoa varten. Suojatun kansion muistiinpanoja ei sisällytetä.
+22	Vie
+23	Tuo
+24	Uusi PIN-koodi (4–8 numeroa)
+25	PIN-koodissa on oltava 4–8 numeroa.
+26	Toista PIN-koodi
+27	PIN-koodit eivät täsmää.
+28	PIN-koodi asetettu
+29	Yksityiset muistiinpanot koodilla suojattuina.
+30	Yksityiset muistiinpanot, piilotettu luettelosta ja hausta, suojattu PIN-koodilla, salasanalla tai kuviolla. Määrityksen jälkeen tämä kohta katoaa täältä, ellet valitse sen näyttämistä.
+31	Määritä
+32	Valinnainen, vain tällä laitteella: sovellus kysyy PIN-koodia käynnistyessä ja minuutin poissaolon jälkeen.
+33	Vaihda PIN-koodi
+34	PIN-koodi poistettu
+35	Poista PIN-koodi
+36	Aseta PIN-koodi
+37	Vaaravyöhyke
+38	Synkronoidaan…
+39	Osoitteen on oltava muotoa https://xxxx.supabase.co
+40	Käytetäänkö tätä palvelinta? Sovellus käynnistyy uudelleen. Kirjautumisen jälkeen tämän laitteen muistiinpanot ladataan sinne.
+41	Käytä
+42	Palataanko sovelluksen palvelimeen? Sovellus käynnistyy uudelleen.
+43	Palaa
+44	Käytät nyt omaa palvelintasi: {0}
+45	Käytät nyt sovelluksen palvelinta.
+46	Sovelluksen lainaajalle: omalla ilmaisella Supabase-projektilla hänen muistiinpanonsa pysyvät erillään eivätkä vie tilaa sinun projektistasi.
+47	Luo supabase.comissa tili ja uusi projekti (ilmainen).
+56	Skripti kopioitu: liitä se Supabasen SQL Editoriin.
+57	Kopioi määritysskripti
+58	Palvelimen osoite
+59	Publishable-avain
+60	Käytä tätä palvelinta
+61	Palaa sovelluksen palvelimeen
+62	Synkronointi
+63	Kirjautuneena käyttäjänä
+64	Synkronoi nyt
+65	Kirjaudutaanko ulos? Muistiinpanot jäävät tälle laitteelle.
+66	Kirjaudu ulos
+67	Kirjaudu sisään
+68	Samalla tilillä puhelimessa, tabletilla ja tietokoneella sinulla on samat muistiinpanot kaikkialla. Täällä jo olevat muistiinpanot ladataan.
+69	Sähköposti
+70	Salasana (vähintään 6 merkkiä)
+71	Anna sähköpostiosoite ja vähintään 6 merkin salasana.
+72	Tili luotu. Vahvista osoite sähköpostiin tulleella linkillä, palaa sitten tänne ja napauta Kirjaudu sisään.
+73	Luo tili
+74	Käytä omaa palvelinta (sovelluksen lainaamiseen)
+75	Väärä sähköposti tai salasana.
+76	Sinun on ensin vahvistettava sähköpostisi saamallasi linkillä.
+77	Tällä sähköpostilla on jo tili: käytä Kirjaudu sisään.
+78	Uusien tilien luominen on poistettu käytöstä.
+79	Ei yhteyttä.
+80	Tietokantaa ei ole vielä määritetty (muistiinpanojen taulu puuttuu).
+81	Suojattu kansio nollattu. Voit määrittää uuden.
+82	Nollaa suojattu kansio
+83	Nollaa suojattu kansio
+84	jos suojattu kansio on olemassa, kaikki sen muistiinpanot (salatut ja salaamattomat) poistetaan pysyvästi tältä laitteelta ja synkronointipalvelimelta, ja sen koodi poistetaan. Muihin muistiinpanoihin ei kosketa. Muut laitteet poistavat ne seuraavassa synkronoinnissa. Sovelluksen ulkopuolelle tallentamasi varmuuskopiot eivät sisällä suojatun kansion muistiinpanoja.
+85	Vahvista kirjoittamalla
+86	POISTA
+87	Poista kaikki ja nollaa
+88	Napautukset käsinkirjoitetuilla sivuilla
+89	Nopea napautus sormilla, ilman vetämistä. Koskevat vain tätä laitetta.
+90	Kahden sormen napautus
+91	Kolmen sormen napautus
+92	Yhden sormen kaksoisnapautus
+93	Kaksoisnapautus toimii, kun sormi ei piirrä (eli kun käytät kynää).
+94	Vapaa vieritys
+95	Sivua voi siirtää reunojen yli
+96	Kopio kaikista muistiinpanoista laitteelle tallennettuna.
+97	Saatavilla Android- ja Windows-sovelluksissa.
+98	Automaattinen varmuuskopio päällä
+99	Joka päivä
+100	Joka viikko
+101	Säilytettävät kopiot
+102	Viimeisin varmuuskopio: {0}{1}
+103	 · kohteessa {0}
+104	Ei vielä varmuuskopiota.
+105	Suojatun kansion muistiinpanoja ei sisällytetä.
+106	Varmuuskopio tallennettu kohteeseen 
+107	Varmuuskopioi nyt
+108	Musta
+109	Tummansininen
+110	Sininen
+111	Aloita alusta
+112	Tallenna allekirjoitus
+113	Alleviivaa
+114	Yliviivaa
+115	Kopioi teksti
+116	Teksti muistilapulle
+117	Korosta värillä
+118	Alleviivaa värillä
+119	Yliviivaa värillä
+120	Tunnistettu teksti
+121	Luetaan tekstiä… (ensimmäisellä kerralla ladataan kielen tiedot)
+122	Laita muistilapulle
+123	Lisää muistiinpanoon tekstinä
+125	 · sitten: {0} {1} min
+126	Jatka
+127	Tauko
+128	Seuraava vaihe
+129	Pysäytetäänkö ajastin?
+130	Pysäytä
+131	Oma ajastin
+132	Nimi (esim. Fysiikan opiskelu)
+133	Vaiheen nimi
+134	Minuutit
+135	Opiskelu
+136	Poista vaihe
+137	Toista jakso
+138	Tallenna ja käynnistä
+139	Tallenna

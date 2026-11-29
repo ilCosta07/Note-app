@@ -75,7 +75,7 @@
 82	A biztonságos mappa alaphelyzetbe állítása
 83	Biztonságos mappa alaphelyzetbe állítása
 84	ha létezik biztonságos mappa, az összes jegyzete (titkosított vagy sem) véglegesen törlődik erről az eszközről és a szinkronizáló szerverről, a kódja pedig törlődik. A többi jegyzet érintetlen marad. A többi eszköz a következő szinkronizáláskor törli őket. Az alkalmazáson kívül mentett biztonsági fájlok nem tartalmazzák a biztonságos mappa jegyzeteit.
-85	A megerősítéshez írd be:
+85	A megerősítéshez írd be
 86	TÖRLÉS
 87	Minden törlése és alaphelyzet
 88	Koppintások a kézírásos oldalakon
