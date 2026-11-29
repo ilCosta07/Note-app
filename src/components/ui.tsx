@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { $t } from '../i18n';
 
 // ---- building blocks: every setting looks the same ----
 
@@ -31,7 +32,7 @@ export function Seg<T extends string | number>({ value, options, onChange, full 
   );
 }
 /** Less used options, closed until needed. */
-export function More({ label = 'Altre opzioni', children }: { label?: string; children: React.ReactNode }) {
+export function More({ label = $t("Altre opzioni"), children }: { label?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={open ? 'set-more open' : 'set-more'}>

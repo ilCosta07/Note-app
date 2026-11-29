@@ -22,6 +22,7 @@ import { MoveSheet } from './Folders';
 import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 import { ask, confirmAsk, notify } from '../dialogs';
+import { $t } from '../i18n';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
@@ -318,7 +319,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     });
   };
 
-  if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button></header></div>;
+  if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button></header></div>;
 
   const setBlock = (i: number, b: Block) => update({ blocks: note.blocks.map((x, j) => (j === i ? b : x)) });
   const removeBlock = (i: number) => {
@@ -371,7 +372,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     onBack();
   };
   const deleteForever = async () => {
-    if (!(await confirmAsk('Eliminare definitivamente questa nota?'))) return;
+    if (!(await confirmAsk($t("Eliminare definitivamente questa nota?")))) return;
     pending.current = null;
     await purgeNotes([note]);
     onBack();
@@ -382,18 +383,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   return (
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label={side ? 'Chiudi nota affiancata' : 'Indietro'}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
+        <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
         {!side && tabs.length > 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
-            <button className="text-btn" onClick={() => update({ deletedAt: null })}>Ripristina</button>
-            <button className="text-btn danger" onClick={deleteForever}>Elimina</button>
+            <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>
+            <button className="text-btn danger" onClick={deleteForever}>{$t("Elimina")}</button>
           </>
         ) : (
           <>
-            {note.pinned && <span className="pin-flag" title="Fissata in alto"><Pin size={15} fill="currentColor" /></span>}
-            <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title="Esporta e condividi" aria-label="Esporta e condividi"><Share2 size={20} /></button>
-            <button className={panel === 'menu' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'menu' ? 'none' : 'menu')} title="Altre azioni" aria-label="Altre azioni"><MoreVertical size={20} /></button>
+            {note.pinned && <span className="pin-flag" title={$t("Fissata in alto")}><Pin size={15} fill="currentColor" /></span>}
+            <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title={$t("Esporta e condividi")} aria-label={$t("Esporta e condividi")}><Share2 size={20} /></button>
+            <button className={panel === 'menu' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'menu' ? 'none' : 'menu')} title={$t("Altre azioni")} aria-label={$t("Altre azioni")}><MoreVertical size={20} /></button>
           </>
         )}
       </header>
@@ -401,13 +402,13 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {panel === 'menu' && (
         <div className="note-menu-backdrop" onPointerDown={() => setPanel('none')}>
           <div className="note-menu" onPointerDown={(e) => e.stopPropagation()}>
-            <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={18} />{note.pinned ? 'Togli da in alto' : 'Fissa in alto'}</button>
-            <button onClick={() => setPanel('color')}><Palette size={18} />Colore</button>
-            <button onClick={() => setPanel('tags')}><Hash size={18} />Etichette</button>
-            {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />Sposta in cartella</button>}
-            {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />Privacy</button>}
-            <button onClick={() => setPanel('history')}><HistoryIcon size={18} />Cronologia versioni</button>
-            <button className="danger" onClick={toTrash}><Trash2 size={18} />Sposta nel cestino</button>
+            <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={18} />{note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}</button>
+            <button onClick={() => setPanel('color')}><Palette size={18} />{$t("Colore")}</button>
+            <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
+            {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
+            {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
+            <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            <button className="danger" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
           </div>
         </div>
       )}
@@ -424,42 +425,42 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {panel === 'export' && (
         <div className="panel">
           <button className="btn" disabled={!!exporting} onClick={async () => {
-            setExporting('Creo il PDF…');
-            try { flush(); await shareFile(await notePdf(note), note.title, 'pdf'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); }
-          }}><FileDown size={16} /> PDF di tutta la nota</button>
+            setExporting($t("Creo il PDF…"));
+            try { flush(); await shareFile(await notePdf(note), note.title, 'pdf'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
+          }}><FileDown size={16} /> {$t("PDF di tutta la nota")}</button>
           {currentInk && (
             <button className="btn" disabled={!!exporting} onClick={async () => {
-              setExporting('Creo l’immagine…');
+              setExporting($t("Creo l’immagine…"));
               try { await shareFile(await pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), `${note.title || 'Nota'} - pagina ${curPage + 1}`, 'png'); setExporting(''); }
-              catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); }
-            }}><ImageDown size={16} /> Pagina {curPage + 1} come immagine</button>
+              catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
+            }}><ImageDown size={16} /> {$t("Pagina")} {curPage + 1} {$t("come immagine")}</button>
           )}
-          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting('Creo il documento Word…'); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> Word (.docx)</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting('Creo la pagina web…'); try { flush(); const { noteHtml } = await import('../docexport'); await shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> Pagina web (.html)</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> Markdown (.md)</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> Testo semplice (.txt)</button>
-          <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> Cronologia versioni</button>
-          <span className="muted small">{exporting || 'PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.'}</span>
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo il documento Word…")); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Word (.docx)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo la pagina web…")); try { flush(); const { noteHtml } = await import('../docexport'); await shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Pagina web (.html)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> {$t("Markdown (.md)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> {$t("Testo semplice (.txt)")}</button>
+          <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> {$t("Cronologia versioni")}</button>
+          <span className="muted small">{exporting || $t("PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.")}</span>
         </div>
       )}
       {panel === 'secure' && (
         <div className="panel">
           {!note.secure ? (
-            <button className="btn" onClick={() => { update({ secure: true, encrypt: !!sec.config?.encryptNew }); setPanel('none'); }}><ShieldCheck size={16} /> Sposta nella cartella sicura</button>
+            <button className="btn" onClick={() => { update({ secure: true, encrypt: !!sec.config?.encryptNew }); setPanel('none'); }}><ShieldCheck size={16} /> {$t("Sposta nella cartella sicura")}</button>
           ) : (
             <>
               <button className="btn" onClick={() => update({ encrypt: !note.encrypt })}>
-                {note.encrypt ? <><LockOpen size={16} /> Non cifrare</> : <><Lock size={16} /> Cifra questa nota</>}
+                {note.encrypt ? <><LockOpen size={16} /> {$t("Non cifrare")}</> : <><Lock size={16} /> {$t("Cifra questa nota")}</>}
               </button>
-              <button className="btn" onClick={() => { update({ secure: false, encrypt: false }); setPanel('none'); }}><ShieldOff size={16} /> Togli dalla cartella sicura</button>
-              <span className="muted small">{note.encrypt ? 'Cifrata: illeggibile senza il codice, anche sul server.' : 'Nascosta e protetta dal codice, ma non cifrata.'}</span>
+              <button className="btn" onClick={() => { update({ secure: false, encrypt: false }); setPanel('none'); }}><ShieldOff size={16} /> {$t("Togli dalla cartella sicura")}</button>
+              <span className="muted small">{note.encrypt ? $t("Cifrata: illeggibile senza il codice, anche sul server.") : $t("Nascosta e protetta dal codice, ma non cifrata.")}</span>
             </>
           )}
         </div>
       )}
 
       <main className="page" ref={mainRef}>
-        <input className="title" placeholder="Titolo" value={note.title} onChange={(e) => update({ title: e.target.value })}
+        <input className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
@@ -482,26 +483,26 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         {!inTrash && (
           <div className="add-row">
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> Testo</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> Checklist</button>
-            <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}><PenLine size={16} /> A mano</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> {$t("Testo")}</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> {$t("Checklist")}</button>
+            <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}><PenLine size={16} /> {$t("A mano")}</button>
             <button className="text-btn" onClick={async () => {
-              if (linkClipboard && await confirmAsk(`Inserire il collegamento a "${linkClipboard.label}"?`)) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
-              const u = await ask('Indirizzo del sito o del video (es. youtube.com/…)');
+              if (linkClipboard && await confirmAsk($t("Inserire il collegamento a \"{0}\"?", [linkClipboard.label]))) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
+              const u = await ask($t("Indirizzo del sito o del video (es. youtube.com/…)"));
               if (!u) return;
               const url = normalizeUrl(u);
-              addBlock({ id: uid(), type: 'link', url, label: (await ask('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, ''))) || url });
-            }}><Link2 size={16} /> Link</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}><Sheet size={16} /> Tabella</button>
-            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}><Code2 size={16} /> Codice</button>
+              addBlock({ id: uid(), type: 'link', url, label: (await ask($t("Testo del collegamento"), isVideo(url) ? $t("Guarda il video") : url.replace(/^https?:\/\//, ''))) || url });
+            }}><Link2 size={16} /> {$t("Link")}</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}><Sheet size={16} /> {$t("Tabella")}</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}><Code2 size={16} /> {$t("Codice")}</button>
             <button className="text-btn" onClick={async () => {
-              const u = await ask('Indirizzo della pagina web da salvare nella nota');
+              const u = await ask($t("Indirizzo della pagina web da salvare nella nota"));
               if (!u) return;
-              try { addBlock(await snapshotPage(normalizeUrl(u))); } catch (e) { void notify('Non riesco a salvare la pagina: ' + (e instanceof Error ? e.message : String(e))); }
-            }}><Globe size={16} /> Pagina web</button>
+              try { addBlock(await snapshotPage(normalizeUrl(u))); } catch (e) { void notify($t("Non riesco a salvare la pagina: ") + (e instanceof Error ? e.message : String(e))); }
+            }}><Globe size={16} /> {$t("Pagina web")}</button>
           </div>
         )}
-        <p className="muted small">Modificata {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
+        <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
       </main>
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
@@ -529,9 +530,9 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
     <div className="block checklist">
       {ordered.map((it) => (
         <div key={it.id} className={it.done ? 'check done' : 'check'}>
-          <input type="checkbox" checked={it.done} aria-label="Fatto"
+          <input type="checkbox" checked={it.done} aria-label={$t("Fatto")}
             onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-          <input className="check-text" value={it.text} placeholder="Elemento" autoFocus={focusId === it.id}
+          <input className="check-text" value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
             onChange={(e) => setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -548,13 +549,13 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
                 items.length ? setItems(items) : onRemove();
               }
             }} />
-          <button className="icon small" aria-label="Rimuovi" onClick={() => {
+          <button className="icon small" aria-label={$t("Rimuovi")} onClick={() => {
             const items = block.items.filter((x) => x.id !== it.id);
             items.length ? setItems(items) : onRemove();
           }}><X size={16} /></button>
         </div>
       ))}
-      <button className="text-btn" onClick={() => { const nid = uid(); setFocusId(nid); setItems([...block.items, { id: nid, text: '', done: false }]); }}>+ Elemento</button>
+      <button className="text-btn" onClick={() => { const nid = uid(); setFocusId(nid); setItems([...block.items, { id: nid, text: '', done: false }]); }}>{$t("+ Elemento")}</button>
     </div>
   );
 }
@@ -569,9 +570,9 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
   return (
     <div className="panel tags">
       {tags.map((t) => (
-        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title="Rimuovi">#{t} <X size={12} /></button>
+        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
-      <input placeholder="Nuova etichetta" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+      <input placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>
   );
 }

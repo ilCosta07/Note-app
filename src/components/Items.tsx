@@ -6,6 +6,7 @@ import { LinkChip } from './LinkChip';
 import { Table2 } from 'lucide-react';
 import { planeDataUrl } from '../plane';
 import { openTarget, openUrl } from '../links';
+import { $t } from '../i18n';
 
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
@@ -42,9 +43,9 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
   if (it.type === 'plane' && it.plane) {
     return (
       <div className="item plane-item" style={style}>
-        <img src={planeDataUrl(it)} alt="Piano cartesiano" draggable={false} />
+        <img src={planeDataUrl(it)} alt={$t("Piano cartesiano")} draggable={false} />
         {it.plane.data && <button className="plane-edit" style={{ fontSize: Math.max(9, 12 * scale) }} onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('plane-edit', { detail: it.id })); }}><Table2 size={Math.max(10, 13 * scale)} /> Dati</button>}
+          onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('plane-edit', { detail: it.id })); }}><Table2 size={Math.max(10, 13 * scale)} /> {$t("Dati")}</button>}
       </div>
     );
   }
@@ -55,18 +56,18 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
       return (
         <div className="item link-card" style={{ ...style, height: 'auto', fontSize: fs }} onPointerDown={(e) => e.stopPropagation()} onClick={open} role="link" title={it.url}>
           {it.thumb && <img src={it.thumb} alt="" draggable={false} />}
-          <span className="lc-txt"><b>{it.text}</b>{it.desc && <span>{it.desc}</span>}<small>{it.url ? hostOf(it.url) : 'Nota'}</small></span>
+          <span className="lc-txt"><b>{it.text}</b>{it.desc && <span>{it.desc}</span>}<small>{it.url ? hostOf(it.url) : $t("Nota")}</small></span>
         </div>
       );
     }
     if (it.linkStyle === 'button') return <div className="item link-btn-item" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><button onPointerDown={(e) => e.stopPropagation()} onClick={open}>{it.text}</button></div>;
     if (it.linkStyle === 'short') return <div className="item link-short" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><a href={it.url ?? '#'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); open(e); }}>{it.text}</a></div>;
-    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? 'Collegamento'} url={it.url} target={it.target} /></div>;
+    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? $t("Collegamento")} url={it.url} target={it.target} /></div>;
   }
   if (it.type === 'sticky') {
     return (
       <div className="item sticky" style={{ ...style, background: it.color ?? STICKY_COLORS[0], fontSize: 13 * scale }}>
-        {it.text || <span className="sticky-empty">Post-it</span>}
+        {it.text || <span className="sticky-empty">{$t("Post-it")}</span>}
       </div>
     );
   }

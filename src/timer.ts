@@ -1,6 +1,7 @@
 // Study timer: sequences of named steps (study / break), e.g. "25 min Ripasso, 5 min Pausa, 15 min Esercizi".
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
+import { $t } from './i18n';
 
 export interface Step { label: string; min: number; kind: 'study' | 'break' }
 export interface Sequence { id: string; name: string; steps: Step[]; repeat: number; preset?: boolean }
@@ -8,10 +9,10 @@ export interface Sequence { id: string; name: string; steps: Step[]; repeat: num
 const S = (label: string, min: number): Step => ({ label, min, kind: 'study' });
 const B = (label: string, min: number): Step => ({ label, min, kind: 'break' });
 export const PRESETS: Sequence[] = [
-  { id: 'pomodoro', name: 'Pomodoro', preset: true, repeat: 1, steps: [S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa', 5), S('Studio', 25), B('Pausa lunga', 15)] },
-  { id: 'pomodoro-extra', name: 'Pomodoro extra', preset: true, repeat: 1, steps: [...Array.from({ length: 6 }, () => [S('Studio', 25), B('Pausa', 5)]).flat().slice(0, -1), B('Pausa lunga', 30)] },
-  { id: 'focus', name: 'Concentrazione (50/10)', preset: true, repeat: 3, steps: [S('Studio', 50), B('Pausa', 10)] },
-  { id: 'deep', name: 'Lavoro profondo (90/20)', preset: true, repeat: 2, steps: [S('Studio', 90), B('Pausa', 20)] },
+  { id: 'pomodoro', name: $t("Pomodoro"), preset: true, repeat: 1, steps: [S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B('Pausa lunga', 15)] },
+  { id: 'pomodoro-extra', name: $t("Pomodoro extra"), preset: true, repeat: 1, steps: [...Array.from({ length: 6 }, () => [S('Studio', 25), B('Pausa', 5)]).flat().slice(0, -1), B('Pausa lunga', 30)] },
+  { id: 'focus', name: $t("Concentrazione (50/10)"), preset: true, repeat: 3, steps: [S($t("Studio"), 50), B($t("Pausa"), 10)] },
+  { id: 'deep', name: $t("Lavoro profondo (90/20)"), preset: true, repeat: 2, steps: [S($t("Studio"), 90), B($t("Pausa"), 20)] },
 ];
 
 // ---- own sequences (synced) ----

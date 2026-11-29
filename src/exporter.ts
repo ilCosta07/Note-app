@@ -11,6 +11,7 @@ import type { AgendaTpl } from './agenda';
 import { richParas, type Para, type Run } from './richmodel';
 import { PdfFonts } from './pdffonts';
 import { getTextDefaults } from './textfmt';
+import { $t } from './i18n';
 
 const PT_PER_MM = 72 / 25.4;
 const PT_PER_UNIT = MM_PER_UNIT * PT_PER_MM;
@@ -311,8 +312,8 @@ function sourcePdf(hash: string) {
 
 export async function notePdf(note: Note): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(note.title || 'Nota');
-  doc.setCreator('Note');
+  doc.setTitle(note.title || $t("Nota"));
+  doc.setCreator($t("Note"));
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const flow = new TextFlow(doc, font, bold);
@@ -329,7 +330,7 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
     else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { flow.table(b.rows, !!b.header); flow.gap(10); } }
     else if (b.type === 'code') { if (b.code.trim()) { flow.code(b.code); flow.gap(10); } }
     else if (b.type === 'link') { flow.line(b.url ? `${b.label} (${b.url})` : b.label, 11, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
-    else if (b.type === 'web') { flow.line(`Pagina web: ${b.title}`, 11, true); flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
+    else if (b.type === 'web') { flow.line($t("Pagina web: {0}", [b.title]), 11, true); flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
     else if (b.type === 'ink') {
       flow.end(); // handwritten pages start on their own page, at their real size
       const blk = normInk(b as InkBlock);
@@ -438,7 +439,7 @@ export async function shareFile(data: Uint8Array | Blob, title: string, ext: key
     const b64 = await new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res((r.result as string).split(',')[1]); r.readAsDataURL(blob); });
     const saved = await Filesystem.writeFile({ path: name, data: b64, directory: Directory.Cache });
     // The Android share sheet offers: save to Files / Drive, send, print, open in a PDF app…
-    await Share.share({ title: name, url: saved.uri, dialogTitle: 'Condividi o salva' });
+    await Share.share({ title: name, url: saved.uri, dialogTitle: $t("Condividi o salva") });
     return;
   }
   const a = document.createElement('a');

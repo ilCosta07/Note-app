@@ -1,6 +1,7 @@
 // Handwriting model and renderer, shared by the editor and the note previews.
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
+import { $t } from './i18n';
 
 /** All ink is stored in "page units": the page is always PAGE_W wide, whatever the screen,
  *  so strokes line up identically on phone, tablet and computer. */
@@ -35,21 +36,21 @@ export interface Layer {
 /** Layers that apply to a given page. */
 export const layersFor = (layers: Layer[], pageId: string) => layers.filter((l) => !l.pageId || l.pageId === pageId);
 export const BASE_LAYER = 'base';
-export const defaultLayers = (): Layer[] => [{ id: BASE_LAYER, name: 'Livello 1', visible: true, opacity: 1 }];
+export const defaultLayers = (): Layer[] => [{ id: BASE_LAYER, name: $t("Livello 1"), visible: true, opacity: 1 }];
 export const strokeLayer = (s: Stroke) => s.layer ?? BASE_LAYER;
 
 export const KINDS: { id: Kind; label: string }[] = [
-  { id: 'pen', label: 'Penna a sfera' },
-  { id: 'fountain', label: 'Stilografica' },
-  { id: 'calligraphy', label: 'Calligrafica' },
-  { id: 'brush', label: 'Pennello' },
-  { id: 'marker', label: 'Pennarello' },
-  { id: 'pencil', label: 'Matita' },
-  { id: 'highlighter', label: 'Evidenziatore' },
-  { id: 'tape', label: 'Nastro (copri e scopri)' },
-  { id: 'laser', label: 'Puntatore laser' },
-  { id: 'lasso', label: 'Lazo (seleziona)' },
-  { id: 'eraser', label: 'Gomma' },
+  { id: 'pen', label: $t("Penna a sfera") },
+  { id: 'fountain', label: $t("Stilografica") },
+  { id: 'calligraphy', label: $t("Calligrafica") },
+  { id: 'brush', label: $t("Pennello") },
+  { id: 'marker', label: $t("Pennarello") },
+  { id: 'pencil', label: $t("Matita") },
+  { id: 'highlighter', label: $t("Evidenziatore") },
+  { id: 'tape', label: $t("Nastro (copri e scopri)") },
+  { id: 'laser', label: $t("Puntatore laser") },
+  { id: 'lasso', label: $t("Lazo (seleziona)") },
+  { id: 'eraser', label: $t("Gomma") },
 ];
 export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
 
@@ -104,12 +105,12 @@ export const fmtPx = (px: number) => (px < 10 ? px.toFixed(1) : px.toFixed(0)).r
 export const fmtSize = (t: PenTool) => (t.sizeMode === 'screen' ? fmtPx(t.px ?? 3) : fmtMm(t.mm));
 export type SPenAction = 'eraser' | 'lasso' | 'highlighter' | 'undo' | 'previous' | 'none';
 export const SPEN_ACTIONS: { id: SPenAction; label: string }[] = [
-  { id: 'eraser', label: 'Passa alla gomma' },
-  { id: 'lasso', label: 'Passa al lazo' },
-  { id: 'highlighter', label: 'Passa all’evidenziatore' },
-  { id: 'undo', label: 'Annulla ultima operazione' },
-  { id: 'previous', label: 'Torna allo strumento precedente' },
-  { id: 'none', label: 'Nessuna azione' },
+  { id: 'eraser', label: $t("Passa alla gomma") },
+  { id: 'lasso', label: $t("Passa al lazo") },
+  { id: 'highlighter', label: $t("Passa all’evidenziatore") },
+  { id: 'undo', label: $t("Annulla ultima operazione") },
+  { id: 'previous', label: $t("Torna allo strumento precedente") },
+  { id: 'none', label: $t("Nessuna azione") },
 ];
 /** How the S Pen button switches tool (per device): only while held, or press once / press again. */
 export type SPenMode = 'hold' | 'toggle';
@@ -134,11 +135,11 @@ const t = (kind: Kind, color: string, mm: number, pressure = kind === 'pen' || k
 export function defaultCases(): PenCase[] {
   return [
     {
-      id: rid(), name: 'Appunti', spen: 'eraser',
+      id: rid(), name: $t("Appunti"), spen: 'eraser',
       tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1)],
     },
     {
-      id: rid(), name: 'Presentazioni', spen: 'undo',
+      id: rid(), name: $t("Presentazioni"), spen: 'undo',
       tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }, t('lasso', '', 1)],
     },
   ];

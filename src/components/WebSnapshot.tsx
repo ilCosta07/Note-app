@@ -5,15 +5,16 @@ import { db, newInkBlock, openNote, saveNote, uid, type WebBlock } from '../db';
 import { addFile, getFile } from '../files';
 import { openExternal } from '../links';
 import { confirmAsk } from '../dialogs';
+import { $t } from '../i18n';
 
 export async function getText(url: string) {
   if (Capacitor.isNativePlatform()) {
-    const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36' } });
-    if (r.status >= 400) throw new Error(`il sito ha risposto ${r.status}`);
+    const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { 'User-Agent': $t("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36") } });
+    if (r.status >= 400) throw new Error($t("il sito ha risposto {0}", [r.status]));
     return typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
   }
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`il sito ha risposto ${r.status}`);
+  if (!r.ok) throw new Error($t("il sito ha risposto {0}", [r.status]));
   return r.text();
 }
 async function getDataUrl(url: string): Promise<string | null> {
@@ -39,7 +40,7 @@ async function getDataUrl(url: string): Promise<string | null> {
 export async function snapshotPage(url: string): Promise<WebBlock> {
   let html: string;
   try { html = await getText(url); } catch (e) {
-    throw new Error(Capacitor.isNativePlatform() || navigator.userAgent.includes('Electron') ? (e as Error).message : 'dal browser i siti non si lasciano copiare: usa l’app Android o Windows');
+    throw new Error(Capacitor.isNativePlatform() || navigator.userAgent.includes('Electron') ? (e as Error).message : $t("dal browser i siti non si lasciano copiare: usa l’app Android o Windows"));
   }
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script, iframe, object, embed, noscript, link[rel="preload"], link[rel="modulepreload"]').forEach((n) => n.remove());
@@ -83,7 +84,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
   const toPages = async () => {
     const d = frame.current?.contentDocument;
     if (!d) return;
-    setBusy('Preparo le pagine…');
+    setBusy($t("Preparo le pagine…"));
     try {
       const { toCanvas } = await import('html-to-image');
       const W = 1000;
@@ -106,18 +107,18 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
         await saveNote({ ...note, blocks: [...note.blocks, block2] });
         dispatchEvent(new CustomEvent('note-updated', { detail: noteId }));
       }
-      setBusy(`Aggiunte ${block2.pages.length} pagine da annotare in fondo alla nota.`);
-    } catch (e) { setBusy('Non riesco a convertire questa pagina: ' + (e instanceof Error ? e.message : String(e))); }
+      setBusy($t("Aggiunte {0} pagine da annotare in fondo alla nota.", [block2.pages.length]));
+    } catch (e) { setBusy($t("Non riesco a convertire questa pagina: ") + (e instanceof Error ? e.message : String(e))); }
   };
 
   return (
     <div className="block web-block">
       <div className="web-head">
-        <div className="web-title"><b>{block.title}</b><span className="muted small">{new URL(block.url).hostname} · salvata il {new Date(block.savedAt).toLocaleDateString('it-IT')}</span></div>
-        <button className="icon small" onClick={() => openExternal(block.url)} title="Apri il sito" aria-label="Apri il sito"><ExternalLink size={16} /></button>
-        <button className="icon small" onClick={() => setBig(!big)} title={big ? 'Riduci' : 'Ingrandisci'} aria-label="Ingrandisci">{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
-        <button className="icon small" onClick={toPages} title="Scrivici sopra" aria-label="Scrivici sopra"><PenLine size={16} /></button>
-        <button className="icon small" onClick={async () => (await confirmAsk('Togliere la pagina web dalla nota?')) && onRemove()} aria-label="Elimina"><Trash2 size={16} /></button>
+        <div className="web-title"><b>{block.title}</b><span className="muted small">{new URL(block.url).hostname} {$t("· salvata il")} {new Date(block.savedAt).toLocaleDateString('it-IT')}</span></div>
+        <button className="icon small" onClick={() => openExternal(block.url)} title={$t("Apri il sito")} aria-label={$t("Apri il sito")}><ExternalLink size={16} /></button>
+        <button className="icon small" onClick={() => setBig(!big)} title={big ? $t("Riduci") : $t("Ingrandisci")} aria-label={$t("Ingrandisci")}>{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
+        <button className="icon small" onClick={toPages} title={$t("Scrivici sopra")} aria-label={$t("Scrivici sopra")}><PenLine size={16} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk($t("Togliere la pagina web dalla nota?"))) && onRemove()} aria-label={$t("Elimina")}><Trash2 size={16} /></button>
       </div>
       {busy && <p className="muted small" style={{ padding: '0 10px' }}>{busy}</p>}
       {/* No scripts run in the saved copy. */}

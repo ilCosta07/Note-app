@@ -31,13 +31,14 @@ import vbnet from 'highlight.js/lib/languages/vbnet';
 import { Check, ChevronDown, Copy, Minus, Plus, Search, Trash2 } from 'lucide-react';
 import type { CodeBlock, TableBlock } from '../db';
 import { confirmAsk } from '../dialogs';
+import { $t } from '../i18n';
 
 /** Languages by group (id, name, grammar, words to find it by). */
 const GROUPS: { name: string; langs: [string, string, unknown, string?][] }[] = [
-  { name: 'Scuola e scienza', langs: [['python', 'Python', python, 'py'], ['matlab', 'MATLAB / Octave', matlab, 'octave'], ['r', 'R', rlang, 'statistica'], ['latex', 'LaTeX', latex, 'tex formule'], ['arduino', 'Arduino', arduino, 'ino elettronica']] },
-  { name: 'Pagine web', langs: [['xml', 'HTML / XML', xml, 'html svg'], ['css', 'CSS', css, 'stile'], ['javascript', 'JavaScript', javascript, 'js node'], ['typescript', 'TypeScript', typescript, 'ts'], ['json', 'JSON', json], ['php', 'PHP', php]] },
-  { name: 'Programmi e app', langs: [['c', 'C', c], ['cpp', 'C++', cpp, 'cplusplus'], ['csharp', 'C#', csharp, 'c sharp dotnet unity'], ['java', 'Java', java], ['kotlin', 'Kotlin', kotlin, 'android'], ['swift', 'Swift', swift, 'ios'], ['dart', 'Dart / Flutter', dart, 'flutter'], ['go', 'Go', go, 'golang'], ['rust', 'Rust', rust], ['vbnet', 'Visual Basic', vbnet, 'vb basic'], ['ruby', 'Ruby', ruby], ['lua', 'Lua', lua]] },
-  { name: 'Dati e sistema', langs: [['sql', 'SQL', sql, 'database query'], ['bash', 'Terminale (Bash)', bash, 'shell sh linux comandi'], ['yaml', 'YAML', yaml, 'yml configurazione'], ['markdown', 'Markdown', markdown, 'md'], ['plaintext', 'Testo semplice', plaintext, 'nessuno normale']] },
+  { name: $t("Scuola e scienza"), langs: [['python', $t("Python"), python, 'py'], ['matlab', $t("MATLAB / Octave"), matlab, 'octave'], ['r', 'R', rlang, 'statistica'], ['latex', 'LaTeX', latex, 'tex formule'], ['arduino', $t("Arduino"), arduino, 'ino elettronica']] },
+  { name: $t("Pagine web"), langs: [['xml', $t("HTML / XML"), xml, 'html svg'], ['css', 'CSS', css, 'stile'], ['javascript', 'JavaScript', javascript, 'js node'], ['typescript', 'TypeScript', typescript, 'ts'], ['json', 'JSON', json], ['php', 'PHP', php]] },
+  { name: $t("Programmi e app"), langs: [['c', 'C', c], ['cpp', 'C++', cpp, 'cplusplus'], ['csharp', 'C#', csharp, 'c sharp dotnet unity'], ['java', $t("Java"), java], ['kotlin', $t("Kotlin"), kotlin, 'android'], ['swift', $t("Swift"), swift, 'ios'], ['dart', $t("Dart / Flutter"), dart, 'flutter'], ['go', $t("Go"), go, 'golang'], ['rust', $t("Rust"), rust], ['vbnet', $t("Visual Basic"), vbnet, 'vb basic'], ['ruby', $t("Ruby"), ruby], ['lua', $t("Lua"), lua]] },
+  { name: $t("Dati e sistema"), langs: [['sql', 'SQL', sql, 'database query'], ['bash', $t("Terminale (Bash)"), bash, 'shell sh linux comandi'], ['yaml', 'YAML', yaml, 'yml configurazione'], ['markdown', $t("Markdown"), markdown, 'md'], ['plaintext', $t("Testo semplice"), plaintext, 'nessuno normale']] },
 ];
 const LANGS = GROUPS.flatMap((g) => g.langs);
 for (const [id, , def] of LANGS) hljs.registerLanguage(id, def as Parameters<typeof hljs.registerLanguage>[1]);
@@ -55,14 +56,14 @@ function LangPicker({ value, onPick, onClose }: { value: string; onPick: (id: st
   const row = (l: (typeof LANGS)[number]) => (
     <button key={l[0]} className={l[0] === value ? 'lang-row on' : 'lang-row'} onClick={() => onPick(l[0])}>{l[1]}{l[0] === value && <Check size={15} />}</button>
   );
-  const groups = [...(!n && rec.length ? [{ name: 'Usati di recente', langs: rec }] : []), ...GROUPS.map((g) => ({ name: g.name, langs: g.langs.filter(hit) }))].filter((g) => g.langs.length);
+  const groups = [...(!n && rec.length ? [{ name: $t("Usati di recente"), langs: rec }] : []), ...GROUPS.map((g) => ({ name: g.name, langs: g.langs.filter(hit) }))].filter((g) => g.langs.length);
   return (
     <div className="lang-pick" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <label className="lang-search"><Search size={15} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca un linguaggio" aria-label="Cerca un linguaggio"
+      <label className="lang-search"><Search size={15} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Cerca un linguaggio")} aria-label={$t("Cerca un linguaggio")}
         onKeyDown={(e) => { if (e.key === 'Enter') { const f = LANGS.find(hit); if (f) onPick(f[0]); } }} /></label>
       <div className="lang-list">
         {groups.map((g) => <div key={g.name} className="lang-group"><p>{g.name}</p>{g.langs.map(row)}</div>)}
-        {!groups.length && <p className="muted small" style={{ padding: 8 }}>Nessun linguaggio con questo nome: scegli “Testo semplice”.</p>}
+        {!groups.length && <p className="muted small" style={{ padding: 8 }}>{$t("Nessun linguaggio con questo nome: scegli “Testo semplice”.")}</p>}
       </div>
     </div>
   );
@@ -89,15 +90,15 @@ export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: Co
   return (
     <div className="block code-block">
       <div className="code-head">
-        <button className="code-lang" onClick={() => setPick(!pick)} aria-label="Linguaggio" aria-expanded={pick}>{CODE_LANGS.find((l) => l.id === block.lang)?.label ?? block.lang}<ChevronDown size={15} /></button>
+        <button className="code-lang" onClick={() => setPick(!pick)} aria-label={$t("Linguaggio")} aria-expanded={pick}>{CODE_LANGS.find((l) => l.id === block.lang)?.label ?? block.lang}<ChevronDown size={15} /></button>
         <span className="spacer" />
-        <button className="icon small" onClick={() => navigator.clipboard?.writeText(block.code)} title="Copia codice" aria-label="Copia codice"><Copy size={15} /></button>
-        <button className="icon small" onClick={async () => (await confirmAsk('Eliminare il blocco di codice?')) && onRemove()} title="Elimina" aria-label="Elimina blocco"><Trash2 size={15} /></button>
+        <button className="icon small" onClick={() => navigator.clipboard?.writeText(block.code)} title={$t("Copia codice")} aria-label={$t("Copia codice")}><Copy size={15} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk($t("Eliminare il blocco di codice?"))) && onRemove()} title={$t("Elimina")} aria-label={$t("Elimina blocco")}><Trash2 size={15} /></button>
       </div>
       {pick && <LangPicker value={block.lang} onClose={() => setPick(false)} onPick={(id) => { rememberLang(id); onChange({ ...block, lang: id }); setPick(false); }} />}
       <div className="code-area">
         <pre className="hljs" aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
-        <textarea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder="Scrivi il codice…"
+        <textarea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder={$t("Scrivi il codice…")}
           onChange={(e) => onChange({ ...block, code: e.target.value })}
           onKeyDown={(e) => {
             // Tab inserts spaces instead of leaving the box.
@@ -140,13 +141,13 @@ export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: T
         </table>
       </div>
       <div className="table-tools">
-        <button className="text-btn" onClick={() => addRow(focus ? focus[0] + 1 : rows.length)}><Plus size={14} /> Riga</button>
-        <button className="text-btn" onClick={() => addCol(focus ? focus[1] + 1 : cols)}><Plus size={14} /> Colonna</button>
-        {focus && <button className="text-btn" onClick={() => { delRow(focus[0]); setFocus(null); }}><Minus size={14} /> Riga</button>}
-        {focus && <button className="text-btn" onClick={() => { delCol(focus[1]); setFocus(null); }}><Minus size={14} /> Colonna</button>}
-        <label className="check-opt"><input type="checkbox" checked={!!block.header} onChange={(e) => onChange({ ...block, header: e.target.checked })} />Intestazione</label>
+        <button className="text-btn" onClick={() => addRow(focus ? focus[0] + 1 : rows.length)}><Plus size={14} /> {$t("Riga")}</button>
+        <button className="text-btn" onClick={() => addCol(focus ? focus[1] + 1 : cols)}><Plus size={14} /> {$t("Colonna")}</button>
+        {focus && <button className="text-btn" onClick={() => { delRow(focus[0]); setFocus(null); }}><Minus size={14} /> {$t("Riga")}</button>}
+        {focus && <button className="text-btn" onClick={() => { delCol(focus[1]); setFocus(null); }}><Minus size={14} /> {$t("Colonna")}</button>}
+        <label className="check-opt"><input type="checkbox" checked={!!block.header} onChange={(e) => onChange({ ...block, header: e.target.checked })} />{$t("Intestazione")}</label>
         <span className="spacer" />
-        <button className="icon small" onClick={async () => (await confirmAsk('Eliminare la tabella?')) && onRemove()} aria-label="Elimina tabella"><Trash2 size={15} /></button>
+        <button className="icon small" onClick={async () => (await confirmAsk($t("Eliminare la tabella?"))) && onRemove()} aria-label={$t("Elimina tabella")}><Trash2 size={15} /></button>
       </div>
     </div>
   );

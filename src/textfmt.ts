@@ -16,15 +16,16 @@ import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/courier-prime/latin-400.css';
 import '@fontsource/courier-prime/latin-700.css';
 import '@fontsource/courier-prime/latin-400-italic.css';
+import { $t } from './i18n';
 
 export const FONTS: { id: string; label: string; css: string }[] = [
-  { id: 'system', label: 'Standard', css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
-  { id: 'readable', label: 'Molto leggibile', css: "'Atkinson Hyperlegible', system-ui, sans-serif" },
-  { id: 'rounded', label: 'Arrotondato', css: "'Nunito', system-ui, sans-serif" },
-  { id: 'serif', label: 'Libro', css: "'Lora', Georgia, serif" },
-  { id: 'elegant', label: 'Elegante', css: "'Playfair Display', Georgia, serif" },
-  { id: 'hand', label: 'Scritto a mano', css: "'Caveat', cursive" },
-  { id: 'typewriter', label: 'Macchina da scrivere', css: "'Courier Prime', 'Courier New', monospace" },
+  { id: 'system', label: $t("Standard"), css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+  { id: 'readable', label: $t("Molto leggibile"), css: "'Atkinson Hyperlegible', system-ui, sans-serif" },
+  { id: 'rounded', label: $t("Arrotondato"), css: "'Nunito', system-ui, sans-serif" },
+  { id: 'serif', label: $t("Libro"), css: "'Lora', Georgia, serif" },
+  { id: 'elegant', label: $t("Elegante"), css: "'Playfair Display', Georgia, serif" },
+  { id: 'hand', label: $t("Scritto a mano"), css: "'Caveat', cursive" },
+  { id: 'typewriter', label: $t("Macchina da scrivere"), css: "'Courier Prime', 'Courier New', monospace" },
 ];
 export const fontCss = (id?: string) => (FONTS.find((f) => f.id === id) ?? FONTS[0]).css;
 export const SIZES = [12, 14, 16, 18, 20, 24, 28, 32];

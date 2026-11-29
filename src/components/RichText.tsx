@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Highlighter, Italic, List, ListOrdered, Minus, Plus, RemoveFormatting, Strikethrough, Underline } from 'lucide-react';
 import type { TextBlock } from '../db';
 import { escapeHtml, FONTS, fontCss, getTextDefaults, sanitizeHtml, SIZES } from '../textfmt';
+import { $t } from '../i18n';
 
 const COLORS = ['', '#e53935', '#fb8c00', '#2e7d32', '#1e88e5', '#8e24aa', '#757575'];
 const MARKS = ['', '#fff59d', '#c8e6c9', '#bbdefb', '#f8bbd0'];
@@ -47,36 +48,36 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
     <div className={focus ? 'block rich on' : 'block rich'}>
       {focus && (
         <div className="fmt-bar" onMouseDown={keep} onPointerDown={keep}>
-          <select className="fmt-font" value={font} onChange={(e) => onChange({ ...block, font: e.target.value })} aria-label="Carattere" style={{ fontFamily: fontCss(font) }}>
+          <select className="fmt-font" value={font} onChange={(e) => onChange({ ...block, font: e.target.value })} aria-label={$t("Carattere")} style={{ fontFamily: fontCss(font) }}>
             {FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
           </select>
           <span className="fmt-size">
-            <button onClick={() => step(-1)} aria-label="Testo più piccolo"><Minus size={14} /></button>
+            <button onClick={() => step(-1)} aria-label={$t("Testo più piccolo")}><Minus size={14} /></button>
             <b>{size}</b>
-            <button onClick={() => step(1)} aria-label="Testo più grande"><Plus size={14} /></button>
+            <button onClick={() => step(1)} aria-label={$t("Testo più grande")}><Plus size={14} /></button>
           </span>
           <i className="fmt-sep" />
-          <button className={state('bold') ? 'on' : ''} onClick={() => cmd('bold')} aria-label="Grassetto" title="Grassetto"><Bold size={17} /></button>
-          <button className={state('italic') ? 'on' : ''} onClick={() => cmd('italic')} aria-label="Corsivo" title="Corsivo"><Italic size={17} /></button>
-          <button className={state('underline') ? 'on' : ''} onClick={() => cmd('underline')} aria-label="Sottolineato" title="Sottolineato"><Underline size={17} /></button>
-          <button className={state('strikeThrough') ? 'on' : ''} onClick={() => cmd('strikeThrough')} aria-label="Barrato" title="Barrato"><Strikethrough size={17} /></button>
+          <button className={state('bold') ? 'on' : ''} onClick={() => cmd('bold')} aria-label={$t("Grassetto")} title={$t("Grassetto")}><Bold size={17} /></button>
+          <button className={state('italic') ? 'on' : ''} onClick={() => cmd('italic')} aria-label={$t("Corsivo")} title={$t("Corsivo")}><Italic size={17} /></button>
+          <button className={state('underline') ? 'on' : ''} onClick={() => cmd('underline')} aria-label={$t("Sottolineato")} title={$t("Sottolineato")}><Underline size={17} /></button>
+          <button className={state('strikeThrough') ? 'on' : ''} onClick={() => cmd('strikeThrough')} aria-label={$t("Barrato")} title={$t("Barrato")}><Strikethrough size={17} /></button>
           <i className="fmt-sep" />
-          <span className="fmt-colors" aria-label="Colore del testo">
-            {COLORS.map((c) => <button key={c || 'auto'} className="fmt-sw" style={{ background: c || 'var(--text)' }} onClick={() => cmd('foreColor', c || getComputedStyle(document.body).color)} aria-label={c ? `Colore ${c}` : 'Colore normale'} />)}
+          <span className="fmt-colors" aria-label={$t("Colore del testo")}>
+            {COLORS.map((c) => <button key={c || 'auto'} className="fmt-sw" style={{ background: c || 'var(--text)' }} onClick={() => cmd('foreColor', c || getComputedStyle(document.body).color)} aria-label={c ? $t("Colore {0}", [c]) : $t("Colore normale")} />)}
           </span>
-          <span className="fmt-colors" aria-label="Evidenzia">
+          <span className="fmt-colors" aria-label={$t("Evidenzia")}>
             <Highlighter size={15} className="muted" />
-            {MARKS.map((c) => <button key={c || 'none'} className={c ? 'fmt-sw' : 'fmt-sw none'} style={{ background: c || 'transparent' }} onClick={() => cmd('hiliteColor', c || 'transparent')} aria-label={c ? `Evidenzia ${c}` : 'Togli evidenziatura'} />)}
+            {MARKS.map((c) => <button key={c || 'none'} className={c ? 'fmt-sw' : 'fmt-sw none'} style={{ background: c || 'transparent' }} onClick={() => cmd('hiliteColor', c || 'transparent')} aria-label={c ? $t("Evidenzia {0}", [c]) : $t("Togli evidenziatura")} />)}
           </span>
           <i className="fmt-sep" />
-          <button onClick={() => cmd('justifyLeft')} aria-label="Allinea a sinistra" title="A sinistra"><AlignLeft size={17} /></button>
-          <button onClick={() => cmd('justifyCenter')} aria-label="Centra" title="Centrato"><AlignCenter size={17} /></button>
-          <button onClick={() => cmd('justifyRight')} aria-label="Allinea a destra" title="A destra"><AlignRight size={17} /></button>
-          <button onClick={() => cmd('justifyFull')} aria-label="Giustifica" title="Giustificato"><AlignJustify size={17} /></button>
+          <button onClick={() => cmd('justifyLeft')} aria-label={$t("Allinea a sinistra")} title={$t("A sinistra")}><AlignLeft size={17} /></button>
+          <button onClick={() => cmd('justifyCenter')} aria-label={$t("Centra")} title={$t("Centrato")}><AlignCenter size={17} /></button>
+          <button onClick={() => cmd('justifyRight')} aria-label={$t("Allinea a destra")} title={$t("A destra")}><AlignRight size={17} /></button>
+          <button onClick={() => cmd('justifyFull')} aria-label={$t("Giustifica")} title={$t("Giustificato")}><AlignJustify size={17} /></button>
           <i className="fmt-sep" />
-          <button onClick={() => cmd('insertUnorderedList')} aria-label="Elenco puntato" title="Elenco puntato"><List size={17} /></button>
-          <button onClick={() => cmd('insertOrderedList')} aria-label="Elenco numerato" title="Elenco numerato"><ListOrdered size={17} /></button>
-          <button onClick={() => cmd('removeFormat')} aria-label="Togli formattazione" title="Togli formattazione"><RemoveFormatting size={17} /></button>
+          <button onClick={() => cmd('insertUnorderedList')} aria-label={$t("Elenco puntato")} title={$t("Elenco puntato")}><List size={17} /></button>
+          <button onClick={() => cmd('insertOrderedList')} aria-label={$t("Elenco numerato")} title={$t("Elenco numerato")}><ListOrdered size={17} /></button>
+          <button onClick={() => cmd('removeFormat')} aria-label={$t("Togli formattazione")} title={$t("Togli formattazione")}><RemoveFormatting size={17} /></button>
         </div>
       )}
       <div ref={el} className="text-block rich-text" contentEditable suppressContentEditableWarning role="textbox" aria-multiline

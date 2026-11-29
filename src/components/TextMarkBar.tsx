@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Copy, Highlighter, StickyNote, Strikethrough, Underline, X } from 'lucide-react';
+import { $t } from '../i18n';
 
 export type MarkKind = 'highlight' | 'underline' | 'strike';
 
@@ -30,17 +31,17 @@ export default function TextMarkBar({ x, y, below, maxX, onMark, onCopy, onStick
   return (
     <div className="tmark" style={{ left, top, width: W }} onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}>
       <div className="tmark-row">
-        <button className={last.kind === 'highlight' ? 'on' : ''} onClick={() => pick('highlight')} aria-label="Evidenzia" title="Evidenzia"><Highlighter size={18} /></button>
-        <button className={last.kind === 'underline' ? 'on' : ''} onClick={() => pick('underline')} aria-label="Sottolinea" title="Sottolinea"><Underline size={18} /></button>
-        <button className={last.kind === 'strike' ? 'on' : ''} onClick={() => pick('strike')} aria-label="Barra" title="Barra"><Strikethrough size={18} /></button>
+        <button className={last.kind === 'highlight' ? 'on' : ''} onClick={() => pick('highlight')} aria-label={$t("Evidenzia")} title={$t("Evidenzia")}><Highlighter size={18} /></button>
+        <button className={last.kind === 'underline' ? 'on' : ''} onClick={() => pick('underline')} aria-label={$t("Sottolinea")} title={$t("Sottolinea")}><Underline size={18} /></button>
+        <button className={last.kind === 'strike' ? 'on' : ''} onClick={() => pick('strike')} aria-label={$t("Barra")} title={$t("Barra")}><Strikethrough size={18} /></button>
         <i className="fmt-sep" />
-        <button onClick={onCopy} aria-label="Copia il testo" title="Copia il testo"><Copy size={18} /></button>
-        <button onClick={onSticky} aria-label="Testo in un post-it" title="Testo in un post-it"><StickyNote size={18} /></button>
+        <button onClick={onCopy} aria-label={$t("Copia il testo")} title={$t("Copia il testo")}><Copy size={18} /></button>
+        <button onClick={onSticky} aria-label={$t("Testo in un post-it")} title={$t("Testo in un post-it")}><StickyNote size={18} /></button>
         <span className="spacer" />
-        <button onClick={onClose} aria-label="Chiudi" title="Chiudi"><X size={18} /></button>
+        <button onClick={onClose} aria-label={$t("Chiudi")} title={$t("Chiudi")}><X size={18} /></button>
       </div>
       <div className="tmark-row">
-        <span className="tmark-hint">{last.kind === 'highlight' ? 'Evidenzia in' : last.kind === 'underline' ? 'Sottolinea in' : 'Barra in'}</span>
+        <span className="tmark-hint">{last.kind === 'highlight' ? $t("Evidenzia in") : last.kind === 'underline' ? $t("Sottolinea in") : $t("Barra in")}</span>
         {colors.map((c) => (
           <button key={c} className={`tmark-sw${c === cur ? ' cur' : ''}`} style={{ background: c }} onClick={() => pick(last.kind, c)} aria-label={`${last.kind === 'highlight' ? 'Evidenzia' : last.kind === 'underline' ? 'Sottolinea' : 'Barra'} ${c}`} />
         ))}

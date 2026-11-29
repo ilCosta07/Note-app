@@ -1,5 +1,6 @@
 import { Lasso, Bandage, Brush, Crosshair, Eraser, Feather, Highlighter, Paintbrush, Pen, Pencil, PenTool, type LucideProps } from 'lucide-react';
 import type { Kind } from '../ink';
+import { $t } from '../i18n';
 
 const MAP: Record<Kind, React.ComponentType<LucideProps>> = {
   pen: Pen,
@@ -40,7 +41,7 @@ export function PenArt({ kind, color, ink, left }: { kind: Kind; color: string; 
     case 'brush': return svg(<>{barrel(body, 26)}<rect x={6} y={18} width={12} height={9} fill={metal} stroke={edge} /><path d="M6.5 18 C6.5 10 12 2 12 2 C12 2 17.5 10 17.5 18 Z" fill={c} stroke={edge} strokeWidth={0.6} /></>);
     case 'marker': return svg(<>{barrel(body, 16)}{band(22)}<path d="M7 16 L17 16 L15.5 6 L8.5 6 Z" fill={body} stroke={edge} /><path d="M9 6 L15 6 L14 2.5 L10 2.5 Z" fill={c} /></>);
     case 'pencil': return svg(<>{barrel(c)}<path d="M5 20 L19 20 L12 4 Z" fill="#ecc994" stroke={edge} /><path d="M10.2 8.2 L13.8 8.2 L12 4 Z" fill="#555" /><rect x={5} y={54} width={14} height={6} fill="#e7a1a8" /></>);
-    case 'highlighter': return svg(<>{barrel(`color-mix(in srgb, ${c} 55%, ${body})`, 18)}<path d="M5 18 L19 18 L19 9 L5 13 Z" fill={body} stroke={edge} /><path d="M7 12.5 L17 9.5 L17 5 L7 9 Z" fill={c} opacity={0.9} /></>);
+    case 'highlighter': return svg(<>{barrel($t("color-mix(in srgb, {0} 55%, {1})", [c, body]), 18)}<path d="M5 18 L19 18 L19 9 L5 13 Z" fill={body} stroke={edge} /><path d="M7 12.5 L17 9.5 L17 5 L7 9 Z" fill={c} opacity={0.9} /></>);
     case 'tape': return svg(<><circle cx={12} cy={34} r={10} fill={c} stroke={edge} /><circle cx={12} cy={34} r={4} fill={body} stroke={edge} /><path d="M2 34 L2 14 L9 14" fill="none" stroke={c} strokeWidth={4} /></>);
     case 'laser': return svg(<>{barrel('#3a3d44', 14)}<circle cx={12} cy={8} r={4.5} fill="#ff2b2b" opacity={0.35} /><circle cx={12} cy={8} r={2.2} fill="#ff2b2b" /><rect x={9} y={24} width={6} height={4} rx={1} fill="#ff2b2b" /></>);
     case 'eraser': return svg(<><rect x={4} y={8} width={16} height={26} rx={4} fill="#f4a7b4" stroke={edge} /><rect x={3.5} y={30} width={17} height={30} rx={2} fill={body} stroke={edge} /><path d="M3.5 38 H20.5" stroke={edge} /></>);

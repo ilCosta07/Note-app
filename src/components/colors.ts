@@ -1,12 +1,13 @@
 import type { NoteColor } from '../db';
+import { $t } from '../i18n';
 export const COLORS: { id: NoteColor; label: string }[] = [
-  { id: 'none', label: 'Nessuno' },
-  { id: 'red', label: 'Rosso' },
-  { id: 'orange', label: 'Arancione' },
-  { id: 'yellow', label: 'Giallo' },
-  { id: 'green', label: 'Verde' },
-  { id: 'teal', label: 'Turchese' },
-  { id: 'blue', label: 'Blu' },
-  { id: 'purple', label: 'Viola' },
-  { id: 'pink', label: 'Rosa' },
+  { id: 'none', label: $t("Nessuno") },
+  { id: 'red', label: $t("Rosso") },
+  { id: 'orange', label: $t("Arancione") },
+  { id: 'yellow', label: $t("Giallo") },
+  { id: 'green', label: $t("Verde") },
+  { id: 'teal', label: $t("Turchese") },
+  { id: 'blue', label: $t("Blu") },
+  { id: 'purple', label: $t("Viola") },
+  { id: 'pink', label: $t("Rosa") },
 ];

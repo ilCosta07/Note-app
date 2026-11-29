@@ -5,6 +5,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf
 import { PdfFonts } from './pdffonts';
 import { COMPLEX } from './fontpacks';
 import type { Note } from './db';
+import { $t } from './i18n';
 
 export const EBOOK_EXT = /\.(epub|mobi|azw3?|prc|fb2|html?|xhtml)$/i;
 
@@ -32,8 +33,8 @@ async function epub(file: Blob): Promise<Book> {
   const read = (p: string) => zip.file(p)?.async('string') ?? Promise.resolve('');
   const cont = new DOMParser().parseFromString(await read('META-INF/container.xml'), 'application/xml');
   const opfPath = cont.querySelector('rootfile')?.getAttribute('full-path');
-  if (!opfPath) throw new Error('EPUB non valido');
-  if (zip.file('META-INF/encryption.xml') && /EncryptedData/.test(await read('META-INF/encryption.xml')) && !/obfuscation/i.test(await read('META-INF/encryption.xml'))) throw new Error('questo e-book è protetto (DRM) e non si può aprire');
+  if (!opfPath) throw new Error($t("EPUB non valido"));
+  if (zip.file('META-INF/encryption.xml') && /EncryptedData/.test(await read('META-INF/encryption.xml')) && !/obfuscation/i.test(await read('META-INF/encryption.xml'))) throw new Error($t("questo e-book è protetto (DRM) e non si può aprire"));
   const opf = new DOMParser().parseFromString(await read(opfPath), 'application/xml');
   const man = new Map<string, { href: string; type: string }>();
   opf.querySelectorAll('manifest > item').forEach((it) => man.set(it.getAttribute('id')!, { href: join(opfPath, it.getAttribute('href')!), type: it.getAttribute('media-type') ?? '' }));
@@ -74,7 +75,7 @@ async function fb2(file: Blob): Promise<Book> {
   const head = new TextDecoder('ascii').decode(raw.slice(0, 200));
   const enc = /encoding="([^"]+)"/i.exec(head)?.[1] ?? 'utf-8';
   const x = new DOMParser().parseFromString(new TextDecoder(enc).decode(raw), 'application/xml');
-  if (x.querySelector('parsererror')) throw new Error('file FB2 non valido');
+  if (x.querySelector('parsererror')) throw new Error($t("file FB2 non valido"));
   const bins = new Map<string, Blob>();
   for (const b of Array.from(x.getElementsByTagName('binary'))) {
     const bytes = Uint8Array.from(atob((b.textContent ?? '').replace(/\s+/g, '')), (c) => c.charCodeAt(0));
@@ -198,9 +199,9 @@ type Parsed = { items: Item[]; img: Chapter['img'] };
 type Fallback = { data: ArrayBuffer; ranges: [number, number][]; whole?: boolean };
 async function layout(book: Book, chapters: Parsed[], fallback: Fallback[], progress: (s: string) => void): Promise<{ bytes: Uint8Array; extraText: string[] }> {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(book.title || 'Libro');
+  pdf.setTitle(book.title || $t("Libro"));
   if (book.author) pdf.setAuthor(book.author);
-  pdf.setCreator('Note');
+  pdf.setCreator($t("Note"));
   const fonts = new PdfFonts(pdf);
   const mono = (await fonts.get('typewriter')).font;
   const body = (await fonts.get('serif')).font;
@@ -366,7 +367,7 @@ async function layout(book: Book, chapters: Parsed[], fallback: Fallback[], prog
 
   let n = 0;
   for (const ch of chapters) {
-    progress(`Impagino il libro… capitolo ${++n} di ${chapters.length}`);
+    progress($t("Impagino il libro… capitolo {0} di {1}", [++n, chapters.length]));
     if (!empty) newPage();
     for (const it of ch.items) {
       if (it.kind === 'p') await para(it);
@@ -374,7 +375,7 @@ async function layout(book: Book, chapters: Parsed[], fallback: Fallback[], prog
       else await image(await ch.img(it.src).catch(() => null), it.src);
     }
   }
-  if (pdf.getPageCount() <= 1 && n === 0) throw new Error('non ho trovato testo nel libro');
+  if (pdf.getPageCount() <= 1 && n === 0) throw new Error($t("non ho trovato testo nel libro"));
   // Pages left empty (a chapter made only of things that are not shown) are dropped.
   const all = pdf.getPages();
   for (let i = all.length - 1; i >= 0; i--) if (!filled.has(all[i]) && pdf.getPageCount() > 1) pdf.removePage(i);
@@ -385,13 +386,13 @@ async function layout(book: Book, chapters: Parsed[], fallback: Fallback[], prog
 /** Opens an e-book / web page file and makes the note (pages of the book, ready to annotate). */
 export async function ebookNote(file: File, progress: (s: string) => void): Promise<Note> {
   const name = file.name.toLowerCase();
-  progress('Apro il libro…');
+  progress($t("Apro il libro…"));
   let book: Book;
   if (name.endsWith('.epub')) book = await epub(file);
   else if (/\.(mobi|azw3?|prc)$/.test(name)) {
     try { book = await mobi(file); } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
-      throw new Error(/encrypt|drm/i.test(m) ? 'questo e-book è protetto (DRM) e non si può aprire' : 'non riesco a leggere questo file Kindle: ' + m);
+      throw new Error(/encrypt|drm/i.test(m) ? $t("questo e-book è protetto (DRM) e non si può aprire") : $t("non riesco a leggere questo file Kindle: ") + m);
     }
   } else if (name.endsWith('.fb2')) book = await fb2(file);
   else book = await html(file);
@@ -408,12 +409,12 @@ export async function ebookNote(file: File, progress: (s: string) => void): Prom
     if (m.files) {
       const { confirmAsk } = await import('./dialogs');
       const kb = Math.max(50, Math.round(m.bytes / 1024));
-      ok = await confirmAsk(`Questo libro usa: ${packs.map((p) => p.label.split(' (')[0]).join(', ')}. Scarico i caratteri che servono (circa ${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}, una volta sola, poi restano sul dispositivo)?`, { ok: 'Scarica' });
+      ok = await confirmAsk($t("Questo libro usa: {0}. Scarico i caratteri che servono (circa {1}, una volta sola, poi restano sul dispositivo)?", [packs.map((p) => p.label.split(' (')[0]).join(', '), kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB']), { ok: $t("Scarica") });
     }
     if (ok) {
       try { fallback = await ensure(packs, text, progress); } catch (e) {
         const { notify } = await import('./dialogs');
-        await notify('Non riesco a scaricare i caratteri (' + (e instanceof Error ? e.message : String(e)) + '). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.');
+        await notify($t("Non riesco a scaricare i caratteri (") + (e instanceof Error ? e.message : String(e)) + $t("). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”."));
       }
     }
   }

@@ -2,6 +2,7 @@
 // drawn as it looks in the original (fonts, colours, pictures) and its text is kept for searching.
 import { addFile } from './files';
 import { newInkBlock, newNote, uid, type InkPage, type Note } from './db';
+import { $t } from './i18n';
 
 async function snap(el: HTMLElement, width: number) {
   const { toCanvas } = await import('html-to-image');
@@ -32,7 +33,7 @@ export async function importOffice(file: File, progress: (s: string) => void): P
       await new Promise((r) => setTimeout(r, 300));
       const sections = Array.from(host.querySelectorAll<HTMLElement>('section.docx'));
       for (let i = 0; i < sections.length; i++) {
-        progress(`Pagina ${i + 1} di ${sections.length}…`);
+        progress($t("Pagina {0} di {1}…", [i + 1, sections.length]));
         pages.push(await pageFrom(await snap(sections[i], sections[i].offsetWidth || 794), sections[i].innerText, 800));
       }
     } else {
@@ -46,12 +47,12 @@ export async function importOffice(file: File, progress: (s: string) => void): P
       const top = Array.from(host.querySelectorAll<HTMLElement>('[class^="pptx-preview-slide-wrapper"], [class*=" pptx-preview-slide-wrapper"]'))
         .filter((el, _i, all) => !all.some((o) => o !== el && o.contains(el)));
       for (let i = 0; i < top.length; i++) {
-        progress(`Diapositiva ${i + 1} di ${top.length}…`);
+        progress($t("Diapositiva {0} di {1}…", [i + 1, top.length]));
         pages.push(await pageFrom(await snap(top[i], W), top[i].innerText, 1131));
       }
     }
   } finally { host.remove(); }
-  if (!pages.length) throw new Error('nessuna pagina trovata nel file');
+  if (!pages.length) throw new Error($t("nessuna pagina trovata nel file"));
   const block = newInkBlock({ kind: 'blank', spacing: 5, bg: '#ffffff', line: 'auto', margin: false }, 'custom', false, { w: Math.round((pages[0].w! * 210) / 800), h: Math.round((pages[0].h! * 210) / 800) });
   block.pages = pages;
   return { ...newNote(), title: file.name.replace(/\.(docx|pptx)$/i, ''), blocks: [block] };

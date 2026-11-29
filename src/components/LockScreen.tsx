@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { checkPin } from '../settings';
+import { $t } from '../i18n';
 
 export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
   const [pin, setPin] = useState('');
@@ -15,8 +16,8 @@ export default function LockScreen({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <div className="lock">
-      <h1>Note</h1>
-      <p>{error ? 'PIN errato' : 'Inserisci il PIN'}</p>
+      <h1>{$t("Note")}</h1>
+      <p>{error ? $t("PIN errato") : $t("Inserisci il PIN")}</p>
       <div className="pin-dots">{Array.from({ length: Math.max(4, pin.length) }, (_, i) => <span key={i} className={i < pin.length ? 'on' : ''} />)}</div>
       <div className="keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((k, i) =>

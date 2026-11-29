@@ -3,6 +3,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { Stroke } from './ink';
 import { strokeBox } from './ink';
 import { getPdf } from './files';
+import { $t } from './i18n';
 
 const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string }): Promise<{ text: string }> }>('Handwriting');
 export const hwAvailable = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting');
@@ -25,7 +26,7 @@ function lines(strokes: Stroke[]) {
 
 /** Handwriting → text (Android only). */
 export async function recognizeStrokes(strokes: Stroke[], lang = 'it'): Promise<string> {
-  if (!hwAvailable()) throw new Error('Il riconoscimento della scrittura a mano funziona nell’app Android.');
+  if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
   const out: string[] = [];
   for (const line of lines(strokes)) {
     let t = 0;

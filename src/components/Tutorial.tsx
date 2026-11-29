@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Hand, PenLine } from 'lucide-react';
 import { setTools } from '../ink';
+import { $t } from '../i18n';
 
 /**
  * A short guided tour, in two parts so it can point at the real buttons:
@@ -10,23 +11,23 @@ import { setTools } from '../ink';
 interface Step { sel?: string; title: string; text: string; finger?: boolean }
 
 const LIST_TOUR: Step[] = [
-  { title: 'Benvenuto in Note', text: 'Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.' },
-  { sel: '.fab', title: 'Il pulsante +', text: 'Da qui crei tutto. “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Checklist, “Nuova nota…” per scegliere foglio, testo, modello o agenda, e “Importa file” per PDF, e-book, Word, PowerPoint e immagini.' },
-  { sel: '.bar [aria-label^="Nuova cartella"], .bar [aria-label^="Nuova sottocartella"]', title: 'Cartelle e quaderni', text: 'Crea cartelle con colore, icona e copertina, anche una dentro l’altra (come quaderni con le sezioni).' },
-  { sel: '.bar .search', title: 'Cerca', text: 'Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano.' },
-  { sel: '.bar [aria-label="Impostazioni"]', title: 'Impostazioni', text: 'Tema, foglio della Nota rapida, penna o dito, barra strumenti, sicurezza e backup. In “Aiuto” trovi la guida di tutte le funzioni e puoi rivedere questo tutorial.' },
-  { title: 'Pronto!', text: 'Crea una nota a mano: la prima volta ti mostro anche il portapenne e gli strumenti.' },
+  { title: $t("Benvenuto in Note"), text: $t("Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.") },
+  { sel: '.fab', title: $t("Il pulsante +"), text: $t("Da qui crei tutto. “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Checklist, “Nuova nota…” per scegliere foglio, testo, modello o agenda, e “Importa file” per PDF, e-book, Word, PowerPoint e immagini.") },
+  { sel: '.bar [aria-label^="Nuova cartella"], .bar [aria-label^="Nuova sottocartella"]', title: $t("Cartelle e quaderni"), text: $t("Crea cartelle con colore, icona e copertina, anche una dentro l’altra (come quaderni con le sezioni).") },
+  { sel: '.bar .search', title: $t("Cerca"), text: $t("Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano.") },
+  { sel: '.bar [aria-label="Impostazioni"]', title: $t("Impostazioni"), text: $t("Tema, foglio della Nota rapida, penna o dito, barra strumenti, sicurezza e backup. In “Aiuto” trovi la guida di tutte le funzioni e puoi rivedere questo tutorial.") },
+  { title: $t("Pronto!"), text: $t("Crea una nota a mano: la prima volta ti mostro anche il portapenne e gli strumenti.") },
 ];
 
 const NOTE_TOUR: Step[] = [
-  { sel: '.pencase', title: 'Il portapenne', text: 'Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.' },
-  { sel: '.ink-topbar .tb[aria-label^="Il dito"]', title: 'Penna o dito', text: 'Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?', finger: true },
-  { sel: '.pencase .pc-name', title: 'Portapenne diversi', text: 'Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.' },
-  { sel: '.ink-topbar', title: 'La barra strumenti', text: 'Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.' },
-  { sel: '.ink-topbar [aria-label="Cerca uno strumento"]', title: 'Cerca uno strumento', text: 'Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.' },
-  { sel: '.ink-topbar [aria-label="Altro"]', title: 'Altri strumenti', text: 'Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.' },
-  { sel: '.bar [aria-label="Esporta e condividi"]', title: 'Esporta e condividi', text: 'PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.' },
-  { title: 'Trucchi', text: 'Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo (chiudi il giro) sposti, ridimensioni e copi. Buono studio!' },
+  { sel: '.pencase', title: $t("Il portapenne"), text: $t("Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.") },
+  { sel: '.ink-topbar .tb[aria-label^="Il dito"]', title: $t("Penna o dito"), text: $t("Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?"), finger: true },
+  { sel: '.pencase .pc-name', title: $t("Portapenne diversi"), text: $t("Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.") },
+  { sel: '.ink-topbar', title: $t("La barra strumenti"), text: $t("Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.") },
+  { sel: '.ink-topbar [aria-label="Cerca uno strumento"]', title: $t("Cerca uno strumento"), text: $t("Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.") },
+  { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Altri strumenti"), text: $t("Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.") },
+  { sel: '.bar [aria-label="Esporta e condividi"]', title: $t("Esporta e condividi"), text: $t("PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.") },
+  { title: $t("Trucchi"), text: $t("Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo (chiudi il giro) sposti, ridimensioni e copi. Buono studio!") },
 ];
 
 export default function Tutorial() {
@@ -79,15 +80,15 @@ export default function Tutorial() {
         <p>{step.text}</p>
         {step.finger ? (
           <div className="tour-choices">
-            <button className="dlg-choice" onClick={() => pickFinger(false)}><b><PenLine size={16} /> Con la penna</b><span>Il dito scorre la pagina, il palmo non lascia segni</span></button>
-            <button className="dlg-choice" onClick={() => pickFinger(true)}><b><Hand size={16} /> Con il dito</b><span>Il dito scrive; per scorrere usa due dita</span></button>
+            <button className="dlg-choice" onClick={() => pickFinger(false)}><b><PenLine size={16} /> {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
+            <button className="dlg-choice" onClick={() => pickFinger(true)}><b><Hand size={16} /> {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
           </div>
         ) : (
           <div className="tour-btns">
-            <button className="text-btn" onClick={finish}>{last ? '' : 'Salta'}</button>
+            <button className="text-btn" onClick={finish}>{last ? '' : $t("Salta")}</button>
             <span className="spacer" />
-            {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>Indietro</button>}
-            <button className="btn primary" onClick={() => (last ? finish() : setI(i + 1))}>{last ? 'Fine' : 'Avanti'}</button>
+            {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>{$t("Indietro")}</button>}
+            <button className="btn primary" onClick={() => (last ? finish() : setI(i + 1))}>{last ? $t("Fine") : $t("Avanti")}</button>
           </div>
         )}
       </div>

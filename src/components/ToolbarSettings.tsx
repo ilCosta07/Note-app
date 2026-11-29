@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, BookOpen, Highlighter, ChartSpline, Grid3x3, Hand, ImagePlus, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn, TextSelect, PictureInPicture2 } from 'lucide-react';
 import { DEFAULT_BAR, TOOL_GROUPS, setBar, useBar, type BarPos } from '../toolbar';
+import { $t } from '../i18n';
 
 /** Half a circle with a centre mark, drawn like the other line icons. */
 export function ProtractorIcon({ size = 19 }: { size?: number }) {
@@ -24,31 +25,31 @@ export default function ToolbarSettings() {
   return (
     <>
       <section className="set-card">
-        <h2>Posizione</h2>
+        <h2>{$t("Posizione")}</h2>
         <div className="seg full">
           {(['top', 'bottom', 'left', 'right'] as BarPos[]).map((p) => (
-            <button key={p} className={pos === p ? 'on' : ''} onClick={() => setBar({ pos: p })}>{{ top: 'Sopra', bottom: 'Sotto', left: 'Sinistra', right: 'Destra' }[p]}</button>
+            <button key={p} className={pos === p ? 'on' : ''} onClick={() => setBar({ pos: p })}>{{ top: $t("Sopra"), bottom: $t("Sotto"), left: $t("Sinistra"), right: $t("Destra") }[p]}</button>
           ))}
         </div>
       </section>
       <section className="set-card">
-        <h2>Nella barra</h2>
-        <p className="set-hint">Sempre a portata di mano, in quest’ordine. Il resto è in “Altro” (⋯). Vale solo su questo dispositivo.</p>
+        <h2>{$t("Nella barra")}</h2>
+        <p className="set-hint">{$t("Sempre a portata di mano, in quest’ordine. Il resto è in “Altro” (⋯). Vale solo su questo dispositivo.")}</p>
         <div className="more-list">
           {bar.map((id) => all.find((t) => t.id === id)).filter(Boolean).map((t) => (
             <div key={t!.id} className="cust-row">
               <span className="more-ic">{TOOL_ICONS[t!.id]}</span>
               <span className="cust-label">{t!.label}</span>
-              <button className="icon small" onClick={() => move(t!.id, -1)} aria-label="Sposta prima"><ArrowUp size={15} /></button>
-              <button className="icon small" onClick={() => move(t!.id, 1)} aria-label="Sposta dopo"><ArrowDown size={15} /></button>
-              <input type="checkbox" className="switch" checked aria-label={`Togli ${t!.label} dalla barra`} onChange={() => setBar({ items: bar.filter((x) => x !== t!.id) })} />
+              <button className="icon small" onClick={() => move(t!.id, -1)} aria-label={$t("Sposta prima")}><ArrowUp size={15} /></button>
+              <button className="icon small" onClick={() => move(t!.id, 1)} aria-label={$t("Sposta dopo")}><ArrowDown size={15} /></button>
+              <input type="checkbox" className="switch" checked aria-label={$t("Togli {0} dalla barra", [t!.label])} onChange={() => setBar({ items: bar.filter((x) => x !== t!.id) })} />
             </div>
           ))}
-          {!bar.length && <p className="set-hint">La barra è vuota: resta solo “Altro”.</p>}
+          {!bar.length && <p className="set-hint">{$t("La barra è vuota: resta solo “Altro”.")}</p>}
         </div>
       </section>
       <section className="set-card">
-        <h2>Da aggiungere</h2>
+        <h2>{$t("Da aggiungere")}</h2>
         {TOOL_GROUPS.map((g) => {
           const rest = g.tools.filter((t) => !bar.includes(t.id));
           return rest.length ? (
@@ -59,7 +60,7 @@ export default function ToolbarSettings() {
                   <div key={t.id} className="cust-row">
                     <span className="more-ic">{TOOL_ICONS[t.id]}</span>
                     <span className="cust-label">{t.label}</span>
-                    <input type="checkbox" className="switch" checked={false} aria-label={`Aggiungi ${t.label} alla barra`} onChange={() => setBar({ items: [...bar, t.id] })} />
+                    <input type="checkbox" className="switch" checked={false} aria-label={$t("Aggiungi {0} alla barra", [t.label])} onChange={() => setBar({ items: [...bar, t.id] })} />
                   </div>
                 ))}
               </div>
@@ -67,7 +68,7 @@ export default function ToolbarSettings() {
           ) : null;
         })}
       </section>
-      <button className="text-btn" onClick={() => setBar({ items: DEFAULT_BAR, pos: 'top' })}>Ripristina la barra predefinita</button>
+      <button className="text-btn" onClick={() => setBar({ items: DEFAULT_BAR, pos: 'top' })}>{$t("Ripristina la barra predefinita")}</button>
     </>
   );
 }

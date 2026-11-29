@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { $t } from './i18n';
 
 /**
  * In-app dialogs replacing the browser's prompt / confirm / alert:
@@ -86,8 +87,8 @@ function Dialog({ req, done }: { req: Req; done: (v: string | boolean | number |
           </div>
         )}
         {req.kind !== 'choose' && <div className="dlg-btns">
-          {req.kind !== 'info' && <button className="btn" onClick={cancel}>Annulla</button>}
-          <button ref={okBtn} className={req.danger ? 'btn primary danger-fill' : 'btn primary'} onClick={ok}>{req.ok ?? (req.kind === 'info' ? 'OK' : req.danger ? 'Elimina' : 'OK')}</button>
+          {req.kind !== 'info' && <button className="btn" onClick={cancel}>{$t("Annulla")}</button>}
+          <button ref={okBtn} className={req.danger ? 'btn primary danger-fill' : 'btn primary'} onClick={ok}>{req.ok ?? (req.kind === 'info' ? 'OK' : req.danger ? $t("Elimina") : 'OK')}</button>
         </div>}
       </div>
     </div>

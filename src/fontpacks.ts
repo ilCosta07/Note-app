@@ -2,19 +2,20 @@
 // The fonts come from Fontsource (Noto fonts, free licence) split in small pieces by character range:
 // only the pieces with characters the book really uses are downloaded, then kept on the device.
 import Dexie, { type Table } from 'dexie';
+import { $t } from './i18n';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/@fontsource';
 
 export interface Pack { id: string; label: string; pkg: string; test: RegExp; approxMB: number }
 export const PACKS: Pack[] = [
-  { id: 'europa', label: 'Greco, cirillico (russo, ucraino, bulgaro…), lettere latine speciali (polacco, ceco, turco, rumeno…) e vietnamita', pkg: 'noto-serif', test: /[Ā-ɏͰ-Ͽἀ-῿Ѐ-ԯḀ-ỿ]/u, approxMB: 0.6 },
-  { id: 'armenian', label: 'Armeno', pkg: 'noto-serif-armenian', test: /[԰-֏]/u, approxMB: 0.05 },
-  { id: 'georgian', label: 'Georgiano', pkg: 'noto-serif-georgian', test: /[Ⴀ-ჿⴀ-⴯Ა-Ჿ]/u, approxMB: 0.08 },
-  { id: 'ethiopic', label: 'Etiope (amarico, tigrino…)', pkg: 'noto-serif-ethiopic', test: /[ሀ-᎟ⶀ-⷟]/u, approxMB: 0.4 },
-  { id: 'sc', label: 'Cinese semplificato', pkg: 'noto-serif-sc', test: /[一-鿿㐀-䶿]/u, approxMB: 7 },
-  { id: 'tc', label: 'Cinese tradizionale', pkg: 'noto-serif-tc', test: /(?!)/u, approxMB: 8 },
-  { id: 'jp', label: 'Giapponese', pkg: 'noto-serif-jp', test: /[぀-ヿㇰ-ㇿ]/u, approxMB: 7 },
-  { id: 'kr', label: 'Coreano', pkg: 'noto-serif-kr', test: /[가-힯ᄀ-ᇿ㄰-㆏]/u, approxMB: 6 },
+  { id: 'europa', label: $t("Greco, cirillico (russo, ucraino, bulgaro…), lettere latine speciali (polacco, ceco, turco, rumeno…) e vietnamita"), pkg: 'noto-serif', test: /[Ā-ɏͰ-Ͽἀ-῿Ѐ-ԯḀ-ỿ]/u, approxMB: 0.6 },
+  { id: 'armenian', label: $t("Armeno"), pkg: 'noto-serif-armenian', test: /[԰-֏]/u, approxMB: 0.05 },
+  { id: 'georgian', label: $t("Georgiano"), pkg: 'noto-serif-georgian', test: /[Ⴀ-ჿⴀ-⴯Ა-Ჿ]/u, approxMB: 0.08 },
+  { id: 'ethiopic', label: $t("Etiope (amarico, tigrino…)"), pkg: 'noto-serif-ethiopic', test: /[ሀ-᎟ⶀ-⷟]/u, approxMB: 0.4 },
+  { id: 'sc', label: $t("Cinese semplificato"), pkg: 'noto-serif-sc', test: /[一-鿿㐀-䶿]/u, approxMB: 7 },
+  { id: 'tc', label: $t("Cinese tradizionale"), pkg: 'noto-serif-tc', test: /(?!)/u, approxMB: 8 },
+  { id: 'jp', label: $t("Giapponese"), pkg: 'noto-serif-jp', test: /[぀-ヿㇰ-ㇿ]/u, approxMB: 7 },
+  { id: 'kr', label: $t("Coreano"), pkg: 'noto-serif-kr', test: /[가-힯ᄀ-ᇿ㄰-㆏]/u, approxMB: 6 },
 ];
 /** Scripts whose letters change shape or run right to left: drawn with the device's own fonts instead. */
 export const COMPLEX = /[֐-ࣿיִ-﷿ﹰ-﻿ऀ-෿฀-໿ༀ-࿿က-႟ក-៿᠀-᢯ꠀ-꯿]/u;
@@ -31,7 +32,7 @@ const cssCache = new Map<string, Promise<Piece[]>>();
 function pieces(p: Pack): Promise<Piece[]> {
   if (!cssCache.has(p.id)) cssCache.set(p.id, (async () => {
     const r = await fetch(`${CDN}/${p.pkg}@5/400.css`);
-    if (!r.ok) throw new Error(`download non riuscito (${r.status})`);
+    if (!r.ok) throw new Error($t("download non riuscito ({0})", [r.status]));
     const css = await r.text();
     const out: Piece[] = [];
     for (const block of css.split('@font-face').slice(1)) {
@@ -115,9 +116,9 @@ export async function ensure(packs: Pack[], text: string | null, progress: (s: s
       i++;
       let row = await fdb.files.get(pc.url);
       if (!row) {
-        progress(`Scarico l’alfabeto: ${p.label.split(' (')[0]} ${list.length > 1 ? `${i}/${list.length}` : ''}`);
+        progress($t("Scarico l’alfabeto: {0} {1}", [p.label.split(' (')[0], list.length > 1 ? `${i}/${list.length}` : '']));
         const r = await fetch(pc.url);
-        if (!r.ok) throw new Error(`download non riuscito (${r.status})`);
+        if (!r.ok) throw new Error($t("download non riuscito ({0})", [r.status]));
         const data = await woffToSfnt(await r.arrayBuffer());
         row = { url: pc.url, pack: p.id, data, size: data.byteLength };
         await fdb.files.put(row);

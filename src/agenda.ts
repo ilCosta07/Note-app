@@ -1,11 +1,12 @@
 // Digital planner: a note with a year page, 12 month pages and the week pages, all linked together.
 import { newInkBlock, newNote, uid, type InkPage, type Note, type PageItem } from './db';
 import { MM_PER_UNIT } from './ink';
+import { $t } from './i18n';
 
 export type AgendaTpl = { kind: 'year'; y: number } | { kind: 'month'; y: number; m: number } | { kind: 'week'; start: string };
-const MONTHS = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
-const WD = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
-const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const MONTHS = [$t("Gennaio"), $t("Febbraio"), $t("Marzo"), $t("Aprile"), $t("Maggio"), $t("Giugno"), $t("Luglio"), $t("Agosto"), $t("Settembre"), $t("Ottobre"), $t("Novembre"), $t("Dicembre")];
+const WD = [$t("Lun"), $t("Mar"), $t("Mer"), $t("Gio"), $t("Ven"), $t("Sab"), $t("Dom")];
+const DAYS = [$t("Lunedì"), $t("Martedì"), $t("Mercoledì"), $t("Giovedì"), $t("Venerdì"), $t("Sabato"), $t("Domenica")];
 const W = 210, H = 297, M = 10;
 const u = (mm: number) => mm / MM_PER_UNIT;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -47,9 +48,9 @@ export function agendaSvg(t: AgendaTpl, line: string, strong: string) {
     weeks.forEach((wk, r) => { for (let c = 0; c < 7; c++) { const d = addDays(wk, c); b += T(g.left + c * g.cw + 2, g.top + r * g.rh + 5, String(d.getDate()), 3.4, 'start', d.getMonth() === t.m ? strong : line); } });
   } else {
     const s = parse(t.start), e = addDays(s, 6);
-    b += T(M, 20, `Settimana ${s.getDate()} ${MONTHS[s.getMonth()].slice(0, 3)} – ${e.getDate()} ${MONTHS[e.getMonth()].slice(0, 3)} ${e.getFullYear()}`, 6);
+    b += T(M, 20, $t("Settimana {0} {1} – {2} {3} {4}", [s.getDate(), MONTHS[s.getMonth()].slice(0, 3), e.getDate(), MONTHS[e.getMonth()].slice(0, 3), e.getFullYear()]), 6);
     const top = 30, gap = 4, cw = (W - 2 * M - gap) / 2, rh = (H - top - M - 3 * gap) / 4;
-    [...DAYS, 'Note'].forEach((d, i) => {
+    [...DAYS, $t("Note")].forEach((d, i) => {
       const x = M + (i % 2) * (cw + gap), y = top + Math.floor(i / 2) * (rh + gap);
       b += R(x, y, cw, rh) + T(x + 3, y + 6, i < 7 ? `${d} ${addDays(s, i).getDate()}` : d, 3.6);
     });
@@ -85,5 +86,5 @@ export function createAgenda(year: number): Note {
     p.items = [link('‹ ' + MONTHS[m].slice(0, 3), monthPages[m].id, note.id, W - M - 22, 12)];
   });
   block.pages = [yearPage, ...monthPages, ...weekPages];
-  return { ...note, title: `Agenda ${year}`, tags: ['agenda'], blocks: [block] };
+  return { ...note, title: $t("Agenda {0}", [year]), tags: ['agenda'], blocks: [block] };
 }

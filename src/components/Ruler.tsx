@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { RotateCw, X, Repeat } from 'lucide-react';
 import { protractorR, rulerLen, setRuler, squareH, squareLeg, useRuler } from '../ruler';
+import { $t } from '../i18n';
 
 /**
  * On-screen measuring tools: ruler, set square and protractor.
@@ -33,8 +34,8 @@ export default function Ruler() {
   };
   const up = () => { drag.current = null; };
   const angle = <span className="r-angle">{(((Math.round(deg) % 360) + 360) % 360)}°</span>;
-  const rot = (style?: React.CSSProperties) => <button className="r-rot" style={style} onPointerDown={down('rot')} onPointerMove={move} onPointerUp={up} aria-label="Ruota"><RotateCw size={14} /></button>;
-  const close = (style?: React.CSSProperties) => <button className="r-close" style={style} onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ on: false })} aria-label="Chiudi"><X size={14} /></button>;
+  const rot = (style?: React.CSSProperties) => <button className="r-rot" style={style} onPointerDown={down('rot')} onPointerMove={move} onPointerUp={up} aria-label={$t("Ruota")}><RotateCw size={14} /></button>;
+  const close = (style?: React.CSSProperties) => <button className="r-close" style={style} onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ on: false })} aria-label={$t("Chiudi")}><X size={14} /></button>;
 
   if (r.kind === 'ruler') {
     const ticks = [];
@@ -82,7 +83,7 @@ export default function Ruler() {
         </svg>
         <span className="m-tools" style={{ left: 0, top: H + 10 }}>
           {angle}
-          <button className="r-btn" onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ kind: r.kind === 'square45' ? 'square60' : 'square45' })} aria-label="Cambia squadra" title={r.kind === 'square45' ? 'Passa alla squadra 30/60°' : 'Passa alla squadra 45°'}><Repeat size={13} /></button>
+          <button className="r-btn" onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ kind: r.kind === 'square45' ? 'square60' : 'square45' })} aria-label={$t("Cambia squadra")} title={r.kind === 'square45' ? $t("Passa alla squadra 30/60°") : $t("Passa alla squadra 45°")}><Repeat size={13} /></button>
           {rot({ position: 'static' })}{close({ position: 'static' })}
         </span>
       </div>

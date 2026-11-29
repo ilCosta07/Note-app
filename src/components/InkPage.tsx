@@ -23,6 +23,7 @@ import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
+import { $t } from '../i18n';
 
 interface Props {
   page: InkPageT;
@@ -189,7 +190,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const w = loWrap.current, reg = region.current;
     if (!w) return;
     const W = props.current.width * props.current.scale, H = props.current.height * props.current.scale;
-    w.style.clipPath = reg ? `path(evenodd, 'M0 0H${W}V${H}H0Z M${reg.x0} ${reg.y0}V${reg.y1}H${reg.x1}V${reg.y0}Z')` : '';
+    w.style.clipPath = reg ? $t("path(evenodd, 'M0 0H{0}V{1}H0Z M{2} {3}V{4}H{5}V{6}Z')", [W, H, reg.x0, reg.y0, reg.y1, reg.x1, reg.y0]) : '';
   };
 
   /** Re-render if what is on screen is no longer covered by the rendered region. */
@@ -243,7 +244,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     active.current = { id: e.pointerId, mode: 'text', eraserR: 0, eraseMode: 'area', strokes: pg.strokes, before: pg.strokes };
     setSel(null);
     const words = await pdfWords(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width);
-    if (!words.length) { active.current = null; setTsel(null); toast('Questa pagina non ha testo selezionabile (è una scansione o un’immagine)'); return; }
+    if (!words.length) { active.current = null; setTsel(null); toast($t("Questa pagina non ha testo selezionabile (è una scansione o un’immagine)")); return; }
     const i = wordAt(words, x, y);
     if (i < 0) { setTsel(null); if (active.current?.mode === 'text') active.current = null; return; }
     setTsel({ words, a: i, b: i, done: !active.current });
@@ -321,7 +322,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) { if (e.isPrimary) toggleTape(e); return; } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     const layer = props.current.layers.find((l) => l.id === props.current.activeLayer);
-    if (layer && !layer.visible) { void notify(`Il livello "${layer.name}" è nascosto: rendilo visibile per scriverci.`); return; }
+    if (layer && !layer.visible) { void notify($t("Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.", [layer.name])); return; }
     onActivate();
     if (!region.current) update(true);
     if (pdfSel) { startTextSel(e); return; }
@@ -505,7 +506,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (hit) setShapeEdit(hit);
       return;
     }
-    if (!lassoClosed(poly, 40 / props.current.scale)) { toast('Chiudi il giro del lazo per selezionare'); return; }
+    if (!lassoClosed(poly, 40 / props.current.scale)) { toast($t("Chiudi il giro del lazo per selezionare")); return; }
     const partial = getLassoMode() === 'partial';
     const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly, partial));
     const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
@@ -629,7 +630,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const top = Math.min(...rs.map((r) => r.y0)), bottom = Math.max(...rs.map((r) => r.y1)), left = Math.min(...rs.map((r) => r.x0));
         return <TextMarkBar x={left * scale} y={top * scale} below={bottom * scale} maxX={cssW}
           onMark={applyMark}
-          onCopy={async () => { const t = selText(tsel.words, tsel.a, tsel.b); try { await navigator.clipboard.writeText(t); toast('Testo copiato'); } catch { setTextRes({ busy: false, text: t }); } setTsel(null); }}
+          onCopy={async () => { const t = selText(tsel.words, tsel.a, tsel.b); try { await navigator.clipboard.writeText(t); toast($t("Testo copiato")); } catch { setTextRes({ busy: false, text: t }); } setTsel(null); }}
           onSticky={() => { const t = selText(tsel.words, tsel.a, tsel.b); dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: props.current.page.id, item: { id: uid(), type: 'sticky', color: '#fff3a3', text: t, x: 0, y: 0, w: 260, h: 160 } } })); setTsel(null); }}
           onClose={() => setTsel(null)} />;
       })()}
@@ -643,7 +644,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
-            void notify(excerpt ? 'Estratto copiato. In un\'altra nota: Inserisci → Incolla estratto con collegamento.' : 'Collegamento copiato. In un\'altra nota: Inserisci → Incolla collegamento.');
+            void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento."));
           }}
           onText={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
@@ -658,10 +659,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
                 if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
               }
               const found = parts.filter(Boolean).join('\n').trim();
-              setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? 'Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).' : 'Nessun testo trovato.') });
+              setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
-          onEditText={async (it) => { const t = await ask('Testo del post-it', it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
+          onEditText={async (it) => { const t = await ask($t("Testo del post-it"), it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
       )}
       {mag.on && mag.pageId === page.id && (

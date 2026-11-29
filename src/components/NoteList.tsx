@@ -18,6 +18,7 @@ import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, confirmAsk } from '../dialogs';
+import { $t } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
@@ -90,7 +91,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const [tagSheet, setTagSheet] = useState(false);
   const newFolder = async () => {
     setMenu('closed');
-    const name = await ask(folder ? 'Nome della sottocartella (o sezione)' : 'Nome della cartella (o quaderno)');
+    const name = await ask(folder ? $t("Nome della sottocartella (o sezione)") : $t("Nome della cartella (o quaderno)"));
     if (!name) return;
     saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
   };
@@ -113,7 +114,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const importFile = async (file: File) => {
     setMenu('closed');
     const name = file.name.toLowerCase();
-    setBusy('Importo il file…');
+    setBusy($t("Importo il file…"));
     try {
       let n: Note;
       if (file.type === 'application/pdf' || name.endsWith('.pdf')) { const { pdfNote } = await import('../importers'); n = await pdfNote(file, file.name, setBusy); }
@@ -121,16 +122,16 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       else if (name.endsWith('.docx') || name.endsWith('.pptx')) { const { importOffice } = await import('../officeimport'); n = await importOffice(file, setBusy); }
       else if (file.type.startsWith('image/')) { const { imageNote } = await import('../importers'); n = await imageNote(file, file.name); }
       else if (file.type.startsWith('text/') || /\.(txt|md)$/.test(name)) { const { textNote } = await import('../importers'); n = textNote(await file.text(), file.name.replace(/\.[^.]+$/, '')); }
-      else throw new Error('questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)');
+      else throw new Error($t("questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)"));
       setBusy('');
       await create('text', undefined, n);
     } catch (e) {
-      console.error('import', e instanceof Error ? e.stack : e); setBusy('Impossibile importare: ' + (e instanceof Error ? e.message : String(e)));
+      console.error('import', e instanceof Error ? e.stack : e); setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e)));
     }
   };
 
   const emptyTrash = async () => {
-    if (!(await confirmAsk('Eliminare definitivamente tutte le note nel cestino?', { ok: 'Svuota' }))) return;
+    if (!(await confirmAsk($t("Eliminare definitivamente tutte le note nel cestino?"), { ok: $t("Svuota") }))) return;
     await purgeNotes(notes);
   };
 
@@ -139,40 +140,40 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       <header className="bar">
         {secure && !trash ? (
           <>
-            <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
-            <span className="app-title secure-badge"><ShieldCheck size={18} /> Cartella sicura</span>
-            <input className="search" type="search" placeholder="Cerca" value={q} onChange={(e) => setQ(e.target.value)} />
-            <button className="icon" onClick={() => go({ name: 'list', trash: true, secure: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
-            <button className="icon" onClick={() => setSecSettings(!secSettings)} aria-label="Impostazioni cartella" title="Impostazioni cartella"><Settings size={20} /></button>
-            <button className="icon" onClick={() => lock()} aria-label="Blocca" title="Blocca"><Lock size={20} /></button>
+            <button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
+            <span className="app-title secure-badge"><ShieldCheck size={18} /> {$t("Cartella sicura")}</span>
+            <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => setQ(e.target.value)} />
+            <button className="icon" onClick={() => go({ name: 'list', trash: true, secure: true })} aria-label={$t("Cestino")} title={$t("Cestino")}><Trash2 size={20} /></button>
+            <button className="icon" onClick={() => setSecSettings(!secSettings)} aria-label={$t("Impostazioni cartella")} title={$t("Impostazioni cartella")}><Settings size={20} /></button>
+            <button className="icon" onClick={() => lock()} aria-label={$t("Blocca")} title={$t("Blocca")}><Lock size={20} /></button>
           </>
         ) : trash ? (
           <>
-            <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
-            <h1>Cestino</h1>
-            {notes.length > 0 && <button className="text-btn" onClick={emptyTrash}>Svuota</button>}
+            <button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
+            <h1>{$t("Cestino")}</h1>
+            {notes.length > 0 && <button className="text-btn" onClick={emptyTrash}>{$t("Svuota")}</button>}
           </>
         ) : (
           <>
-            <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>Note</span>
-            <input className="search" type="search" placeholder="Cerca" value={q} onChange={(e) => onSearch(e.target.value)} />
-            {config?.access.visible && <button className="icon" onClick={openSecure} aria-label="Cartella sicura" title="Cartella sicura"><ShieldCheck size={20} /></button>}
+            <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>{$t("Note")}</span>
+            <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => onSearch(e.target.value)} />
+            {config?.access.visible && <button className="icon" onClick={openSecure} aria-label={$t("Cartella sicura")} title={$t("Cartella sicura")}><ShieldCheck size={20} /></button>}
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={newFolder} aria-label={folder ? 'Nuova sottocartella' : 'Nuova cartella'} title={folder ? 'Nuova sottocartella o sezione' : 'Nuova cartella o quaderno'}><FolderPlus size={20} /></button>
-            <button className="icon" onClick={() => dispatchEvent(new Event('open-timer'))} aria-label="Timer di studio" title="Timer di studio"><TimerIcon size={20} /></button>
-            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label="Cestino" title="Cestino"><Trash2 size={20} /></button>
-            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label="Impostazioni" title="Impostazioni"><Settings size={20} /></button>
+            <button className="icon" onClick={newFolder} aria-label={folder ? $t("Nuova sottocartella") : $t("Nuova cartella")} title={folder ? $t("Nuova sottocartella o sezione") : $t("Nuova cartella o quaderno")}><FolderPlus size={20} /></button>
+            <button className="icon" onClick={() => dispatchEvent(new Event('open-timer'))} aria-label={$t("Timer di studio")} title={$t("Timer di studio")}><TimerIcon size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label={$t("Cestino")} title={$t("Cestino")}><Trash2 size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
           </>
         )}
       </header>
 
       {!trash && !secure && folder && (
         <nav className="crumbs">
-          <button onClick={() => go({ name: 'list' })}>Note</button>
+          <button onClick={() => go({ name: 'list' })}>{$t("Note")}</button>
           {pathOf(folder).map((f) => <span key={f.id}><ChevronRight size={14} /><button onClick={() => go({ name: 'list', folder: f.id })}>{f.name}</button></span>)}
-          <button className="icon small" onClick={() => setEditFolder(orgs.folders.find((f) => f.id === folder) ?? null)} aria-label="Modifica cartella" title="Modifica cartella"><Pencil size={15} /></button>
+          <button className="icon small" onClick={() => setEditFolder(orgs.folders.find((f) => f.id === folder) ?? null)} aria-label={$t("Modifica cartella")} title={$t("Modifica cartella")}><Pencil size={15} /></button>
         </nav>
       )}
       {tagSheet && <TagSheet tags={tags} onClose={() => setTagSheet(false)} />}
@@ -185,9 +186,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <div className="lib">
       {!trash && !secure && (
-        <aside className="lib-side" aria-label="Cartelle ed etichette">
-          <button className={!folder && !tag && kind === 'all' ? 'side-row on' : 'side-row'} onClick={() => { setTag(null); setKind('all'); go({ name: 'list' }); }}><Home size={17} /> Tutte le note</button>
-          <p className="side-head">Cartelle</p>
+        <aside className="lib-side" aria-label={$t("Cartelle ed etichette")}>
+          <button className={!folder && !tag && kind === 'all' ? 'side-row on' : 'side-row'} onClick={() => { setTag(null); setKind('all'); go({ name: 'list' }); }}><Home size={17} /> {$t("Tutte le note")}</button>
+          <p className="side-head">{$t("Cartelle")}</p>
           {(() => {
             const rows: React.ReactNode[] = [];
             const walk = (parent: string | null, depth: number) => childrenOf(parent).forEach((f) => {
@@ -195,22 +196,22 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
               walk(f.id, depth + 1);
             });
             walk(null, 0);
-            return rows.length ? rows : <p className="side-empty">Nessuna cartella</p>;
+            return rows.length ? rows : <p className="side-empty">{$t("Nessuna cartella")}</p>;
           })()}
-          <button className="side-row ghost" onClick={newFolder}><FolderPlus size={17} /> Nuova cartella</button>
-          {tags.length > 0 && <p className="side-head">Etichette</p>}
+          <button className="side-row ghost" onClick={newFolder}><FolderPlus size={17} /> {$t("Nuova cartella")}</button>
+          {tags.length > 0 && <p className="side-head">{$t("Etichette")}</p>}
           {tags.map((t) => { const m = orgs.tags[t]; return <button key={t} className={tag === t ? 'side-row on' : 'side-row'} onClick={() => setTag(tag === t ? null : t)}><span className="tag-dot" style={{ background: m?.color ?? 'var(--border)' }} /> {t}</button>; })}
           <p className="side-head" />
-          <button className="side-row" onClick={() => go({ name: 'list', trash: true })}><Trash2 size={17} /> Cestino</button>
+          <button className="side-row" onClick={() => go({ name: 'list', trash: true })}><Trash2 size={17} /> {$t("Cestino")}</button>
         </aside>
       )}
       <div className="lib-main">
       {!trash && (
         <div className="chips-row"><div className="chips">
-          <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>Tutte</button>
-          <button className={kind === 'ink' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'ink' ? 'all' : 'ink')}><PenLine size={13} /> A mano</button>
-          <button className={kind === 'text' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'text' ? 'all' : 'text')}><Type size={13} /> Testo</button>
-          {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setKind(pdfOnly ? 'all' : 'pdf')}><FileText size={13} /> PDF</button>}
+          <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>{$t("Tutte")}</button>
+          <button className={kind === 'ink' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'ink' ? 'all' : 'ink')}><PenLine size={13} /> {$t("A mano")}</button>
+          <button className={kind === 'text' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'text' ? 'all' : 'text')}><Type size={13} /> {$t("Testo")}</button>
+          {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setKind(pdfOnly ? 'all' : 'pdf')}><FileText size={13} /> {$t("PDF")}</button>}
           {tags.length > 0 && <span className="chip-sep" />}
           {tags.map((t) => {
             const m = orgs.tags[t];
@@ -220,17 +221,17 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
               </button>
             );
           })}
-          {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title="Colori e icone delle etichette"><Palette size={13} /></button>}
+          {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title={$t("Colori e icone delle etichette")}><Palette size={13} /></button>}
         </div>
         <div className="list-tools">
-          <select className="select small" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Ordina">
-            <option value="updated">Modificate di recente</option>
-            <option value="created">Create di recente</option>
-            <option value="title">Titolo (A–Z)</option>
+          <select className="select small" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={$t("Ordina")}>
+            <option value="updated">{$t("Modificate di recente")}</option>
+            <option value="created">{$t("Create di recente")}</option>
+            <option value="title">{$t("Titolo (A–Z)")}</option>
           </select>
-          <div className="seg mini" role="group" aria-label="Vista">
-            <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label="Vista a griglia" title="Griglia"><LayoutGrid size={15} /></button>
-            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label="Vista a elenco" title="Elenco"><List size={15} /></button>
+          <div className="seg mini" role="group" aria-label={$t("Vista")}>
+            <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label={$t("Vista a griglia")} title={$t("Griglia")}><LayoutGrid size={15} /></button>
+            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label={$t("Vista a elenco")} title={$t("Elenco")}><List size={15} /></button>
           </div>
         </div>
         </div>
@@ -241,7 +242,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             onOpen={() => go({ name: 'list', folder: f.id })} onEdit={() => setEditFolder(f)} />
         ))}
         {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
-          <p className="empty">{trash ? 'Il cestino è vuoto.' : q || tag ? 'Nessuna nota trovata.' : secure ? 'La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.' : 'Nessuna nota. Tocca + per crearne una.'}</p>
+          <p className="empty">{trash ? $t("Il cestino è vuoto.") : q || tag ? $t("Nessuna nota trovata.") : secure ? $t("La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.") : $t("Nessuna nota. Tocca + per crearne una.")}</p>
         )}
         {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} />)}
       </main>
@@ -253,39 +254,39 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
             {menu === 'main' && (
               <>
-                <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">Nota rapida<small>{sheetLabel()}</small></span></button>
-                <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">Checklist</span></button>
-                <button onClick={() => setMenu('new')}><Plus size={20} /><span className="mi">Nuova nota…<small>A mano con un altro foglio, testo, modello, agenda</small></span></button>
-                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">Importa file<small>PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo</small></span></button>
+                <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">{$t("Nota rapida")}<small>{sheetLabel()}</small></span></button>
+                <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">{$t("Checklist")}</span></button>
+                <button onClick={() => setMenu('new')}><Plus size={20} /><span className="mi">{$t("Nuova nota…")}<small>{$t("A mano con un altro foglio, testo, modello, agenda")}</small></span></button>
+                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
               </>
             )}
             {menu === 'new' && (
               <>
-                <p className="menu-title">Nuova nota</p>
-                <button onClick={() => setMenu('paper')}><PenLine size={20} /><span className="mi">A mano<small>Scegli formato e foglio</small></span></button>
-                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">Di testo<small>Testo, tabelle, codice e link</small></span></button>
-                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">Da modello<small>Lista della spesa, diario, lezione…</small></span></button>
-                <button onClick={async () => { const y = Number(await ask('Anno dell\'agenda', String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)), { numeric: true })); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">Agenda<small>Anno, mesi e settimane collegati</small></span></button>
+                <p className="menu-title">{$t("Nuova nota")}</p>
+                <button onClick={() => setMenu('paper')}><PenLine size={20} /><span className="mi">{$t("A mano")}<small>{$t("Scegli formato e foglio")}</small></span></button>
+                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">{$t("Di testo")}<small>{$t("Testo, tabelle, codice e link")}</small></span></button>
+                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">{$t("Da modello")}<small>{$t("Lista della spesa, diario, lezione…")}</small></span></button>
+                <button onClick={async () => { const y = Number(await ask($t("Anno dell'agenda"), String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)), { numeric: true })); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">{$t("Agenda")}<small>{$t("Anno, mesi e settimane collegati")}</small></span></button>
               </>
             )}
             {menu === 'paper' && (
               <>
-                <p className="menu-title">Scegli il foglio</p>
+                <p className="menu-title">{$t("Scegli il foglio")}</p>
                 {PAPER_PRESETS.map((p) => (
                   <button key={p.label} onClick={() => create('ink', p.spec)}><span className="paper-sample" style={paperStyle(p.spec, 0.2)} /><span className="mi">{p.label}</span></button>
                 ))}
-                <button onClick={() => setMenu('custom')}><SlidersHorizontal size={20} /><span className="mi">Personalizza…</span></button>
+                <button onClick={() => setMenu('custom')}><SlidersHorizontal size={20} /><span className="mi">{$t("Personalizza…")}</span></button>
               </>
             )}
             {menu === 'custom' && (
               <div className="custom-paper">
                 <SheetEditor paper={custom.paper} format={custom.format} landscape={custom.landscape} custom={custom.custom} onChange={(paper, format, landscape, c) => setCustom({ paper, format, landscape, custom: c })} />
-                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape, custom.custom)] })}>Crea nota</button>
+                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape, custom.custom)] })}>{$t("Crea nota")}</button>
               </div>
             )}
             {menu === 'template' && (
               <>
-                <p className="menu-title">Scegli un modello</p>
+                <p className="menu-title">{$t("Scegli un modello")}</p>
                 {TEMPLATES.map((t) => (
                   <button key={t.id} onClick={() => create('text', undefined, t.make())}><t.icon size={20} /><span className="mi">{t.label}</span></button>
                 ))}
@@ -295,7 +296,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         </div>
       )}
       {!trash && (
-        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label="Nuova nota"><Plus size={30} /></button>
+        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label={$t("Nuova nota")}><Plus size={30} /></button>
       )}
     </div>
   );
@@ -308,18 +309,18 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
   const ink = note.blocks[0]?.type === 'ink';
   return (
     <article className={`card c-${note.color}`} onClick={onOpen}>
-      {note.pinned && <span className="pin-mark" title="Fissata"><Pin size={14} fill="currentColor" /></span>}
+      {note.pinned && <span className="pin-mark" title={$t("Fissata")}><Pin size={14} fill="currentColor" /></span>}
       {note.title && <h2>{note.title}</h2>}
       {ink && <InkThumb note={note} />}
       {preview && <p className={ink ? 'short' : undefined}>{preview}</p>}
       {!ink && <InkThumb note={note} />}
-      {!note.title && !preview && !hasInk(note) && <p className="muted">Nota vuota</p>}
+      {!note.title && !preview && !hasInk(note) && <p className="muted">{$t("Nota vuota")}</p>}
       <footer>
         <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
         {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: '#fff' } : undefined}>#{t}</span>; })}
         {trash && (
-          <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>Ripristina</button>
+          <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>{$t("Ripristina")}</button>
         )}
       </footer>
     </article>
@@ -332,7 +333,7 @@ const fmtDate = (t: number) => {
   return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
 };
 
-const SYNC_LABEL = { off: '', syncing: 'Sincronizzazione…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };
+const SYNC_LABEL = { off: '', syncing: $t("Sincronizzazione…"), ok: $t("Sincronizzato"), offline: $t("Offline: sincronizzo appena torna la rete"), error: $t("Errore di sincronizzazione") };
 
 function sheetLabel() {
   const d = getDefaultSheet();

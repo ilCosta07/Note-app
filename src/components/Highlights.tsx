@@ -3,6 +3,7 @@ import type { InkBlock, InkPage } from '../db';
 import { drawAll, type Stroke } from '../ink';
 import { renderPdfRegion } from '../files';
 import { goToPage } from './PageNav';
+import { $t } from '../i18n';
 
 /** A highlighted passage: highlighter strokes of one colour, close together on one page. */
 interface Mark { page: number; color: string; box: { x0: number; y0: number; x1: number; y1: number }; strokes: Stroke[] }
@@ -35,11 +36,11 @@ export default function Highlights({ block, onDone }: { block: InkBlock; onDone:
   const colors = [...new Set(marks.map((m) => m.color))];
   const [color, setColor] = useState<string | null>(null);
   const shown = marks.filter((m) => !color || m.color === color);
-  if (!marks.length) return <p className="set-hint">Ancora nessuna evidenziatura. Usa l’evidenziatore sulle pagine: qui ritrovi tutti i passaggi evidenziati, divisi per colore.</p>;
+  if (!marks.length) return <p className="set-hint">{$t("Ancora nessuna evidenziatura. Usa l’evidenziatore sulle pagine: qui ritrovi tutti i passaggi evidenziati, divisi per colore.")}</p>;
   return (
     <div className="opts">
       <div className="sw-row">
-        <button className={!color ? 'chip on' : 'chip'} onClick={() => setColor(null)}>Tutti ({marks.length})</button>
+        <button className={!color ? 'chip on' : 'chip'} onClick={() => setColor(null)}>{$t("Tutti (")}{marks.length})</button>
         {colors.map((c) => <button key={c} className={color === c ? 'chip on' : 'chip'} onClick={() => setColor(color === c ? null : c)}><i className="hl-dot" style={{ background: c }} /> {marks.filter((m) => m.color === c).length}</button>)}
       </div>
       <div className="hl-list">
@@ -74,7 +75,7 @@ function MarkRow({ m, page, block, onGo }: { m: Mark; page: InkPage; block: InkB
   }, [m, page]);
   return (
     <button className="hl-row" onClick={onGo}>
-      <span className="hl-head"><i className="hl-dot" style={{ background: m.color }} /> Pagina {m.page + 1}</span>
+      <span className="hl-head"><i className="hl-dot" style={{ background: m.color }} /> {$t("Pagina")} {m.page + 1}</span>
       {text && <span className="hl-text">“{text}”</span>}
       <canvas ref={cv} className="hl-img" />
     </button>

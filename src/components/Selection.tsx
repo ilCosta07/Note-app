@@ -3,6 +3,7 @@ import { ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, T
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
 import type { Stroke } from '../ink';
+import { $t } from '../i18n';
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
@@ -96,24 +97,24 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     <>
       <div className="sel-box" style={{ left: L, top: T, width: W, height: H }}
         onPointerDown={start('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
-        <span className="sel-handle scale" onPointerDown={start('scale')} onPointerMove={move} onPointerUp={end} title="Ridimensiona" />
-        <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title="Ruota"><RotateCw size={12} /></span>
+        <span className="sel-handle scale" onPointerDown={start('scale')} onPointerMove={move} onPointerUp={end} title={$t("Ridimensiona")} />
+        <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title={$t("Ruota")}><RotateCw size={12} /></span>
       </div>
       {!t && (
         <div ref={barRef} className="sel-bar" style={{ left: Math.max(0, L) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={copy} title="Copia" aria-label="Copia"><Copy size={17} /></button>
-          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title="Taglia" aria-label="Taglia"><Scissors size={17} /></button>
-          <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title="Duplica" aria-label="Duplica"><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title="Colore" aria-label="Colore"><Palette size={17} /></button>}
-          {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title="Modifica testo" aria-label="Modifica testo"><Type size={17} /></button>}
-          {onText && <button onClick={onText} title="Testo" aria-label="Riconosci testo"><ScanText size={17} /></button>}
-          {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title="Collega" aria-label="Collega"><Link2 size={17} /></button>}
-          <button onClick={() => { onCommit([], []); onClose(); }} title="Elimina" aria-label="Elimina"><Trash2 size={17} /></button>
-          <button onClick={onClose} title="Fine" aria-label="Fine selezione"><X size={17} /></button>
+          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
+          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
+          <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
+          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
+          {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title={$t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
+          {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
+          {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
+          <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
+          <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
           {linkMenu && onLink && (
             <div className="sel-colors link-menu">
-              <button onClick={() => { onLink(false); setLinkMenu(false); }}>Copia collegamento a questa parte</button>
-              <button onClick={() => { onLink(true); setLinkMenu(false); }}>Copia come estratto collegato</button>
+              <button onClick={() => { onLink(false); setLinkMenu(false); }}>{$t("Copia collegamento a questa parte")}</button>
+              <button onClick={() => { onLink(true); setLinkMenu(false); }}>{$t("Copia come estratto collegato")}</button>
             </div>
           )}
           {colors && (
@@ -172,7 +173,7 @@ export function ShapeEditor({ scale, stroke, onPreview, onCommit, onClose }: {
           {label(mm(Math.abs(sh.v[1][0] - sh.v[0][0])))} × {label(mm(Math.abs(sh.v[1][1] - sh.v[0][1])))}
         </span>
       )}
-      <button className="shape-done" style={{ left: handles[0][0] * scale, top: handles[0][1] * scale + 18 }} onClick={onClose}>Fine</button>
+      <button className="shape-done" style={{ left: handles[0][0] * scale, top: handles[0][1] * scale + 18 }} onClick={onClose}>{$t("Fine")}</button>
     </div>
   );
 }

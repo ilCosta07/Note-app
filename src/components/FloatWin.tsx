@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BookOpenText, ExternalLink, Globe, Maximize2, Minimize2, MoveDiagonal2, PlayCircle, X } from 'lucide-react';
 import { getFloat, setFloat, useFloat } from '../floatwin';
 import { openExternal } from '../links';
+import { $t } from '../i18n';
 
 /** A simple readable copy of an article: headings, paragraphs, lists, quotes and pictures, nothing that runs. */
 async function readerHtml(url: string): Promise<{ title: string; html: string }> {
@@ -88,10 +89,10 @@ export default function FloatWin() {
       <div className="fw-bar" onPointerDown={start('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
         <Icon size={15} className="muted" />
         <span className="fw-title" title={src.title}>{reader?.title ?? src.title}</span>
-        {src.kind === 'web' && <button className={reader ? 'on' : ''} onClick={() => (reader ? setReader(null) : void openReader())} title="Versione da leggere" aria-label="Versione da leggere"><BookOpenText size={16} /></button>}
-        {src.kind !== 'file' && <button onClick={() => openExternal(src.url)} title="Apri nel browser" aria-label="Apri nel browser"><ExternalLink size={16} /></button>}
-        <button onClick={() => { setFloat({ min: !f.min }); clamp(); }} title={f.min ? 'Ingrandisci' : 'Riduci'} aria-label={f.min ? 'Ingrandisci la finestra' : 'Riduci la finestra'}>{f.min ? <Maximize2 size={16} /> : <Minimize2 size={16} />}</button>
-        <button onClick={() => { if (src.kind === 'file' && src.url.startsWith('blob:')) URL.revokeObjectURL(src.url); setFloat({ src: null }); }} title="Chiudi" aria-label="Chiudi la finestra"><X size={17} /></button>
+        {src.kind === 'web' && <button className={reader ? 'on' : ''} onClick={() => (reader ? setReader(null) : void openReader())} title={$t("Versione da leggere")} aria-label={$t("Versione da leggere")}><BookOpenText size={16} /></button>}
+        {src.kind !== 'file' && <button onClick={() => openExternal(src.url)} title={$t("Apri nel browser")} aria-label={$t("Apri nel browser")}><ExternalLink size={16} /></button>}
+        <button onClick={() => { setFloat({ min: !f.min }); clamp(); }} title={f.min ? $t("Ingrandisci") : $t("Riduci")} aria-label={f.min ? $t("Ingrandisci la finestra") : $t("Riduci la finestra")}>{f.min ? <Maximize2 size={16} /> : <Minimize2 size={16} />}</button>
+        <button onClick={() => { if (src.kind === 'file' && src.url.startsWith('blob:')) URL.revokeObjectURL(src.url); setFloat({ src: null }); }} title={$t("Chiudi")} aria-label={$t("Chiudi la finestra")}><X size={17} /></button>
       </div>
       <div className="fw-body" style={f.min ? { display: 'none' } : undefined}>
         {src.kind === 'video' && <iframe src={src.embed} title={src.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />}
@@ -99,18 +100,18 @@ export default function FloatWin() {
         {src.kind === 'web' && !reader && (
           <>
             <iframe src={src.url} title={src.title} sandbox="allow-scripts allow-same-origin allow-popups allow-forms" referrerPolicy="no-referrer" />
-            {blank && <div className="fw-hint">Pagina vuota? Alcuni siti non si lasciano mostrare dentro altre app: <button className="text-btn" onClick={() => void openReader()}>versione da leggere</button><button className="fw-hint-x" onClick={() => setBlank(false)} aria-label="Chiudi avviso"><X size={14} /></button></div>}
+            {blank && <div className="fw-hint">{$t("Pagina vuota? Alcuni siti non si lasciano mostrare dentro altre app:")} <button className="text-btn" onClick={() => void openReader()}>{$t("versione da leggere")}</button><button className="fw-hint-x" onClick={() => setBlank(false)} aria-label={$t("Chiudi avviso")}><X size={14} /></button></div>}
           </>
         )}
         {src.kind === 'web' && reader && (
           <div className="fw-reader">
-            {reader.busy ? <p className="muted">Preparo la versione da leggere…</p>
-              : reader.err ? <p className="muted">Non riesco a leggere la pagina: {reader.err}. <button className="text-btn" onClick={() => openExternal(src.url)}>Apri nel browser</button></p>
+            {reader.busy ? <p className="muted">{$t("Preparo la versione da leggere…")}</p>
+              : reader.err ? <p className="muted">{$t("Non riesco a leggere la pagina:")} {reader.err}. <button className="text-btn" onClick={() => openExternal(src.url)}>{$t("Apri nel browser")}</button></p>
               : <><h1>{reader.title}</h1><div dangerouslySetInnerHTML={{ __html: reader.html ?? '' }} /></>}
           </div>
         )}
       </div>
-      {!f.min && <span className="fw-size" onPointerDown={start('size')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} aria-label="Ridimensiona" title="Trascina per ridimensionare"><MoveDiagonal2 size={14} /></span>}
+      {!f.min && <span className="fw-size" onPointerDown={start('size')} onPointerMove={move} onPointerUp={end} onPointerCancel={end} aria-label={$t("Ridimensiona")} title={$t("Trascina per ridimensionare")}><MoveDiagonal2 size={14} /></span>}
     </div>
   );
 }

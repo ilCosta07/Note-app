@@ -3,6 +3,7 @@
 // sync server can read them, and without the secret they cannot be recovered.
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
+import { $t } from './i18n';
 
 export type SecretKind = 'pin' | 'password' | 'pattern';
 export type AutoLock = 'leave' | '30s' | '1m' | '5m';
@@ -16,10 +17,10 @@ export interface SecureConfig {
   encryptNew: boolean;
 }
 export const AUTOLOCK: { id: AutoLock; label: string; ms: number }[] = [
-  { id: 'leave', label: 'Ogni volta che esci dall’app', ms: 0 },
-  { id: '30s', label: 'Dopo 30 secondi', ms: 30_000 },
-  { id: '1m', label: 'Dopo 1 minuto', ms: 60_000 },
-  { id: '5m', label: 'Dopo 5 minuti', ms: 300_000 },
+  { id: 'leave', label: $t("Ogni volta che esci dall’app"), ms: 0 },
+  { id: '30s', label: $t("Dopo 30 secondi"), ms: 30_000 },
+  { id: '1m', label: $t("Dopo 1 minuto"), ms: 60_000 },
+  { id: '5m', label: $t("Dopo 5 minuti"), ms: 300_000 },
 ];
 
 const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b instanceof Uint8Array ? b : new Uint8Array(b))));
@@ -81,13 +82,13 @@ export const getKey = () => key;
 // ---- encryption of note contents ----
 export interface Sealed { iv: string; data: string }
 export async function seal(value: unknown, k = key): Promise<Sealed> {
-  if (!k) throw new Error('Cartella sicura bloccata');
+  if (!k) throw new Error($t("Cartella sicura bloccata"));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(value)));
   return { iv: b64(iv), data: b64(data) };
 }
 export async function open<T>(s: Sealed, k = key): Promise<T> {
-  if (!k) throw new Error('Cartella sicura bloccata');
+  if (!k) throw new Error($t("Cartella sicura bloccata"));
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(s.iv) }, k, unb64(s.data));
   return JSON.parse(new TextDecoder().decode(plain));
 }
@@ -131,9 +132,9 @@ export async function disableBiometric() {
 }
 export async function unlockWithBiometric() {
   const { BiometricAuth } = await import('@aparajita/capacitor-biometric-auth');
-  await BiometricAuth.authenticate({ reason: 'Apri la cartella sicura', cancelTitle: 'Annulla', allowDeviceCredential: false, androidTitle: 'Cartella sicura', androidSubtitle: 'Usa l’impronta digitale' });
+  await BiometricAuth.authenticate({ reason: $t("Apri la cartella sicura"), cancelTitle: $t("Annulla"), allowDeviceCredential: false, androidTitle: $t("Cartella sicura"), androidSubtitle: $t("Usa l’impronta digitale") });
   const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
   const secret = (await SecureStorage.get(BIO_KEY)) as string | null;
-  if (!secret) throw new Error('Impronta non configurata');
+  if (!secret) throw new Error($t("Impronta non configurata"));
   return unlock(secret);
 }

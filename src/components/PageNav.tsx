@@ -6,6 +6,7 @@ import { autoInk, pageSize, paperStyle } from '../paper';
 import { renderPdfRegion } from '../files';
 import { newPage } from './InkBlock';
 import { confirmAsk, notify } from '../dialogs';
+import { $t } from '../i18n';
 
 const pageEls = (blockId: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${blockId}"] .page-wrap`));
@@ -83,8 +84,8 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
     setTimeout(() => goToPage(block.id, j), 50);
   };
   const remove = async (i: number) => {
-    if (block.pages.length === 1) return void notify("È l'unica pagina: per eliminarla elimina il foglio.");
-    if (block.pages[i].strokes.length && !(await confirmAsk(`Eliminare la pagina ${i + 1}?`))) return;
+    if (block.pages.length === 1) return void notify($t("È l'unica pagina: per eliminarla elimina il foglio."));
+    if (block.pages[i].strokes.length && !(await confirmAsk($t("Eliminare la pagina {0}?", [i + 1])))) return;
     setPages(block.pages.filter((_, j) => j !== i));
   };
   const insert = (at: number, p: InkPage) => {
@@ -96,26 +97,26 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
 
   return (
     <aside className="page-sidebar">
-      <div className="panel-head"><b>Pagine</b><button className="icon small" onClick={onClose} aria-label="Chiudi"><X size={18} /></button></div>
+      <div className="panel-head"><b>{$t("Pagine")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
       <div className="thumbs">
         {block.pages.map((p, i) => (
           <div key={p.id} className={i === current ? 'thumb on' : 'thumb'}>
-            <button className="thumb-btn" onClick={() => goToPage(block.id, i)} aria-label={`Vai alla pagina ${i + 1}`}>
+            <button className="thumb-btn" onClick={() => goToPage(block.id, i)} aria-label={$t("Vai alla pagina {0}", [i + 1])}>
               <PageThumb block={block} page={p} />
               <span>{i + 1}</span>
             </button>
             {i === current && (
               <div className="thumb-actions">
-                <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} title="Sposta su" aria-label="Sposta su"><ArrowUp size={15} /></button>
-                <button className="icon small" onClick={() => move(i, 1)} disabled={i === block.pages.length - 1} title="Sposta giù" aria-label="Sposta giù"><ArrowDown size={15} /></button>
-                <button className="icon small" onClick={() => insert(i + 1, { ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) })} title="Duplica" aria-label="Duplica pagina"><Copy size={15} /></button>
-                <button className="icon small" onClick={() => remove(i)} title="Elimina" aria-label="Elimina pagina"><Trash2 size={15} /></button>
+                <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} title={$t("Sposta su")} aria-label={$t("Sposta su")}><ArrowUp size={15} /></button>
+                <button className="icon small" onClick={() => move(i, 1)} disabled={i === block.pages.length - 1} title={$t("Sposta giù")} aria-label={$t("Sposta giù")}><ArrowDown size={15} /></button>
+                <button className="icon small" onClick={() => insert(i + 1, { ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) })} title={$t("Duplica")} aria-label={$t("Duplica pagina")}><Copy size={15} /></button>
+                <button className="icon small" onClick={() => remove(i)} title={$t("Elimina")} aria-label={$t("Elimina pagina")}><Trash2 size={15} /></button>
               </div>
             )}
           </div>
         ))}
         {!infinite && (
-          <button className="thumb-add" onClick={() => insert(block.pages.length, newPage(false))}><FilePlus2 size={18} /> Aggiungi pagina</button>
+          <button className="thumb-add" onClick={() => insert(block.pages.length, newPage(false))}><FilePlus2 size={18} /> {$t("Aggiungi pagina")}</button>
         )}
       </div>
     </aside>
@@ -167,8 +168,8 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
   const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
   const del = async () => {
-    if (selected.length >= pages.length) return void notify('Non puoi eliminare tutte le pagine.');
-    if (!(await confirmAsk(selected.length === 1 ? 'Eliminare la pagina selezionata?' : `Eliminare ${selected.length} pagine?`))) return;
+    if (selected.length >= pages.length) return void notify($t("Non puoi eliminare tutte le pagine."));
+    if (!(await confirmAsk(selected.length === 1 ? $t("Eliminare la pagina selezionata?") : $t("Eliminare {0} pagine?", [selected.length])))) return;
     set(pages.filter((p) => !sel.has(p.id))); setSel(new Set());
   };
   const indexAt = (x: number, y: number) => {
@@ -193,16 +194,16 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   return (
     <div className="page-grid">
       <header className="bar">
-        <button className="icon" onClick={onClose} aria-label="Chiudi"><X size={22} /></button>
-        <h1>{sel.size ? (sel.size === 1 ? '1 selezionata' : `${sel.size} selezionate`) : (pages.length === 1 ? '1 pagina' : `${pages.length} pagine`)}</h1>
+        <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
+        <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} selezionate", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} pagine", [pages.length]))}</h1>
         {sel.size > 0 && <>
-          <button className="text-btn" onClick={() => moveTo(true)}>All'inizio</button>
-          <button className="text-btn" onClick={() => moveTo(false)}>Alla fine</button>
-          <button className="icon" onClick={dup} title="Duplica" aria-label="Duplica"><Copy size={19} /></button>
-          <button className="icon" onClick={del} title="Elimina" aria-label="Elimina"><Trash2 size={19} /></button>
+          <button className="text-btn" onClick={() => moveTo(true)}>{$t("All'inizio")}</button>
+          <button className="text-btn" onClick={() => moveTo(false)}>{$t("Alla fine")}</button>
+          <button className="icon" onClick={dup} title={$t("Duplica")} aria-label={$t("Duplica")}><Copy size={19} /></button>
+          <button className="icon" onClick={del} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={19} /></button>
         </>}
       </header>
-      <p className="muted small grid-hint">Tocca per selezionare, tieni premuto e trascina per spostare. Doppio tocco per aprire la pagina.</p>
+      <p className="muted small grid-hint">{$t("Tocca per selezionare, tieni premuto e trascina per spostare. Doppio tocco per aprire la pagina.")}</p>
       <div className="grid-pages">
         {pages.map((p, i) => (
           <div key={p.id} data-grid-i={i} className={`grid-page${sel.has(p.id) ? ' on' : ''}${drag?.over === i ? ' over' : ''}${drag?.id === p.id ? ' dragging' : ''}`}

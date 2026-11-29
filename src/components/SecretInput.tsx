@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Delete } from 'lucide-react';
 import type { SecretKind } from '../secure';
+import { $t } from '../i18n';
 
 /** Enter a PIN (keypad), a password, or a pattern (3×3 dots). Calls onDone with the secret. */
 export default function SecretInput({ kind, onDone, error, busy }: { kind: SecretKind; onDone: (s: string) => void; error?: string; busy?: boolean }) {
@@ -17,8 +18,8 @@ function Pin({ onDone, error, busy }: { onDone: (s: string) => void; error?: str
       {error && <p className="secret-error">{error}</p>}
       <div className="keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'ok', '0', 'del'].map((k) =>
-          k === 'ok' ? <button key={k} className="kp-ok" disabled={pin.length < 4 || busy} onClick={() => { onDone(pin); setPin(''); }}>OK</button>
-          : k === 'del' ? <button key={k} onClick={() => setPin(pin.slice(0, -1))} aria-label="Cancella"><Delete size={22} /></button>
+          k === 'ok' ? <button key={k} className="kp-ok" disabled={pin.length < 4 || busy} onClick={() => { onDone(pin); setPin(''); }}>{$t("OK")}</button>
+          : k === 'del' ? <button key={k} onClick={() => setPin(pin.slice(0, -1))} aria-label={$t("Cancella")}><Delete size={22} /></button>
           : <button key={k} onClick={() => setPin((pin + k).slice(0, 12))}>{k}</button>,
         )}
       </div>
@@ -30,9 +31,9 @@ function Password({ onDone, error, busy }: { onDone: (s: string) => void; error?
   const [pw, setPw] = useState('');
   return (
     <form className="secret" onSubmit={(e) => { e.preventDefault(); if (pw.length >= 4) { onDone(pw); setPw(''); } }}>
-      <input className="secret-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" autoComplete="off" />
+      <input className="secret-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder={$t("Password")} autoComplete="off" />
       {error && <p className="secret-error">{error}</p>}
-      <button className="btn primary" disabled={pw.length < 4 || busy}>OK</button>
+      <button className="btn primary" disabled={pw.length < 4 || busy}>{$t("OK")}</button>
     </form>
   );
 }
@@ -67,7 +68,7 @@ function Pattern({ onDone, error }: { onDone: (s: string) => void; error?: strin
           {Array.from({ length: 9 }, (_, i) => { const [x, y] = center(i); return <circle key={i} cx={x} cy={y} r={seq.includes(i) ? 11 : 7} fill={seq.includes(i) ? 'var(--accent)' : 'var(--muted)'} />; })}
         </svg>
       </div>
-      {error ? <p className="secret-error">{error}</p> : <p className="muted small">Collega almeno 4 punti</p>}
+      {error ? <p className="secret-error">{error}</p> : <p className="muted small">{$t("Collega almeno 4 punti")}</p>}
     </div>
   );
 }

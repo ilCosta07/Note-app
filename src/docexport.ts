@@ -4,6 +4,7 @@ import { noteText, normInk, type InkBlock, type Note, type TextBlock } from './d
 import { pagePng } from './exporter';
 import { richParas } from './richmodel';
 import { getTextDefaults } from './textfmt';
+import { $t } from './i18n';
 
 /** Fonts every Windows / Office install has, closest to each app font. */
 export const OFFICE_FONT: Record<string, string> = { system: 'Calibri', readable: 'Verdana', rounded: 'Trebuchet MS', serif: 'Georgia', elegant: 'Palatino Linotype', hand: 'Segoe Print', typewriter: 'Courier New' };
@@ -56,7 +57,7 @@ export async function noteDocx(n: Note): Promise<Blob> {
     }
   }
   return Packer.toBlob(new Document({
-    creator: 'Note', title: n.title || 'Nota', sections: [{ children }],
+    creator: 'Note', title: n.title || $t("Nota"), sections: [{ children }],
     numbering: { config: [{ reference: 'num', levels: [{ level: 0, format: LevelFormat.DECIMAL, text: '%1.', alignment: AlignmentType.START, style: { paragraph: { indent: { left: 720, hanging: 360 } } } }] }] },
   }));
 }
@@ -109,7 +110,7 @@ export async function noteMd(n: Note): Promise<string> {
       out.push([row(head), '|' + ' --- |'.repeat(cols), ...(b.header ? b.rows.slice(1) : b.rows).map(row)].join('\n'));
     } else if (b.type === 'link') out.push(`[${b.label || b.url}](${b.url})`);
     else if (b.type === 'web') out.push(`[${b.title}](${b.url})`);
-    else if (b.type === 'ink') out.push(`*(${normInk(b as InkBlock).pages.length} pagine scritte a mano: esportale in PDF per vederle)*`);
+    else if (b.type === 'ink') out.push($t("*({0} pagine scritte a mano: esportale in PDF per vederle)*", [normInk(b as InkBlock).pages.length]));
   }
   return out.join('\n\n') + '\n';
 }

@@ -34,6 +34,7 @@ import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
+import { $t } from '../i18n';
 
 interface Props {
   sheet: InkBlock | null;
@@ -79,14 +80,14 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     try { asked = !!localStorage.getItem('fingerChosen'); } catch { /* ignore */ }
     if (asked) return;
     const t = setTimeout(async () => {
-      const i = await choose('Come scrivi su questo dispositivo?', [
-        { label: 'Con la penna', hint: 'Il dito scorre e ingrandisce la pagina, il palmo non lascia segni' },
-        { label: 'Con il dito', hint: 'Il dito scrive; per scorrere usa due dita' },
+      const i = await choose($t("Come scrivi su questo dispositivo?"), [
+        { label: $t("Con la penna"), hint: $t("Il dito scorre e ingrandisce la pagina, il palmo non lascia segni") },
+        { label: $t("Con il dito"), hint: $t("Il dito scrive; per scorrere usa due dita") },
       ]);
       if (i === null) return;
       setTools({ fingerDraws: i === 1 });
       try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-      void notify('Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano).');
+      void notify($t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano)."));
     }, 600);
     return () => clearTimeout(t);
   }, []);
@@ -117,38 +118,38 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     const on = !getTools().fingerDraws;
     setTools({ fingerDraws: on });
     try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-    toast(on ? 'Ora scrivi anche col dito' : 'Ora il dito scorre la pagina: scrivi con la penna');
+    toast(on ? $t("Ora scrivi anche col dito") : $t("Ora il dito scorre la pagina: scrivi con la penna"));
   };
   const items: BarItem[] = [
-    { id: 'finger', label: st.fingerDraws ? 'Il dito scrive (tocca per scorrere col dito)' : 'Il dito scorre (tocca per scrivere col dito)', icon: st.fingerDraws ? <Hand size={19} /> : <PenLineIcon size={19} />, run: fingerToggle, on: st.fingerDraws, show: true },
-    { id: 'search', label: 'Cerca uno strumento', icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
-    { id: 'link', label: 'Link', icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
-    { id: 'plane', label: 'Piano cartesiano', icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
-    { id: 'float', label: 'Finestra mobile (video e siti)', icon: <PictureInPicture2 size={19} />, run: () => toggle('float'), on: open === 'float', show: true },
-    { id: 'textsel', label: textSel ? 'Seleziona testo del PDF: attivo (tocca per tornare a scrivere)' : 'Seleziona testo del PDF', icon: <TextSelect size={19} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast('Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo'); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
-    { id: 'highlights', label: 'Evidenziature', icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
-    { id: 'signature', label: 'Firma', icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
-    { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
-    { id: 'redo', label: 'Ripeti', icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
-    { id: 'zoom', label: 'Zoom', icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
-    { id: 'layers', label: 'Livelli', icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
-    { id: 'pages', label: 'Pagine (barra laterale)', icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'grid', label: 'Tutte le pagine (griglia)', icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'paper', label: 'Pagina e foglio', icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
-    { id: 'insert', label: 'Inserisci', icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
-    { id: 'ruler', label: 'Righello', icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
-    { id: 'square', label: 'Squadra', icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
-    { id: 'protractor', label: 'Goniometro', icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
-    { id: 'extend', label: 'Allarga la pagina', icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'magnifier', label: 'Lente per scrivere', icon: <ZoomIn size={19} />, on: magOn, show: !!sheet, run: () => {
+    { id: 'finger', label: st.fingerDraws ? $t("Il dito scrive (tocca per scorrere col dito)") : $t("Il dito scorre (tocca per scrivere col dito)"), icon: st.fingerDraws ? <Hand size={19} /> : <PenLineIcon size={19} />, run: fingerToggle, on: st.fingerDraws, show: true },
+    { id: 'search', label: $t("Cerca uno strumento"), icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
+    { id: 'link', label: $t("Link"), icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
+    { id: 'plane', label: $t("Piano cartesiano"), icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'float', label: $t("Finestra mobile (video e siti)"), icon: <PictureInPicture2 size={19} />, run: () => toggle('float'), on: open === 'float', show: true },
+    { id: 'textsel', label: textSel ? $t("Seleziona testo del PDF: attivo (tocca per tornare a scrivere)") : $t("Seleziona testo del PDF"), icon: <TextSelect size={19} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast($t("Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo")); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
+    { id: 'highlights', label: $t("Evidenziature"), icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
+    { id: 'signature', label: $t("Firma"), icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
+    { id: 'undo', label: $t("Annulla"), icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
+    { id: 'redo', label: $t("Ripeti"), icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
+    { id: 'zoom', label: $t("Zoom"), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'layers', label: $t("Livelli"), icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
+    { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
+    { id: 'insert', label: $t("Inserisci"), icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'ruler', label: $t("Righello"), icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
+    { id: 'square', label: $t("Squadra"), icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
+    { id: 'protractor', label: $t("Goniometro"), icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
+    { id: 'extend', label: $t("Allarga la pagina"), icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'magnifier', label: $t("Lente per scrivere"), icon: <ZoomIn size={19} />, on: magOn, show: !!sheet, run: () => {
       if (getMag().on) { setMag({ on: false }); return; }
       const els = Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${sheet!.id}"] .page-wrap`));
       const mid = innerHeight / 2;
       const el = els.find((x) => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }) ?? els[0];
       setMag({ on: true, pageId: el?.dataset.pageId ?? sheet!.pages[0].id, x: 60, y: 120 });
     } },
-    { id: 'timer', label: 'Timer di studio', icon: <TimerIcon size={19} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
-    { id: 'reading', label: 'Modalità lettura', icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
+    { id: 'timer', label: $t("Timer di studio"), icon: <TimerIcon size={19} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
+    { id: 'reading', label: $t("Modalità lettura"), icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
@@ -164,19 +165,19 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   return (
     <>
       {hidden ? (
-        <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label="Mostra barra strumenti" title="Mostra barra strumenti"><ChevronDown size={18} /></button>
+        <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
         <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
           {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (
             <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
           ))}
           <span className="spacer" />
-          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title="Altro" aria-label="Altro"><MoreHorizontal size={19} /></button>
-          <button className="tb" onClick={() => hide(true)} title="Nascondi barra" aria-label="Nascondi barra"><ChevronUp size={19} /></button>
+          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altro")} aria-label={$t("Altro")}><MoreHorizontal size={19} /></button>
+          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}><ChevronUp size={19} /></button>
         </div>
       )}
 
-      <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label="Esci dalla modalità lettura" title="Esci dalla modalità lettura"><X size={18} /></button>
+      <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label={$t("Esci dalla modalità lettura")} title={$t("Esci dalla modalità lettura")}><X size={18} /></button>
       <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} />
 
       {open !== 'none' && (
@@ -184,8 +185,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'float' ? 'Finestra mobile' : open === 'highlights' ? 'Evidenziature' : open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
-              <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
+              <b>{open === 'float' ? $t("Finestra mobile") : open === 'highlights' ? $t("Evidenziature") : open === 'planeData' ? $t("Dati del grafico") : open === 'search' ? $t("Cerca uno strumento") : open === 'link' ? $t("Link") : open === 'plane' ? $t("Piano cartesiano") : open === 'signature' ? $t("Firma") : open === 'insert' ? $t("Inserisci") : open === 'extend' ? $t("Allarga la pagina") : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? $t("Portapenne") : open === 'zoom' ? $t("Zoom") : open === 'layers' ? $t("Livelli") : open === 'more' ? $t("Altri strumenti") : $t("Pagina e foglio")}</b>
+              <button className="icon small" onClick={() => setOpen('none')} aria-label={$t("Chiudi")}><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
             {open === 'case' && <CaseEditor pc={pc} />}
@@ -218,7 +219,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
                     </div>
                   ) : null;
                 })}
-                <button className="text-btn tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> Scegli cosa mettere nella barra</button>
+                <button className="text-btn tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Scegli cosa mettere nella barra")}</button>
               </div>
             )}
           </div>
@@ -285,7 +286,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   if (fl.collapsed) {
     return (
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
-        title="Portapenne: tocca per aprire, trascina per spostare">
+        title={$t("Portapenne: tocca per aprire, trascina per spostare")}>
         <KindIcon kind={tool.kind} size={22} />
         {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--text)' : tool.color }} />}
       </div>
@@ -293,11 +294,11 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   }
   return (
     <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }} onPointerDown={(e) => e.stopPropagation()}>
-      <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title="Trascina"><GripVertical size={16} /></span>
-      <button className="pc-name" onClick={openCase} title="Portapenne">{pc.name.slice(0, 1).toUpperCase()}</button>
+      <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
+      <button className="pc-name" onClick={openCase} title={$t("Portapenne")}>{pc.name.slice(0, 1).toUpperCase()}</button>
       {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(t)} />)}
-      <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title="Aggiungi" aria-label="Aggiungi strumento"><Plus size={18} /></button>
-      <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title="Riduci" aria-label="Riduci portapenne"><Minimize2 size={15} /></button>
+      <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
+      <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title={$t("Riduci")} aria-label={$t("Riduci portapenne")}><Minimize2 size={15} /></button>
     </div>
   );
 }
@@ -322,14 +323,14 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
   return (
     <>
       <div className="ink-row">
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label="Riduci zoom"><Minus size={18} /></button>
-        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label="Zoom in percentuale"
+        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label={$t("Riduci zoom")}><Minus size={18} /></button>
+        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label={$t("Zoom in percentuale")}
           onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
         <span>%</span>
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label="Aumenta zoom"><Plus size={18} /></button>
-        <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>Adatta alla larghezza</button>
+        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
+        <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>{$t("Adatta alla larghezza")}</button>
       </div>
-      <p className="panel-label">Preferiti</p>
+      <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
         {zp.presets.map((p) => (
           <button key={p} className={pct === p ? 'chip on' : 'chip'} disabled={zp.locked && !editing}
@@ -337,21 +338,19 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
             {p}%{editing && <X size={12} />}
           </button>
         ))}
-        <button className="text-btn" onClick={() => setEditing(!editing)}>{editing ? 'Fatto' : 'Modifica'}</button>
+        <button className="text-btn" onClick={() => setEditing(!editing)}>{editing ? $t("Fatto") : $t("Modifica")}</button>
       </div>
       <div className="ink-row">
-        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} placeholder={String(pct)} value={fav} aria-label="Nuovo preferito in percentuale"
+        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} placeholder={String(pct)} value={fav} aria-label={$t("Nuovo preferito in percentuale")}
           onChange={(e) => setFav(e.target.value)} />
         <span>%</span>
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
-          <Plus size={12} /> Aggiungi ai preferiti
-        </button>
+          <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
       </div>
       <label className="check-opt">
         <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
-        Blocca lo zoom (con due dita la pagina scorre invece di zoomare)
-      </label>
-      <p className="muted small">Zoom da {MIN_PCT}% a {MAX_PCT}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.</p>
+        {$t("Blocca lo zoom (con due dita la pagina scorre invece di zoomare)")}</label>
+      <p className="muted small">{$t("Zoom da")} {MIN_PCT}{$t("% a")} {MAX_PCT}{$t("%. Con due dita sul foglio lo zoom parte dal punto tra le dita.")}</p>
     </>
   );
 }
@@ -369,7 +368,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   const remove = async (id: string) => {
     if (layers.length === 1) return;
     const n = counts.get(id) ?? 0;
-    if (n && !(await confirmAsk(`Eliminare il livello e i suoi ${n} tratti?`))) return;
+    if (n && !(await confirmAsk($t("Eliminare il livello e i suoi {0} tratti?", [n])))) return;
     const left = layers.filter((l) => l.id !== id);
     onChange({ ...block, layers: left, activeLayer: block.activeLayer === id ? left[left.length - 1].id : block.activeLayer,
       pages: block.pages.map((p) => ({ ...p, strokes: p.strokes.filter((s) => (s.layer ?? 'base') !== id) })) });
@@ -377,31 +376,31 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   return (
     <>
       {(() => { const a = layers.find((l) => l.id === block.activeLayer); return a?.pageId && a.pageId !== curPage?.id
-        ? <p className="small warn">Il livello selezionato esiste solo a pagina {pageNo(a.pageId)}: sulle altre pagine scrivi sul Livello 1.</p> : null; })()}
-      <p className="muted small">Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.</p>
+        ? <p className="small warn">{$t("Il livello selezionato esiste solo a pagina")} {pageNo(a.pageId)}{$t(": sulle altre pagine scrivi sul Livello 1.")}</p> : null; })()}
+      <p className="muted small">{$t("Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.")}</p>
       <div className="layers">
         {[...layers].map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
           <div key={l.id} className={block.activeLayer === l.id ? 'layer on' : 'layer'}>
-            <button className="icon small" onClick={() => upd(l.id, { visible: !l.visible })} aria-label={l.visible ? 'Nascondi' : 'Mostra'} title={l.visible ? 'Nascondi' : 'Mostra'}>
+            <button className="icon small" onClick={() => upd(l.id, { visible: !l.visible })} aria-label={l.visible ? $t("Nascondi") : $t("Mostra")} title={l.visible ? $t("Nascondi") : $t("Mostra")}>
               {l.visible ? <Eye size={17} /> : <EyeOff size={17} />}
             </button>
-            <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask('Nome del livello', l.name); if (n) upd(l.id, { name: n }); }}>
-              {l.name} <small className="muted">{l.pageId ? `solo pagina ${pageNo(l.pageId)}` : 'tutta la nota'} · {(counts.get(l.id) ?? 0) === 1 ? '1 tratto' : `${counts.get(l.id) ?? 0} tratti`}</small>
+            <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask($t("Nome del livello"), l.name); if (n) upd(l.id, { name: n }); }}>
+              {l.name} <small className="muted">{l.pageId ? $t("solo pagina {0}", [pageNo(l.pageId)]) : $t("tutta la nota")} · {(counts.get(l.id) ?? 0) === 1 ? $t("1 tratto") : $t("{0} tratti", [counts.get(l.id) ?? 0])}</small>
             </button>
-            <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label="Trasparenza"
-              onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={`Opacità ${Math.round(l.opacity * 100)}%`} />
-            <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label="Sposta sopra" title="Sposta sopra"><ArrowUp size={15} /></button>
-            <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Sposta sotto" title="Sposta sotto"><ArrowDown size={15} /></button>
-            {layers.length > 1 && <button className="icon small" onClick={() => remove(l.id)} aria-label="Elimina livello" title="Elimina livello"><Trash2 size={15} /></button>}
+            <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label={$t("Trasparenza")}
+              onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={$t("Opacità {0}%", [Math.round(l.opacity * 100)])} />
+            <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label={$t("Sposta sopra")} title={$t("Sposta sopra")}><ArrowUp size={15} /></button>
+            <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label={$t("Sposta sotto")} title={$t("Sposta sotto")}><ArrowDown size={15} /></button>
+            {layers.length > 1 && <button className="icon small" onClick={() => remove(l.id)} aria-label={$t("Elimina livello")} title={$t("Elimina livello")}><Trash2 size={15} /></button>}
           </div>
         ))}
       </div>
       <div className="row">
-        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> Livello su tutta la nota</button>
+        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> {$t("Livello su tutta la nota")}</button>
         {block.format !== 'infinite' && block.pages.length > 1 && curPage && (
-          <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> Solo su questa pagina ({curIdx + 1})</button>
+          <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> {$t("Solo su questa pagina (")}{curIdx + 1})</button>
         )}
-        <button className="btn" onClick={async () => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && await ask('Nome del livello', l.name); if (l && n) upd(l.id, { name: n }); }}>Rinomina</button>
+        <button className="btn" onClick={async () => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && await ask($t("Nome del livello"), l.name); if (l && n) upd(l.id, { name: n }); }}>{$t("Rinomina")}</button>
       </div>
     </>
   );
@@ -420,11 +419,11 @@ const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(er
 const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#ffeb3b', '#9e9e9e'];
 
 const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
-  { name: 'Per scrivere', kinds: ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush'] },
-  { name: 'Per evidenziare', kinds: ['highlighter', 'tape'] },
-  { name: 'Altro', kinds: ['eraser', 'lasso', 'laser'] },
+  { name: $t("Per scrivere"), kinds: ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush'] },
+  { name: $t("Per evidenziare"), kinds: ['highlighter', 'tape'] },
+  { name: $t("Altro"), kinds: ['eraser', 'lasso', 'laser'] },
 ];
-const SHORT: Record<Kind, string> = { pen: 'Sfera', fountain: 'Stilografica', calligraphy: 'Calligrafica', brush: 'Pennello', marker: 'Pennarello', pencil: 'Matita', highlighter: 'Evidenziatore', tape: 'Nastro', laser: 'Laser', lasso: 'Lazo', eraser: 'Gomma' };
+const SHORT: Record<Kind, string> = { pen: $t("Sfera"), fountain: $t("Stilografica"), calligraphy: $t("Calligrafica"), brush: $t("Pennello"), marker: $t("Pennarello"), pencil: $t("Matita"), highlighter: $t("Evidenziatore"), tape: $t("Nastro"), laser: $t("Laser"), lasso: $t("Lazo"), eraser: $t("Gomma") };
 const QUICK_MM = [0.25, 0.4, 0.7, 1.2, 2];
 const QUICK_MM_WIDE = [3, 5, 8, 12, 20];
 
@@ -462,7 +461,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const wide = isEraser || tool.kind === 'highlighter' || tool.kind === 'tape';
   const max = isEraser ? 50 : 20;
   const swatch = (c: string) => (
-    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c === 'ink' ? 'Automatico' : c} title={c === 'ink' ? 'Automatico (nero / bianco)' : c} onClick={() => pickColor(c)} />
+    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
   );
   return (
     <div className="opts">
@@ -483,26 +482,26 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       {isEraser && (
         <div>
-          <p className="set-sub">Cosa cancella</p>
+          <p className="set-sub">{$t("Cosa cancella")}</p>
           <div className="seg full">
-            <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>Solo dove passo</button>
-            <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>Il tratto intero</button>
+            <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>{$t("Solo dove passo")}</button>
+            <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>{$t("Il tratto intero")}</button>
           </div>
         </div>
       )}
       {!noInk && (
         <div>
-          <p className="set-sub">Colore</p>
+          <p className="set-sub">{$t("Colore")}</p>
           <div className="sw-row">
             {QUICK.map(swatch)}
-            <button className={more ? 'sw more on' : 'sw more'} onClick={() => setMore(!more)} aria-label="Altri colori" title="Altri colori"><Plus size={14} /></button>
+            <button className={more ? 'sw more on' : 'sw more'} onClick={() => setMore(!more)} aria-label={$t("Altri colori")} title={$t("Altri colori")}><Plus size={14} /></button>
           </div>
           {more && (
             <div className="more-colors">
               <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
               <div className="palette">{PALETTE.flat().map(swatch)}</div>
-              {st.recentColors.length > 0 && <><p className="set-sub">Usati di recente</p><div className="sw-row">{st.recentColors.map(swatch)}</div></>}
-              <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label="Codice esadecimale del colore"
+              {st.recentColors.length > 0 && <><p className="set-sub">{$t("Usati di recente")}</p><div className="sw-row">{st.recentColors.map(swatch)}</div></>}
+              <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
                 onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                 onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
             </div>
@@ -524,7 +523,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           )}
           <input className="slider" type="range" min={0} max={1000}
             value={screen ? pxToSlider(tool.px ?? 3, isEraser) : toSlider(tool.mm, max)}
-            onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label="Spessore" />
+            onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label={$t("Spessore")} />
         </div>
       )}
 
@@ -532,23 +531,23 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         <More>
           {!isEraser && tool.kind !== 'tape' && (
             <div>
-              <p className="set-sub">Opacità: <b>{Math.round((tool.opacity ?? 1) * 100)}%</b></p>
-              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round((tool.opacity ?? 1) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} aria-label="Opacità" />
+              <p className="set-sub">{$t("Opacità:")} <b>{Math.round((tool.opacity ?? 1) * 100)}%</b></p>
+              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round((tool.opacity ?? 1) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} aria-label={$t("Opacità")} />
             </div>
           )}
           <label className="opt">
-            <span className="opt-l"><span>Spessore uguale a ogni zoom</span><small>{screen ? 'In pixel sullo schermo' : 'In mm sul foglio: cresce con lo zoom'}</small></span>
+            <span className="opt-l"><span>{$t("Spessore uguale a ogni zoom")}</span><small>{screen ? $t("In pixel sullo schermo") : $t("In mm sul foglio: cresce con lo zoom")}</small></span>
             <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
           </label>
           {hasPressure && (
             <label className="opt">
-              <span className="opt-l"><span>Pressione della penna</span><small>Premendo di più la linea si allarga</small></span>
+              <span className="opt-l"><span>{$t("Pressione della penna")}</span><small>{$t("Premendo di più la linea si allarga")}</small></span>
               <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
             </label>
           )}
           {hasPressure && (
             <label className="opt">
-              <span className="opt-l"><span>Inclinazione della penna</span><small>{tiltSupported() ? 'Penna inclinata = tratto più largo' : 'Non ancora rilevata su questo dispositivo'}</small></span>
+              <span className="opt-l"><span>{$t("Inclinazione della penna")}</span><small>{tiltSupported() ? $t("Penna inclinata = tratto più largo") : $t("Non ancora rilevata su questo dispositivo")}</small></span>
               <input type="checkbox" className="switch" checked={!!tool.tilt} onChange={(e) => set({ tilt: e.target.checked })} />
             </label>
           )}
@@ -556,29 +555,29 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       )}
 
       <div className="opts-foot">
-        <button className="text-btn" onClick={() => { const c = currentCase(); const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> Duplica</button>
-        {canDelete && <button className="text-btn danger" onClick={() => removeTool(tool.id)}><Trash2 size={15} /> Togli dal portapenne</button>}
+        <button className="text-btn" onClick={() => { const c = currentCase(); const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> {$t("Duplica")}</button>
+        {canDelete && <button className="text-btn danger" onClick={() => removeTool(tool.id)}><Trash2 size={15} /> {$t("Togli dal portapenne")}</button>}
       </div>
     </div>
   );
 }
 
-const STAB = [{ id: 0, label: 'Spenta' }, { id: 3, label: 'Leggera' }, { id: 6, label: 'Media' }, { id: 9, label: 'Forte' }];
+const STAB = [{ id: 0, label: $t("Spenta") }, { id: 3, label: $t("Leggera") }, { id: 6, label: $t("Media") }, { id: 9, label: $t("Forte") }];
 
 /** The pen cases: pick one, make a new one; options of the current one, grouped. */
 function CaseEditor({ pc }: { pc: PenCase }) {
   const st = useTools();
   const choose = (c: PenCase) => setTools({ caseId: c.id, toolId: c.tools[0].id, prevToolId: null });
   const create = async () => {
-    const name = await ask('Nome del nuovo portapenne', 'Nuovo portapenne');
+    const name = await ask($t("Nome del nuovo portapenne"), $t("Nuovo portapenne"));
     if (!name) return;
     const c: PenCase = { id: Math.random().toString(36).slice(2, 10), name, spen: 'eraser', tools: currentCase().tools.map((t) => ({ ...t, id: Math.random().toString(36).slice(2, 10) })) };
     setTools({ cases: [...st.cases, c] });
     choose(c);
   };
-  const rename = async () => { const name = await ask('Nuovo nome del portapenne', pc.name); if (name) updateCase({ ...pc, name }); };
+  const rename = async () => { const name = await ask($t("Nuovo nome del portapenne"), pc.name); if (name) updateCase({ ...pc, name }); };
   const remove = async () => {
-    if (st.cases.length <= 1 || !(await confirmAsk(`Eliminare il portapenne "${pc.name}"?`))) return;
+    if (st.cases.length <= 1 || !(await confirmAsk($t("Eliminare il portapenne \"{0}\"?", [pc.name])))) return;
     const left = st.cases.filter((c) => c.id !== pc.id);
     setTools({ cases: left, caseId: left[0].id, toolId: left[0].tools[0].id, prevToolId: null });
   };
@@ -587,7 +586,7 @@ function CaseEditor({ pc }: { pc: PenCase }) {
   return (
     <div className="opts">
       <div>
-        <p className="set-sub">I tuoi portapenne</p>
+        <p className="set-sub">{$t("I tuoi portapenne")}</p>
         <div className="case-list">
           {st.cases.map((c) => (
             <button key={c.id} className={c.id === pc.id ? 'case-row on' : 'case-row'} onClick={() => choose(c)} aria-pressed={c.id === pc.id}>
@@ -596,25 +595,25 @@ function CaseEditor({ pc }: { pc: PenCase }) {
               {c.id === pc.id && <Check size={17} />}
             </button>
           ))}
-          <button className="case-row add" onClick={create}><Plus size={16} /> Nuovo portapenne</button>
+          <button className="case-row add" onClick={create}><Plus size={16} /> {$t("Nuovo portapenne")}</button>
         </div>
         <div className="row case-actions">
-          <button className="text-btn" onClick={rename}>Rinomina “{pc.name}”</button>
-          {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>Elimina</button>}
+          <button className="text-btn" onClick={rename}>{$t("Rinomina “")}{pc.name}”</button>
+          {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>{$t("Elimina")}</button>}
         </div>
       </div>
-      <Opt label="Tasto della S Pen" hint={`In “${pc.name}”`}>
+      <Opt label={$t("Tasto della S Pen")} hint={$t("In “{0}”", [pc.name])}>
         <select className="select" value={pc.spen} onChange={(e) => updateCase({ ...pc, spen: e.target.value as PenCase['spen'] })}>
           {SPEN_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </Opt>
       {pc.spen !== 'undo' && pc.spen !== 'previous' && pc.spen !== 'none' && <SPenModeSeg />}
       <div>
-        <p className="set-sub">Tratto più morbido (stabilizzazione)</p>
+        <p className="set-sub">{$t("Tratto più morbido (stabilizzazione)")}</p>
         <Seg full value={STAB.reduce((b, x) => (Math.abs(x.id - stab) < Math.abs(b.id - stab) ? x : b)).id} options={STAB} onChange={(v) => setTools({ stabilize: v })} />
       </div>
-      <Opt label="Disposizione">
-        <Seg value={vertical ? 'v' : 'h'} options={[{ id: 'h', label: 'Orizzontale' }, { id: 'v', label: 'Verticale' }]} onChange={(v) => { if ((v === 'v') !== !!vertical) dispatchEvent(new Event('pencase-rotate')); }} />
+      <Opt label={$t("Disposizione")}>
+        <Seg value={vertical ? 'v' : 'h'} options={[{ id: 'h', label: $t("Orizzontale") }, { id: 'v', label: $t("Verticale") }]} onChange={(v) => { if ((v === 'v') !== !!vertical) dispatchEvent(new Event('pencase-rotate')); }} />
       </Opt>
     </div>
   );
@@ -625,8 +624,8 @@ export function SPenModeSeg() {
   const [m, setM] = useState(getSPenMode());
   return (
     <div className="seg full">
-      <button className={m === 'hold' ? 'on' : ''} onClick={() => { setSPenMode('hold'); setM('hold'); }}>Finché lo tieni premuto</button>
-      <button className={m === 'toggle' ? 'on' : ''} onClick={() => { setSPenMode('toggle'); setM('toggle'); }}>Premi una volta / di nuovo</button>
+      <button className={m === 'hold' ? 'on' : ''} onClick={() => { setSPenMode('hold'); setM('hold'); }}>{$t("Finché lo tieni premuto")}</button>
+      <button className={m === 'toggle' ? 'on' : ''} onClick={() => { setSPenMode('toggle'); setM('toggle'); }}>{$t("Premi una volta / di nuovo")}</button>
     </div>
   );
 }
@@ -642,20 +641,20 @@ function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   const cm = (u: number) => Math.round((u * 210) / 800 / 10);
   return (
     <>
-      <p className="muted small">Pagina {idx + 1}: aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.</p>
+      <p className="muted small">{$t("Pagina")} {idx + 1}{$t(": aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.")}</p>
       <div className="row">
-        <button className="btn" onClick={() => set({ r: r + STEP, b })}>+ 5 cm a destra</button>
-        <button className="btn" onClick={() => set({ r, b: b + STEP })}>+ 5 cm sotto</button>
+        <button className="btn" onClick={() => set({ r: r + STEP, b })}>{$t("+ 5 cm a destra")}</button>
+        <button className="btn" onClick={() => set({ r, b: b + STEP })}>{$t("+ 5 cm sotto")}</button>
       </div>
       {(r > 0 || b > 0) && (
         <div className="row">
-          <span className="muted small">Spazio extra: {cm(r)} cm a destra, {cm(b)} cm sotto</span>
-          <button className="text-btn" onClick={() => set(undefined)}>Togli lo spazio extra</button>
+          <span className="muted small">{$t("Spazio extra:")} {cm(r)} {$t("cm a destra,")} {cm(b)} {$t("cm sotto")}</span>
+          <button className="text-btn" onClick={() => set(undefined)}>{$t("Togli lo spazio extra")}</button>
         </div>
       )}
       {block.pages.length > 1 && (
         <button className="btn" onClick={() => onChange({ ...block, pages: block.pages.map((p) => ({ ...p, ext: r || b ? { r, b } : undefined })) })}>
-          Applica a tutte le {block.pages.length} pagine
+          {$t("Applica a tutte le")} {block.pages.length} pagine
         </button>
       )}
     </>
@@ -680,28 +679,28 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
-      <p className="panel-label">Post-it</p>
+      <p className="panel-label">{$t("Post-it")}</p>
       <div className="sw-row">
-        {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label="Post-it"
-          onClick={async () => { const t = await ask('Testo del post-it', ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
+        {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label={$t("Post-it")}
+          onClick={async () => { const t = await ask($t("Testo del post-it"), ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
       </div>
-      <p className="panel-label">Adesivi</p>
+      <p className="panel-label">{$t("Adesivi")}</p>
       <div className="stickers">
         {STICKERS.map((st) => <button key={st.id} className="sticker" title={st.label} aria-label={st.label} onClick={() => send({ item: { id: id(), type: 'sticker', sticker: st.id, x: 0, y: 0, w: 90, h: 90 } })}><img src={st.src} alt="" /></button>)}
       </div>
-      <p className="panel-label">Collegamenti</p>
+      <p className="panel-label">{$t("Collegamenti")}</p>
       <div className="row">
-        <button className="btn" onClick={async () => { const u = await ask('Indirizzo del sito o del video'); if (!u) return; const url = normalizeUrl(u); const label = (await ask('Testo del collegamento', isVideo(url) ? 'Guarda il video' : url.replace(/^https?:\/\//, ''))) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> Link a sito o video</button>
-        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); void notify('Collegamento a questa pagina copiato: incollalo in un\'altra nota da Inserisci.'); onDone(); }}><Link2 size={16} /> Copia link a questa pagina</button>
-        {linkClipboard && <button className="btn" onClick={() => send({ link: true })}><Link2 size={16} /> Incolla collegamento</button>}
-        {linkClipboard && clipboard.strokes.length > 0 && <button className="btn" onClick={() => send({ link: true, excerpt: true })}><Link2 size={16} /> Incolla estratto con collegamento</button>}
+        <button className="btn" onClick={async () => { const u = await ask($t("Indirizzo del sito o del video")); if (!u) return; const url = normalizeUrl(u); const label = (await ask($t("Testo del collegamento"), isVideo(url) ? $t("Guarda il video") : url.replace(/^https?:\/\//, ''))) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> {$t("Link a sito o video")}</button>
+        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); void notify($t("Collegamento a questa pagina copiato: incollalo in un'altra nota da Inserisci.")); onDone(); }}><Link2 size={16} /> {$t("Copia link a questa pagina")}</button>
+        {linkClipboard && <button className="btn" onClick={() => send({ link: true })}><Link2 size={16} /> {$t("Incolla collegamento")}</button>}
+        {linkClipboard && clipboard.strokes.length > 0 && <button className="btn" onClick={() => send({ link: true, excerpt: true })}><Link2 size={16} /> {$t("Incolla estratto con collegamento")}</button>}
       </div>
       <div className="row">
-        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> Immagine o adesivo tuo</button>
-        <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> Incolla</button>
+        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine o adesivo tuo")}</button>
+        <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addImage(f); }} />
-      <p className="muted small">Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.</p>
+      <p className="muted small">{$t("Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.")}</p>
     </>
   );
 }
@@ -711,8 +710,8 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
 
 /** Words people may type for each tool, besides its name. */
 const TOOL_WORDS: Record<string, string> = {
-  finger: 'dito penna palmo scrivere', float: 'finestra video youtube sito pagina web picture in picture film vlc', textsel: 'testo pdf seleziona sottolinea sottolineatura barra evidenzia copia', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
-  pages: 'miniature pagine barra laterale', grid: 'griglia riordina pagine', paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
+  finger: $t("dito penna palmo scrivere"), float: $t("finestra video youtube sito pagina web picture in picture film vlc"), textsel: $t("testo pdf seleziona sottolinea sottolineatura barra evidenzia copia"), search: $t("cerca trova"), undo: $t("indietro annulla"), redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
+  pages: $t("miniature pagine barra laterale"), grid: $t("griglia riordina pagine"), paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
   extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
   highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
   protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
@@ -728,7 +727,7 @@ function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: (
   const kinds = KINDS.filter((k) => match(`${k.label} ${SHORT[k.id]} penna strumento`));
   return (
     <div className="opts">
-      <input className="search" autoFocus placeholder="Es. gomma, righello, grafico…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Nome dello strumento" />
+      <input className="search" autoFocus placeholder={$t("Es. gomma, righello, grafico…")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Nome dello strumento")} />
       <div className="search-res">
         {tools.map((it) => (
           <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
@@ -737,10 +736,10 @@ function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: (
         ))}
         {kinds.map((k) => (
           <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
-            <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>Portapenne</small>
+            <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
           </button>
         ))}
-        {!tools.length && !kinds.length && <p className="set-hint">Nessuno strumento con questo nome.</p>}
+        {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
       </div>
     </div>
   );
@@ -753,10 +752,10 @@ function useCurrentPageId(block: InkBlock) {
 const nid = () => Math.random().toString(36).slice(2, 10);
 
 const LINK_STYLES: { id: NonNullable<PageItem['linkStyle']>; label: string; hint: string }[] = [
-  { id: 'card', label: 'Anteprima', hint: 'Titolo, riassunto e immagine (come Wikipedia)' },
-  { id: 'button', label: 'Pulsante', hint: 'Un pulsante con il tuo testo' },
-  { id: 'short', label: 'Link breve', hint: 'Solo il testo, sottolineato' },
-  { id: 'full', label: 'Link esteso', hint: 'L’indirizzo completo' },
+  { id: 'card', label: $t("Anteprima"), hint: $t("Titolo, riassunto e immagine (come Wikipedia)") },
+  { id: 'button', label: $t("Pulsante"), hint: $t("Un pulsante con il tuo testo") },
+  { id: 'short', label: $t("Link breve"), hint: $t("Solo il testo, sottolineato") },
+  { id: 'full', label: $t("Link esteso"), hint: $t("L’indirizzo completo") },
 ];
 
 /** A link on the page: to a site, a video or another note, in one of four looks. */
@@ -768,13 +767,13 @@ function FloatPanel({ onDone }: { onDone: () => void }) {
   const go = () => { const u = url.trim(); if (!u) return; floatUrl(normalizeUrl(u)); onDone(); };
   return (
     <div className="opts">
-      <p className="set-hint">Un video o un sito restano in una finestrella sopra la nota mentre scrivi: la sposti dalla barra, la ingrandisci dall’angolo e la riduci a una striscia. Niente viene scaricato.</p>
-      <input className="search" autoFocus inputMode="url" placeholder="Indirizzo di un video (YouTube, Vimeo…) o di un sito" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} aria-label="Indirizzo da aprire" />
-      <button className="btn primary" disabled={!url.trim()} onClick={go}>Apri nella finestra</button>
-      <button className="btn" onClick={() => file.current?.click()}><Film size={16} /> Video o audio dal dispositivo</button>
+      <p className="set-hint">{$t("Un video o un sito restano in una finestrella sopra la nota mentre scrivi: la sposti dalla barra, la ingrandisci dall’angolo e la riduci a una striscia. Niente viene scaricato.")}</p>
+      <input className="search" autoFocus inputMode="url" placeholder={$t("Indirizzo di un video (YouTube, Vimeo…) o di un sito")} value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} aria-label={$t("Indirizzo da aprire")} />
+      <button className="btn primary" disabled={!url.trim()} onClick={go}>{$t("Apri nella finestra")}</button>
+      <button className="btn" onClick={() => file.current?.click()}><Film size={16} /> {$t("Video o audio dal dispositivo")}</button>
       <input ref={file} type="file" accept="video/*,audio/*,.mkv,.avi,.mov,.m4v" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { floatFile(f); onDone(); } }} />
-      <p className="panel-label">I link nelle note si aprono</p>
-      <Seg full value={mode} options={[{ id: 'float', label: 'Nella finestra mobile' }, { id: 'browser', label: 'Nel browser' }]} onChange={(v) => { setLinkOpen(v); setMode(v); }} />
+      <p className="panel-label">{$t("I link nelle note si aprono")}</p>
+      <Seg full value={mode} options={[{ id: 'float', label: $t("Nella finestra mobile") }, { id: 'browser', label: $t("Nel browser") }]} onChange={(v) => { setLinkOpen(v); setMode(v); }} />
     </div>
   );
 }
@@ -790,8 +789,8 @@ function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
   const insert = async () => {
     setErr('');
     const u = url.trim() ? normalizeUrl(url.trim()) : '';
-    if (!u && !linkClipboard) { setErr('Scrivi un indirizzo, oppure copia prima il collegamento a una nota.'); return; }
-    let label = text.trim() || (u ? (isVideo(u) ? 'Guarda il video' : u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : linkClipboard!.label);
+    if (!u && !linkClipboard) { setErr($t("Scrivi un indirizzo, oppure copia prima il collegamento a una nota.")); return; }
+    let label = text.trim() || (u ? (isVideo(u) ? $t("Guarda il video") : u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : linkClipboard!.label);
     let desc: string | undefined, thumb: string | undefined;
     if (style === 'card' && u) {
       setBusy(true);
@@ -809,19 +808,19 @@ function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
   };
   return (
     <div className="opts">
-      <input className="search" autoFocus inputMode="url" placeholder={linkClipboard ? `Indirizzo, oppure lascia vuoto per “${linkClipboard.label}”` : 'Indirizzo del sito o del video'} value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Indirizzo" />
-      <input className="search" placeholder={style === 'card' ? 'Titolo (facoltativo: lo prendo dalla pagina)' : 'Testo da mostrare (facoltativo)'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Testo del link" />
+      <input className="search" autoFocus inputMode="url" placeholder={linkClipboard ? $t("Indirizzo, oppure lascia vuoto per “{0}”", [linkClipboard.label]) : $t("Indirizzo del sito o del video")} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo")} />
+      <input className="search" placeholder={style === 'card' ? $t("Titolo (facoltativo: lo prendo dalla pagina)") : $t("Testo da mostrare (facoltativo)")} value={text} onChange={(e) => setText(e.target.value)} aria-label={$t("Testo del link")} />
       <div className="link-styles">
         {LINK_STYLES.map((s) => (
           <button key={s.id} className={style === s.id ? 'link-style on' : 'link-style'} onClick={() => setStyle(s.id)} aria-pressed={style === s.id}>
-            <span className={`ls-demo ls-${s.id}`}>{s.id === 'card' ? <><i /><span><b>Titolo</b><small>Riassunto…</small></span></> : s.id === 'button' ? 'Apri' : s.id === 'short' ? 'link' : 'sito.it/pagina'}</span>
+            <span className={`ls-demo ls-${s.id}`}>{s.id === 'card' ? <><i /><span><b>{$t("Titolo")}</b><small>{$t("Riassunto…")}</small></span></> : s.id === 'button' ? $t("Apri") : s.id === 'short' ? 'link' : 'sito.it/pagina'}</span>
             <b>{s.label}</b><small>{s.hint}</small>
           </button>
         ))}
       </div>
-      {toNote && <p className="set-hint">Senza indirizzo, il link porta alla nota copiata: “{linkClipboard!.label}”.</p>}
+      {toNote && <p className="set-hint">{$t("Senza indirizzo, il link porta alla nota copiata: “")}{linkClipboard!.label}”.</p>}
       {err && <p className="set-msg">{err}</p>}
-      <button className="btn primary" disabled={busy} onClick={insert}>{busy ? 'Leggo la pagina…' : 'Inserisci il link'}</button>
+      <button className="btn primary" disabled={busy} onClick={insert}>{busy ? $t("Leggo la pagina…") : $t("Inserisci il link")}</button>
     </div>
   );
 }
@@ -841,19 +840,19 @@ function PlanePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) 
   return (
     <div className="opts">
       <div>
-        <p className="set-sub">Quadranti</p>
+        <p className="set-sub">{$t("Quadranti")}</p>
         <div className="plane-pick">
           {([1, 2, 4] as const).map((q) => (
             <button key={q} className={quad === q ? 'on' : ''} onClick={() => setQuad(q)} aria-pressed={quad === q}>
               <img alt="" src={planeDataUrl({ id: 'demo', type: 'plane', x: 0, y: 0, w: q === 2 ? 150 : 110, h: q === 2 ? 90 : 110, plane: { ...newPlane(q, false), xMax: 4, yMax: 4, xLabel: '', yLabel: '' } })} />
-              {q === 1 ? '1 quadrante' : q === 2 ? '2 quadranti' : '4 quadranti'}
+              {q === 1 ? $t("1 quadrante") : q === 2 ? $t("2 quadranti") : $t("4 quadranti")}
             </button>
           ))}
         </div>
       </div>
-      <Seg full value={data ? 'd' : 'f'} options={[{ id: 'f', label: 'Libero, per disegnarci' }, { id: 'd', label: 'Con tabella di dati' }]} onChange={(v) => setData(v === 'd')} />
-      <p className="set-hint">{data ? 'Scrivi i valori di x e y in una tabella: i punti compaiono sul grafico. Puoi comunque scriverci sopra con la penna.' : 'Assi e griglia: disegna tu la funzione con la penna.'} Per spostarlo o ingrandirlo usa il lazo.</p>
-      <button className="btn primary" onClick={insert}>Inserisci il piano</button>
+      <Seg full value={data ? 'd' : 'f'} options={[{ id: 'f', label: $t("Libero, per disegnarci") }, { id: 'd', label: $t("Con tabella di dati") }]} onChange={(v) => setData(v === 'd')} />
+      <p className="set-hint">{data ? $t("Scrivi i valori di x e y in una tabella: i punti compaiono sul grafico. Puoi comunque scriverci sopra con la penna.") : $t("Assi e griglia: disegna tu la funzione con la penna.")} {$t("Per spostarlo o ingrandirlo usa il lazo.")}</p>
+      <button className="btn primary" onClick={insert}>{$t("Inserisci il piano")}</button>
     </div>
   );
 }
@@ -862,7 +861,7 @@ function PlanePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) 
 function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onChange: (b: InkBlock) => void }) {
   const page = block.pages.find((p) => p.items?.some((x) => x.id === id));
   const it = page?.items?.find((x) => x.id === id);
-  if (!page || !it?.plane) return <p className="set-hint">Il grafico non c’è più.</p>;
+  if (!page || !it?.plane) return <p className="set-hint">{$t("Il grafico non c’è più.")}</p>;
   const p = it.plane;
   const set = (np: Partial<typeof p>) => onChange({ ...block, pages: block.pages.map((pg) => (pg.id === page.id ? { ...pg, items: pg.items!.map((x) => (x.id === id ? { ...x, plane: { ...p, ...np } } : x)) } : pg)) });
   const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return isFinite(n) ? n : 0; };
@@ -877,24 +876,24 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
   return (
     <div className="opts">
       <div className="plane-table">
-        <div className="pt-head"><input value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label="Nome dell’asse x" /><input value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label="Nome dell’asse y" /><span /></div>
+        <div className="pt-head"><input value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label={$t("Nome dell’asse x")} /><input value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label={$t("Nome dell’asse y")} /><span /></div>
         {rows.map(([x, y], i) => (
           <div key={i} className="pt-row">
-            <input inputMode="decimal" defaultValue={String(x).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={`x del punto ${i + 1}`} />
-            <input inputMode="decimal" defaultValue={String(y).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [q[0], num(e.target.value)] : q)) })} aria-label={`y del punto ${i + 1}`} />
-            <button className="icon small" onClick={() => set({ pts: p.pts.filter((_, j) => j !== i) })} aria-label="Togli il punto"><Trash2 size={15} /></button>
+            <input inputMode="decimal" defaultValue={String(x).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={$t("x del punto {0}", [i + 1])} />
+            <input inputMode="decimal" defaultValue={String(y).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [q[0], num(e.target.value)] : q)) })} aria-label={$t("y del punto {0}", [i + 1])} />
+            <button className="icon small" onClick={() => set({ pts: p.pts.filter((_, j) => j !== i) })} aria-label={$t("Togli il punto")}><Trash2 size={15} /></button>
           </div>
         ))}
-        <button className="text-btn" onClick={() => set({ pts: [...p.pts, [p.pts.length ? p.pts[p.pts.length - 1][0] + 1 : 0, 0]] })}><Plus size={15} /> Aggiungi un punto</button>
+        <button className="text-btn" onClick={() => set({ pts: [...p.pts, [p.pts.length ? p.pts[p.pts.length - 1][0] + 1 : 0, 0]] })}><Plus size={15} /> {$t("Aggiungi un punto")}</button>
       </div>
-      <label className="opt"><span className="opt-l"><span>Unisci i punti con una linea</span></span><input type="checkbox" className="switch" checked={p.line} onChange={(e) => set({ line: e.target.checked })} /></label>
-      <Opt label="Colore">
+      <label className="opt"><span className="opt-l"><span>{$t("Unisci i punti con una linea")}</span></span><input type="checkbox" className="switch" checked={p.line} onChange={(e) => set({ line: e.target.checked })} /></label>
+      <Opt label={$t("Colore")}>
         <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />)}</span>
       </Opt>
-      <Opt label="Fino a" hint="Valore massimo sugli assi">
-        <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label="Massimo x" /> y <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label="Massimo y" /></span>
+      <Opt label={$t("Fino a")} hint={$t("Valore massimo sugli assi")}>
+        <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo x")} /> y <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo y")} /></span>
       </Opt>
-      <button className="btn" onClick={fit}>Adatta gli assi ai dati</button>
+      <button className="btn" onClick={fit}>{$t("Adatta gli assi ai dati")}</button>
     </div>
   );
 }
@@ -913,13 +912,13 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, strokes, w: s.w * k, h: s.h * k } }));
     onDone();
   };
-  if (draw) return <div className="opts"><p className="set-hint">Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.</p><SignaturePad onDone={() => setDraw(false)} /></div>;
+  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
   return (
     <div className="opts">
       {sig && <div className="sig-saved"><SignaturePreview sig={sig} height={70} /></div>}
-      <button className="btn primary" onClick={place}>Metti la firma sulla pagina</button>
-      <button className="text-btn" onClick={() => setDraw(true)}>Ridisegna la firma</button>
-      <p className="set-hint">Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.</p>
+      <button className="btn primary" onClick={place}>{$t("Metti la firma sulla pagina")}</button>
+      <button className="text-btn" onClick={() => setDraw(true)}>{$t("Ridisegna la firma")}</button>
+      <p className="set-hint">{$t("Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.")}</p>
     </div>
   );
 }

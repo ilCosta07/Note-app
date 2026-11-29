@@ -2,6 +2,7 @@
 import { Capacitor } from '@capacitor/core';
 import { db } from './db';
 import { getOrgs } from './orgs';
+import { $t } from './i18n';
 
 export interface BackupPrefs { on: boolean; every: 'day' | 'week'; keep: number; last: number; where?: string }
 const DEF: BackupPrefs = { on: false, every: 'day', keep: 7, last: 0 };
@@ -28,10 +29,10 @@ export async function backupNow(): Promise<string> {
     let dir = Directory.Documents;
     try { await Filesystem.writeFile({ path: `Note/Backup/${name}`, data: text, directory: dir, encoding: Encoding.UTF8, recursive: true }); where = 'Documenti/Note/Backup'; }
     catch { dir = Directory.External; await Filesystem.writeFile({ path: `Backup/${name}`, data: text, directory: dir, encoding: Encoding.UTF8, recursive: true }); where = 'Android/data/it.ilcosta.note/files/Backup'; }
-    const folder = dir === Directory.Documents ? 'Note/Backup' : 'Backup';
+    const folder = dir === Directory.Documents ? 'Note/Backup' : $t("Backup");
     const files = (await Filesystem.readdir({ path: folder, directory: dir })).files.map((f) => f.name).filter((n) => n.endsWith('.json')).sort();
     for (const old of files.slice(0, Math.max(0, files.length - p.keep))) await Filesystem.deleteFile({ path: `${folder}/${old}`, directory: dir });
-  } else throw new Error('i backup automatici funzionano nelle app Android e Windows');
+  } else throw new Error($t("i backup automatici funzionano nelle app Android e Windows"));
   setBackupPrefs({ ...getBackupPrefs(), last: Date.now(), where });
   return where;
 }

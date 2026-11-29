@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Eraser } from 'lucide-react';
 import { drawAll, type Stroke } from '../ink';
 import { getSignature, normalizeSignature, setSignature, type Signature } from '../signature';
+import { $t } from '../i18n';
 
 const PAD_W = 600, PAD_H = 220;
 
@@ -38,12 +39,12 @@ export function SignaturePad({ onDone }: { onDone?: () => void }) {
       <span className="sig-line" aria-hidden />
       <div className="row sig-actions">
         {['#1c1d21', '#1a237e', '#1565c0'].map((c) => (
-          <button key={c} className={color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c === '#1c1d21' ? 'Nero' : c === '#1a237e' ? 'Blu scuro' : 'Blu'}
+          <button key={c} className={color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c === '#1c1d21' ? $t("Nero") : c === '#1a237e' ? $t("Blu scuro") : $t("Blu")}
             onClick={() => { setColor(c); setStrokes((l) => l.map((s) => ({ ...s, color: c }))); }} />
         ))}
         <span className="spacer" />
-        <button className="btn" onClick={() => setStrokes([])}><Eraser size={15} /> Ricomincia</button>
-        <button className="btn primary" disabled={!strokes.length} onClick={() => { setSignature(normalizeSignature(strokes) as Signature); onDone?.(); }}>Salva firma</button>
+        <button className="btn" onClick={() => setStrokes([])}><Eraser size={15} /> {$t("Ricomincia")}</button>
+        <button className="btn primary" disabled={!strokes.length} onClick={() => { setSignature(normalizeSignature(strokes) as Signature); onDone?.(); }}>{$t("Salva firma")}</button>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { setRuler } from '../ruler';
 import { pageSize } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
+import { $t } from '../i18n';
 
 interface Props {
   block: InkBlockT;
@@ -83,7 +84,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     // Undo restores the page's strokes and its objects (sticky notes, images, stickers) together.
     onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev, items: b.pages[i]?.items } : undefined);
   };
-  const deleteSheet = async () => { if (await confirmAsk('Eliminare questo foglio a mano?')) onRemove(); };
+  const deleteSheet = async () => { if (await confirmAsk($t("Eliminare questo foglio a mano?"))) onRemove(); };
 
   return (
     <div className="block ink-block" ref={wrap}>
@@ -102,8 +103,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
       </div>
       {infinite && (
         <div className="page-foot">
-          <button className="text-btn" onClick={() => setPage(0, { ...block.pages[0], height: (block.pages[0].height ?? 1100) + 800 })}><ArrowDownToLine size={16} /> Più spazio</button>
-          <button className="icon small" onClick={deleteSheet} title="Elimina foglio" aria-label="Elimina foglio"><Trash2 size={16} /></button>
+          <button className="text-btn" onClick={() => setPage(0, { ...block.pages[0], height: (block.pages[0].height ?? 1100) + 800 })}><ArrowDownToLine size={16} /> {$t("Più spazio")}</button>
+          <button className="icon small" onClick={deleteSheet} title={$t("Elimina foglio")} aria-label={$t("Elimina foglio")}><Trash2 size={16} /></button>
         </div>
       )}
     </div>

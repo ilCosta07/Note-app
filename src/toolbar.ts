@@ -1,44 +1,45 @@
 // The handwriting tool bar: which tools it shows and where, chosen per device (phone, tablet and PC
 // are used differently). Shared by the bar itself and by Settings → Barra strumenti.
 import { useEffect, useState } from 'react';
+import { $t } from './i18n';
 
 export type BarPos = 'top' | 'bottom' | 'left' | 'right';
 export interface ToolInfo { id: string; label: string; short: string; group: string }
 
 /** Every tool of the bar, by group, with a full name and a short one (for the "Altro" grid). */
 export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
-  { name: 'Essenziali', tools: [
-    { id: 'finger', label: 'Penna o dito', short: 'Penna/dito', group: '' },
-    { id: 'search', label: 'Cerca uno strumento', short: 'Cerca', group: '' },
-    { id: 'undo', label: 'Annulla', short: 'Annulla', group: '' },
-    { id: 'redo', label: 'Ripeti', short: 'Ripeti', group: '' },
-    { id: 'zoom', label: 'Zoom', short: 'Zoom', group: '' },
+  { name: $t("Essenziali"), tools: [
+    { id: 'finger', label: $t("Penna o dito"), short: $t("Penna/dito"), group: '' },
+    { id: 'search', label: $t("Cerca uno strumento"), short: $t("Cerca"), group: '' },
+    { id: 'undo', label: $t("Annulla"), short: $t("Annulla"), group: '' },
+    { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
+    { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },
   ] },
-  { name: 'Pagine', tools: [
-    { id: 'pages', label: 'Pagine (barra laterale)', short: 'Pagine', group: '' },
-    { id: 'grid', label: 'Tutte le pagine (griglia)', short: 'Griglia', group: '' },
-    { id: 'paper', label: 'Pagina e foglio', short: 'Foglio', group: '' },
-    { id: 'layers', label: 'Livelli', short: 'Livelli', group: '' },
-    { id: 'extend', label: 'Allarga la pagina', short: 'Allarga', group: '' },
+  { name: $t("Pagine"), tools: [
+    { id: 'pages', label: $t("Pagine (barra laterale)"), short: $t("Pagine"), group: '' },
+    { id: 'grid', label: $t("Tutte le pagine (griglia)"), short: $t("Griglia"), group: '' },
+    { id: 'paper', label: $t("Pagina e foglio"), short: $t("Foglio"), group: '' },
+    { id: 'layers', label: $t("Livelli"), short: $t("Livelli"), group: '' },
+    { id: 'extend', label: $t("Allarga la pagina"), short: $t("Allarga"), group: '' },
   ] },
-  { name: 'Inserisci', tools: [
-    { id: 'insert', label: 'Inserisci', short: 'Inserisci', group: '' },
-    { id: 'link', label: 'Link', short: 'Link', group: '' },
-    { id: 'plane', label: 'Piano cartesiano', short: 'Grafico', group: '' },
-    { id: 'signature', label: 'Firma', short: 'Firma', group: '' },
+  { name: $t("Inserisci"), tools: [
+    { id: 'insert', label: $t("Inserisci"), short: $t("Inserisci"), group: '' },
+    { id: 'link', label: $t("Link"), short: $t("Link"), group: '' },
+    { id: 'plane', label: $t("Piano cartesiano"), short: $t("Grafico"), group: '' },
+    { id: 'signature', label: $t("Firma"), short: $t("Firma"), group: '' },
   ] },
-  { name: 'Misura', tools: [
-    { id: 'ruler', label: 'Righello', short: 'Righello', group: '' },
-    { id: 'square', label: 'Squadra', short: 'Squadra', group: '' },
-    { id: 'protractor', label: 'Goniometro', short: 'Goniometro', group: '' },
+  { name: $t("Misura"), tools: [
+    { id: 'ruler', label: $t("Righello"), short: $t("Righello"), group: '' },
+    { id: 'square', label: $t("Squadra"), short: $t("Squadra"), group: '' },
+    { id: 'protractor', label: $t("Goniometro"), short: $t("Goniometro"), group: '' },
   ] },
-  { name: 'Studio e vista', tools: [
-    { id: 'float', label: 'Finestra mobile (video e siti)', short: 'Finestra', group: '' },
-    { id: 'textsel', label: 'Seleziona testo del PDF', short: 'Testo PDF', group: '' },
-    { id: 'highlights', label: 'Evidenziature', short: 'Evidenziate', group: '' },
-    { id: 'magnifier', label: 'Lente per scrivere', short: 'Lente', group: '' },
-    { id: 'reading', label: 'Modalità lettura', short: 'Lettura', group: '' },
-    { id: 'timer', label: 'Timer di studio', short: 'Timer', group: '' },
+  { name: $t("Studio e vista"), tools: [
+    { id: 'float', label: $t("Finestra mobile (video e siti)"), short: $t("Finestra"), group: '' },
+    { id: 'textsel', label: $t("Seleziona testo del PDF"), short: $t("Testo PDF"), group: '' },
+    { id: 'highlights', label: $t("Evidenziature"), short: $t("Evidenziate"), group: '' },
+    { id: 'magnifier', label: $t("Lente per scrivere"), short: $t("Lente"), group: '' },
+    { id: 'reading', label: $t("Modalità lettura"), short: $t("Lettura"), group: '' },
+    { id: 'timer', label: $t("Timer di studio"), short: $t("Timer"), group: '' },
   ] },
 ];
 for (const g of TOOL_GROUPS) for (const t of g.tools) t.group = g.name;

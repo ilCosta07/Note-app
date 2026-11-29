@@ -2,6 +2,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { newInkBlock, newNote, uid, type Note, type NoteKind } from './db';
 import { normalizeUrl } from './links';
+import { $t } from './i18n';
 
 const WHITE = { kind: 'blank' as const, spacing: 5, bg: '#ffffff', line: 'auto', margin: false };
 
@@ -10,13 +11,13 @@ export async function pdfNote(file: Blob, name: string, progress: (s: string) =>
   const { addFile, getPdf, pdfPageSizes } = await import('./files');
   const hash = await addFile(file, 'application/pdf');
   const doc = await getPdf(hash);
-  if (!doc) throw new Error('il file non sembra un PDF valido');
+  if (!doc) throw new Error($t("il file non sembra un PDF valido"));
   const sizes = await pdfPageSizes(doc);
   const ptPerUnit = (210 / 800) * (72 / 25.4);
   const blk = newInkBlock(WHITE, 'custom', false, { w: Math.round((sizes[0].w / 72) * 25.4), h: Math.round((sizes[0].h / 72) * 25.4) });
   blk.pages = sizes.map((sz, i) => ({ id: uid(), strokes: [], bg: { file: hash, page: i + 1 }, w: sz.w / ptPerUnit, h: sz.h / ptPerUnit }));
   const { pdfText } = await import('./textrec');
-  for (let i = 0; i < blk.pages.length; i++) { progress(`Leggo il testo… ${i + 1}/${blk.pages.length}`); blk.pages[i].text = (await pdfText(hash, i + 1, blk.pages[i].w!).catch(() => '')).slice(0, 20000); }
+  for (let i = 0; i < blk.pages.length; i++) { progress($t("Leggo il testo… {0}/{1}", [i + 1, blk.pages.length])); blk.pages[i].text = (await pdfText(hash, i + 1, blk.pages[i].w!).catch(() => '')).slice(0, 20000); }
   return { ...newNote(), title: name.replace(/\.pdf$/i, ''), blocks: [blk] };
 }
 

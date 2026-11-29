@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { GUIDE } from '../guide';
+import { $t } from '../i18n';
 
 /** Every function of the app explained briefly, with a search. */
 export default function Guide() {
@@ -10,8 +11,8 @@ export default function Guide() {
   const sections = GUIDE.map((s) => ({ ...s, items: s.items.filter((i) => !t || (i.t + ' ' + i.d).toLowerCase().includes(t)) })).filter((s) => s.items.length);
   return (
     <section>
-      <h2>Guida alle funzioni</h2>
-      <input className="search guide-search" type="search" placeholder="Cerca una funzione" value={q} onChange={(e) => setQ(e.target.value)} />
+      <h2>{$t("Guida alle funzioni")}</h2>
+      <input className="search guide-search" type="search" placeholder={$t("Cerca una funzione")} value={q} onChange={(e) => setQ(e.target.value)} />
       {sections.map((s) => {
         const isOpen = !!t || open === s.title;
         return (
@@ -27,7 +28,7 @@ export default function Guide() {
           </div>
         );
       })}
-      {!sections.length && <p className="muted small">Nessuna funzione trovata.</p>}
+      {!sections.length && <p className="muted small">{$t("Nessuna funzione trovata.")}</p>}
     </section>
   );
 }

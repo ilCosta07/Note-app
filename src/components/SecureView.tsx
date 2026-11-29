@@ -6,11 +6,12 @@ import { biometricAvailable, biometricOn, disableBiometric, enableBiometric, unl
 import NoteList from './NoteList';
 import SecretInput from './SecretInput';
 import { confirmAsk } from '../dialogs';
+import { $t } from '../i18n';
 
 const KINDS: { id: SecretKind; label: string }[] = [
-  { id: 'pin', label: 'PIN' },
-  { id: 'password', label: 'Password' },
-  { id: 'pattern', label: 'Sequenza' },
+  { id: 'pin', label: $t("PIN") },
+  { id: 'password', label: $t("Password") },
+  { id: 'pattern', label: $t("Sequenza") },
 ];
 
 export default function SecureView({ go, onBack }: { go: (v: View) => void; onBack: () => void }) {
@@ -25,17 +26,17 @@ export default function SecureView({ go, onBack }: { go: (v: View) => void; onBa
 
   return (
     <div className="screen">
-      <header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button><h1>Cartella sicura</h1></header>
+      <header className="bar"><button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button><h1>{$t("Cartella sicura")}</h1></header>
       <div className="secure-center">
         <ShieldCheck size={40} strokeWidth={1.5} />
-        {biometricOn() && <button className="btn" onClick={() => unlockWithBiometric().then((ok) => !ok && setError('Impronta non valida')).catch((e) => setError(String(e.message ?? e)))}><Fingerprint size={18} /> Usa l’impronta digitale</button>}
+        {biometricOn() && <button className="btn" onClick={() => unlockWithBiometric().then((ok) => !ok && setError($t("Impronta non valida"))).catch((e) => setError(String(e.message ?? e)))}><Fingerprint size={18} /> {$t("Usa l’impronta digitale")}</button>}
         <SecretInput kind={config.kind} error={error} busy={busy} onDone={async (s) => {
           setBusy(true);
           const ok = await unlock(s);
           setBusy(false);
-          setError(ok ? '' : config.kind === 'pattern' ? 'Sequenza errata' : config.kind === 'pin' ? 'PIN errato' : 'Password errata');
+          setError(ok ? '' : config.kind === 'pattern' ? $t("Sequenza errata") : config.kind === 'pin' ? $t("PIN errato") : $t("Password errata"));
         }} />
-        {busy && <p className="muted small">Verifica…</p>}
+        {busy && <p className="muted small">{$t("Verifica…")}</p>}
       </div>
     </div>
   );
@@ -47,18 +48,18 @@ export function AccessSettings({ value, onChange }: { value: Pick<SecureConfig, 
   const setA = (p: Partial<SecureConfig['access']>) => onChange({ ...value, access: { ...a, ...p } });
   return (
     <>
-      <p className="panel-label">Come si apre la cartella (scegline uno o più)</p>
-      <label className="check-opt"><input type="checkbox" checked={a.longpress} onChange={(e) => setA({ longpress: e.target.checked })} />Tieni premuto 2 secondi il titolo “Note” nella schermata principale</label>
-      <label className="check-opt"><input type="checkbox" checked={a.taps} onChange={(e) => setA({ taps: e.target.checked })} />Tocca 5 volte di fila il titolo “Note”</label>
-      <label className="check-opt"><input type="checkbox" checked={!!a.code} onChange={(e) => setA({ code: e.target.checked ? 'apriti' : '' })} />Scrivi un codice nella ricerca</label>
-      {!!a.code && <input className="secret-pw" value={a.code} onChange={(e) => setA({ code: e.target.value.trim() })} placeholder="Codice da scrivere nella ricerca" />}
-      <label className="check-opt"><input type="checkbox" checked={a.visible} onChange={(e) => setA({ visible: e.target.checked })} />Mostra la cartella (icona nella schermata principale): non è nascosta</label>
-      {!a.longpress && !a.taps && !a.code && !a.visible && <p className="warn small">Scegli almeno un modo, altrimenti non potrai più aprirla.</p>}
-      <p className="panel-label">Blocca di nuovo la cartella</p>
+      <p className="panel-label">{$t("Come si apre la cartella (scegline uno o più)")}</p>
+      <label className="check-opt"><input type="checkbox" checked={a.longpress} onChange={(e) => setA({ longpress: e.target.checked })} />{$t("Tieni premuto 2 secondi il titolo “Note” nella schermata principale")}</label>
+      <label className="check-opt"><input type="checkbox" checked={a.taps} onChange={(e) => setA({ taps: e.target.checked })} />{$t("Tocca 5 volte di fila il titolo “Note”")}</label>
+      <label className="check-opt"><input type="checkbox" checked={!!a.code} onChange={(e) => setA({ code: e.target.checked ? 'apriti' : '' })} />{$t("Scrivi un codice nella ricerca")}</label>
+      {!!a.code && <input className="secret-pw" value={a.code} onChange={(e) => setA({ code: e.target.value.trim() })} placeholder={$t("Codice da scrivere nella ricerca")} />}
+      <label className="check-opt"><input type="checkbox" checked={a.visible} onChange={(e) => setA({ visible: e.target.checked })} />{$t("Mostra la cartella (icona nella schermata principale): non è nascosta")}</label>
+      {!a.longpress && !a.taps && !a.code && !a.visible && <p className="warn small">{$t("Scegli almeno un modo, altrimenti non potrai più aprirla.")}</p>}
+      <p className="panel-label">{$t("Blocca di nuovo la cartella")}</p>
       <select className="select" value={value.autolock} onChange={(e) => onChange({ ...value, autolock: e.target.value as AutoLock })}>
         {AUTOLOCK.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
       </select>
-      <label className="check-opt"><input type="checkbox" checked={value.encryptNew} onChange={(e) => onChange({ ...value, encryptNew: e.target.checked })} />Cifra automaticamente le nuove note della cartella</label>
+      <label className="check-opt"><input type="checkbox" checked={value.encryptNew} onChange={(e) => onChange({ ...value, encryptNew: e.target.checked })} />{$t("Cifra automaticamente le nuove note della cartella")}</label>
     </>
   );
 }
@@ -74,7 +75,7 @@ function Setup({ onBack }: { onBack: () => void }) {
 
   const done = async (s: string) => {
     if (!first) { setFirst(s); setError(''); return; }
-    if (s !== first) { setFirst(null); setError('I due codici non coincidono: riprova.'); return; }
+    if (s !== first) { setFirst(null); setError($t("I due codici non coincidono: riprova.")); return; }
     const sec = await createSecret(kind, s);
     setKey(sec.aes); // unlock first, so the folder does not count as "just locked"
     setSecureConfig({ kind, salt: sec.salt, verifier: sec.verifier, ...opts });
@@ -82,17 +83,17 @@ function Setup({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="screen">
-      <header className="bar"><button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button><h1>Nuova cartella sicura</h1></header>
+      <header className="bar"><button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button><h1>{$t("Nuova cartella sicura")}</h1></header>
       <main className="page settings">
         <section>
-          <p className="muted small">Le note nella cartella sicura non compaiono nella lista né nella ricerca. Per vederle serve il codice che scegli qui. Le note cifrate non possono essere lette da nessun altro, neanche dal server: <b>se dimentichi il codice non si possono recuperare</b>.</p>
+          <p className="muted small">{$t("Le note nella cartella sicura non compaiono nella lista né nella ricerca. Per vederle serve il codice che scegli qui. Le note cifrate non possono essere lette da nessun altro, neanche dal server:")} <b>{$t("se dimentichi il codice non si possono recuperare")}</b>.</p>
           <AccessSettings value={opts} onChange={setOpts} />
         </section>
         <section>
-          <h2>Codice di sblocco</h2>
+          <h2>{$t("Codice di sblocco")}</h2>
           <div className="seg">{KINDS.map((k) => <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => { setKind(k.id); setFirst(null); }}>{k.label}</button>)}</div>
-          <p className="small">{first ? 'Ripeti per conferma' : kind === 'pattern' ? 'Disegna la sequenza' : kind === 'pin' ? 'Scegli un PIN (almeno 4 cifre)' : 'Scegli una password (almeno 4 caratteri)'}</p>
-          {ok ? <SecretInput key={kind + (first ? '2' : '1')} kind={kind} onDone={done} error={error} /> : <p className="warn small">Prima scegli almeno un modo per aprire la cartella.</p>}
+          <p className="small">{first ? $t("Ripeti per conferma") : kind === 'pattern' ? $t("Disegna la sequenza") : kind === 'pin' ? $t("Scegli un PIN (almeno 4 cifre)") : $t("Scegli una password (almeno 4 caratteri)")}</p>
+          {ok ? <SecretInput key={kind + (first ? '2' : '1')} kind={kind} onDone={done} error={error} /> : <p className="warn small">{$t("Prima scegli almeno un modo per aprire la cartella.")}</p>}
         </section>
       </main>
     </div>
@@ -109,7 +110,7 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
 
   const changeSecret = async (s: string) => {
     if (!first) { setFirst(s); return; }
-    if (s !== first) { setFirst(null); setMsg('I due codici non coincidono.'); return; }
+    if (s !== first) { setFirst(null); setMsg($t("I due codici non coincidono.")); return; }
     // Re-encrypt every encrypted note with the new key.
     const oldKey = getKey();
     const sec = await createSecret(changing!, s);
@@ -120,11 +121,11 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
     setKey(sec.aes);
     setSecureConfig({ ...config, kind: changing!, salt: sec.salt, verifier: sec.verifier });
     setChanging(null); setFirst(null);
-    setMsg(`Codice cambiato. ${re.length} note cifrate aggiornate.`);
+    setMsg($t("Codice cambiato. {0} note cifrate aggiornate.", [re.length]));
   };
 
   const reset = async () => {
-    if (!await confirmAsk('Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare.')) return;
+    if (!await confirmAsk($t("Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare."))) return;
     const secure = (await db.notes.toArray()).filter((n) => n.secure);
     const { purgeNotes } = await import('../db');
     await purgeNotes(secure);
@@ -136,21 +137,21 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="ink-popover secure-settings" style={{ top: 70, right: 8 }}>
-      <div className="panel-head"><b>Impostazioni cartella sicura</b><button className="icon small" onClick={onClose} aria-label="Chiudi">×</button></div>
+      <div className="panel-head"><b>{$t("Impostazioni cartella sicura")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}>×</button></div>
       <AccessSettings value={config} onChange={(v) => setSecureConfig({ ...config, ...v })} />
-      <p className="panel-label">Codice di sblocco</p>
+      <p className="panel-label">{$t("Codice di sblocco")}</p>
       {changing ? (
         <>
-          <p className="small">{first ? 'Ripeti il nuovo codice' : 'Nuovo codice'}</p>
+          <p className="small">{first ? $t("Ripeti il nuovo codice") : $t("Nuovo codice")}</p>
           <SecretInput key={changing + (first ? '2' : '1')} kind={changing} onDone={changeSecret} />
-          <button className="text-btn" onClick={() => { setChanging(null); setFirst(null); }}>Annulla</button>
+          <button className="text-btn" onClick={() => { setChanging(null); setFirst(null); }}>{$t("Annulla")}</button>
         </>
       ) : (
-        <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => setChanging(k.id)}>Nuovo {k.label}</button>)}</div>
+        <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => setChanging(k.id)}>{$t("Nuovo")} {k.label}</button>)}</div>
       )}
       <BioSetting kind={config.kind} />
       {msg && <p className="toast">{msg}</p>}
-      <button className="btn danger" onClick={reset}>Elimina cartella sicura</button>
+      <button className="btn danger" onClick={reset}>{$t("Elimina cartella sicura")}</button>
     </div>
   );
 }
@@ -166,13 +167,13 @@ function BioSetting({ kind }: { kind: SecretKind }) {
   return (
     <>
       <label className="switch-row">
-        <span><Fingerprint size={15} /> Apri con l’impronta digitale</span>
+        <span><Fingerprint size={15} /> {$t("Apri con l’impronta digitale")}</span>
         <input type="checkbox" className="switch" checked={on} onChange={async (e) => { if (e.target.checked) setAsking(true); else { await disableBiometric(); setOn(false); } }} />
       </label>
       {asking && (
         <>
-          <p className="small">Inserisci il codice della cartella per collegarlo all’impronta</p>
-          <SecretInput kind={kind} error={err} onDone={async (s) => { if (await enableBiometric(s)) { setOn(true); setAsking(false); setErr(''); } else setErr('Codice errato'); }} />
+          <p className="small">{$t("Inserisci il codice della cartella per collegarlo all’impronta")}</p>
+          <SecretInput kind={kind} error={err} onDone={async (s) => { if (await enableBiometric(s)) { setOn(true); setAsking(false); setErr(''); } else setErr($t("Codice errato")); }} />
         </>
       )}
     </>

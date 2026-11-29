@@ -1,3 +1,4 @@
+import { $t } from './i18n';
 // Per-device settings (theme and PIN are deliberately not synced).
 
 // ---- themes ----
@@ -16,29 +17,29 @@ export type Theme = string;
 export interface ThemeDef extends ThemeColors { id: Theme; label: string; group: 'neutri' | 'colori' }
 const T = (id: string, label: string, group: ThemeDef['group'], dark: boolean, bg: string, surface: string, text: string, accent: string, icon = text): ThemeDef =>
   ({ id, label, group, dark, bg, surface, text, accent, icon });
-const NEUTRAL_LIGHT = T('light', 'Chiaro', 'neutri', false, '#ececee', '#fafafa', '#1d1d1f', '#3a3a3c', '#3a3a3c');
-const NEUTRAL_DARK = T('dark', 'Scuro', 'neutri', true, '#2f3033', '#3a3b3f', '#ededee', '#d4d4d6', '#d4d4d6');
+const NEUTRAL_LIGHT = T('light', $t("Chiaro"), 'neutri', false, '#ececee', '#fafafa', '#1d1d1f', '#3a3a3c', '#3a3a3c');
+const NEUTRAL_DARK = T('dark', $t("Scuro"), 'neutri', true, '#2f3033', '#3a3b3f', '#ededee', '#d4d4d6', '#d4d4d6');
 export const THEMES: ThemeDef[] = [
-  { ...NEUTRAL_LIGHT, id: 'system', label: 'Automatico' },
+  { ...NEUTRAL_LIGHT, id: 'system', label: $t("Automatico") },
   NEUTRAL_LIGHT,
   NEUTRAL_DARK,
-  T('white', 'Bianco', 'neutri', false, '#ffffff', '#f6f6f7', '#111111', '#111111', '#111111'),
-  T('graphite', 'Grafite', 'neutri', true, '#1b1b1b', '#262626', '#ececec', '#e0e0e0'),
-  T('black', 'Nero', 'neutri', true, '#000000', '#111111', '#f2f2f2', '#ffffff'),
+  T('white', $t("Bianco"), 'neutri', false, '#ffffff', '#f6f6f7', '#111111', '#111111', '#111111'),
+  T('graphite', $t("Grafite"), 'neutri', true, '#1b1b1b', '#262626', '#ececec', '#e0e0e0'),
+  T('black', $t("Nero"), 'neutri', true, '#000000', '#111111', '#f2f2f2', '#ffffff'),
   T('contrast', 'Alto contrasto', 'neutri', false, '#ffffff', '#ffffff', '#000000', '#0040c0', '#000000'),
-  T('blue', 'Blu', 'colori', false, '#f7f7f8', '#ffffff', '#1c1d21', '#1f6feb', '#3d4250'),
+  T('blue', $t("Blu"), 'colori', false, '#f7f7f8', '#ffffff', '#1c1d21', '#1f6feb', '#3d4250'),
   T('bluedark', 'Blu scuro', 'colori', true, '#141518', '#1d1f23', '#e8e9ec', '#5b9bff', '#b9c3d6'),
-  T('paper', 'Carta', 'colori', false, '#f3ecdd', '#fbf6ea', '#3b2f23', '#9a5b2e'),
-  T('green', 'Verde', 'colori', false, '#eef5ef', '#ffffff', '#1d2b22', '#2f8f5b'),
-  T('mint', 'Menta', 'colori', false, '#e9f7f3', '#ffffff', '#14302a', '#139a7c'),
-  T('lavender', 'Lavanda', 'colori', false, '#f3f0fa', '#ffffff', '#26203a', '#7b5cc7'),
-  T('rose', 'Rosa', 'colori', false, '#fbf0f3', '#ffffff', '#3a1f28', '#c2416b'),
-  T('sunset', 'Tramonto', 'colori', false, '#fdf1e7', '#ffffff', '#3a2416', '#e0662d'),
+  T('paper', $t("Carta"), 'colori', false, '#f3ecdd', '#fbf6ea', '#3b2f23', '#9a5b2e'),
+  T('green', $t("Verde"), 'colori', false, '#eef5ef', '#ffffff', '#1d2b22', '#2f8f5b'),
+  T('mint', $t("Menta"), 'colori', false, '#e9f7f3', '#ffffff', '#14302a', '#139a7c'),
+  T('lavender', $t("Lavanda"), 'colori', false, '#f3f0fa', '#ffffff', '#26203a', '#7b5cc7'),
+  T('rose', $t("Rosa"), 'colori', false, '#fbf0f3', '#ffffff', '#3a1f28', '#c2416b'),
+  T('sunset', $t("Tramonto"), 'colori', false, '#fdf1e7', '#ffffff', '#3a2416', '#e0662d'),
   T('night', 'Notte blu', 'colori', true, '#0f1730', '#17213f', '#e8ecf8', '#f2c14e'),
-  T('ocean', 'Oceano', 'colori', true, '#0b2027', '#123039', '#e3f2f5', '#3cc6d6'),
-  T('forest', 'Bosco', 'colori', true, '#121c16', '#1a271f', '#e4efe7', '#7ccf8e'),
-  T('sand', 'Sabbia', 'colori', true, '#2a241d', '#332c23', '#f1e6d6', '#e0a85c'),
-  T('wine', 'Vinaccia', 'colori', true, '#1f1216', '#2b1a20', '#f3e4e8', '#e57a9a'),
+  T('ocean', $t("Oceano"), 'colori', true, '#0b2027', '#123039', '#e3f2f5', '#3cc6d6'),
+  T('forest', $t("Bosco"), 'colori', true, '#121c16', '#1a271f', '#e4efe7', '#7ccf8e'),
+  T('sand', $t("Sabbia"), 'colori', true, '#2a241d', '#332c23', '#f1e6d6', '#e0a85c'),
+  T('wine', $t("Vinaccia"), 'colori', true, '#1f1216', '#2b1a20', '#f3e4e8', '#e57a9a'),
 ];
 export const CUSTOM_DEFAULT: ThemeColors = { dark: false, bg: '#f4f4f5', surface: '#ffffff', text: '#1d1d1f', accent: '#f2c14e', icon: '#c62828' };
 
@@ -96,7 +97,7 @@ if (typeof window !== 'undefined') matchMedia('(prefers-color-scheme: dark)').ad
 
 // ---- blue-light filter ----
 export interface BlueLight { level: number; evening: boolean }
-export const BLUE_LEVELS = ['Spento', 'Leggero', 'Medio', 'Forte', 'Molto forte'];
+export const BLUE_LEVELS = [$t("Spento"), $t("Leggero"), $t("Medio"), $t("Forte"), 'Molto forte'];
 export const getBlueLight = (): BlueLight => { try { return { level: 0, evening: false, ...JSON.parse(get('blueLight') || '{}') }; } catch { return { level: 0, evening: false }; } };
 export const setBlueLight = (b: BlueLight) => { set('blueLight', JSON.stringify(b)); applyBlueLight(); };
 let blueTimer = 0;

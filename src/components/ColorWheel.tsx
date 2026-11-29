@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { $t } from '../i18n';
 
 const toHsv = (hex: string) => {
   const n = parseInt(/^#?([0-9a-f]{6})$/i.exec(hex)?.[1] ?? '000000', 16);
@@ -44,7 +45,7 @@ export default function ColorWheel({ value, onChange }: { value: string; onChang
           onPointerMove={(e) => e.buttons && pick(e)} />
         <span className="cw-dot" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: value }} />
       </div>
-      <input className="cw-hue" type="range" min={0} max={359} value={Math.round(hue.current)} aria-label="Tonalità"
+      <input className="cw-hue" type="range" min={0} max={359} value={Math.round(hue.current)} aria-label={$t("Tonalità")}
         onChange={(e) => { hue.current = +e.target.value; onChange(toHex(hue.current, Math.max(hsv.s, 0.6), Math.max(hsv.v, 0.6))); }} />
     </div>
   );
