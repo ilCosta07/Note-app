@@ -1,0 +1,140 @@
+0	Fjalëkalim i gabuar
+1	Po kontrolloj…
+2	Si hapet dosja (zgjidh një ose më shumë mënyra)
+3	Mbaj shtypur për 2 sekonda titullin “Note” në ekranin kryesor
+4	Prek 5 herë rresht titullin “Note”
+5	Shkruaj një kod te kërkimi
+6	Kodi për t’u shkruar te kërkimi
+7	Shfaq dosjen (ikonë në ekranin kryesor): nuk është e fshehur
+8	Zgjidh të paktën një mënyrë, përndryshe nuk do ta hapësh dot më.
+9	Kyç sërish dosjen
+10	Shifro automatikisht shënimet e reja të dosjes
+11	Dy kodet nuk përputhen: provo sërish.
+12	Dosje e re e sigurt
+13	Shënimet në dosjen e sigurt nuk shfaqen në listë as te kërkimi. Për t’i parë të duhet kodi që zgjedh këtu. Shënimet e shifruara nuk mund t’i lexojë askush tjetër, as serveri:
+14	nëse e harron kodin, nuk mund të rikuperohen
+15	Kodi i shkyçjes
+16	Përsërite për ta konfirmuar
+17	Vizato motivin
+18	Zgjidh një PIN (të paktën 4 shifra)
+19	Zgjidh një fjalëkalim (të paktën 4 karaktere)
+20	Fillimisht zgjidh të paktën një mënyrë për të hapur dosjen.
+21	Dy kodet nuk përputhen.
+22	one:Kodi u ndryshua. U përditësua {0} shënim i shifruar.|other:Kodi u ndryshua. U përditësuan {0} shënime të shifruara.
+23	Të fshihet dosja e sigurt dhe TË GJITHA shënimet e saj? Nuk mund të zhbëhet.
+24	Cilësimet e dosjes së sigurt
+25	Përsërit kodin e ri
+26	Kodi i ri
+27	I ri
+28	Fshi dosjen e sigurt
+29	Hape me gjurmën e gishtit
+30	Fut kodin e dosjes për ta lidhur me gjurmën e gishtit
+31	Kod i gabuar
+32	Kopjo
+33	Prit
+34	Ndrysho tekstin
+35	Njih tekstin
+36	Lidh
+37	U krye
+38	Përfundo zgjedhjen
+39	Kopjo lidhjen te kjo pjesë
+40	Kopjo si fragment i lidhur
+41	Pamja
+42	Tema dhe ngjyrat, filtri i dritës blu, shkronjat
+43	Lapsi dhe shkrimi
+44	Laps ose gisht, butoni S Pen, lazo, shënim i shpejtë, nënshkrim
+45	Shiriti i mjeteve
+46	Cilat mjete shfaqen dhe ku
+47	Gjeste me gishta
+48	Prekje me dy ose tre gishta, prekje e dyfishtë
+49	Llogaria dhe sinkronizimi
+50	Të njëjtat shënime në telefon, tablet dhe kompjuter
+51	Kopje automatike, eksport dhe import
+52	Siguria
+53	Dosja e sigurt, kyçja e aplikacionit
+54	Ndihmë
+55	Udhëzues dhe shpjegim për të gjitha funksionet
+56	Gjuha e aplikacionit
+57	gjuha language idioma langue sprache lingua
+58	Tema
+59	Tema jote (ngjyra të personalizuara)
+60	Filtri i dritës blu
+61	Shkronja dhe madhësia e tekstit
+62	Alfabete për librat elektronikë
+63	Laps ose gisht
+64	Lazo: çfarë zgjedh
+65	Njohja e shkrimit të dorës
+66	Fleta e shënimit të shpejtë
+67	Kopje rezervë automatike
+68	Eksporto ose importo të gjitha shënimet
+69	PIN-i i aplikacionit
+70	Udhëzues
+71	Kërko një cilësim
+72	Pastro kërkimin
+73	Nuk u gjet asnjë cilësim.
+74	Personalizo
+75	Të dhënat e tua
+76	Kyçja e aplikacionit
+77	 (ndërtimi {0})
+78	 (zhvillim)
+79	Një vizitë e shkurtër e udhëhequr: kutia e lapsave, shiriti i mjeteve, butoni +.
+80	Shiko sërish udhëzuesin
+81	Ngjyra e fletëve nuk ndryshon me temën.
+82	Neutrale
+83	Me ngjyra
+84	Tema jote
+85	Sfondi
+86	Pas listave dhe shënimeve
+87	Panelet
+88	Shkrimet
+89	Butonat
+90	Ikonat
+91	Ikonat e butonave
+92	Baza
+93	E çelët ose e errët: vendos ngjyrën e shënimeve ngjitëse dhe të kodit
+94	E çelët
+95	E errët
+96	Rikthe ngjyrat shembull
+97	Zgjidh ngjyrën: {0}
+98	Kodi heksadecimal: {0}
+99	Ngjyra më të ngrohta, më çlodhëse për sytë. Nuk ndryshon shënimet.
+100	Vetëm në mbrëmje
+101	Nga 20:00 deri në 7:00
+102	Teksti i shkruar me tastierë
+103	Shkronja dhe madhësia fillestare; në çdo shënim mund t’i ndryshosh dhe të përdorësh të trasha, ngjyra dhe rreshtim.
+104	Kështu do të duken shënimet e tua.
+105	Një mendim për studimin
+106	Herën e parë që hap aplikacionin çdo ditë
+107	Ndryshohet edhe menjëherë nga butoni i parë i shiritit të mjeteve. Vlen vetëm në këtë pajisje.
+108	Shkruaj me laps
+109	Shkruaj edhe me gisht
+110	Gishti shkruan; për të lëvizur përdor dy gishta.
+111	Gishti lëviz dhe zmadhon faqen, pëllëmba nuk lë shenja.
+112	Çfarë bën
+113	Te kutia e lapsave “{0}”
+114	Provo: mbaj shtypur butonin dhe mbështet lapsin këtu.
+115	Butoni u shtyp: u mor ✓
+116	Butoni u lëshua ✓
+117	Nuk funksionon?
+118	Nëse hapet menyja S Pen e Samsung, çaktivizo “Air command” te Cilësimet e Android → Veçori të përparuara → S Pen.
+119	Lazoja zgjedh kur mbyll rrethin.
+120	Edhe atë që prek pjesërisht
+121	Vetëm atë që është brenda
+122	Të ndryshohet gjuha? Aplikacioni rinis (shënimet nuk ndryshojnë).
+123	Ndrysho
+124	Çdo gjuhë është një skedar i vogël më vete, që ngarkohet vetëm kur e zgjedh. Shënimet e tua mbeten siç i ke shkruar.
+125	Automatike: {0}
+126	Kërko një gjuhë
+127	Automatike
+128	Gjuha e pajisjes: {0}
+129	{0} MB
+130	{0} KB
+131	Aplikacioni përmban vetëm alfabetin latin. Kur hap një libër në një shkrim tjetër, shkarkon vetëm shkronjat që i duhen atij libri dhe i ruan këtu. Arabishtja, hebraishtja, hindishtja, tajlandishtja dhe shkrime të ngjashme përdorin shkronjat që janë tashmë në pajisje.
+132	Alfabete të shkarkuara: {0}
+133	Në pajisje: {0}
+134	I plotë: rreth {0}
+135	Shkarkimi dështoi: 
+136	Po shkarkoj…
+137	Shkarko
+138	Shkrimi i dorës te kërkimi
+139	Shkrimi i dorës lexohet në aplikacionin Android (në telefon ose tablet) dhe pastaj gjendet me kërkim edhe këtu.
