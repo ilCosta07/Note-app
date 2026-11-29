@@ -1,0 +1,140 @@
+0	Saisis le code PIN
+1	Suivant
+2	Retour à la ligne
+3	Grossissement
+4	Fermer la loupe
+5	Nom du sous-dossier (ou de la section)
+6	Nom du dossier (ou du cahier)
+7	Importation du fichier…
+8	ce type de fichier n’est pas pris en charge (PDF, livres numériques EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pages web, images ou texte)
+9	Importation impossible : 
+10	Supprimer définitivement toutes les notes de la corbeille ?
+11	Vider
+12	Dossier sécurisé
+13	Rechercher
+14	Corbeille
+15	Réglages du dossier
+16	Verrouiller
+17	Nouveau sous-dossier
+18	Nouveau dossier
+19	Nouveau sous-dossier ou section
+20	Nouveau dossier ou cahier
+21	Réglages
+22	Dossiers et étiquettes
+23	Toutes les notes
+24	Dossiers
+25	Aucun dossier
+26	Toutes
+27	PDF
+28	Couleurs et icônes des étiquettes
+29	Trier
+30	Modifiées récemment
+31	Créées récemment
+32	Titre (A–Z)
+33	Affichage
+34	Affichage en grille
+35	Grille
+36	Affichage en liste
+37	Liste
+38	La corbeille est vide.
+39	Aucune note trouvée.
+40	Le dossier sécurisé est vide. Touche + pour créer une note, ou déplace-y une note existante depuis son menu.
+41	Aucune note. Touche + pour en créer une.
+42	Note rapide
+43	Nouvelle note…
+44	À la main avec une autre feuille, texte, modèle, agenda
+45	Importer un fichier
+46	PDF, livres numériques (EPUB, Kindle), Word, PowerPoint, images, texte
+47	Nouvelle note
+48	Choisis le format et la feuille
+49	Texte
+50	Texte, tableaux, code et liens
+51	À partir d’un modèle
+52	Liste de courses, journal, cours…
+53	Année de l’agenda
+54	Agenda
+55	Année, mois et semaines reliés
+56	Choisis la feuille
+57	Personnaliser…
+58	Créer la note
+59	Choisis un modèle
+60	Épinglée
+61	Note vide
+62	Synchronisation…
+63	Synchronisé
+64	Hors ligne : je synchronise dès que le réseau revient
+65	Erreur de synchronisation
+66	C’est la seule page : pour la supprimer, supprime la feuille.
+67	Supprimer la page {0} ?
+68	Pages
+69	Aller à la page {0}
+70	Monter
+71	Descendre
+72	Dupliquer la page
+73	Supprimer la page
+74	Ajouter une page
+75	Tu ne peux pas supprimer toutes les pages.
+76	Supprimer la page sélectionnée ?
+77	Supprimer {0} pages ?
+78	1 sélectionnée
+79	{0} sélectionnées
+80	1 page
+81	{0} pages
+82	Au début
+83	À la fin
+84	Touche pour sélectionner, maintiens et fais glisser pour déplacer. Double touche pour ouvrir la page.
+85	Modèles prêts à l’emploi
+86	Type de feuille
+87	Interligne
+88	Espacement des lignes
+89	Taille
+90	Format personnalisé en mm
+91	Couleur de la feuille
+92	(ne change pas avec le thème de l’app)
+93	Fond personnalisé
+94	Couleur des lignes
+95	Couleur des lignes personnalisée
+96	Marge rouge à gauche
+97	Format de page
+98	Largeur en mm
+99	Hauteur en mm
+100	Appliquer
+101	La page infinie s’allonge toute seule pendant que tu écris.
+102	Quand tu écris dans le dernier quart de la dernière page, une nouvelle est ajoutée dessous.
+103	Police
+104	Texte plus petit
+105	Texte plus grand
+106	Gras
+107	Italique
+108	Souligné
+109	Barré
+110	Couleur du texte
+111	Couleur {0}
+112	Couleur normale
+113	Surligner
+114	Surligner {0}
+115	Retirer le surlignage
+116	Aligner à gauche
+117	À gauche
+118	Centrer
+119	Centré
+120	Aligner à droite
+121	À droite
+122	Justifier
+123	Justifié
+124	Liste à puces
+125	Liste numérotée
+126	Effacer la mise en forme
+127	Faire pivoter
+128	Changer d’équerre
+129	Passer à l’équerre 30/60°
+130	Passer à l’équerre 45°
+131	OK
+132	Effacer
+133	Mot de passe
+134	Relie au moins 4 points
+135	Code PIN
+136	Schéma
+137	Empreinte non reconnue
+138	Utiliser l’empreinte digitale
+139	Schéma incorrect

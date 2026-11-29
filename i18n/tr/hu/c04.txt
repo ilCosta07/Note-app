@@ -1,0 +1,140 @@
+0	Add meg a PIN-kódot
+1	Tovább
+2	Új sor
+3	Nagyítás
+4	Nagyító bezárása
+5	Az almappa (vagy szakasz) neve
+6	A mappa (vagy füzet) neve
+7	Fájl importálása…
+8	ez a fájltípus nem támogatott (PDF, EPUB / MOBI / AZW3 / FB2 e-könyvek, Word, PowerPoint, weboldalak, képek vagy szöveg)
+9	Az importálás nem sikerült: 
+10	Véglegesen törlöd a kukában lévő összes jegyzetet?
+11	Ürítés
+12	Biztonságos mappa
+13	Keresés
+14	Kuka
+15	Mappa beállításai
+16	Zárolás
+17	Új almappa
+18	Új mappa
+19	Új almappa vagy szakasz
+20	Új mappa vagy füzet
+21	Beállítások
+22	Mappák és címkék
+23	Összes jegyzet
+24	Mappák
+25	Nincs mappa
+26	Mind
+27	PDF
+28	A címkék színei és ikonjai
+29	Rendezés
+30	Nemrég módosított
+31	Nemrég létrehozott
+32	Cím (A–Z)
+33	Nézet
+34	Rácsnézet
+35	Rács
+36	Listanézet
+37	Lista
+38	A kuka üres.
+39	Nincs találat.
+40	A biztonságos mappa üres. Koppints a + gombra jegyzet létrehozásához, vagy helyezz át ide egy meglévő jegyzetet a menüjéből.
+41	Nincsenek jegyzetek. Koppints a + gombra egy létrehozásához.
+42	Gyors jegyzet
+43	Új jegyzet…
+44	Kézírással más lappal, szöveg, sablon, naptár
+45	Fájl importálása
+46	PDF, e-könyvek (EPUB, Kindle), Word, PowerPoint, képek, szöveg
+47	Új jegyzet
+48	Formátum és lap választása
+49	Szöveges
+50	Szöveg, táblázatok, kód és hivatkozások
+51	Sablonból
+52	Bevásárlólista, napló, előadás…
+53	A naptár éve
+54	Naptár
+55	Összekapcsolt év, hónapok és hetek
+56	Lap választása
+57	Testreszabás…
+58	Jegyzet létrehozása
+59	Válassz sablont
+60	Kitűzve
+61	Üres jegyzet
+62	Szinkronizálás…
+63	Szinkronizálva
+64	Offline: szinkronizálok, amint visszatér a hálózat
+65	Szinkronizálási hiba
+66	Ez az egyetlen oldal: a törléséhez töröld a lapot.
+67	Törlöd a(z) {0}. oldalt?
+68	Oldalak
+69	Ugrás a(z) {0}. oldalra
+70	Fel
+71	Le
+72	Oldal duplikálása
+73	Oldal törlése
+74	Oldal hozzáadása
+75	Nem törölheted az összes oldalt.
+76	Törlöd a kijelölt oldalt?
+77	Törölsz {0} oldalt?
+78	1 kijelölve
+79	{0} kijelölve
+80	1 oldal
+81	{0} oldal
+82	Az elejére
+83	A végére
+84	Koppints a kijelöléshez, tartsd lenyomva és húzd az áthelyezéshez. Dupla koppintással megnyitod az oldalt.
+85	Kész sablonok
+86	Lap típusa
+87	Sortávolság
+88	A vonalak közötti távolság
+89	Méret
+90	Egyéni méret mm-ben
+91	A lap színe
+92	(nem változik az alkalmazás témájával)
+93	Egyéni háttér
+94	A vonalak színe
+95	Egyéni vonalszín
+96	Piros margó bal oldalon
+97	Oldalformátum
+98	Szélesség mm-ben
+99	Magasság mm-ben
+100	Alkalmaz
+101	A végtelen oldal írás közben magától hosszabbodik.
+102	Ha az utolsó oldal utolsó negyedébe írsz, alá egy új kerül.
+103	Betűtípus
+104	Kisebb szöveg
+105	Nagyobb szöveg
+106	Félkövér
+107	Dőlt
+108	Aláhúzott
+109	Áthúzott
+110	Szövegszín
+111	{0} szín
+112	Normál szín
+113	Kiemelés
+114	Kiemelés: {0}
+115	Kiemelés eltávolítása
+116	Balra igazítás
+117	Balra
+118	Középre igazítás
+119	Középre
+120	Jobbra igazítás
+121	Jobbra
+122	Sorkizárás
+123	Sorkizárt
+124	Felsorolás
+125	Számozott lista
+126	Formázás törlése
+127	Forgatás
+128	Vonalzó cseréje
+129	Váltás a 30/60°-os vonalzóra
+130	Váltás a 45°-os vonalzóra
+131	OK
+132	Törlés
+133	Jelszó
+134	Köss össze legalább 4 pontot
+135	PIN
+136	Minta
+137	Az ujjlenyomat nem ismerhető fel
+138	Használd az ujjlenyomatod
+139	Hibás minta

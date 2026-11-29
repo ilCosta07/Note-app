@@ -1,0 +1,140 @@
+0	Introduz o PIN
+1	Seguinte
+2	Nova linha
+3	Ampliação
+4	Fechar lupa
+5	Nome da subpasta (ou secção)
+6	Nome da pasta (ou caderno)
+7	A importar o ficheiro…
+8	este tipo de ficheiro não é suportado (PDF, livros digitais EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, páginas web, imagens ou texto)
+9	Não foi possível importar: 
+10	Eliminar definitivamente todas as notas do lixo?
+11	Esvaziar
+12	Pasta segura
+13	Pesquisar
+14	Lixo
+15	Definições da pasta
+16	Bloquear
+17	Nova subpasta
+18	Nova pasta
+19	Nova subpasta ou secção
+20	Nova pasta ou caderno
+21	Definições
+22	Pastas e etiquetas
+23	Todas as notas
+24	Pastas
+25	Nenhuma pasta
+26	Todas
+27	PDF
+28	Cores e ícones das etiquetas
+29	Ordenar
+30	Modificadas recentemente
+31	Criadas recentemente
+32	Título (A–Z)
+33	Vista
+34	Vista em grelha
+35	Grelha
+36	Vista em lista
+37	Lista
+38	O lixo está vazio.
+39	Nenhuma nota encontrada.
+40	A pasta segura está vazia. Toca em + para criar uma nota, ou move para cá uma nota existente a partir do seu menu.
+41	Sem notas. Toca em + para criar uma.
+42	Nota rápida
+43	Nova nota…
+44	À mão com outra folha, texto, modelo, agenda
+45	Importar ficheiro
+46	PDF, livros digitais (EPUB, Kindle), Word, PowerPoint, imagens, texto
+47	Nova nota
+48	Escolhe o formato e a folha
+49	De texto
+50	Texto, tabelas, código e ligações
+51	A partir de modelo
+52	Lista de compras, diário, aula…
+53	Ano da agenda
+54	Agenda
+55	Ano, meses e semanas ligados
+56	Escolhe a folha
+57	Personalizar…
+58	Criar nota
+59	Escolhe um modelo
+60	Fixada
+61	Nota vazia
+62	A sincronizar…
+63	Sincronizado
+64	Offline: sincronizo assim que a rede voltar
+65	Erro de sincronização
+66	É a única página: para a eliminar, elimina a folha.
+67	Eliminar a página {0}?
+68	Páginas
+69	Ir para a página {0}
+70	Mover para cima
+71	Mover para baixo
+72	Duplicar página
+73	Eliminar página
+74	Adicionar página
+75	Não podes eliminar todas as páginas.
+76	Eliminar a página selecionada?
+77	Eliminar {0} páginas?
+78	1 selecionada
+79	{0} selecionadas
+80	1 página
+81	{0} páginas
+82	No início
+83	No fim
+84	Toca para selecionar, mantém premido e arrasta para mover. Toque duplo para abrir a página.
+85	Modelos prontos
+86	Tipo de folha
+87	Espaçamento entre linhas
+88	Distância entre as linhas
+89	Tamanho
+90	Medida personalizada em mm
+91	Cor da folha
+92	(não muda com o tema da app)
+93	Fundo personalizado
+94	Cor das linhas
+95	Cor das linhas personalizada
+96	Margem vermelha à esquerda
+97	Formato da página
+98	Largura em mm
+99	Altura em mm
+100	Aplicar
+101	A página infinita estende-se sozinha enquanto escreves.
+102	Quando escreves no último quarto da última página, é adicionada uma nova por baixo.
+103	Tipo de letra
+104	Texto mais pequeno
+105	Texto maior
+106	Negrito
+107	Itálico
+108	Sublinhado
+109	Riscado
+110	Cor do texto
+111	Cor {0}
+112	Cor normal
+113	Realçar
+114	Realçar {0}
+115	Remover realce
+116	Alinhar à esquerda
+117	À esquerda
+118	Centrar
+119	Centrado
+120	Alinhar à direita
+121	À direita
+122	Justificar
+123	Justificado
+124	Lista com marcas
+125	Lista numerada
+126	Limpar formatação
+127	Rodar
+128	Mudar esquadro
+129	Mudar para o esquadro de 30/60°
+130	Mudar para o esquadro de 45°
+131	OK
+132	Apagar
+133	Palavra-passe
+134	Liga pelo menos 4 pontos
+135	PIN
+136	Padrão
+137	Impressão digital não reconhecida
+138	Usar a impressão digital
+139	Padrão incorreto

@@ -1,0 +1,140 @@
+0	Wpisz PIN
+1	Dalej
+2	Nowy wiersz
+3	Powiększenie
+4	Zamknij lupę
+5	Nazwa podfolderu (lub sekcji)
+6	Nazwa folderu (lub zeszytu)
+7	Importuję plik…
+8	ten typ pliku nie jest obsługiwany (PDF, e-booki EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, strony internetowe, obrazy lub tekst)
+9	Nie udało się zaimportować: 
+10	Trwale usunąć wszystkie notatki z kosza?
+11	Opróżnij
+12	Bezpieczny folder
+13	Szukaj
+14	Kosz
+15	Ustawienia folderu
+16	Zablokuj
+17	Nowy podfolder
+18	Nowy folder
+19	Nowy podfolder lub sekcja
+20	Nowy folder lub zeszyt
+21	Ustawienia
+22	Foldery i etykiety
+23	Wszystkie notatki
+24	Foldery
+25	Brak folderu
+26	Wszystkie
+27	PDF
+28	Kolory i ikony etykiet
+29	Sortuj
+30	Ostatnio zmienione
+31	Ostatnio utworzone
+32	Tytuł (A–Z)
+33	Widok
+34	Widok siatki
+35	Siatka
+36	Widok listy
+37	Lista
+38	Kosz jest pusty.
+39	Nie znaleziono notatek.
+40	Bezpieczny folder jest pusty. Stuknij +, aby utworzyć notatkę, albo przenieś tu istniejącą notatkę z jej menu.
+41	Brak notatek. Stuknij +, aby utworzyć pierwszą.
+42	Szybka notatka
+43	Nowa notatka…
+44	Odręcznie z innym arkuszem, tekst, szablon, kalendarz
+45	Importuj plik
+46	PDF, e-booki (EPUB, Kindle), Word, PowerPoint, obrazy, tekst
+47	Nowa notatka
+48	Wybierz format i arkusz
+49	Tekstowa
+50	Tekst, tabele, kod i linki
+51	Z szablonu
+52	Lista zakupów, dziennik, wykład…
+53	Rok kalendarza
+54	Kalendarz
+55	Powiązane rok, miesiące i tygodnie
+56	Wybierz arkusz
+57	Dostosuj…
+58	Utwórz notatkę
+59	Wybierz szablon
+60	Przypięta
+61	Pusta notatka
+62	Synchronizacja…
+63	Zsynchronizowano
+64	Offline: zsynchronizuję, gdy tylko wróci sieć
+65	Błąd synchronizacji
+66	To jedyna strona: aby ją usunąć, usuń arkusz.
+67	Usunąć stronę {0}?
+68	Strony
+69	Przejdź do strony {0}
+70	Przesuń w górę
+71	Przesuń w dół
+72	Duplikuj stronę
+73	Usuń stronę
+74	Dodaj stronę
+75	Nie możesz usunąć wszystkich stron.
+76	Usunąć zaznaczoną stronę?
+77	one:Usunąć {0} stronę?|few:Usunąć {0} strony?|many:Usunąć {0} stron?|other:Usunąć {0} strony?
+78	1 zaznaczona
+79	one:{0} zaznaczona|few:{0} zaznaczone|many:{0} zaznaczonych|other:{0} zaznaczonej
+80	1 strona
+81	one:{0} strona|few:{0} strony|many:{0} stron|other:{0} strony
+82	Na początku
+83	Na końcu
+84	Stuknij, aby zaznaczyć; przytrzymaj i przeciągnij, aby przenieść. Stuknij dwukrotnie, aby otworzyć stronę.
+85	Gotowe szablony
+86	Rodzaj arkusza
+87	Odstęp między wierszami
+88	Odstęp między liniami
+89	Rozmiar
+90	Własny wymiar w mm
+91	Kolor arkusza
+92	(nie zmienia się z motywem aplikacji)
+93	Własne tło
+94	Kolor linii
+95	Własny kolor linii
+96	Czerwony margines po lewej
+97	Format strony
+98	Szerokość w mm
+99	Wysokość w mm
+100	Zastosuj
+101	Nieskończona strona wydłuża się sama, gdy piszesz.
+102	Gdy piszesz w ostatniej ćwiartce ostatniej strony, poniżej dodawana jest nowa.
+103	Czcionka
+104	Mniejszy tekst
+105	Większy tekst
+106	Pogrubienie
+107	Kursywa
+108	Podkreślenie
+109	Przekreślenie
+110	Kolor tekstu
+111	Kolor {0}
+112	Zwykły kolor
+113	Wyróżnij
+114	Wyróżnij {0}
+115	Usuń wyróżnienie
+116	Wyrównaj do lewej
+117	Do lewej
+118	Wyśrodkuj
+119	Wyśrodkowany
+120	Wyrównaj do prawej
+121	Do prawej
+122	Wyjustuj
+123	Wyjustowany
+124	Lista punktowana
+125	Lista numerowana
+126	Usuń formatowanie
+127	Obróć
+128	Zmień ekierkę
+129	Przełącz na ekierkę 30/60°
+130	Przełącz na ekierkę 45°
+131	OK
+132	Usuń
+133	Hasło
+134	Połącz co najmniej 4 punkty
+135	PIN
+136	Wzór
+137	Nie rozpoznano odcisku palca
+138	Użyj odcisku palca
+139	Nieprawidłowy wzór

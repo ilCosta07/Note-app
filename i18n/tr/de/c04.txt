@@ -1,0 +1,140 @@
+0	PIN eingeben
+1	Weiter
+2	Neue Zeile
+3	Vergrößerung
+4	Lupe schließen
+5	Name des Unterordners (oder Abschnitts)
+6	Name des Ordners (oder Hefts)
+7	Datei wird importiert…
+8	dieser Dateityp wird nicht unterstützt (PDF, E-Books EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, Webseiten, Bilder oder Text)
+9	Import nicht möglich: 
+10	Alle Notizen im Papierkorb endgültig löschen?
+11	Leeren
+12	Sicherer Ordner
+13	Suchen
+14	Papierkorb
+15	Ordnereinstellungen
+16	Sperren
+17	Neuer Unterordner
+18	Neuer Ordner
+19	Neuer Unterordner oder Abschnitt
+20	Neuer Ordner oder neues Heft
+21	Einstellungen
+22	Ordner und Schlagwörter
+23	Alle Notizen
+24	Ordner
+25	Kein Ordner
+26	Alle
+27	PDF
+28	Farben und Symbole der Schlagwörter
+29	Sortieren
+30	Zuletzt geändert
+31	Zuletzt erstellt
+32	Titel (A–Z)
+33	Ansicht
+34	Rasteransicht
+35	Raster
+36	Listenansicht
+37	Liste
+38	Der Papierkorb ist leer.
+39	Keine Notizen gefunden.
+40	Der sichere Ordner ist leer. Tippe auf +, um eine Notiz zu erstellen, oder verschiebe eine vorhandene Notiz über ihr Menü hierher.
+41	Keine Notizen. Tippe auf +, um eine zu erstellen.
+42	Schnelle Notiz
+43	Neue Notiz…
+44	Handschriftlich mit anderem Blatt, Text, Vorlage, Kalender
+45	Datei importieren
+46	PDF, E-Books (EPUB, Kindle), Word, PowerPoint, Bilder, Text
+47	Neue Notiz
+48	Format und Blatt wählen
+49	Text
+50	Text, Tabellen, Code und Links
+51	Aus Vorlage
+52	Einkaufsliste, Tagebuch, Vorlesung…
+53	Jahr des Kalenders
+54	Kalender
+55	Verknüpfte Jahre, Monate und Wochen
+56	Blatt wählen
+57	Anpassen…
+58	Notiz erstellen
+59	Vorlage wählen
+60	Angeheftet
+61	Leere Notiz
+62	Synchronisiere…
+63	Synchronisiert
+64	Offline: Ich synchronisiere, sobald das Netz zurück ist
+65	Synchronisierungsfehler
+66	Das ist die einzige Seite: Um sie zu löschen, lösche das Blatt.
+67	Seite {0} löschen?
+68	Seiten
+69	Zu Seite {0}
+70	Nach oben
+71	Nach unten
+72	Seite duplizieren
+73	Seite löschen
+74	Seite hinzufügen
+75	Du kannst nicht alle Seiten löschen.
+76	Ausgewählte Seite löschen?
+77	{0} Seiten löschen?
+78	1 ausgewählt
+79	{0} ausgewählt
+80	1 Seite
+81	{0} Seiten
+82	Am Anfang
+83	Am Ende
+84	Tippen zum Auswählen, gedrückt halten und ziehen zum Verschieben. Doppelt tippen, um die Seite zu öffnen.
+85	Fertige Vorlagen
+86	Blatttyp
+87	Zeilenabstand
+88	Abstand zwischen den Linien
+89	Größe
+90	Eigenes Maß in mm
+91	Blattfarbe
+92	(ändert sich nicht mit dem App-Design)
+93	Eigener Hintergrund
+94	Linienfarbe
+95	Eigene Linienfarbe
+96	Roter Rand links
+97	Seitenformat
+98	Breite in mm
+99	Höhe in mm
+100	Anwenden
+101	Die endlose Seite wird beim Schreiben von selbst länger.
+102	Wenn du im letzten Viertel der letzten Seite schreibst, wird darunter eine neue hinzugefügt.
+103	Schriftart
+104	Kleinerer Text
+105	Größerer Text
+106	Fett
+107	Kursiv
+108	Unterstrichen
+109	Durchgestrichen
+110	Textfarbe
+111	Farbe {0}
+112	Normale Farbe
+113	Hervorheben
+114	Hervorheben {0}
+115	Hervorhebung entfernen
+116	Linksbündig ausrichten
+117	Links
+118	Zentrieren
+119	Zentriert
+120	Rechtsbündig ausrichten
+121	Rechts
+122	Blocksatz
+123	Blocksatz
+124	Aufzählung
+125	Nummerierte Liste
+126	Formatierung entfernen
+127	Drehen
+128	Geodreieck wechseln
+129	Zum 30/60°-Dreieck wechseln
+130	Zum 45°-Dreieck wechseln
+131	OK
+132	Löschen
+133	Passwort
+134	Verbinde mindestens 4 Punkte
+135	PIN
+136	Muster
+137	Fingerabdruck nicht erkannt
+138	Fingerabdruck verwenden
+139	Falsches Muster

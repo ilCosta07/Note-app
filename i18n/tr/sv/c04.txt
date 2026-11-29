@@ -1,0 +1,140 @@
+0	Ange PIN-koden
+1	Nästa
+2	Ny rad
+3	Förstoring
+4	Stäng förstoringsglaset
+5	Namn på undermappen (eller avsnittet)
+6	Namn på mappen (eller anteckningsboken)
+7	Importerar filen…
+8	den här filtypen stöds inte (PDF, e-böcker EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, webbsidor, bilder eller text)
+9	Det gick inte att importera: 
+10	Radera alla anteckningar i papperskorgen permanent?
+11	Töm
+12	Säker mapp
+13	Sök
+14	Papperskorg
+15	Mappinställningar
+16	Lås
+17	Ny undermapp
+18	Ny mapp
+19	Ny undermapp eller nytt avsnitt
+20	Ny mapp eller anteckningsbok
+21	Inställningar
+22	Mappar och etiketter
+23	Alla anteckningar
+24	Mappar
+25	Ingen mapp
+26	Alla
+27	PDF
+28	Etiketternas färger och ikoner
+29	Sortera
+30	Nyligen ändrade
+31	Nyligen skapade
+32	Titel (A–Ö)
+33	Visning
+34	Rutnätsvy
+35	Rutnät
+36	Listvy
+37	Lista
+38	Papperskorgen är tom.
+39	Inga anteckningar hittades.
+40	Den säkra mappen är tom. Tryck på + för att skapa en anteckning, eller flytta hit en befintlig anteckning från dess meny.
+41	Inga anteckningar. Tryck på + för att skapa en.
+42	Snabbanteckning
+43	Ny anteckning…
+44	För hand med ett annat ark, text, mall, kalender
+45	Importera fil
+46	PDF, e-böcker (EPUB, Kindle), Word, PowerPoint, bilder, text
+47	Ny anteckning
+48	Välj format och ark
+49	Text
+50	Text, tabeller, kod och länkar
+51	Från mall
+52	Inköpslista, dagbok, föreläsning…
+53	Kalenderns år
+54	Kalender
+55	Länkade år, månader och veckor
+56	Välj ark
+57	Anpassa…
+58	Skapa anteckning
+59	Välj en mall
+60	Fäst
+61	Tom anteckning
+62	Synkroniserar…
+63	Synkroniserad
+64	Offline: jag synkroniserar så fort nätet är tillbaka
+65	Synkroniseringsfel
+66	Det är den enda sidan: radera arket för att ta bort den.
+67	Radera sida {0}?
+68	Sidor
+69	Gå till sida {0}
+70	Flytta upp
+71	Flytta ned
+72	Duplicera sida
+73	Radera sida
+74	Lägg till sida
+75	Du kan inte radera alla sidor.
+76	Radera den markerade sidan?
+77	Radera {0} sidor?
+78	1 markerad
+79	{0} markerade
+80	1 sida
+81	{0} sidor
+82	I början
+83	I slutet
+84	Tryck för att markera, håll ned och dra för att flytta. Dubbeltryck för att öppna sidan.
+85	Färdiga mallar
+86	Typ av ark
+87	Radavstånd
+88	Avstånd mellan linjerna
+89	Storlek
+90	Egen storlek i mm
+91	Arkets färg
+92	(ändras inte med appens tema)
+93	Egen bakgrund
+94	Linjernas färg
+95	Egen linjefärg
+96	Röd marginal till vänster
+97	Sidformat
+98	Bredd i mm
+99	Höjd i mm
+100	Verkställ
+101	Den oändliga sidan blir längre av sig själv medan du skriver.
+102	När du skriver i sista fjärdedelen av sista sidan läggs en ny till nedanför.
+103	Typsnitt
+104	Mindre text
+105	Större text
+106	Fet
+107	Kursiv
+108	Understruken
+109	Genomstruken
+110	Textfärg
+111	Färg {0}
+112	Normal färg
+113	Färgmarkera
+114	Färgmarkera {0}
+115	Ta bort färgmarkering
+116	Vänsterjustera
+117	Vänster
+118	Centrera
+119	Centrerad
+120	Högerjustera
+121	Höger
+122	Marginaljustera
+123	Marginaljusterad
+124	Punktlista
+125	Numrerad lista
+126	Rensa formatering
+127	Rotera
+128	Byt vinkelhake
+129	Byt till vinkelhaken 30/60°
+130	Byt till vinkelhaken 45°
+131	OK
+132	Radera
+133	Lösenord
+134	Förbind minst 4 punkter
+135	PIN-kod
+136	Mönster
+137	Fingeravtrycket kändes inte igen
+138	Använd fingeravtrycket
+139	Fel mönster

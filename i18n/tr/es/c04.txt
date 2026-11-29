@@ -1,0 +1,140 @@
+0	Introduce el PIN
+1	Siguiente
+2	Nueva línea
+3	Aumento
+4	Cerrar lupa
+5	Nombre de la subcarpeta (o sección)
+6	Nombre de la carpeta (o cuaderno)
+7	Importando el archivo…
+8	este tipo de archivo no es compatible (PDF, libros electrónicos EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, páginas web, imágenes o texto)
+9	No se pudo importar: 
+10	¿Eliminar definitivamente todas las notas de la papelera?
+11	Vaciar
+12	Carpeta segura
+13	Buscar
+14	Papelera
+15	Ajustes de la carpeta
+16	Bloquear
+17	Nueva subcarpeta
+18	Nueva carpeta
+19	Nueva subcarpeta o sección
+20	Nueva carpeta o cuaderno
+21	Ajustes
+22	Carpetas y etiquetas
+23	Todas las notas
+24	Carpetas
+25	Ninguna carpeta
+26	Todas
+27	PDF
+28	Colores e iconos de las etiquetas
+29	Ordenar
+30	Modificadas recientemente
+31	Creadas recientemente
+32	Título (A–Z)
+33	Vista
+34	Vista de cuadrícula
+35	Cuadrícula
+36	Vista de lista
+37	Lista
+38	La papelera está vacía.
+39	No se encontraron notas.
+40	La carpeta segura está vacía. Toca + para crear una nota, o mueve aquí una nota existente desde su menú.
+41	No hay notas. Toca + para crear una.
+42	Nota rápida
+43	Nueva nota…
+44	A mano con otra hoja, texto, plantilla, agenda
+45	Importar archivo
+46	PDF, libros electrónicos (EPUB, Kindle), Word, PowerPoint, imágenes, texto
+47	Nueva nota
+48	Elige formato y hoja
+49	De texto
+50	Texto, tablas, código y enlaces
+51	Desde plantilla
+52	Lista de la compra, diario, clase…
+53	Año de la agenda
+54	Agenda
+55	Año, meses y semanas enlazados
+56	Elige la hoja
+57	Personalizar…
+58	Crear nota
+59	Elige una plantilla
+60	Fijada
+61	Nota vacía
+62	Sincronizando…
+63	Sincronizado
+64	Sin conexión: sincronizo en cuanto vuelva la red
+65	Error de sincronización
+66	Es la única página: para eliminarla, elimina la hoja.
+67	¿Eliminar la página {0}?
+68	Páginas
+69	Ir a la página {0}
+70	Subir
+71	Bajar
+72	Duplicar página
+73	Eliminar página
+74	Añadir página
+75	No puedes eliminar todas las páginas.
+76	¿Eliminar la página seleccionada?
+77	¿Eliminar {0} páginas?
+78	1 seleccionada
+79	{0} seleccionadas
+80	1 página
+81	{0} páginas
+82	Al principio
+83	Al final
+84	Toca para seleccionar, mantén pulsado y arrastra para mover. Doble toque para abrir la página.
+85	Plantillas listas
+86	Tipo de hoja
+87	Interlineado
+88	Distancia entre las líneas
+89	Tamaño
+90	Medida personalizada en mm
+91	Color de la hoja
+92	(no cambia con el tema de la app)
+93	Fondo personalizado
+94	Color de las líneas
+95	Color de líneas personalizado
+96	Margen rojo a la izquierda
+97	Formato de página
+98	Ancho en mm
+99	Alto en mm
+100	Aplicar
+101	La página infinita se alarga sola mientras escribes.
+102	Cuando escribes en el último cuarto de la última página, se añade una nueva debajo.
+103	Fuente
+104	Texto más pequeño
+105	Texto más grande
+106	Negrita
+107	Cursiva
+108	Subrayado
+109	Tachado
+110	Color del texto
+111	Color {0}
+112	Color normal
+113	Resaltar
+114	Resaltar {0}
+115	Quitar resaltado
+116	Alinear a la izquierda
+117	A la izquierda
+118	Centrar
+119	Centrado
+120	Alinear a la derecha
+121	A la derecha
+122	Justificar
+123	Justificado
+124	Lista con viñetas
+125	Lista numerada
+126	Quitar formato
+127	Girar
+128	Cambiar escuadra
+129	Cambiar a la escuadra de 30/60°
+130	Cambiar a la escuadra de 45°
+131	OK
+132	Borrar
+133	Contraseña
+134	Une al menos 4 puntos
+135	PIN
+136	Patrón
+137	Huella no válida
+138	Usa la huella digital
+139	Patrón incorrecto
