@@ -1,0 +1,127 @@
+0	Dosar securizat blocat
+1	Deschide dosarul securizat
+2	Amprentă neconfigurată
+3	Luminoasă
+4	Întunecată
+5	Grafit
+6	Lavandă
+7	Nisip
+8	Vișiniu
+9	Oprit
+10	Ușor
+11	Mediu
+12	Stea
+13	Inimă
+14	Greșit
+15	Important
+16	Întrebare
+17	Idee
+18	Piuneză
+19	Stegulețe
+20	Săgeată
+21	Termen
+22	Zâmbet
+23	Urgent
+24	Obiectiv
+25	Subiect
+26	Rezumat
+27	Urmărirea obiceiurilor
+28	Prioritate
+29	Data
+30	Întrebare-cheie / problemă de rezolvat
+31	Interpretare
+32	Acțiuni
+33	Concluzie (într-o frază)
+34	Explicațiile mele
+35	Listă de cumpărături
+36	Cumpărături
+37	Jurnal
+38	Cum a fost azi:⏎⏎
+39	Pentru ce sunt recunoscător:⏎⏎
+40	Proces-verbal de ședință
+41	Ședință — {0}
+42	Participanți:⏎⏎Subiecte:⏎⏎Decizii:⏎
+43	Planul săptămânii
+44	Weekend
+45	Analiză — {0}
+46	Caiet Universitatea din Tokyo
+47	Lecție — {0}
+48	Notițe de curs
+49	Standard
+50	Foarte lizibil
+51	Rotunjit
+52	Elegant
+53	Scris de mână
+54	Mașină de scris
+55	Recunoașterea scrisului de mână funcționează în aplicația Android.
+56	Pomodoro
+57	Pomodoro extra
+58	Concentrare (50/10)
+59	Muncă profundă (90/20)
+60	Esențiale
+61	Stilou/deget
+62	Foaie
+63	Extinde
+64	Grafic
+65	Măsurare
+66	Studiu și vizualizare
+67	Fereastră
+68	Text PDF
+69	Evidențieri
+70	Lupă
+71	Citire
+72	Cronometru
+73	Italiană
+74	Engleză
+75	Spaniolă (Spania)
+76	Franceză
+77	Germană
+78	Portugheză (Portugalia)
+79	Neerlandeză
+80	Poloneză
+81	Română
+82	Cehă
+83	Slovacă
+84	Maghiară
+85	Suedeză
+86	Daneză
+87	Norvegiană
+88	Finlandeză
+89	Islandeză
+90	Greacă
+91	Bulgară
+92	Croată
+93	Bosniacă
+94	Sârbă
+95	Slovenă
+96	Macedoneană
+97	Albaneză
+98	Ucraineană
+99	Belarusă
+100	Rusă
+101	Lituaniană
+102	Letonă
+103	Estonă
+104	Irlandeză
+105	Malteză
+106	Catalană
+107	Bască
+108	Galiciană
+109	Turcă
+110	Hindi
+111	Bengali
+112	Tamilă
+113	Urdu
+114	Indoneziană
+115	Malaeză
+116	Filipineză
+117	Thailandeză
+118	Vietnameză
+119	Arabă
+120	Persană
+121	Ebraică
+122	Spaniolă (America Latină)
+123	Portugheză (Brazilia)
+124	Europa
+125	Asia și Orientul Mijlociu
+126	Americile

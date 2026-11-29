@@ -21,7 +21,7 @@ const SCRIPT = {
 const KEEP = new Set(('PDF Word PowerPoint EPUB Kindle MOBI AZW AZW3 PRC FB2 HTML Markdown S Pen Android Windows iOS PC Note Supabase SQL Editor Run Project Settings API publishable ' +
   'YouTube Vimeo Dailymotion Wikipedia McKinsey Cornell Letter Legal Executive Tabloid A6 A5 A4 A3 B5 B4 Enter Backspace Invio Cancella OK PIN URL QR ID JSON ZIP CSV DRM MB KB GB ' +
   'Pomodoro Google Microsoft Apple Chrome Edge Firefox Safari Gmail Dropbox OneDrive GitHub www http https mm cm px pt x y DOCX PPTX TXT PNG JPG JPEG SVG WebP GIF ' +
-  'docx email Samsung Air command Publishable publishable supabase.com xxxx.supabase.co bhasha jezik mozhi phasa zaban e-book Pen Lorem ipsum OpenDyslexic Atkinson Hyperlegible Noto Sans Serif Mono Inter Roboto Courier Times Arial Georgia Helvetica Comic').split(/\s+/));
+  'extra docx email Samsung Air command Publishable publishable supabase.com xxxx.supabase.co bhasha jezik mozhi phasa zaban e-book Pen Lorem ipsum OpenDyslexic Atkinson Hyperlegible Noto Sans Serif Mono Inter Roboto Courier Times Arial Georgia Helvetica Comic').split(/\s+/));
 const blocks = fs.readdirSync(DIR).filter((f) => /^c\d+\.json$/.test(f)).sort().map((f) => ({ id: f.slice(0, -5), keys: JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) }));
 const ph = (s) => (s.match(/\{\d\}/g) || []).sort().join('');
 const isPlural = (s) => /^(zero|one|two|few|many|other):/.test(s) && s.includes('|');

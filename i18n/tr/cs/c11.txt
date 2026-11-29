@@ -1,0 +1,14 @@
+0	{0} - stránka {1}
+1	Stránka {0} jako obrázek
+2	Vše ({0})
+3	 — klepni znovu pro možnosti
+4	Zoom od {0} % do {1} %. Dvěma prsty na listu se zoom řídí bodem mezi prsty.
+5	Vybraná vrstva existuje jen na stránce {0}: na ostatních stránkách píšeš do Vrstvy 1.
+6	Vrstva {0}
+7	Jen na této stránce ({0})
+8	Stránka {0}: přidej místo, abys mohl psát za okrajem listu. V exportovaném PDF bude stránka větší.
+9	Místo navíc: {0} cm vpravo, {1} cm dole
+10	Použít na všechny stránky ({0})
+11	 · přečtené poznámky: {0}
+12	· krok {0} z {1}
+13	Celkem: {0} min

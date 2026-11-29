@@ -1,0 +1,127 @@
+0	Zabezpečená složka zamčena
+1	Otevřít zabezpečenou složku
+2	Otisk prstu není nastaven
+3	Světlý
+4	Tmavý
+5	Grafitový
+6	Levandulový
+7	Pískový
+8	Vínový
+9	Vypnuto
+10	Slabý
+11	Střední
+12	Hvězda
+13	Srdce
+14	Špatně
+15	Důležité
+16	Otázka
+17	Nápad
+18	Připínáček
+19	Vlaječka
+20	Šipka
+21	Termín
+22	Úsměv
+23	Naléhavé
+24	Cíl
+25	Téma
+26	Shrnutí
+27	Sledování návyků
+28	Priorita
+29	Datum
+30	Klíčová otázka / problém k řešení
+31	Výklad
+32	Kroky
+33	Závěr (jednou větou)
+34	Moje vysvětlení
+35	Nákupní seznam
+36	Nákup
+37	Deník
+38	Jak dnešek proběhl:⏎⏎
+39	Za co jsem vděčný:⏎⏎
+40	Zápis z porady
+41	Porada — {0}
+42	Účastníci:⏎⏎Témata:⏎⏎Rozhodnutí:⏎
+43	Plán týdne
+44	Víkend
+45	Analýza — {0}
+46	Sešit Tokijské univerzity
+47	Hodina — {0}
+48	Zápisky z přednášky
+49	Standardní
+50	Velmi čitelné
+51	Zaoblené
+52	Elegantní
+53	Ručně psané
+54	Psací stroj
+55	Rozpoznávání ručního písma funguje v aplikaci pro Android.
+56	Pomodoro
+57	Pomodoro navíc
+58	Soustředění (50/10)
+59	Hluboká práce (90/20)
+60	Základ
+61	Pero/prst
+62	List
+63	Rozšířit
+64	Graf
+65	Měření
+66	Studium a zobrazení
+67	Okno
+68	Text PDF
+69	Zvýraznění
+70	Lupa
+71	Čtení
+72	Časovač
+73	Italština
+74	Angličtina
+75	Španělština (Španělsko)
+76	Francouzština
+77	Němčina
+78	Portugalština (Portugalsko)
+79	Nizozemština
+80	Polština
+81	Rumunština
+82	Čeština
+83	Slovenština
+84	Maďarština
+85	Švédština
+86	Dánština
+87	Norština
+88	Finština
+89	Islandština
+90	Řečtina
+91	Bulharština
+92	Chorvatština
+93	Bosenština
+94	Srbština
+95	Slovinština
+96	Makedonština
+97	Albánština
+98	Ukrajinština
+99	Běloruština
+100	Ruština
+101	Litevština
+102	Lotyština
+103	Estonština
+104	Irština
+105	Maltština
+106	Katalánština
+107	Baskičtina
+108	Galicijština
+109	Turečtina
+110	Hindština
+111	Bengálština
+112	Tamilština
+113	Urdština
+114	Indonéština
+115	Malajština
+116	Filipínština
+117	Thajština
+118	Vietnamština
+119	Arabština
+120	Perština
+121	Hebrejština
+122	Španělština (Latinská Amerika)
+123	Portugalština (Brazílie)
+124	Evropa
+125	Asie a Blízký východ
+126	Amerika

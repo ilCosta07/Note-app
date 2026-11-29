@@ -1,0 +1,2 @@
+0	V projektu otevři {0}, vlož skript níže a stiskni {1}.
+1	V {0} zkopíruj adresu projektu a klíč {1} a vlož je sem.

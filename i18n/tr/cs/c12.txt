@@ -1,0 +1,4 @@
+0	1 podsložka
+1	one:{0} podsložka|few:{0} podsložky|many:{0} podsložky|other:{0} podsložek
+2	 a 
+3	Obsah ({0}) se přesune {1}: žádná poznámka se nesmaže.

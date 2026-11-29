@@ -1,0 +1,2 @@
+0	{0} · salvată pe {1}
+1	Nu pot descărca fonturile ({0}). Cartea se deschide oricum, dar unele litere vor fi înlocuite cu „?”.

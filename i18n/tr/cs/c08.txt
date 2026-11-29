@@ -1,0 +1,140 @@
+0	Podpis nakreslíš jednou (také v Nastavení → Pero a psaní) a pak ho jedním klepnutím vložíš do poznámek a PDF, rovnou vybraný, abys ho mohl přesunout a změnit jeho velikost.
+1	Všechny zvýrazněné pasáže poznámky v jednom seznamu, s filtrem podle barvy; u PDF ukazuje i zvýrazněný text. Klepnutím na pasáž přejdeš na její stránku.
+2	Pravítko, trojúhelník a úhloměr
+3	V Další → Měření. Posouvej je prstem, otáčej kulatým tlačítkem; pero klouže podél hran a kreslí rovné čáry, přesné úhly a oblouky. Trojúhelník se tlačítkem se šipkami přepíná ze 45° na 30/60°.
+4	Lepicí lístky, nálepky, vlastní obrázky, odkazy na weby nebo videa, odkaz na stránku a vložení.
+5	Piš velkým písmem do rámečku dole a tah se na stránku dostane zmenšený; rámeček se posouvá sám.
+6	Zobrazí jen stránky, bez lišt.
+7	Pomodoro, soustředění nebo vlastní sekvence s kroky a názvy; zůstává vidět nahoře i při přepnutí poznámky.
+8	Text, PDF a propojení
+9	Bloky
+10	Na konci poznámky: text, kontrolní seznam, ručně psané, odkaz, tabulka, kód a uložená webová stránka. V kódu klepneš na název jazyka a vyhledáš ho (víc než 30, rozdělené do skupin, nedávné nahoře); dlouhé řádky se zalamují.
+11	Formátovaný text
+12	Při psaní textu se objeví lišta: písmo (standardní, velmi čitelné, zaoblené, knižní, elegantní, ručně psané, psací stroj), velikost, tučné, kurzíva, podtržení, přeškrtnutí, barvy, zvýrazňovač, zarovnání (vlevo, na střed, vpravo, do bloku) a seznamy. Výchozí písmo a velikost vybereš v Nastavení → Vzhled.
+13	Piš přes importované stránky; text PDF se dá prohledávat a kopírovat, když ho vybereš lasem a klepneš na Text.
+14	Nástroj „Plovoucí okno“ (v Další, nebo klepni na odkaz): video z YouTube, Vimeo nebo Dailymotion, web nebo video či zvuk ze zařízení zůstanou v malém okně nad poznámkou, zatímco píšeš. Přesouváš ho za lištu, zvětšuješ za roh a zmenšíš na proužek. Nic se nestahuje. Když web zůstane prázdný, tlačítko s knihou ukáže verzi ke čtení. Můžeš si zvolit, aby se odkazy otevíraly v prohlížeči.
+15	Tlačítko s linkami na liště (objeví se u poznámek s PDF nebo e-knihami): přejeď prstem nebo perem po textu a objeví se lišta, kterou ho zvýrazníš, podtrhneš nebo přeškrtneš zvolenou barvou, zkopíruješ ho nebo dáš na lepicí lístek. Značky se samy zarovnají s řádky textu. Dalším klepnutím na tlačítko (nebo výběrem pera) se vrátíš k psaní.
+16	Text z ručního písma a fotek
+17	Lasem → Text přečteš ruční písmo (Android) nebo text z obrázku a přidáš ho do poznámky.
+18	Lasem → Propojit zkopíruješ propojení na tu část nebo propojený výňatek; vlož ho do jiné poznámky přes Vložit. Vzniknou i zpětné odkazy.
+19	Export a ochrana
+20	Ikona sdílení v poznámce: PDF celé poznámky (ve skutečné velikosti), stránka jako obrázek, Word, webová stránka, Markdown nebo prostý text. PDF, Word a webová stránka zachovají písma, barvy, tučné, kurzívu, podtržení, přeškrtnutí, zvýraznění, zarovnání a seznamy.
+21	Nabídka ⋯ → Historie verzí: aplikace při práci ukládá kopii každých 10 minut (posledních 30) a můžeš se vrátit zpět.
+22	Skryté poznámky chráněné PINem, heslem nebo gestem (i otiskem prstu), případně šifrované. Nastavuje se v Nastavení → Zabezpečení.
+23	Synchronizace a zálohy
+24	S účtem jsou poznámky stejné na telefonu, tabletu i PC. Navíc můžeš ukládat automatické zálohy do zařízení nebo vše exportovat do souboru.
+25	Půjčení aplikace
+26	Kamarád může aplikaci používat s vlastním účtem: poznámky zůstanou oddělené, ale zabírají místo na serveru aplikace. Případně v Nastavení → Účet → „Použít vlastní server“ připoj jeho bezplatný projekt Supabase podle tří kroků (konfigurační skript se zkopíruje jedním klepnutím). Bez účtu aplikace funguje taky, jen na tom zařízení.
+27	V aplikaci pro Android se to, co píšeš rukou, čte na pozadí a dá se najít vyhledáváním v poznámkách, i z PC. Poprvé se stáhne rozpoznávač (asi 20 MB). V Nastavení → Pero a psaní vidíš jeho stav, můžeš ho vyzkoušet a nechat znovu přečíst všechny poznámky.
+28	Vzhled a nastavení
+29	Motivy
+30	Základní motiv je v odstínech šedi. Jsou tu neutrální motivy (světlý, tmavý, bílý, grafitový, černý, vysoký kontrast) a barevné, a „Tvůj motiv“: výběrem nebo hexadecimálním kódem zvolíš barvu pozadí, panelů, textu, tlačítek a ikon.
+31	Udělá barvy teplejší ve čtyřech intenzitách, případně jen večer (20–7). Poznámky nemění.
+32	Při prvním otevření aplikace během dne krátká věta o studiu. Vypíná se v Nastavení → Vzhled.
+33	Rozdělené na Přizpůsobit, Tvoje data a Nápověda, s vyhledáváním nahoře, abys možnost hned našel. Méně používané možnosti jsou sbalené v „Další možnosti“.
+34	soubor nevypadá jako platné PDF
+35	Čtu text… {0}/{1}
+36	Vrstva 1
+37	Kuličkové pero
+38	Páska (zakrýt a odkrýt)
+39	Laserové ukazovátko
+40	Laso (výběr)
+41	Přepnout na gumu
+42	Přepnout na laso
+43	Přepnout na zvýrazňovač
+44	Vrátit poslední akci
+45	Zpět na předchozí nástroj
+46	Zápisky
+47	Prezentace
+48	Stránka {0} z {1}…
+49	Snímek {0} z {1}…
+50	v souboru nebyly nalezeny žádné stránky
+51	Jednobarevná
+52	Pruhy
+53	Puntíky
+54	Čtverečky
+55	Západ slunce
+56	Oceán
+57	Les
+58	Papír
+59	Noc
+60	Kůže
+61	Čistý
+62	Tečkovaný
+63	Milimetrový
+64	Notová osnova
+65	Cornell
+66	Úkoly
+67	Návyky
+68	Rozvrh
+69	Denní plán
+70	Týden
+71	Fotbalové hřiště
+72	Metoda McKinsey
+73	Tokijská univerzita
+74	Slonová kost
+75	Broskvová
+76	Šeříková
+77	Světle modrá
+78	Mátová
+79	Světle šedá
+80	Tmavě šedá
+81	Půlnoční modrá
+82	Tabule
+83	Vínová
+84	Čtverečky 5 mm
+85	Čtverečky 4 mm (malé)
+86	Čtverečky 10 mm (velké)
+87	Linky 8 mm s okrajem
+88	Tečky 5 mm
+89	Čtverečky na černé
+90	Tokijská univerzita (tečkované linky)
+91	Nekonečná stránka
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Čtverec
+103	Prezentace 16:9
+104	Prezentace 4:3
+105	Vlastní
+106	Krok za krokem: i dnešek se počítá.
+107	Nemusíš být dokonalý, musíš být vytrvalý.
+108	Co se naučíš dnes, je dárek pro tebe zítřejšího.
+109	Pětadvacet minut soustředění má větší cenu než tři hodiny rozptýlení.
+110	Každá pochopená stránka je stránka, která zůstane.
+111	Chyby jsou způsob, jak se člověk opravdu učí.
+112	Začni tím nejtěžším: zbytek se bude zdát snadný.
+113	Motivace tě přiměje začít, zvyk tě přiměje pokračovat.
+114	Vysvětli to vlastními slovy: je to nejlepší způsob, jak to pochopit.
+115	Dobře udělaná přestávka je součástí studia.
+116	Nesrovnávej se s ostatními: srovnávej se se sebou ze včerejška.
+117	Malé pokroky každý den přinášejí velké výsledky.
+118	Když se něco zdá nemožné, rozděl to na menší kousky.
+119	Opakovat dnes znamená zítra méně zapomínat.
+120	Zvědavost je nejlepší motor učení.
+121	Udělej dnes to, za co ti zítřejší ty poděkuje.
+122	Soustřeď se na jednu věc: mozek ti poděkuje.
+123	Studovat neznamená naplnit nádobu, ale zapálit oheň.
+124	Kdo se ptá, učí se dvojnásob.
+125	Kresli, dělej schémata, vybarvuj: paměť miluje obrázky.
+126	Tajemstvím pokroku je začít.
+127	I deset minut je lepší než nic.
+128	Každý odborník byl kdysi začátečníkem.
+129	Věř dnešní práci: výsledky přijdou.
+130	Odlož telefon na půl hodiny: uvidíš ten rozdíl.
+131	Dobrý spánek je součástí přípravy.
+132	Pochopit je lepší než se nazpaměť naučit.
+133	Dnešní námaha je zítřejší jistota u zkoušky.
+134	Přečti si zápisky, jako bys je měl vysvětlit kamarádovi.
+135	Oslavuj i malá vítězství.
+136	Pokaždé, když opustíš aplikaci
+137	Po 30 sekundách
+138	Po 1 minutě
+139	Po 5 minutách
