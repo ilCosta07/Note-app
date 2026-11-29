@@ -1,0 +1,140 @@
+0	Myśl dnia
+1	Owocnej nauki!
+2	Styczeń
+3	Luty
+4	Marzec
+5	Kwiecień
+6	Maj
+7	Czerwiec
+8	Lipiec
+9	Sierpień
+10	Wrzesień
+11	Październik
+12	Listopad
+13	Grudzień
+14	Pon
+15	Wt
+16	Śr
+17	Czw
+18	Pt
+19	Sob
+20	Ndz
+21	Poniedziałek
+22	Wtorek
+23	Środa
+24	Czwartek
+25	Piątek
+26	Sobota
+27	Niedziela
+28	Tydzień {0} {1} – {2} {3} {4}
+29	Notatki
+30	Kalendarz {0}
+31	Kopia zapasowa
+32	automatyczne kopie zapasowe działają w aplikacjach na Androida i Windows
+33	Szkoła i nauka
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Strony internetowe
+38	HTML / XML
+39	Programy i aplikacje
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Dane i system
+50	Terminal (Bash)
+51	Markdown
+52	Zwykły tekst
+53	Ostatnio używane
+54	Szukaj języka
+55	Brak języka o tej nazwie: wybierz „Zwykły tekst”.
+56	Język
+57	Kopiuj kod
+58	Usunąć blok kodu?
+59	Usuń
+60	Usuń blok
+61	Napisz kod…
+62	Wiersz
+63	Kolumna
+64	Nagłówek
+65	Usunąć tabelę?
+66	Usuń tabelę
+67	Odcień
+68	Wstecz
+69	Usunąć tę notatkę na zawsze?
+70	Zamknij notatkę obok
+71	Przywróć
+72	Przypięta na górze
+73	Eksportuj i udostępnij
+74	Więcej działań
+75	Odepnij
+76	Przypnij na górze
+77	Kolor
+78	Etykiety
+79	Przenieś do folderu
+80	Prywatność
+81	Historia wersji
+82	Przenieś do kosza
+83	Tworzę PDF…
+84	Błąd:
+85	PDF całej notatki
+86	Tworzę obraz…
+87	Strona
+88	jako obraz
+89	Tworzę dokument Word…
+90	Word (.docx)
+91	Tworzę stronę internetową…
+92	Strona internetowa (.html)
+93	Markdown (.md)
+94	Zwykły tekst (.txt)
+95	PDF, Word i strona internetowa zachowują czcionki, kolory, pogrubienie, wyrównanie i listy. Strony pisane ręcznie zachowują rzeczywisty format (A4, A3…). Z menu udostępniania możesz zapisać, wysłać lub wydrukować.
+96	Przenieś do bezpiecznego folderu
+97	Nie szyfruj
+98	Zaszyfruj tę notatkę
+99	Wyjmij z bezpiecznego folderu
+100	Zaszyfrowana: nieczytelna bez kodu, nawet na serwerze.
+101	Ukryta i chroniona kodem, ale nie zaszyfrowana.
+102	Tytuł
+103	Tekst
+104	Lista kontrolna
+105	Odręczna
+106	Wstawić link do „{0}”?
+107	Adres strony lub filmu (np. youtube.com/…)
+108	Tekst linku
+109	Obejrzyj film
+110	Link
+111	Tabela
+112	Kod
+113	Adres strony internetowej do zapisania w notatce
+114	Nie mogę zapisać strony:
+115	Strona internetowa
+116	Zmieniono
+117	Gotowe
+118	Element
+119	Usuń
+120	+ Element
+121	Nowa etykieta
+122	Widok do czytania
+123	Otwórz w przeglądarce
+124	Powiększ
+125	Zmniejsz
+126	Powiększ okno
+127	Zmniejsz okno
+128	Zamknij
+129	Zamknij okno
+130	Pusta strona? Niektóre witryny nie pozwalają się wyświetlać w innych aplikacjach:
+131	widok do czytania
+132	Zamknij komunikat
+133	Przygotowuję widok do czytania…
+134	Nie mogę odczytać strony:
+135	Zmień rozmiar
+136	Przeciągnij, aby zmienić rozmiar
+137	Ogólne
+138	Szkoła
+139	Matematyka

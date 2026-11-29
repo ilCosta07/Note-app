@@ -1,0 +1,140 @@
+0	Dagens sitat
+1	Lykke til med studiene!
+2	Januar
+3	Februar
+4	Mars
+5	April
+6	Mai
+7	Juni
+8	Juli
+9	August
+10	September
+11	Oktober
+12	November
+13	Desember
+14	Man
+15	Tir
+16	Ons
+17	Tor
+18	Fre
+19	Lør
+20	Søn
+21	Mandag
+22	Tirsdag
+23	Onsdag
+24	Torsdag
+25	Fredag
+26	Lørdag
+27	Søndag
+28	Uke {0}. {1} – {2}. {3} {4}
+29	Notater
+30	Kalender {0}
+31	Sikkerhetskopi
+32	automatiske sikkerhetskopier fungerer i appene for Android og Windows
+33	Skole og vitenskap
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Nettsider
+38	HTML / XML
+39	Programmer og apper
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Data og system
+50	Terminal (Bash)
+51	Markdown
+52	Ren tekst
+53	Nylig brukt
+54	Søk etter et språk
+55	Ingen språk med dette navnet: velg «Ren tekst».
+56	Språk
+57	Kopier kode
+58	Slette kodeblokken?
+59	Slett
+60	Slett blokk
+61	Skriv koden…
+62	Rad
+63	Kolonne
+64	Overskrift
+65	Slette tabellen?
+66	Slett tabell
+67	Fargetone
+68	Tilbake
+69	Slette dette notatet for godt?
+70	Lukk notatet ved siden av
+71	Gjenopprett
+72	Festet øverst
+73	Eksporter og del
+74	Flere handlinger
+75	Løsne
+76	Fest øverst
+77	Farge
+78	Etiketter
+79	Flytt til mappe
+80	Personvern
+81	Versjonslogg
+82	Flytt til papirkurven
+83	Lager PDF…
+84	Feil:
+85	PDF av hele notatet
+86	Lager bildet…
+87	Side
+88	som bilde
+89	Lager Word-dokumentet…
+90	Word (.docx)
+91	Lager nettsiden…
+92	Nettside (.html)
+93	Markdown (.md)
+94	Ren tekst (.txt)
+95	PDF, Word og nettside beholder skrifttyper, farger, fet skrift, justering og lister. Håndskrevne sider beholder sin virkelige størrelse (A4, A3…). Fra delingsmenyen kan du lagre, sende eller skrive ut.
+96	Flytt til den sikre mappen
+97	Ikke krypter
+98	Krypter dette notatet
+99	Ta ut av den sikre mappen
+100	Kryptert: uleselig uten koden, også på serveren.
+101	Skjult og beskyttet av koden, men ikke kryptert.
+102	Tittel
+103	Tekst
+104	Sjekkliste
+105	Håndskrevet
+106	Sette inn lenken til «{0}»?
+107	Adressen til siden eller videoen (f.eks. youtube.com/…)
+108	Lenketekst
+109	Se videoen
+110	Lenke
+111	Tabell
+112	Kode
+113	Adressen til nettsiden som skal lagres i notatet
+114	Jeg får ikke lagret siden:
+115	Nettside
+116	Endret
+117	Ferdig
+118	Element
+119	Fjern
+120	+ Element
+121	Ny etikett
+122	Lesevisning
+123	Åpne i nettleseren
+124	Forstørr
+125	Forminsk
+126	Forstørr vinduet
+127	Forminsk vinduet
+128	Lukk
+129	Lukk vinduet
+130	Tom side? Noen nettsteder kan ikke vises i andre apper:
+131	lesevisning
+132	Lukk meldingen
+133	Forbereder lesevisningen…
+134	Jeg får ikke lest siden:
+135	Endre størrelse
+136	Dra for å endre størrelsen
+137	Generelt
+138	Skole
+139	Matematikk

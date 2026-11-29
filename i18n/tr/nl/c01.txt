@@ -1,0 +1,140 @@
+0	Spreuk van de dag
+1	Succes met leren!
+2	Januari
+3	Februari
+4	Maart
+5	April
+6	Mei
+7	Juni
+8	Juli
+9	Augustus
+10	September
+11	Oktober
+12	November
+13	December
+14	ma
+15	di
+16	wo
+17	do
+18	vr
+19	za
+20	zo
+21	Maandag
+22	Dinsdag
+23	Woensdag
+24	Donderdag
+25	Vrijdag
+26	Zaterdag
+27	Zondag
+28	Week {0} {1} – {2} {3} {4}
+29	Notities
+30	Agenda {0}
+31	Back-up
+32	automatische back-ups werken in de apps voor Android en Windows
+33	School en wetenschap
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Webpagina’s
+38	HTML / XML
+39	Programma’s en apps
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Data en systeem
+50	Terminal (Bash)
+51	Markdown
+52	Platte tekst
+53	Recent gebruikt
+54	Zoek een taal
+55	Geen taal met deze naam: kies ‘Platte tekst’.
+56	Taal
+57	Code kopiëren
+58	Codeblok verwijderen?
+59	Verwijderen
+60	Blok verwijderen
+61	Schrijf de code…
+62	Rij
+63	Kolom
+64	Koptekst
+65	Tabel verwijderen?
+66	Tabel verwijderen
+67	Tint
+68	Terug
+69	Deze notitie definitief verwijderen?
+70	Notitie ernaast sluiten
+71	Herstellen
+72	Bovenaan vastgezet
+73	Exporteren en delen
+74	Meer acties
+75	Losmaken
+76	Bovenaan vastzetten
+77	Kleur
+78	Labels
+79	Naar map verplaatsen
+80	Privacy
+81	Versiegeschiedenis
+82	Naar prullenbak
+83	PDF maken…
+84	Fout:
+85	PDF van de hele notitie
+86	Afbeelding maken…
+87	Pagina
+88	als afbeelding
+89	Word-document maken…
+90	Word (.docx)
+91	Webpagina maken…
+92	Webpagina (.html)
+93	Markdown (.md)
+94	Platte tekst (.txt)
+95	PDF, Word en webpagina behouden lettertypen, kleuren, vet, uitlijning en lijsten. Handgeschreven pagina’s behouden hun echte formaat (A4, A3…). Via het deelmenu kun je opslaan, versturen of afdrukken.
+96	Naar de beveiligde map
+97	Niet versleutelen
+98	Deze notitie versleutelen
+99	Uit de beveiligde map halen
+100	Versleuteld: onleesbaar zonder de code, ook op de server.
+101	Verborgen en beschermd met de code, maar niet versleuteld.
+102	Titel
+103	Tekst
+104	Checklist
+105	Handgeschreven
+106	Link naar ‘{0}’ invoegen?
+107	Adres van de site of de video (bijv. youtube.com/…)
+108	Linktekst
+109	Video bekijken
+110	Link
+111	Tabel
+112	Code
+113	Adres van de webpagina die je in de notitie wilt bewaren
+114	Ik kan de pagina niet opslaan:
+115	Webpagina
+116	Gewijzigd
+117	Klaar
+118	Item
+119	Verwijderen
+120	+ Item
+121	Nieuw label
+122	Leesweergave
+123	Openen in de browser
+124	Vergroten
+125	Verkleinen
+126	Venster vergroten
+127	Venster verkleinen
+128	Sluiten
+129	Venster sluiten
+130	Lege pagina? Sommige sites laten zich niet in andere apps tonen:
+131	leesweergave
+132	Melding sluiten
+133	Leesweergave voorbereiden…
+134	Ik kan de pagina niet lezen:
+135	Formaat wijzigen
+136	Sleep om het formaat te wijzigen
+137	Algemeen
+138	School
+139	Wiskunde

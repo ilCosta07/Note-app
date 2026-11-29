@@ -1,0 +1,140 @@
+0	A nap gondolata
+1	Jó tanulást!
+2	Január
+3	Február
+4	Március
+5	Április
+6	Május
+7	Június
+8	Július
+9	Augusztus
+10	Szeptember
+11	Október
+12	November
+13	December
+14	H
+15	K
+16	Sze
+17	Cs
+18	P
+19	Szo
+20	V
+21	Hétfő
+22	Kedd
+23	Szerda
+24	Csütörtök
+25	Péntek
+26	Szombat
+27	Vasárnap
+28	Hét: {1} {0}. – {3} {2}., {4}
+29	Jegyzetek
+30	Naptár {0}
+31	Biztonsági mentés
+32	az automatikus mentés az Android és Windows alkalmazásokban működik
+33	Iskola és tudomány
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Weboldalak
+38	HTML / XML
+39	Programok és alkalmazások
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Adatok és rendszer
+50	Terminál (Bash)
+51	Markdown
+52	Egyszerű szöveg
+53	Nemrég használt
+54	Nyelv keresése
+55	Nincs ilyen nevű nyelv: válaszd az „Egyszerű szöveg” lehetőséget.
+56	Nyelv
+57	Kód másolása
+58	Törlöd a kódblokkot?
+59	Törlés
+60	Blokk törlése
+61	Írd be a kódot…
+62	Sor
+63	Oszlop
+64	Fejléc
+65	Törlöd a táblázatot?
+66	Táblázat törlése
+67	Színárnyalat
+68	Vissza
+69	Véglegesen törlöd ezt a jegyzetet?
+70	Mellette lévő jegyzet bezárása
+71	Visszaállítás
+72	Kitűzve felül
+73	Exportálás és megosztás
+74	További műveletek
+75	Kitűzés megszüntetése
+76	Kitűzés felülre
+77	Szín
+78	Címkék
+79	Áthelyezés mappába
+80	Adatvédelem
+81	Verzióelőzmények
+82	Áthelyezés a kukába
+83	PDF készítése…
+84	Hiba:
+85	A teljes jegyzet PDF-ben
+86	Kép készítése…
+87	Oldal
+88	képként
+89	Word-dokumentum készítése…
+90	Word (.docx)
+91	Weboldal készítése…
+92	Weboldal (.html)
+93	Markdown (.md)
+94	Egyszerű szöveg (.txt)
+95	A PDF, a Word és a weboldal megőrzi a betűtípusokat, színeket, félkövért, igazítást és listákat. A kézzel írt oldalak megtartják valódi méretüket (A4, A3…). A megosztás menüből mentheted, elküldheted vagy kinyomtathatod.
+96	Áthelyezés a védett mappába
+97	Ne legyen titkosítva
+98	Jegyzet titkosítása
+99	Kivétel a védett mappából
+100	Titkosítva: a kód nélkül olvashatatlan, a szerveren is.
+101	Rejtett és kóddal védett, de nincs titkosítva.
+102	Cím
+103	Szöveg
+104	Ellenőrzőlista
+105	Kézírás
+106	Beszúrod a hivatkozást ide: „{0}”?
+107	Az oldal vagy a videó címe (pl. youtube.com/…)
+108	A hivatkozás szövege
+109	Videó megnézése
+110	Hivatkozás
+111	Táblázat
+112	Kód
+113	A jegyzetbe mentendő weboldal címe
+114	Nem tudom menteni az oldalt:
+115	Weboldal
+116	Módosítva
+117	Kész
+118	Elem
+119	Eltávolítás
+120	+ Elem
+121	Új címke
+122	Olvasó nézet
+123	Megnyitás böngészőben
+124	Nagyítás
+125	Kicsinyítés
+126	Ablak nagyítása
+127	Ablak kicsinyítése
+128	Bezárás
+129	Ablak bezárása
+130	Üres oldal? Egyes webhelyek nem jeleníthetők meg más alkalmazásokban:
+131	olvasó nézet
+132	Értesítés bezárása
+133	Az olvasó nézet előkészítése…
+134	Nem tudom beolvasni az oldalt:
+135	Átméretezés
+136	Húzd az átméretezéshez
+137	Általános
+138	Iskola
+139	Matematika

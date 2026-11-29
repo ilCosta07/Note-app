@@ -1,0 +1,140 @@
+0	Päeva mõte
+1	Head õppimist!
+2	Jaanuar
+3	Veebruar
+4	Märts
+5	Aprill
+6	Mai
+7	Juuni
+8	Juuli
+9	August
+10	September
+11	Oktoober
+12	November
+13	Detsember
+14	E
+15	T
+16	K
+17	N
+18	R
+19	L
+20	P
+21	Esmaspäev
+22	Teisipäev
+23	Kolmapäev
+24	Neljapäev
+25	Reede
+26	Laupäev
+27	Pühapäev
+28	Nädal {0}. {1} – {2}. {3} {4}
+29	Märkmed
+30	Kalender {0}
+31	Varukoopia
+32	automaatsed varukoopiad töötavad Androidi ja Windowsi rakendustes
+33	Kool ja teadus
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Veebilehed
+38	HTML / XML
+39	Programmid ja rakendused
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Andmed ja süsteem
+50	Terminal (Bash)
+51	Markdown
+52	Lihttekst
+53	Hiljuti kasutatud
+54	Otsi keelt
+55	Sellise nimega keelt pole: vali „Lihttekst“.
+56	Keel
+57	Kopeeri kood
+58	Kas kustutada koodiplokk?
+59	Kustuta
+60	Kustuta plokk
+61	Kirjuta kood…
+62	Rida
+63	Veerg
+64	Päis
+65	Kas kustutada tabel?
+66	Kustuta tabel
+67	Toon
+68	Tagasi
+69	Kas kustutada see märge jäädavalt?
+70	Sulge kõrvalolev märge
+71	Taasta
+72	Kinnitatud üles
+73	Ekspordi ja jaga
+74	Veel toiminguid
+75	Vabasta
+76	Kinnita üles
+77	Värv
+78	Sildid
+79	Teisalda kausta
+80	Privaatsus
+81	Versioonide ajalugu
+82	Teisalda prügikasti
+83	Loon PDF-i…
+84	Viga:
+85	Kogu märkme PDF
+86	Loon pilti…
+87	Lehekülg
+88	pildina
+89	Loon Wordi dokumenti…
+90	Word (.docx)
+91	Loon veebilehte…
+92	Veebileht (.html)
+93	Markdown (.md)
+94	Lihttekst (.txt)
+95	PDF, Word ja veebileht säilitavad fondid, värvid, paksu kirja, joonduse ja loendid. Käsitsi kirjutatud lehed säilitavad tegeliku suuruse (A4, A3…). Jagamismenüüst saad salvestada, saata või printida.
+96	Teisalda turvalisse kausta
+97	Ära krüpti
+98	Krüpti see märge
+99	Eemalda turvalisest kaustast
+100	Krüptitud: ilma koodita loetamatu, ka serveris.
+101	Peidetud ja koodiga kaitstud, kuid krüptimata.
+102	Pealkiri
+103	Tekst
+104	Kontrollnimekiri
+105	Käsitsi
+106	Kas lisada link: „{0}“?
+107	Saidi või video aadress (nt youtube.com/…)
+108	Lingi tekst
+109	Vaata videot
+110	Link
+111	Tabel
+112	Kood
+113	Märkmesse salvestatava veebilehe aadress
+114	Ma ei saa lehte salvestada:
+115	Veebileht
+116	Muudetud
+117	Valmis
+118	Üksus
+119	Eemalda
+120	+ Üksus
+121	Uus silt
+122	Lugemisvaade
+123	Ava brauseris
+124	Suurenda
+125	Vähenda
+126	Suurenda akent
+127	Vähenda akent
+128	Sulge
+129	Sulge aken
+130	Tühi leht? Mõnda saiti ei saa teistes rakendustes näidata:
+131	lugemisvaade
+132	Sulge teade
+133	Valmistan lugemisvaadet ette…
+134	Ma ei saa lehte lugeda:
+135	Muuda suurust
+136	Lohista suuruse muutmiseks
+137	Üldine
+138	Kool
+139	Matemaatika

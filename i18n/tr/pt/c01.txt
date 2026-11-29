@@ -1,0 +1,140 @@
+0	Frase do dia
+1	Bom estudo!
+2	Janeiro
+3	Fevereiro
+4	Março
+5	Abril
+6	Maio
+7	Junho
+8	Julho
+9	Agosto
+10	Setembro
+11	Outubro
+12	Novembro
+13	Dezembro
+14	Seg
+15	Ter
+16	Qua
+17	Qui
+18	Sex
+19	Sáb
+20	Dom
+21	Segunda-feira
+22	Terça-feira
+23	Quarta-feira
+24	Quinta-feira
+25	Sexta-feira
+26	Sábado
+27	Domingo
+28	Semana {0} {1} – {2} {3} {4}
+29	Notas
+30	Agenda {0}
+31	Cópia de segurança
+32	as cópias de segurança automáticas funcionam nas apps para Android e Windows
+33	Escola e ciência
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Páginas web
+38	HTML / XML
+39	Programas e apps
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Dados e sistema
+50	Terminal (Bash)
+51	Markdown
+52	Texto simples
+53	Usados recentemente
+54	Procurar uma linguagem
+55	Nenhuma linguagem com este nome: escolha «Texto simples».
+56	Linguagem
+57	Copiar código
+58	Eliminar o bloco de código?
+59	Eliminar
+60	Eliminar bloco
+61	Escreva o código…
+62	Linha
+63	Coluna
+64	Cabeçalho
+65	Eliminar a tabela?
+66	Eliminar tabela
+67	Tonalidade
+68	Voltar
+69	Eliminar esta nota definitivamente?
+70	Fechar a nota ao lado
+71	Restaurar
+72	Fixada no topo
+73	Exportar e partilhar
+74	Mais ações
+75	Desafixar
+76	Fixar no topo
+77	Cor
+78	Etiquetas
+79	Mover para uma pasta
+80	Privacidade
+81	Histórico de versões
+82	Mover para o lixo
+83	A criar o PDF…
+84	Erro:
+85	PDF da nota inteira
+86	A criar a imagem…
+87	Página
+88	como imagem
+89	A criar o documento Word…
+90	Word (.docx)
+91	A criar a página web…
+92	Página web (.html)
+93	Markdown (.md)
+94	Texto simples (.txt)
+95	PDF, Word e página web mantêm tipos de letra, cores, negrito, alinhamento e listas. As páginas manuscritas mantêm o tamanho real (A4, A3…). No menu de partilha pode guardar, enviar ou imprimir.
+96	Mover para a pasta segura
+97	Não encriptar
+98	Encriptar esta nota
+99	Tirar da pasta segura
+100	Encriptada: ilegível sem o código, mesmo no servidor.
+101	Oculta e protegida pelo código, mas não encriptada.
+102	Título
+103	Texto
+104	Lista de verificação
+105	Manuscrita
+106	Inserir a ligação para «{0}»?
+107	Endereço do site ou do vídeo (ex. youtube.com/…)
+108	Texto da ligação
+109	Ver o vídeo
+110	Ligação
+111	Tabela
+112	Código
+113	Endereço da página web a guardar na nota
+114	Não consigo guardar a página:
+115	Página web
+116	Modificada
+117	Concluído
+118	Item
+119	Remover
+120	+ Item
+121	Nova etiqueta
+122	Versão de leitura
+123	Abrir no navegador
+124	Ampliar
+125	Reduzir
+126	Ampliar a janela
+127	Reduzir a janela
+128	Fechar
+129	Fechar a janela
+130	Página em branco? Alguns sites não se deixam mostrar dentro de outras apps:
+131	versão de leitura
+132	Fechar aviso
+133	A preparar a versão de leitura…
+134	Não consigo ler a página:
+135	Redimensionar
+136	Arraste para redimensionar
+137	Gerais
+138	Escola
+139	Matemática

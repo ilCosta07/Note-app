@@ -1,0 +1,140 @@
+0	Câu nói trong ngày
+1	Chúc học tốt!
+2	Tháng 1
+3	Tháng 2
+4	Tháng 3
+5	Tháng 4
+6	Tháng 5
+7	Tháng 6
+8	Tháng 7
+9	Tháng 8
+10	Tháng 9
+11	Tháng 10
+12	Tháng 11
+13	Tháng 12
+14	T2
+15	T3
+16	T4
+17	T5
+18	T6
+19	T7
+20	CN
+21	Thứ Hai
+22	Thứ Ba
+23	Thứ Tư
+24	Thứ Năm
+25	Thứ Sáu
+26	Thứ Bảy
+27	Chủ Nhật
+28	Tuần {0} {1} – {2} {3} {4}
+29	Ghi chú
+30	Sổ kế hoạch {0}
+31	Sao lưu
+32	sao lưu tự động hoạt động trong ứng dụng Android và Windows
+33	Trường học và khoa học
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Trang web
+38	HTML / XML
+39	Chương trình và ứng dụng
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Dữ liệu và hệ thống
+50	Terminal (Bash)
+51	Markdown
+52	Văn bản thuần
+53	Dùng gần đây
+54	Tìm ngôn ngữ
+55	Không có ngôn ngữ nào tên như vậy: hãy chọn “Văn bản thuần”.
+56	Ngôn ngữ
+57	Sao chép mã
+58	Xóa khối mã?
+59	Xóa
+60	Xóa khối
+61	Viết mã…
+62	Hàng
+63	Cột
+64	Tiêu đề
+65	Xóa bảng?
+66	Xóa bảng
+67	Sắc độ
+68	Quay lại
+69	Xóa vĩnh viễn ghi chú này?
+70	Đóng ghi chú bên cạnh
+71	Khôi phục
+72	Đã ghim lên đầu
+73	Xuất và chia sẻ
+74	Thao tác khác
+75	Bỏ ghim
+76	Ghim lên đầu
+77	Màu
+78	Nhãn
+79	Chuyển vào thư mục
+80	Quyền riêng tư
+81	Lịch sử phiên bản
+82	Chuyển vào thùng rác
+83	Đang tạo PDF…
+84	Lỗi:
+85	PDF của toàn bộ ghi chú
+86	Đang tạo hình ảnh…
+87	Trang
+88	dưới dạng hình ảnh
+89	Đang tạo tài liệu Word…
+90	Word (.docx)
+91	Đang tạo trang web…
+92	Trang web (.html)
+93	Markdown (.md)
+94	Văn bản thuần (.txt)
+95	PDF, Word và trang web giữ nguyên phông chữ, màu, chữ đậm, căn lề và danh sách. Trang viết tay giữ kích thước thật (A4, A3…). Từ menu chia sẻ, bạn có thể lưu, gửi hoặc in.
+96	Chuyển vào thư mục bảo mật
+97	Không mã hóa
+98	Mã hóa ghi chú này
+99	Lấy ra khỏi thư mục bảo mật
+100	Đã mã hóa: không thể đọc nếu không có mã, kể cả trên máy chủ.
+101	Đã ẩn và bảo vệ bằng mã, nhưng chưa mã hóa.
+102	Tiêu đề
+103	Văn bản
+104	Danh sách kiểm tra
+105	Viết tay
+106	Chèn liên kết đến “{0}”?
+107	Địa chỉ trang hoặc video (vd. youtube.com/…)
+108	Văn bản liên kết
+109	Xem video
+110	Liên kết
+111	Bảng
+112	Mã
+113	Địa chỉ trang web cần lưu vào ghi chú
+114	Không thể lưu trang:
+115	Trang web
+116	Đã sửa
+117	Xong
+118	Mục
+119	Bỏ
+120	+ Mục
+121	Nhãn mới
+122	Chế độ đọc
+123	Mở trong trình duyệt
+124	Phóng to
+125	Thu nhỏ
+126	Phóng to cửa sổ
+127	Thu nhỏ cửa sổ
+128	Đóng
+129	Đóng cửa sổ
+130	Trang trống? Một số trang web không cho hiển thị bên trong ứng dụng khác:
+131	chế độ đọc
+132	Đóng thông báo
+133	Đang chuẩn bị chế độ đọc…
+134	Không thể đọc trang:
+135	Đổi kích thước
+136	Kéo để đổi kích thước
+137	Chung
+138	Trường học
+139	Toán học

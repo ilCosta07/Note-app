@@ -1,0 +1,140 @@
+0	Dienas doma
+1	Veiksmīgas mācības!
+2	Janvāris
+3	Februāris
+4	Marts
+5	Aprīlis
+6	Maijs
+7	Jūnijs
+8	Jūlijs
+9	Augusts
+10	Septembris
+11	Oktobris
+12	Novembris
+13	Decembris
+14	P
+15	O
+16	T
+17	C
+18	Pk
+19	S
+20	Sv
+21	Pirmdiena
+22	Otrdiena
+23	Trešdiena
+24	Ceturtdiena
+25	Piektdiena
+26	Sestdiena
+27	Svētdiena
+28	Nedēļa {0}. {1} – {2}. {3} {4}
+29	Piezīmes
+30	Plānotājs {0}
+31	Rezerves kopija
+32	automātiskās rezerves kopijas darbojas Android un Windows lietotnēs
+33	Skola un zinātne
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Tīmekļa lapas
+38	HTML / XML
+39	Programmas un lietotnes
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Dati un sistēma
+50	Terminālis (Bash)
+51	Markdown
+52	Vienkāršs teksts
+53	Nesen izmantotās
+54	Meklēt valodu
+55	Nav valodas ar šādu nosaukumu: izvēlies “Vienkāršs teksts”.
+56	Valoda
+57	Kopēt kodu
+58	Dzēst koda bloku?
+59	Dzēst
+60	Dzēst bloku
+61	Raksti kodu…
+62	Rinda
+63	Kolonna
+64	Galvene
+65	Dzēst tabulu?
+66	Dzēst tabulu
+67	Nokrāsa
+68	Atpakaļ
+69	Neatgriezeniski dzēst šo piezīmi?
+70	Aizvērt blakus piezīmi
+71	Atjaunot
+72	Piesprausta augšā
+73	Eksportēt un kopīgot
+74	Citas darbības
+75	Atspraust
+76	Piespraust augšā
+77	Krāsa
+78	Birkas
+79	Pārvietot uz mapi
+80	Privātums
+81	Versiju vēsture
+82	Pārvietot uz atkritni
+83	Veidoju PDF…
+84	Kļūda:
+85	Visas piezīmes PDF
+86	Veidoju attēlu…
+87	Lapa
+88	kā attēls
+89	Veidoju Word dokumentu…
+90	Word (.docx)
+91	Veidoju tīmekļa lapu…
+92	Tīmekļa lapa (.html)
+93	Markdown (.md)
+94	Vienkāršs teksts (.txt)
+95	PDF, Word un tīmekļa lapa saglabā fontus, krāsas, treknrakstu, līdzinājumu un sarakstus. Ar roku rakstītās lapas saglabā īsto izmēru (A4, A3…). Kopīgošanas izvēlnē vari saglabāt, nosūtīt vai izdrukāt.
+96	Pārvietot uz drošo mapi
+97	Nešifrēt
+98	Šifrēt šo piezīmi
+99	Izņemt no drošās mapes
+100	Šifrēta: bez koda nav salasāma, pat serverī.
+101	Paslēpta un aizsargāta ar kodu, bet nav šifrēta.
+102	Nosaukums
+103	Teksts
+104	Kontrolsaraksts
+105	Ar roku
+106	Ievietot saiti uz “{0}”?
+107	Vietnes vai video adrese (piem., youtube.com/…)
+108	Saites teksts
+109	Skatīties video
+110	Saite
+111	Tabula
+112	Kods
+113	Tīmekļa lapas adrese, ko saglabāt piezīmē
+114	Nevaru saglabāt lapu:
+115	Tīmekļa lapa
+116	Mainīta
+117	Gatavs
+118	Vienums
+119	Noņemt
+120	+ Vienums
+121	Jauna birka
+122	Lasīšanas skats
+123	Atvērt pārlūkā
+124	Palielināt
+125	Samazināt
+126	Palielināt logu
+127	Samazināt logu
+128	Aizvērt
+129	Aizvērt logu
+130	Tukša lapa? Dažas vietnes neļauj sevi rādīt citās lietotnēs:
+131	lasīšanas skats
+132	Aizvērt paziņojumu
+133	Gatavoju lasīšanas skatu…
+134	Nevaru nolasīt lapu:
+135	Mainīt izmēru
+136	Velc, lai mainītu izmēru
+137	Vispārīgi
+138	Skola
+139	Matemātika

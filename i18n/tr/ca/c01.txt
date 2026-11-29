@@ -1,0 +1,140 @@
+0	Frase del dia
+1	Bon estudi!
+2	Gener
+3	Febrer
+4	Març
+5	Abril
+6	Maig
+7	Juny
+8	Juliol
+9	Agost
+10	Setembre
+11	Octubre
+12	Novembre
+13	Desembre
+14	Dl
+15	Dt
+16	Dc
+17	Dj
+18	Dv
+19	Ds
+20	Dg
+21	Dilluns
+22	Dimarts
+23	Dimecres
+24	Dijous
+25	Divendres
+26	Dissabte
+27	Diumenge
+28	Setmana {0} {1} – {2} {3} {4}
+29	Notes
+30	Agenda {0}
+31	Còpia de seguretat
+32	les còpies de seguretat automàtiques funcionen a les apps d’Android i Windows
+33	Escola i ciència
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Pàgines web
+38	HTML / XML
+39	Programes i apps
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Dades i sistema
+50	Terminal (Bash)
+51	Markdown
+52	Text sense format
+53	Usats recentment
+54	Cerca un llenguatge
+55	Cap llenguatge amb aquest nom: tria «Text sense format».
+56	Llenguatge
+57	Copia el codi
+58	Vols suprimir el bloc de codi?
+59	Suprimeix
+60	Suprimeix el bloc
+61	Escriu el codi…
+62	Fila
+63	Columna
+64	Capçalera
+65	Vols suprimir la taula?
+66	Suprimeix la taula
+67	To
+68	Enrere
+69	Vols suprimir aquesta nota definitivament?
+70	Tanca la nota del costat
+71	Restaura
+72	Fixada a dalt
+73	Exporta i comparteix
+74	Més accions
+75	Deixa de fixar
+76	Fixa a dalt
+77	Color
+78	Etiquetes
+79	Mou a una carpeta
+80	Privadesa
+81	Historial de versions
+82	Mou a la paperera
+83	Creant el PDF…
+84	Error:
+85	PDF de tota la nota
+86	Creant la imatge…
+87	Pàgina
+88	com a imatge
+89	Creant el document de Word…
+90	Word (.docx)
+91	Creant la pàgina web…
+92	Pàgina web (.html)
+93	Markdown (.md)
+94	Text sense format (.txt)
+95	El PDF, el Word i la pàgina web conserven tipus de lletra, colors, negreta, alineació i llistes. Les pàgines a mà conserven la mida real (A4, A3…). Des del menú de compartir pots desar, enviar o imprimir.
+96	Mou a la carpeta segura
+97	No xifris
+98	Xifra aquesta nota
+99	Treu de la carpeta segura
+100	Xifrada: il·legible sense el codi, fins i tot al servidor.
+101	Amagada i protegida pel codi, però no xifrada.
+102	Títol
+103	Text
+104	Llista de tasques
+105	A mà
+106	Vols inserir l’enllaç a «{0}»?
+107	Adreça del lloc o del vídeo (p. ex. youtube.com/…)
+108	Text de l’enllaç
+109	Mira el vídeo
+110	Enllaç
+111	Taula
+112	Codi
+113	Adreça de la pàgina web que vols desar a la nota
+114	No puc desar la pàgina:
+115	Pàgina web
+116	Modificada
+117	Fet
+118	Element
+119	Treu
+120	+ Element
+121	Etiqueta nova
+122	Vista de lectura
+123	Obre al navegador
+124	Amplia
+125	Redueix
+126	Amplia la finestra
+127	Redueix la finestra
+128	Tanca
+129	Tanca la finestra
+130	Pàgina en blanc? Alguns llocs no es deixen mostrar dins d’altres apps:
+131	vista de lectura
+132	Tanca l’avís
+133	Preparant la vista de lectura…
+134	No puc llegir la pàgina:
+135	Canvia la mida
+136	Arrossega per canviar la mida
+137	Generals
+138	Escola
+139	Matemàtiques

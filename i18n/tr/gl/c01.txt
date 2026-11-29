@@ -1,0 +1,140 @@
+0	Frase do día
+1	Bo estudo!
+2	Xaneiro
+3	Febreiro
+4	Marzo
+5	Abril
+6	Maio
+7	Xuño
+8	Xullo
+9	Agosto
+10	Setembro
+11	Outubro
+12	Novembro
+13	Decembro
+14	Lun
+15	Mar
+16	Mér
+17	Xov
+18	Ven
+19	Sáb
+20	Dom
+21	Luns
+22	Martes
+23	Mércores
+24	Xoves
+25	Venres
+26	Sábado
+27	Domingo
+28	Semana {0} {1} – {2} {3} {4}
+29	Notas
+30	Axenda {0}
+31	Copia de seguranza
+32	as copias de seguranza automáticas funcionan nas apps de Android e Windows
+33	Escola e ciencia
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Páxinas web
+38	HTML / XML
+39	Programas e apps
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Datos e sistema
+50	Terminal (Bash)
+51	Markdown
+52	Texto simple
+53	Usados recentemente
+54	Buscar unha linguaxe
+55	Ningunha linguaxe con este nome: escolle «Texto simple».
+56	Linguaxe
+57	Copiar código
+58	Eliminar o bloque de código?
+59	Eliminar
+60	Eliminar bloque
+61	Escribe o código…
+62	Fila
+63	Columna
+64	Cabeceira
+65	Eliminar a táboa?
+66	Eliminar táboa
+67	Ton
+68	Atrás
+69	Eliminar esta nota definitivamente?
+70	Pechar a nota do lado
+71	Restaurar
+72	Fixada arriba
+73	Exportar e compartir
+74	Máis accións
+75	Deixar de fixar
+76	Fixar arriba
+77	Cor
+78	Etiquetas
+79	Mover a un cartafol
+80	Privacidade
+81	Historial de versións
+82	Mover ao lixo
+83	Creando o PDF…
+84	Erro:
+85	PDF de toda a nota
+86	Creando a imaxe…
+87	Páxina
+88	como imaxe
+89	Creando o documento de Word…
+90	Word (.docx)
+91	Creando a páxina web…
+92	Páxina web (.html)
+93	Markdown (.md)
+94	Texto simple (.txt)
+95	O PDF, o Word e a páxina web conservan tipos de letra, cores, negra, aliñamento e listas. As páxinas a man conservan o tamaño real (A4, A3…). Desde o menú de compartir podes gardar, enviar ou imprimir.
+96	Mover ao cartafol seguro
+97	Non cifrar
+98	Cifrar esta nota
+99	Sacar do cartafol seguro
+100	Cifrada: ilexible sen o código, incluso no servidor.
+101	Oculta e protexida polo código, pero non cifrada.
+102	Título
+103	Texto
+104	Lista de tarefas
+105	A man
+106	Inserir a ligazón a «{0}»?
+107	Enderezo do sitio ou do vídeo (p. ex. youtube.com/…)
+108	Texto da ligazón
+109	Ver o vídeo
+110	Ligazón
+111	Táboa
+112	Código
+113	Enderezo da páxina web que queres gardar na nota
+114	Non podo gardar a páxina:
+115	Páxina web
+116	Modificada
+117	Feito
+118	Elemento
+119	Quitar
+120	+ Elemento
+121	Etiqueta nova
+122	Vista de lectura
+123	Abrir no navegador
+124	Ampliar
+125	Reducir
+126	Ampliar a xanela
+127	Reducir a xanela
+128	Pechar
+129	Pechar a xanela
+130	Páxina en branco? Algúns sitios non se deixan mostrar dentro doutras apps:
+131	vista de lectura
+132	Pechar aviso
+133	Preparando a vista de lectura…
+134	Non podo ler a páxina:
+135	Redimensionar
+136	Arrastra para redimensionar
+137	Xerais
+138	Escola
+139	Matemáticas

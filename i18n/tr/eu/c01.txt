@@ -1,0 +1,140 @@
+0	Eguneko esaldia
+1	Ikasketa ona izan!
+2	Urtarrila
+3	Otsaila
+4	Martxoa
+5	Apirila
+6	Maiatza
+7	Ekaina
+8	Uztaila
+9	Abuztua
+10	Iraila
+11	Urria
+12	Azaroa
+13	Abendua
+14	Al.
+15	Ar.
+16	Az.
+17	Og.
+18	Or.
+19	Lr.
+20	Ig.
+21	Astelehena
+22	Asteartea
+23	Asteazkena
+24	Osteguna
+25	Ostirala
+26	Larunbata
+27	Igandea
+28	Astea: {1} {0} – {3} {2}, {4}
+29	Oharrak
+30	Agenda {0}
+31	Babeskopia
+32	babeskopia automatikoek Android eta Windows aplikazioetan funtzionatzen dute
+33	Eskola eta zientzia
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Web orriak
+38	HTML / XML
+39	Programak eta aplikazioak
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Datuak eta sistema
+50	Terminala (Bash)
+51	Markdown
+52	Testu arrunta
+53	Duela gutxi erabiliak
+54	Bilatu lengoaia bat
+55	Ez dago izen hori duen lengoaiarik: aukeratu «Testu arrunta».
+56	Lengoaia
+57	Kopiatu kodea
+58	Kode-blokea ezabatu?
+59	Ezabatu
+60	Ezabatu blokea
+61	Idatzi kodea…
+62	Errenkada
+63	Zutabea
+64	Goiburua
+65	Taula ezabatu?
+66	Ezabatu taula
+67	Ñabardura
+68	Atzera
+69	Ohar hau betiko ezabatu?
+70	Itxi alboko oharra
+71	Leheneratu
+72	Goian finkatuta
+73	Esportatu eta partekatu
+74	Ekintza gehiago
+75	Kendu finkapena
+76	Finkatu goian
+77	Kolorea
+78	Etiketak
+79	Eraman karpeta batera
+80	Pribatutasuna
+81	Bertsioen historia
+82	Eraman zakarrontzira
+83	PDFa sortzen…
+84	Errorea:
+85	Ohar osoaren PDFa
+86	Irudia sortzen…
+87	Orria
+88	irudi gisa
+89	Word dokumentua sortzen…
+90	Word (.docx)
+91	Web orria sortzen…
+92	Web orria (.html)
+93	Markdown (.md)
+94	Testu arrunta (.txt)
+95	PDFak, Wordek eta web orriak letra-tipoak, koloreak, lodia, lerrokatzea eta zerrendak gordetzen dituzte. Eskuz idatzitako orriek benetako tamaina gordetzen dute (A4, A3…). Partekatzeko menutik gorde, bidali edo inprimatu dezakezu.
+96	Eraman karpeta segurura
+97	Ez zifratu
+98	Zifratu ohar hau
+99	Atera karpeta segurutik
+100	Zifratuta: irakurtezina kodea gabe, baita zerbitzarian ere.
+101	Ezkutatuta eta kodeaz babestuta, baina zifratu gabe.
+102	Izenburua
+103	Testua
+104	Zerrenda
+105	Eskuz
+106	«{0}»-rako esteka txertatu?
+107	Webgunearen edo bideoaren helbidea (adib. youtube.com/…)
+108	Estekaren testua
+109	Ikusi bideoa
+110	Esteka
+111	Taula
+112	Kodea
+113	Oharrean gordeko den web orriaren helbidea
+114	Ezin dut orria gorde:
+115	Web orria
+116	Aldatua
+117	Eginda
+118	Elementua
+119	Kendu
+120	+ Elementua
+121	Etiketa berria
+122	Irakurtzeko ikuspegia
+123	Ireki nabigatzailean
+124	Handitu
+125	Txikitu
+126	Handitu leihoa
+127	Txikitu leihoa
+128	Itxi
+129	Itxi leihoa
+130	Orri hutsa? Webgune batzuk ezin dira beste aplikazioen barruan erakutsi:
+131	irakurtzeko ikuspegia
+132	Itxi oharra
+133	Irakurtzeko ikuspegia prestatzen…
+134	Ezin dut orria irakurri:
+135	Aldatu tamaina
+136	Arrastatu tamaina aldatzeko
+137	Orokorrak
+138	Eskola
+139	Matematika

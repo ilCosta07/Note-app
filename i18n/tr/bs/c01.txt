@@ -1,0 +1,140 @@
+0	Misao dana
+1	Uspješno učenje!
+2	Januar
+3	Februar
+4	Mart
+5	April
+6	Maj
+7	Juni
+8	Juli
+9	August
+10	Septembar
+11	Oktobar
+12	Novembar
+13	Decembar
+14	Pon
+15	Uto
+16	Sri
+17	Čet
+18	Pet
+19	Sub
+20	Ned
+21	Ponedjeljak
+22	Utorak
+23	Srijeda
+24	Četvrtak
+25	Petak
+26	Subota
+27	Nedjelja
+28	Sedmica {0}. {1} – {2}. {3} {4}.
+29	Bilješke
+30	Planer {0}
+31	Rezervna kopija
+32	automatske rezervne kopije rade u aplikacijama za Android i Windows
+33	Škola i nauka
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Web stranice
+38	HTML / XML
+39	Programi i aplikacije
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Podaci i sistem
+50	Terminal (Bash)
+51	Markdown
+52	Običan tekst
+53	Nedavno korišteni
+54	Traži jezik
+55	Nema jezika s tim imenom: izaberi „Običan tekst“.
+56	Jezik
+57	Kopiraj kod
+58	Izbrisati blok koda?
+59	Izbriši
+60	Izbriši blok
+61	Napiši kod…
+62	Red
+63	Kolona
+64	Zaglavlje
+65	Izbrisati tabelu?
+66	Izbriši tabelu
+67	Nijansa
+68	Natrag
+69	Trajno izbrisati ovu bilješku?
+70	Zatvori bilješku pored
+71	Vrati
+72	Zakačeno na vrh
+73	Izvezi i podijeli
+74	Više radnji
+75	Otkači
+76	Zakači na vrh
+77	Boja
+78	Oznake
+79	Premjesti u folder
+80	Privatnost
+81	Historija verzija
+82	Premjesti u kantu za smeće
+83	Pravim PDF…
+84	Greška:
+85	PDF cijele bilješke
+86	Pravim sliku…
+87	Stranica
+88	kao slika
+89	Pravim Word dokument…
+90	Word (.docx)
+91	Pravim web stranicu…
+92	Web stranica (.html)
+93	Markdown (.md)
+94	Običan tekst (.txt)
+95	PDF, Word i web stranica zadržavaju fontove, boje, podebljanje, poravnanje i liste. Rukom pisane stranice zadržavaju stvarnu veličinu (A4, A3…). Iz menija za dijeljenje možeš sačuvati, poslati ili odštampati.
+96	Premjesti u zaštićeni folder
+97	Ne šifriraj
+98	Šifriraj ovu bilješku
+99	Ukloni iz zaštićenog foldera
+100	Šifrirano: nečitljivo bez koda, čak i na serveru.
+101	Skriveno i zaštićeno kodom, ali nije šifrirano.
+102	Naslov
+103	Tekst
+104	Lista zadataka
+105	Rukom pisano
+106	Umetnuti link na „{0}“?
+107	Adresa stranice ili videa (npr. youtube.com/…)
+108	Tekst linka
+109	Pogledaj video
+110	Link
+111	Tabela
+112	Kod
+113	Adresa web stranice koju želiš sačuvati u bilješci
+114	Ne mogu sačuvati stranicu:
+115	Web stranica
+116	Izmijenjeno
+117	Gotovo
+118	Stavka
+119	Ukloni
+120	+ Stavka
+121	Nova oznaka
+122	Prikaz za čitanje
+123	Otvori u pregledniku
+124	Povećaj
+125	Smanji
+126	Povećaj prozor
+127	Smanji prozor
+128	Zatvori
+129	Zatvori prozor
+130	Prazna stranica? Neke se stranice ne mogu prikazati unutar drugih aplikacija:
+131	prikaz za čitanje
+132	Zatvori obavijest
+133	Pripremam prikaz za čitanje…
+134	Ne mogu pročitati stranicu:
+135	Promijeni veličinu
+136	Povuci za promjenu veličine
+137	Općenito
+138	Škola
+139	Matematika

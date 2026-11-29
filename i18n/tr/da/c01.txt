@@ -1,0 +1,140 @@
+0	Dagens citat
+1	God fornøjelse med lektierne!
+2	Januar
+3	Februar
+4	Marts
+5	April
+6	Maj
+7	Juni
+8	Juli
+9	August
+10	September
+11	Oktober
+12	November
+13	December
+14	Man
+15	Tir
+16	Ons
+17	Tor
+18	Fre
+19	Lør
+20	Søn
+21	Mandag
+22	Tirsdag
+23	Onsdag
+24	Torsdag
+25	Fredag
+26	Lørdag
+27	Søndag
+28	Uge {0} {1} – {2} {3} {4}
+29	Noter
+30	Kalender {0}
+31	Sikkerhedskopi
+32	automatiske sikkerhedskopier virker i apps til Android og Windows
+33	Skole og videnskab
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Websider
+38	HTML / XML
+39	Programmer og apps
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Data og system
+50	Terminal (Bash)
+51	Markdown
+52	Ren tekst
+53	Brugt for nylig
+54	Søg efter et sprog
+55	Intet sprog med det navn: vælg “Ren tekst”.
+56	Sprog
+57	Kopiér kode
+58	Slet kodeblokken?
+59	Slet
+60	Slet blok
+61	Skriv koden…
+62	Række
+63	Kolonne
+64	Overskrift
+65	Slet tabellen?
+66	Slet tabel
+67	Farvetone
+68	Tilbage
+69	Slet denne note permanent?
+70	Luk noten ved siden af
+71	Gendan
+72	Fastgjort øverst
+73	Eksportér og del
+74	Flere handlinger
+75	Frigør
+76	Fastgør øverst
+77	Farve
+78	Mærker
+79	Flyt til mappe
+80	Privatliv
+81	Versionshistorik
+82	Flyt til papirkurven
+83	Opretter PDF…
+84	Fejl:
+85	PDF af hele noten
+86	Opretter billedet…
+87	Side
+88	som billede
+89	Opretter Word-dokumentet…
+90	Word (.docx)
+91	Opretter websiden…
+92	Webside (.html)
+93	Markdown (.md)
+94	Ren tekst (.txt)
+95	PDF, Word og webside bevarer skrifttyper, farver, fed skrift, justering og lister. Håndskrevne sider bevarer deres rigtige format (A4, A3…). Fra delingsmenuen kan du gemme, sende eller udskrive.
+96	Flyt til den sikre mappe
+97	Kryptér ikke
+98	Kryptér denne note
+99	Fjern fra den sikre mappe
+100	Krypteret: ulæselig uden koden, også på serveren.
+101	Skjult og beskyttet af koden, men ikke krypteret.
+102	Titel
+103	Tekst
+104	Tjekliste
+105	Håndskrevet
+106	Indsæt linket til “{0}”?
+107	Adressen på siden eller videoen (f.eks. youtube.com/…)
+108	Linktekst
+109	Se videoen
+110	Link
+111	Tabel
+112	Kode
+113	Adressen på websiden, der skal gemmes i noten
+114	Jeg kan ikke gemme siden:
+115	Webside
+116	Ændret
+117	Færdig
+118	Punkt
+119	Fjern
+120	+ Punkt
+121	Nyt mærke
+122	Læsevisning
+123	Åbn i browseren
+124	Forstør
+125	Formindsk
+126	Forstør vinduet
+127	Formindsk vinduet
+128	Luk
+129	Luk vinduet
+130	Tom side? Nogle websteder kan ikke vises i andre apps:
+131	læsevisning
+132	Luk meddelelsen
+133	Forbereder læsevisningen…
+134	Jeg kan ikke læse siden:
+135	Tilpas størrelse
+136	Træk for at ændre størrelsen
+137	Generelt
+138	Skole
+139	Matematik

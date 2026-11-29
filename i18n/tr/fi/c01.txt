@@ -1,0 +1,140 @@
+0	Päivän ajatus
+1	Hyviä opiskeluhetkiä!
+2	Tammikuu
+3	Helmikuu
+4	Maaliskuu
+5	Huhtikuu
+6	Toukokuu
+7	Kesäkuu
+8	Heinäkuu
+9	Elokuu
+10	Syyskuu
+11	Lokakuu
+12	Marraskuu
+13	Joulukuu
+14	Ma
+15	Ti
+16	Ke
+17	To
+18	Pe
+19	La
+20	Su
+21	Maanantai
+22	Tiistai
+23	Keskiviikko
+24	Torstai
+25	Perjantai
+26	Lauantai
+27	Sunnuntai
+28	Viikko {0}. {1} – {2}. {3} {4}
+29	Muistiinpanot
+30	Kalenteri {0}
+31	Varmuuskopio
+32	automaattiset varmuuskopiot toimivat Android- ja Windows-sovelluksissa
+33	Koulu ja tiede
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Verkkosivut
+38	HTML / XML
+39	Ohjelmat ja sovellukset
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Data ja järjestelmä
+50	Pääte (Bash)
+51	Markdown
+52	Pelkkä teksti
+53	Viimeksi käytetyt
+54	Hae kieltä
+55	Tämännimistä kieltä ei ole: valitse ”Pelkkä teksti”.
+56	Kieli
+57	Kopioi koodi
+58	Poistetaanko koodilohko?
+59	Poista
+60	Poista lohko
+61	Kirjoita koodi…
+62	Rivi
+63	Sarake
+64	Otsikkorivi
+65	Poistetaanko taulukko?
+66	Poista taulukko
+67	Sävy
+68	Takaisin
+69	Poistetaanko tämä muistiinpano lopullisesti?
+70	Sulje vieressä oleva muistiinpano
+71	Palauta
+72	Kiinnitetty ylös
+73	Vie ja jaa
+74	Lisää toimintoja
+75	Irrota
+76	Kiinnitä ylös
+77	Väri
+78	Tunnisteet
+79	Siirrä kansioon
+80	Yksityisyys
+81	Versiohistoria
+82	Siirrä roskakoriin
+83	Luodaan PDF…
+84	Virhe:
+85	Koko muistiinpano PDF:nä
+86	Luodaan kuvaa…
+87	Sivu
+88	kuvana
+89	Luodaan Word-asiakirjaa…
+90	Word (.docx)
+91	Luodaan verkkosivua…
+92	Verkkosivu (.html)
+93	Markdown (.md)
+94	Pelkkä teksti (.txt)
+95	PDF, Word ja verkkosivu säilyttävät fontit, värit, lihavoinnin, tasauksen ja luettelot. Käsin kirjoitetut sivut säilyttävät todellisen kokonsa (A4, A3…). Jakovalikosta voit tallentaa, lähettää tai tulostaa.
+96	Siirrä suojattuun kansioon
+97	Älä salaa
+98	Salaa tämä muistiinpano
+99	Poista suojatusta kansiosta
+100	Salattu: lukukelvoton ilman koodia, myös palvelimella.
+101	Piilotettu ja suojattu koodilla, mutta ei salattu.
+102	Otsikko
+103	Teksti
+104	Tarkistuslista
+105	Käsinkirjoitettu
+106	Lisätäänkö linkki kohteeseen ”{0}”?
+107	Sivuston tai videon osoite (esim. youtube.com/…)
+108	Linkin teksti
+109	Katso video
+110	Linkki
+111	Taulukko
+112	Koodi
+113	Muistiinpanoon tallennettavan verkkosivun osoite
+114	En voi tallentaa sivua:
+115	Verkkosivu
+116	Muokattu
+117	Valmis
+118	Kohta
+119	Poista
+120	+ Kohta
+121	Uusi tunniste
+122	Lukunäkymä
+123	Avaa selaimessa
+124	Suurenna
+125	Pienennä
+126	Suurenna ikkuna
+127	Pienennä ikkuna
+128	Sulje
+129	Sulje ikkuna
+130	Tyhjä sivu? Joitakin sivustoja ei voi näyttää muissa sovelluksissa:
+131	lukunäkymä
+132	Sulje ilmoitus
+133	Valmistellaan lukunäkymää…
+134	En voi lukea sivua:
+135	Muuta kokoa
+136	Muuta kokoa vetämällä
+137	Yleiset
+138	Koulu
+139	Matematiikka
