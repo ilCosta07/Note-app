@@ -1,0 +1,135 @@
+0	Poistetaanko ”{0}”?
+1	Ajastimesi
+2	Oma ajastimeni
+3	Kertaus
+4	Harjoitukset
+5	Luo oma ajastin
+6	Sijainti
+7	Ylhäällä
+8	Alhaalla
+9	Vasemmalla
+10	Oikealla
+11	Palkissa
+12	Aina käden ulottuvilla, tässä järjestyksessä. Loput ovat kohdassa ”Lisää” (⋯). Koskee vain tätä laitetta.
+13	Siirrä aiemmaksi
+14	Siirrä myöhemmäksi
+15	Poista {0} palkista
+16	Palkki on tyhjä: jäljellä on vain ”Lisää”.
+17	Lisättävissä
+18	Lisää {0} palkkiin
+19	Palauta oletuspalkki
+20	Tervetuloa Noteen
+21	Käsin kirjoitetut ja näppäillyt muistiinpanot, merkittävät PDF:t, kaikki synkronoituna puhelimeen, tablettiin ja tietokoneeseen. Näytän tärkeimmät minuutissa: voit ohittaa milloin tahansa.
+22	Painike +
+23	Täältä luot kaiken. ”Pikamuistiinpano” avaa heti käsinkirjoitetun muistiinpanon suosikkiarkillasi; sitten Tarkistuslista, ”Uusi muistiinpano…” arkin, tekstin, mallin tai kalenterin valintaan ja ”Tuo tiedosto” PDF:ille, e-kirjoille, Wordille, PowerPointille ja kuville.
+24	Kansiot ja vihot
+25	Luo kansioita värillä, kuvakkeella ja kannella, myös sisäkkäin (kuin vihkoja, joissa on osioita).
+26	Löydä muistiinpanot otsikon, tekstin, tunnisteiden, PDF-tekstin ja käsialan perusteella.
+27	Teema, pikamuistiinpanon arkki, kynä tai sormi, työkalupalkki, tietoturva ja varmuuskopio. ”Ohjeesta” löydät oppaan kaikkiin toimintoihin ja voit katsoa tämän esittelyn uudelleen.
+28	Valmista!
+29	Luo käsin kirjoitettu muistiinpano: ensimmäisellä kerralla näytän myös penaalin ja työkalut.
+30	Penaali
+31	Kynäsi, kukin omalla värillään; alla oleva pallo näyttää paksuuden. Valitse kynä napauttamalla ja napauta uudelleen tyyppiä, väriä ja paksuutta varten. Vedä sitä kahvasta minne haluat; nuolipainike pienentää sen ympyräksi.
+32	Palkin ensimmäinen painike ratkaisee, kirjoittaako sormi (käsi) vai kirjoittaako vain kynä, jolloin sormi vierittää ja zoomaa sivua (kynä). Miten kirjoitat tällä laitteella?
+33	Eri penaalit
+34	Napauta kirjainta luodaksesi eri penaaleja (esim. Muistiinpanot ja Esitykset), valitaksesi mitä S Pen -painike tekee ja kuinka paljon vetoa pehmennetään.
+35	Työkalupalkki
+36	Kumoa, tee uudelleen, zoomaus ja eniten käyttämäsi työkalut. Napauta prosenttilukua tarkkaa zoomausta ja suosikkeja varten; kahdella sormella sivulla zoomaat mistä kohdasta tahansa.
+37	Etkö löydä jotain? Kirjoita nimi (esim. ”viivain”, ”kaavio”, ”pyyhekumi”) ja avaa se heti.
+38	Kaikki muut työkalut ryhmittäin: sivut, lisää (muistilaput, kuvat, linkit, koordinaatisto, allekirjoitus), mittaa (viivain, kolmioviivain, astelevy), suurennuslasi, lukeminen ja ajastin. Mitä palkissa pidetään, valitset kohdassa Asetukset → Työkalupalkki.
+39	PDF, kuva, Word tai teksti. Vieressä ⋯-valikko: väri, tunnisteet, kansio, historia ja roskakori.
+40	Vinkit
+41	Kahden sormen napautus = kumoa, kolmen = tee uudelleen. Piirrä muoto ja pidä kynä paikallaan: siitä tulee täydellinen. Lassolla (sulje silmukka) siirrät, muutat kokoa ja kopioit. Hyvää opiskelua!
+42	Sormi vierittää sivua, kämmen ei jätä jälkiä
+43	Ohita
+45	sivusto vastasi {0}
+46	selaimesta sivustoja ei voi kopioida: käytä Android- tai Windows-sovellusta
+47	Valmistellaan sivuja…
+48	one:Muistiinpanon loppuun lisättiin {0} merkittävä sivu.|other:Muistiinpanon loppuun lisättiin {0} merkittävää sivua.
+49	En pysty muuntamaan tätä sivua: 
+51	Avaa sivusto
+52	Kirjoita sen päälle
+53	Poistetaanko verkkosivu muistiinpanosta?
+54	Ei mitään
+55	Punainen
+56	Oranssi
+57	Keltainen
+58	Vihreä
+59	Turkoosi
+60	Violetti
+61	Vaaleanpunainen
+63	Lisää vaihtoehtoja
+64	Verkkosivu:
+65	Sivu {0}
+66	*({0} käsin kirjoitettua sivua: vie ne PDF:ksi nähdäksesi ne)*
+67	Virheellinen EPUB
+68	tämä e-kirja on suojattu (DRM) eikä sitä voi avata
+69	virheellinen FB2-tiedosto
+70	Kirja
+71	Taitetaan kirjaa… luku {0}/{1}
+72	kirjasta ei löytynyt tekstiä
+73	Avataan kirjaa…
+74	en pysty lukemaan tätä Kindle-tiedostoa: 
+75	Tämä kirja käyttää: {0}. Ladataanko tarvittavat merkit (noin {1}, vain kerran, sitten ne jäävät laitteelle)?
+78	Verkkosivu: {0}
+79	Jaa tai tallenna
+80	Kreikka, kyrilliset (venäjä, ukraina, bulgaria…), erikoiset latinalaiset kirjaimet (puola, tšekki, turkki, romania…) ja vietnam
+81	Armenia
+82	Georgia
+83	Etiopialainen kirjoitus (amhara, tigrinja…)
+84	Yksinkertaistettu kiina
+85	Perinteinen kiina
+86	Japani
+87	Korea
+88	lataus epäonnistui ({0})
+89	Ladataan aakkostoa: {0} {1}
+90	Ei toimintoa
+91	Edellinen työkalu
+92	Pyyhekumi ↔ kynä
+93	Näytä / piilota palkki
+94	Luo ja tuo
+95	Painike + → Pikamuistiinpano: käsin kirjoitettu muistiinpano suosikkiarkillasi, valmiina yhdellä napautuksella. Arkki valitaan kohdassa Asetukset → Kynä ja kirjoitus → Pikamuistiinpano.
+96	Painike + → Tarkistuslista. Enter lisää kohdan, Poista tyhjässä kohdassa poistaa sen; tehdyt kohdat siirtyvät loppuun.
+97	Painike + → Uusi muistiinpano: käsin toisella muodolla ja arkilla, tekstinä, mallista (ostoslista, päiväkirja, pöytäkirja, luento…) tai kalenteri, jossa vuosi, kuukaudet ja viikot on linkitetty.
+98	Painike + → Tuo tiedosto: PDF, e-kirjat (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-verkkosivut, Word, PowerPoint, kuvat tai teksti. Sovellus tunnistaa tyypin itse. E-kirjat taitetaan kirjaksi (A5-sivut, luvut, kuvat), jota voi lukea, hakea, korostaa ja jolle voi kirjoittaa; DRM-suojattuja ei voi avata. Kreikan-, kyrillisillä, armenian-, georgian-, etiopialaisella, kiinan-, japanin- tai koreankielisillä kirjoilla sovellus pyytää lataamaan vain kirjan tarvitsemat merkit (sitten ne jäävät laitteelle; hallinta kohdassa Asetukset → Ulkoasu → Aakkostot). Arabia, heprea, hindi, thai ja vastaavat käyttävät laitteen fontteja ja ovat haettavissa.
+99	Jaa → Note (Android)
+100	Valitse toisessa sovelluksessa Jaa → Note: PDF:t, kuvat, teksti ja linkit muuttuvat muistiinpanoksi. Aloitusnäytön widget luo muistiinpanon hetkessä.
+101	Järjestä
+102	Kansiokuvake ja + luettelon yläosassa (tai ”Uusi kansio” tabletin sivupalkissa). Jokaisella kansiolla on väri, kansikuva ja kuvake noin 80:stä, aineittain ryhmiteltyinä (koulu, matematiikka, luonnontieteet, kielet, historia, taide, tietotekniikka…). Siinä voi olla alikansioita (osioita). ⋮-valikosta muokkaat tai poistat sen (muistiinpanot eivät katoa).
+103	Muistiinpanoluettelo
+104	Suodattimet Kaikki, Käsin, Teksti ja PDF; lajittelu muokkauksen, luonnin tai otsikon mukaan; ruudukko- tai tiivis luettelonäkymä. Tabletilla vaakatilassa vasemmalla on palkki kaikkine kansioineen, tunnisteineen ja roskakoreineen.
+105	Muistiinpanossa: ⋯-valikko → Tunnisteet, kirjoita sitten tunniste. Luettelossa tunnisteista tulee suodattimia; palettikuvakkeella annat niille värin ja kuvakkeen.
+106	Haku
+107	Hakee otsikosta, tekstistä, tunnisteista, PDF-tekstistä ja (Androidilla) käsialasta.
+108	Muistiinpanossa ⋯-valikko oikeassa yläkulmassa: Kiinnitä ylös, Väri, Tunnisteet, Siirrä kansioon, Yksityisyys, Versiohistoria ja Siirrä roskakoriin.
+109	Poistetut muistiinpanot pysyvät roskakorissa, kunnes tyhjennät sen; sieltä palautat ne.
+110	Välilehdet ja jaettu näyttö
+111	Avatut muistiinpanot jäävät välilehdiksi yläreunaan (tabletilla ja PC:llä). Välilehden vieressä oleva kuvake avaa sen rinnakkain.
+112	Käsin kirjoittaminen
+113	Kelluva palkki kynineen: jokainen kynä näkyy omalla värillään ja alla oleva pallo näyttää paksuuden. Valitse kynä napauttamalla, napauta uudelleen tyyppiä, väriä, paksuutta ja (kohdassa Lisää vaihtoehtoja) peittävyyttä, painetta ja kallistusta varten; esikatselu näyttää vedon. Vedä sitä kahvasta; nuolipainike pienentää sen ympyräksi.
+114	Työkalupalkin ensimmäinen painike: käsi = sormi kirjoittaa; kynä = vain kynä kirjoittaa ja sormi vierittää ja zoomaa. Koskee kaikkia penaaleja. Heti kun käytät S Peniä, sormi siirtyy itsestään vierittämään.
+115	Lisää penaaleja
+116	Napauta penaalin alussa olevaa kirjainta: valitse tai luo eri penaaleja (esim. Muistiinpanot, Esitykset), S Pen -painike, vedon pehmennys ja onko penaali vaaka- vai pystysuunnassa. Ne synkronoituvat kaikille laitteille.
+117	Kynät
+118	Kuulakärkikynä, täytekynä, kalligrafiakynä, sivellin, tussi, lyijykynä, korostuskynä, teippi (peittää ja paljastuu napautuksella), laserosoitin, lasso ja pyyhekumi.
+119	”Vain kohdat, joiden yli kuljen” tai ”Koko vedon”: valitaan napauttamalla pyyhekumia uudelleen. Se pyyhkii vain valitulla tasolla.
+120	Vaihtaa pyyhekumiin, lassoon tai korostuskynään (penaali näyttää aktiivisen työkalun), tai kumoaa tai palaa edelliseen kynään. Toimii ”kun pidät sitä painettuna” (vaikka painaisit ennen arkin koskettamista) tai ”paina kerran / uudelleen”. Valitaan penaalissa tai kohdassa Asetukset → Kynä ja kirjoitus, jossa on myös testialue.
+121	Täydelliset muodot
+122	Piirrä muoto ja pidä kynä paikallaan: siitä tulee tarkka viiva, suorakulmio, kolmio tai ellipsi. Sitten voit siirtää kulmia ja nähdä kulmat ja pituudet.
+123	Piirrä silmukka vetojen ja kohteiden ympärille: valinta alkaa, kun suljet silmukan (tai melkein). Se ottaa myös sen, mihin kosket vain osittain (muutettavissa kohdassa Asetukset → Kynä ja kirjoitus). Sitten voit siirtää, muuttaa kokoa, kiertää, vaihtaa väriä, kopioida, monistaa, poistaa, lukea tekstin tai linkittää.
+124	Kumoa ja tee uudelleen
+125	Nuolet palkissa; eleillä kahden sormen napautus = kumoa, kolmen = tee uudelleen (muutettavissa Asetuksissa).
+126	Sivut ja arkit
+127	Muodot
+128	Loputon sivu, A6–A3, B5, B4, Letter, Legal, neliö, esitys 16:9 ja 4:3 tai oma, pysty tai vaaka. Kun kirjoitat viimeisen sivun viimeiseen neljännekseen, lisätään uusi.
+129	Arkit
+130	Tyhjä, viivoitettu, ruudutettu, pisteytetty, millimetripaperi, nuottiviivasto ja mallit (Cornell, tehtävät, tavat, lukujärjestys, päivä, viikko, jalkapallokenttä, McKinsey-menetelmä tosiasioineen / tulkintoineen / toimineen, Tokion yliopisto pisteviivoin). Arkin väri ei muutu teeman mukana.
+131	Sivupalkki pienoiskuvineen (lisää, siirrä, monista, poista) tai kaikkien sivujen ruudukko järjestelyyn vetämällä.
+132	Lisää tilaa oikealle tai alle, jotta voit kirjoittaa arkin reunan yli (kätevä PDF:ien vieressä), yhdelle tai kaikille sivuille.
+133	Kirjoita erillisille tasoille, jotka voit piilottaa tai muuttaa läpinäkyviksi, koko muistiinpanolle tai yhdelle sivulle.
+134	Kahdella sormella: zoomaus pysyy keskitettynä sormien väliin ja seuraa niitä, jos liikutat niitä; zoomatessa kirjoitus pysyy näkyvissä ja terävöityy heti, kun nostat sormet. Palkin prosenttiluvusta: 10 %:sta 1600 %:iin, suosikit ja zoomauksen lukitus.
+135	Työkalut
+136	Eniten käyttämäsi työkalut ovat palkissa; kaikki muut kohdassa ”Lisää” (⋯), ryhmittäin. Mitä palkkiin laitetaan ja mihin (ylös, alas, sivulle), valitaan kohdassa Asetukset → Työkalupalkki, laitekohtaisesti.
+137	Palkin suurennuslasi: kirjoita, mitä tarvitset (esim. ”viivain”, ”kaavio”, ”pyyhekumi”, ”allekirjoitus”), ja avaa se heti, kynät mukaan lukien.
+138	Linkki-työkalu: sivusto, video tai toinen muistiinpano, neljässä ulkoasussa: esikatselu (otsikko, tiivistelmä ja kuva, kuten Wikipediassa), painike, lyhyt linkki tai koko osoite.
+139	1, 2 tai 4 neljänneksellä. Vapaa, jotta piirrät funktion käsin, tai x- ja y-arvojen taulukolla, joista tulee pisteitä (myös viivalla yhdistettyinä); Tiedot-painike avaa taulukon uudelleen ja ”Sovita akselit tietoihin” säätää asteikon. Kynällä voit aina kirjoittaa sen päälle.

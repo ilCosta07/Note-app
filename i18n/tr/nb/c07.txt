@@ -1,0 +1,135 @@
+0	Slette «{0}»?
+1	Tidtakerne dine
+2	Min tidtaker
+3	Repetisjon
+4	Øvelser
+5	Lag en egen tidtaker
+6	Plassering
+7	Øverst
+8	Nederst
+9	Venstre
+10	Høyre
+11	I linjen
+12	Alltid for hånden, i denne rekkefølgen. Resten ligger under «Mer» (⋯). Gjelder bare på denne enheten.
+13	Flytt tidligere
+14	Flytt senere
+15	Fjern {0} fra linjen
+16	Linjen er tom: bare «Mer» er igjen.
+17	Kan legges til
+18	Legg {0} til i linjen
+19	Gjenopprett standardlinjen
+20	Velkommen til Note
+21	Håndskrevne og skrevne notater, PDF-er å kommentere, alt synkronisert på telefon, nettbrett og datamaskin. Jeg viser deg det viktigste på et minutt: du kan hoppe over når du vil.
+22	Knappen +
+23	Herfra lager du alt. «Hurtignotat» åpner straks et håndskrevet notat med favorittarket ditt; så Sjekkliste, «Nytt notat…» for å velge ark, tekst, mal eller kalender, og «Importer fil» for PDF-er, e-bøker, Word, PowerPoint og bilder.
+24	Mapper og notatbøker
+25	Lag mapper med farge, ikon og omslag, også inni hverandre (som notatbøker med seksjoner).
+26	Finn notater etter tittel, tekst, etiketter, PDF-tekst og håndskrift.
+27	Tema, ark for hurtignotat, penn eller finger, verktøylinje, sikkerhet og sikkerhetskopi. Under «Hjelp» finner du veiledningen til alle funksjoner og kan se denne innføringen igjen.
+28	Klar!
+29	Lag et håndskrevet notat: første gang viser jeg deg også pennalet og verktøyene.
+30	Pennalet
+31	Pennene dine, hver i sin farge; prikken under viser tykkelsen. Trykk på en penn for å velge den, og trykk igjen for type, farge og tykkelse. Dra det i håndtaket dit du vil; knappen med pilene gjør det om til en sirkel.
+32	Den første knappen i linjen avgjør om fingeren skriver (hånd), eller om bare pennen skriver og fingeren ruller og zoomer siden (penn). Hvordan skriver du på denne enheten?
+33	Forskjellige pennaler
+34	Trykk på bokstaven for å lage forskjellige pennaler (f.eks. Notater og Presentasjoner), velge hva S Pen-knappen gjør og hvor mye streken jevnes ut.
+35	Verktøylinjen
+36	Angre, gjør om, zoom og verktøyene du bruker mest. Trykk på prosenten for nøyaktig zoom og favoritter; med to fingre på siden zoomer du fra hvor du vil.
+37	Finner du ikke noe? Skriv navnet (f.eks. «linjal», «diagram», «viskelær») og åpne det med en gang.
+38	Alle de andre verktøyene, i grupper: sider, sett inn (lapper, bilder, lenker, koordinatsystem, signatur), mål (linjal, vinkelhake, gradskive), lupe, lesing og tidtaker. Hva som skal være i linjen, velger du i Innstillinger → Verktøylinje.
+39	PDF, bilde, Word eller tekst. Ved siden av menyen ⋯ med farge, etiketter, mappe, historikk og papirkurv.
+40	Tips
+41	Trykk med to fingre = angre, med tre = gjør om. Tegn en form og hold pennen i ro: den blir perfekt. Med lassoen (lukk sløyfen) flytter, skalerer og kopierer du. Lykke til med studiene!
+42	Fingeren ruller siden, håndflaten etterlater ingen merker
+43	Hopp over
+45	nettstedet svarte {0}
+46	fra nettleseren kan ikke nettsteder kopieres: bruk appen for Android eller Windows
+47	Forbereder sidene…
+48	one:{0} side å kommentere er lagt til på slutten av notatet.|other:{0} sider å kommentere er lagt til på slutten av notatet.
+49	Jeg klarer ikke å konvertere denne siden: 
+51	Åpne nettstedet
+52	Skriv på den
+53	Fjerne nettsiden fra notatet?
+54	Ingen
+55	Rød
+56	Oransje
+57	Gul
+58	Grønn
+59	Turkis
+60	Lilla
+61	Rosa
+63	Flere alternativer
+64	Nettside:
+65	Side {0}
+66	*({0} håndskrevne sider: eksporter dem til PDF for å se dem)*
+67	Ugyldig EPUB
+68	denne e-boken er beskyttet (DRM) og kan ikke åpnes
+69	ugyldig FB2-fil
+70	Bok
+71	Setter opp boken… kapittel {0} av {1}
+72	jeg fant ingen tekst i boken
+73	Åpner boken…
+74	jeg klarer ikke å lese denne Kindle-filen: 
+75	Denne boken bruker: {0}. Laste ned tegnene som trengs (ca. {1}, bare én gang, så blir de på enheten)?
+78	Nettside: {0}
+79	Del eller lagre
+80	Gresk, kyrillisk (russisk, ukrainsk, bulgarsk…), spesielle latinske bokstaver (polsk, tsjekkisk, tyrkisk, rumensk…) og vietnamesisk
+81	Armensk
+82	Georgisk
+83	Etiopisk (amharisk, tigrinja…)
+84	Forenklet kinesisk
+85	Tradisjonell kinesisk
+86	Japansk
+87	Koreansk
+88	nedlastingen mislyktes ({0})
+89	Laster ned alfabetet: {0} {1}
+90	Ingen handling
+91	Forrige verktøy
+92	Viskelær ↔ penn
+93	Vis / skjul linjen
+94	Lag og importer
+95	Knappen + → Hurtignotat: et håndskrevet notat med favorittarket ditt, klart med ett trykk. Arket velges i Innstillinger → Penn og skriving → Hurtignotat.
+96	Knappen + → Sjekkliste. Enter legger til et punkt, Slett på et tomt punkt fjerner det; fullførte punkter flyttes nederst.
+97	Knappen + → Nytt notat: håndskrevet med et annet format og ark, tekst, fra mal (handleliste, dagbok, referat, forelesning…) eller kalender med koblede år, måneder og uker.
+98	Knappen + → Importer fil: PDF, e-bøker (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-nettsider, Word, PowerPoint, bilder eller tekst. Appen gjenkjenner typen selv. E-bøker settes opp som en bok (A5-sider, kapitler, bilder) å lese, søke i, utheve og skrive på; DRM-beskyttede kan ikke åpnes. Bøker på gresk, kyrillisk, armensk, georgisk, etiopisk, kinesisk, japansk eller koreansk: appen spør om å laste ned bare tegnene den boken trenger (så blir de på enheten; administreres i Innstillinger → Utseende → Alfabeter). Arabisk, hebraisk, hindi, thai og lignende bruker enhetens skrifttyper og er søkbare.
+99	Del → Note (Android)
+100	Velg Del → Note i en annen app: PDF-er, bilder, tekst og lenker blir et notat. Modulen på startskjermen lager et notat på et øyeblikk.
+101	Organiser
+102	Mappeikonet med + øverst i listen (eller «Ny mappe» i sidepanelet på nettbrett). Hver mappe har farge, omslag og et ikon blant rundt 80, ordnet etter fag (skole, matte, naturfag, språk, historie, kunst, IT…). Den kan inneholde undermapper (seksjoner). Fra ⋮ redigerer eller sletter du den (notatene går ikke tapt).
+103	Notatliste
+104	Filtre Alle, Håndskrevne, Tekst og PDF; sortering etter endring, oppretting eller tittel; rutenett eller kompakt liste. På nettbrett i liggende format er det til venstre en linje med alle mapper, etiketter og papirkurven.
+105	I notatet: menyen ⋯ → Etiketter, skriv så en etikett. I listen blir etiketter filtre; med palettikonet gir du dem farge og ikon.
+106	Søk
+107	Søker i tittel, tekst, etiketter, PDF-tekst og (på Android) håndskrift.
+108	I notatet, menyen ⋯ øverst til høyre: Fest øverst, Farge, Etiketter, Flytt til mappe, Personvern, Versjonslogg og Flytt til papirkurven.
+109	Slettede notater blir liggende i papirkurven til du tømmer den; derfra gjenoppretter du dem.
+110	Faner og delt skjerm
+111	Åpne notater blir værende som faner øverst (på nettbrett og PC). Ikonet ved en fane åpner den ved siden av.
+112	Skrive for hånd
+113	Den flytende linjen med pennene: hver penn er tegnet i sin farge, og prikken under viser tykkelsen. Trykk på en penn for å velge den, trykk igjen for type, farge, tykkelse og (under Flere alternativer) dekkevne, trykk og helning; en forhåndsvisning viser streken. Dra den i håndtaket; knappen med pilene gjør den om til en sirkel.
+114	Verktøylinjens første knapp: hånd = fingeren skriver; penn = bare pennen skriver, og fingeren ruller og zoomer. Gjelder alle pennaler. Så snart du bruker S Pen, bytter fingeren selv til rulling.
+115	Flere pennaler
+116	Trykk på bokstaven i starten av pennalet: velg eller lag forskjellige pennaler (f.eks. Notater, Presentasjoner), S Pen-knappen, hvor mye streken jevnes ut og om pennalet er vannrett eller loddrett. De synkroniseres på alle enheter.
+117	Penner
+118	Kulepenn, fyllepenn, kalligrafipenn, pensel, tusj, blyant, merkepenn, teip (dekker og avdekkes med et trykk), laserpeker, lasso og viskelær.
+119	«Bare der jeg går over» eller «Hele streken»: velges ved å trykke på viskelæret igjen. Det visker bare på det valgte laget.
+120	Bytter til viskelær, lasso eller merkepenn (pennalet viser det aktive verktøyet), eller angrer eller går tilbake til forrige penn. Virker «mens du holder den inne» (også om du trykker før du berører arket) eller «trykk én gang / igjen». Velges i pennalet eller i Innstillinger → Penn og skriving, der det også er et testfelt.
+121	Perfekte former
+122	Tegn en form og hold pennen i ro: den blir en nøyaktig linje, et rektangel, en trekant eller en ellipse. Deretter kan du flytte hjørnene og se vinkler og lengder.
+123	Tegn en sløyfe rundt streker og objekter: markeringen starter når du lukker sløyfen (eller nesten). Den tar også det du bare delvis berører (kan endres i Innstillinger → Penn og skriving). Deretter kan du flytte, skalere, rotere, endre farge, kopiere, duplisere, slette, lese teksten eller koble.
+124	Angre og gjør om
+125	Piler i linjen; med bevegelser trykk med to fingre = angre, med tre = gjør om (kan endres i Innstillinger).
+126	Sider og ark
+127	Formater
+128	Uendelig side, A6–A3, B5, B4, Letter, Legal, kvadratisk, presentasjon 16:9 og 4:3 eller eget, stående eller liggende. Når du skriver i den siste fjerdedelen av den siste siden, legges en ny til.
+129	Ark
+130	Blankt, linjert, rutet, prikket, millimeterpapir, notelinjer og maler (Cornell, gjøremål, vaner, timeplan, dag, uke, fotballbane, McKinsey-metoden med fakta / tolkning / tiltak, Tokyo universitet med prikkede linjer). Arkets farge endres ikke med temaet.
+131	Sidepanel med miniatyrer (legg til, flytt, dupliser, slett) eller et rutenett med alle sider for å omorganisere dem ved å dra.
+132	Legger til plass til høyre eller under for å skrive forbi arkets kant (praktisk ved siden av PDF-er), på én side eller på alle.
+133	Skriv på separate lag som du kan skjule eller gjøre gjennomsiktige, for hele notatet eller én side.
+134	Med to fingre: zoomen holder seg sentrert mellom fingrene og følger dem hvis du flytter dem; mens du zoomer er skriften synlig og blir skarp igjen så snart du løfter fingrene. Fra prosenten i linjen: fra 10 % til 1600 %, favoritter og zoomlås.
+135	Verktøy
+136	Verktøyene du bruker mest, er i linjen; alle de andre under «Mer» (⋯), i grupper. Hva som skal i linjen og hvor (øverst, nederst, på siden), velger du i Innstillinger → Verktøylinje, for hver enhet.
+137	Lupen i linjen: skriv hva du trenger (f.eks. «linjal», «diagram», «viskelær», «signatur») og åpne det med en gang, penner inkludert.
+138	Verktøyet Lenke: et nettsted, en video eller et annet notat, i fire utseender: forhåndsvisning (tittel, sammendrag og bilde, som Wikipedia), knapp, kort lenke eller full adresse.
+139	Med 1, 2 eller 4 kvadranter. Fritt, for å tegne funksjonen for hånd, eller med en tabell med x- og y-verdier som blir punkter (også forbundet med en linje); knappen Data åpner tabellen igjen, og «Tilpass aksene til dataene» justerer skalaen. Du kan alltid skrive på det med pennen.

@@ -1,0 +1,135 @@
+0	Slet “{0}”?
+1	Dine timere
+2	Min timer
+3	Repetition
+4	Øvelser
+5	Opret en egen timer
+6	Placering
+7	Øverst
+8	Nederst
+9	Venstre
+10	Højre
+11	I linjen
+12	Altid lige ved hånden, i denne rækkefølge. Resten ligger under “Mere” (⋯). Gælder kun på denne enhed.
+13	Flyt tidligere
+14	Flyt senere
+15	Fjern {0} fra linjen
+16	Linjen er tom: kun “Mere” er tilbage.
+17	Kan tilføjes
+18	Føj {0} til linjen
+19	Gendan standardlinjen
+20	Velkommen til Note
+21	Håndskrevne og skrevne noter, PDF’er at kommentere, alt synkroniseret på telefon, tablet og computer. Jeg viser dig det vigtigste på et minut: du kan springe over, når du vil.
+22	Knappen +
+23	Herfra opretter du alt. “Hurtig note” åbner straks en håndskrevet note med dit yndlingsark; så Tjekliste, “Ny note…” for at vælge ark, tekst, skabelon eller kalender, og “Importér fil” til PDF’er, e-bøger, Word, PowerPoint og billeder.
+24	Mapper og hæfter
+25	Opret mapper med farve, ikon og forside, også inde i hinanden (som hæfter med sektioner).
+26	Find noter efter titel, tekst, etiketter, PDF-tekst og håndskrift.
+27	Tema, ark til hurtig note, pen eller finger, værktøjslinje, sikkerhed og sikkerhedskopi. Under “Hjælp” finder du guiden til alle funktioner og kan se denne introduktion igen.
+28	Klar!
+29	Opret en håndskrevet note: første gang viser jeg dig også penalhuset og værktøjerne.
+30	Penalhuset
+31	Dine penne, hver i sin farve; prikken nedenunder viser tykkelsen. Tryk på en pen for at vælge den, og tryk igen for type, farve og tykkelse. Træk det i håndtaget, hvorhen du vil; knappen med pilene gør det til en cirkel.
+32	Den første knap i linjen bestemmer, om fingeren skriver (hånd), eller om kun pennen skriver og fingeren ruller og zoomer siden (pen). Hvordan skriver du på denne enhed?
+33	Forskellige penalhuse
+34	Tryk på bogstavet for at oprette forskellige penalhuse (f.eks. Noter og Præsentationer), vælge, hvad S Pen-knappen gør, og hvor meget stregen udjævnes.
+35	Værktøjslinjen
+36	Fortryd, annullér fortryd, zoom og de værktøjer, du bruger mest. Tryk på procenttallet for præcis zoom og favoritter; med to fingre på siden zoomer du ind, hvor du vil.
+37	Kan du ikke finde noget? Skriv navnet (f.eks. “lineal”, “diagram”, “viskelæder”), og åbn det med det samme.
+38	Alle de andre værktøjer, i grupper: sider, indsæt (sedler, billeder, links, koordinatsystem, underskrift), mål (lineal, tegnetrekant, vinkelmåler), lup, læsning og timer. Hvad der skal blive i linjen, vælger du i Indstillinger → Værktøjslinje.
+39	PDF, billede, Word eller tekst. Ved siden af menuen ⋯ med farve, etiketter, mappe, historik og papirkurv.
+40	Tips
+41	Tryk med to fingre = fortryd, med tre = annullér fortryd. Tegn en form, og hold pennen stille: den bliver perfekt. Med lassoen (luk sløjfen) flytter, skalerer og kopierer du. God læselyst!
+42	Fingeren ruller siden, håndfladen efterlader ingen mærker
+43	Spring over
+45	webstedet svarede {0}
+46	fra browseren kan websteder ikke kopieres: brug appen til Android eller Windows
+47	Forbereder siderne…
+48	one:{0} side til kommentering tilføjet sidst i noten.|other:{0} sider til kommentering tilføjet sidst i noten.
+49	Jeg kan ikke konvertere denne side: 
+51	Åbn webstedet
+52	Skriv på den
+53	Fjern websiden fra noten?
+54	Ingen
+55	Rød
+56	Orange
+57	Gul
+58	Grøn
+59	Turkis
+60	Lilla
+61	Lyserød
+63	Flere muligheder
+64	Webside:
+65	Side {0}
+66	*({0} håndskrevne sider: eksportér dem til PDF for at se dem)*
+67	Ugyldig EPUB
+68	denne e-bog er beskyttet (DRM) og kan ikke åbnes
+69	ugyldig FB2-fil
+70	Bog
+71	Sætter bogen op… kapitel {0} af {1}
+72	jeg fandt ingen tekst i bogen
+73	Åbner bogen…
+74	jeg kan ikke læse denne Kindle-fil: 
+75	Denne bog bruger: {0}. Download de nødvendige tegn (ca. {1}, kun én gang, derefter bliver de på enheden)?
+78	Webside: {0}
+79	Del eller gem
+80	Græsk, kyrillisk (russisk, ukrainsk, bulgarsk…), særlige latinske bogstaver (polsk, tjekkisk, tyrkisk, rumænsk…) og vietnamesisk
+81	Armensk
+82	Georgisk
+83	Etiopisk (amharisk, tigrinya…)
+84	Forenklet kinesisk
+85	Traditionelt kinesisk
+86	Japansk
+87	Koreansk
+88	download mislykkedes ({0})
+89	Downloader alfabetet: {0} {1}
+90	Ingen handling
+91	Forrige værktøj
+92	Viskelæder ↔ pen
+93	Vis / skjul linjen
+94	Opret og importér
+95	Knappen + → Hurtig note: en håndskrevet note med dit yndlingsark, klar med ét tryk. Arket vælges i Indstillinger → Pen og skrivning → Hurtig note.
+96	Knappen + → Tjekliste. Enter tilføjer et punkt, Slet på et tomt punkt fjerner det; færdige punkter flyttes ned til sidst.
+97	Knappen + → Ny note: håndskrevet med et andet format og ark, tekst, fra skabelon (indkøbsliste, dagbog, referat, forelæsning…) eller kalender med forbundne år, måneder og uger.
+98	Knappen + → Importér fil: PDF, e-bøger (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-websider, Word, PowerPoint, billeder eller tekst. Appen genkender selv typen. E-bøger sættes op som en bog (A5-sider, kapitler, billeder) at læse, søge i, fremhæve og skrive på; DRM-beskyttede kan ikke åbnes. Bøger på græsk, kyrillisk, armensk, georgisk, etiopisk, kinesisk, japansk eller koreansk: appen spørger, om den skal downloade kun de tegn, bogen har brug for (derefter bliver de på enheden; administreres i Indstillinger → Udseende → Alfabeter). Arabisk, hebraisk, hindi, thai og lignende bruger enhedens skrifttyper og kan søges i.
+99	Del → Note (Android)
+100	Vælg Del → Note i en anden app: PDF’er, billeder, tekst og links bliver til en note. Widgetten på startskærmen opretter en note i en håndevending.
+101	Organisér
+102	Mappeikonet med + øverst i listen (eller “Ny mappe” i sidepanelet på tablet). Hver mappe har farve, forside og et ikon blandt ca. 80, ordnet efter fag (skole, matematik, naturfag, sprog, historie, kunst, it…). Den kan indeholde undermapper (sektioner). Fra ⋮ redigerer eller sletter du den (noterne går ikke tabt).
+103	Noteliste
+104	Filtre Alle, Håndskrevne, Tekst og PDF; sortering efter ændring, oprettelse eller titel; gitter- eller kompakt listevisning. På tablet i liggende format er der til venstre en bjælke med alle mapper, etiketter og papirkurven.
+105	I noten: menuen ⋯ → Etiketter, skriv så en etiket. I listen bliver etiketter til filtre; med paletikonet giver du dem farve og ikon.
+106	Søgning
+107	Søger i titel, tekst, etiketter, PDF-tekst og (på Android) håndskrift.
+108	I noten, menuen ⋯ øverst til højre: Fastgør øverst, Farve, Etiketter, Flyt til mappe, Privatliv, Versionshistorik og Flyt til papirkurv.
+109	Slettede noter bliver i papirkurven, til du tømmer den; derfra gendanner du dem.
+110	Faner og delt skærm
+111	Åbne noter bliver som faner øverst (på tablet og pc). Ikonet ved en fane åbner den ved siden af.
+112	Skriv i hånden
+113	Den svævende bjælke med pennene: hver pen er tegnet i sin farve, og prikken nedenunder viser tykkelsen. Tryk på en pen for at vælge den, tryk igen for type, farve, tykkelse og (under Flere muligheder) uigennemsigtighed, tryk og hældning; en forhåndsvisning viser stregen. Træk den i håndtaget; knappen med pilene gør den til en cirkel.
+114	Værktøjslinjens første knap: hånd = fingeren skriver; pen = kun pennen skriver, og fingeren ruller og zoomer. Gælder alle penalhuse. Så snart du bruger S Pen, skifter fingeren selv til rulning.
+115	Flere penalhuse
+116	Tryk på bogstavet i starten af penalhuset: vælg eller opret forskellige penalhuse (f.eks. Noter, Præsentationer), S Pen-knappen, hvor meget stregen udjævnes, og om penalhuset er vandret eller lodret. De synkroniseres på alle enheder.
+117	Penne
+118	Kuglepen, fyldepen, kalligrafipen, pensel, tusch, blyant, overstregningspen, tape (dækker og afsløres med et tryk), laserpointer, lasso og viskelæder.
+119	“Kun hvor jeg kører hen” eller “Hele stregen”: vælges ved at trykke på viskelæderet igen. Det visker kun ud på det valgte lag.
+120	Skifter til viskelæder, lasso eller overstregningspen (penalhuset viser det aktive værktøj), eller fortryder eller går tilbage til den forrige pen. Virker “mens du holder den nede” (også hvis du trykker, før du rører arket) eller “tryk én gang / igen”. Vælges i penalhuset eller i Indstillinger → Pen og skrivning, hvor der også er et testfelt.
+121	Perfekte former
+122	Tegn en form, og hold pennen stille: den bliver til en præcis linje, et rektangel, en trekant eller en ellipse. Derefter kan du flytte hjørnerne og se vinkler og længder.
+123	Tegn en sløjfe rundt om streger og objekter: markeringen starter, når du lukker sløjfen (eller næsten). Den tager også det, du kun delvist rører (kan ændres i Indstillinger → Pen og skrivning). Derefter kan du flytte, skalere, rotere, skifte farve, kopiere, duplikere, slette, læse teksten eller forbinde.
+124	Fortryd og annullér fortryd
+125	Pile i linjen; med bevægelser tryk med to fingre = fortryd, med tre = annullér fortryd (kan ændres i Indstillinger).
+126	Sider og ark
+127	Formater
+128	Uendelig side, A6–A3, B5, B4, Letter, Legal, kvadratisk, præsentation 16:9 og 4:3 eller eget, stående eller liggende. Når du skriver i den sidste fjerdedel af den sidste side, tilføjes en ny.
+129	Ark
+130	Blankt, linjeret, ternet, prikket, millimeterpapir, nodesystem og skabeloner (Cornell, opgaver, vaner, skema, dag, uge, fodboldbane, McKinsey-metoden med fakta / fortolkning / handlinger, Tokyo Universitet med prikkede linjer). Arkets farve ændres ikke med temaet.
+131	Sidepanel med miniaturer (tilføj, flyt, duplikér, slet) eller et gitter med alle sider til at omarrangere ved at trække.
+132	Tilføjer plads til højre eller nedenunder for at skrive ud over arkets kant (praktisk ved siden af PDF’er), på én side eller på alle.
+133	Skriv på separate lag, som du kan skjule eller gøre gennemsigtige, for hele noten eller én side.
+134	Med to fingre: zoomen forbliver centreret mellem fingrene og følger dem, hvis du flytter dem; mens du zoomer, er skriften synlig og bliver skarp igen, så snart du løfter fingrene. Fra procenttallet i linjen: fra 10 % til 1600 %, favoritter og zoomlås.
+135	Værktøjer
+136	De værktøjer, du bruger mest, er i linjen; alle de andre under “Mere” (⋯), i grupper. Hvad der skal være i linjen og hvor (øverst, nederst, i siden), vælger du i Indstillinger → Værktøjslinje, for hver enhed.
+137	Luppen i linjen: skriv, hvad du skal bruge (f.eks. “lineal”, “diagram”, “viskelæder”, “underskrift”), og åbn det med det samme, penne inklusive.
+138	Værktøjet Link: et websted, en video eller en anden note, i fire udseender: forhåndsvisning (titel, resumé og billede, som Wikipedia), knap, kort link eller fuld adresse.
+139	Med 1, 2 eller 4 kvadranter. Frit, så du tegner funktionen i hånden, eller med en tabel med x- og y-værdier, der bliver til punkter (også forbundet med en linje); knappen Data åbner tabellen igen, og “Tilpas akserne til data” justerer skalaen. Du kan altid skrive på det med pennen.
