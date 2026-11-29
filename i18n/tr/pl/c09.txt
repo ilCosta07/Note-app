@@ -1,0 +1,127 @@
+0	Bezpieczny folder zablokowany
+1	Otwórz bezpieczny folder
+2	Odcisk palca nieskonfigurowany
+3	Jasny
+4	Ciemny
+5	Grafit
+6	Lawenda
+7	Piasek
+8	Wino
+9	Wyłączony
+10	Lekki
+11	Średni
+12	Gwiazdka
+13	Serce
+14	Błąd
+15	Ważne
+16	Pytanie
+17	Pomysł
+18	Pinezka
+19	Chorągiewka
+20	Strzałka
+21	Termin
+22	Uśmiech
+23	Pilne
+24	Cel
+25	Temat
+26	Podsumowanie
+27	Śledzenie nawyków
+28	Priorytet
+29	Data
+30	Kluczowe pytanie / problem do rozwiązania
+31	Interpretacja
+32	Działania
+33	Wniosek (w jednym zdaniu)
+34	Moje wyjaśnienia
+35	Lista zakupów
+36	Zakupy
+37	Dziennik
+38	Jak minął dzień:⏎⏎
+39	Za co jestem wdzięczny:⏎⏎
+40	Protokół spotkania
+41	Spotkanie — {0}
+42	Uczestnicy:⏎⏎Tematy:⏎⏎Decyzje:⏎
+43	Plan tygodnia
+44	Weekend
+45	Analiza — {0}
+46	Zeszyt Uniwersytetu Tokijskiego
+47	Lekcja — {0}
+48	Notatki z wykładu
+49	Standardowa
+50	Bardzo czytelna
+51	Zaokrąglona
+52	Elegancka
+53	Odręczna
+54	Maszynowa
+55	Rozpoznawanie pisma odręcznego działa w aplikacji na Androida.
+56	Pomodoro
+57	Pomodoro extra
+58	Skupienie (50/10)
+59	Głęboka praca (90/20)
+60	Podstawowe
+61	Pióro/palec
+62	Arkusz
+63	Poszerz
+64	Wykres
+65	Pomiar
+66	Nauka i widok
+67	Okno
+68	Tekst PDF
+69	Zakreślenia
+70	Lupa
+71	Czytanie
+72	Minutnik
+73	Włoski
+74	Angielski
+75	Hiszpański (Hiszpania)
+76	Francuski
+77	Niemiecki
+78	Portugalski (Portugalia)
+79	Niderlandzki
+80	Polski
+81	Rumuński
+82	Czeski
+83	Słowacki
+84	Węgierski
+85	Szwedzki
+86	Duński
+87	Norweski
+88	Fiński
+89	Islandzki
+90	Grecki
+91	Bułgarski
+92	Chorwacki
+93	Bośniacki
+94	Serbski
+95	Słoweński
+96	Macedoński
+97	Albański
+98	Ukraiński
+99	Białoruski
+100	Rosyjski
+101	Litewski
+102	Łotewski
+103	Estoński
+104	Irlandzki
+105	Maltański
+106	Kataloński
+107	Baskijski
+108	Galicyjski
+109	Turecki
+110	Hindi
+111	Bengalski
+112	Tamilski
+113	Urdu
+114	Indonezyjski
+115	Malajski
+116	Filipiński
+117	Tajski
+118	Wietnamski
+119	Arabski
+120	Perski
+121	Hebrajski
+122	Hiszpański (Ameryka Łacińska)
+123	Portugalski (Brazylia)
+124	Europa
+125	Azja i Bliski Wschód
+126	Ameryki

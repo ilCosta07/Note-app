@@ -1,0 +1,4 @@
+0	1 submap
+1	{0} submappen
+2	 en 
+3	De inhoud ({0}) gaat {1}: er wordt geen notitie verwijderd.

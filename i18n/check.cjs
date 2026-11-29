@@ -8,7 +8,7 @@ const DIR = path.join(__dirname, 'chunks'), TR = path.join(__dirname, 'tr');
 // Keys that are no longer used in the code (sentence pieces replaced by whole sentences).
 const OBSOLETE = { c02: [13, 14, 15, 16, 18, 36, 46, 112, 113, 114, 116, 117, 132], c03: [35, 44, 47, 48, 49, 51, 100], c06: [48, 49, 50, 51, 52, 53, 54, 55, 124], c07: [44, 50, 62, 76, 77], c10: [1, 5, 7, 9, 10] };
 // Findings checked by hand and correct as they are (language:block#index).
-const OK = new Set(['es:c03#116', 'es:c03#117', 'es-419:c03#116', 'es-419:c03#117', 'mt:c03#135', 'be:c06#41', 'uk:c06#41', 'es:c09#57', 'es-419:c09#57', 'pt:c09#57', 'pt-BR:c09#57']);
+const OK = new Set(['es:c03#116', 'es:c03#117', 'es-419:c03#116', 'es-419:c03#117', 'mt:c03#135', 'be:c06#41', 'uk:c06#41', 'es:c09#57', 'es-419:c09#57', 'pt:c09#57', 'pt-BR:c09#57', 'pl:c09#57']);
 const RTL = ['ar', 'fa', 'he', 'ur'];
 // Alphabet expected for the letters of each language (Latin words such as PDF, Word, S Pen are allowed anyway).
 const SCRIPT = {

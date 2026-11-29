@@ -1,0 +1,2 @@
+0	{0} · opgeslagen op {1}
+1	De lettertypen kunnen niet worden gedownload ({0}). Het boek opent toch, maar sommige letters worden vervangen door ‘?’.

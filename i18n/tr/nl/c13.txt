@@ -1,0 +1,4 @@
+0	1 sectie
+1	{0} secties
+2	‘{0}’ hernoemen
+3	Zonder adres leidt de link naar de gekopieerde notitie: ‘{0}’.

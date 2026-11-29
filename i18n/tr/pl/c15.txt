@@ -1,0 +1,2 @@
+0	{0} · zapisano {1}
+1	Nie można pobrać czcionek ({0}). Książka i tak się otworzy, ale niektóre litery zostaną zastąpione przez „?”.

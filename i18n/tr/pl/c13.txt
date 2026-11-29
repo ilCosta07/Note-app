@@ -1,0 +1,4 @@
+0	1 sekcja
+1	one:{0} sekcja|few:{0} sekcje|many:{0} sekcji|other:{0} sekcji
+2	Zmień nazwę „{0}”
+3	Bez adresu link prowadzi do skopiowanej notatki: „{0}”.

@@ -1,0 +1,2 @@
+0	Open in het project {0}, plak het script hieronder en druk op {1}.
+1	Kopieer in {0} het projectadres en de {1}-sleutel en plak ze hier.

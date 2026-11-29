@@ -1,0 +1,127 @@
+0	Beveiligde map vergrendeld
+1	Beveiligde map openen
+2	Vingerafdruk niet ingesteld
+3	Licht
+4	Donker
+5	Grafiet
+6	Lavendel
+7	Zand
+8	Wijnrood
+9	Uit
+10	Licht
+11	Gemiddeld
+12	Ster
+13	Hart
+14	Fout
+15	Belangrijk
+16	Vraag
+17	Idee
+18	Punaise
+19	Vlaggetje
+20	Pijl
+21	Deadline
+22	Glimlach
+23	Dringend
+24	Doel
+25	Onderwerp
+26	Samenvatting
+27	Gewoontetracker
+28	Prioriteit
+29	Datum
+30	Kernvraag / op te lossen probleem
+31	Interpretatie
+32	Acties
+33	Conclusie (in één zin)
+34	Mijn uitleg
+35	Boodschappenlijst
+36	Boodschappen
+37	Dagboek
+38	Hoe ging het vandaag:⏎⏎
+39	Waar ik dankbaar voor ben:⏎⏎
+40	Notulen vergadering
+41	Vergadering — {0}
+42	Aanwezigen:⏎⏎Onderwerpen:⏎⏎Besluiten:⏎
+43	Weekplanning
+44	Weekend
+45	Analyse — {0}
+46	Schrift Universiteit van Tokio
+47	Les — {0}
+48	College-aantekeningen
+49	Standaard
+50	Zeer leesbaar
+51	Afgerond
+52	Elegant
+53	Handgeschreven
+54	Typemachine
+55	Handschriftherkenning werkt in de Android-app.
+56	Pomodoro
+57	Extra pomodoro
+58	Concentratie (50/10)
+59	Diep werk (90/20)
+60	Basis
+61	Pen/vinger
+62	Vel
+63	Uitbreiden
+64	Grafiek
+65	Meten
+66	Studie en weergave
+67	Venster
+68	Pdf-tekst
+69	Markeringen
+70	Vergrootglas
+71	Lezen
+72	Timer
+73	Italiaans
+74	Engels
+75	Spaans (Spanje)
+76	Frans
+77	Duits
+78	Portugees (Portugal)
+79	Nederlands
+80	Pools
+81	Roemeens
+82	Tsjechisch
+83	Slowaaks
+84	Hongaars
+85	Zweeds
+86	Deens
+87	Noors
+88	Fins
+89	IJslands
+90	Grieks
+91	Bulgaars
+92	Kroatisch
+93	Bosnisch
+94	Servisch
+95	Sloveens
+96	Macedonisch
+97	Albanees
+98	Oekraïens
+99	Wit-Russisch
+100	Russisch
+101	Litouws
+102	Lets
+103	Ests
+104	Iers
+105	Maltees
+106	Catalaans
+107	Baskisch
+108	Galicisch
+109	Turks
+110	Hindi
+111	Bengaals
+112	Tamil
+113	Urdu
+114	Indonesisch
+115	Maleis
+116	Filipijns
+117	Thai
+118	Vietnamees
+119	Arabisch
+120	Perzisch
+121	Hebreeuws
+122	Spaans (Latijns-Amerika)
+123	Portugees (Brazilië)
+124	Europa
+125	Azië en Midden-Oosten
+126	Amerika
