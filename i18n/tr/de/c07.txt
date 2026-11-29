@@ -1,0 +1,135 @@
+0	„{0}“ löschen?
+1	Deine Timer
+2	Mein Timer
+3	Wiederholung
+4	Übungen
+5	Eigenen Timer erstellen
+6	Position
+7	Oben
+8	Unten
+9	Links
+10	Rechts
+11	In der Leiste
+12	Immer zur Hand, in dieser Reihenfolge. Der Rest ist unter „Mehr“ (⋯). Gilt nur auf diesem Gerät.
+13	Nach vorn
+14	Nach hinten
+15	{0} aus der Leiste entfernen
+16	Die Leiste ist leer: Es bleibt nur „Mehr“.
+17	Hinzufügen
+18	{0} zur Leiste hinzufügen
+19	Standardleiste wiederherstellen
+20	Willkommen bei Note
+21	Handschriftliche und getippte Notizen, PDFs zum Kommentieren, alles synchron auf Handy, Tablet und Computer. Ich zeige dir das Wichtigste in einer Minute: Du kannst jederzeit überspringen.
+22	Die Taste +
+23	Von hier aus erstellst du alles. „Schnelle Notiz“ öffnet sofort eine handschriftliche Notiz mit deinem Lieblingsblatt; dann Checkliste, „Neue Notiz…“ zur Wahl von Blatt, Text, Vorlage oder Kalender, und „Datei importieren“ für PDFs, E-Books, Word, PowerPoint und Bilder.
+24	Ordner und Hefte
+25	Erstelle Ordner mit Farbe, Symbol und Titelbild, auch ineinander (wie Hefte mit Abschnitten).
+26	Finde Notizen über Titel, Text, Schlagwörter, PDF-Text und Handschrift.
+27	Design, Blatt der schnellen Notiz, Stift oder Finger, Werkzeugleiste, Sicherheit und Sicherung. Unter „Hilfe“ findest du die Anleitung zu allen Funktionen und kannst dieses Tutorial noch einmal ansehen.
+28	Fertig!
+29	Erstelle eine handschriftliche Notiz: Beim ersten Mal zeige ich dir auch das Federmäppchen und die Werkzeuge.
+30	Das Federmäppchen
+31	Deine Stifte, jeder in seiner Farbe; der Punkt darunter zeigt die Stärke. Tippe auf einen Stift, um ihn zu wählen, und noch einmal für Art, Farbe und Stärke. Zieh es am Griff, wohin du willst; die Taste mit den Pfeilen verkleinert es zu einem Kreis.
+32	Die erste Taste der Leiste entscheidet, ob der Finger schreibt (Hand) oder nur der Stift schreibt und der Finger die Seite scrollt und zoomt (Stift). Wie schreibst du auf diesem Gerät?
+33	Verschiedene Federmäppchen
+34	Tippe auf den Buchstaben, um verschiedene Federmäppchen anzulegen (z. B. Notizen und Präsentationen), festzulegen, was die S-Pen-Taste tut, und wie stark der Strich geglättet wird.
+35	Die Werkzeugleiste
+36	Rückgängig, Wiederholen, Zoom und die Werkzeuge, die du am meisten nutzt. Tippe auf die Prozentzahl für genauen Zoom und Favoriten; mit zwei Fingern auf der Seite zoomst du von jeder Stelle aus.
+37	Du findest etwas nicht? Schreib den Namen (z. B. „Lineal“, „Diagramm“, „Radierer“) und öffne es sofort.
+38	Alle anderen Werkzeuge, nach Gruppen: Seiten, Einfügen (Haftnotizen, Bilder, Links, Koordinatensystem, Unterschrift), Messen (Lineal, Geodreieck, Winkelmesser), Lupe, Lesen und Timer. Was in der Leiste bleibt, wählst du unter Einstellungen → Werkzeugleiste.
+39	PDF, Bild, Word oder Text. Daneben das Menü ⋯ mit Farbe, Schlagwörtern, Ordner, Verlauf und Papierkorb.
+40	Tipps
+41	Tippen mit zwei Fingern = rückgängig, mit drei = wiederholen. Zeichne eine Form und halte den Stift still: Sie wird perfekt. Mit dem Lasso (Schleife schließen) verschiebst, skalierst und kopierst du. Viel Erfolg beim Lernen!
+42	Der Finger scrollt die Seite, die Handfläche hinterlässt keine Spuren
+43	Überspringen
+45	die Website antwortete {0}
+46	im Browser lassen sich Websites nicht kopieren: nutze die App für Android oder Windows
+47	Seiten werden vorbereitet…
+48	one:{0} Seite zum Kommentieren am Ende der Notiz hinzugefügt.|other:{0} Seiten zum Kommentieren am Ende der Notiz hinzugefügt.
+49	Diese Seite lässt sich nicht umwandeln: 
+51	Website öffnen
+52	Darauf schreiben
+53	Die Webseite aus der Notiz entfernen?
+54	Keine
+55	Rot
+56	Orange
+57	Gelb
+58	Grün
+59	Türkis
+60	Lila
+61	Rosa
+63	Weitere Optionen
+64	Webseite:
+65	Seite {0}
+66	*({0} handschriftliche Seiten: exportiere sie als PDF, um sie zu sehen)*
+67	Ungültiges EPUB
+68	dieses E-Book ist geschützt (DRM) und lässt sich nicht öffnen
+69	ungültige FB2-Datei
+70	Buch
+71	Buch wird gesetzt… Kapitel {0} von {1}
+72	im Buch wurde kein Text gefunden
+73	Buch wird geöffnet…
+74	diese Kindle-Datei lässt sich nicht lesen: 
+75	Dieses Buch verwendet: {0}. Die nötigen Zeichen herunterladen (etwa {1}, nur einmal, danach bleiben sie auf dem Gerät)?
+78	Webseite: {0}
+79	Teilen oder speichern
+80	Griechisch, Kyrillisch (Russisch, Ukrainisch, Bulgarisch…), besondere lateinische Buchstaben (Polnisch, Tschechisch, Türkisch, Rumänisch…) und Vietnamesisch
+81	Armenisch
+82	Georgisch
+83	Äthiopisch (Amharisch, Tigrinya…)
+84	Vereinfachtes Chinesisch
+85	Traditionelles Chinesisch
+86	Japanisch
+87	Koreanisch
+88	Download fehlgeschlagen ({0})
+89	Alphabet wird geladen: {0} {1}
+90	Keine Aktion
+91	Vorheriges Werkzeug
+92	Radierer ↔ Stift
+93	Leiste ein-/ausblenden
+94	Erstellen und importieren
+95	Taste + → Schnelle Notiz: eine handschriftliche Notiz mit deinem Lieblingsblatt, mit einem Tippen bereit. Das Blatt wählst du unter Einstellungen → Stift und Schreiben → Schnelle Notiz.
+96	Taste + → Checkliste. Eingabe fügt einen Punkt hinzu, Löschen auf einem leeren Punkt entfernt ihn; erledigte Punkte rutschen nach unten.
+97	Taste + → Neue Notiz: handschriftlich mit anderem Format und Blatt, als Text, aus einer Vorlage (Einkaufsliste, Tagebuch, Protokoll, Vorlesung…) oder als Kalender mit verknüpften Jahren, Monaten und Wochen.
+98	Taste + → Datei importieren: PDF, E-Books (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-Webseiten, Word, PowerPoint, Bilder oder Text. Die App erkennt den Typ selbst. E-Books werden wie ein Buch gesetzt (A5-Seiten, Kapitel, Bilder) zum Lesen, Suchen, Markieren und Beschreiben; DRM-geschützte lassen sich nicht öffnen. Bücher auf Griechisch, Kyrillisch, Armenisch, Georgisch, Äthiopisch, Chinesisch, Japanisch oder Koreanisch: Die App bietet an, nur die Zeichen zu laden, die dieses Buch braucht (danach bleiben sie auf dem Gerät; verwaltet unter Einstellungen → Darstellung → Alphabete). Arabisch, Hebräisch, Hindi, Thai und Ähnliche nutzen die Schriften des Geräts und bleiben durchsuchbar.
+99	Teilen → Note (Android)
+100	Wähle in einer anderen App Teilen → Note: PDFs, Bilder, Text und Links werden zu einer Notiz. Das Widget auf dem Startbildschirm erstellt im Nu eine Notiz.
+101	Ordnen
+102	Ordnersymbol mit + oben in der Liste (oder „Neuer Ordner“ in der Seitenleiste auf dem Tablet). Jeder Ordner hat Farbe, Titelbild und ein Symbol aus etwa 80, nach Fach geordnet (Schule, Mathe, Naturwissenschaften, Sprachen, Geschichte, Kunst, Informatik…). Er kann Unterordner (Abschnitte) enthalten. Über ⋮ bearbeitest oder löschst du ihn (Notizen gehen nicht verloren).
+103	Notizliste
+104	Filter Alle, Handschrift, Text und PDF; Sortierung nach Änderung, Erstellung oder Titel; Raster- oder kompakte Listenansicht. Auf dem Tablet im Querformat ist links die Leiste mit allen Ordnern, Schlagwörtern und dem Papierkorb.
+105	In der Notiz: Menü ⋯ → Schlagwörter, dann ein Schlagwort schreiben. In der Liste werden Schlagwörter zu Filtern; mit dem Palettensymbol gibst du ihnen Farbe und Symbol.
+106	Suche
+107	Sucht in Titel, Text, Schlagwörtern, PDF-Text und (auf Android) in der Handschrift.
+108	In der Notiz, Menü ⋯ oben rechts: Oben anheften, Farbe, Schlagwörter, In Ordner verschieben, Privatsphäre, Versionsverlauf und In den Papierkorb.
+109	Gelöschte Notizen bleiben im Papierkorb, bis du ihn leerst; von dort stellst du sie wieder her.
+110	Tabs und geteilter Bildschirm
+111	Geöffnete Notizen bleiben oben als Tabs (auf Tablet und PC). Das Symbol neben einem Tab öffnet ihn daneben.
+112	Von Hand schreiben
+113	Die schwebende Leiste mit den Stiften: Jeder Stift ist in seiner Farbe gezeichnet und der Punkt darunter zeigt die Stärke. Tippe auf einen Stift, um ihn zu wählen, und noch einmal für Art, Farbe, Stärke und (unter Weitere Optionen) Deckkraft, Druck und Neigung; eine Vorschau zeigt den Strich. Zieh sie am Griff; die Taste mit den Pfeilen verkleinert sie zu einem Kreis.
+114	Die erste Taste der Werkzeugleiste: Hand = der Finger schreibt; Stift = nur der Stift schreibt und der Finger scrollt und zoomt. Gilt für alle Federmäppchen. Sobald du den S Pen benutzt, wechselt der Finger von selbst zum Scrollen.
+115	Mehrere Federmäppchen
+116	Tippe auf den Buchstaben am Anfang des Federmäppchens: Wähle oder erstelle verschiedene Federmäppchen (z. B. Notizen, Präsentationen), die S-Pen-Taste, wie stark der Strich geglättet wird und ob das Federmäppchen waagerecht oder senkrecht ist. Sie werden auf allen Geräten synchronisiert.
+117	Stifte
+118	Kugelschreiber, Füller, Kalligrafie, Pinsel, Filzstift, Bleistift, Textmarker, Klebeband (verdeckt und wird mit einem Tippen aufgedeckt), Laserpointer, Lasso und Radierer.
+119	„Nur, wo ich entlangfahre“ oder „Den ganzen Strich“: wählbar durch erneutes Tippen auf den Radierer. Er radiert nur auf der ausgewählten Ebene.
+120	Wechselt zum Radierer, Lasso oder Textmarker (das Federmäppchen zeigt das aktive Werkzeug), oder macht rückgängig oder kehrt zum vorherigen Stift zurück. Funktioniert „solange du sie gedrückt hältst“ (auch wenn du vor dem Berühren des Blatts drückst) oder „einmal / erneut drücken“. Wählbar im Federmäppchen oder unter Einstellungen → Stift und Schreiben, wo es auch ein Testfeld gibt.
+121	Perfekte Formen
+122	Zeichne eine Form und halte den Stift still: Sie wird zu einer genauen Linie, einem Rechteck, Dreieck oder einer Ellipse. Danach kannst du die Ecken verschieben und Winkel und Längen sehen.
+123	Zeichne eine Schleife um Striche und Objekte: Die Auswahl beginnt, wenn du die Schleife schließt (oder fast). Sie nimmt auch, was du nur teilweise berührst (änderbar unter Einstellungen → Stift und Schreiben). Danach kannst du verschieben, skalieren, drehen, umfärben, kopieren, duplizieren, löschen, den Text lesen oder verknüpfen.
+124	Rückgängig und wiederholen
+125	Pfeile in der Leiste; mit Gesten Tippen mit zwei Fingern = rückgängig, mit drei = wiederholen (änderbar in den Einstellungen).
+126	Seiten und Blätter
+127	Formate
+128	Endlose Seite, A6–A3, B5, B4, Letter, Legal, quadratisch, Präsentation 16:9 und 4:3 oder eigenes Format, Hoch- oder Querformat. Wenn du im letzten Viertel der letzten Seite schreibst, kommt eine neue hinzu.
+129	Blätter
+130	Blanko, liniert, kariert, gepunktet, Millimeterpapier, Notenlinien und Vorlagen (Cornell, To-do, Gewohnheiten, Stundenplan, Tag, Woche, Fußballfeld, McKinsey-Methode mit Fakten / Deutung / Maßnahmen, Universität Tokio mit gepunkteten Linien). Die Blattfarbe ändert sich nicht mit dem Design.
+131	Seitenleiste mit Miniaturen (hinzufügen, verschieben, duplizieren, löschen) oder Raster aller Seiten zum Umsortieren per Ziehen.
+132	Fügt rechts oder unten Platz hinzu, um über den Blattrand hinaus zu schreiben (praktisch neben PDFs), auf einer oder allen Seiten.
+133	Schreib auf getrennten Ebenen, die du ausblenden oder transparent machen kannst, für die ganze Notiz oder eine Seite.
+134	Mit zwei Fingern: Der Zoom bleibt zwischen den Fingern zentriert und folgt ihnen, wenn du sie bewegst; beim Zoomen bleibt die Schrift sichtbar und wird wieder scharf, sobald du die Finger hebst. Über die Prozentzahl in der Leiste: von 10 % bis 1600 %, Favoriten und Zoomsperre.
+135	Werkzeuge
+136	Die Werkzeuge, die du am meisten nutzt, sind in der Leiste; alle anderen unter „Mehr“ (⋯), nach Gruppen. Was in die Leiste kommt und wo (oben, unten, seitlich), wählst du unter Einstellungen → Werkzeugleiste, für jedes Gerät.
+137	Die Lupe in der Leiste: Schreib, was du brauchst (z. B. „Lineal“, „Diagramm“, „Radierer“, „Unterschrift“) und öffne es sofort, Stifte inklusive.
+138	Werkzeug Link: eine Website, ein Video oder eine andere Notiz, in vier Darstellungen: Vorschau (Titel, Zusammenfassung und Bild, wie Wikipedia), Taste, kurzer Link oder vollständige Adresse.
+139	Mit 1, 2 oder 4 Quadranten. Frei, um die Funktion von Hand zu zeichnen, oder mit einer Tabelle aus x- und y-Werten, die zu Punkten werden (auch mit einer Linie verbunden); die Taste Daten öffnet die Tabelle wieder und „Achsen an Daten anpassen“ richtet die Skala ein. Mit dem Stift kannst du immer darauf schreiben.

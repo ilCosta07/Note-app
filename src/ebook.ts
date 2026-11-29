@@ -414,7 +414,7 @@ export async function ebookNote(file: File, progress: (s: string) => void): Prom
     if (ok) {
       try { fallback = await ensure(packs, text, progress); } catch (e) {
         const { notify } = await import('./dialogs');
-        await notify($t("Non riesco a scaricare i caratteri (") + (e instanceof Error ? e.message : String(e)) + $t("). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”."));
+        await notify($t("Non riesco a scaricare i caratteri ({0}). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.", [e instanceof Error ? e.message : String(e)]));
       }
     }
   }

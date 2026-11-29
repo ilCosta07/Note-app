@@ -1,0 +1,135 @@
+0	Supprimer « {0} » ?
+1	Tes minuteurs
+2	Mon minuteur
+3	Révision
+4	Exercices
+5	Créer un minuteur personnalisé
+6	Position
+7	En haut
+8	En bas
+9	À gauche
+10	À droite
+11	Dans la barre
+12	Toujours sous la main, dans cet ordre. Le reste est dans « Plus » (⋯). Vaut seulement sur cet appareil.
+13	Déplacer avant
+14	Déplacer après
+15	Retirer {0} de la barre
+16	La barre est vide : il ne reste que « Plus ».
+17	À ajouter
+18	Ajouter {0} à la barre
+19	Rétablir la barre par défaut
+20	Bienvenue dans Note
+21	Notes manuscrites et tapées, PDF à annoter, tout synchronisé sur téléphone, tablette et ordinateur. Je te montre l’essentiel en une minute : tu peux passer quand tu veux.
+22	Le bouton +
+23	C’est d’ici que tu crées tout. « Note rapide » ouvre aussitôt une note manuscrite avec ta feuille préférée ; puis Checklist, « Nouvelle note… » pour choisir feuille, texte, modèle ou agenda, et « Importer un fichier » pour PDF, livres numériques, Word, PowerPoint et images.
+24	Dossiers et cahiers
+25	Crée des dossiers avec couleur, icône et couverture, même l’un dans l’autre (comme des cahiers à sections).
+26	Retrouve les notes par titre, texte, étiquettes, texte des PDF et écriture manuscrite.
+27	Thème, feuille de la note rapide, stylet ou doigt, barre d’outils, sécurité et sauvegarde. Dans « Aide », tu trouves le guide de toutes les fonctions et tu peux revoir ce tutoriel.
+28	C’est prêt !
+29	Crée une note manuscrite : la première fois, je te montre aussi la trousse et les outils.
+30	La trousse
+31	Tes stylos, chacun de sa couleur ; le point dessous montre l’épaisseur. Touche un stylo pour le choisir et touche-le encore pour le type, la couleur et l’épaisseur. Fais-la glisser par la poignée où tu veux ; le bouton aux flèches la réduit en cercle.
+32	Le premier bouton de la barre décide si le doigt écrit (main) ou si seul le stylet écrit et le doigt fait défiler et zoomer la page (stylet). Comment écris-tu sur cet appareil ?
+33	Plusieurs trousses
+34	Touche la lettre pour créer différentes trousses (ex. Notes et Présentations), choisir ce que fait le bouton du S Pen et combien lisser le tracé.
+35	La barre d’outils
+36	Annuler, rétablir, zoom et les outils que tu utilises le plus. Touche le pourcentage pour un zoom précis et les favoris ; avec deux doigts sur la page, tu zoomes depuis l’endroit voulu.
+37	Tu ne trouves pas quelque chose ? Écris son nom (ex. « règle », « graphique », « gomme ») et ouvre-le tout de suite.
+38	Tous les autres outils, par groupes : pages, insertion (post-it, images, liens, repère cartésien, signature), mesure (règle, équerre, rapporteur), loupe, lecture et minuteur. Ce que tu gardes dans la barre se choisit dans Réglages → Barre d’outils.
+39	PDF, image, Word ou texte. À côté, le menu ⋯ avec couleur, étiquettes, dossier, historique et corbeille.
+40	Astuces
+41	Toucher à deux doigts = annuler, à trois = rétablir. Dessine une forme et garde le stylet immobile : elle devient parfaite. Avec le lasso (ferme la boucle), tu déplaces, redimensionnes et copies. Bonnes études !
+42	Le doigt fait défiler la page, la paume ne laisse aucune trace
+43	Passer
+45	le site a répondu {0}
+46	depuis le navigateur, les sites ne se laissent pas copier : utilise l’app Android ou Windows
+47	Préparation des pages…
+48	one:{0} page à annoter ajoutée à la fin de la note.|other:{0} pages à annoter ajoutées à la fin de la note.
+49	Impossible de convertir cette page : 
+51	Ouvrir le site
+52	Écrire dessus
+53	Retirer la page web de la note ?
+54	Aucune
+55	Rouge
+56	Orange
+57	Jaune
+58	Vert
+59	Turquoise
+60	Violet
+61	Rose
+63	Plus d’options
+64	Page web :
+65	Page {0}
+66	*({0} pages manuscrites : exporte-les en PDF pour les voir)*
+67	EPUB non valide
+68	ce livre numérique est protégé (DRM) et ne peut pas être ouvert
+69	fichier FB2 non valide
+70	Livre
+71	Mise en page du livre… chapitre {0} sur {1}
+72	je n’ai trouvé aucun texte dans le livre
+73	Ouverture du livre…
+74	impossible de lire ce fichier Kindle : 
+75	Ce livre utilise : {0}. Télécharger les caractères nécessaires (environ {1}, une seule fois, ils restent ensuite sur l’appareil) ?
+78	Page web : {0}
+79	Partager ou enregistrer
+80	Grec, cyrillique (russe, ukrainien, bulgare…), lettres latines spéciales (polonais, tchèque, turc, roumain…) et vietnamien
+81	Arménien
+82	Géorgien
+83	Éthiopien (amharique, tigrigna…)
+84	Chinois simplifié
+85	Chinois traditionnel
+86	Japonais
+87	Coréen
+88	échec du téléchargement ({0})
+89	Téléchargement de l’alphabet : {0} {1}
+90	Aucune action
+91	Outil précédent
+92	Gomme ↔ stylo
+93	Afficher / masquer la barre
+94	Créer et importer
+95	Bouton + → Note rapide : une note manuscrite avec ta feuille préférée, prête en un toucher. La feuille se choisit dans Réglages → Stylet et écriture → Note rapide.
+96	Bouton + → Checklist. Entrée ajoute un élément, Effacer sur un élément vide le supprime ; les éléments faits descendent en bas.
+97	Bouton + → Nouvelle note : manuscrite avec un autre format et une autre feuille, texte, à partir d’un modèle (liste de courses, journal, compte rendu, cours…) ou agenda avec année, mois et semaines reliés.
+98	Bouton + → Importer un fichier : PDF, livres numériques (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), pages web HTML, Word, PowerPoint, images ou texte. L’app reconnaît seule le type. Les livres numériques sont mis en page comme un livre (pages A5, chapitres, images) pour lire, chercher, surligner et écrire ; ceux protégés par DRM ne peuvent pas être ouverts. Livres en grec, cyrillique, arménien, géorgien, éthiopien, chinois, japonais ou coréen : l’app propose de télécharger seulement les caractères dont ce livre a besoin (ils restent ensuite sur l’appareil ; on les gère dans Réglages → Apparence → Alphabets). L’arabe, l’hébreu, le hindi, le thaï et les écritures semblables utilisent les polices de l’appareil et restent cherchables.
+99	Partager → Note (Android)
+100	Depuis une autre app, choisis Partager → Note : PDF, images, texte et liens deviennent une note. Le widget de l’écran d’accueil crée une note à la volée.
+101	Organiser
+102	Icône dossier avec + en haut de la liste (ou « Nouveau dossier » dans la barre latérale sur tablette). Chaque dossier a une couleur, une couverture et une icône parmi environ 80, classées par matière (école, maths, sciences, langues, histoire, art, informatique…). Il peut contenir des sous-dossiers (sections). Depuis ⋮ tu le modifies ou le supprimes (les notes ne sont pas perdues).
+103	Liste des notes
+104	Filtres Toutes, Manuscrites, Texte et PDF ; tri par modification, création ou titre ; vue en grille ou en liste compacte. Sur tablette en paysage, à gauche il y a la barre avec tous les dossiers, les étiquettes et la corbeille.
+105	Dans la note : menu ⋯ → Étiquettes, puis écris une étiquette. Dans la liste, les étiquettes deviennent des filtres ; avec l’icône palette tu leur donnes couleur et icône.
+106	Recherche
+107	Cherche dans le titre, le texte, les étiquettes, le texte des PDF et (sur Android) l’écriture manuscrite.
+108	Dans la note, menu ⋯ en haut à droite : Épingler en haut, Couleur, Étiquettes, Déplacer dans un dossier, Confidentialité, Historique des versions et Mettre à la corbeille.
+109	Les notes supprimées restent dans la corbeille jusqu’à ce que tu la vides ; de là, tu les restaures.
+110	Onglets et écran partagé
+111	Les notes ouvertes restent en onglets en haut (sur tablette et PC). L’icône à côté d’un onglet l’ouvre côte à côte.
+112	Écrire à la main
+113	La barre flottante avec les stylos : chaque stylo est dessiné de sa couleur et le point dessous montre l’épaisseur. Touche un stylo pour le choisir, touche-le encore pour le type, la couleur, l’épaisseur et (dans Plus d’options) l’opacité, la pression et l’inclinaison ; un aperçu montre le tracé. Fais-la glisser par la poignée ; le bouton aux flèches la réduit en cercle.
+114	Le premier bouton de la barre d’outils : main = le doigt écrit ; stylet = seul le stylet écrit et le doigt fait défiler et zoomer. Vaut pour toutes les trousses. Dès que tu utilises le S Pen, le doigt passe tout seul au défilement.
+115	Plusieurs trousses
+116	Touche la lettre au début de la trousse : choisis ou crée différentes trousses (ex. Notes, Présentations), le bouton du S Pen, le lissage du tracé et si la trousse est horizontale ou verticale. Elles se synchronisent sur tous les appareils.
+117	Stylos
+118	Stylo à bille, plume, calligraphie, pinceau, feutre, crayon, surligneur, ruban (cache et se dévoile d’un toucher), pointeur laser, lasso et gomme.
+119	« Seulement où je passe » ou « Le tracé entier » : se choisit en touchant de nouveau la gomme. Elle efface seulement sur le calque sélectionné.
+120	Passe à la gomme, au lasso ou au surligneur (la trousse montre l’outil actif), ou annule ou revient au stylo précédent. Fonctionne « tant que tu le maintiens » (même si tu appuies avant de toucher la feuille) ou « appuyer une fois / de nouveau ». Se choisit dans la trousse ou dans Réglages → Stylet et écriture, où il y a aussi une zone de test.
+121	Formes parfaites
+122	Dessine une forme et garde le stylet immobile : elle devient une ligne, un rectangle, un triangle ou une ellipse précis. Ensuite tu peux déplacer ses sommets et voir angles et longueurs.
+123	Dessine une boucle autour de tracés et d’objets : la sélection commence quand tu fermes la boucle (ou presque). Elle prend aussi ce que tu touches seulement en partie (modifiable dans Réglages → Stylet et écriture). Ensuite tu peux déplacer, redimensionner, faire pivoter, changer la couleur, copier, dupliquer, supprimer, lire le texte ou relier.
+124	Annuler et rétablir
+125	Flèches dans la barre ; avec les gestes, toucher à deux doigts = annuler, à trois = rétablir (modifiables dans Réglages).
+126	Pages et feuilles
+127	Formats
+128	Page infinie, A6–A3, B5, B4, Letter, Legal, carré, présentation 16:9 et 4:3 ou personnalisé, portrait ou paysage. Quand tu écris dans le dernier quart de la dernière page, une nouvelle s’ajoute.
+129	Feuilles
+130	Blanche, lignée, quadrillée, pointillée, millimétrée, portée musicale et modèles (Cornell, tâches, habitudes, emploi du temps, journée, semaine, terrain de foot, méthode McKinsey avec faits / interprétation / actions, Université de Tokyo à lignes pointillées). La couleur de la feuille ne change pas avec le thème.
+131	Barre latérale avec miniatures (ajouter, déplacer, dupliquer, supprimer) ou grille de toutes les pages pour les réordonner en les faisant glisser.
+132	Ajoute de l’espace à droite ou en dessous pour écrire au-delà du bord de la feuille (pratique à côté des PDF), sur une page ou sur toutes.
+133	Écris sur des calques séparés à masquer ou rendre transparents, pour toute la note ou pour une page.
+134	Avec deux doigts : le zoom reste centré entre les doigts et les suit si tu les déplaces ; pendant le zoom l’écriture reste visible et redevient nette dès que tu lèves les doigts. Depuis le pourcentage dans la barre : de 10 % à 1600 %, favoris et verrouillage du zoom.
+135	Outils
+136	Les outils que tu utilises le plus sont dans la barre ; tous les autres dans « Plus » (⋯), par groupes. Ce que tu mets dans la barre et où (en haut, en bas, sur le côté) se choisit dans Réglages → Barre d’outils, pour chaque appareil.
+137	La loupe de la barre : écris ce qu’il te faut (ex. « règle », « graphique », « gomme », « signature ») et ouvre-le tout de suite, stylos compris.
+138	Outil Lien : un site, une vidéo ou une autre note, sous quatre aspects : aperçu (titre, résumé et image, comme Wikipédia), bouton, lien court ou adresse complète.
+139	Avec 1, 2 ou 4 quadrants. Libre, pour y dessiner la fonction à la main, ou avec un tableau de valeurs x et y qui deviennent des points (aussi reliés par une ligne) ; le bouton Données rouvre le tableau et « Adapter les axes aux données » ajuste l’échelle. Tu peux toujours écrire dessus au stylet.

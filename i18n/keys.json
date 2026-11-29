@@ -3564,7 +3564,7 @@
   "f": "components/WebSnapshot.tsx"
  },
  {
-  "k": "· salvata il",
+  "k": "{0} · salvata il {1}",
   "f": "components/WebSnapshot.tsx"
  },
  {
@@ -3664,11 +3664,7 @@
   "f": "ebook.ts"
  },
  {
-  "k": "Non riesco a scaricare i caratteri (",
-  "f": "ebook.ts"
- },
- {
-  "k": "). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.",
+  "k": "Non riesco a scaricare i caratteri ({0}). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.",
   "f": "ebook.ts"
  },
  {
