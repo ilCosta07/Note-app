@@ -1,0 +1,135 @@
+0	“{0}” a scriosadh?
+1	D’amadóirí
+2	M’amadóir
+3	Athbhreithniú
+4	Cleachtaí
+5	Cruthaigh amadóir saincheaptha
+6	Suíomh
+7	Thuas
+8	Thíos
+9	Ar chlé
+10	Ar dheis
+11	Sa bharra
+12	I gcónaí ar láimh, san ord seo. Tá an chuid eile in “Tuilleadh” (⋯). Ní bhaineann sé ach leis an ngléas seo.
+13	Bog níos luaithe
+14	Bog níos déanaí
+15	Bain {0} den bharra
+16	Tá an barra folamh: níl ach “Tuilleadh” fágtha.
+17	Le cur leis
+18	Cuir {0} leis an mbarra
+19	Athchóirigh an barra réamhshocraithe
+20	Fáilte go Note
+21	Nótaí lámhscríofa agus clóscríofa, PDFanna le nótáil, gach rud sioncrónaithe ar an bhfón, ar an táibléad agus ar an ríomhaire. Taispeánfaidh mé na príomhrudaí duit i nóiméad: is féidir leat scipeáil am ar bith.
+22	An cnaipe +
+23	Is as seo a chruthaíonn tú gach rud. Osclaíonn “Nóta tapa” nóta lámhscríofa láithreach le do rogha bileoige; ansin Seicliosta, “Nóta nua…” chun bileog, téacs, teimpléad nó dialann a roghnú, agus “Iompórtáil comhad” le haghaidh PDFanna, r-leabhar, Word, PowerPoint agus íomhánna.
+24	Fillteáin agus leabhair nótaí
+25	Cruthaigh fillteáin le dath, deilbhín agus clúdach, fiú ceann taobh istigh de cheann eile (cosúil le leabhair nótaí le rannóga).
+26	Aimsigh nótaí de réir teidil, téacs, clibeanna, téacs PDF agus lámhscríbhneoireachta.
+27	Téama, bileog an nóta thapa, peann nó méar, barra uirlisí, slándáil agus cúltacaí. In “Cabhair” gheobhaidh tú treoir do na gnéithe go léir agus is féidir leat an treoir seo a fheiceáil arís.
+28	Réidh!
+29	Cruthaigh nóta lámhscríofa: an chéad uair taispeánfaidh mé an cás pinn agus na huirlisí duit freisin.
+30	An cás pinn
+31	Do phinn, gach ceann ina dhath féin; taispeánann an ponc thíos an tiús. Tapáil peann chun é a roghnú agus tapáil arís le haghaidh cineáil, datha agus tiúis. Tarraing é ón hanla áit ar bith; laghdaíonn an cnaipe leis na saigheada é go ciorcal.
+32	Socraíonn an chéad chnaipe sa bharra an scríobhann do mhéar (lámh) nó an scríobhann an peann amháin agus an scrollaíonn agus an zúmálann do mhéar an leathanach (peann). Conas a scríobhann tú ar an ngléas seo?
+33	Cásanna pinn éagsúla
+34	Tapáil an litir chun cásanna pinn éagsúla a chruthú (m.sh. Nótaí agus Cur i láthair), chun a roghnú cad a dhéanann cnaipe an S Pen agus cé mhéad a mhínítear an stríoc.
+35	An barra uirlisí
+36	Cealaigh, athdhéan, zúmáil agus na huirlisí is mó a úsáideann tú. Tapáil an céatadán le haghaidh zúmála beachta agus ceanáin; le dhá mhéar ar an leathanach zúmálann tú ó áit ar bith.
+37	Ní féidir leat rud a aimsiú? Scríobh a ainm (m.sh. “rialóir”, “graf”, “scriosán”) agus oscail láithreach é.
+38	Na huirlisí eile go léir, i ngrúpaí: leathanaigh, ionsáigh (nótaí greamaitheacha, íomhánna, naisc, córas comhordanáidí, síniú), tomhais (rialóir, cearnóg, uillinntomhas), formhéadaitheoir, léamh agus amadóir. Roghnaíonn tú cad a fhanann sa bharra i Socruithe → Barra uirlisí.
+39	PDF, íomhá, Word nó téacs. Lena thaobh, an roghchlár ⋯ le dath, clibeanna, fillteán, stair agus bruscar.
+40	Leideanna
+41	Tapáil le dhá mhéar = cealaigh, le trí = athdhéan. Tarraing cruth agus coinnigh an peann socair: éiríonn sé foirfe. Leis an lasú (dún an lúb) bogann tú, athraíonn tú méid agus cóipeálann tú. Ádh mór leis an staidéar!
+42	Scrollaíonn an mhéar an leathanach, ní fhágann an bhos rian
+43	Scipeáil
+45	d’fhreagair an suíomh {0}
+46	ní féidir suíomhanna a chóipeáil ón mbrabhsálaí: úsáid an aip Android nó Windows
+47	Ag ullmhú na leathanach…
+48	Cuireadh {0} leathanach le nótáil ag deireadh an nóta.
+49	Ní féidir liom an leathanach seo a thiontú: 
+51	Oscail an suíomh
+52	Scríobh air
+53	An leathanach gréasáin a bhaint den nóta?
+54	Dada
+55	Dearg
+56	Oráiste
+57	Buí
+58	Glas
+59	Turcaidhe
+60	Corcra
+61	Bándearg
+63	Tuilleadh roghanna
+64	Leathanach gréasáin:
+65	Leathanach {0}
+66	*({0} leathanach lámhscríofa: easpórtáil go PDF iad chun iad a fheiceáil)*
+67	EPUB neamhbhailí
+68	tá an r-leabhar seo cosanta (DRM) agus ní féidir é a oscailt
+69	comhad FB2 neamhbhailí
+70	Leabhar
+71	Ag leagan amach an leabhair… caibidil {0} as {1}
+72	níor aimsigh mé téacs sa leabhar
+73	Ag oscailt an leabhair…
+74	ní féidir liom an comhad Kindle seo a léamh: 
+75	Úsáideann an leabhar seo: {0}. Na carachtair a theastaíonn a íoslódáil (thart ar {1}, uair amháin, ansin fanann siad ar an ngléas)?
+78	Leathanach gréasáin: {0}
+79	Comhroinn nó sábháil
+80	Gréigis, Coireallach (Rúisis, Úcráinis, Bulgáiris…), litreacha Laidineacha speisialta (Polainnis, Seicis, Tuircis, Rómáinis…) agus Vítneaimis
+81	Airméinis
+82	Seoirsis
+83	Aetóipis (Amáiris, Tigrinis…)
+84	Sínis shimplithe
+85	Sínis thraidisiúnta
+86	Seapáinis
+87	Cóiréis
+88	theip ar an íoslódáil ({0})
+89	Ag íoslódáil na haibítre: {0} {1}
+90	Gan gníomh
+91	An uirlis roimhe seo
+92	Scriosán ↔ peann
+93	Taispeáin / folaigh an barra
+94	Cruthaigh agus iompórtáil
+95	Cnaipe + → Nóta tapa: nóta lámhscríofa le do rogha bileoige, réidh le tapáil amháin. Roghnaítear an bhileog i Socruithe → Peann agus scríbhneoireacht → Nóta tapa.
+96	Cnaipe + → Seicliosta. Cuireann Enter mír leis, baineann Scrios ar mhír fholamh í; téann míreanna déanta go bun.
+97	Cnaipe + → Nóta nua: lámhscríofa le formáid agus bileog eile, téacs, ó theimpléad (liosta siopadóireachta, dialann, miontuairiscí, léacht…) nó dialann le bliain, míonna agus seachtainí nasctha.
+98	Cnaipe + → Iompórtáil comhad: PDF, r-leabhair (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), leathanaigh ghréasáin HTML, Word, PowerPoint, íomhánna nó téacs. Aithníonn an aip an cineál léi féin. Leagtar amach r-leabhair mar leabhar (leathanaigh A5, caibidlí, íomhánna) le léamh, cuardach, aibhsiú agus scríobh orthu; ní féidir cinn le DRM a oscailt. Leabhair i nGréigis, Coireallach, Airméinis, Seoirsis, Aetóipis, Sínis, Seapáinis nó Cóiréis: iarrann an aip gan ach na carachtair a theastaíonn ón leabhar sin a íoslódáil (ansin fanann siad ar an ngléas; bainistigh iad i Socruithe → Cuma → Aibítrí). Úsáideann Araibis, Eabhrais, Hiondúis, Téalainnis agus a leithéid clónna an ghléis agus is féidir iad a chuardach.
+99	Comhroinn → Note (Android)
+100	Ó aip eile roghnaigh Comhroinn → Note: déantar nóta de PDFanna, íomhánna, téacs agus naisc. Cruthaíonn an giuirléid ar an scáileán baile nóta láithreach.
+101	Eagraigh
+102	Deilbhín fillteáin le + ag barr an liosta (nó “Fillteán nua” sa bharra taoibh ar tháibléad). Tá dath, clúdach agus deilbhín ag gach fillteán as thart ar 80, de réir ábhair (scoil, mata, eolaíocht, teangacha, stair, ealaín, ríomhaireacht…). Is féidir fofhillteáin (rannóga) a bheith ann. Ó ⋮ cuireann tú in eagar é nó scriosann tú é (ní chailltear na nótaí).
+103	Liosta nótaí
+104	Scagairí Gach, Lámhscríofa, Téacs agus PDF; sórtáil de réir athraithe, cruthaithe nó teidil; amharc greille nó liosta dlúth. Ar tháibléad i bhfeiceálacht tírdhreacha, ar chlé tá barra leis na fillteáin, na clibeanna agus an bruscar.
+105	Sa nóta: roghchlár ⋯ → Clibeanna, ansin scríobh clib. Sa liosta éiríonn clibeanna ina scagairí; leis an deilbhín pailéid tugann tú dath agus deilbhín dóibh.
+106	Cuardach
+107	Cuardaíonn sé sa teideal, sa téacs, sna clibeanna, i dtéacs PDF agus (ar Android) sa lámhscríbhneoireacht.
+108	Sa nóta, roghchlár ⋯ ag barr ar dheis: Pionnáil ag an mbarr, Dath, Clibeanna, Bog go fillteán, Príobháideacht, Stair leaganacha agus Bog go dtí an bruscar.
+109	Fanann nótaí scriosta sa bhruscar go dtí go bhfolmhaíonn tú é; as sin athchóiríonn tú iad.
+110	Cluaisíní agus scáileán roinnte
+111	Fanann nótaí oscailte mar chluaisíní thuas (ar tháibléad agus ar ríomhaire). Osclaíonn an deilbhín in aice le cluaisín é taobh le taobh.
+112	Lámhscríbhneoireacht
+113	An barra ar snámh leis na pinn: tarraingítear gach peann ina dhath féin agus taispeánann an ponc thíos an tiús. Tapáil peann chun é a roghnú, arís le haghaidh cineáil, datha, tiúis agus (i dTuilleadh roghanna) teimhneachta, brú agus claonta; taispeánann réamhamharc an stríoc. Tarraing é ón hanla; laghdaíonn an cnaipe leis na saigheada é go ciorcal.
+114	An chéad chnaipe sa bharra uirlisí: lámh = scríobhann an mhéar; peann = ní scríobhann ach an peann agus scrollaíonn agus zúmálann an mhéar. Baineann sé le gach cás pinn. Chomh luath agus a úsáideann tú an S Pen, aistríonn an mhéar léi féin go scrollú.
+115	Tuilleadh cásanna pinn
+116	Tapáil an litir ag tús an cháis pinn: roghnaigh nó cruthaigh cásanna éagsúla (m.sh. Nótaí, Cur i láthair), cnaipe an S Pen, cé mhéad a mhínítear an stríoc agus an bhfuil an cás cothrománach nó ingearach. Sioncrónaítear iad ar gach gléas.
+117	Pinn
+118	Peann gránbhiorach, peann tobair, peann peannaireachta, scuab, marcóir, peann luaidhe, aibhsitheoir, téip (clúdaíonn agus nochtar le tapáil), pointeoir léasair, lasú agus scriosán.
+119	“Ach amháin san áit a dtéim” nó “An stríoc ar fad”: roghnaítear trí an scriosán a thapáil arís. Ní scriosann sé ach ar an gciseal roghnaithe.
+120	Aistríonn go dtí an scriosán, an lasú nó an t-aibhsitheoir (taispeánann an cás pinn an uirlis ghníomhach), nó cealaíonn nó filleann ar an bpeann roimhe sin. Oibríonn sé “fad a choinníonn tú brúite é” (fiú má bhrúnn tú sula dtadhlaíonn tú an bhileog) nó “brúigh uair amháin / arís”. Roghnaítear sa chás pinn nó i Socruithe → Peann agus scríbhneoireacht, áit a bhfuil limistéar tástála freisin.
+121	Cruthanna foirfe
+122	Tarraing cruth agus coinnigh an peann socair: éiríonn sé ina líne, dronuilleog, triantán nó éilips beacht. Ansin is féidir leat a rinn a bhogadh agus uillinneacha agus faid a fheiceáil.
+123	Tarraing lúb timpeall ar stríoca agus réada: tosaíonn an roghnú nuair a dhúnann tú an lúb (nó beagnach). Glacann sé freisin an méid a thadhlaíonn tú go páirteach (is féidir é a athrú i Socruithe → Peann agus scríbhneoireacht). Ansin is féidir leat bogadh, athrú méide, rothlú, athdhathú, cóipeáil, dúbláil, scriosadh, an téacs a léamh nó nascadh.
+124	Cealaigh agus athdhéan
+125	Saigheada sa bharra; le gothaí, tapáil le dhá mhéar = cealaigh, le trí = athdhéan (is féidir iad a athrú i Socruithe).
+126	Leathanaigh agus bileoga
+127	Formáidí
+128	Leathanach gan teorainn, A6–A3, B5, B4, Letter, Legal, cearnach, cur i láthair 16:9 agus 4:3 nó saincheaptha, portráid nó tírdhreach. Nuair a scríobhann tú sa cheathrú dheireanach den leathanach deireanach, cuirtear ceann nua leis.
+129	Bileoga
+130	Bán, línithe, cearnógach, poncach, páipéar graif, foireann cheoil agus teimpléid (Cornell, le déanamh, nósanna, clár ama, lá, seachtain, páirc peile, modh McKinsey le fíricí / léirmhíniú / gníomhartha, Ollscoil Thóiceo le línte poncacha). Ní athraíonn dath na bileoige leis an téama.
+131	Barra taoibh le mionsamhlacha (cuir leis, bog, dúblaigh, scrios) nó greille de gach leathanach chun iad a athordú trí tharraingt.
+132	Cuireann spás leis ar dheis nó thíos chun scríobh thar imeall na bileoige (áisiúil in aice le PDFanna), ar leathanach amháin nó ar gach ceann.
+133	Scríobh ar chisil ar leith is féidir leat a fholú nó a dhéanamh trédhearcach, don nóta ar fad nó do leathanach amháin.
+134	Le dhá mhéar: fanann an zúmáil i lár idir na méara agus leanann sí iad má bhogann tú iad; agus tú ag zúmáil fanann an scríbhneoireacht le feiceáil agus éiríonn sí géar arís a luaithe a ardaíonn tú na méara. Ón gcéatadán sa bharra: ó 10% go 1600%, ceanáin agus glas zúmála.
+135	Uirlisí
+136	Tá na huirlisí is mó a úsáideann tú sa bharra; gach ceann eile in “Tuilleadh” (⋯), i ngrúpaí. Roghnaítear cad a chuirtear sa bharra agus cén áit (thuas, thíos, ar an taobh) i Socruithe → Barra uirlisí, do gach gléas.
+137	An formhéadaitheoir sa bharra: scríobh cad a theastaíonn uait (m.sh. “rialóir”, “graf”, “scriosán”, “síniú”) agus oscail láithreach é, pinn san áireamh.
+138	Uirlis Nasc: suíomh, físeán nó nóta eile, i gceithre chuma: réamhamharc (teideal, achoimre agus íomhá, cosúil le Vicipéid), cnaipe, nasc gearr nó seoladh iomlán.
+139	Le 1, 2 nó 4 cheathrú. Saor, chun an fheidhm a tharraingt de láimh, nó le tábla luachanna x agus y a éiríonn ina bpointí (ceangailte le líne freisin); athosclaíonn an cnaipe Sonraí an tábla agus socraíonn “Oiriúnaigh na haiseanna do na sonraí” an scála. Is féidir leat scríobh air leis an bpeann i gcónaí.
