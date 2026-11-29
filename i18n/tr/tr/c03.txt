@@ -1,0 +1,133 @@
+0	Kurşun kalem
+1	Fosforlu kalem
+2	Bant
+3	Lazer
+4	Kement
+5	Silgi
+6	Otomatik
+7	Otomatik (siyah / beyaz)
+8	Neyi siler
+9	Yalnızca geçtiğim yeri
+10	Tüm çizgiyi
+11	Daha fazla renk
+12	Rengin onaltılık kodu
+13	Kalınlık
+14	Opaklık:
+15	Opaklık
+16	Her yakınlaştırmada aynı kalınlık
+17	Ekran pikseli olarak
+18	Kâğıt üzerinde mm olarak: yakınlaştırmayla büyür
+19	Kalem basıncı
+20	Daha sert bastıkça çizgi genişler
+21	Kalem eğimi
+22	Eğik kalem = daha geniş çizgi
+23	Bu cihazda henüz algılanmadı
+24	Çoğalt
+25	Kalem kutusundan çıkar
+26	Kapalı
+27	Hafif
+28	Orta
+29	Güçlü
+30	Yeni kalem kutusunun adı
+31	Yeni kalem kutusu
+32	Kalem kutusunun yeni adı
+33	“{0}” kalem kutusu silinsin mi?
+34	Kalem kutuların
+36	S Pen düğmesi
+37	“{0}” içinde
+38	Daha yumuşak çizgi (sabitleme)
+39	Düzen
+40	Yatay
+41	Dikey
+42	Basılı tuttuğun sürece
+43	Bir kez / yeniden bas
+45	+ 5 cm sağa
+46	+ 5 cm alta
+50	Ek alanı kaldır
+52	Yapışkan not
+53	Çıkartmalar
+54	Bağlantılar
+55	Sayfanın veya videonun adresi
+56	Bir sayfaya veya videoya bağlantı
+57	Not
+58	s. {0}
+59	Bu sayfanın bağlantısı kopyalandı: Ekle menüsünden başka bir nota yapıştır.
+60	Bu sayfanın bağlantısını kopyala
+61	Bağlantıyı yapıştır
+62	Bağlantılı alıntıyı yapıştır
+63	Kendi resmin veya çıkartman
+64	Yapıştır
+65	Bir nesneyi taşımak, yeniden boyutlandırmak, döndürmek veya silmek için onu kementle seç.
+66	parmak kalem avuç yazı
+67	pencere video youtube sayfa web resim içinde resim film vlc
+68	metin pdf seç altını çiz üstünü çiz vurgula kopyala
+69	ara bul
+70	geri geri al
+71	küçük resimler sayfalar kenar çubuğu
+72	ızgara sayfa sırası
+73	Ör. silgi, cetvel, grafik…
+74	Aracın adı
+75	Bu adda bir araç yok.
+76	Önizleme
+77	Başlık, özet ve resim (Vikipedi gibi)
+78	Düğme
+79	Senin metninle bir düğme
+80	Kısa bağlantı
+81	Yalnızca metin, altı çizili
+82	Tam bağlantı
+83	Adresin tamamı
+84	Bir video veya sayfa, sen yazarken notun üstünde küçük bir pencerede kalır: çubuğundan taşı, köşesinden büyüt ve şerit hâline küçült. Hiçbir şey indirilmez.
+85	Bir videonun (YouTube, Vimeo…) veya sayfanın adresi
+86	Açılacak adres
+87	Pencerede aç
+88	Cihazdan video veya ses
+89	Notlardaki bağlantılar açılır
+90	Kayan pencerede
+91	Tarayıcıda
+92	Bir adres yaz veya önce bir notun bağlantısını kopyala.
+93	Adres, ya da “{0}” için boş bırak
+94	Adres
+95	Başlık (isteğe bağlı: sayfadan alırım)
+96	Gösterilecek metin (isteğe bağlı)
+97	Bağlantı metni
+98	Özet…
+99	Aç
+101	Sayfa okunuyor…
+102	Bağlantıyı ekle
+103	Bölgeler
+104	1 bölge
+105	2 bölge
+106	4 bölge
+107	Serbest, çizim için
+108	Veri tablosuyla
+109	x ve y değerlerini bir tabloya yaz: noktalar grafikte görünür. Yine de üzerine kalemle yazabilirsin.
+110	Eksenler ve ızgara: fonksiyonu kalemle kendin çiz.
+111	Taşımak veya büyütmek için kementi kullan.
+112	Koordinat düzlemini ekle
+113	Grafik artık yok.
+114	x ekseninin adı
+115	y ekseninin adı
+116	{0}. noktanın x değeri
+117	{0}. noktanın y değeri
+118	Noktayı kaldır
+119	Nokta ekle
+120	Noktaları çizgiyle birleştir
+121	En fazla
+122	Eksenlerdeki en büyük değer
+123	En büyük x
+124	En büyük y
+125	Eksenleri verilere uydur
+126	İmzanı çiz: kaydederim, sonra tek dokunuşla eklersin, PDF’lere de. Ayarlar → Kalem ve yazı bölümünde bulursun.
+127	İmzayı sayfaya koy
+128	İmzayı yeniden çiz
+129	Ekranın ortasında, seçili olarak görünür: istediğin yere sürükle ve boyutunu değiştir.
+130	Veriler
+131	Bağlantı
+132	Bağlantıyı aç
+133	Bağlantı kaldırılsın mı?
+134	Bağlantıyı kaldır
+135	Özel not
+136	Başlıksız
+137	Yanında aç
+138	Sekmeyi kapat
+139	Yanlış PIN

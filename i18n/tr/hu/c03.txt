@@ -34,7 +34,7 @@
 33	Törlöd a(z) „{0}” tolltartót?
 34	A tolltartóid
 36	S Pen gomb
-37	Itt: „{0}”
+37	A(z) „{0}” tolltartóban
 38	Simább vonás (stabilizálás)
 39	Elrendezés
 40	Vízszintes

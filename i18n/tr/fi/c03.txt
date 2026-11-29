@@ -34,7 +34,7 @@
 33	Poistetaanko penaali ”{0}”?
 34	Penaalisi
 36	S Pen -painike
-37	Kohteessa ”{0}”
+37	Penaalissa ”{0}”
 38	Tasaisempi veto (vakautus)
 39	Asettelu
 40	Vaakasuora

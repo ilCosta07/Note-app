@@ -1,0 +1,133 @@
+0	Svinčnik
+1	Označevalnik
+2	Lepilni trak
+3	Laser
+4	Laso
+5	Radirka
+6	Samodejno
+7	Samodejno (črno / belo)
+8	Kaj briše
+9	Samo kjer grem čez
+10	Celo potezo
+11	Več barv
+12	Šestnajstiška koda barve
+13	Debelina
+14	Prekrivnost:
+15	Prekrivnost
+16	Enaka debelina pri vsaki povečavi
+17	V slikovnih pikah zaslona
+18	V mm na papirju: raste s povečavo
+19	Pritisk pisala
+20	Z močnejšim pritiskom se črta razširi
+21	Nagib pisala
+22	Nagnjeno pisalo = širša poteza
+23	Na tej napravi še ni zaznano
+24	Podvoji
+25	Odstrani iz peresnice
+26	Izklopljeno
+27	Šibko
+28	Srednje
+29	Močno
+30	Ime nove peresnice
+31	Nova peresnica
+32	Novo ime peresnice
+33	Izbrišem peresnico »{0}«?
+34	Tvoje peresnice
+36	Gumb S Pen
+37	V »{0}«
+38	Bolj gladka poteza (stabilizacija)
+39	Postavitev
+40	Vodoravno
+41	Navpično
+42	Medtem ko ga držiš pritisnjenega
+43	Pritisni enkrat / znova
+45	+ 5 cm desno
+46	+ 5 cm spodaj
+50	Odstrani dodatni prostor
+52	Samolepilni listek
+53	Nalepke
+54	Povezave
+55	Naslov strani ali videa
+56	Povezava do strani ali videa
+57	Zapisek
+58	str. {0}
+59	Povezava do te strani kopirana: prilepi jo v drug zapisek prek Vstavi.
+60	Kopiraj povezavo do te strani
+61	Prilepi povezavo
+62	Prilepi izsek s povezavo
+63	Lastna slika ali nalepka
+64	Prilepi
+65	Če želiš predmet premakniti, mu spremeniti velikost, ga zavrteti ali izbrisati, ga izberi z lasom.
+66	prst pisalo dlan pisanje
+67	okno video youtube stran splet slika v sliki film vlc
+68	besedilo pdf izberi podčrtaj prečrtaj označi kopiraj
+69	išči najdi
+70	nazaj razveljavi
+71	sličice strani stranska vrstica
+72	mreža vrstni red strani
+73	Npr. radirka, ravnilo, graf…
+74	Ime orodja
+75	Ni orodja s tem imenom.
+76	Predogled
+77	Naslov, povzetek in slika (kot Wikipedija)
+78	Gumb
+79	Gumb s tvojim besedilom
+80	Kratka povezava
+81	Samo besedilo, podčrtano
+82	Celotna povezava
+83	Celoten naslov
+84	Video ali stran ostane v majhnem oknu nad zapiskom, medtem ko pišeš: premikaj ga za vrstico, povečaj ga iz kota in ga skrči v trak. Nič se ne prenaša.
+85	Naslov videa (YouTube, Vimeo…) ali strani
+86	Naslov za odpiranje
+87	Odpri v oknu
+88	Video ali zvok iz naprave
+89	Povezave v zapiskih se odprejo
+90	V plavajočem oknu
+91	V brskalniku
+92	Vpiši naslov ali najprej kopiraj povezavo do zapiska.
+93	Naslov, ali pusti prazno za »{0}«
+94	Naslov
+95	Naslov strani (neobvezno: vzamem ga s strani)
+96	Prikazano besedilo (neobvezno)
+97	Besedilo povezave
+98	Povzetek…
+99	Odpri
+101	Berem stran…
+102	Vstavi povezavo
+103	Kvadranti
+104	1 kvadrant
+105	2 kvadranta
+106	4 kvadranti
+107	Prosto, za risanje
+108	S podatkovno tabelo
+109	Vpiši vrednosti x in y v tabelo: točke se prikažejo v grafu. Še vedno lahko pišeš po njem s pisalom.
+110	Osi in mreža: funkcijo nariši sam s pisalom.
+111	Za premikanje ali povečevanje uporabi laso.
+112	Vstavi koordinatni sistem
+113	Grafa ni več.
+114	Ime osi x
+115	Ime osi y
+116	x točke {0}
+117	y točke {0}
+118	Odstrani točko
+119	Dodaj točko
+120	Poveži točke s črto
+121	Do
+122	Največja vrednost na oseh
+123	Največji x
+124	Največji y
+125	Prilagodi osi podatkom
+126	Nariši svoj podpis: shranim ga, nato pa ga postaviš z enim dotikom, tudi na PDF-je. Najdeš ga v Nastavitve → Pisalo in pisanje.
+127	Postavi podpis na stran
+128	Ponovno nariši podpis
+129	Prikaže se na sredini zaslona, že izbran: povleci ga, kamor ga potrebuješ, in spremeni velikost.
+130	Podatki
+131	Povezava
+132	Odpri povezavo
+133	Odstranim povezavo?
+134	Odstrani povezavo
+135	Zasebni zapisek
+136	Brez naslova
+137	Odpri ob strani
+138	Zapri zavihek
+139	Napačna koda PIN

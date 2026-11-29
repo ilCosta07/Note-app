@@ -1,0 +1,133 @@
+0	Lapis
+1	Marcador
+2	Cinta
+3	Láser
+4	Lazo
+5	Goma
+6	Automático
+7	Automático (negro / branco)
+8	Que borra
+9	Só por onde paso
+10	Todo o trazo
+11	Máis cores
+12	Código hexadecimal da cor
+13	Grosor
+14	Opacidade:
+15	Opacidade
+16	Mesmo grosor con calquera zoom
+17	En píxeles da pantalla
+18	En mm sobre o papel: medra co zoom
+19	Presión do lapis
+20	Se premes máis, a liña ensánchase
+21	Inclinación do lapis
+22	Lapis inclinado = trazo máis ancho
+23	Aínda non detectada neste dispositivo
+24	Duplicar
+25	Quitar do estoxo
+26	Desactivada
+27	Leve
+28	Media
+29	Forte
+30	Nome do novo estoxo
+31	Novo estoxo
+32	Novo nome do estoxo
+33	Eliminar o estoxo «{0}»?
+34	Os teus estoxos
+36	Botón do S Pen
+37	En «{0}»
+38	Trazo máis suave (estabilización)
+39	Disposición
+40	Horizontal
+41	Vertical
+42	Mentres o mantés premido
+43	Premer unha vez / de novo
+45	+ 5 cm á dereita
+46	+ 5 cm debaixo
+50	Quitar o espazo extra
+52	Pósit
+53	Adhesivos
+54	Ligazóns
+55	Enderezo da páxina ou do vídeo
+56	Ligazón a unha páxina ou vídeo
+57	Nota
+58	p. {0}
+59	Copiouse a ligazón a esta páxina: pégaa noutra nota desde Inserir.
+60	Copiar a ligazón a esta páxina
+61	Pegar ligazón
+62	Pegar fragmento con ligazón
+63	Imaxe ou adhesivo propio
+64	Pegar
+65	Para mover, redimensionar, xirar ou eliminar un obxecto, selecciónao co lazo.
+66	dedo lapis palma escritura
+67	xanela vídeo youtube páxina web imaxe en imaxe película vlc
+68	texto pdf seleccionar subliñar riscar resaltar copiar
+69	buscar atopar
+70	atrás desfacer
+71	miniaturas páxinas barra lateral
+72	grade orde das páxinas
+73	P. ex. goma, regra, gráfico…
+74	Nome da ferramenta
+75	Non hai ningunha ferramenta con ese nome.
+76	Vista previa
+77	Título, resumo e imaxe (como a Wikipedia)
+78	Botón
+79	Un botón co teu texto
+80	Ligazón curta
+81	Só o texto, subliñado
+82	Ligazón completa
+83	O enderezo enteiro
+84	Un vídeo ou unha páxina queda nunha xanela pequena enriba da nota mentres escribes: móvea pola barra, ampliaa pola esquina e redúcea a unha tira. Non se descarga nada.
+85	Enderezo dun vídeo (YouTube, Vimeo…) ou dunha páxina
+86	Enderezo que abrir
+87	Abrir na xanela
+88	Vídeo ou audio do dispositivo
+89	As ligazóns das notas ábrense
+90	Na xanela flotante
+91	No navegador
+92	Escribe un enderezo, ou copia antes a ligazón a unha nota.
+93	Enderezo, ou déixao baleiro para «{0}»
+94	Enderezo
+95	Título (opcional: cólloo da páxina)
+96	Texto que se amosa (opcional)
+97	Texto da ligazón
+98	Resumo…
+99	Abrir
+101	Lendo a páxina…
+102	Inserir a ligazón
+103	Cuadrantes
+104	1 cuadrante
+105	2 cuadrantes
+106	4 cuadrantes
+107	Libre, para debuxar
+108	Con táboa de datos
+109	Escribe os valores de x e y nunha táboa: os puntos aparecen no gráfico. Igualmente podes escribir nel co lapis.
+110	Eixes e grade: a función debúxaa ti co lapis.
+111	Para movelo ou amplialo usa o lazo.
+112	Inserir o plano cartesiano
+113	O gráfico xa non existe.
+114	Nome do eixe x
+115	Nome do eixe y
+116	x do punto {0}
+117	y do punto {0}
+118	Quitar o punto
+119	Engadir un punto
+120	Unir os puntos cunha liña
+121	Ata
+122	Valor máis alto nos eixes
+123	x máximo
+124	y máximo
+125	Axustar os eixes aos datos
+126	Debuxa a túa sinatura: gárdoa e despois póla cun toque, tamén nos PDF. Atópala en Axustes → Lapis e escritura.
+127	Pór a sinatura na páxina
+128	Debuxar de novo a sinatura
+129	Aparece no centro da pantalla, xa seleccionada: arrástraa onde cumpra e cambia o seu tamaño.
+130	Datos
+131	Ligazón
+132	Abrir a ligazón
+133	Quitar a ligazón?
+134	Quitar ligazón
+135	Nota privada
+136	Sen título
+137	Abrir ao lado
+138	Pechar a lapela
+139	PIN incorrecto

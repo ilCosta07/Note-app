@@ -1,0 +1,133 @@
+0	Arkatza
+1	Nabarmentzailea
+2	Zinta
+3	Laserra
+4	Lazoa
+5	Borragoma
+6	Automatikoa
+7	Automatikoa (beltza / zuria)
+8	Zer ezabatzen duen
+9	Pasatzen naizen tokian bakarrik
+10	Trazu osoa
+11	Kolore gehiago
+12	Kolorearen kode hamaseitarra
+13	Lodiera
+14	Opakutasuna:
+15	Opakutasuna
+16	Lodiera bera edozein zoometan
+17	Pantailako pixeletan
+18	Paperean mm-tan: zoomarekin hazten da
+19	Arkatzaren presioa
+20	Gehiago sakatuz gero, marra zabaltzen da
+21	Arkatzaren inklinazioa
+22	Arkatz makurtua = trazu zabalagoa
+23	Gailu honetan oraindik ez da hauteman
+24	Bikoiztu
+25	Kendu estutxetik
+26	Desaktibatuta
+27	Arina
+28	Ertaina
+29	Indartsua
+30	Estutxe berriaren izena
+31	Estutxe berria
+32	Estutxearen izen berria
+33	«{0}» estutxea ezabatu?
+34	Zure estutxeak
+36	S Pen botoia
+37	«{0}» estutxean
+38	Trazu leunagoa (egonkortzea)
+39	Antolaketa
+40	Horizontala
+41	Bertikala
+42	Sakatuta duzun bitartean
+43	Sakatu behin / berriro
+45	+ 5 cm eskuinean
+46	+ 5 cm azpian
+50	Kendu leku gehigarria
+52	Ohar itsaskorra
+53	Eranskailuak
+54	Estekak
+55	Orriaren edo bideoaren helbidea
+56	Orri edo bideo baterako esteka
+57	Oharra
+58	{0}. or.
+59	Orri honetarako esteka kopiatu da: itsatsi beste ohar batean Txertatu bidez.
+60	Kopiatu orri honetarako esteka
+61	Itsatsi esteka
+62	Itsatsi pasartea estekarekin
+63	Zure irudia edo eranskailua
+64	Itsatsi
+65	Objektu bat mugitzeko, tamainaz aldatzeko, biratzeko edo ezabatzeko, hautatu lazoarekin.
+66	hatza arkatza ahurra idazketa
+67	leihoa bideoa youtube orria weba irudia irudian filma vlc
+68	testua pdf hautatu azpimarratu marratu nabarmendu kopiatu
+69	bilatu aurkitu
+70	atzera desegin
+71	koadro txikiak orriak alboko barra
+72	sareta orrien ordena
+73	Adib. borragoma, erregela, grafikoa…
+74	Tresnaren izena
+75	Ez dago izen hori duen tresnarik.
+76	Aurrebista
+77	Izenburua, laburpena eta irudia (Wikipedian bezala)
+78	Botoia
+79	Zure testua duen botoia
+80	Esteka laburra
+81	Testua bakarrik, azpimarratuta
+82	Esteka osoa
+83	Helbide osoa
+84	Bideo edo orri bat leiho txiki batean geratzen da oharraren gainean idazten duzun bitartean: mugitu barratik, handitu izkinatik eta txikitu zerrenda batera. Ez da ezer deskargatzen.
+85	Bideo baten (YouTube, Vimeo…) edo orri baten helbidea
+86	Ireki beharreko helbidea
+87	Ireki leihoan
+88	Gailuko bideoa edo audioa
+89	Oharretako estekak irekitzen dira
+90	Leiho mugikorrean
+91	Nabigatzailean
+92	Idatzi helbide bat, edo kopiatu lehenik ohar baterako esteka.
+93	Helbidea, edo utzi hutsik «{0}» izateko
+94	Helbidea
+95	Izenburua (aukerakoa: orritik hartuko dut)
+96	Erakusteko testua (aukerakoa)
+97	Estekaren testua
+98	Laburpena…
+99	Ireki
+101	Orria irakurtzen…
+102	Txertatu esteka
+103	Koadranteak
+104	Koadrante 1
+105	2 koadrante
+106	4 koadrante
+107	Librea, marrazteko
+108	Datu-taularekin
+109	Idatzi x eta y balioak taula batean: puntuak grafikoan agertzen dira. Hala ere arkatzarekin idatz dezakezu gainean.
+110	Ardatzak eta sareta: funtzioa zuk zeuk marraztu arkatzarekin.
+111	Mugitzeko edo handitzeko erabili lazoa.
+112	Txertatu plano kartesiarra
+113	Grafikoa ez dago jada.
+114	X ardatzaren izena
+115	Y ardatzaren izena
+116	{0}. puntuaren x
+117	{0}. puntuaren y
+118	Kendu puntua
+119	Gehitu puntu bat
+120	Lotu puntuak marra batez
+121	Gehienez
+122	Ardatzetako baliorik handiena
+123	x maximoa
+124	y maximoa
+125	Egokitu ardatzak datuetara
+126	Marraztu zure sinadura: gordeko dut eta gero ukitu batekin jarriko duzu, baita PDFetan ere. Ezarpenak → Arkatza eta idazketa atalean aurkituko duzu.
+127	Jarri sinadura orrian
+128	Marraztu berriro sinadura
+129	Pantailaren erdian agertzen da, hautatuta: arrastatu behar den tokira eta aldatu tamaina.
+130	Datuak
+131	Esteka
+132	Ireki esteka
+133	Esteka kendu?
+134	Kendu esteka
+135	Ohar pribatua
+136	Izenik gabe
+137	Ireki ondoan
+138	Itxi fitxa
+139	PIN okerra

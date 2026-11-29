@@ -1,0 +1,133 @@
+0	Zīmulis
+1	Marķieris
+2	Lente
+3	Lāzers
+4	Laso
+5	Dzēšgumija
+6	Automātiski
+7	Automātiski (melns / balts)
+8	Ko dzēš
+9	Tikai tur, kur pārvelku
+10	Visu vilcienu
+11	Vairāk krāsu
+12	Krāsas heksadecimālais kods
+13	Biezums
+14	Necaurredzamība:
+15	Necaurredzamība
+16	Vienāds biezums jebkurā tālummaiņā
+17	Ekrāna pikseļos
+18	Milimetros uz papīra: aug ar tālummaiņu
+19	Pildspalvas spiediens
+20	Spiežot stiprāk, līnija kļūst platāka
+21	Pildspalvas slīpums
+22	Sasvērta pildspalva = platāks vilciens
+23	Šajā ierīcē vēl nav noteikts
+24	Dublēt
+25	Noņemt no penāļa
+26	Izslēgts
+27	Viegls
+28	Vidējs
+29	Spēcīgs
+30	Jaunā penāļa nosaukums
+31	Jauns penālis
+32	Jauns penāļa nosaukums
+33	Dzēst penāli “{0}”?
+34	Tavi penāļi
+36	S Pen poga
+37	Penālī “{0}”
+38	Gludāks vilciens (stabilizācija)
+39	Izkārtojums
+40	Horizontāli
+41	Vertikāli
+42	Kamēr turi to nospiestu
+43	Nospiest vienreiz / atkal
+45	+ 5 cm pa labi
+46	+ 5 cm apakšā
+50	Noņemt papildu vietu
+52	Līmlapiņa
+53	Uzlīmes
+54	Saites
+55	Lapas vai video adrese
+56	Saite uz lapu vai video
+57	Piezīme
+58	{0}. lpp.
+59	Saite uz šo lapu nokopēta: ielīmē to citā piezīmē, izmantojot Ievietot.
+60	Kopēt saiti uz šo lapu
+61	Ielīmēt saiti
+62	Ielīmēt fragmentu ar saiti
+63	Savs attēls vai uzlīme
+64	Ielīmēt
+65	Lai pārvietotu, mainītu izmēru, pagrieztu vai dzēstu objektu, atlasi to ar laso.
+66	pirksts pildspalva plauksta rakstīšana
+67	logs video youtube lapa tīmeklis attēls attēlā filma vlc
+68	teksts pdf atlasīt pasvītrot pārsvītrot izcelt kopēt
+69	meklēt atrast
+70	atpakaļ atsaukt
+71	sīktēli lapas sānjosla
+72	režģis lapu secība
+73	Piem., dzēšgumija, lineāls, grafiks…
+74	Rīka nosaukums
+75	Nav rīka ar šādu nosaukumu.
+76	Priekšskatījums
+77	Virsraksts, kopsavilkums un attēls (kā Vikipēdijā)
+78	Poga
+79	Poga ar tavu tekstu
+80	Īsa saite
+81	Tikai teksts, pasvītrots
+82	Pilna saite
+83	Visa adrese
+84	Video vai lapa paliek mazā logā virs piezīmes, kamēr raksti: pārvieto to aiz joslas, palielini no stūra un samazini līdz strēmelei. Nekas netiek lejupielādēts.
+85	Video (YouTube, Vimeo…) vai lapas adrese
+86	Atveramā adrese
+87	Atvērt logā
+88	Video vai audio no ierīces
+89	Saites piezīmēs atveras
+90	Peldošajā logā
+91	Pārlūkā
+92	Ieraksti adresi vai vispirms nokopē saiti uz piezīmi.
+93	Adrese, vai atstāj tukšu, lai būtu “{0}”
+94	Adrese
+95	Virsraksts (nav obligāts: paņemšu no lapas)
+96	Rādāmais teksts (nav obligāts)
+97	Saites teksts
+98	Kopsavilkums…
+99	Atvērt
+101	Lasu lapu…
+102	Ievietot saiti
+103	Kvadranti
+104	1 kvadrants
+105	2 kvadranti
+106	4 kvadranti
+107	Brīvs, zīmēšanai
+108	Ar datu tabulu
+109	Ieraksti x un y vērtības tabulā: punkti parādās grafikā. Tu joprojām vari tajā rakstīt ar pildspalvu.
+110	Asis un režģis: funkciju uzzīmē pats ar pildspalvu.
+111	Lai pārvietotu vai palielinātu, izmanto laso.
+112	Ievietot koordinātu sistēmu
+113	Grafika vairs nav.
+114	X ass nosaukums
+115	Y ass nosaukums
+116	{0}. punkta x
+117	{0}. punkta y
+118	Noņemt punktu
+119	Pievienot punktu
+120	Savienot punktus ar līniju
+121	Līdz
+122	Lielākā vērtība uz asīm
+123	Lielākais x
+124	Lielākais y
+125	Pielāgot asis datiem
+126	Uzzīmē savu parakstu: es to saglabāšu, un tad tu to ievietosi ar vienu pieskārienu, arī PDF failos. Tas atrodams sadaļā Iestatījumi → Pildspalva un rakstīšana.
+127	Ievietot parakstu lapā
+128	Uzzīmēt parakstu no jauna
+129	Tas parādās ekrāna vidū jau atlasīts: aizvelc to, kur vajag, un maini izmēru.
+130	Dati
+131	Saite
+132	Atvērt saiti
+133	Noņemt saiti?
+134	Noņemt saiti
+135	Privāta piezīme
+136	Bez nosaukuma
+137	Atvērt blakus
+138	Aizvērt cilni
+139	Nepareizs PIN

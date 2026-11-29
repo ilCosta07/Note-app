@@ -1,0 +1,133 @@
+0	Olovka
+1	Marker
+2	Traka
+3	Laser
+4	Laso
+5	Gumica
+6	Automatski
+7	Automatski (crno / bijelo)
+8	Što briše
+9	Samo gdje prođem
+10	Cijeli potez
+11	Više boja
+12	Heksadecimalni kôd boje
+13	Debljina
+14	Neprozirnost:
+15	Neprozirnost
+16	Ista debljina pri svakom zumu
+17	U pikselima zaslona
+18	U mm na papiru: raste sa zumom
+19	Pritisak olovke
+20	Jačim pritiskom linija postaje šira
+21	Nagib olovke
+22	Nagnuta olovka = širi potez
+23	Još nije otkriveno na ovom uređaju
+24	Dupliciraj
+25	Ukloni iz pernice
+26	Isključeno
+27	Slabo
+28	Srednje
+29	Jako
+30	Naziv nove pernice
+31	Nova pernica
+32	Novi naziv pernice
+33	Izbrisati pernicu „{0}”?
+34	Tvoje pernice
+36	Tipka S Pen
+37	U „{0}”
+38	Glađi potez (stabilizacija)
+39	Raspored
+40	Vodoravno
+41	Okomito
+42	Dok je držiš pritisnutu
+43	Pritisni jednom / ponovno
+45	+ 5 cm desno
+46	+ 5 cm ispod
+50	Ukloni dodatni prostor
+52	Ljepljiva bilješka
+53	Naljepnice
+54	Poveznice
+55	Adresa stranice ili videozapisa
+56	Poveznica na stranicu ili videozapis
+57	Bilješka
+58	str. {0}
+59	Poveznica na ovu stranicu kopirana: zalijepi je u drugu bilješku putem Umetni.
+60	Kopiraj poveznicu na ovu stranicu
+61	Zalijepi poveznicu
+62	Zalijepi izvadak s poveznicom
+63	Vlastita slika ili naljepnica
+64	Zalijepi
+65	Za pomicanje, promjenu veličine, okretanje ili brisanje objekta odaberi ga lasom.
+66	prst olovka dlan pisanje
+67	prozor video youtube stranica web slika u slici film vlc
+68	tekst pdf odaberi podcrtaj precrtaj istakni kopiraj
+69	traži pronađi
+70	natrag poništi
+71	minijature stranice bočna traka
+72	mreža redoslijed stranica
+73	Npr. gumica, ravnalo, graf…
+74	Naziv alata
+75	Nema alata s tim nazivom.
+76	Pregled
+77	Naslov, sažetak i slika (kao Wikipedija)
+78	Gumb
+79	Gumb s tvojim tekstom
+80	Kratka poveznica
+81	Samo tekst, podcrtan
+82	Puna poveznica
+83	Cijela adresa
+84	Videozapis ili stranica ostaje u malom prozoru iznad bilješke dok pišeš: pomiči ga za traku, povećaj ga s kuta i smanji ga na traku. Ništa se ne preuzima.
+85	Adresa videozapisa (YouTube, Vimeo…) ili stranice
+86	Adresa za otvaranje
+87	Otvori u prozoru
+88	Video ili zvuk s uređaja
+89	Poveznice u bilješkama otvaraju se
+90	U plutajućem prozoru
+91	U pregledniku
+92	Upiši adresu ili najprije kopiraj poveznicu na bilješku.
+93	Adresa, ili ostavi prazno za „{0}”
+94	Adresa
+95	Naslov (neobavezno: preuzet ću ga sa stranice)
+96	Prikazani tekst (neobavezno)
+97	Tekst poveznice
+98	Sažetak…
+99	Otvori
+101	Čitam stranicu…
+102	Umetni poveznicu
+103	Kvadranti
+104	1 kvadrant
+105	2 kvadranta
+106	4 kvadranta
+107	Slobodno, za crtanje
+108	S tablicom podataka
+109	Upiši vrijednosti x i y u tablicu: točke se pojavljuju na grafu. I dalje možeš pisati po njemu olovkom.
+110	Osi i mreža: funkciju nacrtaj sam olovkom.
+111	Za pomicanje ili povećavanje koristi laso.
+112	Umetni koordinatni sustav
+113	Graf više ne postoji.
+114	Naziv osi x
+115	Naziv osi y
+116	x točke {0}
+117	y točke {0}
+118	Ukloni točku
+119	Dodaj točku
+120	Spoji točke linijom
+121	Do
+122	Najveća vrijednost na osima
+123	Najveći x
+124	Najveći y
+125	Prilagodi osi podacima
+126	Nacrtaj svoj potpis: spremit ću ga, a zatim ga postavljaš jednim dodirom, i na PDF-ove. Naći ćeš ga u Postavke → Olovka i pisanje.
+127	Postavi potpis na stranicu
+128	Ponovno nacrtaj potpis
+129	Pojavljuje se u sredini zaslona, već odabran: povuci ga gdje treba i promijeni veličinu.
+130	Podaci
+131	Poveznica
+132	Otvori poveznicu
+133	Ukloniti poveznicu?
+134	Ukloni poveznicu
+135	Privatna bilješka
+136	Bez naslova
+137	Otvori pokraj
+138	Zatvori karticu
+139	Pogrešan PIN

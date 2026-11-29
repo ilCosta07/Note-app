@@ -1,0 +1,133 @@
+0	Llapis
+1	Retolador fluorescent
+2	Cinta
+3	Làser
+4	Llaç
+5	Goma
+6	Automàtic
+7	Automàtic (negre / blanc)
+8	Què esborra
+9	Només per on passo
+10	Tot el traç
+11	Més colors
+12	Codi hexadecimal del color
+13	Gruix
+14	Opacitat:
+15	Opacitat
+16	Mateix gruix a qualsevol zoom
+17	En píxels de pantalla
+18	En mm sobre el paper: creix amb el zoom
+19	Pressió del llapis
+20	Si prems més, la línia s’eixampla
+21	Inclinació del llapis
+22	Llapis inclinat = traç més ample
+23	Encara no detectada en aquest dispositiu
+24	Duplica
+25	Treu de l’estoig
+26	Desactivada
+27	Lleu
+28	Mitjana
+29	Forta
+30	Nom de l’estoig nou
+31	Estoig nou
+32	Nom nou de l’estoig
+33	Vols suprimir l’estoig «{0}»?
+34	Els teus estoigs
+36	Botó de l’S Pen
+37	A «{0}»
+38	Traç més suau (estabilització)
+39	Disposició
+40	Horitzontal
+41	Vertical
+42	Mentre el mantens premut
+43	Prem un cop / de nou
+45	+ 5 cm a la dreta
+46	+ 5 cm a sota
+50	Treu l’espai extra
+52	Pòsit
+53	Adhesius
+54	Enllaços
+55	Adreça de la pàgina o del vídeo
+56	Enllaç a una pàgina o un vídeo
+57	Nota
+58	p. {0}
+59	S’ha copiat l’enllaç a aquesta pàgina: enganxa’l en una altra nota des d’Insereix.
+60	Copia l’enllaç a aquesta pàgina
+61	Enganxa l’enllaç
+62	Enganxa el fragment amb enllaç
+63	Imatge o adhesiu propi
+64	Enganxa
+65	Per moure, redimensionar, girar o suprimir un objecte, selecciona’l amb el llaç.
+66	dit llapis palmell escriptura
+67	finestra vídeo youtube pàgina web imatge en imatge pel·lícula vlc
+68	text pdf selecciona subratlla ratlla ressalta copia
+69	cerca troba
+70	enrere desfés
+71	miniatures pàgines barra lateral
+72	quadrícula ordre de les pàgines
+73	P. ex. goma, regle, gràfic…
+74	Nom de l’eina
+75	No hi ha cap eina amb aquest nom.
+76	Previsualització
+77	Títol, resum i imatge (com la Viquipèdia)
+78	Botó
+79	Un botó amb el teu text
+80	Enllaç curt
+81	Només el text, subratllat
+82	Enllaç complet
+83	L’adreça sencera
+84	Un vídeo o una pàgina es queda en una finestra petita damunt de la nota mentre escrius: mou-la per la barra, amplia-la per la cantonada i redueix-la a una tira. No es baixa res.
+85	Adreça d’un vídeo (YouTube, Vimeo…) o d’una pàgina
+86	Adreça per obrir
+87	Obre a la finestra
+88	Vídeo o àudio del dispositiu
+89	Els enllaços de les notes s’obren
+90	A la finestra flotant
+91	Al navegador
+92	Escriu una adreça, o copia primer l’enllaç a una nota.
+93	Adreça, o deixa-ho buit per a «{0}»
+94	Adreça
+95	Títol (opcional: l’agafo de la pàgina)
+96	Text que es mostra (opcional)
+97	Text de l’enllaç
+98	Resum…
+99	Obre
+101	Llegint la pàgina…
+102	Insereix l’enllaç
+103	Quadrants
+104	1 quadrant
+105	2 quadrants
+106	4 quadrants
+107	Lliure, per dibuixar-hi
+108	Amb taula de dades
+109	Escriu els valors de x i y en una taula: els punts apareixen al gràfic. Igualment hi pots escriure amb el llapis.
+110	Eixos i quadrícula: la funció dibuixa-la tu amb el llapis.
+111	Per moure’l o ampliar-lo fes servir el llaç.
+112	Insereix el pla cartesià
+113	El gràfic ja no existeix.
+114	Nom de l’eix x
+115	Nom de l’eix y
+116	x del punt {0}
+117	y del punt {0}
+118	Treu el punt
+119	Afegeix un punt
+120	Uneix els punts amb una línia
+121	Fins a
+122	Valor més alt als eixos
+123	x màxima
+124	y màxima
+125	Ajusta els eixos a les dades
+126	Dibuixa la teva signatura: la deso i després la poses amb un toc, també als PDF. La trobaràs a Configuració → Llapis i escriptura.
+127	Posa la signatura a la pàgina
+128	Torna a dibuixar la signatura
+129	Apareix al centre de la pantalla, ja seleccionada: arrossega-la on calgui i redimensiona-la.
+130	Dades
+131	Enllaç
+132	Obre l’enllaç
+133	Vols treure l’enllaç?
+134	Treu l’enllaç
+135	Nota privada
+136	Sense títol
+137	Obre al costat
+138	Tanca la pestanya
+139	PIN incorrecte
