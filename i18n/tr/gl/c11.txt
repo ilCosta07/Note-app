@@ -1,0 +1,14 @@
+0	{0} - páxina {1}
+1	Páxina {0} como imaxe
+2	Todas ({0})
+3	 — toca de novo para ver as opcións
+4	Zoom do {0} % ao {1} %. Con dous dedos na folla, o zoom parte do punto entre os dedos.
+5	A capa seleccionada só existe na páxina {0}: nas outras páxinas escribes na Capa 1.
+6	Capa {0}
+7	Só nesta páxina ({0})
+8	Páxina {0}: engade espazo para escribir alén do bordo da folla. No PDF exportado a páxina faise máis grande.
+9	Espazo extra: {0} cm á dereita, {1} cm abaixo
+10	Aplicar ás {0} páxinas
+11	 · {0} notas lidas
+12	· paso {0} de {1}
+13	Total: {0} minutos

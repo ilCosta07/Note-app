@@ -1,0 +1,127 @@
+0	Cartafol seguro bloqueado
+1	Abrir o cartafol seguro
+2	Pegada dixital non configurada
+3	Claro
+4	Escuro
+5	Grafito
+6	Lavanda
+7	Area
+8	Granate
+9	Desactivado
+10	Suave
+11	Medio
+12	Estrela
+13	Corazón
+14	Incorrecto
+15	Importante
+16	Pregunta
+17	Idea
+18	Chincheta
+19	Bandeiriña
+20	Frecha
+21	Prazo
+22	Sorriso
+23	Urxente
+24	Obxectivo
+25	Tema
+26	Resumo
+27	Seguimento de hábitos
+28	Prioridade
+29	Data
+30	Pregunta clave / problema que resolver
+31	Interpretación
+32	Accións
+33	Conclusión (nunha frase)
+34	As miñas explicacións
+35	Lista da compra
+36	Compra
+37	Diario
+38	Como foi hoxe:⏎⏎
+39	Polo que estou agradecido:⏎⏎
+40	Acta de reunión
+41	Reunión — {0}
+42	Asistentes:⏎⏎Temas:⏎⏎Decisións:⏎
+43	Plan da semana
+44	Fin de semana
+45	Análise — {0}
+46	Caderno Universidade de Toquio
+47	Clase — {0}
+48	Apuntamentos de clase
+49	Estándar
+50	Moi lexible
+51	Arredondado
+52	Elegante
+53	Manuscrito
+54	Máquina de escribir
+55	O recoñecemento da escritura a man funciona na app de Android.
+56	Pomodoro
+57	Pomodoro extra
+58	Concentración (50/10)
+59	Traballo profundo (90/20)
+60	Esenciais
+61	Lapis/dedo
+62	Folla
+63	Ampliar
+64	Gráfica
+65	Medir
+66	Estudo e vista
+67	Xanela
+68	Texto do PDF
+69	Resaltados
+70	Lupa
+71	Lectura
+72	Temporizador
+73	Italiano
+74	Inglés
+75	Español (España)
+76	Francés
+77	Alemán
+78	Portugués (Portugal)
+79	Neerlandés
+80	Polaco
+81	Romanés
+82	Checo
+83	Eslovaco
+84	Húngaro
+85	Sueco
+86	Dinamarqués
+87	Noruegués
+88	Finés
+89	Islandés
+90	Grego
+91	Búlgaro
+92	Croata
+93	Bosníaco
+94	Serbio
+95	Esloveno
+96	Macedonio
+97	Albanés
+98	Ucraíno
+99	Bielorruso
+100	Ruso
+101	Lituano
+102	Letón
+103	Estoniano
+104	Irlandés
+105	Maltés
+106	Catalán
+107	Éuscaro
+108	Galego
+109	Turco
+110	Hindi
+111	Bengalí
+112	Támil
+113	Urdú
+114	Indonesio
+115	Malaio
+116	Filipino
+117	Tailandés
+118	Vietnamita
+119	Árabe
+120	Persa
+121	Hebreo
+122	Español (América Latina)
+123	Portugués (Brasil)
+124	Europa
+125	Asia e Oriente Medio
+126	América

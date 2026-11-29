@@ -1,0 +1,4 @@
+0	1 sección
+1	{0} seccións
+2	Cambiar o nome de «{0}»
+3	Sen enderezo, a ligazón leva á nota copiada: «{0}».
