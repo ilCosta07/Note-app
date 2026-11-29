@@ -1,0 +1,14 @@
+0	{0} - {1}. oldal
+1	{0}. oldal képként
+2	Mind ({0})
+3	 — koppints újra a beállításokhoz
+4	Nagyítás {0}%-tól {1}%-ig. Két ujjal a lapon a nagyítás az ujjaid közötti pontból indul.
+5	A kijelölt réteg csak a(z) {0}. oldalon létezik: a többi oldalon az 1. rétegre írsz.
+6	{0}. réteg
+7	Csak ezen az oldalon ({0})
+8	{0}. oldal: adj hozzá helyet, hogy a lap szélén túl is írhass. Az exportált PDF-ben az oldal nagyobb lesz.
+9	Extra hely: {0} cm jobbra, {1} cm lent
+10	Alkalmazás mind a(z) {0} oldalra
+11	 · {0} jegyzet beolvasva
+12	· {0}/{1}. lépés
+13	Összesen: {0} perc

@@ -1,0 +1,4 @@
+0	1 almappa
+1	{0} almappa
+2	 és 
+3	A tartalma ({0}) {1} kerül: egy jegyzet sem törlődik.

@@ -1,0 +1,2 @@
+0	A projektben nyisd meg ezt: {0}, illeszd be az alábbi szkriptet, és nyomd meg ezt: {1}.
+1	Itt: {0} másold ki a projekt címét és a(z) {1} kulcsot, majd illeszd be őket ide.

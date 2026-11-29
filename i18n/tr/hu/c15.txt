@@ -1,0 +1,2 @@
+0	{0} · mentve: {1}
+1	Nem sikerült letölteni a betűtípusokat ({0}). A könyv így is megnyílik, de néhány betű helyén „?” jelenik meg.

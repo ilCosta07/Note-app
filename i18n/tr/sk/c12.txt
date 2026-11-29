@@ -1,0 +1,4 @@
+0	1 podpriečinok
+1	one:{0} podpriečinok|few:{0} podpriečinky|many:{0} podpriečinka|other:{0} podpriečinkov
+2	 a 
+3	Obsah ({0}) sa presunie {1}: žiadna poznámka sa nevymaže.

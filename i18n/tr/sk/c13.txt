@@ -1,0 +1,4 @@
+0	1 sekcia
+1	one:{0} sekcia|few:{0} sekcie|many:{0} sekcie|other:{0} sekcií
+2	Premenovať „{0}“
+3	Bez adresy vedie odkaz na skopírovanú poznámku: „{0}“.

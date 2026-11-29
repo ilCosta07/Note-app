@@ -1,0 +1,140 @@
+0	Az aláírásodat egyszer rajzolod meg (a Beállítások → Toll és írás menüben is), aztán egy koppintással teszed a jegyzetekre és PDF-ekre, már kijelölve, hogy áthelyezhesd és átméretezhesd.
+1	A jegyzet összes kiemelt része egy listában, színre szűrhetően; PDF-eknél a kiemelt szöveget is mutatja. Koppints egy részre, hogy az oldalára ugorj.
+2	Vonalzó, derékszögű vonalzó és szögmérő
+3	A Továbbiak → Mérés menüben. Mozgasd őket az ujjaddal, forgasd a kerek gombbal; a toll a széleken csúszva egyenes vonalakat, pontos szögeket és íveket rajzol. A derékszögű vonalzó a nyilas gombbal vált 45°-ról 30/60°-ra.
+4	Cetlik, matricák, saját képek, hivatkozás weboldalra vagy videóra, hivatkozás egy oldalra és beillesztés.
+5	Írj nagy betűkkel egy alsó mezőbe, és a vonás kicsiben kerül az oldalra; a mező magától halad tovább.
+6	Csak az oldalakat mutatja, sávok nélkül.
+7	Pomodoro, koncentráció vagy saját sorozatok lépésekkel és nevekkel; jegyzetváltáskor is látható marad felül.
+8	Szöveg, PDF és kapcsolatok
+9	Blokkok
+10	A jegyzet alján: szöveg, ellenőrzőlista, kézírás, hivatkozás, táblázat, kód és mentett weboldal. A kódban a nyelv nevére koppintva kereshetsz (több mint 30, csoportokra osztva, a legutóbbiak felül); a hosszú sorok tördelődnek.
+11	Formázott szöveg
+12	Szöveg írásakor megjelenik egy sáv: betűtípus (normál, nagyon olvasható, lekerekített, könyv, elegáns, kézírásos, írógép), méret, félkövér, dőlt, aláhúzott, áthúzott, színek, szövegkiemelő, igazítás (balra, középre, jobbra, sorkizárt) és listák. A kezdő betűtípust és méretet a Beállítások → Megjelenés menüben választod.
+13	Írj az importált oldalakra; a PDF szövege kereshető, és másolható, ha lasszóval kijelölöd és a Szöveg gombra koppintasz.
+14	„Lebegő ablak” eszköz (a Továbbiak menüben, vagy koppints egy hivatkozásra): egy YouTube-, Vimeo- vagy Dailymotion-videó, egy weboldal, vagy egy videó vagy hang az eszközről egy kis ablakban marad a jegyzet fölött, amíg írsz. A sávjánál fogva mozgatod, a sarkánál nagyítod, csíkká kicsinyíted. Semmi sem töltődik le. Ha egy weboldal üres marad, a könyves gomb az olvasási nézetet mutatja. Beállíthatod, hogy a hivatkozások inkább a böngészőben nyíljanak meg.
+15	A vonalas gomb a sávon (PDF-et vagy e-könyvet tartalmazó jegyzeteknél jelenik meg): húzd végig az ujjad vagy a tollat a szövegen, és megjelenik egy kis sáv, amellyel a kívánt színnel kiemelheted, aláhúzhatod vagy áthúzhatod, másolhatod vagy cetlire teheted. A jelölések maguktól igazodnak a szöveg soraihoz. Koppints újra a gombra (vagy válassz tollat), hogy visszatérj az íráshoz.
+16	Szöveg kézírásból és fotókból
+17	Lasszó → Szöveg: elolvasod a kézírást (Android) vagy egy kép szövegét, és hozzáadod a jegyzethez.
+18	Lasszó → Összekapcsolás: kapcsolatot vagy kapcsolt kivonatot másolsz arra a részre; illeszd be egy másik jegyzetbe a Beszúrás menüből. A visszamutató kapcsolatok is létrejönnek.
+19	Exportálás és védelem
+20	Megosztás ikon a jegyzetben: a teljes jegyzet PDF-ben (valós méretben), oldal képként, Word, weboldal, Markdown vagy egyszerű szöveg. A PDF, a Word és a weboldal megtartja a betűtípusokat, színeket, félkövért, dőltet, aláhúzást, áthúzást, kiemeléseket, igazítást és listákat.
+21	⋯ menü → Verzióelőzmények: munka közben az alkalmazás 10 percenként ment egy másolatot (az utolsó 30-at), és vissza tudsz lépni.
+22	Rejtett jegyzetek PIN-kóddal, jelszóval vagy mintával (ujjlenyomattal is) védve, igény szerint titkosítva. Beállítás: Beállítások → Biztonság.
+23	Szinkronizálás és biztonsági mentés
+24	Fiókkal a jegyzetek ugyanazok telefonon, táblagépen és PC-n. Ezenkívül automatikus biztonsági mentést készíthetsz az eszközre, vagy mindent exportálhatsz egy fájlba.
+25	Az alkalmazás kölcsönadása
+26	Egy barátod saját fiókkal is használhatja az alkalmazást: a jegyzetek külön maradnak, de helyet foglalnak az alkalmazás szerverén. Másik lehetőség: a Beállítások → Fiók → „Saját szerver használata” menüben a három lépést követve összekapcsolod az ő ingyenes Supabase-projektjével (a beállítószkript egy koppintással másolható). Fiók nélkül is működik az alkalmazás, csak azon az eszközön.
+27	Az Android-alkalmazásban amit kézzel írsz, a háttérben beolvasásra kerül, és a jegyzetkeresővel megtalálható, a PC-ről is. Első alkalommal letölti a felismerőt (kb. 20 MB). A Beállítások → Toll és írás menüben látod az állapotát, kipróbálhatod, és újraolvastathatod az összes jegyzetet.
+28	Megjelenés és beállítások
+29	Témák
+30	Az alaptéma szürkeárnyalatos. Vannak semleges témák (világos, sötét, fehér, grafit, fekete, nagy kontraszt) és színesek, valamint a „Saját téma”: a színválasztóval vagy hexakóddal választhatod ki a háttér, a panelek, a szöveg, a gombok és az ikonok színét.
+31	Melegebbé teszi a színeket négy erősségben, akár csak este (20–7). A jegyzeteket nem változtatja meg.
+32	Amikor aznap először nyitod meg az alkalmazást, egy rövid mondat a tanulásról. Kikapcsolható a Beállítások → Megjelenés menüben.
+33	Testreszabás, Adataid és Súgó részre osztva, felül kereséssel, hogy azonnal megtaláld a beállítást. A ritkábban használt beállítások a „További beállítások” alatt vannak összecsukva.
+34	a fájl nem tűnik érvényes PDF-nek
+35	Szöveg olvasása… {0}/{1}
+36	1. réteg
+37	Golyóstoll
+38	Szalag (eltakarás és felfedés)
+39	Lézermutató
+40	Lasszó (kijelölés)
+41	Váltás radírra
+42	Váltás lasszóra
+43	Váltás szövegkiemelőre
+44	Utolsó művelet visszavonása
+45	Vissza az előző eszközre
+46	Jegyzetelés
+47	Bemutatók
+48	{0}. / {1} oldal…
+49	{0}. / {1} dia…
+50	nem található oldal a fájlban
+51	Egyszínű
+52	Csíkos
+53	Pöttyös
+54	Kockás
+55	Naplemente
+56	Óceán
+57	Erdő
+58	Papír
+59	Éjszaka
+60	Bőr
+61	Üres
+62	Pöttyös
+63	Milliméterpapír
+64	Kottavonal
+65	Cornell
+66	Teendők
+67	Szokások
+68	Órarend
+69	Napi napló
+70	Hét
+71	Focipálya
+72	McKinsey-módszer
+73	Tokiói Egyetem
+74	Elefántcsont
+75	Barack
+76	Orgona
+77	Világoskék
+78	Menta
+79	Világosszürke
+80	Sötétszürke
+81	Éjkék
+82	Iskolatábla
+83	Bordó
+84	5 mm-es kockás
+85	4 mm-es kockás (kicsi)
+86	10 mm-es kockás (nagy)
+87	8 mm-es vonalas margóval
+88	5 mm-es pöttyös
+89	Kockás feketén
+90	Tokiói Egyetem (pontozott sorok)
+91	Végtelen oldal
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Négyzet
+103	Bemutató 16:9
+104	Bemutató 4:3
+105	Egyéni
+106	Lépésről lépésre: a mai nap is számít.
+107	Nem kell tökéletesnek lenned, kitartónak kell lenned.
+108	Amit ma tanulsz, az ajándék a holnapi önmagadnak.
+109	Huszonöt perc koncentráció többet ér három óra figyelemelterelésnél.
+110	Minden megértett oldal megmaradó oldal.
+111	A hibákból tanul az ember igazán.
+112	Kezdd a legnehezebbel: a többi könnyűnek fog tűnni.
+113	A motiváció elindít, a szokás továbbvisz.
+114	Magyarázd el a saját szavaiddal: így érted meg a legjobban.
+115	Egy jól megtartott szünet is a tanulás része.
+116	Ne másokhoz hasonlítsd magad, hanem a tegnapi önmagadhoz.
+117	A mindennapi kis előrelépések nagy eredményt hoznak.
+118	Ha valami lehetetlennek tűnik, oszd kisebb darabokra.
+119	Ma ismételni annyi, mint holnap kevesebbet felejteni.
+120	A kíváncsiság a tanulás legjobb motorja.
+121	Tedd meg ma, amit a holnapi önmagad megköszön.
+122	Egyetlen dologra koncentrálj: az agyad hálás lesz.
+123	Tanulni nem edényt megtölteni, hanem tüzet gyújtani.
+124	Aki kérdez, kétszer annyit tanul.
+125	Rajzolj, vázolj, színezz: a memória szereti a képeket.
+126	Az előrejutás titka az elkezdés.
+127	Már tíz perc is jobb a semminél.
+128	Minden szakértő volt egyszer kezdő.
+129	Higgy a mai munkában: az eredmények jönni fognak.
+130	Tedd félre a telefonod fél órára: meglátod a különbséget.
+131	A jó alvás is a felkészülés része.
+132	Megérteni jobb, mint bemagolni.
+133	A mai erőfeszítés a holnapi magabiztosság a vizsgán.
+134	Olvasd át a jegyzeteidet úgy, mintha el kellene magyaráznod egy barátodnak.
+135	Ünnepeld meg a kis győzelmeket is.
+136	Minden alkalommal, amikor kilépsz az alkalmazásból
+137	30 másodperc után
+138	1 perc után
+139	5 perc után
