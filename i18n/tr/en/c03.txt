@@ -1,0 +1,133 @@
+0	Pencil
+1	Highlighter
+2	Tape
+3	Laser
+4	Lasso
+5	Eraser
+6	Automatic
+7	Automatic (black / white)
+8	What it erases
+9	Only where I pass
+10	The whole stroke
+11	More colours
+12	Hex colour code
+13	Thickness
+14	Opacity:
+15	Opacity
+16	Same thickness at every zoom
+17	In screen pixels
+18	In mm on the sheet: grows with zoom
+19	Pen pressure
+20	Pressing harder makes the line wider
+21	Pen tilt
+22	Tilted pen = wider stroke
+23	Not detected on this device yet
+24	Duplicate
+25	Remove from pen case
+26	Off
+27	Light
+28	Medium
+29	Strong
+30	Name of the new pen case
+31	New pen case
+32	New name of the pen case
+33	Delete the pen case “{0}”?
+34	Your pen cases
+36	S Pen button
+37	In “{0}”
+38	Smoother stroke (stabilisation)
+39	Layout
+40	Horizontal
+41	Vertical
+42	While you hold it down
+43	Press once / again
+45	+ 5 cm on the right
+46	+ 5 cm below
+50	Remove the extra space
+52	Sticky note
+53	Stickers
+54	Links
+55	Address of the site or video
+56	Link to a site or video
+57	Note
+58	p. {0}
+59	Link to this page copied: paste it into another note from Insert.
+60	Copy link to this page
+61	Paste link
+62	Paste excerpt with link
+63	Your own image or sticker
+64	Paste
+65	To move, resize, rotate or delete an object, select it with the lasso.
+66	finger pen palm write
+67	window video youtube site web page picture in picture film vlc
+68	text pdf select underline strike highlight copy
+69	search find
+70	back undo
+71	thumbnails pages side bar
+72	grid reorder pages
+73	E.g. eraser, ruler, chart…
+74	Tool name
+75	No tool with this name.
+76	Preview
+77	Title, summary and image (like Wikipedia)
+78	Button
+79	A button with your text
+80	Short link
+81	Just the text, underlined
+82	Full link
+83	The full address
+84	A video or a site stays in a small window above the note while you write: move it by its bar, enlarge it from the corner and shrink it to a strip. Nothing is downloaded.
+85	Address of a video (YouTube, Vimeo…) or a site
+86	Address to open
+87	Open in the window
+88	Video or audio from the device
+89	Links in notes open
+90	In the floating window
+91	In the browser
+92	Type an address, or first copy the link to a note.
+93	Address, or leave empty for “{0}”
+94	Address
+95	Title (optional: I take it from the page)
+96	Text to show (optional)
+97	Link text
+98	Summary…
+99	Open
+101	Reading the page…
+102	Insert the link
+103	Quadrants
+104	1 quadrant
+105	2 quadrants
+106	4 quadrants
+107	Free, to draw on
+108	With a data table
+109	Type the x and y values in a table: the points appear on the chart. You can still write on it with the pen.
+110	Axes and grid: draw the function yourself with the pen.
+111	To move or enlarge it use the lasso.
+112	Insert the plane
+113	The chart is no longer there.
+114	x-axis name
+115	y-axis name
+116	x of point {0}
+117	y of point {0}
+118	Remove the point
+119	Add a point
+120	Join the points with a line
+121	Up to
+122	Maximum value on the axes
+123	Maximum x
+124	Maximum y
+125	Fit the axes to the data
+126	Draw your signature: I save it and then you add it with one tap, on PDFs too. You’ll find it in Settings → Pen and writing.
+127	Put the signature on the page
+128	Redraw the signature
+129	It appears in the middle of the screen, already selected: drag it where you need it and resize it.
+130	Data
+131	Link
+132	Open the link
+133	Remove the link?
+134	Remove link
+135	Private note
+136	Untitled
+137	Open side by side
+138	Close tab
+139	Wrong PIN

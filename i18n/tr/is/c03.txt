@@ -1,0 +1,133 @@
+0	Blýantur
+1	Áherslupenni
+2	Límband
+3	Leysir
+4	Snara
+5	Strokleður
+6	Sjálfvirkt
+7	Sjálfvirkt (svart / hvítt)
+8	Hvað það strokar út
+9	Aðeins þar sem ég fer yfir
+10	Allt strikið
+11	Fleiri litir
+12	Sextándakóði litarins
+13	Þykkt
+14	Ógegnsæi:
+15	Ógegnsæi
+16	Sama þykkt við hvaða aðdrátt sem er
+17	Í skjápixlum
+18	Í mm á pappírnum: stækkar með aðdrætti
+19	Þrýstingur pennans
+20	Fastari þrýstingur breikkar línuna
+21	Halli pennans
+22	Hallaður penni = breiðara strik
+23	Ekki enn greint á þessu tæki
+24	Tvítaka
+25	Fjarlægja úr pennaveskinu
+26	Slökkt
+27	Lítið
+28	Miðlungs
+29	Mikið
+30	Heiti nýja pennaveskisins
+31	Nýtt pennaveski
+32	Nýtt heiti pennaveskisins
+33	Eyða pennaveskinu „{0}“?
+34	Pennaveskin þín
+36	S Pen-hnappur
+37	Í „{0}“
+38	Mýkra strik (jöfnun)
+39	Uppsetning
+40	Lárétt
+41	Lóðrétt
+42	Á meðan þú heldur honum niðri
+43	Ýta einu sinni / aftur
+45	+ 5 cm til hægri
+46	+ 5 cm fyrir neðan
+50	Fjarlægja aukapláss
+52	Minnismiði
+53	Límmiðar
+54	Tenglar
+55	Slóð síðunnar eða myndbandsins
+56	Tengill á síðu eða myndband
+57	Minnispunktur
+58	bls. {0}
+59	Tengill á þessa síðu afritaður: límdu hann í annan minnispunkt með Setja inn.
+60	Afrita tengil á þessa síðu
+61	Líma tengil
+62	Líma útdrátt með tengli
+63	Eigin mynd eða límmiði
+64	Líma
+65	Veldu hlut með snörunni til að færa hann, breyta stærð, snúa eða eyða honum.
+66	fingur penni lófi skrift
+67	gluggi myndband youtube síða vefsíða mynd í mynd kvikmynd vlc
+68	texti pdf velja undirstrika yfirstrika auðkenna afrita
+69	leita finna
+70	til baka afturkalla
+71	smámyndir síður hliðarstika
+72	rist röð síðna
+73	T.d. strokleður, reglustika, graf…
+74	Heiti verkfærisins
+75	Ekkert verkfæri með þessu heiti.
+76	Forskoðun
+77	Titill, samantekt og mynd (eins og Wikipedia)
+78	Hnappur
+79	Hnappur með þínum texta
+80	Stuttur tengill
+81	Aðeins textinn, undirstrikaður
+82	Fullur tengill
+83	Öll slóðin
+84	Myndband eða síða helst í litlum glugga yfir minnispunktinum á meðan þú skrifar: færðu hann á stikunni, stækkaðu hann frá horninu og minnkaðu hann í ræmu. Engu er hlaðið niður.
+85	Slóð myndbands (YouTube, Vimeo…) eða síðu
+86	Slóð sem á að opna
+87	Opna í glugganum
+88	Myndband eða hljóð úr tækinu
+89	Tenglar í minnispunktum opnast
+90	Í fljótandi glugganum
+91	Í vafranum
+92	Skrifaðu slóð, eða afritaðu fyrst tengil á minnispunkt.
+93	Slóð, eða skildu eftir autt fyrir „{0}“
+94	Slóð
+95	Titill (valfrjálst: ég sæki hann af síðunni)
+96	Texti sem birtist (valfrjálst)
+97	Texti tengilsins
+98	Samantekt…
+99	Opna
+101	Les síðuna…
+102	Setja inn tengilinn
+103	Fjórðungar
+104	1 fjórðungur
+105	2 fjórðungar
+106	4 fjórðungar
+107	Frjálst, til að teikna á
+108	Með gagnatöflu
+109	Skrifaðu x- og y-gildin í töflu: punktarnir birtast á grafinu. Þú getur samt skrifað á það með pennanum.
+110	Ásar og rist: teiknaðu fallið sjálf(ur) með pennanum.
+111	Notaðu snöruna til að færa það eða stækka.
+112	Setja inn hnitakerfi
+113	Grafið er ekki lengur til.
+114	Heiti x-ássins
+115	Heiti y-ássins
+116	x punkts {0}
+117	y punkts {0}
+118	Fjarlægja punktinn
+119	Bæta við punkti
+120	Tengja punktana með línu
+121	Upp að
+122	Hæsta gildi á ásunum
+123	Hámark x
+124	Hámark y
+125	Laga ásana að gögnunum
+126	Teiknaðu undirskriftina þína: ég vista hana og svo setur þú hana inn með einu ýti, líka á PDF-skjöl. Þú finnur hana í Stillingar → Penni og skrift.
+127	Setja undirskriftina á síðuna
+128	Teikna undirskriftina aftur
+129	Hún birtist á miðjum skjánum, þegar valin: dragðu hana þangað sem þú vilt og breyttu stærðinni.
+130	Gögn
+131	Tengill
+132	Opna tengilinn
+133	Fjarlægja tengilinn?
+134	Fjarlægja tengil
+135	Einkaminnispunktur
+136	Án titils
+137	Opna við hliðina
+138	Loka flipa
+139	Rangt PIN-númer

@@ -1,0 +1,133 @@
+0	Creion
+1	Marker
+2	Bandă
+3	Laser
+4	Lasou
+5	Gumă
+6	Automat
+7	Automat (negru / alb)
+8	Ce șterge
+9	Doar pe unde trec
+10	Toată trăsătura
+11	Mai multe culori
+12	Codul hexazecimal al culorii
+13	Grosime
+14	Opacitate:
+15	Opacitate
+16	Aceeași grosime la orice zoom
+17	În pixeli pe ecran
+18	În mm pe foaie: crește cu zoomul
+19	Presiunea creionului
+20	Apăsând mai tare, linia se lărgește
+21	Înclinarea creionului
+22	Creion înclinat = trăsătură mai lată
+23	Încă nedetectată pe acest dispozitiv
+24	Duplică
+25	Scoate din penar
+26	Oprită
+27	Ușoară
+28	Medie
+29	Puternică
+30	Numele noului penar
+31	Penar nou
+32	Numele nou al penarului
+33	Ștergi penarul „{0}”?
+34	Penarele tale
+36	Butonul S Pen
+37	În „{0}”
+38	Trăsătură mai lină (stabilizare)
+39	Aranjare
+40	Orizontal
+41	Vertical
+42	Cât timp îl ții apăsat
+43	Apasă o dată / din nou
+45	+ 5 cm la dreapta
+46	+ 5 cm dedesubt
+50	Elimină spațiul suplimentar
+52	Notiță adezivă
+53	Abțibilduri
+54	Linkuri
+55	Adresa site-ului sau a videoclipului
+56	Link către un site sau un videoclip
+57	Notiță
+58	p. {0}
+59	Linkul către această pagină a fost copiat: lipește-l în altă notiță din Inserează.
+60	Copiază linkul către această pagină
+61	Lipește linkul
+62	Lipește extrasul cu link
+63	Imagine sau abțibild propriu
+64	Lipește
+65	Ca să muți, redimensionezi, rotești sau ștergi un obiect, selectează-l cu lasoul.
+66	deget creion palmă scris
+67	fereastră video youtube site pagină web imagine în imagine film vlc
+68	text pdf selectează subliniază tăiat evidențiază copiază
+69	caută găsește
+70	înapoi anulează
+71	miniaturi pagini bară laterală
+72	grilă reordonare pagini
+73	De ex. gumă, riglă, grafic…
+74	Numele instrumentului
+75	Niciun instrument cu acest nume.
+76	Previzualizare
+77	Titlu, rezumat și imagine (ca Wikipedia)
+78	Buton
+79	Un buton cu textul tău
+80	Link scurt
+81	Doar textul, subliniat
+82	Link complet
+83	Adresa completă
+84	Un videoclip sau un site rămân într-o fereastră mică deasupra notiței în timp ce scrii: o muți din bară, o mărești din colț și o reduci la o bandă. Nu se descarcă nimic.
+85	Adresa unui videoclip (YouTube, Vimeo…) sau a unui site
+86	Adresa de deschis
+87	Deschide în fereastră
+88	Video sau audio de pe dispozitiv
+89	Linkurile din notițe se deschid
+90	În fereastra plutitoare
+91	În browser
+92	Scrie o adresă sau copiază întâi linkul către o notiță.
+93	Adresa, sau lasă gol pentru „{0}”
+94	Adresă
+95	Titlu (opțional: îl iau din pagină)
+96	Text afișat (opțional)
+97	Textul linkului
+98	Rezumat…
+99	Deschide
+101	Citesc pagina…
+102	Inserează linkul
+103	Cadrane
+104	1 cadran
+105	2 cadrane
+106	4 cadrane
+107	Liber, pentru desenat
+108	Cu tabel de date
+109	Scrie valorile x și y într-un tabel: punctele apar pe grafic. Poți totuși scrie peste cu creionul.
+110	Axe și grilă: desenează tu funcția cu creionul.
+111	Ca să-l muți sau să-l mărești folosește lasoul.
+112	Inserează sistemul de axe
+113	Graficul nu mai există.
+114	Numele axei x
+115	Numele axei y
+116	x al punctului {0}
+117	y al punctului {0}
+118	Elimină punctul
+119	Adaugă un punct
+120	Unește punctele cu o linie
+121	Până la
+122	Valoarea maximă pe axe
+123	x maxim
+124	y maxim
+125	Potrivește axele la date
+126	Desenează-ți semnătura: o salvez și apoi o pui cu o atingere, și pe PDF-uri. O găsești în Setări → Creion și scriere.
+127	Pune semnătura pe pagină
+128	Redesenează semnătura
+129	Apare în centrul ecranului, deja selectată: trage-o unde ai nevoie și redimensioneaz-o.
+130	Date
+131	Link
+132	Deschide linkul
+133	Elimini linkul?
+134	Elimină linkul
+135	Notiță privată
+136	Fără titlu
+137	Deschide alăturat
+138	Închide fila
+139	PIN greșit

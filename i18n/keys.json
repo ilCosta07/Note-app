@@ -604,6 +604,14 @@
   "f": "components/Folders.tsx"
  },
  {
+  "k": "1 sezione",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "{0} sezioni",
+  "f": "components/Folders.tsx"
+ },
+ {
   "k": "Modifica cartella",
   "f": "components/Folders.tsx"
  },
@@ -1264,7 +1272,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Rinomina “",
+  "k": "Rinomina “{0}”",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1508,7 +1516,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Senza indirizzo, il link porta alla nota copiata: “",
+  "k": "Senza indirizzo, il link porta alla nota copiata: “{0}”.",
   "f": "components/InkToolbar.tsx"
  },
  {

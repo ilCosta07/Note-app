@@ -598,7 +598,7 @@ function CaseEditor({ pc }: { pc: PenCase }) {
           <button className="case-row add" onClick={create}><Plus size={16} /> {$t("Nuovo portapenne")}</button>
         </div>
         <div className="row case-actions">
-          <button className="text-btn" onClick={rename}>{$t("Rinomina “")}{pc.name}”</button>
+          <button className="text-btn" onClick={rename}>{$t("Rinomina “{0}”", [pc.name])}</button>
           {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>{$t("Elimina")}</button>}
         </div>
       </div>
@@ -817,7 +817,7 @@ function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
           </button>
         ))}
       </div>
-      {toNote && <p className="set-hint">{$t("Senza indirizzo, il link porta alla nota copiata: “")}{linkClipboard!.label}”.</p>}
+      {toNote && <p className="set-hint">{$t("Senza indirizzo, il link porta alla nota copiata: “{0}”.", [linkClipboard!.label])}</p>}
       {err && <p className="set-msg">{err}</p>}
       <button className="btn primary" disabled={busy} onClick={insert}>{busy ? $t("Leggo la pagina…") : $t("Inserisci il link")}</button>
     </div>

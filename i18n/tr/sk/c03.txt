@@ -1,0 +1,133 @@
+0	Ceruzka
+1	Zvýrazňovač
+2	Páska
+3	Laser
+4	Laso
+5	Guma
+6	Automaticky
+7	Automaticky (čierna / biela)
+8	Čo maže
+9	Len kade prejdem
+10	Celý ťah
+11	Ďalšie farby
+12	Šestnástkový kód farby
+13	Hrúbka
+14	Krytie:
+15	Krytie
+16	Rovnaká hrúbka pri každom priblížení
+17	V pixeloch obrazovky
+18	V mm na papieri: rastie s priblížením
+19	Prítlak pera
+20	Silnejším prítlakom sa čiara rozšíri
+21	Náklon pera
+22	Naklonené pero = širší ťah
+23	Na tomto zariadení zatiaľ nezistené
+24	Duplikovať
+25	Odobrať z peračníka
+26	Vypnutá
+27	Slabá
+28	Stredná
+29	Silná
+30	Názov nového peračníka
+31	Nový peračník
+32	Nový názov peračníka
+33	Odstrániť peračník „{0}“?
+34	Tvoje peračníky
+36	Tlačidlo S Pen
+37	V „{0}“
+38	Plynulejší ťah (stabilizácia)
+39	Usporiadanie
+40	Vodorovne
+41	Zvisle
+42	Kým ho držíš stlačené
+43	Stlačiť raz / znova
+45	+ 5 cm vpravo
+46	+ 5 cm dole
+50	Odobrať miesto navyše
+52	Lepiaci lístok
+53	Nálepky
+54	Odkazy
+55	Adresa stránky alebo videa
+56	Odkaz na stránku alebo video
+57	Poznámka
+58	s. {0}
+59	Odkaz na túto stranu skopírovaný: vlož ho do inej poznámky cez Vložiť.
+60	Kopírovať odkaz na túto stranu
+61	Vložiť odkaz
+62	Vložiť úryvok s odkazom
+63	Vlastný obrázok alebo nálepka
+64	Vložiť
+65	Ak chceš objekt presunúť, zmeniť jeho veľkosť, otočiť ho alebo odstrániť, vyber ho lasom.
+66	prst pero dlaň písanie
+67	okno video youtube stránka web obraz v obraze film vlc
+68	text pdf vybrať podčiarknuť prečiarknuť zvýrazniť kopírovať
+69	hľadať nájsť
+70	späť vrátiť
+71	miniatúry strany bočný panel
+72	mriežka poradie strán
+73	Napr. guma, pravítko, graf…
+74	Názov nástroja
+75	Žiadny nástroj s týmto názvom.
+76	Ukážka
+77	Názov, zhrnutie a obrázok (ako Wikipédia)
+78	Tlačidlo
+79	Tlačidlo s tvojím textom
+80	Krátky odkaz
+81	Iba text, podčiarknutý
+82	Celý odkaz
+83	Celá adresa
+84	Video alebo stránka zostane v malom okne nad poznámkou, kým píšeš: posunieš ho za lištu, zväčšíš za roh a zmenšíš na prúžok. Nič sa nesťahuje.
+85	Adresa videa (YouTube, Vimeo…) alebo stránky
+86	Adresa na otvorenie
+87	Otvoriť v okne
+88	Video alebo zvuk zo zariadenia
+89	Odkazy v poznámkach sa otvárajú
+90	V plávajúcom okne
+91	V prehliadači
+92	Napíš adresu alebo najprv skopíruj odkaz na poznámku.
+93	Adresa, alebo nechaj prázdne pre „{0}“
+94	Adresa
+95	Názov (voliteľné: vezmem ho zo stránky)
+96	Zobrazený text (voliteľné)
+97	Text odkazu
+98	Zhrnutie…
+99	Otvoriť
+101	Čítam stránku…
+102	Vložiť odkaz
+103	Kvadranty
+104	1 kvadrant
+105	2 kvadranty
+106	4 kvadranty
+107	Voľný, na kreslenie
+108	S tabuľkou údajov
+109	Zapíš hodnoty x a y do tabuľky: body sa objavia v grafe. Aj tak doň môžeš písať perom.
+110	Osi a mriežka: funkciu si nakresli perom sám.
+111	Na presun alebo zväčšenie použi laso.
+112	Vložiť súradnicovú sústavu
+113	Graf už neexistuje.
+114	Názov osi x
+115	Názov osi y
+116	x bodu {0}
+117	y bodu {0}
+118	Odobrať bod
+119	Pridať bod
+120	Spojiť body čiarou
+121	Až do
+122	Najvyššia hodnota na osiach
+123	Maximum x
+124	Maximum y
+125	Prispôsobiť osi údajom
+126	Nakresli svoj podpis: uložím ho a potom ho vložíš jedným ťuknutím, aj do PDF. Nájdeš ho v Nastavenia → Pero a písanie.
+127	Vložiť podpis na stranu
+128	Nakresliť podpis znova
+129	Objaví sa v strede obrazovky, už vybraný: potiahni ho, kam treba, a zmeň veľkosť.
+130	Údaje
+131	Odkaz
+132	Otvoriť odkaz
+133	Odobrať odkaz?
+134	Odobrať odkaz
+135	Súkromná poznámka
+136	Bez názvu
+137	Otvoriť vedľa
+138	Zavrieť kartu
+139	Nesprávny PIN

@@ -1,0 +1,133 @@
+0	Lápis
+1	Marcador
+2	Fita
+3	Laser
+4	Laço
+5	Borracha
+6	Automático
+7	Automático (preto / branco)
+8	O que apaga
+9	Só por onde passo
+10	O traço inteiro
+11	Mais cores
+12	Código hexadecimal da cor
+13	Espessura
+14	Opacidade:
+15	Opacidade
+16	Mesma espessura em qualquer zoom
+17	Em píxeis do ecrã
+18	Em mm na folha: aumenta com o zoom
+19	Pressão da caneta
+20	Carregando mais, a linha alarga
+21	Inclinação da caneta
+22	Caneta inclinada = traço mais largo
+23	Ainda não detetada neste dispositivo
+24	Duplicar
+25	Tirar do estojo
+26	Desligada
+27	Leve
+28	Média
+29	Forte
+30	Nome do novo estojo
+31	Novo estojo
+32	Novo nome do estojo
+33	Eliminar o estojo «{0}»?
+34	Os seus estojos
+36	Botão da S Pen
+37	Em «{0}»
+38	Traço mais suave (estabilização)
+39	Disposição
+40	Horizontal
+41	Vertical
+42	Enquanto o mantém premido
+43	Premir uma vez / de novo
+45	+ 5 cm à direita
+46	+ 5 cm em baixo
+50	Tirar o espaço extra
+52	Post-it
+53	Autocolantes
+54	Ligações
+55	Endereço do site ou do vídeo
+56	Ligação a um site ou vídeo
+57	Nota
+58	p. {0}
+59	Ligação a esta página copiada: cole-a noutra nota a partir de Inserir.
+60	Copiar ligação a esta página
+61	Colar ligação
+62	Colar excerto com ligação
+63	Imagem ou autocolante seu
+64	Colar
+65	Para mover, redimensionar, rodar ou eliminar um objeto, selecione-o com o laço.
+66	dedo caneta palma escrever
+67	janela vídeo youtube site página web imagem na imagem filme vlc
+68	texto pdf selecionar sublinhar riscar destacar copiar
+69	procurar encontrar
+70	voltar anular
+71	miniaturas páginas barra lateral
+72	grelha reordenar páginas
+73	Ex. borracha, régua, gráfico…
+74	Nome da ferramenta
+75	Nenhuma ferramenta com este nome.
+76	Pré-visualização
+77	Título, resumo e imagem (como a Wikipédia)
+78	Botão
+79	Um botão com o seu texto
+80	Ligação curta
+81	Só o texto, sublinhado
+82	Ligação completa
+83	O endereço completo
+84	Um vídeo ou um site ficam numa janelinha por cima da nota enquanto escreve: mova-a pela barra, aumente-a pelo canto e reduza-a a uma faixa. Nada é transferido.
+85	Endereço de um vídeo (YouTube, Vimeo…) ou de um site
+86	Endereço a abrir
+87	Abrir na janela
+88	Vídeo ou áudio do dispositivo
+89	As ligações das notas abrem
+90	Na janela flutuante
+91	No navegador
+92	Escreva um endereço ou copie antes a ligação para uma nota.
+93	Endereço, ou deixe vazio para «{0}»
+94	Endereço
+95	Título (opcional: tiro-o da página)
+96	Texto a mostrar (opcional)
+97	Texto da ligação
+98	Resumo…
+99	Abrir
+101	A ler a página…
+102	Inserir a ligação
+103	Quadrantes
+104	1 quadrante
+105	2 quadrantes
+106	4 quadrantes
+107	Livre, para desenhar
+108	Com tabela de dados
+109	Escreva os valores de x e y numa tabela: os pontos aparecem no gráfico. Pode na mesma escrever por cima com a caneta.
+110	Eixos e grelha: desenhe a função com a caneta.
+111	Para o mover ou aumentar use o laço.
+112	Inserir o plano
+113	O gráfico já não existe.
+114	Nome do eixo x
+115	Nome do eixo y
+116	x do ponto {0}
+117	y do ponto {0}
+118	Tirar o ponto
+119	Adicionar um ponto
+120	Unir os pontos com uma linha
+121	Até
+122	Valor máximo nos eixos
+123	Máximo x
+124	Máximo y
+125	Ajustar os eixos aos dados
+126	Desenhe a sua assinatura: guardo-a e depois coloca-a com um toque, também nos PDF. Encontra-a em Definições → Caneta e escrita.
+127	Colocar a assinatura na página
+128	Desenhar de novo a assinatura
+129	Aparece no centro do ecrã, já selecionada: arraste-a para onde precisar e redimensione-a.
+130	Dados
+131	Ligação
+132	Abrir a ligação
+133	Remover a ligação?
+134	Remover ligação
+135	Nota privada
+136	Sem título
+137	Abrir lado a lado
+138	Fechar separador
+139	PIN errado

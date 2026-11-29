@@ -1,0 +1,133 @@
+0	Blyant
+1	Overstregningspen
+2	Tape
+3	Laser
+4	Lasso
+5	Viskelæder
+6	Automatisk
+7	Automatisk (sort / hvid)
+8	Hvad det visker ud
+9	Kun hvor jeg kører hen
+10	Hele stregen
+11	Flere farver
+12	Farvens hexkode
+13	Tykkelse
+14	Uigennemsigtighed:
+15	Uigennemsigtighed
+16	Samme tykkelse ved enhver zoom
+17	I skærmpixel
+18	I mm på papiret: vokser med zoom
+19	Pennetryk
+20	Trykker du hårdere, bliver stregen bredere
+21	Pennens hældning
+22	Skrå pen = bredere streg
+23	Endnu ikke registreret på denne enhed
+24	Duplikér
+25	Fjern fra penalhuset
+26	Fra
+27	Let
+28	Middel
+29	Kraftig
+30	Navn på det nye penalhus
+31	Nyt penalhus
+32	Nyt navn på penalhuset
+33	Slet penalhuset “{0}”?
+34	Dine penalhuse
+36	S Pen-knap
+37	I “{0}”
+38	Blødere streg (stabilisering)
+39	Layout
+40	Vandret
+41	Lodret
+42	Mens du holder den nede
+43	Tryk én gang / igen
+45	+ 5 cm til højre
+46	+ 5 cm nedenunder
+50	Fjern ekstra plads
+52	Seddel
+53	Klistermærker
+54	Links
+55	Adressen på siden eller videoen
+56	Link til en side eller video
+57	Note
+58	s. {0}
+59	Link til denne side kopieret: indsæt det i en anden note via Indsæt.
+60	Kopiér link til denne side
+61	Indsæt link
+62	Indsæt uddrag med link
+63	Eget billede eller klistermærke
+64	Indsæt
+65	Markér et objekt med lassoen for at flytte, skalere, rotere eller slette det.
+66	finger pen håndflade skrive
+67	vindue video youtube side webside billede i billede film vlc
+68	tekst pdf markér understreg gennemstreg overstreg kopiér
+69	søg find
+70	tilbage fortryd
+71	miniaturer sider sidepanel
+72	gitter rækkefølge sider
+73	F.eks. viskelæder, lineal, diagram…
+74	Værktøjets navn
+75	Intet værktøj med det navn.
+76	Forhåndsvisning
+77	Titel, resumé og billede (som Wikipedia)
+78	Knap
+79	En knap med din tekst
+80	Kort link
+81	Kun teksten, understreget
+82	Fuldt link
+83	Den fulde adresse
+84	En video eller en side bliver i et lille vindue over noten, mens du skriver: flyt det ved bjælken, forstør det fra hjørnet og formindsk det til en strimmel. Intet downloades.
+85	Adressen på en video (YouTube, Vimeo…) eller en side
+86	Adresse, der skal åbnes
+87	Åbn i vinduet
+88	Video eller lyd fra enheden
+89	Links i noter åbnes
+90	I det svævende vindue
+91	I browseren
+92	Skriv en adresse, eller kopiér først linket til en note.
+93	Adresse, eller lad stå tomt for “{0}”
+94	Adresse
+95	Titel (valgfri: jeg henter den fra siden)
+96	Tekst, der vises (valgfri)
+97	Linktekst
+98	Resumé…
+99	Åbn
+101	Læser siden…
+102	Indsæt linket
+103	Kvadranter
+104	1 kvadrant
+105	2 kvadranter
+106	4 kvadranter
+107	Frit, til at tegne på
+108	Med datatabel
+109	Skriv x- og y-værdierne i en tabel: punkterne vises i diagrammet. Du kan stadig skrive på det med pennen.
+110	Akser og gitter: tegn selv funktionen med pennen.
+111	Brug lassoen til at flytte eller forstørre det.
+112	Indsæt koordinatsystemet
+113	Diagrammet findes ikke længere.
+114	Navn på x-aksen
+115	Navn på y-aksen
+116	x for punkt {0}
+117	y for punkt {0}
+118	Fjern punktet
+119	Tilføj et punkt
+120	Forbind punkterne med en linje
+121	Op til
+122	Højeste værdi på akserne
+123	Største x
+124	Største y
+125	Tilpas akserne til data
+126	Tegn din underskrift: jeg gemmer den, og så sætter du den ind med ét tryk, også på PDF’er. Du finder den i Indstillinger → Pen og skrivning.
+127	Sæt underskriften på siden
+128	Tegn underskriften igen
+129	Den vises midt på skærmen, allerede markeret: træk den hen, hvor du skal bruge den, og tilpas størrelsen.
+130	Data
+131	Link
+132	Åbn linket
+133	Fjern linket?
+134	Fjern link
+135	Privat note
+136	Uden titel
+137	Åbn ved siden af
+138	Luk fanen
+139	Forkert pinkode

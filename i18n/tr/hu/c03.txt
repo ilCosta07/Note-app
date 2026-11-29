@@ -1,0 +1,133 @@
+0	Ceruza
+1	Szövegkiemelő
+2	Szalag
+3	Lézer
+4	Lasszó
+5	Radír
+6	Automatikus
+7	Automatikus (fekete / fehér)
+8	Mit töröl
+9	Csak ahol áthaladok
+10	A teljes vonást
+11	További színek
+12	A szín hexadecimális kódja
+13	Vastagság
+14	Átlátszatlanság:
+15	Átlátszatlanság
+16	Azonos vastagság minden nagyításnál
+17	Képernyőpixelben
+18	Mm-ben a lapon: nő a nagyítással
+19	Tollnyomás
+20	Erősebb nyomásra a vonal szélesedik
+21	Tolldőlés
+22	Döntött toll = szélesebb vonás
+23	Ezen az eszközön még nem észlelhető
+24	Másolat
+25	Eltávolítás a tolltartóból
+26	Ki
+27	Enyhe
+28	Közepes
+29	Erős
+30	Az új tolltartó neve
+31	Új tolltartó
+32	A tolltartó új neve
+33	Törlöd a(z) „{0}” tolltartót?
+34	A tolltartóid
+36	S Pen gomb
+37	Itt: „{0}”
+38	Simább vonás (stabilizálás)
+39	Elrendezés
+40	Vízszintes
+41	Függőleges
+42	Amíg nyomva tartod
+43	Egyszer megnyomva / újra
+45	+ 5 cm jobbra
+46	+ 5 cm alul
+50	Plusz hely eltávolítása
+52	Cetli
+53	Matricák
+54	Hivatkozások
+55	Az oldal vagy videó címe
+56	Hivatkozás oldalra vagy videóra
+57	Jegyzet
+58	{0}. o.
+59	Az oldalra mutató hivatkozás másolva: illeszd be egy másik jegyzetbe a Beszúrás menüből.
+60	Hivatkozás másolása erre az oldalra
+61	Hivatkozás beillesztése
+62	Részlet beillesztése hivatkozással
+63	Saját kép vagy matrica
+64	Beillesztés
+65	Egy objektum mozgatásához, átméretezéséhez, forgatásához vagy törléséhez jelöld ki lasszóval.
+66	ujj toll tenyér írás
+67	ablak videó youtube oldal weboldal kép a képben film vlc
+68	szöveg pdf kijelölés aláhúzás áthúzás kiemelés másolás
+69	keresés
+70	vissza visszavonás
+71	bélyegképek oldalak oldalsáv
+72	rács oldalak sorrend
+73	Pl. radír, vonalzó, grafikon…
+74	Az eszköz neve
+75	Nincs ilyen nevű eszköz.
+76	Előnézet
+77	Cím, összefoglaló és kép (mint a Wikipédiában)
+78	Gomb
+79	Gomb a saját szövegeddel
+80	Rövid hivatkozás
+81	Csak a szöveg, aláhúzva
+82	Teljes hivatkozás
+83	A teljes cím
+84	Egy videó vagy oldal egy kis ablakban marad a jegyzet fölött, miközben írsz: a sávjánál fogva mozgatod, a sarkánál nagyítod, és csíkká kicsinyíted. Semmi sem töltődik le.
+85	Egy videó (YouTube, Vimeo…) vagy oldal címe
+86	Megnyitandó cím
+87	Megnyitás az ablakban
+88	Videó vagy hang az eszközről
+89	A jegyzetekben lévő hivatkozások megnyílnak
+90	A lebegő ablakban
+91	A böngészőben
+92	Írj be egy címet, vagy előbb másold ki egy jegyzet hivatkozását.
+93	Cím, vagy hagyd üresen ehhez: „{0}”
+94	Cím
+95	Cím (nem kötelező: az oldalról veszem)
+96	Megjelenítendő szöveg (nem kötelező)
+97	A hivatkozás szövege
+98	Összefoglaló…
+99	Megnyitás
+101	Az oldal olvasása…
+102	Hivatkozás beszúrása
+103	Síknegyedek
+104	1 síknegyed
+105	2 síknegyed
+106	4 síknegyed
+107	Szabad, rajzoláshoz
+108	Adattáblázattal
+109	Írd be az x és y értékeket egy táblázatba: a pontok megjelennek a grafikonon. Tollal ugyanúgy írhatsz rá.
+110	Tengelyek és rács: a függvényt tollal rajzold meg.
+111	A mozgatáshoz vagy nagyításhoz használd a lasszót.
+112	Koordináta-rendszer beszúrása
+113	A grafikon már nincs meg.
+114	Az x tengely neve
+115	Az y tengely neve
+116	A(z) {0}. pont x értéke
+117	A(z) {0}. pont y értéke
+118	Pont eltávolítása
+119	Pont hozzáadása
+120	Pontok összekötése vonallal
+121	Eddig:
+122	Legnagyobb érték a tengelyeken
+123	Legnagyobb x
+124	Legnagyobb y
+125	Tengelyek igazítása az adatokhoz
+126	Rajzold meg az aláírásod: elmentem, aztán egy koppintással elhelyezheted, PDF-eken is. Megtalálod: Beállítások → Toll és írás.
+127	Aláírás elhelyezése az oldalon
+128	Aláírás újrarajzolása
+129	A képernyő közepén jelenik meg, már kijelölve: húzd a helyére és méretezd át.
+130	Adatok
+131	Hivatkozás
+132	Hivatkozás megnyitása
+133	Eltávolítod a hivatkozást?
+134	Hivatkozás eltávolítása
+135	Privát jegyzet
+136	Névtelen
+137	Megnyitás mellette
+138	Lap bezárása
+139	Hibás PIN
