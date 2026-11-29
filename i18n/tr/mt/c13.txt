@@ -1,0 +1,4 @@
+0	1 taqsima
+1	{0} taqsimiet
+2	Ibdel l-isem ta’ “{0}”
+3	Mingħajr indirizz, il-link iwassal għan-nota kkupjata: “{0}”.

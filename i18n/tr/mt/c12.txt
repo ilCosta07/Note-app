@@ -1,0 +1,4 @@
+0	1 subfolder
+1	{0} subfolders
+2	 u 
+3	Dak li fih ({0}) jgħaddi {1}: l-ebda nota ma titħassar.

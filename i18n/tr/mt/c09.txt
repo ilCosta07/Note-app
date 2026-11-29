@@ -1,0 +1,127 @@
+0	Folder sigur imsakkar
+1	Iftaħ il-folder sigur
+2	Marka tas-saba’ mhux issettjata
+3	Ċara
+4	Skura
+5	Grafita
+6	Lavanda
+7	Ramel
+8	Nbid
+9	Mitfi
+10	Ħafif
+11	Medju
+12	Stilla
+13	Qalb
+14	Żbaljat
+15	Importanti
+16	Mistoqsija
+17	Idea
+18	Labra
+19	Bandiera
+20	Vleġġa
+21	Skadenza
+22	Tbissima
+23	Urġenti
+24	Għan
+25	Suġġett
+26	Sommarju
+27	Monitoraġġ tad-drawwiet
+28	Prijorità
+29	Data
+30	Mistoqsija ewlenija / problema li trid tissolva
+31	Interpretazzjoni
+32	Azzjonijiet
+33	Konklużjoni (f’sentenza waħda)
+34	L-ispjegazzjonijiet tiegħi
+35	Lista tax-xiri
+36	Xiri
+37	Djarju
+38	Kif marret illum:⏎⏎
+39	Għalxiex jien grat:⏎⏎
+40	Minuti tal-laqgħa
+41	Laqgħa — {0}
+42	Parteċipanti:⏎⏎Suġġetti:⏎⏎Deċiżjonijiet:⏎
+43	Pjan tal-ġimgħa
+44	Weekend
+45	Analiżi — {0}
+46	Kopja tal-Università ta’ Tokjo
+47	Lezzjoni — {0}
+48	Noti tal-lezzjoni
+49	Standard
+50	Jinqara ħafna
+51	Tond
+52	Eleganti
+53	Miktub bl-idejn
+54	Magna tal-ittajpjar
+55	L-għarfien tal-kitba bl-idejn jaħdem fl-app Android.
+56	Pomodoro
+57	Pomodoro żejjed
+58	Konċentrazzjoni (50/10)
+59	Xogħol fil-fond (90/20)
+60	Essenzjali
+61	Pinna/saba’
+62	Folja
+63	Kabbar
+64	Grafika
+65	Kejl
+66	Studju u dehra
+67	Tieqa
+68	Test tal-PDF
+69	Enfasi
+70	Lenti
+71	Qari
+72	Tajmer
+73	Taljan
+74	Ingliż
+75	Spanjol (Spanja)
+76	Franċiż
+77	Ġermaniż
+78	Portugiż (Portugall)
+79	Olandiż
+80	Pollakk
+81	Rumen
+82	Ċek
+83	Slovakk
+84	Ungeriż
+85	Svediż
+86	Daniż
+87	Norveġiż
+88	Finlandiż
+89	Iżlandiż
+90	Grieg
+91	Bulgaru
+92	Kroat
+93	Bożnijaku
+94	Serb
+95	Sloven
+96	Maċedonjan
+97	Albaniż
+98	Ukren
+99	Belarussu
+100	Russu
+101	Litwan
+102	Latvjan
+103	Estonjan
+104	Irlandiż
+105	Malti
+106	Katalan
+107	Bask
+108	Galizjan
+109	Tork
+110	Ħindi
+111	Bengali
+112	Tamil
+113	Urdu
+114	Indoneżjan
+115	Malajan
+116	Filippin
+117	Tajlandiż
+118	Vjetnamiż
+119	Għarbi
+120	Persjan
+121	Ebrajk
+122	Spanjol (Amerika Latina)
+123	Portugiż (Brażil)
+124	Ewropa
+125	Asja u Lvant Nofsani
+126	Amerika
