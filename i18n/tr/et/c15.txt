@@ -1,0 +1,2 @@
+0	{0} · salvestatud {1}
+1	Fonte ei õnnestu alla laadida ({0}). Raamat avaneb siiski, kuid mõned tähed asendatakse märgiga „?”.

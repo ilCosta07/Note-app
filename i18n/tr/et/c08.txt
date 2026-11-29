@@ -1,0 +1,140 @@
+0	Joonistad allkirja ühe korra (ka menüüs Seaded → Pliiats ja kirjutamine) ja paned selle siis ühe puudutusega märkmetele ja PDF-idele, juba valituna, et saaksid seda liigutada ja suurust muuta.
+1	Kõik märkme esiletõstetud lõigud ühes loendis, värvi järgi filtreeritavad; PDF-ides näidatakse ka esiletõstetud teksti. Puuduta lõiku, et minna selle lehele.
+2	Joonlaud, kolmnurk ja nurgamõõtja
+3	Menüüs Veel → Mõõtmine. Liiguta neid sõrmega, pööra ümmarguse nupuga; pliiats libiseb mööda servi sirgete joonte, täpsete nurkade ja kaarte jaoks. Kolmnurk vahetub noolenupuga 45°-lt 30/60°-le.
+4	Kleepmärkmed, kleebised, sinu pildid, lingid veebisaitidele või videotele, link lehele ja kleepimine.
+5	Kirjuta suurelt allservas olevasse kasti ja joon jõuab lehele väikesena; kast liigub ise edasi.
+6	Näitab ainult lehti, ilma ribadeta.
+7	Pomodoro, keskendumine või sinu jadad sammude ja nimedega; jääb ülal nähtavale ka siis, kui vahetad märget.
+8	Tekst, PDF ja seosed
+9	Plokid
+10	Märkme lõpus: tekst, kontroll-loend, käekiri, link, tabel, kood ja salvestatud veebileht. Koodis puudutad keele nime, et seda otsida (üle 30, rühmitatud, viimased üleval); pikad read murtakse.
+11	Vormindatud tekst
+12	Teksti kirjutades ilmub riba: font (tavaline, väga loetav, ümar, raamatu, elegantne, käekirjaline, kirjutusmasin), suurus, paks, kursiiv, allakriipsutus, läbikriipsutus, värvid, marker, joondus (vasak, keskel, parem, rööpjoondus) ja loendid. Algse fondi ja suuruse valid menüüs Seaded → Välimus.
+13	Kirjuta imporditud lehtedele; PDF-i tekstist saab otsida ja seda kopeerida, valides selle lassoga ja puudutades Tekst.
+14	Tööriist „Hõljuv aken” (menüüs Veel või puuduta linki): YouTube'i, Vimeo või Dailymotioni video, veebisait või seadme video või heli jääb kirjutamise ajaks väikesesse aknasse märkme kohale. Liigutad seda ribast, suurendad nurgast ja vähendad ribaks. Midagi ei laadita alla. Kui veebisait jääb tühjaks, näitab raamatuga nupp lugemisvaadet. Saad valida, et lingid avaneksid hoopis brauseris.
+15	Joontega nupp ribal (ilmub PDF-ide või e-raamatutega märkmetes): libista sõrme või pliiatsit üle teksti ja ilmub väike riba, millega saad selle soovitud värviga esile tõsta, alla või läbi kriipsutada, kopeerida või kleepmärkmele panna. Märgid joonduvad ise tekstiridadega. Puuduta nuppu uuesti (või vali pliiats), et uuesti kirjutada.
+16	Tekst käekirjast ja fotodelt
+17	Lasso → Tekst loeb käekirja (Android) või pildi teksti ja lisab selle märkmesse.
+18	Lasso → Seo kopeerib seose selle osaga või seotud väljavõtte; kleebi see teise märkmesse menüüst Lisa. Tekivad ka tagasilingid.
+19	Eksport ja kaitse
+20	Jagamisikoon märkmes: kogu märkme PDF (tegelikus suuruses), leht pildina, Word, veebileht, Markdown või lihttekst. PDF, Word ja veebileht säilitavad fondid, värvid, paksu, kursiivi, allakriipsutuse, läbikriipsutuse, esiletõstud, joonduse ja loendid.
+21	Menüü ⋯ → Versiooniajalugu: töötamise ajal salvestab rakendus iga 10 minuti järel koopia (viimased 30) ja saad tagasi minna.
+22	Peidetud märkmed, kaitstud PIN-koodi, parooli või mustriga (ka sõrmejäljega), soovi korral krüptitud. Seadistatakse menüüs Seaded → Turvalisus.
+23	Sünkroonimine ja varukoopia
+24	Kontoga on märkmed telefonis, tahvelarvutis ja arvutis ühesugused. Lisaks saad salvestada automaatseid varukoopiaid seadmesse või eksportida kõik faili.
+25	Rakenduse laenamine
+26	Sõber saab rakendust kasutada oma kontoga: märkmed jäävad eraldi, kuid võtavad ruumi rakenduse serveris. Teise võimalusena ühenda menüüs Seaded → Konto → „Kasuta oma serverit” tema tasuta Supabase'i projekt, järgides kolme sammu (seadistusskript kopeeritakse ühe puudutusega). Kontota töötab rakendus ikkagi, ainult selles seadmes.
+27	Androidi rakenduses loetakse käsitsi kirjutatu taustal ja see on leitav märkmete otsinguga, ka arvutist. Esimesel korral laaditakse alla tuvastaja (umbes 20 MB). Menüüs Seaded → Pliiats ja kirjutamine näed selle olekut, saad seda proovida ja kõik märkmed uuesti lugeda lasta.
+28	Välimus ja seaded
+29	Teemad
+30	Põhiteema on halltoonides. On neutraalseid teemasid (hele, tume, valge, grafiit, must, suur kontrast) ja värvilisi ning „Sinu teema”: vali valija või kuueteistkümnendkoodiga tausta, paneelide, teksti, nuppude ja ikoonide värv.
+31	Muudab värvid soojemaks nelja tugevusega, soovi korral ainult õhtuti (20–7). Märkmeid ei muuda.
+32	Kui avad rakenduse päeva esimest korda, lühike lause õppimisest. Lülita välja menüüs Seaded → Välimus.
+33	Jaotatud osadeks Kohanda, Sinu andmed ja Abi, ülal otsinguga, et valik kohe leida. Harvem kasutatavad valikud on peidetud alla „Rohkem valikuid”.
+34	fail ei näi olevat kehtiv PDF
+35	Loen teksti… {0}/{1}
+36	1. kiht
+37	Pastakas
+38	Teip (kata ja paljasta)
+39	Laserkursor
+40	Lasso (vali)
+41	Lülitu kustutuskummile
+42	Lülitu lassole
+43	Lülitu markerile
+44	Võta viimane toiming tagasi
+45	Tagasi eelmise tööriista juurde
+46	Konspektid
+47	Esitlused
+48	Leht {0}/{1}…
+49	Slaid {0}/{1}…
+50	failist ei leitud ühtegi lehte
+51	Ühevärviline
+52	Triibud
+53	Täpid
+54	Ruudud
+55	Päikeseloojang
+56	Ookean
+57	Mets
+58	Paber
+59	Öö
+60	Nahk
+61	Tühi
+62	Täpiline
+63	Millimeetripaber
+64	Noodijoonestik
+65	Cornell
+66	Ülesanded
+67	Harjumused
+68	Tunniplaan
+69	Päevaplaan
+70	Nädal
+71	Jalgpalliväljak
+72	McKinsey meetod
+73	Tokyo ülikool
+74	Elevandiluu
+75	Virsik
+76	Sirel
+77	Helesinine
+78	Münt
+79	Helehall
+80	Tumehall
+81	Kesköösinine
+82	Koolitahvel
+83	Bordoo
+84	Ruudud 5 mm
+85	Ruudud 4 mm (väikesed)
+86	Ruudud 10 mm (suured)
+87	Jooned 8 mm veerisega
+88	Täpid 5 mm
+89	Ruudud mustal
+90	Tokyo ülikool (punktiirread)
+91	Lõputu leht
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Ruut
+103	Esitlus 16:9
+104	Esitlus 4:3
+105	Kohandatud
+106	Samm-sammult: ka tänane päev loeb.
+107	Ei pea olema täiuslik, pead olema järjekindel.
+108	See, mida täna õpid, on kingitus homsele sinule.
+109	Kakskümmend viis minutit keskendumist on väärt rohkem kui kolm tundi segajaid.
+110	Iga mõistetud lehekülg on lehekülg, mis jääb.
+111	Vead on viis, kuidas päriselt õpitakse.
+112	Alusta kõige raskemast: ülejäänu tundub kerge.
+113	Motivatsioon paneb alustama, harjumus jätkama.
+114	Selgita oma sõnadega: see on parim viis mõista.
+115	Hea paus on õppimise osa.
+116	Ära võrdle end teistega: võrdle end eilse endaga.
+117	Väikesed edusammud iga päev toovad suuri tulemusi.
+118	Kui miski tundub võimatu, jaga see väiksemateks osadeks.
+119	Täna kordamine tähendab homme vähem unustamist.
+120	Uudishimu on õppimise parim mootor.
+121	Tee täna see, mille eest homne sina sind tänab.
+122	Keskendu ühele asjale: aju tänab sind.
+123	Õppimine ei ole anuma täitmine, vaid tule süütamine.
+124	Kes küsib, õpib topelt.
+125	Joonista, visanda, värvi: mälu armastab pilte.
+126	Edasi jõudmise saladus on alustamine.
+127	Isegi kümme minutit on parem kui mitte midagi.
+128	Iga ekspert on kunagi olnud algaja.
+129	Usu tänasesse töösse: tulemused tulevad.
+130	Pane telefon pooleks tunniks käest: näed vahet.
+131	Hea uni on ettevalmistuse osa.
+132	Mõistmine on parem kui pähe tuupimine.
+133	Tänane pingutus on homne kindlus eksamil.
+134	Loe oma konspekti nii, nagu peaksid seda sõbrale selgitama.
+135	Tähista ka väikesi võite.
+136	Iga kord, kui rakendusest lahkud
+137	30 sekundi pärast
+138	1 minuti pärast
+139	5 minuti pärast

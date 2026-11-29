@@ -1,0 +1,2 @@
+0	Ava projektis {0}, kleebi allolev skript ja vajuta {1}.
+1	Kopeeri jaotises {0} projekti aadress ja {1}-võti ning kleebi need siia.
