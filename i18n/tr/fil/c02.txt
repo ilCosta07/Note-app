@@ -1,0 +1,127 @@
+0	Agham
+1	Mga wika at panitikan
+2	Kasaysayan at heograpiya
+3	Sining at musika
+4	Computer
+5	Trabaho at ekonomiya
+6	Isports at kalusugan
+7	Libreng oras
+8	1 tala
+9	{0} tala
+10	I-edit ang folder
+11	sa mas mataas na folder
+12	sa pangunahing screen
+17	Burahin ang folder na “{0}”?
+19	Folder / kuwaderno
+20	Pangalan
+21	Icon (ayon sa asignatura)
+22	Pabalat
+23	Larawan
+24	Nasa
+25	Pangunahing screen
+26	Burahin ang folder
+27	Ilipat sa…
+28	Wala ka pang folder: gumawa gamit ang + na button sa pangunahing screen.
+29	Bagong pangalan ng tag
+30	Palitan ang pangalan
+31	Alisin ang kulay
+32	Gabay sa mga feature
+33	Maghanap ng feature
+34	Walang nahanap na feature.
+35	Wala pang highlight. Gamitin ang highlighter sa mga pahina: dito mo makikita ang lahat ng naka-highlight na bahagi, nakapangkat ayon sa kulay.
+37	Kasaysayan ng bersyon
+38	Isang kopya bawat 10 minuto ng pag-edit, ang huling 30, naka-save sa device na ito.
+39	Wala pang naunang bersyon.
+40	· pinakabago
+41	Naka-encrypt na tala
+42	Ibalik ang bersyong ito? Mananatili sa kasaysayan ang kasalukuyan.
+43	Burahin ang sulat-kamay na pahinang ito?
+44	Dagdag na espasyo
+45	Burahin ang pahina
+47	Walang mapipiling teksto sa pahinang ito (scan o larawan ito)
+48	Nakatago ang layer na “{0}”: ipakita ito para makasulat dito.
+49	Isara ang loop ng lasso para pumili
+50	Nakopya ang teksto
+51	Nakopya ang sipi. Sa ibang tala: Ipasok → I-paste ang sipi na may link.
+52	Nakopya ang link. Sa ibang tala: Ipasok → I-paste ang link.
+53	Gumagana ang pagkilala sa sulat-kamay sa Android app (makikita rin dito pagkatapos ang nakilalang teksto).
+54	Walang nahanap na teksto.
+55	Teksto ng sticky note
+56	Paano ka sumusulat sa device na ito?
+57	Gamit ang pen
+58	Ang daliri ang nag-i-scroll at nag-zo-zoom, walang marka ang palad
+59	Gamit ang daliri
+60	Sumusulat ang daliri; mag-scroll gamit ang dalawang daliri
+61	Mapapalitan mo ito kahit kailan sa unang button ng toolbar (pen o kamay).
+62	Ngayon sumusulat ka rin gamit ang daliri
+63	Ngayon nag-i-scroll ang daliri: sumulat gamit ang pen
+64	Sumusulat ang daliri (i-tap para mag-scroll gamit ang daliri)
+65	Nag-i-scroll ang daliri (i-tap para sumulat gamit ang daliri)
+66	Maghanap ng tool
+67	Coordinate plane
+68	Lumulutang na window (mga video at site)
+69	Pumili ng teksto ng PDF: naka-on (i-tap para bumalik sa pagsulat)
+70	Pumili ng teksto ng PDF
+71	I-drag sa teksto ng PDF para i-highlight, salungguhitan o kopyahin ito
+72	Mga highlight
+73	Lagda
+74	I-undo
+75	I-redo
+76	Zoom
+77	Mga layer
+78	Mga pahina (side bar)
+79	Lahat ng pahina (grid)
+80	Pahina at papel
+81	Ipasok
+82	Ruler
+83	Set square
+84	Protractor
+85	Palawakin ang pahina
+86	Magnifier para sumulat
+87	Timer sa pag-aaral
+88	Reading mode
+89	Ipakita ang toolbar
+90	Higit pa
+91	Itago ang bar
+92	Lumabas sa reading mode
+93	Lumulutang na window
+94	Data ng graph
+95	Lalagyan ng pen
+96	Iba pang tool
+97	Piliin kung ano ang nasa bar
+98	Lalagyan ng pen: i-tap para buksan, i-drag para ilipat
+99	I-drag
+100	Idagdag
+101	Magdagdag ng tool
+102	Paliitin ang lalagyan ng pen
+103	I-zoom out
+104	Zoom sa porsiyento
+105	I-zoom in
+106	Ibagay sa lapad
+107	Mga paborito
+108	I-edit
+109	Bagong paborito sa porsiyento
+110	Idagdag sa mga paborito
+111	I-lock ang zoom (sa dalawang daliri nag-i-scroll ang pahina sa halip na mag-zoom)
+115	Burahin ang layer at ang {0} na guhit nito?
+118	Sumulat sa napiling layer. Nasa ilalim o ibabaw ang iba: maitatago mo o magagawang transparent. Ang pambura ay nagbubura lang sa napiling layer.
+119	Itago
+120	Ipakita
+121	Pangalan ng layer
+122	pahina {0} lang
+123	ang buong tala
+124	1 guhit
+125	{0} guhit
+126	Transparency
+127	Opacity {0}%
+128	Itaas
+129	Ibaba
+130	Burahin ang layer
+131	Layer para sa buong tala
+133	Para sumulat
+134	Para mag-highlight
+135	Ballpen
+136	Fountain pen
+137	Calligraphy pen
+138	Brush
+139	Marker

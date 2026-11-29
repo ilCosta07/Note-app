@@ -1,0 +1,127 @@
+0	Khoa học
+1	Ngôn ngữ và văn học
+2	Lịch sử và địa lý
+3	Nghệ thuật và âm nhạc
+4	Tin học
+5	Công việc và kinh tế
+6	Thể thao và sức khỏe
+7	Thời gian rảnh
+8	1 ghi chú
+9	{0} ghi chú
+10	Sửa thư mục
+11	vào thư mục cấp trên
+12	ra màn hình chính
+17	Xóa thư mục “{0}”?
+19	Thư mục / vở
+20	Tên
+21	Biểu tượng (theo môn học)
+22	Bìa
+23	Ảnh
+24	Nằm trong
+25	Màn hình chính
+26	Xóa thư mục
+27	Chuyển đến…
+28	Bạn chưa có thư mục nào: tạo một thư mục bằng nút + ở màn hình chính.
+29	Tên mới của nhãn
+30	Đổi tên
+31	Bỏ màu
+32	Hướng dẫn tính năng
+33	Tìm tính năng
+34	Không tìm thấy tính năng.
+35	Chưa có đoạn tô sáng nào. Dùng bút tô sáng trên các trang: tại đây bạn sẽ thấy mọi đoạn đã tô sáng, xếp theo màu.
+37	Lịch sử phiên bản
+38	Cứ 10 phút chỉnh sửa lưu một bản sao, giữ 30 bản gần nhất trên thiết bị này.
+39	Chưa có phiên bản trước.
+40	· mới nhất
+41	Ghi chú đã mã hóa
+42	Khôi phục phiên bản này? Phiên bản hiện tại vẫn còn trong lịch sử.
+43	Xóa tờ viết tay này?
+44	Thêm chỗ
+45	Xóa tờ
+47	Trang này không có chữ để chọn (là bản quét hoặc hình ảnh)
+48	Lớp “{0}” đang ẩn: hãy hiện lớp để viết lên.
+49	Khép vòng lasso để chọn
+50	Đã sao chép văn bản
+51	Đã sao chép đoạn trích. Trong ghi chú khác: Chèn → Dán đoạn trích kèm liên kết.
+52	Đã sao chép liên kết. Trong ghi chú khác: Chèn → Dán liên kết.
+53	Nhận dạng chữ viết tay hoạt động trong ứng dụng Android (văn bản nhận dạng được sau đó cũng hiện ở đây).
+54	Không tìm thấy văn bản.
+55	Nội dung giấy nhớ
+56	Bạn viết trên thiết bị này bằng gì?
+57	Bằng bút
+58	Ngón tay cuộn và thu phóng trang, lòng bàn tay không để lại vết
+59	Bằng ngón tay
+60	Ngón tay viết; cuộn bằng hai ngón
+61	Bạn có thể đổi bất cứ lúc nào bằng nút đầu tiên trên thanh công cụ (bút hoặc bàn tay).
+62	Giờ bạn cũng viết được bằng ngón tay
+63	Giờ ngón tay dùng để cuộn trang: hãy viết bằng bút
+64	Ngón tay viết (chạm để cuộn bằng ngón tay)
+65	Ngón tay cuộn (chạm để viết bằng ngón tay)
+66	Tìm công cụ
+67	Mặt phẳng tọa độ
+68	Cửa sổ nổi (video và trang web)
+69	Chọn chữ trong PDF: đang bật (chạm để quay lại viết)
+70	Chọn chữ trong PDF
+71	Kéo qua chữ trong PDF để tô sáng, gạch chân hoặc sao chép
+72	Tô sáng
+73	Chữ ký
+74	Hoàn tác
+75	Làm lại
+76	Thu phóng
+77	Lớp
+78	Trang (thanh bên)
+79	Tất cả các trang (lưới)
+80	Trang và giấy
+81	Chèn
+82	Thước kẻ
+83	Ê-ke
+84	Thước đo góc
+85	Mở rộng trang
+86	Kính lúp để viết
+87	Hẹn giờ học
+88	Chế độ đọc
+89	Hiện thanh công cụ
+90	Thêm
+91	Ẩn thanh
+92	Thoát chế độ đọc
+93	Cửa sổ nổi
+94	Dữ liệu đồ thị
+95	Hộp bút
+96	Công cụ khác
+97	Chọn những gì có trên thanh
+98	Hộp bút: chạm để mở, kéo để di chuyển
+99	Kéo
+100	Thêm
+101	Thêm công cụ
+102	Thu gọn hộp bút
+103	Thu nhỏ
+104	Thu phóng theo phần trăm
+105	Phóng to
+106	Vừa chiều rộng
+107	Yêu thích
+108	Sửa
+109	Mức yêu thích mới (phần trăm)
+110	Thêm vào yêu thích
+111	Khóa thu phóng (dùng hai ngón thì trang cuộn thay vì thu phóng)
+115	Xóa lớp và {0} nét của nó?
+118	Viết trên lớp đã chọn. Các lớp khác nằm bên dưới hoặc bên trên: bạn có thể ẩn hoặc làm trong suốt. Tẩy chỉ xóa trên lớp đã chọn.
+119	Ẩn
+120	Hiện
+121	Tên lớp
+122	chỉ trang {0}
+123	toàn bộ ghi chú
+124	1 nét
+125	{0} nét
+126	Độ trong suốt
+127	Độ mờ đục {0}%
+128	Đưa lên
+129	Đưa xuống
+130	Xóa lớp
+131	Lớp cho toàn bộ ghi chú
+133	Để viết
+134	Để tô sáng
+135	Bút bi
+136	Bút máy
+137	Bút thư pháp
+138	Cọ vẽ
+139	Bút dạ

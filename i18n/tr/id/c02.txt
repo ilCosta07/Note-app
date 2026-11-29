@@ -1,0 +1,127 @@
+0	Sains
+1	Bahasa dan sastra
+2	Sejarah dan geografi
+3	Seni dan musik
+4	Komputer
+5	Pekerjaan dan ekonomi
+6	Olahraga dan kesehatan
+7	Waktu luang
+8	1 catatan
+9	{0} catatan
+10	Edit folder
+11	ke folder induk
+12	ke layar utama
+17	Hapus folder “{0}”?
+19	Folder / buku catatan
+20	Nama
+21	Ikon (per mata pelajaran)
+22	Sampul
+23	Foto
+24	Berada di
+25	Layar utama
+26	Hapus folder
+27	Pindahkan ke…
+28	Kamu belum punya folder: buat satu dengan tombol + di layar utama.
+29	Nama baru label
+30	Ganti nama
+31	Hapus warna
+32	Panduan fitur
+33	Cari fitur
+34	Fitur tidak ditemukan.
+35	Belum ada sorotan. Gunakan stabilo di halaman: di sini kamu akan menemukan semua bagian yang disorot, dikelompokkan per warna.
+37	Riwayat versi
+38	Satu salinan setiap 10 menit pengeditan, 30 terakhir, disimpan di perangkat ini.
+39	Belum ada versi sebelumnya.
+40	· terbaru
+41	Catatan terenkripsi
+42	Pulihkan versi ini? Versi saat ini tetap ada di riwayat.
+43	Hapus lembar tulisan tangan ini?
+44	Ruang tambahan
+45	Hapus lembar
+47	Halaman ini tidak punya teks yang bisa dipilih (berupa pindaian atau gambar)
+48	Lapisan “{0}” disembunyikan: tampilkan untuk menulis di atasnya.
+49	Tutup lingkaran laso untuk memilih
+50	Teks disalin
+51	Kutipan disalin. Di catatan lain: Sisipkan → Tempel kutipan dengan tautan.
+52	Tautan disalin. Di catatan lain: Sisipkan → Tempel tautan.
+53	Pengenalan tulisan tangan berfungsi di aplikasi Android (teks yang dikenali lalu juga terlihat di sini).
+54	Tidak ada teks yang ditemukan.
+55	Teks catatan tempel
+56	Bagaimana kamu menulis di perangkat ini?
+57	Dengan pena
+58	Jari menggulir dan memperbesar halaman, telapak tangan tidak meninggalkan bekas
+59	Dengan jari
+60	Jari menulis; untuk menggulir pakai dua jari
+61	Kamu bisa mengubahnya kapan saja lewat tombol pertama bilah alat (pena atau tangan).
+62	Sekarang kamu juga menulis dengan jari
+63	Sekarang jari menggulir halaman: menulislah dengan pena
+64	Jari menulis (ketuk untuk menggulir dengan jari)
+65	Jari menggulir (ketuk untuk menulis dengan jari)
+66	Cari alat
+67	Bidang koordinat
+68	Jendela mengambang (video dan situs)
+69	Pilih teks PDF: aktif (ketuk untuk kembali menulis)
+70	Pilih teks PDF
+71	Seret di atas teks PDF untuk menyorot, menggarisbawahi, atau menyalinnya
+72	Sorotan
+73	Tanda tangan
+74	Urungkan
+75	Ulangi
+76	Zoom
+77	Lapisan
+78	Halaman (bilah samping)
+79	Semua halaman (kisi)
+80	Halaman dan kertas
+81	Sisipkan
+82	Penggaris
+83	Penggaris segitiga
+84	Busur derajat
+85	Perluas halaman
+86	Kaca pembesar menulis
+87	Pengatur waktu belajar
+88	Mode baca
+89	Tampilkan bilah alat
+90	Lainnya
+91	Sembunyikan bilah
+92	Keluar dari mode baca
+93	Jendela mengambang
+94	Data grafik
+95	Kotak pena
+96	Alat lainnya
+97	Pilih apa yang ada di bilah
+98	Kotak pena: ketuk untuk membuka, seret untuk memindahkan
+99	Seret
+100	Tambah
+101	Tambah alat
+102	Kecilkan kotak pena
+103	Perkecil
+104	Zoom dalam persen
+105	Perbesar
+106	Sesuaikan dengan lebar
+107	Favorit
+108	Edit
+109	Favorit baru dalam persen
+110	Tambahkan ke favorit
+111	Kunci zoom (dengan dua jari halaman bergulir, bukan di-zoom)
+115	Hapus lapisan dan {0} goresannya?
+118	Tulis di lapisan yang dipilih. Lapisan lain tetap di bawah atau di atas: kamu bisa menyembunyikannya atau membuatnya transparan. Penghapus hanya menghapus di lapisan yang dipilih.
+119	Sembunyikan
+120	Tampilkan
+121	Nama lapisan
+122	hanya halaman {0}
+123	seluruh catatan
+124	1 goresan
+125	{0} goresan
+126	Transparansi
+127	Opasitas {0}%
+128	Pindah ke atas
+129	Pindah ke bawah
+130	Hapus lapisan
+131	Lapisan untuk seluruh catatan
+133	Untuk menulis
+134	Untuk menyorot
+135	Pulpen
+136	Pena tinta
+137	Kaligrafi
+138	Kuas
+139	Spidol

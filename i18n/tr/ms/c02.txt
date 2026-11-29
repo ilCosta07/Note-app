@@ -1,0 +1,127 @@
+0	Sains
+1	Bahasa dan sastra
+2	Sejarah dan geografi
+3	Seni dan musik
+4	Pengkomputeran
+5	Pekerjaan dan ekonomi
+6	Sukan dan kesihatan
+7	Waktu luang
+8	1 nota
+9	{0} nota
+10	Edit folder
+11	ke folder induk
+12	ke skrin utama
+17	Padam folder “{0}”?
+19	Folder / buku catatan
+20	Nama
+21	Ikon (per mata pelajaran)
+22	Sampul
+23	Foto
+24	Berada di
+25	Skrin utama
+26	Padam folder
+27	Pindahkan ke…
+28	Anda belum ada folder: cipta satu dengan butang + pada skrin utama.
+29	Nama baharu label
+30	Namakan semula
+31	Alih keluar warna
+32	Panduan fitur
+33	Cari fitur
+34	Fitur tidak ditemukan.
+35	Belum ada serlahan. Gunakan penyerlah pada halaman: di sini anda akan menemui semua petikan yang diserlahkan, dikumpulkan mengikut warna.
+37	Riwayat versi
+38	Satu salinan setiap 10 minit penyuntingan, 30 yang terakhir, disimpan pada peranti ini.
+39	Belum ada versi terdahulu.
+40	· terkini
+41	Nota disulitkan
+42	Pulihkan versi ini? Versi semasa kekal dalam sejarah.
+43	Padam helaian tulisan tangan ini?
+44	Lebih banyak ruang
+45	Padam helaian
+47	Halaman ini tiada teks yang boleh dipilih (ia imbasan atau imej)
+48	Lapisan “{0}” disembunyikan: paparkannya untuk menulis padanya.
+49	Tutup lingkaran laso untuk memilih
+50	Teks disalin
+51	Petikan disalin. Dalam nota lain: Sisip → Tampal petikan dengan pautan.
+52	Pautan disalin. Dalam nota lain: Sisip → Tampal pautan.
+53	Pengecaman tulisan tangan berfungsi dalam aplikasi Android (teks yang dikenali kemudian kelihatan di sini juga).
+54	Tiada teks ditemui.
+55	Teks nota lekat
+56	Bagaimana anda menulis pada peranti ini?
+57	Dengan pen
+58	Jari menatal dan mengezum halaman, tapak tangan tidak meninggalkan kesan
+59	Dengan jari
+60	Jari menulis; untuk menatal gunakan dua jari
+61	Anda boleh menukarnya bila-bila masa dengan butang pertama bar alat (pen atau tangan).
+62	Kini anda juga menulis dengan jari
+63	Kini jari menatal halaman: tulis dengan pen
+64	Jari menulis (ketik untuk menatal dengan jari)
+65	Jari menatal (ketik untuk menulis dengan jari)
+66	Cari alat
+67	Satah koordinat
+68	Tetingkap terapung (video dan laman)
+69	Pilih teks PDF: aktif (ketuk untuk kembali menulis)
+70	Pilih teks PDF
+71	Seret di atas teks PDF untuk menyerlah, menggaris bawah atau menyalinnya
+72	Serlahan
+73	Tandatangan
+74	Buat asal
+75	Buat semula
+76	Zoom
+77	Lapisan
+78	Halaman (bar sisi)
+79	Semua halaman (grid)
+80	Halaman dan kertas
+81	Sisipkan
+82	Pembaris
+83	Sesiku
+84	Jangka sudut
+85	Perluas halaman
+86	Kanta pembesar menulis
+87	Pemasa belajar
+88	Mod bacaan
+89	Papar bar alat
+90	Lagi
+91	Sembunyikan bilah
+92	Keluar daripada mod bacaan
+93	Tetingkap terapung
+94	Data graf
+95	Bekas pen
+96	Alat lainnya
+97	Pilih apa yang ada di bilah
+98	Bekas pen: ketik untuk membuka, seret untuk mengalih
+99	Seret
+100	Tambah
+101	Tambah alat
+102	Kecilkan bekas pen
+103	Zum keluar
+104	Zum dalam peratus
+105	Zum masuk
+106	Sesuaikan dengan lebar
+107	Kegemaran
+108	Edit
+109	Kegemaran baharu dalam peratus
+110	Tambah pada kegemaran
+111	Kunci zum (dengan dua jari halaman menatal dan bukan mengezum)
+115	Padam lapisan dan {0} lorekannya?
+118	Tulis pada lapisan yang dipilih. Lapisan lain kekal di bawah atau di atas: anda boleh menyembunyikannya atau menjadikannya lut sinar. Pemadam hanya memadam pada lapisan yang dipilih.
+119	Sembunyikan
+120	Tampilkan
+121	Nama lapisan
+122	hanya halaman {0}
+123	seluruh catatan
+124	1 lorekan
+125	{0} lorekan
+126	Kelutsinaran
+127	Kelegapan {0}%
+128	Alih ke atas
+129	Alih ke bawah
+130	Padam lapisan
+131	Lapisan untuk seluruh catatan
+133	Untuk menulis
+134	Untuk menyerlah
+135	Pen mata bola
+136	Pen dakwat
+137	Kaligrafi
+138	Kuas
+139	Pen penanda
