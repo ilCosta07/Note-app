@@ -70,6 +70,13 @@ let current = 'it';
 /** The text in the current language (the Italian wording when a translation is missing). {0}, {1}… are filled from args. */
 export function $t(key: string, args?: unknown[]): string {
   let s = (dict && dict[key]) || key;
+  // Plural forms: "one:{0} file|few:{0} files|other:{0} files" — the form is chosen by the number {0}.
+  if (s.includes('|') && /^(zero|one|two|few|many|other):/.test(s) && args && typeof args[0] === 'number') {
+    const forms = Object.fromEntries(s.split('|').map((f) => { const i = f.indexOf(':'); return [f.slice(0, i), f.slice(i + 1)]; }));
+    let cat = 'other';
+    try { cat = new Intl.PluralRules(locale()).select(args[0] as number); } catch { /* ignore */ }
+    s = forms[cat] ?? forms.other ?? Object.values(forms)[0];
+  }
   if (args) s = s.replace(/\{(\d)\}/g, (_, i: string) => String(args[+i] ?? ''));
   return s;
 }

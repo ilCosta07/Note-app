@@ -1,0 +1,127 @@
+0	Prírodné vedy
+1	Jazyky a literatúra
+2	Dejepis a zemepis
+3	Umenie a hudba
+4	Informatika
+5	Práca a ekonómia
+6	Šport a zdravie
+7	Voľný čas
+8	1 poznámka
+9	one:{0} poznámka|few:{0} poznámky|many:{0} poznámky|other:{0} poznámok
+10	Upraviť priečinok
+11	do nadradeného priečinka
+12	na hlavnú obrazovku
+17	Odstrániť priečinok „{0}“?
+19	Priečinok / zošit
+20	Názov
+21	Ikona (podľa predmetu)
+22	Obálka
+23	Fotka
+24	Nachádza sa v
+25	Hlavná obrazovka
+26	Odstrániť priečinok
+27	Presunúť do…
+28	Zatiaľ nemáš žiadne priečinky: vytvor si ho tlačidlom + na hlavnej obrazovke.
+29	Nový názov štítka
+30	Premenovať
+31	Odobrať farbu
+32	Sprievodca funkciami
+33	Hľadať funkciu
+34	Nenašla sa žiadna funkcia.
+35	Zatiaľ žiadne zvýraznenia. Použi zvýrazňovač na stranách: tu nájdeš všetky zvýraznené pasáže zoradené podľa farby.
+37	História verzií
+38	Kópia každých 10 minút úprav, posledných 30, uložené v tomto zariadení.
+39	Zatiaľ žiadne predchádzajúce verzie.
+40	· najnovšia
+41	Zašifrovaná poznámka
+42	Obnoviť túto verziu? Aktuálna zostane v histórii.
+43	Odstrániť tento ručne písaný hárok?
+44	Viac miesta
+45	Odstrániť hárok
+47	Táto strana nemá text na označenie (je to sken alebo obrázok)
+48	Vrstva „{0}“ je skrytá: zobraz ju, aby si na ňu mohol písať.
+49	Na výber uzavri slučku lasa
+50	Text skopírovaný
+51	Úryvok skopírovaný. V inej poznámke: Vložiť → Vložiť úryvok s odkazom.
+52	Odkaz skopírovaný. V inej poznámke: Vložiť → Vložiť odkaz.
+53	Rozpoznávanie rukopisu funguje v aplikácii pre Android (rozpoznaný text sa potom zobrazí aj tu).
+54	Nenašiel sa žiadny text.
+55	Text lístka
+56	Ako píšeš na tomto zariadení?
+57	Perom
+58	Prst posúva a zväčšuje stranu, dlaň nezanecháva stopy
+59	Prstom
+60	Prst píše; na posúvanie použi dva prsty
+61	Môžeš to kedykoľvek zmeniť prvým tlačidlom panela nástrojov (pero alebo ruka).
+62	Teraz píšeš aj prstom
+63	Teraz prst posúva stranu: píš perom
+64	Prst píše (ťukni na posúvanie prstom)
+65	Prst posúva (ťukni na písanie prstom)
+66	Hľadať nástroj
+67	Súradnicová sústava
+68	Plávajúce okno (videá a stránky)
+69	Výber textu PDF: zapnutý (ťukni na návrat k písaniu)
+70	Vybrať text PDF
+71	Potiahni po texte PDF a zvýrazni, podčiarkni alebo skopíruj ho
+72	Zvýraznenia
+73	Podpis
+74	Späť
+75	Znova
+76	Lupa
+77	Vrstvy
+78	Strany (bočný panel)
+79	Všetky strany (mriežka)
+80	Strana a papier
+81	Vložiť
+82	Pravítko
+83	Trojuholník
+84	Uhlomer
+85	Rozšíriť stranu
+86	Lupa na písanie
+87	Časovač učenia
+88	Režim čítania
+89	Zobraziť panel nástrojov
+90	Viac
+91	Skryť panel
+92	Ukončiť režim čítania
+93	Plávajúce okno
+94	Údaje grafu
+95	Peračník
+96	Ďalšie nástroje
+97	Vyber, čo bude na paneli
+98	Peračník: ťukni na otvorenie, potiahni na presun
+99	Potiahnuť
+100	Pridať
+101	Pridať nástroj
+102	Zmenšiť peračník
+103	Oddialiť
+104	Priblíženie v percentách
+105	Priblížiť
+106	Prispôsobiť šírke
+107	Obľúbené
+108	Upraviť
+109	Nová obľúbená hodnota v percentách
+110	Pridať do obľúbených
+111	Zamknúť priblíženie (dvoma prstami sa strana posúva namiesto približovania)
+115	Odstrániť vrstvu a jej ťahy ({0})?
+118	Píš na vybranú vrstvu. Ostatné zostávajú pod ňou alebo nad ňou: môžeš ich skryť alebo spriehľadniť. Guma maže len na vybranej vrstve.
+119	Skryť
+120	Zobraziť
+121	Názov vrstvy
+122	len strana {0}
+123	celá poznámka
+124	1 ťah
+125	one:{0} ťah|few:{0} ťahy|many:{0} ťahu|other:{0} ťahov
+126	Priehľadnosť
+127	Krytie {0} %
+128	Posunúť vyššie
+129	Posunúť nižšie
+130	Odstrániť vrstvu
+131	Vrstva pre celú poznámku
+133	Na písanie
+134	Na zvýrazňovanie
+135	Guľôčkové pero
+136	Plniace pero
+137	Kaligrafické
+138	Štetec
+139	Fixka

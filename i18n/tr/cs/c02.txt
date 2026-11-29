@@ -1,0 +1,127 @@
+0	Přírodní vědy
+1	Jazyky a literatura
+2	Dějepis a zeměpis
+3	Umění a hudba
+4	Informatika
+5	Práce a ekonomie
+6	Sport a zdraví
+7	Volný čas
+8	1 poznámka
+9	one:{0} poznámka|few:{0} poznámky|many:{0} poznámky|other:{0} poznámek
+10	Upravit složku
+11	do nadřazené složky
+12	na hlavní obrazovku
+17	Smazat složku „{0}“?
+19	Složka / sešit
+20	Název
+21	Ikona (podle předmětu)
+22	Obálka
+23	Fotka
+24	Nachází se v
+25	Hlavní obrazovka
+26	Smazat složku
+27	Přesunout do…
+28	Zatím nemáte žádné složky: vytvořte si ji tlačítkem + na hlavní obrazovce.
+29	Nový název štítku
+30	Přejmenovat
+31	Odebrat barvu
+32	Průvodce funkcemi
+33	Hledat funkci
+34	Žádná funkce nenalezena.
+35	Zatím žádné zvýraznění. Použijte na stránkách zvýrazňovač: tady najdete všechny zvýrazněné pasáže seřazené podle barvy.
+37	Historie verzí
+38	Kopie každých 10 minut úprav, posledních 30, uložené v tomto zařízení.
+39	Zatím žádné předchozí verze.
+40	· nejnovější
+41	Šifrovaná poznámka
+42	Obnovit tuto verzi? Současná zůstane v historii.
+43	Smazat tento ručně psaný list?
+44	Více místa
+45	Smazat list
+47	Tato stránka nemá text k označení (je to sken nebo obrázek)
+48	Vrstva „{0}“ je skrytá: zobrazte ji, abyste na ni mohli psát.
+49	Pro výběr uzavřete smyčku lasa
+50	Text zkopírován
+51	Výňatek zkopírován. V jiné poznámce: Vložit → Vložit výňatek s odkazem.
+52	Odkaz zkopírován. V jiné poznámce: Vložit → Vložit odkaz.
+53	Rozpoznávání rukopisu funguje v aplikaci pro Android (rozpoznaný text se pak zobrazí i tady).
+54	Nenalezen žádný text.
+55	Text lístečku
+56	Jak píšete na tomto zařízení?
+57	Perem
+58	Prst posouvá a zvětšuje stránku, dlaň nezanechává stopy
+59	Prstem
+60	Prst píše; k posouvání použijte dva prsty
+61	Můžete to kdykoli změnit prvním tlačítkem panelu nástrojů (pero nebo ruka).
+62	Teď píšete i prstem
+63	Teď prst posouvá stránku: pište perem
+64	Prst píše (klepněte pro posouvání prstem)
+65	Prst posouvá (klepněte pro psaní prstem)
+66	Hledat nástroj
+67	Soustava souřadnic
+68	Plovoucí okno (videa a weby)
+69	Výběr textu PDF: zapnuto (klepnutím se vrátíte k psaní)
+70	Vybrat text PDF
+71	Táhněte přes text PDF a zvýrazněte, podtrhněte nebo zkopírujte ho
+72	Zvýraznění
+73	Podpis
+74	Zpět
+75	Znovu
+76	Lupa
+77	Vrstvy
+78	Stránky (postranní panel)
+79	Všechny stránky (mřížka)
+80	Stránka a papír
+81	Vložit
+82	Pravítko
+83	Trojúhelník
+84	Úhloměr
+85	Rozšířit stránku
+86	Lupa pro psaní
+87	Časovač učení
+88	Režim čtení
+89	Zobrazit panel nástrojů
+90	Další
+91	Skrýt panel
+92	Ukončit režim čtení
+93	Plovoucí okno
+94	Data grafu
+95	Penál
+96	Další nástroje
+97	Vyberte, co bude na panelu
+98	Penál: klepnutím otevřete, tažením přesunete
+99	Táhnout
+100	Přidat
+101	Přidat nástroj
+102	Zmenšit penál
+103	Oddálit
+104	Přiblížení v procentech
+105	Přiblížit
+106	Přizpůsobit šířce
+107	Oblíbené
+108	Upravit
+109	Nová oblíbená hodnota v procentech
+110	Přidat do oblíbených
+111	Zamknout přiblížení (dvěma prsty se stránka posouvá místo přibližování)
+115	Smazat vrstvu a její tahy ({0})?
+118	Pište na vybranou vrstvu. Ostatní zůstávají pod ní nebo nad ní: můžete je skrýt nebo zprůhlednit. Guma maže jen na vybrané vrstvě.
+119	Skrýt
+120	Zobrazit
+121	Název vrstvy
+122	jen stránka {0}
+123	celá poznámka
+124	1 tah
+125	one:{0} tah|few:{0} tahy|many:{0} tahu|other:{0} tahů
+126	Průhlednost
+127	Krytí {0} %
+128	Posunout výš
+129	Posunout níž
+130	Smazat vrstvu
+131	Vrstva pro celou poznámku
+133	Na psaní
+134	Na zvýrazňování
+135	Propiska
+136	Plnicí pero
+137	Kaligrafické
+138	Štětec
+139	Fix

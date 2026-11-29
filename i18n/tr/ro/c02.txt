@@ -1,0 +1,127 @@
+0	Științe
+1	Limbi și literatură
+2	Istorie și geografie
+3	Artă și muzică
+4	Informatică
+5	Muncă și economie
+6	Sport și sănătate
+7	Timp liber
+8	1 notiță
+9	{0} notițe
+10	Editează dosarul
+11	în dosarul părinte
+12	pe ecranul principal
+17	Ștergi dosarul „{0}”?
+19	Dosar / caiet
+20	Nume
+21	Pictogramă (după materie)
+22	Copertă
+23	Fotografie
+24	Se află în
+25	Ecranul principal
+26	Șterge dosarul
+27	Mută în…
+28	Nu ai încă dosare: creează unul cu butonul + de pe ecranul principal.
+29	Numele nou al etichetei
+30	Redenumește
+31	Elimină culoarea
+32	Ghidul funcțiilor
+33	Caută o funcție
+34	Nicio funcție găsită.
+35	Încă nu există evidențieri. Folosește markerul pe pagini: aici găsești toate pasajele evidențiate, grupate după culoare.
+37	Istoricul versiunilor
+38	O copie la fiecare 10 minute de editare, ultimele 30, salvate pe acest dispozitiv.
+39	Încă nu există versiuni anterioare.
+40	· cea mai recentă
+41	Notiță criptată
+42	Restaurezi această versiune? Cea actuală rămâne în istoric.
+43	Ștergi această foaie scrisă de mână?
+44	Mai mult spațiu
+45	Șterge foaia
+47	Această pagină nu are text selectabil (este o scanare sau o imagine)
+48	Stratul „{0}” este ascuns: fă-l vizibil ca să scrii pe el.
+49	Închide bucla lasoului pentru a selecta
+50	Text copiat
+51	Extras copiat. În altă notiță: Inserează → Lipește extrasul cu link.
+52	Link copiat. În altă notiță: Inserează → Lipește linkul.
+53	Recunoașterea scrisului de mână funcționează în aplicația Android (apoi textul recunoscut se vede și aici).
+54	Niciun text găsit.
+55	Textul notiței adezive
+56	Cum scrii pe acest dispozitiv?
+57	Cu creionul
+58	Degetul derulează și mărește pagina, palma nu lasă urme
+59	Cu degetul
+60	Degetul scrie; pentru derulare folosește două degete
+61	Poți schimba oricând din primul buton al barei de instrumente (creion sau mână).
+62	Acum scrii și cu degetul
+63	Acum degetul derulează pagina: scrie cu creionul
+64	Degetul scrie (atinge ca să derulezi cu degetul)
+65	Degetul derulează (atinge ca să scrii cu degetul)
+66	Caută un instrument
+67	Sistem de axe
+68	Fereastră plutitoare (videoclipuri și site-uri)
+69	Selectare text PDF: activă (atinge ca să revii la scris)
+70	Selectează textul PDF
+71	Trage peste textul PDF ca să-l evidențiezi, subliniezi sau copiezi
+72	Evidențieri
+73	Semnătură
+74	Anulează
+75	Refă
+76	Zoom
+77	Straturi
+78	Pagini (bara laterală)
+79	Toate paginile (grilă)
+80	Pagină și foaie
+81	Inserează
+82	Riglă
+83	Echer
+84	Raportor
+85	Lărgește pagina
+86	Lupă pentru scris
+87	Cronometru de studiu
+88	Mod citire
+89	Arată bara de instrumente
+90	Mai mult
+91	Ascunde bara
+92	Ieși din modul citire
+93	Fereastră plutitoare
+94	Datele graficului
+95	Penar
+96	Alte instrumente
+97	Alege ce pui în bară
+98	Penar: atinge ca să-l deschizi, trage ca să-l muți
+99	Trage
+100	Adaugă
+101	Adaugă instrument
+102	Micșorează penarul
+103	Micșorează zoomul
+104	Zoom în procente
+105	Mărește zoomul
+106	Potrivește la lățime
+107	Favorite
+108	Editează
+109	Favorit nou în procente
+110	Adaugă la favorite
+111	Blochează zoomul (cu două degete pagina se derulează în loc să se mărească)
+115	Ștergi stratul și cele {0} trăsături ale lui?
+118	Scrie pe stratul selectat. Celelalte rămân dedesubt sau deasupra: le poți ascunde sau face transparente. Guma șterge doar pe stratul selectat.
+119	Ascunde
+120	Arată
+121	Numele stratului
+122	doar pagina {0}
+123	toată notița
+124	1 trăsătură
+125	{0} trăsături
+126	Transparență
+127	Opacitate {0}%
+128	Mută mai sus
+129	Mută mai jos
+130	Șterge stratul
+131	Strat pe toată notița
+133	Pentru scris
+134	Pentru evidențiere
+135	Pix
+136	Stilou
+137	Caligrafic
+138	Pensulă
+139	Carioca

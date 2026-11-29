@@ -1,0 +1,127 @@
+0	Loodusteadused
+1	Keeled ja kirjandus
+2	Ajalugu ja geograafia
+3	Kunst ja muusika
+4	Informaatika
+5	Töö ja majandus
+6	Sport ja tervis
+7	Vaba aeg
+8	1 märge
+9	{0} märget
+10	Muuda kausta
+11	ülemkausta
+12	avakuvale
+17	Kas kustutada kaust „{0}“?
+19	Kaust / vihik
+20	Nimi
+21	Ikoon (aine järgi)
+22	Kaas
+23	Foto
+24	Asukoht
+25	Avakuva
+26	Kustuta kaust
+27	Teisalda…
+28	Sul pole veel kaustu: loo üks avakuva nupuga +.
+29	Sildi uus nimi
+30	Nimeta ümber
+31	Eemalda värv
+32	Funktsioonide juhend
+33	Otsi funktsiooni
+34	Funktsiooni ei leitud.
+35	Esiletõstmisi veel pole. Kasuta lehtedel markerit: siit leiad kõik esile tõstetud lõigud värvi järgi rühmitatult.
+37	Versioonide ajalugu
+38	Koopia iga 10 minuti muutmise järel, viimased 30, salvestatud selles seadmes.
+39	Varasemaid versioone veel pole.
+40	· uusim
+41	Krüptitud märge
+42	Kas taastada see versioon? Praegune jääb ajalukku.
+43	Kas kustutada see käsitsi kirjutatud leht?
+44	Rohkem ruumi
+45	Kustuta leht
+47	Sellel lehel pole valitavat teksti (see on skann või pilt)
+48	Kiht „{0}“ on peidetud: tee see nähtavaks, et sellele kirjutada.
+49	Valimiseks sulge lasso silmus
+50	Tekst kopeeritud
+51	Väljavõte kopeeritud. Teises märkmes: Lisa → Kleebi väljavõte koos lingiga.
+52	Link kopeeritud. Teises märkmes: Lisa → Kleebi link.
+53	Käekirja tuvastamine töötab Androidi rakenduses (tuvastatud tekst on pärast nähtav ka siin).
+54	Teksti ei leitud.
+55	Kleepmärkme tekst
+56	Kuidas sa selles seadmes kirjutad?
+57	Pliiatsiga
+58	Sõrm kerib ja suumib lehte, peopesa jälgi ei jäta
+59	Sõrmega
+60	Sõrm kirjutab; kerimiseks kasuta kahte sõrme
+61	Saad seda igal ajal muuta tööriistariba esimese nupuga (pliiats või käsi).
+62	Nüüd kirjutad ka sõrmega
+63	Nüüd kerib sõrm lehte: kirjuta pliiatsiga
+64	Sõrm kirjutab (puuduta, et sõrmega kerida)
+65	Sõrm kerib (puuduta, et sõrmega kirjutada)
+66	Otsi tööriista
+67	Koordinaatteljestik
+68	Hõljuv aken (videod ja saidid)
+69	PDF-teksti valimine: sees (puuduta, et kirjutamise juurde naasta)
+70	Vali PDF-tekst
+71	Lohista üle PDF-teksti, et see esile tõsta, alla kriipsutada või kopeerida
+72	Esiletõstmised
+73	Allkiri
+74	Võta tagasi
+75	Tee uuesti
+76	Suum
+77	Kihid
+78	Lehed (külgriba)
+79	Kõik lehed (ruudustik)
+80	Leht ja paber
+81	Lisa
+82	Joonlaud
+83	Kolmnurk
+84	Nurgamõõtja
+85	Laienda lehte
+86	Kirjutamisluup
+87	Õppimistaimer
+88	Lugemisrežiim
+89	Näita tööriistariba
+90	Veel
+91	Peida riba
+92	Välju lugemisrežiimist
+93	Hõljuv aken
+94	Diagrammi andmed
+95	Pinal
+96	Veel tööriistu
+97	Vali, mis ribale tuleb
+98	Pinal: puuduta avamiseks, lohista liigutamiseks
+99	Lohista
+100	Lisa
+101	Lisa tööriist
+102	Vähenda pinalit
+103	Vähenda suumi
+104	Suum protsentides
+105	Suurenda suumi
+106	Sobita laiusega
+107	Lemmikud
+108	Muuda
+109	Uus lemmik protsentides
+110	Lisa lemmikutesse
+111	Lukusta suum (kahe sõrmega kerib leht suumimise asemel)
+115	Kas kustutada kiht ja selle {0} joont?
+118	Kirjuta valitud kihile. Teised jäävad alla või peale: saad need peita või läbipaistvaks muuta. Kustutuskumm kustutab ainult valitud kihilt.
+119	Peida
+120	Näita
+121	Kihi nimi
+122	ainult leht {0}
+123	kogu märge
+124	1 joon
+125	{0} joont
+126	Läbipaistvus
+127	Läbipaistmatus {0}%
+128	Tõsta üles
+129	Langeta alla
+130	Kustuta kiht
+131	Kiht kogu märkmele
+133	Kirjutamiseks
+134	Esiletõstmiseks
+135	Pastapliiats
+136	Täitesulepea
+137	Kalligraafiline
+138	Pintsel
+139	Viltpliiats

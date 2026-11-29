@@ -1,0 +1,127 @@
+0	Wetenschappen
+1	Talen en literatuur
+2	Geschiedenis en aardrijkskunde
+3	Kunst en muziek
+4	Informatica
+5	Werk en economie
+6	Sport en gezondheid
+7	Vrije tijd
+8	1 notitie
+9	{0} notities
+10	Map bewerken
+11	naar de bovenliggende map
+12	naar het hoofdscherm
+17	Map ‘{0}’ verwijderen?
+19	Map / schrift
+20	Naam
+21	Pictogram (per vak)
+22	Kaft
+23	Foto
+24	Staat in
+25	Hoofdscherm
+26	Map verwijderen
+27	Verplaatsen naar…
+28	Je hebt nog geen mappen: maak er een met de knop + op het hoofdscherm.
+29	Nieuwe naam van het label
+30	Naam wijzigen
+31	Kleur verwijderen
+32	Functiegids
+33	Zoek een functie
+34	Geen functie gevonden.
+35	Nog geen markeringen. Gebruik de markeerstift op de pagina’s: hier vind je alle gemarkeerde passages, per kleur.
+37	Versiegeschiedenis
+38	Elke 10 minuten bewerken een kopie, de laatste 30, bewaard op dit apparaat.
+39	Nog geen eerdere versies.
+40	· nieuwste
+41	Versleutelde notitie
+42	Deze versie herstellen? De huidige blijft in de geschiedenis.
+43	Dit handgeschreven blad verwijderen?
+44	Meer ruimte
+45	Blad verwijderen
+47	Deze pagina heeft geen selecteerbare tekst (het is een scan of een afbeelding)
+48	De laag ‘{0}’ is verborgen: maak hem zichtbaar om erop te schrijven.
+49	Sluit de lasso om te selecteren
+50	Tekst gekopieerd
+51	Fragment gekopieerd. In een andere notitie: Invoegen → Fragment met link plakken.
+52	Link gekopieerd. In een andere notitie: Invoegen → Link plakken.
+53	Handschriftherkenning werkt in de Android-app (de herkende tekst is daarna ook hier te zien).
+54	Geen tekst gevonden.
+55	Tekst van het plakbriefje
+56	Hoe schrijf je op dit apparaat?
+57	Met de pen
+58	Je vinger scrolt en zoomt, je handpalm laat geen sporen na
+59	Met je vinger
+60	Je vinger schrijft; scrol met twee vingers
+61	Je kunt dit altijd wijzigen met de eerste knop van de werkbalk (pen of hand).
+62	Nu schrijf je ook met je vinger
+63	Nu scrolt je vinger de pagina: schrijf met de pen
+64	Je vinger schrijft (tik om met je vinger te scrollen)
+65	Je vinger scrolt (tik om met je vinger te schrijven)
+66	Zoek een hulpmiddel
+67	Assenstelsel
+68	Zwevend venster (video’s en sites)
+69	PDF-tekst selecteren: aan (tik om weer te schrijven)
+70	PDF-tekst selecteren
+71	Sleep over de PDF-tekst om hem te markeren, onderstrepen of kopiëren
+72	Markeringen
+73	Handtekening
+74	Ongedaan maken
+75	Opnieuw
+76	Zoom
+77	Lagen
+78	Pagina’s (zijbalk)
+79	Alle pagina’s (raster)
+80	Pagina en papier
+81	Invoegen
+82	Liniaal
+83	Geodriehoek
+84	Gradenboog
+85	Pagina vergroten
+86	Schrijfloep
+87	Studietimer
+88	Leesmodus
+89	Werkbalk tonen
+90	Meer
+91	Balk verbergen
+92	Leesmodus verlaten
+93	Zwevend venster
+94	Grafiekgegevens
+95	Etui
+96	Meer hulpmiddelen
+97	Kies wat in de balk komt
+98	Etui: tik om te openen, sleep om te verplaatsen
+99	Slepen
+100	Toevoegen
+101	Hulpmiddel toevoegen
+102	Etui verkleinen
+103	Uitzoomen
+104	Zoom in procent
+105	Inzoomen
+106	Aanpassen aan breedte
+107	Favorieten
+108	Bewerken
+109	Nieuwe favoriet in procent
+110	Aan favorieten toevoegen
+111	Zoom vergrendelen (met twee vingers scrolt de pagina in plaats van te zoomen)
+115	De laag en de {0} lijnen erop verwijderen?
+118	Schrijf op de geselecteerde laag. De andere blijven eronder of erboven: je kunt ze verbergen of doorzichtig maken. De gum gumt alleen op de geselecteerde laag.
+119	Verbergen
+120	Tonen
+121	Naam van de laag
+122	alleen pagina {0}
+123	de hele notitie
+124	1 lijn
+125	{0} lijnen
+126	Doorzichtigheid
+127	Dekking {0}%
+128	Omhoog
+129	Omlaag
+130	Laag verwijderen
+131	Laag voor de hele notitie
+133	Om te schrijven
+134	Om te markeren
+135	Balpen
+136	Vulpen
+137	Kalligrafie
+138	Penseel
+139	Viltstift

@@ -1,0 +1,127 @@
+0	Sciences
+1	Langues et lettres
+2	Histoire et géographie
+3	Arts et musique
+4	Informatique
+5	Travail et économie
+6	Sport et santé
+7	Loisirs
+8	1 note
+9	{0} notes
+10	Modifier le dossier
+11	dans le dossier parent
+12	sur l’écran principal
+17	Supprimer le dossier « {0} » ?
+19	Dossier / cahier
+20	Nom
+21	Icône (par matière)
+22	Couverture
+23	Photo
+24	Se trouve dans
+25	Écran principal
+26	Supprimer le dossier
+27	Déplacer vers…
+28	Vous n’avez pas encore de dossiers : créez-en un avec le bouton + de l’écran principal.
+29	Nouveau nom de l’étiquette
+30	Renommer
+31	Retirer la couleur
+32	Guide des fonctions
+33	Rechercher une fonction
+34	Aucune fonction trouvée.
+35	Pas encore de surlignage. Utilisez le surligneur sur les pages : vous retrouverez ici tous les passages surlignés, classés par couleur.
+37	Historique des versions
+38	Une copie toutes les 10 minutes de modifications, les 30 dernières, enregistrées sur cet appareil.
+39	Pas encore de version précédente.
+40	· la plus récente
+41	Note chiffrée
+42	Restaurer cette version ? La version actuelle reste dans l’historique.
+43	Supprimer cette feuille manuscrite ?
+44	Plus d’espace
+45	Supprimer la feuille
+47	Cette page n’a pas de texte sélectionnable (c’est un scan ou une image)
+48	Le calque « {0} » est masqué : rendez-le visible pour écrire dessus.
+49	Fermez la boucle du lasso pour sélectionner
+50	Texte copié
+51	Extrait copié. Dans une autre note : Insérer → Coller l’extrait avec lien.
+52	Lien copié. Dans une autre note : Insérer → Coller le lien.
+53	La reconnaissance de l’écriture manuscrite fonctionne dans l’appli Android (le texte reconnu s’affiche ensuite ici aussi).
+54	Aucun texte trouvé.
+55	Texte du post-it
+56	Comment écrivez-vous sur cet appareil ?
+57	Avec le stylet
+58	Le doigt fait défiler et zoome la page, la paume ne laisse aucune trace
+59	Avec le doigt
+60	Le doigt écrit ; pour faire défiler, utilisez deux doigts
+61	Vous pouvez le changer quand vous voulez avec le premier bouton de la barre d’outils (stylet ou main).
+62	Maintenant vous écrivez aussi avec le doigt
+63	Maintenant le doigt fait défiler la page : écrivez avec le stylet
+64	Le doigt écrit (touchez pour faire défiler avec le doigt)
+65	Le doigt fait défiler (touchez pour écrire avec le doigt)
+66	Rechercher un outil
+67	Repère cartésien
+68	Fenêtre flottante (vidéos et sites)
+69	Sélectionner le texte du PDF : activé (touchez pour revenir à l’écriture)
+70	Sélectionner le texte du PDF
+71	Faites glisser sur le texte du PDF pour le surligner, le souligner ou le copier
+72	Surlignages
+73	Signature
+74	Annuler
+75	Rétablir
+76	Zoom
+77	Calques
+78	Pages (barre latérale)
+79	Toutes les pages (grille)
+80	Page et feuille
+81	Insérer
+82	Règle
+83	Équerre
+84	Rapporteur
+85	Agrandir la page
+86	Loupe d’écriture
+87	Minuteur d’étude
+88	Mode lecture
+89	Afficher la barre d’outils
+90	Plus
+91	Masquer la barre
+92	Quitter le mode lecture
+93	Fenêtre flottante
+94	Données du graphique
+95	Trousse
+96	Autres outils
+97	Choisissez ce qui va dans la barre
+98	Trousse : touchez pour ouvrir, faites glisser pour déplacer
+99	Glisser
+100	Ajouter
+101	Ajouter un outil
+102	Réduire la trousse
+103	Dézoomer
+104	Zoom en pourcentage
+105	Zoomer
+106	Ajuster à la largeur
+107	Favoris
+108	Modifier
+109	Nouveau favori en pourcentage
+110	Ajouter aux favoris
+111	Verrouiller le zoom (à deux doigts, la page défile au lieu de zoomer)
+115	Supprimer le calque et ses {0} traits ?
+118	Écrivez sur le calque sélectionné. Les autres restent dessous ou dessus : vous pouvez les masquer ou les rendre transparents. La gomme n’efface que sur le calque sélectionné.
+119	Masquer
+120	Afficher
+121	Nom du calque
+122	page {0} seulement
+123	toute la note
+124	1 trait
+125	{0} traits
+126	Transparence
+127	Opacité {0} %
+128	Monter
+129	Descendre
+130	Supprimer le calque
+131	Calque sur toute la note
+133	Pour écrire
+134	Pour surligner
+135	Stylo bille
+136	Stylo plume
+137	Calligraphie
+138	Pinceau
+139	Feutre

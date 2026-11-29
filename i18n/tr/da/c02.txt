@@ -1,0 +1,127 @@
+0	Naturvidenskab
+1	Sprog og litteratur
+2	Historie og geografi
+3	Kunst og musik
+4	Informatik
+5	Arbejde og økonomi
+6	Sport og sundhed
+7	Fritid
+8	1 note
+9	{0} noter
+10	Rediger mappe
+11	til den overordnede mappe
+12	til hovedskærmen
+17	Slet mappen “{0}”?
+19	Mappe / hæfte
+20	Navn
+21	Ikon (efter fag)
+22	Omslag
+23	Foto
+24	Ligger i
+25	Hovedskærm
+26	Slet mappe
+27	Flyt til…
+28	Du har ingen mapper endnu: opret en med knappen + på hovedskærmen.
+29	Mærkets nye navn
+30	Omdøb
+31	Fjern farve
+32	Funktionsguide
+33	Søg efter en funktion
+34	Ingen funktion fundet.
+35	Ingen markeringer endnu. Brug overstregningspennen på siderne: her finder du alle de markerede passager, sorteret efter farve.
+37	Versionshistorik
+38	En kopi for hvert 10. minuts redigering, de seneste 30, gemt på denne enhed.
+39	Ingen tidligere versioner endnu.
+40	· nyeste
+41	Krypteret note
+42	Gendan denne version? Den nuværende bliver i historikken.
+43	Slet dette håndskrevne ark?
+44	Mere plads
+45	Slet ark
+47	Denne side har ingen tekst, der kan markeres (det er en scanning eller et billede)
+48	Laget “{0}” er skjult: gør det synligt for at skrive på det.
+49	Luk lassoen for at markere
+50	Tekst kopieret
+51	Uddrag kopieret. I en anden note: Indsæt → Indsæt uddrag med link.
+52	Link kopieret. I en anden note: Indsæt → Indsæt link.
+53	Håndskriftsgenkendelse virker i Android-appen (den genkendte tekst vises derefter også her).
+54	Ingen tekst fundet.
+55	Sedlens tekst
+56	Hvordan skriver du på denne enhed?
+57	Med pennen
+58	Fingeren ruller og zoomer siden, håndfladen efterlader ingen spor
+59	Med fingeren
+60	Fingeren skriver; rul med to fingre
+61	Du kan altid ændre det med værktøjslinjens første knap (pen eller hånd).
+62	Nu skriver du også med fingeren
+63	Nu ruller fingeren siden: skriv med pennen
+64	Fingeren skriver (tryk for at rulle med fingeren)
+65	Fingeren ruller (tryk for at skrive med fingeren)
+66	Søg efter et værktøj
+67	Koordinatsystem
+68	Svævende vindue (videoer og websteder)
+69	Markér PDF-tekst: til (tryk for at skrive igen)
+70	Markér PDF-tekst
+71	Træk hen over PDF-teksten for at overstrege, understrege eller kopiere den
+72	Markeringer
+73	Underskrift
+74	Fortryd
+75	Annuller fortryd
+76	Zoom
+77	Lag
+78	Sider (sidepanel)
+79	Alle sider (gitter)
+80	Side og papir
+81	Indsæt
+82	Lineal
+83	Trekantlineal
+84	Vinkelmåler
+85	Udvid siden
+86	Skrivelup
+87	Studietimer
+88	Læsetilstand
+89	Vis værktøjslinjen
+90	Mere
+91	Skjul linjen
+92	Afslut læsetilstand
+93	Svævende vindue
+94	Diagramdata
+95	Penalhus
+96	Flere værktøjer
+97	Vælg hvad der skal være i linjen
+98	Penalhus: tryk for at åbne, træk for at flytte
+99	Træk
+100	Tilføj
+101	Tilføj værktøj
+102	Formindsk penalhuset
+103	Zoom ud
+104	Zoom i procent
+105	Zoom ind
+106	Tilpas til bredde
+107	Favoritter
+108	Rediger
+109	Ny favorit i procent
+110	Tilføj til favoritter
+111	Lås zoom (med to fingre ruller siden i stedet for at zoome)
+115	Slet laget og dets {0} streger?
+118	Skriv på det valgte lag. De andre ligger under eller over: du kan skjule dem eller gøre dem gennemsigtige. Viskelæderet visker kun på det valgte lag.
+119	Skjul
+120	Vis
+121	Lagets navn
+122	kun side {0}
+123	hele noten
+124	1 streg
+125	{0} streger
+126	Gennemsigtighed
+127	Uigennemsigtighed {0} %
+128	Flyt op
+129	Flyt ned
+130	Slet lag
+131	Lag for hele noten
+133	Til at skrive
+134	Til at markere
+135	Kuglepen
+136	Fyldepen
+137	Kalligrafi
+138	Pensel
+139	Tusch

@@ -616,19 +616,15 @@
   "f": "components/Folders.tsx"
  },
  {
-  "k": "la nota",
+  "k": "1 sottocartella",
   "f": "components/Folders.tsx"
  },
  {
-  "k": "le {0} note",
+  "k": "{0} sottocartelle",
   "f": "components/Folders.tsx"
  },
  {
-  "k": "la sottocartella",
-  "f": "components/Folders.tsx"
- },
- {
-  "k": "le {0} sottocartelle",
+  "k": " e ",
   "f": "components/Folders.tsx"
  },
  {
@@ -636,7 +632,7 @@
   "f": "components/Folders.tsx"
  },
  {
-  "k": "\n{0} che contiene passa{1} {2}: nessuna nota viene eliminata.",
+  "k": "Quello che contiene ({0}) passa {1}: nessuna nota viene eliminata.",
   "f": "components/Folders.tsx"
  },
  {

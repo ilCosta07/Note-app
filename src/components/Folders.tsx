@@ -23,7 +23,7 @@ export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: num
       <div className="folder-cover" style={cover}><span className="folder-badge" style={{ color: f.color }}><FolderIcon name={f.icon} size={18} /></span></div>
       <div className="folder-info">
         <b>{f.name}</b>
-        <span className="muted small">{count === 1 ? $t("1 nota") : $t("{0} note", [count])}{subs ? ` · ${subs} ${subs === 1 ? 'sezione' : 'sezioni'}` : ''}</span>
+        <span className="muted small">{count === 1 ? $t("1 nota") : $t("{0} note", [count])}{subs ? ' · ' + (subs === 1 ? $t('1 sezione') : $t('{0} sezioni', [subs])) : ''}</span>
       </div>
       <button className="icon small folder-more" onClick={(e) => { e.stopPropagation(); onEdit(); }} aria-label={$t("Modifica cartella")}><MoreVertical size={16} /></button>
     </article>
@@ -43,8 +43,8 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     const own = notes.filter((n) => n.folder === f.id);
     const subs = orgs.folders.filter((x) => x.parent === f.id).length;
     const where = f.parent ? $t("nella cartella superiore") : $t("nella schermata principale");
-    const what = [own.length ? (own.length === 1 ? $t("la nota") : $t("le {0} note", [own.length])) : '', subs ? (subs === 1 ? $t("la sottocartella") : $t("le {0} sottocartelle", [subs])) : ''].filter(Boolean).join(' e ');
-    if (!await confirmAsk($t("Eliminare la cartella “{0}”?", [f.name]) + (what ? $t("\n{0} che contiene passa{1} {2}: nessuna nota viene eliminata.", [what[0].toUpperCase() + what.slice(1), own.length + subs > 1 ? 'no' : '', where]) : ''))) return;
+    const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} sottocartelle", [subs])) : ''].filter(Boolean).join($t(" e "));
+    if (!await confirmAsk($t("Eliminare la cartella “{0}”?", [f.name]) + (what ? '\n' + $t("Quello che contiene ({0}) passa {1}: nessuna nota viene eliminata.", [what, where]) : ''))) return;
     for (const n of own) await saveNote({ ...n, folder: f.parent ?? undefined });
     deleteFolder(f.id);
     onDeleted();

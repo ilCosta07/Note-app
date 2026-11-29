@@ -1,0 +1,127 @@
+0	Prirodne nauke
+1	Jezici i književnost
+2	Historija i geografija
+3	Umjetnost i muzika
+4	Informatika
+5	Posao i ekonomija
+6	Sport i zdravlje
+7	Slobodno vrijeme
+8	1 bilješka
+9	one:{0} bilješka|few:{0} bilješke|other:{0} bilješki
+10	Uredi folder
+11	u nadređeni folder
+12	na glavni ekran
+17	Izbrisati folder „{0}“?
+19	Folder / sveska
+20	Naziv
+21	Ikona (po predmetu)
+22	Naslovnica
+23	Fotografija
+24	Nalazi se u
+25	Glavni ekran
+26	Izbriši folder
+27	Premjesti u…
+28	Još nemaš foldere: napravi jedan dugmetom + na glavnom ekranu.
+29	Novi naziv oznake
+30	Preimenuj
+31	Ukloni boju
+32	Vodič kroz funkcije
+33	Traži funkciju
+34	Nije pronađena nijedna funkcija.
+35	Još nema istaknutog. Koristi označivač na stranicama: ovdje ćeš naći sve istaknute odlomke, grupirane po boji.
+37	Historija verzija
+38	Kopija svakih 10 minuta uređivanja, zadnjih 30, sačuvane na ovom uređaju.
+39	Još nema prethodnih verzija.
+40	· najnovija
+41	Šifrirana bilješka
+42	Vratiti ovu verziju? Trenutna ostaje u historiji.
+43	Izbrisati ovaj rukom pisani list?
+44	Više prostora
+45	Izbriši list
+47	Ova stranica nema teksta koji se može odabrati (sken je ili slika)
+48	Sloj „{0}“ je skriven: učini ga vidljivim da bi pisao na njemu.
+49	Zatvori petlju lasa za odabir
+50	Tekst je kopiran
+51	Izvod je kopiran. U drugoj bilješci: Umetni → Zalijepi izvod s linkom.
+52	Link je kopiran. U drugoj bilješci: Umetni → Zalijepi link.
+53	Prepoznavanje rukopisa radi u aplikaciji za Android (prepoznati tekst zatim se vidi i ovdje).
+54	Nije pronađen tekst.
+55	Tekst ljepljive bilješke
+56	Kako pišeš na ovom uređaju?
+57	Olovkom
+58	Prst pomjera i uvećava stranicu, dlan ne ostavlja tragove
+59	Prstom
+60	Prst piše; za pomjeranje koristi dva prsta
+61	Možeš to promijeniti kad god želiš prvim dugmetom trake s alatima (olovka ili ruka).
+62	Sad pišeš i prstom
+63	Sad prst pomjera stranicu: piši olovkom
+64	Prst piše (dodirni za pomjeranje prstom)
+65	Prst pomjera (dodirni za pisanje prstom)
+66	Traži alat
+67	Koordinatni sistem
+68	Plutajući prozor (videi i stranice)
+69	Odabir teksta PDF-a: uključeno (dodirni za povratak pisanju)
+70	Odaberi tekst PDF-a
+71	Povuci preko teksta PDF-a da ga istakneš, podcrtaš ili kopiraš
+72	Istaknuto
+73	Potpis
+74	Poništi
+75	Ponovi
+76	Zumiranje
+77	Slojevi
+78	Stranice (bočna traka)
+79	Sve stranice (rešetka)
+80	Stranica i papir
+81	Umetni
+82	Lenjir
+83	Trokut
+84	Uglomjer
+85	Proširi stranicu
+86	Povećalo za pisanje
+87	Tajmer za učenje
+88	Način čitanja
+89	Prikaži traku s alatima
+90	Više
+91	Sakrij traku
+92	Izađi iz načina čitanja
+93	Plutajući prozor
+94	Podaci grafikona
+95	Pernica
+96	Više alata
+97	Odaberi što ide u traku
+98	Pernica: dodirni za otvaranje, povuci za pomicanje
+99	Povuci
+100	Dodaj
+101	Dodaj alat
+102	Smanji pernicu
+103	Smanji
+104	Zumiranje u procentima
+105	Povećaj
+106	Prilagodi širini
+107	Favoriti
+108	Uredi
+109	Novi favorit u procentima
+110	Dodaj u favorite
+111	Zaključaj zumiranje (s dva prsta stranica se pomjera umjesto zumiranja)
+115	Izbrisati sloj i njegove poteze ({0})?
+118	Piši na odabranom sloju. Ostali ostaju ispod ili iznad: možeš ih sakriti ili učiniti providnim. Gumica briše samo na odabranom sloju.
+119	Sakrij
+120	Prikaži
+121	Naziv sloja
+122	samo stranica {0}
+123	cijela bilješka
+124	1 potez
+125	one:{0} potez|few:{0} poteza|other:{0} poteza
+126	Providnost
+127	Neprovidnost {0} %
+128	Pomakni gore
+129	Pomakni dolje
+130	Izbriši sloj
+131	Sloj za cijelu bilješku
+133	Za pisanje
+134	Za isticanje
+135	Kemijska olovka
+136	Nalivpero
+137	Kaligrafsko pero
+138	Kist
+139	Flomaster

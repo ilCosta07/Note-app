@@ -1,0 +1,127 @@
+0	Naturvetenskap
+1	Språk och litteratur
+2	Historia och geografi
+3	Konst och musik
+4	Datavetenskap
+5	Arbete och ekonomi
+6	Sport och hälsa
+7	Fritid
+8	1 anteckning
+9	{0} anteckningar
+10	Redigera mappen
+11	till den överordnade mappen
+12	till huvudskärmen
+17	Ta bort mappen ”{0}”?
+19	Mapp / anteckningsbok
+20	Namn
+21	Ikon (efter ämne)
+22	Omslag
+23	Foto
+24	Ligger i
+25	Huvudskärmen
+26	Ta bort mapp
+27	Flytta till…
+28	Du har inga mappar än: skapa en med knappen + på huvudskärmen.
+29	Etikettens nya namn
+30	Byt namn
+31	Ta bort färg
+32	Funktionsguide
+33	Sök en funktion
+34	Ingen funktion hittades.
+35	Inga markeringar än. Använd överstrykningspennan på sidorna: här hittar du alla markerade stycken, sorterade efter färg.
+37	Versionshistorik
+38	En kopia var tionde minut du redigerar, de senaste 30, sparade på den här enheten.
+39	Inga tidigare versioner än.
+40	· senaste
+41	Krypterad anteckning
+42	Återställa den här versionen? Den nuvarande finns kvar i historiken.
+43	Ta bort det här handskrivna bladet?
+44	Mer plats
+45	Ta bort blad
+47	Den här sidan har ingen markerbar text (det är en skanning eller en bild)
+48	Lagret ”{0}” är dolt: visa det för att skriva på det.
+49	Stäng lassot för att markera
+50	Texten kopierad
+51	Utdrag kopierat. I en annan anteckning: Infoga → Klistra in utdrag med länk.
+52	Länk kopierad. I en annan anteckning: Infoga → Klistra in länk.
+53	Handskriftsigenkänning fungerar i Android-appen (den igenkända texten syns sedan även här).
+54	Ingen text hittades.
+55	Lappens text
+56	Hur skriver du på den här enheten?
+57	Med pennan
+58	Fingret rullar och zoomar sidan, handflatan lämnar inga spår
+59	Med fingret
+60	Fingret skriver; rulla med två fingrar
+61	Du kan ändra det när som helst med verktygsfältets första knapp (penna eller hand).
+62	Nu skriver du även med fingret
+63	Nu rullar fingret sidan: skriv med pennan
+64	Fingret skriver (tryck för att rulla med fingret)
+65	Fingret rullar (tryck för att skriva med fingret)
+66	Sök ett verktyg
+67	Koordinatsystem
+68	Flytande fönster (videor och webbplatser)
+69	Markera PDF-text: på (tryck för att skriva igen)
+70	Markera PDF-text
+71	Dra över PDF-texten för att markera, stryka under eller kopiera den
+72	Markeringar
+73	Signatur
+74	Ångra
+75	Gör om
+76	Zoom
+77	Lager
+78	Sidor (sidofält)
+79	Alla sidor (rutnät)
+80	Sida och papper
+81	Infoga
+82	Linjal
+83	Vinkelhake
+84	Gradskiva
+85	Utöka sidan
+86	Skrivlupp
+87	Plugg-timer
+88	Läsläge
+89	Visa verktygsfältet
+90	Mer
+91	Dölj fältet
+92	Avsluta läsläget
+93	Flytande fönster
+94	Diagrammets data
+95	Pennskrin
+96	Fler verktyg
+97	Välj vad som ska finnas i fältet
+98	Pennskrin: tryck för att öppna, dra för att flytta
+99	Dra
+100	Lägg till
+101	Lägg till verktyg
+102	Minimera pennskrinet
+103	Zooma ut
+104	Zoom i procent
+105	Zooma in
+106	Anpassa till bredd
+107	Favoriter
+108	Redigera
+109	Ny favorit i procent
+110	Lägg till i favoriter
+111	Lås zoomen (med två fingrar rullar sidan i stället för att zooma)
+115	Ta bort lagret och dess {0} streck?
+118	Skriv på det markerade lagret. De andra ligger under eller över: du kan dölja dem eller göra dem genomskinliga. Suddet suddar bara på det markerade lagret.
+119	Dölj
+120	Visa
+121	Lagrets namn
+122	endast sida {0}
+123	hela anteckningen
+124	1 streck
+125	{0} streck
+126	Genomskinlighet
+127	Opacitet {0} %
+128	Flytta upp
+129	Flytta ned
+130	Ta bort lager
+131	Lager för hela anteckningen
+133	För att skriva
+134	För att markera
+135	Kulspetspenna
+136	Reservoarpenna
+137	Kalligrafi
+138	Pensel
+139	Tuschpenna

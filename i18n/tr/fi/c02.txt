@@ -1,0 +1,127 @@
+0	Luonnontieteet
+1	Kielet ja kirjallisuus
+2	Historia ja maantieto
+3	Taide ja musiikki
+4	Tietotekniikka
+5	Työ ja talous
+6	Urheilu ja terveys
+7	Vapaa-aika
+8	1 muistiinpano
+9	{0} muistiinpanoa
+10	Muokkaa kansiota
+11	yläkansioon
+12	päänäkymään
+17	Poistetaanko kansio ”{0}”?
+19	Kansio / vihko
+20	Nimi
+21	Kuvake (aineen mukaan)
+22	Kansikuva
+23	Kuva
+24	Sijainti
+25	Päänäkymä
+26	Poista kansio
+27	Siirrä kohteeseen…
+28	Sinulla ei ole vielä kansioita: luo sellainen päänäkymän +-painikkeella.
+29	Tunnisteen uusi nimi
+30	Nimeä uudelleen
+31	Poista väri
+32	Toimintojen opas
+33	Hae toimintoa
+34	Toimintoa ei löytynyt.
+35	Ei vielä korostuksia. Käytä korostuskynää sivuilla: täältä löydät kaikki korostetut kohdat värin mukaan ryhmiteltyinä.
+37	Versiohistoria
+38	Kopio jokaista 10 minuutin muokkausta kohden, viimeiset 30, tallennettuna tähän laitteeseen.
+39	Ei vielä aiempia versioita.
+40	· uusin
+41	Salattu muistiinpano
+42	Palautetaanko tämä versio? Nykyinen jää historiaan.
+43	Poistetaanko tämä käsin kirjoitettu arkki?
+44	Lisää tilaa
+45	Poista arkki
+47	Tällä sivulla ei ole valittavaa tekstiä (se on skannaus tai kuva)
+48	Taso ”{0}” on piilotettu: tuo se näkyviin kirjoittaaksesi siihen.
+49	Valitse sulkemalla lassosilmukka
+50	Teksti kopioitu
+51	Ote kopioitu. Toisessa muistiinpanossa: Lisää → Liitä ote linkin kanssa.
+52	Linkki kopioitu. Toisessa muistiinpanossa: Lisää → Liitä linkki.
+53	Käsialan tunnistus toimii Android-sovelluksessa (tunnistettu teksti näkyy sen jälkeen myös täällä).
+54	Tekstiä ei löytynyt.
+55	Muistilapun teksti
+56	Miten kirjoitat tällä laitteella?
+57	Kynällä
+58	Sormi vierittää ja zoomaa sivua, kämmen ei jätä jälkiä
+59	Sormella
+60	Sormi kirjoittaa; vieritä kahdella sormella
+61	Voit muuttaa tämän milloin vain työkalupalkin ensimmäisestä painikkeesta (kynä tai käsi).
+62	Nyt kirjoitat myös sormella
+63	Nyt sormi vierittää sivua: kirjoita kynällä
+64	Sormi kirjoittaa (napauta vierittääksesi sormella)
+65	Sormi vierittää (napauta kirjoittaaksesi sormella)
+66	Hae työkalua
+67	Koordinaatisto
+68	Kelluva ikkuna (videot ja sivustot)
+69	PDF-tekstin valinta: päällä (napauta palataksesi kirjoittamaan)
+70	Valitse PDF-teksti
+71	Vedä PDF-tekstin yli korostaaksesi, alleviivataksesi tai kopioidaksesi sen
+72	Korostukset
+73	Allekirjoitus
+74	Kumoa
+75	Tee uudelleen
+76	Zoomaus
+77	Tasot
+78	Sivut (sivupalkki)
+79	Kaikki sivut (ruudukko)
+80	Sivu ja paperi
+81	Lisää
+82	Viivain
+83	Kolmioviivain
+84	Astelevy
+85	Laajenna sivua
+86	Kirjoitussuurennuslasi
+87	Opiskeluajastin
+88	Lukutila
+89	Näytä työkalupalkki
+90	Lisää
+91	Piilota palkki
+92	Poistu lukutilasta
+93	Kelluva ikkuna
+94	Kaavion tiedot
+95	Penaali
+96	Lisää työkaluja
+97	Valitse, mitä palkissa on
+98	Penaali: avaa napauttamalla, siirrä vetämällä
+99	Vedä
+100	Lisää
+101	Lisää työkalu
+102	Pienennä penaali
+103	Loitonna
+104	Zoomaus prosentteina
+105	Lähennä
+106	Sovita leveyteen
+107	Suosikit
+108	Muokkaa
+109	Uusi suosikki prosentteina
+110	Lisää suosikkeihin
+111	Lukitse zoomaus (kahdella sormella sivu vierii zoomauksen sijaan)
+115	Poistetaanko taso ja sen {0} vetoa?
+118	Kirjoita valitulle tasolle. Muut jäävät alle tai päälle: voit piilottaa ne tai tehdä niistä läpinäkyviä. Pyyhekumi pyyhkii vain valitulta tasolta.
+119	Piilota
+120	Näytä
+121	Tason nimi
+122	vain sivu {0}
+123	koko muistiinpano
+124	1 veto
+125	{0} vetoa
+126	Läpinäkyvyys
+127	Peittävyys {0} %
+128	Siirrä ylös
+129	Siirrä alas
+130	Poista taso
+131	Taso koko muistiinpanolle
+133	Kirjoittamiseen
+134	Korostamiseen
+135	Kuulakärkikynä
+136	Täytekynä
+137	Kalligrafia
+138	Sivellin
+139	Tussi

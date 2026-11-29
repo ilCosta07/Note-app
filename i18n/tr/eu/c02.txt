@@ -1,0 +1,127 @@
+0	Zientziak
+1	Hizkuntzak eta literatura
+2	Historia eta geografia
+3	Artea eta musika
+4	Informatika
+5	Lana eta ekonomia
+6	Kirola eta osasuna
+7	Aisialdia
+8	Ohar 1
+9	{0} ohar
+10	Editatu karpeta
+11	goiko karpetara
+12	pantaila nagusira
+17	«{0}» karpeta ezabatu?
+19	Karpeta / koadernoa
+20	Izena
+21	Ikonoa (irakasgaiaren arabera)
+22	Azala
+23	Argazkia
+24	Non dago:
+25	Pantaila nagusia
+26	Ezabatu karpeta
+27	Eraman hona…
+28	Oraindik ez duzu karpetarik: sortu bat pantaila nagusiko + botoiarekin.
+29	Etiketaren izen berria
+30	Aldatu izena
+31	Kendu kolorea
+32	Funtzioen gida
+33	Bilatu funtzio bat
+34	Ez da funtziorik aurkitu.
+35	Oraindik ez dago nabarmentzerik. Erabili nabarmentzailea orrietan: hemen aurkituko dituzu nabarmendutako pasarte guztiak, koloreka multzokatuta.
+37	Bertsioen historia
+38	Kopia bat edizioko 10 minuturo, azken 30ak, gailu honetan gordeta.
+39	Oraindik ez dago aurreko bertsiorik.
+40	· berriena
+41	Ohar zifratua
+42	Bertsio hau leheneratu? Oraingoa historian geratzen da.
+43	Eskuz idatzitako orri hau ezabatu?
+44	Leku gehiago
+45	Ezabatu orria
+47	Orri honek ez du hauta daitekeen testurik (eskaneatua edo irudia da)
+48	«{0}» geruza ezkutatuta dago: ikusgai jarri bertan idazteko.
+49	Itxi lazoaren begizta hautatzeko
+50	Testua kopiatuta
+51	Pasartea kopiatuta. Beste ohar batean: Txertatu → Itsatsi pasartea estekarekin.
+52	Esteka kopiatuta. Beste ohar batean: Txertatu → Itsatsi esteka.
+53	Eskuzko idazkeraren ezagutzak Android aplikazioan funtzionatzen du (gero ezagututako testua hemen ere ikusten da).
+54	Ez da testurik aurkitu.
+55	Ohar itsaskorraren testua
+56	Nola idazten duzu gailu honetan?
+57	Arkatzarekin
+58	Hatzak orria korritu eta handitzen du; ahurrak ez du arrastorik uzten
+59	Hatzarekin
+60	Hatzak idazten du; korritzeko erabili bi hatz
+61	Nahi duzunean alda dezakezu tresna-barrako lehen botoiarekin (arkatza edo eskua).
+62	Orain hatzarekin ere idazten duzu
+63	Orain hatzak orria korritzen du: idatzi arkatzarekin
+64	Hatzak idazten du (sakatu hatzarekin korritzeko)
+65	Hatzak korritzen du (sakatu hatzarekin idazteko)
+66	Bilatu tresna bat
+67	Plano kartesiarra
+68	Leiho flotatzailea (bideoak eta webguneak)
+69	Hautatu PDFaren testua: aktibo (sakatu berriro idazteko)
+70	Hautatu PDFaren testua
+71	Arrastatu PDFaren testuaren gainetik nabarmentzeko, azpimarratzeko edo kopiatzeko
+72	Nabarmenduak
+73	Sinadura
+74	Desegin
+75	Berregin
+76	Zooma
+77	Geruzak
+78	Orriak (alboko barra)
+79	Orri guztiak (sareta)
+80	Orria eta papera
+81	Txertatu
+82	Erregela
+83	Eskuaira
+84	Graduagailua
+85	Zabaldu orria
+86	Idazteko lupa
+87	Ikasteko tenporizadorea
+88	Irakurtzeko modua
+89	Erakutsi tresna-barra
+90	Gehiago
+91	Ezkutatu barra
+92	Irten irakurtzeko modutik
+93	Leiho flotatzailea
+94	Grafikoaren datuak
+95	Estutxea
+96	Tresna gehiago
+97	Aukeratu barran zer jarri
+98	Estutxea: sakatu irekitzeko, arrastatu mugitzeko
+99	Arrastatu
+100	Gehitu
+101	Gehitu tresna
+102	Txikitu estutxea
+103	Urrundu
+104	Zooma ehunekotan
+105	Hurbildu
+106	Doitu zabalerara
+107	Gogokoak
+108	Editatu
+109	Gogoko berria ehunekotan
+110	Gehitu gogokoetara
+111	Blokeatu zooma (bi hatzekin orria korritu egiten da zoomaren ordez)
+115	Geruza eta haren {0} trazuak ezabatu?
+118	Idatzi hautatutako geruzan. Besteak azpian edo gainean geratzen dira: ezkutatu edo garden bihur ditzakezu. Borragomak hautatutako geruzan bakarrik ezabatzen du.
+119	Ezkutatu
+120	Erakutsi
+121	Geruzaren izena
+122	{0}. orria soilik
+123	ohar osoa
+124	Trazu 1
+125	{0} trazu
+126	Gardentasuna
+127	Opakutasuna: % {0}
+128	Igo
+129	Jaitsi
+130	Ezabatu geruza
+131	Ohar osorako geruza
+133	Idazteko
+134	Nabarmentzeko
+135	Boligrafoa
+136	Luma estilografikoa
+137	Kaligrafikoa
+138	Pintzela
+139	Errotuladorea
