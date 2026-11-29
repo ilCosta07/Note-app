@@ -1,0 +1,140 @@
+0	Masukkan PIN
+1	Seterusnya
+2	Baris baharu
+3	Pembesaran
+4	Tutup kanta pembesar
+5	Nama subfolder (atau bahagian)
+6	Nama folder (atau buku nota)
+7	Mengimport fail…
+8	jenis fail ini tidak disokong (PDF, e-buku EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, halaman web, imej atau teks)
+9	Tidak dapat mengimport: 
+10	Padam kekal semua nota dalam tong sampah?
+11	Kosongkan
+12	Folder selamat
+13	Cari
+14	Tong sampah
+15	Tetapan folder
+16	Kunci
+17	Subfolder baharu
+18	Folder baharu
+19	Subfolder atau bahagian baharu
+20	Folder atau buku nota baharu
+21	Tetapan
+22	Folder dan label
+23	Semua nota
+24	Folder
+25	Tiada folder
+26	Semua
+27	PDF
+28	Warna dan ikon label
+29	Isih
+30	Diubah baru-baru ini
+31	Dicipta baru-baru ini
+32	Tajuk (A–Z)
+33	Paparan
+34	Paparan grid
+35	Grid
+36	Paparan senarai
+37	Senarai
+38	Tong sampah kosong.
+39	Tiada nota ditemui.
+40	Folder selamat kosong. Ketik + untuk mencipta nota, atau alihkan nota sedia ada ke sini daripada menunya.
+41	Tiada nota. Ketik + untuk mencipta satu.
+42	Nota pantas
+43	Nota baharu…
+44	Tulisan tangan dengan helaian lain, teks, templat, diari
+45	Import fail
+46	PDF, e-buku (EPUB, Kindle), Word, PowerPoint, imej, teks
+47	Nota baharu
+48	Pilih format dan helaian
+49	Teks
+50	Teks, jadual, kod dan pautan
+51	Daripada templat
+52	Senarai beli-belah, jurnal, kuliah…
+53	Tahun diari
+54	Diari
+55	Tahun, bulan dan minggu yang dipautkan
+56	Pilih helaian
+57	Sesuaikan…
+58	Cipta nota
+59	Pilih templat
+60	Disemat
+61	Nota kosong
+62	Menyegerakkan…
+63	Disegerakkan
+64	Luar talian: saya segerakkan sebaik sahaja rangkaian kembali
+65	Ralat penyegerakan
+66	Ini satu-satunya halaman: untuk memadamnya, padam helaian itu.
+67	Padam halaman {0}?
+68	Halaman
+69	Pergi ke halaman {0}
+70	Alih ke atas
+71	Alih ke bawah
+72	Pendua halaman
+73	Padam halaman
+74	Tambah halaman
+75	Anda tidak boleh memadam semua halaman.
+76	Padam halaman yang dipilih?
+77	Padam {0} halaman?
+78	1 dipilih
+79	{0} dipilih
+80	1 halaman
+81	{0} halaman
+82	Di permulaan
+83	Di penghujung
+84	Ketik untuk memilih, tekan lama dan seret untuk mengalih. Ketik dua kali untuk membuka halaman.
+85	Templat sedia
+86	Jenis helaian
+87	Jarak baris
+88	Jarak antara garisan
+89	Saiz
+90	Saiz tersuai dalam mm
+91	Warna helaian
+92	(tidak berubah dengan tema aplikasi)
+93	Latar tersuai
+94	Warna garisan
+95	Warna garisan tersuai
+96	Margin merah di kiri
+97	Format halaman
+98	Lebar dalam mm
+99	Tinggi dalam mm
+100	Guna
+101	Halaman tanpa had memanjang sendiri semasa anda menulis.
+102	Apabila anda menulis di suku terakhir halaman terakhir, halaman baharu ditambah di bawahnya.
+103	Fon
+104	Teks lebih kecil
+105	Teks lebih besar
+106	Tebal
+107	Condong
+108	Bergaris bawah
+109	Garis lorek
+110	Warna teks
+111	Warna {0}
+112	Warna biasa
+113	Serlahkan
+114	Serlahkan {0}
+115	Buang serlahan
+116	Jajar kiri
+117	Kiri
+118	Tengahkan
+119	Di tengah
+120	Jajar kanan
+121	Kanan
+122	Justifikasi
+123	Dijustifikasi
+124	Senarai berbutir
+125	Senarai bernombor
+126	Kosongkan pemformatan
+127	Putar
+128	Tukar sesiku
+129	Tukar ke sesiku 30/60°
+130	Tukar ke sesiku 45°
+131	OK
+132	Padam
+133	Kata laluan
+134	Sambungkan sekurang-kurangnya 4 titik
+135	PIN
+136	Corak
+137	Cap jari tidak dikenali
+138	Gunakan cap jari
+139	Corak salah

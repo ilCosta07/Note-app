@@ -1,0 +1,140 @@
+0	Ilagay ang PIN
+1	Susunod
+2	Bagong linya
+3	Pag-magnify
+4	Isara ang magnifier
+5	Pangalan ng subfolder (o seksyon)
+6	Pangalan ng folder (o kuwaderno)
+7	Ini-import ang file…
+8	hindi suportado ang ganitong uri ng file (PDF, e-book na EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, web page, larawan o teksto)
+9	Hindi ma-import: 
+10	Permanenteng burahin ang lahat ng tala sa basurahan?
+11	Alisan ng laman
+12	Ligtas na folder
+13	Maghanap
+14	Basurahan
+15	Mga setting ng folder
+16	I-lock
+17	Bagong subfolder
+18	Bagong folder
+19	Bagong subfolder o seksyon
+20	Bagong folder o kuwaderno
+21	Mga Setting
+22	Mga folder at tag
+23	Lahat ng tala
+24	Mga folder
+25	Walang folder
+26	Lahat
+27	PDF
+28	Mga kulay at icon ng tag
+29	Ayusin
+30	Kamakailang binago
+31	Kamakailang ginawa
+32	Pamagat (A–Z)
+33	View
+34	Grid view
+35	Grid
+36	List view
+37	Listahan
+38	Walang laman ang basurahan.
+39	Walang nahanap na tala.
+40	Walang laman ang ligtas na folder. I-tap ang + para gumawa ng tala, o ilipat dito ang isang tala mula sa menu nito.
+41	Walang tala. I-tap ang + para gumawa.
+42	Mabilis na tala
+43	Bagong tala…
+44	Sulat-kamay sa ibang papel, teksto, template, planner
+45	Mag-import ng file
+46	PDF, e-book (EPUB, Kindle), Word, PowerPoint, larawan, teksto
+47	Bagong tala
+48	Piliin ang format at papel
+49	Teksto
+50	Teksto, talahanayan, code at link
+51	Mula sa template
+52	Listahan ng bibilhin, journal, lektyur…
+53	Taon ng planner
+54	Planner
+55	Magkakaugnay na taon, buwan at linggo
+56	Piliin ang papel
+57	I-customize…
+58	Gumawa ng tala
+59	Pumili ng template
+60	Naka-pin
+61	Walang lamang tala
+62	Nagsi-sync…
+63	Na-sync
+64	Offline: magsi-sync ako agad pagbalik ng network
+65	Error sa pag-sync
+66	Ito lang ang page: para burahin ito, burahin ang papel.
+67	Burahin ang page {0}?
+68	Mga page
+69	Pumunta sa page {0}
+70	Iakyat
+71	Ibaba
+72	I-duplicate ang page
+73	Burahin ang page
+74	Magdagdag ng page
+75	Hindi mo mabubura ang lahat ng page.
+76	Burahin ang napiling page?
+77	Burahin ang {0} page?
+78	1 napili
+79	{0} napili
+80	1 page
+81	{0} page
+82	Sa simula
+83	Sa dulo
+84	I-tap para pumili, pindutin nang matagal at i-drag para ilipat. I-double tap para buksan ang page.
+85	Mga handang template
+86	Uri ng papel
+87	Pagitan ng mga linya
+88	Layo ng mga guhit
+89	Laki
+90	Sariling sukat sa mm
+91	Kulay ng papel
+92	(hindi nagbabago kasabay ng tema ng app)
+93	Sariling background
+94	Kulay ng mga guhit
+95	Sariling kulay ng guhit
+96	Pulang margin sa kaliwa
+97	Format ng page
+98	Lapad sa mm
+99	Taas sa mm
+100	Ilapat
+101	Kusang humahaba ang walang katapusang page habang nagsusulat ka.
+102	Kapag sumulat ka sa huling ikaapat ng huling page, may bagong page na idinadagdag sa ibaba.
+103	Font
+104	Mas maliit na teksto
+105	Mas malaking teksto
+106	Bold
+107	Italic
+108	May salungguhit
+109	May guhit sa gitna
+110	Kulay ng teksto
+111	Kulay {0}
+112	Karaniwang kulay
+113	I-highlight
+114	I-highlight {0}
+115	Alisin ang highlight
+116	I-align sa kaliwa
+117	Kaliwa
+118	Igitna
+119	Nasa gitna
+120	I-align sa kanan
+121	Kanan
+122	I-justify
+123	Naka-justify
+124	Listahang may bullet
+125	Listahang may numero
+126	Alisin ang format
+127	Paikutin
+128	Palitan ang set square
+129	Lumipat sa 30/60° na set square
+130	Lumipat sa 45° na set square
+131	OK
+132	Burahin
+133	Password
+134	Pagdugtungin ang hindi bababa sa 4 na tuldok
+135	PIN
+136	Pattern
+137	Hindi nakilala ang fingerprint
+138	Gamitin ang fingerprint
+139	Maling pattern

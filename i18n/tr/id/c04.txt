@@ -1,0 +1,140 @@
+0	Masukkan PIN
+1	Berikutnya
+2	Baris baru
+3	Perbesaran
+4	Tutup kaca pembesar
+5	Nama subfolder (atau bagian)
+6	Nama folder (atau buku catatan)
+7	Mengimpor file…
+8	jenis file ini tidak didukung (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, halaman web, gambar, atau teks)
+9	Tidak bisa mengimpor: 
+10	Hapus permanen semua catatan di sampah?
+11	Kosongkan
+12	Folder aman
+13	Cari
+14	Sampah
+15	Pengaturan folder
+16	Kunci
+17	Subfolder baru
+18	Folder baru
+19	Subfolder atau bagian baru
+20	Folder atau buku catatan baru
+21	Pengaturan
+22	Folder dan label
+23	Semua catatan
+24	Folder
+25	Tanpa folder
+26	Semua
+27	PDF
+28	Warna dan ikon label
+29	Urutkan
+30	Baru diubah
+31	Baru dibuat
+32	Judul (A–Z)
+33	Tampilan
+34	Tampilan kisi
+35	Kisi
+36	Tampilan daftar
+37	Daftar
+38	Sampah kosong.
+39	Tidak ada catatan yang ditemukan.
+40	Folder aman kosong. Ketuk + untuk membuat catatan, atau pindahkan catatan yang ada ke sini dari menunya.
+41	Belum ada catatan. Ketuk + untuk membuatnya.
+42	Catatan cepat
+43	Catatan baru…
+44	Tulisan tangan dengan lembar lain, teks, templat, agenda
+45	Impor file
+46	PDF, e-book (EPUB, Kindle), Word, PowerPoint, gambar, teks
+47	Catatan baru
+48	Pilih format dan lembar
+49	Teks
+50	Teks, tabel, kode, dan tautan
+51	Dari templat
+52	Daftar belanja, jurnal, kuliah…
+53	Tahun agenda
+54	Agenda
+55	Tahun, bulan, dan minggu yang tertaut
+56	Pilih lembar
+57	Sesuaikan…
+58	Buat catatan
+59	Pilih templat
+60	Disematkan
+61	Catatan kosong
+62	Menyinkronkan…
+63	Tersinkron
+64	Offline: saya sinkronkan begitu jaringan kembali
+65	Kesalahan sinkronisasi
+66	Ini satu-satunya halaman: untuk menghapusnya, hapus lembarnya.
+67	Hapus halaman {0}?
+68	Halaman
+69	Ke halaman {0}
+70	Pindah ke atas
+71	Pindah ke bawah
+72	Duplikat halaman
+73	Hapus halaman
+74	Tambah halaman
+75	Kamu tidak bisa menghapus semua halaman.
+76	Hapus halaman yang dipilih?
+77	Hapus {0} halaman?
+78	1 dipilih
+79	{0} dipilih
+80	1 halaman
+81	{0} halaman
+82	Di awal
+83	Di akhir
+84	Ketuk untuk memilih, tahan lalu seret untuk memindahkan. Ketuk dua kali untuk membuka halaman.
+85	Templat siap pakai
+86	Jenis lembar
+87	Spasi baris
+88	Jarak antargaris
+89	Ukuran
+90	Ukuran khusus dalam mm
+91	Warna lembar
+92	(tidak berubah mengikuti tema aplikasi)
+93	Latar khusus
+94	Warna garis
+95	Warna garis khusus
+96	Margin merah di kiri
+97	Format halaman
+98	Lebar dalam mm
+99	Tinggi dalam mm
+100	Terapkan
+101	Halaman tak terbatas memanjang sendiri saat kamu menulis.
+102	Saat kamu menulis di seperempat terakhir halaman terakhir, halaman baru ditambahkan di bawahnya.
+103	Font
+104	Teks lebih kecil
+105	Teks lebih besar
+106	Tebal
+107	Miring
+108	Garis bawah
+109	Coret
+110	Warna teks
+111	Warna {0}
+112	Warna normal
+113	Sorot
+114	Sorot {0}
+115	Hapus sorotan
+116	Rata kiri
+117	Kiri
+118	Rata tengah
+119	Tengah
+120	Rata kanan
+121	Kanan
+122	Rata kanan-kiri
+123	Rata kanan-kiri
+124	Daftar berpoin
+125	Daftar bernomor
+126	Hapus format
+127	Putar
+128	Ganti penggaris segitiga
+129	Ganti ke segitiga 30/60°
+130	Ganti ke segitiga 45°
+131	OK
+132	Hapus
+133	Kata sandi
+134	Hubungkan minimal 4 titik
+135	PIN
+136	Pola
+137	Sidik jari tidak dikenali
+138	Gunakan sidik jari
+139	Pola salah
