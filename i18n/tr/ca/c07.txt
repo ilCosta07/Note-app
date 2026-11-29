@@ -1,0 +1,135 @@
+0	Vols suprimir «{0}»?
+1	Els teus temporitzadors
+2	El meu temporitzador
+3	Repàs
+4	Exercicis
+5	Crea un temporitzador personalitzat
+6	Posició
+7	A dalt
+8	A baix
+9	A l’esquerra
+10	A la dreta
+11	A la barra
+12	Sempre a mà, en aquest ordre. La resta és a «Més» (⋯). Només val en aquest dispositiu.
+13	Mou abans
+14	Mou després
+15	Treu {0} de la barra
+16	La barra és buida: només queda «Més».
+17	Per afegir
+18	Afegeix {0} a la barra
+19	Restaura la barra per defecte
+20	Benvingut a Note
+21	Apunts a mà i escrits, PDF per anotar, tot sincronitzat al mòbil, la tauleta i l’ordinador. Et mostro el principal en un minut: pots saltar-ho quan vulguis.
+22	El botó +
+23	Des d’aquí ho crees tot. «Nota ràpida» obre de seguida una nota a mà amb el teu full preferit; després Llista de control, «Nota nova…» per triar full, text, plantilla o agenda, i «Importa un fitxer» per a PDF, llibres electrònics, Word, PowerPoint i imatges.
+24	Carpetes i quaderns
+25	Crea carpetes amb color, icona i portada, fins i tot l’una dins l’altra (com quaderns amb seccions).
+26	Troba les notes pel títol, el text, les etiquetes, el text dels PDF i l’escriptura a mà.
+27	Tema, full de la nota ràpida, llapis o dit, barra d’eines, seguretat i còpies. A «Ajuda» hi ha la guia de totes les funcions i pots tornar a veure aquest tutorial.
+28	Llestos!
+29	Crea una nota a mà: la primera vegada també et mostro l’estoig i les eines.
+30	L’estoig
+31	Els teus llapis, cadascun amb el seu color; el punt de sota mostra el gruix. Toca un llapis per triar-lo i torna’l a tocar per al tipus, el color i el gruix. Arrossega’l per la nansa on vulguis; el botó de les fletxes el redueix a un cercle.
+32	El primer botó de la barra decideix si el dit escriu (mà) o si només escriu el llapis i el dit desplaça i amplia la pàgina (llapis). Com escrius en aquest dispositiu?
+33	Estoigs diferents
+34	Toca la lletra per crear estoigs diferents (p. ex. Apunts i Presentacions), triar què fa el botó de l’S Pen i quant suavitzar el traç.
+35	La barra d’eines
+36	Desfés, refés, zoom i les eines que més fas servir. Toca el percentatge per a un zoom precís i els preferits; amb dos dits a la pàgina amplies des d’on vulguis.
+37	No trobes alguna cosa? Escriu-ne el nom (p. ex. «regle», «gràfic», «goma») i obre-la de seguida.
+38	Totes les altres eines, per grups: pàgines, insereix (pòsits, imatges, enllaços, pla cartesià, signatura), mesura (regle, escaire, transportador), lupa, lectura i temporitzador. Què es queda a la barra ho tries a Configuració → Barra d’eines.
+39	PDF, imatge, Word o text. Al costat, el menú ⋯ amb color, etiquetes, carpeta, historial i paperera.
+40	Trucs
+41	Toc amb dos dits = desfés, amb tres = refés. Dibuixa una forma i deixa el llapis quiet: queda perfecta. Amb el llaç (tanca el cercle) mous, canvies la mida i copies. Bon estudi!
+42	El dit desplaça la pàgina, el palmell no deixa marques
+43	Omet
+45	el lloc ha respost {0}
+46	des del navegador els llocs no es deixen copiar: fes servir l’app d’Android o Windows
+47	S’estan preparant les pàgines…
+48	one:S’ha afegit {0} pàgina per anotar al final de la nota.|other:S’han afegit {0} pàgines per anotar al final de la nota.
+49	No puc convertir aquesta pàgina: 
+51	Obre el lloc
+52	Escriu-hi a sobre
+53	Vols treure la pàgina web de la nota?
+54	Cap
+55	Vermell
+56	Taronja
+57	Groc
+58	Verd
+59	Turquesa
+60	Lila
+61	Rosa
+63	Més opcions
+64	Pàgina web:
+65	Pàgina {0}
+66	*({0} pàgines escrites a mà: exporta-les a PDF per veure-les)*
+67	EPUB no vàlid
+68	aquest llibre electrònic està protegit (DRM) i no es pot obrir
+69	fitxer FB2 no vàlid
+70	Llibre
+71	S’està maquetant el llibre… capítol {0} de {1}
+72	no he trobat text al llibre
+73	S’està obrint el llibre…
+74	no puc llegir aquest fitxer de Kindle: 
+75	Aquest llibre fa servir: {0}. Vols baixar els caràcters necessaris (uns {1}, només un cop, després es queden al dispositiu)?
+78	Pàgina web: {0}
+79	Comparteix o desa
+80	Grec, ciríl·lic (rus, ucraïnès, búlgar…), lletres llatines especials (polonès, txec, turc, romanès…) i vietnamita
+81	Armeni
+82	Georgià
+83	Etiòpic (amhàric, tigrinya…)
+84	Xinès simplificat
+85	Xinès tradicional
+86	Japonès
+87	Coreà
+88	la baixada ha fallat ({0})
+89	S’està baixant l’alfabet: {0} {1}
+90	Cap acció
+91	Eina anterior
+92	Goma ↔ llapis
+93	Mostra / amaga la barra
+94	Crear i importar
+95	Botó + → Nota ràpida: una nota a mà amb el teu full preferit, a punt amb un toc. El full es tria a Configuració → Llapis i escriptura → Nota ràpida.
+96	Botó + → Llista de control. Retorn afegeix un element, Esborra en un element buit el treu; els fets baixen al final.
+97	Botó + → Nota nova: a mà amb un altre format i full, de text, des d’una plantilla (llista de la compra, diari, acta, classe…) o agenda amb any, mesos i setmanes enllaçats.
+98	Botó + → Importa un fitxer: PDF, llibres electrònics (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), pàgines web HTML, Word, PowerPoint, imatges o text. L’app reconeix sola el tipus. Els llibres electrònics es maqueten com un llibre (pàgines A5, capítols, imatges) per llegir, cercar, ressaltar i escriure-hi; els protegits amb DRM no es poden obrir. Llibres en grec, ciríl·lic, armeni, georgià, etiòpic, xinès, japonès o coreà: l’app proposa baixar només els caràcters que necessita aquell llibre (després es queden al dispositiu; es gestionen a Configuració → Aparença → Alfabets). L’àrab, l’hebreu, l’hindi, el tai i semblants fan servir les lletres del dispositiu i es poden cercar.
+99	Comparteix → Note (Android)
+100	Des d’una altra app tria Comparteix → Note: PDF, imatges, text i enllaços es converteixen en una nota. El giny de la pantalla d’inici crea una nota en un tres i no res.
+101	Organitzar
+102	Icona de carpeta amb + a dalt de la llista (o «Carpeta nova» a la barra lateral a la tauleta). Cada carpeta té color, portada i una icona triada entre unes 80, per matèria (escola, matemàtiques, ciències, llengües, història, art, informàtica…). Pot contenir subcarpetes (seccions). Des de ⋮ l’edites o la suprimeixes (les notes no es perden).
+103	Llista de notes
+104	Filtres Totes, A mà, Text i PDF; ordre per modificació, creació o títol; vista de quadrícula o de llista compacta. A la tauleta en horitzontal, a l’esquerra hi ha la barra amb totes les carpetes, les etiquetes i la paperera.
+105	A la nota: menú ⋯ → Etiquetes, després escriu una etiqueta. A la llista les etiquetes es converteixen en filtres; amb la icona de la paleta els dones color i icona.
+106	Cerca
+107	Cerca al títol, al text, a les etiquetes, al text dels PDF i (a Android) a l’escriptura a mà.
+108	A la nota, menú ⋯ a dalt a la dreta: Fixa a dalt, Color, Etiquetes, Mou a una carpeta, Privadesa, Historial de versions i Mou a la paperera.
+109	Les notes suprimides es queden a la paperera fins que la buides; des d’allà les restaures.
+110	Pestanyes i pantalla dividida
+111	Les notes obertes es queden com a pestanyes a dalt (a la tauleta i a l’ordinador). La icona al costat d’una pestanya l’obre al costat.
+112	Escriure a mà
+113	La barra flotant amb els llapis: cada llapis es dibuixa amb el seu color i el punt de sota mostra el gruix. Toca un llapis per triar-lo, torna’l a tocar per al tipus, el color, el gruix i (a Més opcions) l’opacitat, la pressió i la inclinació; una previsualització mostra el traç. Arrossega-la per la nansa; el botó de les fletxes la redueix a un cercle.
+114	El primer botó de la barra d’eines: mà = el dit escriu; llapis = només escriu el llapis i el dit desplaça i amplia. Val per a tots els estoigs. Quan fas servir l’S Pen, el dit passa sol a desplaçar.
+115	Més estoigs
+116	Toca la lletra al principi de l’estoig: tria o crea estoigs diferents (p. ex. Apunts, Presentacions), el botó de l’S Pen, quant suavitzar el traç i si l’estoig és horitzontal o vertical. Se sincronitzen a tots els dispositius.
+117	Llapis
+118	Bolígraf, ploma, cal·ligràfic, pinzell, retolador, llapis de grafit, retolador fluorescent, cinta (tapa i es descobreix amb un toc), punter làser, llaç i goma.
+119	«Només per on passo» o «Tot el traç»: es tria tocant de nou la goma. Només esborra a la capa seleccionada.
+120	Canvia a la goma, al llaç o al retolador fluorescent (l’estoig mostra l’eina activa), o desfà o torna al llapis anterior. Funciona «mentre el mantens premut» (fins i tot si prems abans de tocar el full) o «prem un cop / de nou». Es tria a l’estoig o a Configuració → Llapis i escriptura, on també hi ha una zona de prova.
+121	Formes perfectes
+122	Dibuixa una forma i deixa el llapis quiet: es converteix en una línia, un rectangle, un triangle o una el·lipse precisos. Després en pots moure els vèrtexs i veure angles i longituds.
+123	Dibuixa un cercle al voltant de traços i objectes: la selecció comença quan tanques el cercle (o gairebé). També agafa el que toques només en part (es pot canviar a Configuració → Llapis i escriptura). Després pots moure, canviar la mida, girar, canviar el color, copiar, duplicar, suprimir, llegir el text o enllaçar.
+124	Desfés i refés
+125	Fletxes a la barra; amb gestos, toc amb dos dits = desfés, amb tres = refés (es poden canviar a Configuració).
+126	Pàgines i fulls
+127	Formats
+128	Pàgina infinita, A6–A3, B5, B4, Letter, Legal, quadrat, presentació 16:9 i 4:3 o personalitzat, vertical o horitzontal. Quan escrius a l’últim quart de l’última pàgina se n’afegeix una de nova.
+129	Fulls
+130	En blanc, ratllat, quadriculat, de punts, mil·limetrat, pentagrama i plantilles (Cornell, tasques, hàbits, horari, dia, setmana, camp de futbol, mètode McKinsey amb fets / interpretació / accions, Universitat de Tòquio amb línies de punts). El color del full no canvia amb el tema.
+131	Barra lateral amb miniatures (afegeix, mou, duplica, suprimeix) o quadrícula de totes les pàgines per reordenar-les arrossegant.
+132	Afegeix espai a la dreta o a sota per escriure més enllà de la vora del full (útil al costat dels PDF), en una pàgina o en totes.
+133	Escriu en capes separades que pots amagar o fer transparents, per a tota la nota o per a una pàgina.
+134	Amb dos dits: el zoom queda centrat entre els dits i els segueix si els mous; mentre amplies, l’escriptura es veu i torna a ser nítida tan bon punt aixeques els dits. Des del percentatge de la barra: del 10% al 1600%, preferits i bloqueig del zoom.
+135	Eines
+136	Les eines que més fas servir són a la barra; totes les altres a «Més» (⋯), per grups. Què posar a la barra i on (a dalt, a baix, al costat) es tria a Configuració → Barra d’eines, per a cada dispositiu.
+137	La lupa de la barra: escriu el que necessites (p. ex. «regle», «gràfic», «goma», «signatura») i obre-ho de seguida, llapis inclosos.
+138	Eina Enllaç: un lloc web, un vídeo o una altra nota, en quatre aspectes: previsualització (títol, resum i imatge, com la Viquipèdia), botó, enllaç curt o adreça completa.
+139	Amb 1, 2 o 4 quadrants. Lliure, per dibuixar-hi la funció a mà, o amb una taula de valors x i y que es converteixen en punts (també units per una línia); el botó Dades torna a obrir la taula i «Ajusta els eixos a les dades» arregla l’escala. Sempre hi pots escriure a sobre amb el llapis.
