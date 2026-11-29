@@ -7,7 +7,7 @@ export const GUIDE: GuideSection[] = [
     { t: 'Nota rapida', d: 'Pulsante + → Nota rapida: una nota a mano con il tuo foglio preferito, pronta in un tocco. Il foglio si sceglie in Impostazioni → Penna e scrittura → Nota rapida.' },
     { t: 'Checklist', d: 'Pulsante + → Checklist. Invio aggiunge una voce, Cancella su una voce vuota la toglie; le voci fatte scendono in fondo.' },
     { t: 'Nuova nota…', d: 'Pulsante + → Nuova nota: a mano con un altro formato e foglio, di testo, da modello (lista della spesa, diario, verbale, lezione…) o agenda con anno, mesi e settimane collegati.' },
-    { t: 'Importa file', d: 'Pulsante + → Importa file: PDF, Word, PowerPoint, immagini o testo. L’app riconosce da sola il tipo; PDF, Word e PowerPoint diventano pagine su cui scrivere, con il testo cercabile.' },
+    { t: 'Importa file', d: 'Pulsante + → Importa file: PDF, e-book (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), pagine web HTML, Word, PowerPoint, immagini o testo. L’app riconosce da sola il tipo. Gli e-book vengono impaginati come un libro (pagine A5, capitoli, immagini) su cui leggere, cercare, evidenziare e scrivere; quelli protetti da DRM non si possono aprire.' },
     { t: 'Condividi → Note (Android)', d: 'Da un’altra app scegli Condividi → Note: PDF, immagini, testo e link diventano una nota. Il widget sulla schermata Home crea una nota al volo.' },
   ] },
   { title: 'Organizzare', items: [
@@ -32,7 +32,7 @@ export const GUIDE: GuideSection[] = [
   ] },
   { title: 'Pagine e fogli', items: [
     { t: 'Formati', d: 'Pagina infinita, A6–A3, B5, B4, Letter, Legal, quadrato, presentazione 16:9 e 4:3 o personalizzato, verticale o orizzontale. Scrivendo nell’ultimo quarto dell’ultima pagina se ne aggiunge una.' },
-    { t: 'Fogli', d: 'Bianco, righe, quadretti, puntini, millimetrata, pentagramma e modelli (Cornell, cose da fare, abitudini, orario, giornata, settimana, campo da calcio). Il colore del foglio non cambia col tema.' },
+    { t: 'Fogli', d: 'Bianco, righe, quadretti, puntini, millimetrata, pentagramma e modelli (Cornell, cose da fare, abitudini, orario, giornata, settimana, campo da calcio, metodo McKinsey con fatti / interpretazione / azioni, Università di Tokyo con righe a puntini). Il colore del foglio non cambia col tema.' },
     { t: 'Pagine', d: 'Barra laterale con le miniature (aggiungi, sposta, duplica, elimina) o griglia di tutte le pagine per riordinarle trascinando.' },
     { t: 'Allarga la pagina', d: 'Aggiunge spazio a destra o sotto per scrivere oltre il bordo del foglio (utile accanto ai PDF), su una pagina o su tutte.' },
     { t: 'Livelli', d: 'Scrivi su livelli separati da nascondere o rendere trasparenti, per tutta la nota o per una pagina.' },
@@ -55,11 +55,12 @@ export const GUIDE: GuideSection[] = [
     { t: 'Blocchi', d: 'In fondo alla nota: testo, checklist, a mano, link, tabella, codice (con i colori del linguaggio) e pagina web salvata.' },
     { t: 'Testo formattato', d: 'Scrivendo un testo compare una barra: carattere (standard, molto leggibile, arrotondato, libro, elegante, scritto a mano, macchina da scrivere), dimensione, grassetto, corsivo, sottolineato, barrato, colori, evidenziatore, allineamento (sinistra, centro, destra, giustificato) ed elenchi. Carattere e dimensione di partenza si scelgono in Impostazioni → Aspetto.' },
     { t: 'PDF', d: 'Scrivi sopra le pagine importate; il testo del PDF è cercabile e si può copiare selezionandolo col lazo e toccando Testo.' },
+    { t: 'Seleziona testo del PDF', d: 'Pulsante con le righe nella barra (compare nelle note con PDF o e-book): trascini il dito o la penna sul testo e compare una barretta per evidenziarlo, sottolinearlo o barrarlo nel colore che vuoi, copiarlo o metterlo in un post-it. I segni si allineano da soli alle righe del testo. Ritocca il pulsante (o scegli una penna) per tornare a scrivere.' },
     { t: 'Testo da scrittura e foto', d: 'Col lazo → Testo leggi la scrittura a mano (Android) o il testo di un’immagine e lo aggiungi alla nota.' },
     { t: 'Collega', d: 'Col lazo → Collega copi un collegamento a quella parte o un estratto collegato; incollalo in un’altra nota da Inserisci. Nascono anche i collegamenti di ritorno.' },
   ] },
   { title: 'Esportare e proteggere', items: [
-    { t: 'Esporta e condividi', d: 'Icona condividi nella nota: PDF della nota intera (a dimensione reale), pagina come immagine, Word o testo.' },
+    { t: 'Esporta e condividi', d: 'Icona condividi nella nota: PDF della nota intera (a dimensione reale), pagina come immagine, Word, pagina web, Markdown o testo semplice. PDF, Word e pagina web mantengono caratteri, colori, grassetto, corsivo, sottolineato, barrato, evidenziato, allineamento ed elenchi.' },
     { t: 'Cronologia versioni', d: 'Menu ⋯ → Cronologia versioni: l’app tiene una copia ogni 10 minuti mentre lavori (le ultime 30) e puoi tornare indietro.' },
     { t: 'Cartella sicura', d: 'Note nascoste e protette da PIN, password o sequenza (anche impronta digitale), eventualmente cifrate. Si configura in Impostazioni → Sicurezza.' },
     { t: 'Sincronizzazione e backup', d: 'Con un account le note sono uguali su telefono, tablet e PC. In più puoi salvare backup automatici sul dispositivo o esportare tutto in un file.' },

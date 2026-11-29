@@ -34,6 +34,8 @@ export const PAPER_KINDS: { id: PaperKind; label: string; spacings: number[] }[]
   { id: 'daily', label: 'Agenda del giorno', spacings: [] },
   { id: 'weekly', label: 'Settimana', spacings: [] },
   { id: 'football', label: 'Campo da calcio', spacings: [] },
+  { id: 'mckinsey', label: 'Metodo McKinsey', spacings: [] },
+  { id: 'todai', label: 'Università di Tokyo', spacings: [] },
 ];
 
 export const PAPER_BGS: { color: string; label: string }[] = [
@@ -73,6 +75,8 @@ export const PAPER_PRESETS: { label: string; spec: PaperSpec }[] = [
   { label: 'Orario', spec: { kind: 'timetable', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
   { label: 'Agenda del giorno', spec: { kind: 'daily', spacing: 8, bg: '#fbf6e9', line: 'auto', margin: false } },
   { label: 'Settimana', spec: { kind: 'weekly', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Metodo McKinsey', spec: { kind: 'mckinsey', spacing: 8, bg: '#ffffff', line: 'auto', margin: false } },
+  { label: 'Università di Tokyo (righe a puntini)', spec: { kind: 'todai', spacing: 7, bg: '#ffffff', line: 'auto', margin: false } },
   { label: 'Campo da calcio', spec: { kind: 'football', spacing: 8, bg: '#e3f2d5', line: '#2e7d32', margin: false } },
 ];
 

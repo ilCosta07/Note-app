@@ -115,7 +115,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
                 </nav>
               ))
             )}
-            <p className="muted small set-version">Note {import.meta.env.VITE_APP_VERSION ?? '1.2'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
+            <p className="muted small set-version">Note {import.meta.env.VITE_APP_VERSION ?? '1.3'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
           </>
         )}
         {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><QuoteCard /></>}
