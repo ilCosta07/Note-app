@@ -1,4 +1,4 @@
-0	Nauki ścisłe i przyrodnicze
+0	Nauki ścisłe
 1	Języki i literatura
 2	Historia i geografia
 3	Sztuka i muzyka

@@ -120,7 +120,7 @@
 131	Camada em toda a nota
 133	Para escrever
 134	Para destacar
-135	Caneta esferográfica
+135	Esferográfica
 136	Caneta-tinteiro
 137	Caligráfica
 138	Pincel

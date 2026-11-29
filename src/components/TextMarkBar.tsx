@@ -43,7 +43,7 @@ export default function TextMarkBar({ x, y, below, maxX, onMark, onCopy, onStick
       <div className="tmark-row">
         <span className="tmark-hint">{last.kind === 'highlight' ? $t("Evidenzia in") : last.kind === 'underline' ? $t("Sottolinea in") : $t("Barra in")}</span>
         {colors.map((c) => (
-          <button key={c} className={`tmark-sw${c === cur ? ' cur' : ''}`} style={{ background: c }} onClick={() => pick(last.kind, c)} aria-label={`${last.kind === 'highlight' ? 'Evidenzia' : last.kind === 'underline' ? 'Sottolinea' : 'Barra'} ${c}`} />
+          <button key={c} className={`tmark-sw${c === cur ? ' cur' : ''}`} style={{ background: c }} onClick={() => pick(last.kind, c)} aria-label={`${last.kind === 'highlight' ? $t("Evidenzia") : last.kind === 'underline' ? $t("Sottolinea") : $t("Barra")} ${c}`} />
         ))}
       </div>
     </div>
