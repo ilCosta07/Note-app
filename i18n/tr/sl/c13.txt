@@ -1,0 +1,4 @@
+0	1 razdelek
+1	one:{0} razdelek|two:{0} razdelka|few:{0} razdelki|other:{0} razdelkov
+2	Preimenuj »{0}«
+3	Brez naslova povezava vodi do kopiranega zapiska: »{0}«.
