@@ -81,7 +81,7 @@
 87	Opiskeluajastin
 88	Lukutila
 89	Näytä työkalupalkki
-90	Lisää
+90	Muut
 91	Piilota palkki
 92	Poistu lukutilasta
 93	Kelluva ikkuna

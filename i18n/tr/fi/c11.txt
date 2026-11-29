@@ -1,0 +1,14 @@
+0	{0} - sivu {1}
+1	Sivu {0} kuvana
+2	Kaikki ({0})
+3	 — napauta uudelleen nähdäksesi vaihtoehdot
+4	Zoomaus {0} %:sta {1} %:iin. Kahdella sormella arkilla zoomaus alkaa sormien välisestä kohdasta.
+5	Valittu taso on olemassa vain sivulla {0}: muilla sivuilla kirjoitat Tasolle 1.
+6	Taso {0}
+7	Vain tällä sivulla ({0})
+8	Sivu {0}: lisää tilaa kirjoittaaksesi arkin reunan yli. Viedyssä PDF:ssä sivu suurenee.
+9	Lisätilaa: {0} cm oikealle, {1} cm alas
+10	Käytä kaikille {0} sivulle
+11	 · {0} muistiinpanoa luettu
+12	· vaihe {0}/{1}
+13	Yhteensä: {0} minuuttia

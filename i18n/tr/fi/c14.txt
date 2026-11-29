@@ -1,0 +1,2 @@
+0	Avaa projektissa {0}, liitä alla oleva skripti ja paina {1}.
+1	Kopioi kohdassa {0} projektin osoite ja {1}-avain ja liitä ne tähän.

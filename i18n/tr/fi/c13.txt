@@ -1,0 +1,4 @@
+0	1 osio
+1	{0} osiota
+2	Nimeä ”{0}” uudelleen
+3	Ilman osoitetta linkki vie kopioituun muistiinpanoon: ”{0}”.

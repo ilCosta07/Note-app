@@ -1,0 +1,127 @@
+0	Suojattu kansio lukittu
+1	Avaa suojattu kansio
+2	Sormenjälkeä ei ole määritetty
+3	Vaalea
+4	Tumma
+5	Grafiitti
+6	Laventeli
+7	Hiekka
+8	Viininpunainen
+9	Pois
+10	Kevyt
+11	Keskitaso
+12	Tähti
+13	Sydän
+14	Väärin
+15	Tärkeä
+16	Kysymys
+17	Idea
+18	Nasta
+19	Lippu
+20	Nuoli
+21	Määräaika
+22	Hymy
+23	Kiireellinen
+24	Tavoite
+25	Aihe
+26	Yhteenveto
+27	Tapaseuranta
+28	Prioriteetti
+29	Päivämäärä
+30	Avainkysymys / ratkaistava ongelma
+31	Tulkinta
+32	Toimet
+33	Johtopäätös (yhdellä lauseella)
+34	Omat selitykseni
+35	Ostoslista
+36	Ostokset
+37	Päiväkirja
+38	Miten päivä meni:⏎⏎
+39	Mistä olen kiitollinen:⏎⏎
+40	Kokouspöytäkirja
+41	Kokous — {0}
+42	Osallistujat:⏎⏎Aiheet:⏎⏎Päätökset:⏎
+43	Viikkosuunnitelma
+44	Viikonloppu
+45	Analyysi — {0}
+46	Tokion yliopiston vihko
+47	Oppitunti — {0}
+48	Luentomuistiinpanot
+49	Vakio
+50	Erittäin luettava
+51	Pyöristetty
+52	Tyylikäs
+53	Käsinkirjoitettu
+54	Kirjoituskone
+55	Käsialan tunnistus toimii Android-sovelluksessa.
+56	Pomodoro
+57	Lisä-pomodoro
+58	Keskittyminen (50/10)
+59	Syväkeskittyminen (90/20)
+60	Perusasiat
+61	Kynä/sormi
+62	Arkki
+63	Laajenna
+64	Kaavio
+65	Mittaus
+66	Opiskelu ja näkymä
+67	Ikkuna
+68	PDF-teksti
+69	Korostukset
+70	Suurennuslasi
+71	Lukeminen
+72	Ajastin
+73	Italia
+74	Englanti
+75	Espanja (Espanja)
+76	Ranska
+77	Saksa
+78	Portugali (Portugali)
+79	Hollanti
+80	Puola
+81	Romania
+82	Tšekki
+83	Slovakki
+84	Unkari
+85	Ruotsi
+86	Tanska
+87	Norja
+88	Suomi
+89	Islanti
+90	Kreikka
+91	Bulgaria
+92	Kroatia
+93	Bosnia
+94	Serbia
+95	Sloveeni
+96	Makedonia
+97	Albania
+98	Ukraina
+99	Valkovenäjä
+100	Venäjä
+101	Liettua
+102	Latvia
+103	Viro
+104	Iiri
+105	Malta
+106	Katalaani
+107	Baski
+108	Galicia
+109	Turkki
+110	Hindi
+111	Bengali
+112	Tamili
+113	Urdu
+114	Indonesia
+115	Malaiji
+116	Filipino
+117	Thai
+118	Vietnam
+119	Arabia
+120	Persia
+121	Heprea
+122	Espanja (Latinalainen Amerikka)
+123	Portugali (Brasilia)
+124	Eurooppa
+125	Aasia ja Lähi-itä
+126	Amerikka

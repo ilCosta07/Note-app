@@ -1,0 +1,4 @@
+0	1 alikansio
+1	{0} alikansiota
+2	 ja 
+3	Sisältö ({0}) siirtyy {1}: yhtään muistiinpanoa ei poisteta.

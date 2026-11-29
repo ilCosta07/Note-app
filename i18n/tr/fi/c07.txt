@@ -10,11 +10,11 @@
 9	Vasemmalla
 10	Oikealla
 11	Palkissa
-12	Aina käden ulottuvilla, tässä järjestyksessä. Loput ovat kohdassa ”Lisää” (⋯). Koskee vain tätä laitetta.
+12	Aina käden ulottuvilla, tässä järjestyksessä. Loput ovat kohdassa ”Muut” (⋯). Koskee vain tätä laitetta.
 13	Siirrä aiemmaksi
 14	Siirrä myöhemmäksi
 15	Poista {0} palkista
-16	Palkki on tyhjä: jäljellä on vain ”Lisää”.
+16	Palkki on tyhjä: jäljellä on vain ”Muut”.
 17	Lisättävissä
 18	Lisää {0} palkkiin
 19	Palauta oletuspalkki
@@ -129,7 +129,7 @@
 133	Kirjoita erillisille tasoille, jotka voit piilottaa tai muuttaa läpinäkyviksi, koko muistiinpanolle tai yhdelle sivulle.
 134	Kahdella sormella: zoomaus pysyy keskitettynä sormien väliin ja seuraa niitä, jos liikutat niitä; zoomatessa kirjoitus pysyy näkyvissä ja terävöityy heti, kun nostat sormet. Palkin prosenttiluvusta: 10 %:sta 1600 %:iin, suosikit ja zoomauksen lukitus.
 135	Työkalut
-136	Eniten käyttämäsi työkalut ovat palkissa; kaikki muut kohdassa ”Lisää” (⋯), ryhmittäin. Mitä palkkiin laitetaan ja mihin (ylös, alas, sivulle), valitaan kohdassa Asetukset → Työkalupalkki, laitekohtaisesti.
+136	Eniten käyttämäsi työkalut ovat palkissa; kaikki muut kohdassa ”Muut” (⋯), ryhmittäin. Mitä palkkiin laitetaan ja mihin (ylös, alas, sivulle), valitaan kohdassa Asetukset → Työkalupalkki, laitekohtaisesti.
 137	Palkin suurennuslasi: kirjoita, mitä tarvitset (esim. ”viivain”, ”kaavio”, ”pyyhekumi”, ”allekirjoitus”), ja avaa se heti, kynät mukaan lukien.
 138	Linkki-työkalu: sivusto, video tai toinen muistiinpano, neljässä ulkoasussa: esikatselu (otsikko, tiivistelmä ja kuva, kuten Wikipediassa), painike, lyhyt linkki tai koko osoite.
 139	1, 2 tai 4 neljänneksellä. Vapaa, jotta piirrät funktion käsin, tai x- ja y-arvojen taulukolla, joista tulee pisteitä (myös viivalla yhdistettyinä); Tiedot-painike avaa taulukon uudelleen ja ”Sovita akselit tietoihin” säätää asteikon. Kynällä voit aina kirjoittaa sen päälle.
