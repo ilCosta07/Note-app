@@ -1,0 +1,2 @@
+0	No projeto abra {0}, cole o script abaixo e aperte {1}.
+1	Em {0} copie o endereço do projeto e a chave {1}, e cole-os aqui.

@@ -1,0 +1,14 @@
+0	{0} - página {1}
+1	Página {0} como imagem
+2	Todas ({0})
+3	 — toque de novo para ver as opções
+4	Zoom de {0}% a {1}%. Com dois dedos na folha o zoom parte do ponto entre os dedos.
+5	A camada selecionada só existe na página {0}: nas outras páginas você escreve na Camada 1.
+6	Camada {0}
+7	Só nesta página ({0})
+8	Página {0}: adicione espaço para escrever além da borda da folha. No PDF exportado a página fica maior.
+9	Espaço extra: {0} cm à direita, {1} cm embaixo
+10	Aplicar às {0} páginas
+11	 · {0} notas lidas
+12	· etapa {0} de {1}
+13	Total: {0} minutos

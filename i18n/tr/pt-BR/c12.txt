@@ -1,0 +1,4 @@
+0	1 subpasta
+1	{0} subpastas
+2	 e 
+3	O conteúdo ({0}) vai {1}: nenhuma nota é excluída.

@@ -1,0 +1,4 @@
+0	1 subcarpeta
+1	{0} subcarpetas
+2	 y 
+3	Lo que contiene ({0}) pasa {1}: no se elimina ninguna nota.

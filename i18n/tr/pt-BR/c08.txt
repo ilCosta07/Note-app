@@ -1,0 +1,140 @@
+0	Você desenha a assinatura uma vez (também em Configurações → Caneta e escrita) e depois a coloca com um toque em notas e PDFs, já selecionada para mover e redimensionar.
+1	Todos os trechos destacados da nota em uma lista, filtráveis por cor; nos PDFs mostra também o texto destacado. Toque em um trecho para ir até a página dele.
+2	Régua, esquadro e transferidor
+3	Em Mais → Medir. Mova-os com o dedo, gire-os pelo botão redondo; a caneta desliza pelas bordas para linhas retas, ângulos precisos e arcos. O esquadro passa de 45° para 30/60° com o botão de setas.
+4	Post-its, adesivos, suas imagens, links para sites ou vídeos, link para uma página e colar.
+5	Escreva grande em um quadro embaixo e o traço vai pequeno para a página; o quadro avança sozinho.
+6	Mostra só as páginas, sem barras.
+7	Pomodoro, concentração ou sequências suas com etapas e nomes; continua visível no alto mesmo quando você troca de nota.
+8	Texto, PDF e vínculos
+9	Blocos
+10	No fim da nota: texto, checklist, à mão, link, tabela, código e página da web salva. No código você toca no nome da linguagem para buscá-la (mais de 30, divididas em grupos, as recentes no topo); as linhas longas quebram automaticamente.
+11	Texto formatado
+12	Ao escrever um texto aparece uma barra: fonte (padrão, muito legível, arredondada, livro, elegante, manuscrita, máquina de escrever), tamanho, negrito, itálico, sublinhado, tachado, cores, marca-texto, alinhamento (esquerda, centro, direita, justificado) e listas. A fonte e o tamanho iniciais são escolhidos em Configurações → Aparência.
+13	Escreva sobre as páginas importadas; o texto do PDF pode ser pesquisado e copiado selecionando-o com o laço e tocando em Texto.
+14	Ferramenta “Janela flutuante” (em Mais, ou toque em um link): um vídeo do YouTube, Vimeo ou Dailymotion, um site, ou um vídeo ou áudio do dispositivo ficam em uma janelinha sobre a nota enquanto você escreve. Você a move pela barra, aumenta pelo canto e reduz a uma faixa. Nada é baixado. Se um site ficar em branco, o botão com o livro mostra a versão para leitura. Você pode escolher que os links abram no navegador.
+15	Botão com as linhas na barra (aparece nas notas com PDFs ou e-books): arraste o dedo ou a caneta sobre o texto e aparece uma barrinha para destacá-lo, sublinhá-lo ou tachá-lo na cor que quiser, copiá-lo ou colocá-lo em um post-it. As marcas se alinham sozinhas às linhas do texto. Toque no botão de novo (ou escolha uma caneta) para voltar a escrever.
+16	Texto da escrita e de fotos
+17	Com laço → Texto você lê a escrita à mão (Android) ou o texto de uma imagem e o adiciona à nota.
+18	Com laço → Vincular você copia um vínculo para aquela parte ou um trecho vinculado; cole-o em outra nota em Inserir. Os vínculos de volta também são criados.
+19	Exportar e proteger
+20	Ícone de compartilhar na nota: PDF da nota inteira (em tamanho real), página como imagem, Word, página da web, Markdown ou texto simples. PDF, Word e página da web mantêm fontes, cores, negrito, itálico, sublinhado, tachado, destaques, alinhamento e listas.
+21	Menu ⋯ → Histórico de versões: o app guarda uma cópia a cada 10 minutos enquanto você trabalha (as últimas 30) e você pode voltar atrás.
+22	Notas ocultas e protegidas por PIN, senha ou padrão (também impressão digital), opcionalmente criptografadas. Configure em Configurações → Segurança.
+23	Sincronização e backup
+24	Com uma conta as notas ficam iguais no celular, tablet e PC. Além disso você pode salvar backups automáticos no dispositivo ou exportar tudo para um arquivo.
+25	Emprestar o app
+26	Um amigo pode usar o app com a conta dele: as notas ficam separadas, mas ocupam espaço no servidor do app. Outra opção é, em Configurações → Conta → “Usar seu próprio servidor”, conectar um projeto gratuito do Supabase dele seguindo os três passos (o script de configuração é copiado com um toque). Sem conta o app funciona do mesmo jeito, só naquele dispositivo.
+27	No app Android o que você escreve à mão é lido em segundo plano e aparece na busca de notas, também pelo PC. Na primeira vez ele baixa o reconhecedor (cerca de 20 MB). Em Configurações → Caneta e escrita você vê o status, pode testá-lo e mandar reler todas as notas.
+28	Aparência e configurações
+29	Temas
+30	O tema básico é em tons de cinza. Há temas neutros (claro, escuro, branco, grafite, preto, alto contraste) e coloridos, e “Seu tema”: escolha com o seletor ou com o código hexadecimal a cor do fundo, painéis, texto, botões e ícones.
+31	Deixa as cores mais quentes com quatro intensidades, se quiser só à noite (20–7). Não muda as notas.
+32	A primeira vez que você abre o app a cada dia, uma frase curta sobre estudo. Desative em Configurações → Aparência.
+33	Divididas em Personalizar, Seus dados e Ajuda, com uma busca no topo para achar uma opção na hora. As opções menos usadas ficam recolhidas em “Mais opções”.
+34	o arquivo não parece um PDF válido
+35	Lendo o texto… {0}/{1}
+36	Camada 1
+37	Esferográfica
+38	Fita (cobrir e revelar)
+39	Apontador laser
+40	Laço (selecionar)
+41	Mudar para a borracha
+42	Mudar para o laço
+43	Mudar para o marca-texto
+44	Desfazer a última ação
+45	Voltar à ferramenta anterior
+46	Anotações
+47	Apresentações
+48	Página {0} de {1}…
+49	Slide {0} de {1}…
+50	nenhuma página encontrada no arquivo
+51	Cor sólida
+52	Listras
+53	Bolinhas
+54	Quadriculado
+55	Pôr do sol
+56	Oceano
+57	Floresta
+58	Papel
+59	Noite
+60	Couro
+61	Em branco
+62	Pontilhada
+63	Milimetrada
+64	Pauta musical
+65	Cornell
+66	Tarefas
+67	Hábitos
+68	Horário
+69	Agenda do dia
+70	Semana
+71	Campo de futebol
+72	Método McKinsey
+73	Universidade de Tóquio
+74	Marfim
+75	Pêssego
+76	Lilás
+77	Azul-claro
+78	Menta
+79	Cinza-claro
+80	Cinza-escuro
+81	Azul-noite
+82	Lousa
+83	Bordô
+84	Quadriculado 5 mm
+85	Quadriculado 4 mm (pequeno)
+86	Quadriculado 10 mm (grande)
+87	Pautado 8 mm com margem
+88	Pontos 5 mm
+89	Quadriculado sobre preto
+90	Universidade de Tóquio (linhas pontilhadas)
+91	Página infinita
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Carta
+99	Ofício
+100	Executivo
+101	Tabloide
+102	Quadrado
+103	Apresentação 16:9
+104	Apresentação 4:3
+105	Personalizado
+106	Um passo de cada vez: hoje também conta.
+107	Não precisa ser perfeito, precisa ser constante.
+108	O que você estuda hoje é um presente para o seu eu de amanhã.
+109	Vinte e cinco minutos de concentração valem mais que três horas de distração.
+110	Cada página entendida é uma página que fica.
+111	Os erros são o jeito de aprender de verdade.
+112	Comece pelo mais difícil: o resto vai parecer fácil.
+113	A motivação faz você começar, o hábito faz você continuar.
+114	Explique com suas palavras: é o melhor jeito de entender.
+115	Uma pausa bem feita faz parte do estudo.
+116	Não se compare com os outros: compare-se com você de ontem.
+117	Pequenos avanços todo dia trazem grandes resultados.
+118	Se algo parece impossível, divida em partes menores.
+119	Revisar hoje é esquecer menos amanhã.
+120	A curiosidade é o melhor motor para aprender.
+121	Faça hoje o que o seu eu de amanhã vai agradecer.
+122	Concentre-se em uma coisa só: o cérebro agradece.
+123	Estudar não é encher um vaso, é acender um fogo.
+124	Quem faz perguntas aprende em dobro.
+125	Desenhe, esquematize, pinte: a memória adora imagens.
+126	O segredo para seguir em frente é começar.
+127	Até dez minutos são melhores que nada.
+128	Todo especialista já foi iniciante.
+129	Acredite no trabalho de hoje: os resultados vão chegar.
+130	Deixe o celular de lado por meia hora: você vai ver a diferença.
+131	Dormir bem faz parte da preparação.
+132	Entender é melhor que decorar.
+133	O esforço de hoje é a segurança de amanhã na prova.
+134	Releia suas anotações como se tivesse que explicá-las a um amigo.
+135	Comemore também as pequenas vitórias.
+136	Toda vez que você sai do app
+137	Depois de 30 segundos
+138	Depois de 1 minuto
+139	Depois de 5 minutos

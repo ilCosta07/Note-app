@@ -1,0 +1,2 @@
+0	{0} · guardada el {1}
+1	No se pueden descargar las fuentes ({0}). El libro se abre igualmente, pero algunas letras se sustituirán por «?».
