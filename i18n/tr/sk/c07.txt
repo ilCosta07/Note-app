@@ -1,0 +1,135 @@
+0	Odstrániť „{0}“?
+1	Tvoje časovače
+2	Môj časovač
+3	Opakovanie
+4	Cvičenia
+5	Vytvoriť vlastný časovač
+6	Umiestnenie
+7	Hore
+8	Dole
+9	Vľavo
+10	Vpravo
+11	Na lište
+12	Vždy poruke, v tomto poradí. Zvyšok je v „Viac“ (⋯). Platí len na tomto zariadení.
+13	Posunúť skôr
+14	Posunúť neskôr
+15	Odobrať {0} z lišty
+16	Lišta je prázdna: zostáva len „Viac“.
+17	Na pridanie
+18	Pridať {0} na lištu
+19	Obnoviť predvolenú lištu
+20	Vitaj v Note
+21	Ručne písané aj napísané poznámky, PDF na anotovanie, všetko synchronizované na telefóne, tablete a počítači. Za minútu ti ukážem to hlavné: preskočiť môžeš kedykoľvek.
+22	Tlačidlo +
+23	Odtiaľto vytváraš všetko. „Rýchla poznámka“ hneď otvorí ručne písanú poznámku s tvojím obľúbeným listom; ďalej Zoznam úloh, „Nová poznámka…“ na výber listu, textu, šablóny alebo diára, a „Importovať súbor“ pre PDF, e-knihy, Word, PowerPoint a obrázky.
+24	Priečinky a zošity
+25	Vytváraj priečinky s farbou, ikonou a obálkou, aj jeden v druhom (ako zošity so sekciami).
+26	Nájdi poznámky podľa názvu, textu, štítkov, textu v PDF a ručného písma.
+27	Motív, list rýchlej poznámky, pero alebo prst, panel nástrojov, zabezpečenie a zálohy. V „Pomocníkovi“ nájdeš sprievodcu všetkými funkciami a môžeš si znova pozrieť tento návod.
+28	Hotovo!
+29	Vytvor ručne písanú poznámku: prvýkrát ti ukážem aj peračník a nástroje.
+30	Peračník
+31	Tvoje perá, každé svojou farbou; bodka pod ním ukazuje hrúbku. Ťuknutím pero vyberieš a ďalším ťuknutím nastavíš typ, farbu a hrúbku. Potiahni ho za úchyt, kam chceš; tlačidlo so šípkami ho zmenší na krúžok.
+32	Prvé tlačidlo lišty určuje, či píše prst (ruka), alebo píše len pero a prst posúva a približuje stranu (pero). Ako píšeš na tomto zariadení?
+33	Rôzne peračníky
+34	Ťuknutím na písmeno vytvoríš rôzne peračníky (napr. Poznámky a Prezentácie), vyberieš, čo robí tlačidlo S Pen, a ako veľmi vyhladzovať ťah.
+35	Panel nástrojov
+36	Späť, znova, priblíženie a nástroje, ktoré používaš najviac. Ťuknutím na percentá nastavíš presné priblíženie a obľúbené; dvoma prstami na strane približuješ z ľubovoľného miesta.
+37	Nevieš niečo nájsť? Napíš názov (napr. „pravítko“, „graf“, „guma“) a hneď to otvor.
+38	Všetky ostatné nástroje, po skupinách: strany, vložiť (lepiace lístky, obrázky, odkazy, súradnicová sústava, podpis), meranie (pravítko, trojuholník, uhlomer), lupa, čítanie a časovač. Čo zostane na lište, vyberieš v Nastavenia → Panel nástrojov.
+39	PDF, obrázok, Word alebo text. Vedľa je ponuka ⋯ s farbou, štítkami, priečinkom, históriou a košom.
+40	Triky
+41	Ťuknutie dvoma prstami = späť, troma = znova. Nakresli tvar a podrž pero: bude dokonalý. Lasom (uzavri slučku) presúvaš, meníš veľkosť a kopíruješ. Nech sa ti dobre učí!
+42	Prst posúva stranu, dlaň nenecháva stopy
+43	Preskočiť
+45	stránka odpovedala {0}
+46	z prehliadača sa stránky skopírovať nedajú: použi aplikáciu pre Android alebo Windows
+47	Pripravujem strany…
+48	one:Na koniec poznámky bola pridaná {0} strana na anotovanie.|few:Na koniec poznámky boli pridané {0} strany na anotovanie.|many:Na koniec poznámky bolo pridaných {0} strany na anotovanie.|other:Na koniec poznámky bolo pridaných {0} strán na anotovanie.
+49	Túto stránku neviem previesť: 
+51	Otvoriť stránku
+52	Písať na ňu
+53	Odobrať webovú stránku z poznámky?
+54	Žiadna
+55	Červená
+56	Oranžová
+57	Žltá
+58	Zelená
+59	Tyrkysová
+60	Fialová
+61	Ružová
+63	Ďalšie možnosti
+64	Webová stránka:
+65	Strana {0}
+66	*({0} ručne písaných strán: vyexportuj ich do PDF, aby si ich videl)*
+67	Neplatný EPUB
+68	táto e-kniha je chránená (DRM) a nedá sa otvoriť
+69	neplatný súbor FB2
+70	Kniha
+71	Sádzam knihu… kapitola {0} z {1}
+72	v knihe som nenašiel žiadny text
+73	Otváram knihu…
+74	tento súbor Kindle neviem prečítať: 
+75	Táto kniha používa: {0}. Stiahnuť potrebné znaky (asi {1}, len raz, potom zostanú v zariadení)?
+78	Webová stránka: {0}
+79	Zdieľať alebo uložiť
+80	Gréčtina, cyrilika (ruština, ukrajinčina, bulharčina…), osobitné latinské písmená (poľština, čeština, turečtina, rumunčina…) a vietnamčina
+81	Arménčina
+82	Gruzínčina
+83	Etiópske písmo (amharčina, tigriňa…)
+84	Zjednodušená čínština
+85	Tradičná čínština
+86	Japončina
+87	Kórejčina
+88	sťahovanie zlyhalo ({0})
+89	Sťahujem abecedu: {0} {1}
+90	Žiadna akcia
+91	Predchádzajúci nástroj
+92	Guma ↔ pero
+93	Zobraziť / skryť lištu
+94	Vytváranie a import
+95	Tlačidlo + → Rýchla poznámka: ručne písaná poznámka s tvojím obľúbeným listom, pripravená jedným ťuknutím. List vyberieš v Nastavenia → Pero a písanie → Rýchla poznámka.
+96	Tlačidlo + → Zoznam úloh. Enter pridá položku, Vymazať na prázdnej položke ju odstráni; hotové položky zídu nadol.
+97	Tlačidlo + → Nová poznámka: ručne s iným formátom a listom, textová, zo šablóny (nákupný zoznam, denník, zápisnica, prednáška…) alebo diár s prepojeným rokom, mesiacmi a týždňami.
+98	Tlačidlo + → Importovať súbor: PDF, e-knihy (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), webové stránky HTML, Word, PowerPoint, obrázky alebo text. Aplikácia typ rozpozná sama. E-knihy sa sádzajú ako kniha (strany A5, kapitoly, obrázky) na čítanie, hľadanie, zvýrazňovanie a písanie; chránené DRM sa otvoriť nedajú. Knihy v gréčtine, cyrilike, arménčine, gruzínčine, etiópskom písme, čínštine, japončine alebo kórejčine: aplikácia ponúkne stiahnuť len znaky, ktoré táto kniha potrebuje (potom zostanú v zariadení; spravuješ ich v Nastavenia → Vzhľad → Abecedy). Arabčina, hebrejčina, hindčina, thajčina a podobné používajú písma zariadenia a dajú sa prehľadávať.
+99	Zdieľať → Note (Android)
+100	V inej aplikácii zvoľ Zdieľať → Note: PDF, obrázky, text a odkazy sa stanú poznámkou. Miniaplikácia na ploche vytvorí poznámku v okamihu.
+101	Usporiadanie
+102	Ikona priečinka s + hore v zozname (alebo „Nový priečinok“ na bočnej lište na tablete). Každý priečinok má farbu, obálku a ikonu z asi 80, rozdelených podľa predmetu (škola, matematika, prírodné vedy, jazyky, dejepis, umenie, informatika…). Môže obsahovať podpriečinky (sekcie). Cez ⋮ ho upravíš alebo odstrániš (poznámky sa nestratia).
+103	Zoznam poznámok
+104	Filtre Všetky, Ručne, Text a PDF; zoradenie podľa úpravy, vytvorenia alebo názvu; zobrazenie mriežky alebo kompaktného zoznamu. Na tablete na šírku je vľavo lišta so všetkými priečinkami, štítkami a košom.
+105	V poznámke: ponuka ⋯ → Štítky, potom napíš štítok. V zozname sa štítky stanú filtrami; ikonou palety im dáš farbu a ikonu.
+106	Hľadanie
+107	Hľadá v názve, texte, štítkoch, texte PDF a (na Androide) v ručnom písme.
+108	V poznámke, ponuka ⋯ vpravo hore: Pripnúť hore, Farba, Štítky, Presunúť do priečinka, Súkromie, História verzií a Presunúť do koša.
+109	Odstránené poznámky zostávajú v koši, kým ho nevyprázdniš; odtiaľ ich obnovíš.
+110	Karty a rozdelená obrazovka
+111	Otvorené poznámky zostávajú hore ako karty (na tablete a PC). Ikona vedľa karty ju otvorí vedľa.
+112	Písanie rukou
+113	Plávajúca lišta s perami: každé pero je nakreslené svojou farbou a bodka pod ním ukazuje hrúbku. Ťuknutím pero vyberieš, ďalším ťuknutím nastavíš typ, farbu, hrúbku a (v Ďalších možnostiach) krytie, prítlak a náklon; náhľad ukazuje ťah. Potiahni ho za úchyt; tlačidlo so šípkami ho zmenší na krúžok.
+114	Prvé tlačidlo panela nástrojov: ruka = píše prst; pero = píše len pero a prst posúva a približuje. Platí pre všetky peračníky. Hneď ako použiješ S Pen, prst sa sám prepne na posúvanie.
+115	Viac peračníkov
+116	Ťukni na písmeno na začiatku peračníka: vyber alebo vytvor rôzne peračníky (napr. Poznámky, Prezentácie), tlačidlo S Pen, mieru vyhladenia ťahu a či je peračník vodorovne, alebo zvisle. Synchronizujú sa na všetkých zariadeniach.
+117	Perá
+118	Guľôčkové pero, plniace pero, kaligrafické, štetec, fixka, ceruzka, zvýrazňovač, páska (zakrýva a odkryje sa ťuknutím), laserové ukazovadlo, laso a guma.
+119	„Len kade prejdem“ alebo „Celý ťah“: zvolíš opätovným ťuknutím na gumu. Maže len vo vybranej vrstve.
+120	Prepne na gumu, laso alebo zvýrazňovač (peračník ukazuje aktívny nástroj), alebo vráti späť či sa vráti k predchádzajúcemu peru. Funguje „kým ho držíš“ (aj keď stlačíš pred dotykom listu) alebo „stlačiť raz / znova“. Volí sa v peračníku alebo v Nastavenia → Pero a písanie, kde je aj skúšobná plocha.
+121	Dokonalé tvary
+122	Nakresli tvar a podrž pero: stane sa z neho presná čiara, obdĺžnik, trojuholník alebo elipsa. Potom môžeš posúvať vrcholy a vidieť uhly a dĺžky.
+123	Nakresli slučku okolo ťahov a objektov: výber začne, keď slučku uzavrieš (alebo skoro). Zoberie aj to, čoho sa dotkneš len čiastočne (dá sa zmeniť v Nastavenia → Pero a písanie). Potom môžeš presúvať, meniť veľkosť, otáčať, meniť farbu, kopírovať, duplikovať, odstrániť, prečítať text alebo prepojiť.
+124	Späť a znova
+125	Šípky na lište; gestami ťuknutie dvoma prstami = späť, troma = znova (dá sa zmeniť v Nastaveniach).
+126	Strany a listy
+127	Formáty
+128	Nekonečná strana, A6–A3, B5, B4, Letter, Legal, štvorec, prezentácia 16:9 a 4:3 alebo vlastný, na výšku alebo na šírku. Keď píšeš v poslednej štvrtine poslednej strany, pribudne nová.
+129	Listy
+130	Čistý, linajkový, štvorčekový, bodkovaný, milimetrový, notová osnova a šablóny (Cornell, úlohy, návyky, rozvrh, deň, týždeň, futbalové ihrisko, metóda McKinsey s faktami / výkladom / krokmi, Tokijská univerzita s bodkovanými linkami). Farba listu sa s motívom nemení.
+131	Bočná lišta s miniatúrami (pridať, presunúť, duplikovať, odstrániť) alebo mriežka všetkých strán na zmenu poradia potiahnutím.
+132	Pridá miesto vpravo alebo dole, aby si mohol písať za okraj listu (hodí sa vedľa PDF), na jednej strane alebo na všetkých.
+133	Píš do oddelených vrstiev, ktoré môžeš skryť alebo spriehľadniť, pre celú poznámku alebo jednu stranu.
+134	Dvoma prstami: priblíženie zostáva vycentrované medzi prstami a sleduje ich, keď nimi pohneš; pri približovaní zostáva písmo viditeľné a hneď po zdvihnutí prstov je opäť ostré. Z percent na lište: od 10 % do 1600 %, obľúbené a zámka priblíženia.
+135	Nástroje
+136	Najpoužívanejšie nástroje sú na lište; všetky ostatné vo „Viac“ (⋯), po skupinách. Čo dať na lištu a kam (hore, dole, nabok), vyberieš v Nastavenia → Panel nástrojov, pre každé zariadenie.
+137	Lupa na lište: napíš, čo potrebuješ (napr. „pravítko“, „graf“, „guma“, „podpis“), a hneď to otvor, vrátane pier.
+138	Nástroj Odkaz: stránka, video alebo iná poznámka, v štyroch podobách: náhľad (názov, zhrnutie a obrázok, ako Wikipédia), tlačidlo, krátky odkaz alebo celá adresa.
+139	S 1, 2 alebo 4 kvadrantmi. Voľná, aby si funkciu nakreslil rukou, alebo s tabuľkou hodnôt x a y, ktoré sa stanú bodmi (aj spojenými čiarou); tlačidlo Údaje znova otvorí tabuľku a „Prispôsobiť osi údajom“ upraví mierku. Perom po nej môžeš vždy písať.
