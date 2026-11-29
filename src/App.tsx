@@ -8,6 +8,7 @@ import Editor from './components/Editor';
 import SettingsView from './components/SettingsView';
 import SecureView from './components/SecureView';
 import { TimerSheet, TimerWidget } from './components/Timer';
+import FloatWin from './components/FloatWin';
 
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
@@ -152,7 +153,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
+  return <>{screen()}<FloatWin /><TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
 
   function screen() {
 

@@ -10,7 +10,7 @@ export function LinkChip({ label, url, target, onRemove, compact }: { label: str
   const Icon = url ? (isVideo(url) ? PlayCircle : Globe) : Link2;
   return (
     <span className={compact ? 'link-chip compact' : 'link-chip'} onPointerDown={(e) => e.stopPropagation()}>
-      <button className="link-main" onClick={(e) => { e.stopPropagation(); if (url) openUrl(url); else if (target) openTarget(target); }} title={url ?? 'Apri il collegamento'}>
+      <button className="link-main" onClick={(e) => { e.stopPropagation(); if (url) openUrl(url, label); else if (target) openTarget(target); }} title={url ?? 'Apri il collegamento'}>
         <Icon size={compact ? 14 : 16} /> <span>{label}</span>
       </button>
       {onRemove && <button className="link-x" onClick={async () => (await confirmAsk('Togliere il collegamento?')) && onRemove()} aria-label="Togli collegamento"><X size={13} /></button>}

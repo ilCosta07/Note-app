@@ -944,3 +944,29 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .lang-row { display: flex; align-items: center; justify-content: space-between; width: 100%; border: 0; background: transparent; color: var(--text); text-align: left; padding: 8px 10px; border-radius: 8px; font-size: 0.95rem; }
 .lang-row:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
 .lang-row.on { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+
+/* 1.3 — floating window (video, web page, video file) */
+.floatwin { position: fixed; z-index: 25; display: flex; flex-direction: column; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); overflow: hidden; min-width: 200px; }
+.floatwin.min { border-radius: 22px; }
+.fw-bar { flex: none; display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 4px 0 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 92%, var(--text)); }
+.floatwin.min .fw-bar { border-bottom: 0; }
+.fw-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; font-weight: 600; margin-left: 6px; }
+.fw-bar button { flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--icon, var(--text)); display: grid; place-items: center; }
+.fw-bar button:hover, .fw-bar button.on { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.fw-body { position: relative; flex: 1; min-height: 0; background: #000; }
+.fw-body iframe, .fw-body video { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.fw-body video { background: #000; }
+.fw-body audio { width: calc(100% - 24px); margin: 12px; }
+.floatwin.dragging iframe, .floatwin.dragging video { pointer-events: none; }
+.fw-hint { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; padding: 8px 10px;
+  border-radius: 10px; background: var(--surface); color: var(--text); box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); }
+.fw-hint-x { margin-left: auto; border: 0; background: transparent; color: var(--muted); }
+.fw-reader { position: absolute; inset: 0; overflow-y: auto; background: var(--surface); color: var(--text); padding: 14px 18px 30px; font: 1rem/1.6 'Lora', Georgia, serif; }
+.fw-reader h1 { font-size: 1.35rem; line-height: 1.3; margin: 0 0 12px; }
+.fw-reader img { max-width: 100%; height: auto; border-radius: 6px; }
+.fw-reader a { color: var(--accent-ink, var(--accent)); }
+.fw-reader pre { white-space: pre-wrap; background: color-mix(in srgb, var(--text) 6%, transparent); padding: 8px; border-radius: 8px; }
+.fw-size { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; display: grid; place-items: center; cursor: nwse-resize; touch-action: none;
+  color: var(--muted); background: var(--surface); border-top-left-radius: 10px; }

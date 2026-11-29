@@ -3,10 +3,10 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { ExternalLink, Maximize2, Minimize2, PenLine, Trash2 } from 'lucide-react';
 import { db, newInkBlock, openNote, saveNote, uid, type WebBlock } from '../db';
 import { addFile, getFile } from '../files';
-import { openUrl } from '../links';
+import { openExternal } from '../links';
 import { confirmAsk } from '../dialogs';
 
-async function getText(url: string) {
+export async function getText(url: string) {
   if (Capacitor.isNativePlatform()) {
     const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36' } });
     if (r.status >= 400) throw new Error(`il sito ha risposto ${r.status}`);
@@ -114,7 +114,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
     <div className="block web-block">
       <div className="web-head">
         <div className="web-title"><b>{block.title}</b><span className="muted small">{new URL(block.url).hostname} · salvata il {new Date(block.savedAt).toLocaleDateString('it-IT')}</span></div>
-        <button className="icon small" onClick={() => openUrl(block.url)} title="Apri il sito" aria-label="Apri il sito"><ExternalLink size={16} /></button>
+        <button className="icon small" onClick={() => openExternal(block.url)} title="Apri il sito" aria-label="Apri il sito"><ExternalLink size={16} /></button>
         <button className="icon small" onClick={() => setBig(!big)} title={big ? 'Riduci' : 'Ingrandisci'} aria-label="Ingrandisci">{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
         <button className="icon small" onClick={toPages} title="Scrivici sopra" aria-label="Scrivici sopra"><PenLine size={16} /></button>
         <button className="icon small" onClick={async () => (await confirmAsk('Togliere la pagina web dalla nota?')) && onRemove()} aria-label="Elimina"><Trash2 size={16} /></button>

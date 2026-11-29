@@ -33,6 +33,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'protractor', label: 'Goniometro', short: 'Goniometro', group: '' },
   ] },
   { name: 'Studio e vista', tools: [
+    { id: 'float', label: 'Finestra mobile (video e siti)', short: 'Finestra', group: '' },
     { id: 'textsel', label: 'Seleziona testo del PDF', short: 'Testo PDF', group: '' },
     { id: 'highlights', label: 'Evidenziature', short: 'Evidenziate', group: '' },
     { id: 'magnifier', label: 'Lente per scrivere', short: 'Lente', group: '' },

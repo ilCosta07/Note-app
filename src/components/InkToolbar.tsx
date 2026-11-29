@@ -1,3 +1,4 @@
+import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -24,9 +25,9 @@ import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
-import { isVideo, linkClipboard, normalizeUrl, setLinkClipboard } from '../links';
+import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
 import Highlights from './Highlights';
-import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect } from 'lucide-react';
+import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect, PictureInPicture2, Film } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -51,7 +52,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights' | 'float';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -123,6 +124,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'search', label: 'Cerca uno strumento', icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
     { id: 'link', label: 'Link', icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
     { id: 'plane', label: 'Piano cartesiano', icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'float', label: 'Finestra mobile (video e siti)', icon: <PictureInPicture2 size={19} />, run: () => toggle('float'), on: open === 'float', show: true },
     { id: 'textsel', label: textSel ? 'Seleziona testo del PDF: attivo (tocca per tornare a scrivere)' : 'Seleziona testo del PDF', icon: <TextSelect size={19} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast('Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo'); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
     { id: 'highlights', label: 'Evidenziature', icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
     { id: 'signature', label: 'Firma', icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
@@ -182,7 +184,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'highlights' ? 'Evidenziature' : open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'float' ? 'Finestra mobile' : open === 'highlights' ? 'Evidenziature' : open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -193,6 +195,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const c = currentCase(); const t = c.tools.find((x) => x.kind === k); if (t) selectTool(t.id); else addTool(k); }} />}
+            {open === 'float' && <FloatPanel onDone={() => setOpen('none')} />}
             {open === 'link' && sheet && <LinkPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'plane' && sheet && <PlanePanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'highlights' && sheet && <Highlights block={sheet} onDone={() => setOpen('none')} />}
@@ -708,7 +711,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
 
 /** Words people may type for each tool, besides its name. */
 const TOOL_WORDS: Record<string, string> = {
-  finger: 'dito penna palmo scrivere', textsel: 'testo pdf seleziona sottolinea sottolineatura barra evidenzia copia', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
+  finger: 'dito penna palmo scrivere', float: 'finestra video youtube sito pagina web picture in picture film vlc', textsel: 'testo pdf seleziona sottolinea sottolineatura barra evidenzia copia', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
   pages: 'miniature pagine barra laterale', grid: 'griglia riordina pagine', paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
   extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
   highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
@@ -757,6 +760,25 @@ const LINK_STYLES: { id: NonNullable<PageItem['linkStyle']>; label: string; hint
 ];
 
 /** A link on the page: to a site, a video or another note, in one of four looks. */
+/** Open a video, a web page or a video file of the device in the floating window. */
+function FloatPanel({ onDone }: { onDone: () => void }) {
+  const [url, setUrl] = useState('');
+  const [mode, setMode] = useState(getLinkOpen());
+  const file = useRef<HTMLInputElement>(null);
+  const go = () => { const u = url.trim(); if (!u) return; floatUrl(normalizeUrl(u)); onDone(); };
+  return (
+    <div className="opts">
+      <p className="set-hint">Un video o un sito restano in una finestrella sopra la nota mentre scrivi: la sposti dalla barra, la ingrandisci dall’angolo e la riduci a una striscia. Niente viene scaricato.</p>
+      <input className="search" autoFocus inputMode="url" placeholder="Indirizzo di un video (YouTube, Vimeo…) o di un sito" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} aria-label="Indirizzo da aprire" />
+      <button className="btn primary" disabled={!url.trim()} onClick={go}>Apri nella finestra</button>
+      <button className="btn" onClick={() => file.current?.click()}><Film size={16} /> Video o audio dal dispositivo</button>
+      <input ref={file} type="file" accept="video/*,audio/*,.mkv,.avi,.mov,.m4v" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { floatFile(f); onDone(); } }} />
+      <p className="panel-label">I link nelle note si aprono</p>
+      <Seg full value={mode} options={[{ id: 'float', label: 'Nella finestra mobile' }, { id: 'browser', label: 'Nel browser' }]} onChange={(v) => { setLinkOpen(v); setMode(v); }} />
+    </div>
+  );
+}
+
 function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
   const pageId = useCurrentPageId(block);
   const [url, setUrl] = useState('');

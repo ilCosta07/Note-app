@@ -49,7 +49,7 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     );
   }
   if (it.type === 'link') {
-    const open = (e: React.MouseEvent) => { e.stopPropagation(); if (it.url) openUrl(it.url); else if (it.target) openTarget(it.target); };
+    const open = (e: React.MouseEvent) => { e.stopPropagation(); if (it.url) openUrl(it.url, it.text); else if (it.target) openTarget(it.target); };
     const fs = Math.max(8, 13 * scale);
     if (it.linkStyle === 'card') {
       return (
