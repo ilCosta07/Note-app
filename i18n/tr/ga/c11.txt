@@ -1,0 +1,14 @@
+0	{0} - leathanach {1}
+1	Leathanach {0} mar íomhá
+2	Gach ceann ({0})
+3	 — tapáil arís le haghaidh roghanna
+4	Zúmáil ó {0}% go {1}%. Le dhá mhéar ar an mbileog tosaíonn an zúmáil ón bpointe idir na méara.
+5	Níl an ciseal roghnaithe ann ach ar leathanach {0}: ar na leathanaigh eile scríobhann tú ar Chiseal 1.
+6	Ciseal {0}
+7	Ar an leathanach seo amháin ({0})
+8	Leathanach {0}: cuir spás leis chun scríobh thar imeall na bileoige. Sa PDF easpórtáilte éiríonn an leathanach níos mó.
+9	Spás breise: {0} cm ar dheis, {1} cm thíos
+10	Cuir i bhfeidhm ar gach leathanach ({0})
+11	 · nótaí léite: {0}
+12	· céim {0} as {1}
+13	Iomlán: {0} nóim.
