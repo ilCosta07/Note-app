@@ -1,0 +1,131 @@
+0	To, co piszesz odręcznie, jest odczytywane na urządzeniu i można to znaleźć wyszukiwaniem notatek. Za pierwszym razem aplikacja pobiera moduł rozpoznawania (ok. 20 MB, potrzebny internet).
+1	one:Odczytuję pismo… ({0} notatka w kolejce)|few:Odczytuję pismo… ({0} notatki w kolejce)|many:Odczytuję pismo… ({0} notatek w kolejce)|other:Odczytuję pismo… ({0} notatki w kolejce)
+2	Błąd: {0}
+3	one:{0} notatka w kolejce|few:{0} notatki w kolejce|many:{0} notatek w kolejce|other:{0} notatki w kolejce
+4	Wypróbuj rozpoznawanie
+5	Sprawdzam… (za pierwszym razem pobiera moduł rozpoznawania)
+6	Działa: odczytałem „{0}”
+7	Moduł rozpoznawania odpowiada, ale nic nie odczytał
+8	Nie działa: 
+9	Wypróbuj
+10	Odczytaj ponownie wszystkie notatki pisane ręcznie
+11	Ponownie odczytuję wszystkie notatki w tle: możesz dalej korzystać z aplikacji.
+12	Odczytaj ponownie
+13	Arkusz używany przez + → Szybka notatka. Obowiązuje na wszystkich twoich urządzeniach.
+14	Narysuj go raz: potem wstawiasz go do notatek i PDF-ów narzędziem Podpis.
+15	Podpis zapisany
+16	Usunąć zapisany podpis?
+17	Narysuj swój podpis
+18	one:Zaimportowano {0} notatkę.|few:Zaimportowano {0} notatki.|many:Zaimportowano {0} notatek.|other:Zaimportowano {0} notatki.
+19	Nieprawidłowy plik.
+20	Wszystkie notatki w jednym pliku
+21	Aby przechować je osobno lub przenieść. Notatki z bezpiecznego folderu nie są uwzględniane.
+22	Eksportuj
+23	Importuj
+24	Nowy PIN (od 4 do 8 cyfr)
+25	PIN musi mieć od 4 do 8 cyfr.
+26	Powtórz PIN
+27	PIN-y się różnią.
+28	PIN ustawiony
+29	Prywatne notatki chronione kodem.
+30	Prywatne notatki, ukryte na liście i w wyszukiwaniu, chronione PIN-em, hasłem lub wzorem. Po konfiguracji ta pozycja znika stąd, chyba że zdecydujesz się ją pokazywać.
+31	Skonfiguruj
+32	Opcjonalnie, tylko na tym urządzeniu: aplikacja prosi o PIN przy uruchomieniu i po minucie poza aplikacją.
+33	Zmień PIN
+34	PIN usunięty
+35	Usuń PIN
+36	Ustaw PIN
+37	Strefa zagrożenia
+38	Trwa synchronizacja…
+39	Adres musi wyglądać tak: https://xxxx.supabase.co
+40	Używać tego serwera? Aplikacja uruchomi się ponownie. Po zalogowaniu notatki z tego urządzenia zostaną tam przesłane.
+41	Używaj
+42	Wrócić do serwera aplikacji? Aplikacja uruchomi się ponownie.
+43	Wróć
+44	Teraz używasz własnego serwera: {0}
+45	Teraz używasz serwera aplikacji.
+46	Dla osoby, która pożycza aplikację: z własnym darmowym projektem Supabase jej notatki są osobne i nie zajmują miejsca na twoim.
+47	Na supabase.com załóż konto i nowy projekt (za darmo).
+56	Skrypt skopiowany: wklej go w SQL Editor w Supabase.
+57	Kopiuj skrypt konfiguracji
+58	Adres serwera
+59	Klucz publishable
+60	Używaj tego serwera
+61	Wróć do serwera aplikacji
+62	Synchronizacja
+63	Zalogowano jako
+64	Synchronizuj teraz
+65	Wylogować się? Notatki zostaną na tym urządzeniu.
+66	Wyloguj się
+67	Zaloguj się
+68	Z tym samym kontem na telefonie, tablecie i komputerze masz wszędzie te same notatki. Notatki, które już tu są, zostaną przesłane.
+69	E-mail
+70	Hasło (co najmniej 6 znaków)
+71	Wpisz e-mail i hasło o długości co najmniej 6 znaków.
+72	Konto utworzone. Potwierdź adres linkiem, który dostałeś e-mailem, potem wróć tutaj i stuknij Zaloguj się.
+73	Utwórz konto
+74	Użyj własnego serwera (aby pożyczyć aplikację)
+75	Nieprawidłowy e-mail lub hasło.
+76	Najpierw musisz potwierdzić e-mail linkiem, który otrzymałeś.
+77	Konto z tym e-mailem już istnieje: użyj Zaloguj się.
+78	Tworzenie nowych kont jest wyłączone.
+79	Brak połączenia.
+80	Baza danych nie jest jeszcze skonfigurowana (brak tabeli notatek).
+81	Bezpieczny folder został zresetowany. Możesz skonfigurować nowy.
+82	Zresetuj bezpieczny folder
+83	Resetuj bezpieczny folder
+84	jeśli istnieje bezpieczny folder, wszystkie jego notatki (zaszyfrowane lub nie) zostaną trwale usunięte z tego urządzenia i z serwera synchronizacji, a jego kod zostanie skasowany. Inne notatki pozostaną nietknięte. Inne urządzenia usuną je przy następnej synchronizacji. Pliki kopii zapasowych zapisane przez ciebie poza aplikacją nie zawierają notatek z bezpiecznego folderu.
+85	Aby potwierdzić, wpisz
+86	USUŃ
+87	Usuń wszystko i zresetuj
+88	Stuknięcia na stronach odręcznych
+89	Szybkie stuknięcie palcami, bez przeciągania. Działają tylko na tym urządzeniu.
+90	Stuknięcie dwoma palcami
+91	Stuknięcie trzema palcami
+92	Dwukrotne stuknięcie jednym palcem
+93	Dwukrotne stuknięcie działa, gdy palec nie rysuje (czyli gdy używasz pióra).
+94	Swobodne przewijanie
+95	Strona może wyjść poza krawędzie
+96	Kopia wszystkich notatek zapisana na urządzeniu.
+97	Dostępne w aplikacjach na Androida i Windows.
+98	Automatyczna kopia włączona
+99	Codziennie
+100	Co tydzień
+101	Liczba kopii do zachowania
+102	Ostatnia kopia: {0}{1}
+103	 · w {0}
+104	Jeszcze nie ma kopii.
+105	Notatki z bezpiecznego folderu nie są uwzględniane.
+106	Kopia zapisana w 
+107	Zrób kopię teraz
+108	Czarny
+109	Granatowy
+110	Niebieski
+111	Zacznij od nowa
+112	Zapisz podpis
+113	Podkreśl
+114	Przekreśl
+115	Kopiuj tekst
+116	Tekst na karteczce
+117	Wyróżnij kolorem
+118	Podkreśl kolorem
+119	Przekreśl kolorem
+120	Rozpoznany tekst
+121	Odczytuję tekst… (za pierwszym razem pobiera dane języka)
+122	Umieść na karteczce
+123	Dodaj do notatki jako tekst
+125	 · potem: {0} {1} min
+126	Wznów
+127	Pauza
+128	Następny krok
+129	Zatrzymać minutnik?
+130	Zatrzymaj
+131	Własny minutnik
+132	Nazwa (np. Nauka fizyki)
+133	Nazwa kroku
+134	Minuty
+135	Nauka
+136	Usuń krok
+137	Powtarzaj sekwencję
+138	Zapisz i uruchom
+139	Zapisz

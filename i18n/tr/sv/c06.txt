@@ -1,0 +1,131 @@
+0	Det du skriver för hand läses på enheten och går att hitta med anteckningssökningen. Första gången laddar appen ned igenkännaren (cirka 20 MB, kräver internet).
+1	Läser handskriften… ({0} anteckningar i kö)
+2	Fel: {0}
+3	one:{0} anteckning i kö|other:{0} anteckningar i kö
+4	Testa igenkänningen
+5	Testar… (första gången laddas igenkännaren ned)
+6	Det fungerar: jag läste ”{0}”
+7	Igenkännaren svarar men läste ingenting
+8	Det fungerar inte: 
+9	Testa
+10	Läs om alla handskrivna anteckningar
+11	Jag läser om alla anteckningar i bakgrunden: du kan fortsätta använda appen.
+12	Läs om
+13	Arket som används av + → Snabbanteckning. Gäller på alla dina enheter.
+14	Rita den en gång: sedan sätter du in den i anteckningar och PDF:er med verktyget Namnteckning.
+15	Namnteckning sparad
+16	Ta bort den sparade namnteckningen?
+17	Rita din namnteckning
+18	one:{0} anteckning importerad.|other:{0} anteckningar importerade.
+19	Ogiltig fil.
+20	Alla anteckningar i en fil
+21	För att spara dem separat eller flytta dem. Anteckningar i den säkra mappen ingår inte.
+22	Exportera
+23	Importera
+24	Ny PIN-kod (4 till 8 siffror)
+25	PIN-koden måste ha 4 till 8 siffror.
+26	Upprepa PIN-koden
+27	De två PIN-koderna stämmer inte överens.
+28	PIN-kod inställd
+29	Privata anteckningar skyddade med en kod.
+30	Privata anteckningar, dolda i listan och sökningen, skyddade med PIN-kod, lösenord eller mönster. Efter konfigurationen försvinner det här alternativet härifrån, om du inte väljer att visa det.
+31	Konfigurera
+32	Valfritt, bara på den här enheten: appen ber om PIN-koden vid start och efter en minut utanför appen.
+33	Byt PIN-kod
+34	PIN-kod borttagen
+35	Ta bort PIN-kod
+36	Ställ in en PIN-kod
+37	Riskzon
+38	Synkroniserar…
+39	Adressen måste se ut som https://xxxx.supabase.co
+40	Använda den här servern? Appen startar om. Efter inloggningen laddas anteckningarna på den här enheten upp dit.
+41	Använd
+42	Gå tillbaka till appens server? Appen startar om.
+43	Tillbaka
+44	Du använder nu din egen server: {0}
+45	Du använder nu appens server.
+46	För den som lånar appen: med ett eget gratis Supabase-projekt hålls deras anteckningar separata och tar ingen plats på ditt.
+47	Skapa ett konto och ett nytt projekt på supabase.com (gratis).
+56	Skriptet kopierat: klistra in det i Supabases SQL Editor.
+57	Kopiera konfigurationsskriptet
+58	Serveradress
+59	Publishable-nyckel
+60	Använd den här servern
+61	Tillbaka till appens server
+62	Synkronisering
+63	Inloggad som
+64	Synkronisera nu
+65	Logga ut? Anteckningarna stannar på den här enheten.
+66	Logga ut
+67	Logga in
+68	Med samma konto på telefon, surfplatta och dator har du samma anteckningar överallt. Anteckningarna som redan finns här laddas upp.
+69	E-post
+70	Lösenord (minst 6 tecken)
+71	Ange en e-postadress och ett lösenord på minst 6 tecken.
+72	Kontot har skapats. Bekräfta adressen med länken du fick via e-post, kom sedan tillbaka hit och tryck på Logga in.
+73	Skapa konto
+74	Använd en egen server (för att låna ut appen)
+75	Fel e-postadress eller lösenord.
+76	Du måste först bekräfta e-postadressen med länken du fick.
+77	Det finns redan ett konto med den här e-postadressen: använd Logga in.
+78	Det går inte att skapa nya konton.
+79	Ingen anslutning.
+80	Databasen är inte konfigurerad än (tabellen för anteckningar saknas).
+81	Den säkra mappen har återställts. Du kan konfigurera en ny.
+82	Återställ den säkra mappen
+83	Återställ säker mapp
+84	om det finns en säker mapp raderas alla dess anteckningar (krypterade eller inte) permanent från den här enheten och från synkroniseringsservern, och dess kod raderas. Andra anteckningar påverkas inte. Andra enheter raderar dem vid nästa synkronisering. Säkerhetskopior som du har sparat utanför appen innehåller inte den säkra mappens anteckningar.
+85	Skriv för att bekräfta
+86	RADERA
+87	Radera allt och återställ
+88	Tryck på handskrivna sidor
+89	Ett snabbt tryck med fingrarna, utan att dra. Gäller bara på den här enheten.
+90	Tryck med två fingrar
+91	Tryck med tre fingrar
+92	Dubbeltryck med ett finger
+93	Dubbeltryck fungerar när fingret inte ritar (alltså när du använder pennan).
+94	Fri rullning
+95	Sidan kan flyttas förbi kanterna
+96	En kopia av alla anteckningar sparad på enheten.
+97	Finns i apparna för Android och Windows.
+98	Automatisk säkerhetskopiering på
+99	Varje dag
+100	Varje vecka
+101	Kopior att behålla
+102	Senaste säkerhetskopia: {0}{1}
+103	 · i {0}
+104	Ingen säkerhetskopia än.
+105	Anteckningar i den säkra mappen ingår inte.
+106	Säkerhetskopian sparades i 
+107	Säkerhetskopiera nu
+108	Svart
+109	Mörkblå
+110	Blå
+111	Börja om
+112	Spara namnteckning
+113	Stryk under
+114	Stryk över
+115	Kopiera texten
+116	Text på en lapp
+117	Färgmarkera med
+118	Stryk under med
+119	Stryk över med
+120	Igenkänd text
+121	Läser texten… (första gången laddas språkdata ned)
+122	Lägg på en lapp
+123	Lägg till i anteckningen som text
+125	 · sedan: {0} {1} min
+126	Fortsätt
+127	Paus
+128	Nästa steg
+129	Stoppa timern?
+130	Stoppa
+131	Egen timer
+132	Namn (t.ex. Plugga fysik)
+133	Stegets namn
+134	Minuter
+135	Plugga
+136	Ta bort steg
+137	Upprepa sekvensen
+138	Spara och starta
+139	Spara

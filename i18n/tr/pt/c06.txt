@@ -1,0 +1,131 @@
+0	O que escreves à mão é lido no dispositivo e encontra-se com a pesquisa de notas. Da primeira vez, a app descarrega o reconhecedor (cerca de 20 MB, precisa de internet).
+1	A ler a escrita… ({0} notas na fila)
+2	Erro: {0}
+3	one:{0} nota na fila|other:{0} notas na fila
+4	Testar o reconhecimento
+5	A testar… (da primeira vez descarrega o reconhecedor)
+6	Funciona: li “{0}”
+7	O reconhecedor responde, mas não leu nada
+8	Não funciona: 
+9	Testar
+10	Reler todas as notas escritas à mão
+11	Estou a reler todas as notas em segundo plano: podes continuar a usar a app.
+12	Reler
+13	A folha usada por + → Nota rápida. Vale em todos os teus dispositivos.
+14	Desenha-a uma vez: depois colocas-a em notas e PDF com a ferramenta Assinatura.
+15	Assinatura guardada
+16	Eliminar a assinatura guardada?
+17	Desenha a tua assinatura
+18	one:{0} nota importada.|other:{0} notas importadas.
+19	Ficheiro inválido.
+20	Todas as notas num ficheiro
+21	Para as guardar à parte ou mudar de dispositivo. As notas da pasta segura não são incluídas.
+22	Exportar
+23	Importar
+24	Novo PIN (4 a 8 algarismos)
+25	O PIN deve ter de 4 a 8 algarismos.
+26	Repete o PIN
+27	Os dois PIN não coincidem.
+28	PIN definido
+29	Notas privadas protegidas por código.
+30	Notas privadas, escondidas da lista e da pesquisa, protegidas por PIN, palavra-passe ou padrão. Depois da configuração, esta opção desaparece daqui, a não ser que escolhas mostrá-la.
+31	Configurar
+32	Opcional, só neste dispositivo: a app pede o PIN ao arrancar e após um minuto fora da app.
+33	Mudar PIN
+34	PIN removido
+35	Remover PIN
+36	Definir um PIN
+37	Zona de perigo
+38	A sincronizar…
+39	O endereço deve ser como https://xxxx.supabase.co
+40	Usar este servidor? A app reinicia. Depois de iniciares sessão, as notas que já estão neste dispositivo são enviadas para lá.
+41	Usar
+42	Voltar ao servidor da app? A app reinicia.
+43	Voltar
+44	Agora usas o teu servidor: {0}
+45	Agora usas o servidor da app.
+46	Para quem pede a app emprestada: com o seu próprio projeto Supabase gratuito, as notas ficam separadas e não ocupam espaço no teu.
+47	Em supabase.com cria uma conta e um novo projeto (gratuito).
+56	Script copiado: cola-o no SQL Editor do Supabase.
+57	Copiar o script de configuração
+58	Endereço do servidor
+59	Chave publishable
+60	Usar este servidor
+61	Voltar ao servidor da app
+62	Sincronização
+63	Sessão iniciada como
+64	Sincronizar agora
+65	Terminar sessão? As notas ficam neste dispositivo.
+66	Terminar sessão
+67	Iniciar sessão
+68	Com a mesma conta no telemóvel, tablet e computador tens as mesmas notas em todo o lado. As notas que já estão aqui são enviadas.
+69	Email
+70	Palavra-passe (pelo menos 6 caracteres)
+71	Introduz um email e uma palavra-passe com pelo menos 6 caracteres.
+72	Conta criada. Confirma o endereço com a ligação que recebeste por email, depois volta aqui e toca em Iniciar sessão.
+73	Criar conta
+74	Usar o teu próprio servidor (para emprestar a app)
+75	Email ou palavra-passe errados.
+76	Primeiro tens de confirmar o email com a ligação que recebeste.
+77	Já existe uma conta com este email: usa Iniciar sessão.
+78	A criação de novas contas está desativada.
+79	Sem ligação.
+80	A base de dados ainda não está configurada (falta a tabela das notas).
+81	Pasta segura reposta. Podes configurar uma nova.
+82	Repor a pasta segura
+83	Repor pasta segura
+84	se existir uma pasta segura, todas as suas notas (cifradas ou não) são eliminadas definitivamente deste dispositivo e do servidor de sincronização, e o seu código é apagado. As outras notas não são alteradas. Os outros dispositivos eliminam-nas na próxima sincronização. As cópias de segurança que guardaste fora da app não contêm as notas da pasta segura.
+85	Para confirmar escreve
+86	ELIMINAR
+87	Eliminar tudo e repor
+88	Toques nas páginas à mão
+89	Um toque rápido com os dedos, sem arrastar. Valem só neste dispositivo.
+90	Toque com dois dedos
+91	Toque com três dedos
+92	Toque duplo com um dedo
+93	O toque duplo funciona quando o dedo não desenha (ou seja, quando usas a caneta).
+94	Deslocação livre
+95	A página pode ir além das margens
+96	Uma cópia de todas as notas guardada no dispositivo.
+97	Disponível nas apps Android e Windows.
+98	Cópia de segurança automática ativa
+99	Todos os dias
+100	Todas as semanas
+101	Cópias a manter
+102	Última cópia: {0}{1}
+103	 · em {0}
+104	Ainda não há cópias.
+105	As notas da pasta segura não são incluídas.
+106	Cópia guardada em 
+107	Fazer uma cópia agora
+108	Preto
+109	Azul-escuro
+110	Azul
+111	Recomeçar
+112	Guardar assinatura
+113	Sublinhar
+114	Riscar
+115	Copiar o texto
+116	Texto num post-it
+117	Realçar a
+118	Sublinhar a
+119	Riscar a
+120	Texto reconhecido
+121	A ler o texto… (da primeira vez descarrega os dados do idioma)
+122	Pôr num post-it
+123	Adicionar à nota como texto
+125	 · depois: {0} {1} min
+126	Retomar
+127	Pausa
+128	Passo seguinte
+129	Parar o temporizador?
+130	Parar
+131	Temporizador personalizado
+132	Nome (ex.: Estudo de física)
+133	Nome do passo
+134	Minutos
+135	Estudo
+136	Remover passo
+137	Repetir a sequência
+138	Guardar e iniciar
+139	Guardar
