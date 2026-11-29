@@ -1,0 +1,135 @@
+0	Izbrišem »{0}«?
+1	Tvoji časovniki
+2	Moj časovnik
+3	Ponavljanje
+4	Vaje
+5	Ustvari časovnik po meri
+6	Položaj
+7	Zgoraj
+8	Spodaj
+9	Levo
+10	Desno
+11	V vrstici
+12	Vedno pri roki, v tem vrstnem redu. Ostalo je v »Več« (⋯). Velja samo na tej napravi.
+13	Premakni prej
+14	Premakni pozneje
+15	Odstrani {0} iz vrstice
+16	Vrstica je prazna: ostane samo »Več«.
+17	Za dodajanje
+18	Dodaj {0} v vrstico
+19	Obnovi privzeto vrstico
+20	Dobrodošel v Note
+21	Ročno pisani in natipkani zapiski, PDF-ji za označevanje, vse sinhronizirano na telefonu, tablici in računalniku. V minuti ti pokažem glavno: preskočiš lahko kadar koli.
+22	Gumb +
+23	Od tu ustvariš vse. »Hitri zapisek« takoj odpre ročno pisan zapisek z najljubšim listom; nato Kontrolni seznam, »Nov zapisek…« za izbiro lista, besedila, predloge ali rokovnika ter »Uvozi datoteko« za PDF-je, e-knjige, Word, PowerPoint in slike.
+24	Mape in zvezki
+25	Ustvari mape z barvo, ikono in naslovnico, tudi eno v drugi (kot zvezke z razdelki).
+26	Najdi zapiske po naslovu, besedilu, oznakah, besedilu PDF-jev in rokopisu.
+27	Tema, list hitrega zapiska, pisalo ali prst, orodna vrstica, varnost in varnostne kopije. V »Pomoči« najdeš vodnik po vseh funkcijah in lahko znova pogledaš ta vodnik.
+28	Pripravljeno!
+29	Ustvari ročno pisan zapisek: prvič ti pokažem tudi peresnico in orodja.
+30	Peresnica
+31	Tvoja pisala, vsako v svoji barvi; pika spodaj kaže debelino. Tapni pisalo, da ga izbereš, in znova za vrsto, barvo in debelino. Povleci jo za ročaj, kamor želiš; gumb s puščicami jo pomanjša v krog.
+32	Prvi gumb vrstice določa, ali piše prst (roka) ali piše samo pisalo, prst pa premika in povečuje stran (pisalo). Kako pišeš na tej napravi?
+33	Različne peresnice
+34	Tapni črko, da ustvariš različne peresnice (npr. Zapiski in Predstavitve), izbereš, kaj naredi gumb S Pen, in koliko gladiti potezo.
+35	Orodna vrstica
+36	Razveljavi, uveljavi, povečava in orodja, ki jih uporabljaš največ. Tapni odstotek za natančno povečavo in priljubljene; z dvema prstoma na strani povečuješ s katerega koli mesta.
+37	Ne najdeš česa? Vpiši ime (npr. »ravnilo«, »graf«, »radirka«) in ga takoj odpri.
+38	Vsa druga orodja, po skupinah: strani, vstavi (samolepilni listki, slike, povezave, koordinatni sistem, podpis), merjenje (ravnilo, trikotnik, kotomer), povečevalno steklo, branje in časovnik. Kaj ostane v vrstici, izbereš v Nastavitve → Orodna vrstica.
+39	PDF, slika, Word ali besedilo. Ob strani je meni ⋯ z barvo, oznakami, mapo, zgodovino in košem.
+40	Triki
+41	Tap z dvema prstoma = razveljavi, s tremi = uveljavi. Nariši obliko in drži pisalo pri miru: postane popolna. Z lasom (zapri zanko) premikaš, spreminjaš velikost in kopiraš. Uspešno učenje!
+42	Prst premika stran, dlan ne pušča sledi
+43	Preskoči
+45	spletno mesto je odgovorilo {0}
+46	iz brskalnika spletnih mest ni mogoče kopirati: uporabi aplikacijo za Android ali Windows
+47	Pripravljam strani…
+48	one:Na konec zapiska je dodana {0} stran za označevanje.|two:Na konec zapiska sta dodani {0} strani za označevanje.|few:Na konec zapiska so dodane {0} strani za označevanje.|other:Na konec zapiska je dodanih {0} strani za označevanje.
+49	Te strani ne morem pretvoriti: 
+51	Odpri spletno mesto
+52	Piši po njej
+53	Odstranim spletno stran iz zapiska?
+54	Brez
+55	Rdeča
+56	Oranžna
+57	Rumena
+58	Zelena
+59	Turkizna
+60	Vijolična
+61	Rožnata
+63	Več možnosti
+64	Spletna stran:
+65	Stran {0}
+66	*({0} ročno pisanih strani: izvozi jih v PDF, da jih vidiš)*
+67	Neveljaven EPUB
+68	ta e-knjiga je zaščitena (DRM) in je ni mogoče odpreti
+69	neveljavna datoteka FB2
+70	Knjiga
+71	Prelamljam knjigo… poglavje {0} od {1}
+72	v knjigi nisem našel besedila
+73	Odpiram knjigo…
+74	te datoteke Kindle ne morem prebrati: 
+75	Ta knjiga uporablja: {0}. Prenesem potrebne znake (približno {1}, samo enkrat, nato ostanejo v napravi)?
+78	Spletna stran: {0}
+79	Deli ali shrani
+80	Grščina, cirilica (ruščina, ukrajinščina, bolgarščina…), posebne latinične črke (poljščina, češčina, turščina, romunščina…) in vietnamščina
+81	Armenščina
+82	Gruzijščina
+83	Etiopska pisava (amharščina, tigrinja…)
+84	Poenostavljena kitajščina
+85	Tradicionalna kitajščina
+86	Japonščina
+87	Korejščina
+88	prenos ni uspel ({0})
+89	Prenašam pisavo: {0} {1}
+90	Brez dejanja
+91	Prejšnje orodje
+92	Radirka ↔ pisalo
+93	Pokaži / skrij vrstico
+94	Ustvarjanje in uvoz
+95	Gumb + → Hitri zapisek: ročno pisan zapisek z najljubšim listom, pripravljen z enim tapom. List izbereš v Nastavitve → Pisalo in pisanje → Hitri zapisek.
+96	Gumb + → Kontrolni seznam. Enter doda postavko, Izbriši na prazni postavki jo odstrani; opravljene postavke se pomaknejo na dno.
+97	Gumb + → Nov zapisek: ročno z drugo obliko in listom, besedilni, iz predloge (nakupovalni seznam, dnevnik, zapisnik, predavanje…) ali rokovnik s povezanim letom, meseci in tedni.
+98	Gumb + → Uvozi datoteko: PDF, e-knjige (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), spletne strani HTML, Word, PowerPoint, slike ali besedilo. Aplikacija sama prepozna vrsto. E-knjige se prelomijo kot knjiga (strani A5, poglavja, slike) za branje, iskanje, označevanje in pisanje; tistih, zaščitenih z DRM, ni mogoče odpreti. Knjige v grški pisavi, cirilici, armenščini, gruzijščini, etiopski pisavi, kitajščini, japonščini ali korejščini: aplikacija ponudi prenos samo znakov, ki jih ta knjiga potrebuje (nato ostanejo v napravi; upravljaš jih v Nastavitve → Videz → Pisave). Arabščina, hebrejščina, hindijščina, tajščina in podobne uporabljajo pisave naprave in jih je mogoče iskati.
+99	Deli → Note (Android)
+100	V drugi aplikaciji izberi Deli → Note: PDF-ji, slike, besedilo in povezave postanejo zapisek. Pripomoček na začetnem zaslonu ustvari zapisek v hipu.
+101	Urejanje
+102	Ikona mape z + na vrhu seznama (ali »Nova mapa« v stranski vrstici na tablici). Vsaka mapa ima barvo, naslovnico in ikono med približno 80, razporejenih po predmetih (šola, matematika, naravoslovje, jeziki, zgodovina, umetnost, računalništvo…). Lahko vsebuje podmape (razdelke). Prek ⋮ jo urediš ali izbrišeš (zapiski se ne izgubijo).
+103	Seznam zapiskov
+104	Filtri Vse, Ročno, Besedilo in PDF; razvrščanje po spremembi, ustvarjanju ali naslovu; mrežni ali strnjen seznam. Na tablici v ležečem položaju je levo vrstica z vsemi mapami, oznakami in košem.
+105	V zapisku: meni ⋯ → Oznake, nato vpiši oznako. Na seznamu oznake postanejo filtri; z ikono palete jim daš barvo in ikono.
+106	Iskanje
+107	Išče v naslovu, besedilu, oznakah, besedilu PDF-jev in (na Androidu) rokopisu.
+108	V zapisku, meni ⋯ zgoraj desno: Pripni na vrh, Barva, Oznake, Premakni v mapo, Zasebnost, Zgodovina različic in Premakni v koš.
+109	Izbrisani zapiski ostanejo v košu, dokler ga ne izprazniš; od tam jih obnoviš.
+110	Zavihki in razdeljen zaslon
+111	Odprti zapiski ostanejo kot zavihki na vrhu (na tablici in računalniku). Ikona ob zavihku ga odpre ob strani.
+112	Pisanje z roko
+113	Plavajoča vrstica s pisali: vsako pisalo je narisano v svoji barvi, pika spodaj pa kaže debelino. Tapni pisalo, da ga izbereš, znova za vrsto, barvo, debelino in (v Več možnosti) prekrivnost, pritisk in nagib; predogled kaže potezo. Povleci jo za ročaj; gumb s puščicami jo pomanjša v krog.
+114	Prvi gumb orodne vrstice: roka = prst piše; pisalo = piše samo pisalo, prst pa premika in povečuje. Velja za vse peresnice. Takoj ko uporabiš S Pen, prst sam preklopi na premikanje.
+115	Več peresnic
+116	Tapni črko na začetku peresnice: izberi ali ustvari različne peresnice (npr. Zapiski, Predstavitve), gumb S Pen, koliko gladiti potezo in ali je peresnica vodoravna ali navpična. Sinhronizirajo se na vseh napravah.
+117	Pisala
+118	Kemični svinčnik, nalivno pero, kaligrafsko pero, čopič, flomaster, svinčnik, označevalnik, lepilni trak (prekrije in se razkrije s tapom), laserski kazalnik, laso in radirka.
+119	»Samo kjer grem čez« ali »Celo potezo«: izbereš z vnovičnim tapom radirke. Briše samo na izbrani plasti.
+120	Preklopi na radirko, laso ali označevalnik (peresnica kaže aktivno orodje) ali razveljavi ali se vrne na prejšnje pisalo. Deluje »medtem ko ga držiš pritisnjenega« (tudi če pritisneš pred dotikom lista) ali »pritisni enkrat / znova«. Izbereš v peresnici ali v Nastavitve → Pisalo in pisanje, kjer je tudi preizkusno polje.
+121	Popolne oblike
+122	Nariši obliko in drži pisalo pri miru: postane natančna črta, pravokotnik, trikotnik ali elipsa. Nato lahko premikaš oglišča ter vidiš kote in dolžine.
+123	Nariši zanko okoli potez in predmetov: izbor se začne, ko zapreš zanko (ali skoraj). Zajame tudi to, česar se dotakneš le delno (lahko spremeniš v Nastavitve → Pisalo in pisanje). Nato lahko premikaš, spreminjaš velikost, vrtiš, spreminjaš barvo, kopiraš, podvajaš, brišeš, prebereš besedilo ali povežeš.
+124	Razveljavi in uveljavi
+125	Puščice v vrstici; s kretnjami tap z dvema prstoma = razveljavi, s tremi = uveljavi (lahko spremeniš v Nastavitvah).
+126	Strani in listi
+127	Oblike
+128	Neskončna stran, A6–A3, B5, B4, Letter, Legal, kvadrat, predstavitev 16:9 in 4:3 ali po meri, pokončno ali ležeče. Ko pišeš v zadnji četrtini zadnje strani, se doda nova.
+129	Listi
+130	Prazen, črtast, karirast, pikčast, milimetrski, notno črtovje in predloge (Cornell, opravila, navade, urnik, dan, teden, nogometno igrišče, metoda McKinsey z dejstvi / razlago / dejanji, Univerza v Tokiu s pikčastimi črtami). Barva lista se s temo ne spreminja.
+131	Stranska vrstica s sličicami (dodaj, premakni, podvoji, izbriši) ali mreža vseh strani za preurejanje z vlečenjem.
+132	Doda prostor desno ali spodaj, da pišeš čez rob lista (priročno ob PDF-jih), na eni strani ali na vseh.
+133	Piši na ločenih plasteh, ki jih lahko skriješ ali narediš prosojne, za cel zapisek ali eno stran.
+134	Z dvema prstoma: povečava ostane na sredini med prsti in jima sledi, če ju premikaš; med povečevanjem pisava ostane vidna in je spet ostra, ko dvigneš prste. Iz odstotka v vrstici: od 10 % do 1600 %, priljubljene in zaklep povečave.
+135	Orodja
+136	Orodja, ki jih uporabljaš največ, so v vrstici; vsa druga v »Več« (⋯), po skupinah. Kaj dati v vrstico in kam (zgoraj, spodaj, ob strani), izbereš v Nastavitve → Orodna vrstica, za vsako napravo.
+137	Povečevalno steklo v vrstici: vpiši, kaj potrebuješ (npr. »ravnilo«, »graf«, »radirka«, »podpis«), in takoj odpri, vključno s pisali.
+138	Orodje Povezava: spletno mesto, videoposnetek ali drug zapisek, v štirih podobah: predogled (naslov, povzetek in slika, kot Wikipedija), gumb, kratka povezava ali cel naslov.
+139	Z 1, 2 ali 4 kvadranti. Prosto, da funkcijo narišeš z roko, ali s tabelo vrednosti x in y, ki postanejo točke (tudi povezane s črto); gumb Podatki znova odpre tabelo, »Prilagodi osi podatkom« pa uredi merilo. S pisalom lahko vedno pišeš po njem.
