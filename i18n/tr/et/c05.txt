@@ -1,0 +1,140 @@
+0	Vale parool
+1	Kontrollin…
+2	Kuidas kaust avaneb (vali üks või mitu viisi)
+3	Hoia avakuval pealkirja „Note” 2 sekundit all
+4	Puuduta pealkirja „Note” 5 korda järjest
+5	Kirjuta otsingusse kood
+6	Otsingusse kirjutatav kood
+7	Näita kausta (ikoon avakuval): see pole peidetud
+8	Vali vähemalt üks viis, muidu ei saa sa seda enam avada.
+9	Lukusta kaust uuesti
+10	Krüpti kausta uued märkmed automaatselt
+11	Koodid ei kattu: proovi uuesti.
+12	Uus turvaline kaust
+13	Turvalise kausta märkmed ei ilmu loendisse ega otsingusse. Nende nägemiseks on vaja siin valitud koodi. Krüptitud märkmeid ei saa lugeda keegi teine, isegi mitte server:
+14	kui unustad koodi, ei saa neid taastada
+15	Avamiskood
+16	Kinnitamiseks korda
+17	Joonista muster
+18	Vali PIN-kood (vähemalt 4 numbrit)
+19	Vali parool (vähemalt 4 märki)
+20	Vali kõigepealt vähemalt üks kausta avamise viis.
+21	Koodid ei kattu.
+22	one:Kood muudetud. Uuendati {0} krüptitud märge.|other:Kood muudetud. Uuendati {0} krüptitud märget.
+23	Kas kustutada turvaline kaust ja KÕIK selle märkmed? Seda ei saa tagasi võtta.
+24	Turvalise kausta seaded
+25	Korda uut koodi
+26	Uus kood
+27	Uus
+28	Kustuta turvaline kaust
+29	Ava sõrmejäljega
+30	Sisesta kausta kood, et siduda see sõrmejäljega
+31	Vale kood
+32	Kopeeri
+33	Lõika
+34	Muuda teksti
+35	Tuvasta tekst
+36	Seo
+37	Valmis
+38	Lõpeta valimine
+39	Kopeeri link sellele osale
+40	Kopeeri seotud väljavõttena
+41	Välimus
+42	Teema ja värvid, sinise valguse filter, fondid
+43	Pliiats ja kirjutamine
+44	Pliiats või sõrm, S Peni nupp, lasso, kiirmärge, allkiri
+45	Tööriistariba
+46	Milliseid tööriistu ja kus näidata
+47	Sõrmežestid
+48	Puudutused kahe või kolme sõrmega, topeltpuudutus
+49	Konto ja sünkroonimine
+50	Samad märkmed telefonis, tahvelarvutis ja arvutis
+51	Automaatsed varukoopiad, eksport ja import
+52	Turvalisus
+53	Turvaline kaust, rakenduse lukk
+54	Abi
+55	Õpetus ja juhend kõigi funktsioonide kohta
+56	Rakenduse keel
+57	keel language idioma langue sprache lingua
+58	Teema
+59	Sinu teema (kohandatud värvid)
+60	Sinise valguse filter
+61	Teksti font ja suurus
+62	Tähestikud e-raamatutele
+63	Pliiats või sõrm
+64	Lasso: mida see valib
+65	Käekirja tuvastamine
+66	Kiirmärkme leht
+67	Automaatne varukoopia
+68	Ekspordi või impordi kõik märkmed
+69	Rakenduse PIN-kood
+70	Õpetus
+71	Otsi seadet
+72	Tühjenda otsing
+73	Seadet ei leitud.
+74	Kohanda
+75	Sinu andmed
+76	Rakenduse lukk
+77	 (järk {0})
+78	 (arendus)
+79	Lühike tutvustus: pinal, tööriistariba, nupp +.
+80	Vaata õpetust uuesti
+81	Lehtede värv ei muutu koos teemaga.
+82	Neutraalsed
+83	Värvilised
+84	Sinu teema
+85	Taust
+86	Loendite ja märkmete taga
+87	Paneelid
+88	Kirjad
+89	Nupud
+90	Ikoonid
+91	Nuppude ikoonid
+92	Alus
+93	Hele või tume: määrab kleepmärkmete ja koodi värvi
+94	Hele
+95	Tume
+96	Taasta näidisvärvid
+97	Vali värv: {0}
+98	Kuueteistkümnendkood: {0}
+99	Soojemad värvid, silmadele rahulikumad. Märkmeid ei muuda.
+100	Ainult õhtul
+101	Kell 20–7
+102	Klaviatuuriga kirjutatud tekst
+103	Algne font ja suurus; igas märkmes saad neid muuta ning kasutada paksu kirja, värve ja joondust.
+104	Nii näevad su märkmed välja.
+105	Mõte õppimisest
+106	Kui avad rakenduse iga päev esimest korda
+107	Seda saab vahetada ka kohe tööriistariba esimese nupuga. Kehtib ainult selles seadmes.
+108	Kirjutan pliiatsiga
+109	Kirjutan ka sõrmega
+110	Sõrm kirjutab; kerimiseks kasuta kahte sõrme.
+111	Sõrm kerib ja suumib lehte, peopesa jälgi ei jäta.
+112	Mida see teeb
+113	Pinalis „{0}”
+114	Proovi: hoia nuppu all ja aseta pliiats siia.
+115	Nupp vajutatud: kätte saadud ✓
+116	Nupp lahti lastud ✓
+117	Ei tööta?
+118	Kui avaneb Samsungi S Peni menüü, lülita „Air command” välja: Androidi seaded → Täpsemad funktsioonid → S Pen.
+119	Lasso valib, kui sulged silmuse.
+120	Ka see, mida see osaliselt puudutab
+121	Ainult see, mis on sees
+122	Kas vahetada keelt? Rakendus taaskäivitub (märkmed ei muutu).
+123	Vaheta
+124	Iga keel on väike eraldi fail, mis laaditakse alles siis, kui selle valid. Sinu märkmed jäävad selliseks, nagu sa need kirjutasid.
+125	Automaatne: {0}
+126	Otsi keelt
+127	Automaatne
+128	Seadme keel: {0}
+129	{0} MB
+130	{0} kB
+131	Rakendus sisaldab ainult ladina tähestikku. Kui avad raamatu teises kirjas, laadib see alla ainult selle raamatu jaoks vajalikud märgid ja hoiab neid siin. Araabia, heebrea, hindi, tai ja sarnased kirjad kasutavad seadmes juba olevaid fonte.
+132	Allalaaditud tähestikud: {0}
+133	Seadmes: {0}
+134	Täielik: umbes {0}
+135	Allalaadimine ebaõnnestus: 
+136	Laadin alla…
+137	Laadi alla
+138	Käekiri otsingus
+139	Käekiri loetakse Androidi rakenduses (telefonis või tahvelarvutis) ja seejärel leiab selle otsinguga ka siit.

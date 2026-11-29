@@ -1,0 +1,140 @@
+0	Contrasinal incorrecto
+1	Comprobando…
+2	Como se abre o cartafol (escolle un ou máis modos)
+3	Mantén premido 2 segundos o título «Note» na pantalla principal
+4	Toca 5 veces seguidas o título «Note»
+5	Escribe un código na busca
+6	Código para escribir na busca
+7	Amosar o cartafol (icona na pantalla principal): non está agochado
+8	Escolle polo menos un modo; se non, non poderás volver abrilo.
+9	Bloquear de novo o cartafol
+10	Cifrar automaticamente as notas novas do cartafol
+11	Os dous códigos non coinciden: téntao de novo.
+12	Novo cartafol seguro
+13	As notas do cartafol seguro non aparecen na lista nin na busca. Para velas precisas o código que escollas aquí. Ninguén máis pode ler as notas cifradas, nin sequera o servidor:
+14	se esqueces o código, non se poden recuperar
+15	Código de desbloqueo
+16	Repite para confirmar
+17	Debuxa o padrón
+18	Escolle un PIN (polo menos 4 cifras)
+19	Escolle un contrasinal (polo menos 4 caracteres)
+20	Primeiro escolle polo menos un modo de abrir o cartafol.
+21	Os dous códigos non coinciden.
+22	one:Código cambiado. Actualizouse {0} nota cifrada.|other:Código cambiado. Actualizáronse {0} notas cifradas.
+23	Eliminar o cartafol seguro e TODAS as súas notas? Non se pode desfacer.
+24	Axustes do cartafol seguro
+25	Repite o código novo
+26	Código novo
+27	Novo
+28	Eliminar o cartafol seguro
+29	Abrir coa pegada dixital
+30	Introduce o código do cartafol para ligalo á pegada
+31	Código incorrecto
+32	Copiar
+33	Cortar
+34	Editar texto
+35	Recoñecer texto
+36	Ligar
+37	Feito
+38	Rematar selección
+39	Copiar ligazón a esta parte
+40	Copiar como extracto ligado
+41	Aparencia
+42	Tema e cores, filtro de luz azul, tipos de letra
+43	Lapis e escritura
+44	Lapis ou dedo, botón do S Pen, lazo, nota rápida, sinatura
+45	Barra de ferramentas
+46	Que ferramentas amosar e onde
+47	Xestos cos dedos
+48	Toques con dous ou tres dedos, dobre toque
+49	Conta e sincronización
+50	As mesmas notas no móbil, na tableta e no PC
+51	Copias automáticas, exportar e importar
+52	Seguranza
+53	Cartafol seguro, bloqueo da app
+54	Axuda
+55	Titorial e guía de todas as funcións
+56	Idioma da app
+57	idioma lingua language langue sprache
+58	Tema
+59	O teu tema (cores personalizadas)
+60	Filtro de luz azul
+61	Tipo de letra e tamaño do texto
+62	Alfabetos para os libros electrónicos
+63	Lapis ou dedo
+64	Lazo: que selecciona
+65	Recoñecemento da escritura a man
+66	Folla da nota rápida
+67	Copia de seguranza automática
+68	Exportar ou importar todas as notas
+69	PIN da app
+70	Titorial
+71	Buscar un axuste
+72	Borrar a busca
+73	Non se atopou ningún axuste.
+74	Personalizar
+75	Os teus datos
+76	Bloqueo da app
+77	 (compilación {0})
+78	 (desenvolvemento)
+79	Unha breve visita guiada: estoxo, barra de ferramentas, botón +.
+80	Ver de novo o titorial
+81	A cor das follas non cambia co tema.
+82	Neutros
+83	De cores
+84	O teu tema
+85	Fondo
+86	Detrás das listas e das notas
+87	Paneis
+88	Textos
+89	Botóns
+90	Iconas
+91	Iconas dos botóns
+92	Base
+93	Clara ou escura: decide a cor dos pósits e do código
+94	Clara
+95	Escura
+96	Restaurar as cores de exemplo
+97	Escolle a cor: {0}
+98	Código hexadecimal: {0}
+99	Cores máis cálidas, máis descansadas para os ollos. Non cambia as notas.
+100	Só pola noite
+101	Das 20 ás 7 h
+102	Texto escrito co teclado
+103	Tipo de letra e tamaño iniciais; en cada nota podes cambialos e usar negra, cores e aliñamento.
+104	Así se verán os teus apuntamentos.
+105	Unha frase sobre o estudo
+106	A primeira vez que abres a app cada día
+107	Tamén se cambia ao momento desde o primeiro botón da barra de ferramentas. Só vale neste dispositivo.
+108	Escribo co lapis
+109	Tamén escribo co dedo
+110	O dedo escribe; para desprazarte usa dous dedos.
+111	O dedo despraza e amplía a páxina, a palma non deixa marcas.
+112	Que fai
+113	No estoxo «{0}»
+114	Proba: mantén premido o botón e apoia o lapis aquí.
+115	Botón premido: recibido ✓
+116	Botón soltado ✓
+117	Non funciona?
+118	Se se abre o menú do S Pen de Samsung, desactiva «Air command» en Axustes de Android → Funcións avanzadas → S Pen.
+119	O lazo selecciona cando pechas a volta.
+120	Tamén o que toca en parte
+121	Só o que está dentro
+122	Cambiar o idioma? A app reiníciase (as notas non cambian).
+123	Cambiar
+124	Cada idioma é un pequeno ficheiro á parte, que só se carga cando o escolles. As túas notas quedan como as escribiches.
+125	Automático: {0}
+126	Buscar un idioma
+127	Automático
+128	O idioma do dispositivo: {0}
+129	{0} MB
+130	{0} KB
+131	A app só contén o alfabeto latino. Cando abres un libro noutra escrita, descarga só os caracteres que precisa ese libro e gárdaos aquí. Árabe, hebreo, hindi, tailandés e escritas semellantes usan os tipos de letra que xa hai no dispositivo.
+132	Alfabetos descargados: {0}
+133	No dispositivo: {0}
+134	Completo: uns {0}
+135	Non se puido descargar: 
+136	Descargando…
+137	Descargar
+138	Escritura a man na busca
+139	A escritura a man lese na app de Android (no móbil ou na tableta) e despois tamén se atopa aquí coa busca.

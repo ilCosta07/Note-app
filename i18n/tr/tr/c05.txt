@@ -1,0 +1,140 @@
+0	Yanlış parola
+1	Denetleniyor…
+2	Klasör nasıl açılsın (bir veya birkaç yol seç)
+3	Ana ekrandaki “Note” başlığını 2 saniye basılı tut
+4	“Note” başlığına art arda 5 kez dokun
+5	Aramaya bir kod yaz
+6	Aramaya yazılacak kod
+7	Klasörü göster (ana ekranda simge): gizli değil
+8	En az bir yol seç, yoksa onu bir daha açamazsın.
+9	Klasörü yeniden kilitle
+10	Klasördeki yeni notları otomatik şifrele
+11	İki kod eşleşmiyor: yeniden dene.
+12	Yeni güvenli klasör
+13	Güvenli klasördeki notlar listede ve aramada görünmez. Onları görmek için burada seçtiğin kod gerekir. Şifreli notları başka hiç kimse okuyamaz, sunucu bile:
+14	kodu unutursan kurtarılamazlar
+15	Kilit açma kodu
+16	Onaylamak için tekrarla
+17	Deseni çiz
+18	Bir PIN seç (en az 4 rakam)
+19	Bir parola seç (en az 4 karakter)
+20	Önce klasörü açmak için en az bir yol seç.
+21	İki kod eşleşmiyor.
+22	Kod değiştirildi. {0} şifreli not güncellendi.
+23	Güvenli klasör ve TÜM notları silinsin mi? Bu geri alınamaz.
+24	Güvenli klasör ayarları
+25	Yeni kodu tekrarla
+26	Yeni kod
+27	Yeni
+28	Güvenli klasörü sil
+29	Parmak iziyle aç
+30	Parmak izine bağlamak için klasörün kodunu gir
+31	Yanlış kod
+32	Kopyala
+33	Kes
+34	Metni düzenle
+35	Metni tanı
+36	Bağla
+37	Bitti
+38	Seçimi bitir
+39	Bu bölümün bağlantısını kopyala
+40	Bağlantılı alıntı olarak kopyala
+41	Görünüm
+42	Tema ve renkler, mavi ışık filtresi, yazı tipleri
+43	Kalem ve yazı
+44	Kalem veya parmak, S Pen düğmesi, kement, hızlı not, imza
+45	Araç çubuğu
+46	Hangi araçlar nerede gösterilsin
+47	Parmak hareketleri
+48	İki veya üç parmakla dokunma, çift dokunma
+49	Hesap ve eşitleme
+50	Telefonda, tablette ve bilgisayarda aynı notlar
+51	Otomatik yedekler, dışa ve içe aktarma
+52	Güvenlik
+53	Güvenli klasör, uygulama kilidi
+54	Yardım
+55	Eğitim ve tüm özelliklerin rehberi
+56	Uygulama dili
+57	dil language idioma langue sprache lingua
+58	Tema
+59	Senin teman (özel renkler)
+60	Mavi ışık filtresi
+61	Metin yazı tipi ve boyutu
+62	E-kitaplar için alfabeler
+63	Kalem veya parmak
+64	Kement: neyi seçer
+65	El yazısı tanıma
+66	Hızlı not kâğıdı
+67	Otomatik yedekleme
+68	Tüm notları dışa veya içe aktar
+69	Uygulama PIN’i
+70	Eğitim
+71	Ayar ara
+72	Aramayı temizle
+73	Ayar bulunamadı.
+74	Özelleştir
+75	Verilerin
+76	Uygulama kilidi
+77	 (derleme {0})
+78	 (geliştirme)
+79	Kısa bir rehberli tur: kalem kutusu, araç çubuğu, + düğmesi.
+80	Eğitimi yeniden izle
+81	Kâğıtların rengi temayla değişmez.
+82	Nötr
+83	Renkli
+84	Senin teman
+85	Arka plan
+86	Listelerin ve notların arkasında
+87	Paneller
+88	Yazılar
+89	Düğmeler
+90	Simgeler
+91	Düğme simgeleri
+92	Temel
+93	Açık veya koyu: yapışkan notların ve kodun rengini belirler
+94	Açık
+95	Koyu
+96	Örnek renkleri geri yükle
+97	Rengi seç: {0}
+98	Onaltılık kod: {0}
+99	Daha sıcak, gözleri daha az yoran renkler. Notları değiştirmez.
+100	Yalnızca akşam
+101	20.00’den 7.00’ye
+102	Klavyeyle yazılan metin
+103	Başlangıç yazı tipi ve boyutu; her notta bunları değiştirip kalın, renkler ve hizalama kullanabilirsin.
+104	Notların böyle görünecek.
+105	Ders çalışmaya dair bir söz
+106	Uygulamayı her gün ilk açtığında
+107	Araç çubuğunun ilk düğmesinden de anında değiştirilebilir. Yalnızca bu cihazda geçerlidir.
+108	Kalemle yazıyorum
+109	Parmakla da yazıyorum
+110	Parmak yazar; kaydırmak için iki parmak kullan.
+111	Parmak sayfayı kaydırır ve yakınlaştırır, avuç iz bırakmaz.
+112	Ne yapar
+113	“{0}” kalem kutusunda
+114	Dene: düğmeyi basılı tut ve kalemi buraya değdir.
+115	Düğmeye basıldı: alındı ✓
+116	Düğme bırakıldı ✓
+117	Çalışmıyor mu?
+118	Samsung’un S Pen menüsü açılırsa Android Ayarlar → Gelişmiş özellikler → S Pen’den “Air command”i kapat.
+119	Kement, halkayı kapattığında seçer.
+120	Kısmen dokunduğunu da
+121	Yalnızca içindekini
+122	Dil değiştirilsin mi? Uygulama yeniden başlar (notlar değişmez).
+123	Değiştir
+124	Her dil, yalnızca seçtiğinde yüklenen küçük ayrı bir dosyadır. Notların yazdığın gibi kalır.
+125	Otomatik: {0}
+126	Dil ara
+127	Otomatik
+128	Cihazın dili: {0}
+129	{0} MB
+130	{0} KB
+131	Uygulama yalnızca Latin alfabesini içerir. Başka bir yazıdaki bir kitabı açtığında yalnızca o kitabın gerektirdiği karakterleri indirir ve burada saklar. Arapça, İbranice, Hintçe, Tayca ve benzeri yazılar cihazda zaten bulunan yazı tiplerini kullanır.
+132	İndirilen alfabeler: {0}
+133	Cihazda: {0}
+134	Tamamı: yaklaşık {0}
+135	İndirme başarısız: 
+136	İndiriliyor…
+137	İndir
+138	Aramada el yazısı
+139	El yazısı Android uygulamasında (telefonda veya tablette) okunur, ardından burada da aramayla bulunur.

@@ -1,0 +1,140 @@
+0	Password ħażina
+1	Qed niċċekkja…
+2	Kif jinfetaħ il-folder (agħżel mod wieħed jew aktar)
+3	Żomm magħfus għal 2 sekondi t-titlu “Note” fl-iskrin ewlieni
+4	Agħfas 5 darbiet wara xulxin fuq it-titlu “Note”
+5	Ikteb kodiċi fit-tfittxija
+6	Kodiċi li għandek tikteb fit-tfittxija
+7	Uri l-folder (ikona fl-iskrin ewlieni): mhux moħbi
+8	Agħżel mill-inqas mod wieħed, inkella ma tkunx tista’ terġa’ tiftħu.
+9	Erġa’ sakkar il-folder
+10	Ikkripta awtomatikament in-noti l-ġodda tal-folder
+11	Iż-żewġ kodiċijiet ma jaqblux: erġa’ pprova.
+12	Folder sigur ġdid
+13	In-noti fil-folder sigur ma jidhrux fil-lista u lanqas fit-tfittxija. Biex tarahom għandek bżonn il-kodiċi li tagħżel hawn. In-noti kkriptati ħadd ieħor ma jista’ jaqrahom, lanqas is-server:
+14	jekk tinsa l-kodiċi, ma jistgħux jiġu rkuprati
+15	Kodiċi tal-iżblokk
+16	Irrepeti biex tikkonferma
+17	Pinġi d-disinn
+18	Agħżel PIN (mill-inqas 4 ċifri)
+19	Agħżel password (mill-inqas 4 karattri)
+20	L-ewwel agħżel mill-inqas mod wieħed kif tiftaħ il-folder.
+21	Iż-żewġ kodiċijiet ma jaqblux.
+22	one:Il-kodiċi nbidel. {0} nota kkriptata ġiet aġġornata.|two:Il-kodiċi nbidel. {0} noti kkriptati ġew aġġornati.|few:Il-kodiċi nbidel. {0} noti kkriptati ġew aġġornati.|many:Il-kodiċi nbidel. {0} nota kkriptata ġew aġġornati.|other:Il-kodiċi nbidel. {0} nota kkriptata ġew aġġornati.
+23	Tħassar il-folder sigur u N-NOTI KOLLHA tiegħu? Dan ma jistax jitreġġa’ lura.
+24	Issettjar tal-folder sigur
+25	Irrepeti l-kodiċi l-ġdid
+26	Kodiċi ġdid
+27	Ġdid
+28	Ħassar il-folder sigur
+29	Iftaħ bil-marka tas-saba’
+30	Daħħal il-kodiċi tal-folder biex torbtu mal-marka tas-saba’
+31	Kodiċi ħażin
+32	Ikkopja
+33	Aqta’
+34	Editja t-test
+35	Agħraf it-test
+36	Orbot
+37	Lest
+38	Temm l-għażla
+39	Ikkopja l-link għal din il-parti
+40	Ikkopja bħala silta marbuta
+41	Dehra
+42	Tema u kuluri, filtru tad-dawl blu, tipi ta’ ittri
+43	Pinna u kitba
+44	Pinna jew saba’, buttuna tal-S Pen, lazz, nota mgħaġġla, firma
+45	Bar tal-għodod
+46	Liema għodod jintwerew u fejn
+47	Ġesti bis-swaba’
+48	Tokki b’żewġ jew tliet swaba’, tokk doppju
+49	Kont u sinkronizzazzjoni
+50	L-istess noti fuq il-mowbajl, it-tablet u l-PC
+51	Kopji awtomatiċi, esportazzjoni u importazzjoni
+52	Sigurtà
+53	Folder sigur, sakkar tal-app
+54	Għajnuna
+55	Tutorja u gwida għall-funzjonijiet kollha
+56	Lingwa tal-app
+57	lingwa language idioma langue sprache lingua
+58	Tema
+59	It-tema tiegħek (kuluri personalizzati)
+60	Filtru tad-dawl blu
+61	Tip u daqs tal-ittri
+62	Alfabeti għall-kotba elettroniċi
+63	Pinna jew saba’
+64	Lazz: x’jagħżel
+65	Għarfien tal-kitba bl-idejn
+66	Folja tan-nota mgħaġġla
+67	Backup awtomatiku
+68	Esporta jew importa n-noti kollha
+69	PIN tal-app
+70	Tutorja
+71	Fittex issettjar
+72	Neħħi t-tfittxija
+73	Ma nstab l-ebda issettjar.
+74	Personalizza
+75	Id-dejta tiegħek
+76	Sakkar tal-app
+77	 (bini {0})
+78	 (żvilupp)
+79	Żjara gwidata qasira: kaxxa tal-pinen, bar tal-għodod, buttuna +.
+80	Erġa’ ara t-tutorja
+81	Il-kulur tal-folji ma jinbidilx mat-tema.
+82	Newtrali
+83	Ikkuluriti
+84	It-tema tiegħek
+85	Sfond
+86	Wara l-listi u n-noti
+87	Pannelli
+88	Kitba
+89	Buttuni
+90	Ikoni
+91	Ikoni tal-buttuni
+92	Bażi
+93	Ċara jew skura: tiddeċiedi l-kulur tan-noti li jeħlu u tal-kodiċi
+94	Ċara
+95	Skura
+96	Irrestawra l-kuluri tal-eżempju
+97	Agħżel il-kulur: {0}
+98	Kodiċi eżadeċimali: {0}
+99	Kuluri aktar sħan, aktar rilassanti għall-għajnejn. Ma jbiddilx in-noti.
+100	Filgħaxija biss
+101	Mit-8 ta’ filgħaxija sas-7 ta’ filgħodu
+102	Test miktub bit-tastiera
+103	Tip u daqs tal-bidu; f’kull nota tista’ tbiddilhom u tuża grassett, kuluri u allinjament.
+104	Hekk se jidhru n-noti tiegħek.
+105	Frażi dwar l-istudju
+106	L-ewwel darba li tiftaħ l-app kuljum
+107	Jinbidel ukoll minnufih mill-ewwel buttuna tal-bar tal-għodod. Jgħodd biss fuq dan it-tagħmir.
+108	Nikteb bil-pinna
+109	Nikteb ukoll bis-saba’
+110	Is-saba’ jikteb; biex tiskrollja uża żewġ swaba’.
+111	Is-saba’ jiskrollja u jkabbar il-paġna, il-pala tal-id ma tħallix marki.
+112	X’tagħmel
+113	Fil-kaxxa tal-pinen “{0}”
+114	Ipprova: żomm il-buttuna magħfusa u poġġi l-pinna hawn.
+115	Buttuna magħfusa: riċevuta ✓
+116	Buttuna maħlula ✓
+117	Ma jaħdimx?
+118	Jekk jinfetaħ il-menu tal-S Pen ta’ Samsung, itfi “Air command” fl-Issettjar ta’ Android → Funzjonijiet avvanzati → S Pen.
+119	Il-lazz jagħżel meta tagħlaq iċ-ċirku.
+120	Anki dak li jmiss parzjalment
+121	Biss dak li hemm ġewwa
+122	Tibdel il-lingwa? L-app terġa’ tibda (in-noti ma jinbidlux).
+123	Ibdel
+124	Kull lingwa hija fajl żgħir separat, li jitniżżel biss meta tagħżilha. In-noti tiegħek jibqgħu kif ktibthom.
+125	Awtomatika: {0}
+126	Fittex lingwa
+127	Awtomatika
+128	Il-lingwa tat-tagħmir: {0}
+129	{0} MB
+130	{0} KB
+131	L-app fiha biss l-alfabet Latin. Meta tiftaħ ktieb f’kitba oħra, tniżżel biss il-karattri li jeħtieġ dak il-ktieb u żżommhom hawn. L-Għarbi, l-Ebrajk, il-Ħindi, it-Tajlandiż u kitbiet simili jużaw it-tipi ta’ ittri li diġà hemm fit-tagħmir.
+132	Alfabeti mniżżla: {0}
+133	Fuq it-tagħmir: {0}
+134	Sħiħ: madwar {0}
+135	It-tniżżil ma rnexxiex: 
+136	Qed inniżżel…
+137	Niżżel
+138	Kitba bl-idejn fit-tfittxija
+139	Il-kitba bl-idejn tinqara fl-app Android (fuq il-mowbajl jew it-tablet) u mbagħad tinstab bit-tfittxija anki hawn.

@@ -1,0 +1,140 @@
+0	Nepareiza parole
+1	Pārbauda…
+2	Kā tiek atvērta mape (izvēlies vienu vai vairākus veidus)
+3	Galvenajā ekrānā 2 sekundes turi nospiestu virsrakstu “Note”
+4	Pieskaries virsrakstam “Note” 5 reizes pēc kārtas
+5	Ieraksti kodu meklēšanā
+6	Meklēšanā ierakstāmais kods
+7	Rādīt mapi (ikona galvenajā ekrānā): tā nav paslēpta
+8	Izvēlies vismaz vienu veidu, citādi to vairs nevarēsi atvērt.
+9	Vēlreiz bloķēt mapi
+10	Automātiski šifrēt jaunās piezīmes mapē
+11	Kodi nesakrīt: mēģini vēlreiz.
+12	Jauna droša mape
+13	Drošās mapes piezīmes netiek rādītas ne sarakstā, ne meklēšanā. Lai tās redzētu, vajag šeit izvēlēto kodu. Šifrētās piezīmes nevar izlasīt neviens cits, pat ne serveris:
+14	ja aizmirsīsi kodu, tās nevarēs atgūt
+15	Atbloķēšanas kods
+16	Atkārto, lai apstiprinātu
+17	Uzzīmē rakstu
+18	Izvēlies PIN (vismaz 4 cipari)
+19	Izvēlies paroli (vismaz 4 rakstzīmes)
+20	Vispirms izvēlies vismaz vienu mapes atvēršanas veidu.
+21	Kodi nesakrīt.
+22	zero:Kods nomainīts. Atjauninātas {0} šifrētas piezīmes.|one:Kods nomainīts. Atjaunināta {0} šifrēta piezīme.|other:Kods nomainīts. Atjauninātas {0} šifrētas piezīmes.
+23	Dzēst drošo mapi un VISAS tās piezīmes? To nevar atsaukt.
+24	Drošās mapes iestatījumi
+25	Atkārto jauno kodu
+26	Jauns kods
+27	Jauns
+28	Dzēst drošo mapi
+29	Atvērt ar pirksta nospiedumu
+30	Ievadi mapes kodu, lai sasaistītu to ar pirksta nospiedumu
+31	Nepareizs kods
+32	Kopēt
+33	Izgriezt
+34	Rediģēt tekstu
+35	Atpazīt tekstu
+36	Sasaistīt
+37	Gatavs
+38	Beigt atlasi
+39	Kopēt saiti uz šo daļu
+40	Kopēt kā saistītu fragmentu
+41	Izskats
+42	Motīvs un krāsas, zilās gaismas filtrs, fonti
+43	Pildspalva un rakstīšana
+44	Pildspalva vai pirksts, S Pen poga, laso, ātrā piezīme, paraksts
+45	Rīkjosla
+46	Kādi rīki tiek rādīti un kur
+47	Pirkstu žesti
+48	Pieskārieni ar diviem vai trim pirkstiem, dubultskāriens
+49	Konts un sinhronizācija
+50	Tās pašas piezīmes tālrunī, planšetē un datorā
+51	Automātiskās kopijas, eksports un imports
+52	Drošība
+53	Droša mape, lietotnes bloķēšana
+54	Palīdzība
+55	Apmācība un ceļvedis par visām funkcijām
+56	Lietotnes valoda
+57	valoda language idioma langue sprache lingua
+58	Motīvs
+59	Tavs motīvs (pielāgotas krāsas)
+60	Zilās gaismas filtrs
+61	Teksta fonts un izmērs
+62	Alfabēti e-grāmatām
+63	Pildspalva vai pirksts
+64	Laso: ko tas atlasa
+65	Rokraksta atpazīšana
+66	Ātrās piezīmes lapa
+67	Automātiskā dublēšana
+68	Eksportēt vai importēt visas piezīmes
+69	Lietotnes PIN
+70	Apmācība
+71	Meklēt iestatījumu
+72	Notīrīt meklēšanu
+73	Neviens iestatījums netika atrasts.
+74	Pielāgot
+75	Tavi dati
+76	Lietotnes bloķēšana
+77	 (būvējums {0})
+78	 (izstrādes)
+79	Īsa ekskursija: penālis, rīkjosla, poga +.
+80	Skatīt apmācību vēlreiz
+81	Lapu krāsa nemainās līdz ar motīvu.
+82	Neitrālas
+83	Krāsainas
+84	Tavs motīvs
+85	Fons
+86	Aiz sarakstiem un piezīmēm
+87	Paneļi
+88	Uzraksti
+89	Pogas
+90	Ikonas
+91	Pogu ikonas
+92	Pamats
+93	Gaišs vai tumšs: nosaka līmlapiņu un koda krāsu
+94	Gaišs
+95	Tumšs
+96	Atjaunot parauga krāsas
+97	Izvēlies krāsu: {0}
+98	Heksadecimālais kods: {0}
+99	Siltākas krāsas, acīm patīkamākas. Piezīmes nemainās.
+100	Tikai vakarā
+101	No 20.00 līdz 7.00
+102	Ar tastatūru rakstīts teksts
+103	Sākuma fonts un izmērs; katrā piezīmē vari tos mainīt un izmantot treknrakstu, krāsas un līdzināšanu.
+104	Tā izskatīsies tavas piezīmes.
+105	Doma par mācīšanos
+106	Pirmo reizi katru dienu atverot lietotni
+107	To var pārslēgt arī uzreiz ar pirmo rīkjoslas pogu. Attiecas tikai uz šo ierīci.
+108	Rakstu ar pildspalvu
+109	Rakstu arī ar pirkstu
+110	Pirksts raksta; ritināšanai izmanto divus pirkstus.
+111	Pirksts ritina un tuvina lappusi, plauksta neatstāj pēdas.
+112	Ko tā dara
+113	Penālī “{0}”
+114	Izmēģini: turi pogu un pieliec pildspalvu šeit.
+115	Poga nospiesta: saņemts ✓
+116	Poga atlaista ✓
+117	Nedarbojas?
+118	Ja atveras Samsung S Pen izvēlne, izslēdz “Air command” Android iestatījumos → Papildu funkcijas → S Pen.
+119	Laso atlasa, kad noslēdz cilpu.
+120	Arī to, kam tas daļēji pieskaras
+121	Tikai to, kas ir iekšā
+122	Mainīt valodu? Lietotne restartēsies (piezīmes nemainās).
+123	Mainīt
+124	Katra valoda ir neliels atsevišķs fails, kas tiek ielādēts tikai tad, kad to izvēlies. Tavas piezīmes paliek tādas, kādas tās uzrakstīji.
+125	Automātiski: {0}
+126	Meklēt valodu
+127	Automātiski
+128	Ierīces valoda: {0}
+129	{0} MB
+130	{0} KB
+131	Lietotnē ir tikai latīņu alfabēts. Kad atver grāmatu citā rakstībā, tā lejupielādē tikai tās grāmatas vajadzīgās rakstzīmes un glabā tās šeit. Arābu, ivrita, hindi, taju un līdzīgas rakstības izmanto fontus, kas jau ir ierīcē.
+132	Lejupielādētie alfabēti: {0}
+133	Ierīcē: {0}
+134	Pilns: aptuveni {0}
+135	Lejupielāde neizdevās: 
+136	Lejupielādē…
+137	Lejupielādēt
+138	Rokraksts meklēšanā
+139	Rokraksts tiek nolasīts Android lietotnē (tālrunī vai planšetē), un pēc tam to var atrast ar meklēšanu arī šeit.
