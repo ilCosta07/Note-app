@@ -1,0 +1,127 @@
+0	Carpeta segura bloquejada
+1	Obre la carpeta segura
+2	Empremta digital no configurada
+3	Clar
+4	Fosc
+5	Grafit
+6	Lavanda
+7	Sorra
+8	Granat
+9	Desactivat
+10	Suau
+11	Mitjà
+12	Estrella
+13	Cor
+14	Incorrecte
+15	Important
+16	Pregunta
+17	Idea
+18	Xinxeta
+19	Banderola
+20	Fletxa
+21	Termini
+22	Somriure
+23	Urgent
+24	Objectiu
+25	Tema
+26	Resum
+27	Seguiment d’hàbits
+28	Prioritat
+29	Data
+30	Pregunta clau / problema per resoldre
+31	Interpretació
+32	Accions
+33	Conclusió (en una frase)
+34	Les meves explicacions
+35	Llista de la compra
+36	Compra
+37	Diari
+38	Com ha anat avui:⏎⏎
+39	Per què estic agraït:⏎⏎
+40	Acta de reunió
+41	Reunió — {0}
+42	Assistents:⏎⏎Temes:⏎⏎Decisions:⏎
+43	Pla de la setmana
+44	Cap de setmana
+45	Anàlisi — {0}
+46	Quadern Universitat de Tòquio
+47	Classe — {0}
+48	Apunts de classe
+49	Estàndard
+50	Molt llegible
+51	Arrodonida
+52	Elegant
+53	Manuscrita
+54	Màquina d’escriure
+55	El reconeixement de l’escriptura a mà funciona a l’app d’Android.
+56	Pomodoro
+57	Pomodoro extra
+58	Concentració (50/10)
+59	Treball profund (90/20)
+60	Essencials
+61	Llapis/dit
+62	Full
+63	Amplia
+64	Gràfic
+65	Mesura
+66	Estudi i vista
+67	Finestra
+68	Text del PDF
+69	Ressaltats
+70	Lupa
+71	Lectura
+72	Temporitzador
+73	Italià
+74	Anglès
+75	Espanyol (Espanya)
+76	Francès
+77	Alemany
+78	Portuguès (Portugal)
+79	Neerlandès
+80	Polonès
+81	Romanès
+82	Txec
+83	Eslovac
+84	Hongarès
+85	Suec
+86	Danès
+87	Noruec
+88	Finès
+89	Islandès
+90	Grec
+91	Búlgar
+92	Croat
+93	Bosnià
+94	Serbi
+95	Eslovè
+96	Macedoni
+97	Albanès
+98	Ucraïnès
+99	Belarús
+100	Rus
+101	Lituà
+102	Letó
+103	Estonià
+104	Irlandès
+105	Maltès
+106	Català
+107	Basc
+108	Gallec
+109	Turc
+110	Hindi
+111	Bengalí
+112	Tàmil
+113	Urdú
+114	Indonesi
+115	Malai
+116	Filipí
+117	Tai
+118	Vietnamita
+119	Àrab
+120	Persa
+121	Hebreu
+122	Espanyol (Amèrica Llatina)
+123	Portuguès (Brasil)
+124	Europa
+125	Àsia i Orient Mitjà
+126	Amèrica

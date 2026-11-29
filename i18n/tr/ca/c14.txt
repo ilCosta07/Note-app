@@ -1,0 +1,2 @@
+0	Al projecte obre {0}, enganxa l’script de sota i prem {1}.
+1	A {0} copia l’adreça del projecte i la clau {1}, i enganxa-les aquí.

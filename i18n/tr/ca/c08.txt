@@ -1,0 +1,140 @@
+0	Dibuixes la signatura una vegada (també a Configuració → Llapis i escriptura) i després la poses amb un toc a les notes i als PDF, ja seleccionada per moure-la i canviar-ne la mida.
+1	Tots els passatges ressaltats de la nota en una llista, filtrables per color; als PDF també mostra el text ressaltat. Toca un passatge per anar a la seva pàgina.
+2	Regle, escaire i transportador
+3	A Més → Mesura. Mou-los amb el dit, gira’ls amb el botó rodó; el llapis llisca al llarg de les vores per fer línies rectes, angles precisos i arcs. L’escaire passa de 45° a 30/60° amb el botó de fletxes.
+4	Pòsits, adhesius, imatges teves, enllaços a llocs web o vídeos, enllaç a una pàgina i enganxar.
+5	Escriu en gran en un requadre a baix i el traç queda petit a la pàgina; el requadre avança sol.
+6	Mostra només les pàgines, sense barres.
+7	Pomodoro, concentració o seqüències teves amb passos i noms; continua visible a dalt encara que canviïs de nota.
+8	Text, PDF i enllaços
+9	Blocs
+10	Al final de la nota: text, llista de tasques, a mà, enllaç, taula, codi i pàgina web desada. Al codi toques el nom del llenguatge per cercar-lo (més de 30, dividits en grups, els recents a dalt); les línies llargues s’ajusten.
+11	Text amb format
+12	En escriure un text apareix una barra: lletra (estàndard, molt llegible, arrodonida, de llibre, elegant, manuscrita, màquina d’escriure), mida, negreta, cursiva, subratllat, ratllat, colors, retolador fluorescent, alineació (esquerra, centre, dreta, justificada) i llistes. La lletra i la mida inicials es trien a Configuració → Aparença.
+13	Escriu damunt de les pàgines importades; el text del PDF es pot cercar i copiar seleccionant-lo amb el llaç i tocant Text.
+14	Eina «Finestra flotant» (a Més, o toca un enllaç): un vídeo de YouTube, Vimeo o Dailymotion, un lloc web, o un vídeo o un àudio del dispositiu queden en una finestreta damunt de la nota mentre escrius. La mous per la barra, l’amplies per la cantonada i la redueixes a una franja. No es baixa res. Si un lloc web queda en blanc, el botó del llibre mostra la versió de lectura. Pots triar que els enllaços s’obrin al navegador.
+15	Botó de les línies a la barra (apareix a les notes amb PDF o llibres electrònics): arrossega el dit o el llapis per sobre del text i apareix una barreta per ressaltar-lo, subratllar-lo o ratllar-lo del color que vulguis, copiar-lo o posar-lo en un pòsit. Les marques s’alineen soles amb les línies del text. Torna a tocar el botó (o tria un llapis) per tornar a escriure.
+16	Text de l’escriptura i de fotos
+17	Amb llaç → Text llegeixes l’escriptura a mà (Android) o el text d’una imatge i l’afegeixes a la nota.
+18	Amb llaç → Enllaça copies un enllaç a aquella part o un fragment enllaçat; enganxa’l a una altra nota des d’Insereix. També es creen els enllaços de tornada.
+19	Exportar i protegir
+20	Icona de compartir a la nota: PDF de la nota sencera (a mida real), pàgina com a imatge, Word, pàgina web, Markdown o text sense format. PDF, Word i pàgina web conserven lletres, colors, negreta, cursiva, subratllat, ratllat, ressaltat, alineació i llistes.
+21	Menú ⋯ → Historial de versions: l’app desa una còpia cada 10 minuts mentre treballes (les 30 darreres) i pots tornar enrere.
+22	Notes amagades i protegides amb PIN, contrasenya o patró (també empremta digital), i si vols xifrades. Es configura a Configuració → Seguretat.
+23	Sincronització i còpia de seguretat
+24	Amb un compte les notes són iguals al telèfon, la tauleta i l’ordinador. A més, pots desar còpies de seguretat automàtiques al dispositiu o exportar-ho tot a un fitxer.
+25	Prestar l’app
+26	Un amic pot fer servir l’app amb el seu compte: les notes queden separades, però ocupen espai al servidor de l’app. Si no, a Configuració → Compte → «Fes servir el teu servidor», connecta un projecte gratuït de Supabase seu seguint els tres passos (l’script de configuració es copia amb un toc). Sense compte l’app funciona igualment, només en aquell dispositiu.
+27	A l’app d’Android el que escrius a mà es llegeix en segon pla i es troba amb la cerca de notes, també des de l’ordinador. La primera vegada baixa el reconeixedor (uns 20 MB). A Configuració → Llapis i escriptura en veus l’estat, el pots provar i fer rellegir totes les notes.
+28	Aparença i configuració
+29	Temes
+30	El tema base és en escala de grisos. Hi ha temes neutres (clar, fosc, blanc, grafit, negre, alt contrast) i de colors, i «El teu tema»: tria amb el selector o amb el codi hexadecimal el color del fons, els panells, el text, els botons i les icones.
+31	Fa els colors més càlids amb quatre intensitats, també només al vespre (20–7). No canvia les notes.
+32	La primera vegada que obres l’app cada dia, una frase breu sobre l’estudi. Es desactiva a Configuració → Aparença.
+33	Dividides en Personalitza, Les teves dades i Ajuda, amb una cerca a dalt per trobar de seguida una opció. Les opcions menys usades estan plegades a «Més opcions».
+34	el fitxer no sembla un PDF vàlid
+35	Llegint el text… {0}/{1}
+36	Capa 1
+37	Bolígraf
+38	Cinta (tapar i destapar)
+39	Punter làser
+40	Llaç (seleccionar)
+41	Canvia a la goma
+42	Canvia al llaç
+43	Canvia al retolador fluorescent
+44	Desfés l’última acció
+45	Torna a l’eina anterior
+46	Apunts
+47	Presentacions
+48	Pàgina {0} de {1}…
+49	Diapositiva {0} de {1}…
+50	no s’ha trobat cap pàgina al fitxer
+51	Color llis
+52	Ratlles
+53	Pics
+54	Quadres
+55	Posta de sol
+56	Oceà
+57	Bosc
+58	Paper
+59	Nit
+60	Pell
+61	En blanc
+62	Punts
+63	Mil·limetrat
+64	Pentagrama
+65	Cornell
+66	Tasques
+67	Hàbits
+68	Horari
+69	Agenda del dia
+70	Setmana
+71	Camp de futbol
+72	Mètode McKinsey
+73	Universitat de Tòquio
+74	Ivori
+75	Préssec
+76	Lila
+77	Blau cel
+78	Menta
+79	Gris clar
+80	Gris fosc
+81	Blau nit
+82	Pissarra
+83	Bordeus
+84	Quadrícula de 5 mm
+85	Quadrícula de 4 mm (petita)
+86	Quadrícula de 10 mm (gran)
+87	Ratlles de 8 mm amb marge
+88	Punts de 5 mm
+89	Quadrícula sobre negre
+90	Universitat de Tòquio (línies de punts)
+91	Pàgina infinita
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Carta
+99	Legal
+100	Executiu
+101	Tabloide
+102	Quadrat
+103	Presentació 16:9
+104	Presentació 4:3
+105	Personalitzat
+106	Pas a pas: avui també compta.
+107	No cal ser perfecte, cal ser constant.
+108	El que estudies avui és un regal per al tu de demà.
+109	Vint-i-cinc minuts de concentració valen més que tres hores de distracció.
+110	Cada pàgina entesa és una pàgina que es queda.
+111	Els errors són la manera com s’aprèn de debò.
+112	Comença pel més difícil: la resta semblarà fàcil.
+113	La motivació et fa començar, l’hàbit et fa continuar.
+114	Explica-ho amb les teves paraules: és la millor manera d’entendre.
+115	Una pausa ben feta forma part de l’estudi.
+116	No et comparis amb els altres: compara’t amb el tu d’ahir.
+117	Petits progressos cada dia donen grans resultats.
+118	Si una cosa sembla impossible, divideix-la en trossos més petits.
+119	Repassar avui és oblidar menys demà.
+120	La curiositat és el millor motor per aprendre.
+121	Fes avui el que el tu de demà t’agrairà.
+122	Concentra’t en una sola cosa: el cervell t’ho agraeix.
+123	Estudiar no és omplir un gerro, és encendre un foc.
+124	Qui fa preguntes aprèn el doble.
+125	Dibuixa, fes esquemes, pinta: la memòria estima les imatges.
+126	El secret per avançar és començar.
+127	Fins i tot deu minuts són millor que res.
+128	Tot expert ha estat abans principiant.
+129	Creu en la feina d’avui: els resultats arribaran.
+130	Deixa el telèfon de banda mitja hora: veuràs la diferència.
+131	Dormir bé forma part de la preparació.
+132	Entendre és millor que memoritzar.
+133	L’esforç d’avui és la seguretat de demà a l’examen.
+134	Rellegeix els teus apunts com si els haguessis d’explicar a un amic.
+135	Celebra també les petites victòries.
+136	Cada vegada que surts de l’app
+137	Al cap de 30 segons
+138	Al cap d’1 minut
+139	Al cap de 5 minuts

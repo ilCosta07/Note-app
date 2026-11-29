@@ -1,0 +1,4 @@
+0	1 subcarpeta
+1	{0} subcarpetes
+2	 i 
+3	El que conté ({0}) passa {1}: no s’elimina cap nota.

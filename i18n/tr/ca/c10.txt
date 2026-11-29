@@ -1,0 +1,7 @@
+0	Gruix:
+2	y
+3	 kB
+4	 MB
+6	Atenció:
+8	min
+11	Tema:

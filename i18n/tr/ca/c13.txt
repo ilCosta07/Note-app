@@ -1,0 +1,4 @@
+0	1 secció
+1	{0} seccions
+2	Canvia el nom de «{0}»
+3	Sense adreça, l’enllaç porta a la nota copiada: «{0}».
