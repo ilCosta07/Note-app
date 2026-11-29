@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, BookOpen, Grid3x3, ImagePlus, Layers, LayoutGrid, Maximize2, PanelLeft, Redo2, Ruler, Search, Timer as TimerIcon, Triangle, Undo2, ZoomIn } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, ChartSpline, Grid3x3, Hand, ImagePlus, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn } from 'lucide-react';
 import { DEFAULT_BAR, TOOL_GROUPS, setBar, useBar, type BarPos } from '../toolbar';
 
 /** Half a circle with a centre mark, drawn like the other line icons. */
@@ -8,7 +8,8 @@ export function ProtractorIcon({ size = 19 }: { size?: number }) {
 
 /** The icon of each tool, the same in the bar, in "Altro" and in Settings. */
 export const TOOL_ICONS: Record<string, React.ReactNode> = {
-  undo: <Undo2 size={19} />, redo: <Redo2 size={19} />, zoom: <Search size={19} />,
+  finger: <Hand size={19} />, search: <Search size={19} />, link: <Link2 size={19} />, plane: <ChartSpline size={19} />, signature: <Signature size={19} />,
+  undo: <Undo2 size={19} />, redo: <Redo2 size={19} />, zoom: <ScanSearch size={19} />,
   pages: <PanelLeft size={19} />, grid: <LayoutGrid size={19} />, paper: <Grid3x3 size={19} />, layers: <Layers size={19} />, extend: <Maximize2 size={19} />,
   insert: <ImagePlus size={19} />,
   ruler: <Ruler size={19} />, square: <Triangle size={19} />, protractor: <ProtractorIcon />,
@@ -22,17 +23,17 @@ export default function ToolbarSettings() {
   const all = TOOL_GROUPS.flatMap((g) => g.tools);
   return (
     <>
-      <section>
+      <section className="set-card">
         <h2>Posizione</h2>
-        <div className="seg">
+        <div className="seg full">
           {(['top', 'bottom', 'left', 'right'] as BarPos[]).map((p) => (
             <button key={p} className={pos === p ? 'on' : ''} onClick={() => setBar({ pos: p })}>{{ top: 'Sopra', bottom: 'Sotto', left: 'Sinistra', right: 'Destra' }[p]}</button>
           ))}
         </div>
       </section>
-      <section>
+      <section className="set-card">
         <h2>Nella barra</h2>
-        <p className="muted small">Questi strumenti sono sempre a portata di mano, in quest'ordine. Gli altri restano nel menu “Altro” (⋯) della nota. Vale solo su questo dispositivo.</p>
+        <p className="set-hint">Sempre a portata di mano, in quest’ordine. Il resto è in “Altro” (⋯). Vale solo su questo dispositivo.</p>
         <div className="more-list">
           {bar.map((id) => all.find((t) => t.id === id)).filter(Boolean).map((t) => (
             <div key={t!.id} className="cust-row">
@@ -43,26 +44,29 @@ export default function ToolbarSettings() {
               <input type="checkbox" className="switch" checked aria-label={`Togli ${t!.label} dalla barra`} onChange={() => setBar({ items: bar.filter((x) => x !== t!.id) })} />
             </div>
           ))}
-          {!bar.length && <p className="muted small">La barra è vuota: resta solo “Altro”.</p>}
+          {!bar.length && <p className="set-hint">La barra è vuota: resta solo “Altro”.</p>}
         </div>
       </section>
-      {TOOL_GROUPS.map((g) => {
-        const rest = g.tools.filter((t) => !bar.includes(t.id));
-        return rest.length ? (
-          <section key={g.name}>
-            <h2>{g.name}</h2>
-            <div className="more-list">
-              {rest.map((t) => (
-                <div key={t.id} className="cust-row">
-                  <span className="more-ic">{TOOL_ICONS[t.id]}</span>
-                  <span className="cust-label">{t.label}</span>
-                  <input type="checkbox" className="switch" checked={false} aria-label={`Aggiungi ${t.label} alla barra`} onChange={() => setBar({ items: [...bar, t.id] })} />
-                </div>
-              ))}
+      <section className="set-card">
+        <h2>Da aggiungere</h2>
+        {TOOL_GROUPS.map((g) => {
+          const rest = g.tools.filter((t) => !bar.includes(t.id));
+          return rest.length ? (
+            <div key={g.name}>
+              <p className="set-sub">{g.name}</p>
+              <div className="more-list">
+                {rest.map((t) => (
+                  <div key={t.id} className="cust-row">
+                    <span className="more-ic">{TOOL_ICONS[t.id]}</span>
+                    <span className="cust-label">{t.label}</span>
+                    <input type="checkbox" className="switch" checked={false} aria-label={`Aggiungi ${t.label} alla barra`} onChange={() => setBar({ items: [...bar, t.id] })} />
+                  </div>
+                ))}
+              </div>
             </div>
-          </section>
-        ) : null;
-      })}
+          ) : null;
+        })}
+      </section>
       <button className="text-btn" onClick={() => setBar({ items: DEFAULT_BAR, pos: 'top' })}>Ripristina la barra predefinita</button>
     </>
   );

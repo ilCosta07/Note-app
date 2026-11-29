@@ -19,3 +19,36 @@ export function KindIcon({ kind, ...props }: { kind: Kind } & LucideProps) {
   const I = MAP[kind];
   return <I strokeWidth={1.75} {...props} />;
 }
+
+/**
+ * A small drawing of the real tool for the pen case: each kind has its own shape,
+ * the tip and the band show the ink colour, so pens are told apart at a glance.
+ * Drawn pointing up (60 tall, 24 wide).
+ */
+export function PenArt({ kind, color }: { kind: Kind; color: string }) {
+  const c = color === 'ink' ? 'var(--text)' : color || 'var(--text)';
+  const body = 'var(--pen-body)', edge = 'var(--pen-edge)', metal = '#b9bec7';
+  const barrel = (fill = body, y = 20) => <rect x={5} y={y} width={14} height={60 - y + 4} rx={3} fill={fill} stroke={edge} strokeWidth={1} />;
+  const band = (y = 26) => <rect x={5} y={y} width={14} height={5} fill={c} />;
+  const svg = (children: React.ReactNode) => <svg className="pen-art" width={24} height={60} viewBox="0 0 24 60" aria-hidden>{children}</svg>;
+  switch (kind) {
+    case 'pen': return svg(<>{barrel()}{band()}<path d="M5.5 20 L18.5 20 L13.2 7 L10.8 7 Z" fill={body} stroke={edge} /><path d="M10.8 7 L13.2 7 L12 2 Z" fill={c} /></>);
+    case 'fountain': return svg(<>{barrel()}{band(30)}<path d="M6 20 L18 20 L12 2 Z" fill={metal} stroke={edge} /><path d="M12 8 L12 18" stroke={edge} /><circle cx={12} cy={15} r={1.3} fill={edge} /><path d="M10.6 6 L13.4 6 L12 2 Z" fill={c} /></>);
+    case 'calligraphy': return svg(<>{barrel()}{band(30)}<path d="M6 20 L18 20 L16 6 L8 8 Z" fill={metal} stroke={edge} /><path d="M8 8 L16 6" stroke={c} strokeWidth={3} strokeLinecap="round" /></>);
+    case 'brush': return svg(<>{barrel(body, 26)}<rect x={6} y={18} width={12} height={9} fill={metal} stroke={edge} /><path d="M6.5 18 C6.5 10 12 2 12 2 C12 2 17.5 10 17.5 18 Z" fill={c} stroke={edge} strokeWidth={0.6} /></>);
+    case 'marker': return svg(<>{barrel(body, 16)}{band(22)}<path d="M7 16 L17 16 L15.5 6 L8.5 6 Z" fill={body} stroke={edge} /><path d="M9 6 L15 6 L14 2.5 L10 2.5 Z" fill={c} /></>);
+    case 'pencil': return svg(<>{barrel(c)}<path d="M5 20 L19 20 L12 4 Z" fill="#ecc994" stroke={edge} /><path d="M10.2 8.2 L13.8 8.2 L12 4 Z" fill="#555" /><rect x={5} y={54} width={14} height={6} fill="#e7a1a8" /></>);
+    case 'highlighter': return svg(<>{barrel(`color-mix(in srgb, ${c} 55%, ${body})`, 18)}<path d="M5 18 L19 18 L19 9 L5 13 Z" fill={body} stroke={edge} /><path d="M7 12.5 L17 9.5 L17 5 L7 9 Z" fill={c} opacity={0.9} /></>);
+    case 'tape': return svg(<><circle cx={12} cy={34} r={10} fill={c} stroke={edge} /><circle cx={12} cy={34} r={4} fill={body} stroke={edge} /><path d="M2 34 L2 14 L9 14" fill="none" stroke={c} strokeWidth={4} /></>);
+    case 'laser': return svg(<>{barrel('#3a3d44', 14)}<circle cx={12} cy={8} r={4.5} fill="#ff2b2b" opacity={0.35} /><circle cx={12} cy={8} r={2.2} fill="#ff2b2b" /><rect x={9} y={24} width={6} height={4} rx={1} fill="#ff2b2b" /></>);
+    case 'eraser': return svg(<><rect x={4} y={10} width={16} height={22} rx={3} fill="#f3f3f3" stroke={edge} /><rect x={4} y={28} width={16} height={32} rx={2} fill="#7aa7e0" stroke={edge} /></>);
+    case 'lasso': return <span className="pen-art icon-art"><Lasso size={22} strokeWidth={1.75} /></span>;
+  }
+}
+
+/** Size of the tool as a dot (bigger dot = thicker line), in the ink colour. */
+export function SizeDot({ mm, color, eraser }: { mm: number; color: string; eraser?: boolean }) {
+  const d = Math.max(3, Math.min(16, 3 + Math.log(mm / 0.1) / Math.log(200) * 13));
+  const c = color === 'ink' || !color ? 'var(--text)' : color;
+  return <span className="size-dot" style={{ width: d, height: d, ...(eraser ? { border: '1.5px solid var(--muted)' } : { background: c }) }} />;
+}

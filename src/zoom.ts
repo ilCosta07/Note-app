@@ -23,3 +23,14 @@ export function useZoomPrefs() {
 }
 export const MIN_ZOOM = 0.1, MAX_ZOOM = 16;
 export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100));
+
+/**
+ * While a pinch is under way (and until the pages are laid out at the new zoom) the pages
+ * must not redraw: they are a picture being enlarged. When it ends, 'ink-relayout' tells them
+ * to draw again, once, at the final zoom and position.
+ */
+export const zoomGate = { busy: false };
+export function releaseZoomGate() {
+  zoomGate.busy = false;
+  dispatchEvent(new Event('ink-relayout'));
+}

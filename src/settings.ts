@@ -1,16 +1,46 @@
 // Per-device settings (theme and PIN are deliberately not synced).
-export type Theme = 'system' | 'light' | 'dark' | 'paper' | 'night' | 'green' | 'graphite' | 'lavender' | 'sand';
-export const THEMES: { id: Theme; label: string; colors: [string, string, string] }[] = [
-  { id: 'system', label: 'Automatico', colors: ['#f7f7f8', '#141518', '#1f6feb'] },
-  { id: 'light', label: 'Chiaro', colors: ['#f7f7f8', '#ffffff', '#1f6feb'] },
-  { id: 'dark', label: 'Scuro', colors: ['#141518', '#1d1f23', '#5b9bff'] },
-  { id: 'paper', label: 'Carta', colors: ['#f3ecdd', '#fbf6ea', '#9a5b2e'] },
-  { id: 'night', label: 'Notte blu', colors: ['#0f1730', '#17213f', '#f2c14e'] },
-  { id: 'green', label: 'Verde', colors: ['#eef5ef', '#ffffff', '#2f8f5b'] },
-  { id: 'graphite', label: 'Grafite', colors: ['#1b1b1b', '#262626', '#e0e0e0'] },
-  { id: 'lavender', label: 'Lavanda', colors: ['#f3f0fa', '#ffffff', '#7b5cc7'] },
-  { id: 'sand', label: 'Sabbia', colors: ['#2a241d', '#332c23', '#e0a85c'] },
+
+// ---- themes ----
+// A theme is a few colours, one per group of elements; the rest (secondary text, borders,
+// text on buttons) is worked out from them so every combination stays readable.
+export interface ThemeColors {
+  dark: boolean;
+  /** Background of the screens. */ bg: string;
+  /** Panels, cards, menus, bars. */ surface: string;
+  /** Text. */ text: string;
+  /** Buttons, selections, switches. */ accent: string;
+  /** Icons of the buttons. */ icon: string;
+  /** Lines between elements (optional: worked out when missing). */ border?: string;
+}
+export type Theme = string;
+export interface ThemeDef extends ThemeColors { id: Theme; label: string; group: 'neutri' | 'colori' }
+const T = (id: string, label: string, group: ThemeDef['group'], dark: boolean, bg: string, surface: string, text: string, accent: string, icon = text): ThemeDef =>
+  ({ id, label, group, dark, bg, surface, text, accent, icon });
+const NEUTRAL_LIGHT = T('light', 'Chiaro', 'neutri', false, '#f4f4f5', '#ffffff', '#1d1d1f', '#3a3a3c', '#3a3a3c');
+const NEUTRAL_DARK = T('dark', 'Scuro', 'neutri', true, '#121212', '#1e1e1f', '#ececec', '#d4d4d6', '#d4d4d6');
+export const THEMES: ThemeDef[] = [
+  { ...NEUTRAL_LIGHT, id: 'system', label: 'Automatico' },
+  NEUTRAL_LIGHT,
+  NEUTRAL_DARK,
+  T('white', 'Bianco', 'neutri', false, '#ffffff', '#f6f6f7', '#111111', '#111111', '#111111'),
+  T('graphite', 'Grafite', 'neutri', true, '#1b1b1b', '#262626', '#ececec', '#e0e0e0'),
+  T('black', 'Nero', 'neutri', true, '#000000', '#111111', '#f2f2f2', '#ffffff'),
+  T('contrast', 'Alto contrasto', 'neutri', false, '#ffffff', '#ffffff', '#000000', '#0040c0', '#000000'),
+  T('blue', 'Blu', 'colori', false, '#f7f7f8', '#ffffff', '#1c1d21', '#1f6feb', '#3d4250'),
+  T('bluedark', 'Blu scuro', 'colori', true, '#141518', '#1d1f23', '#e8e9ec', '#5b9bff', '#b9c3d6'),
+  T('paper', 'Carta', 'colori', false, '#f3ecdd', '#fbf6ea', '#3b2f23', '#9a5b2e'),
+  T('green', 'Verde', 'colori', false, '#eef5ef', '#ffffff', '#1d2b22', '#2f8f5b'),
+  T('mint', 'Menta', 'colori', false, '#e9f7f3', '#ffffff', '#14302a', '#139a7c'),
+  T('lavender', 'Lavanda', 'colori', false, '#f3f0fa', '#ffffff', '#26203a', '#7b5cc7'),
+  T('rose', 'Rosa', 'colori', false, '#fbf0f3', '#ffffff', '#3a1f28', '#c2416b'),
+  T('sunset', 'Tramonto', 'colori', false, '#fdf1e7', '#ffffff', '#3a2416', '#e0662d'),
+  T('night', 'Notte blu', 'colori', true, '#0f1730', '#17213f', '#e8ecf8', '#f2c14e'),
+  T('ocean', 'Oceano', 'colori', true, '#0b2027', '#123039', '#e3f2f5', '#3cc6d6'),
+  T('forest', 'Bosco', 'colori', true, '#121c16', '#1a271f', '#e4efe7', '#7ccf8e'),
+  T('sand', 'Sabbia', 'colori', true, '#2a241d', '#332c23', '#f1e6d6', '#e0a85c'),
+  T('wine', 'Vinaccia', 'colori', true, '#1f1216', '#2b1a20', '#f3e4e8', '#e57a9a'),
 ];
+export const CUSTOM_DEFAULT: ThemeColors = { dark: false, bg: '#f4f4f5', surface: '#ffffff', text: '#1d1d1f', accent: '#f2c14e', icon: '#c62828' };
 
 const get = (k: string) => {
   try { return localStorage.getItem(k); } catch { return null; }
@@ -19,13 +49,67 @@ const set = (k: string, v: string | null) => {
   try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* ignore */ }
 };
 
-export const getTheme = (): Theme => (get('theme') as Theme) || 'system';
+export const getTheme = (): Theme => {
+  const t = get('theme') || 'system';
+  return t === 'custom' || THEMES.some((x) => x.id === t) ? t : 'system';
+};
 export const setTheme = (t: Theme) => { set('theme', t); applyTheme(); };
+export const getCustomTheme = (): ThemeColors => { try { return { ...CUSTOM_DEFAULT, ...JSON.parse(get('customTheme') || '{}') }; } catch { return CUSTOM_DEFAULT; } };
+export const setCustomTheme = (c: ThemeColors) => { set('customTheme', JSON.stringify(c)); applyTheme(); };
+
+// colour helpers
+const rgb = (h: string) => { const n = parseInt(h.replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const hex = (c: number[]) => '#' + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+export const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+export const luminance = (h: string) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** Text colour that reads well on the given background. */
+export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+export const onColor = (h: string) => (luminance(h) > 0.4 ? '#111111' : '#ffffff');
+export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+
+/** The colours of a theme (the automatic one follows the system's light / dark setting). */
+export function themeColors(t: Theme = getTheme()): ThemeColors {
+  if (t === 'custom') return getCustomTheme();
+  if (t === 'system') return matchMedia('(prefers-color-scheme: dark)').matches ? NEUTRAL_DARK : NEUTRAL_LIGHT;
+  return THEMES.find((x) => x.id === t) ?? NEUTRAL_LIGHT;
+}
 
 export function applyTheme() {
-  const t = getTheme();
-  if (t === 'system') document.documentElement.removeAttribute('data-theme');
-  else document.documentElement.setAttribute('data-theme', t);
+  const c = themeColors();
+  const el = document.documentElement;
+  // Light / dark decides the note colours, paper lines and code colours (in the style sheet).
+  el.setAttribute('data-theme', c.dark ? 'dark' : 'light');
+  el.toggleAttribute('data-dark', c.dark);
+  const v: Record<string, string> = {
+    '--bg': c.bg, '--surface': c.surface, '--text': c.text,
+    '--muted': mix(c.text, c.bg, 0.42),
+    '--border': c.border ?? mix(c.text, c.bg, c.dark ? 0.84 : 0.88),
+    '--accent': c.accent, '--accent-text': onColor(c.accent), '--icon': c.icon,
+    // Accent used as text colour (links, text buttons): darkened / lightened if it would be hard to read.
+    '--accent-ink': contrast(c.accent, c.surface) >= 3 ? c.accent : mix(c.accent, c.text, 0.55),
+  };
+  for (const [k, x] of Object.entries(v)) el.style.setProperty(k, x);
+  el.style.colorScheme = c.dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.bg);
+}
+if (typeof window !== 'undefined') matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => getTheme() === 'system' && applyTheme());
+
+// ---- blue-light filter ----
+export interface BlueLight { level: number; evening: boolean }
+export const BLUE_LEVELS = ['Spento', 'Leggero', 'Medio', 'Forte', 'Molto forte'];
+export const getBlueLight = (): BlueLight => { try { return { level: 0, evening: false, ...JSON.parse(get('blueLight') || '{}') }; } catch { return { level: 0, evening: false }; } };
+export const setBlueLight = (b: BlueLight) => { set('blueLight', JSON.stringify(b)); applyBlueLight(); };
+let blueTimer = 0;
+/** A warm, see-through layer over the whole app (it never changes the notes themselves). */
+export function applyBlueLight() {
+  const b = getBlueLight();
+  const h = new Date().getHours();
+  const on = b.level > 0 && (!b.evening || h >= 20 || h < 7);
+  let el = document.getElementById('bluelight');
+  if (!el) { el = document.createElement('div'); el.id = 'bluelight'; document.body.appendChild(el); }
+  el.style.opacity = on ? String([0, 0.1, 0.18, 0.26, 0.34][b.level] ?? 0) : '0';
+  clearInterval(blueTimer);
+  if (b.level > 0 && b.evening) blueTimer = window.setInterval(applyBlueLight, 60000);
 }
 
 async function sha256(s: string) {

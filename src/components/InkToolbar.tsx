@@ -2,30 +2,34 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
-import type { InkBlock } from '../db';
+import type { InkBlock, PageItem } from '../db';
 import { getZoomPrefs, setZoomPrefs, useZoomPrefs } from '../zoom';
 import {
-  addTool, PRESSURE_KINDS, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
+  addTool, drawStroke, getSPenMode, getTools, setSPenMode, toolUnits, type DrawKind, PRESSURE_KINDS, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
   setTools, SPEN_ACTIONS, updateCase, updateTool, useTools, type Kind, type PenCase, type PenTool,
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
-import { KindIcon } from './icons';
+import { KindIcon, PenArt, SizeDot } from './icons';
+import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
 import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
+import { newPlane, niceStep, planeDataUrl } from '../plane';
+import { getSignature, useSignature } from '../signature';
+import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
 import { isVideo, linkClipboard, normalizeUrl, setLinkClipboard } from '../links';
-import { Globe, Link2 } from 'lucide-react';
+import { ChartSpline, Check, Globe, Link2, Search, Signature } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
-import { ask, choose, confirmAsk, notify } from '../dialogs';
+import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 
 interface Props {
   sheet: InkBlock | null;
@@ -44,7 +48,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
@@ -78,13 +82,16 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       if (i === null) return;
       setTools({ fingerDraws: i === 1 });
       try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-      void notify('Puoi cambiarlo quando vuoi dal primo pulsante del portapenne (penna o mano).');
+      void notify('Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano).');
     }, 600);
     return () => clearTimeout(t);
   }, []);
   const [open, setOpen] = useState<Sheet>('none');
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
+  // "Dati" on a cartesian plane opens its table here.
+  const [planeId, setPlaneId] = useState<string | null>(null);
+  useEffect(() => { const f = (e: Event) => { setPlaneId((e as CustomEvent).detail); setOpen('planeData'); }; addEventListener('plane-edit', f); return () => removeEventListener('plane-edit', f); }, []);
   const { items: bar, pos } = useBar();
   const ruler = useRuler();
   const rulerOn = ruler.on && ruler.kind === 'ruler';
@@ -98,7 +105,18 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     return () => removeEventListener('toolbar-toggle', t);
   }, []);
   // Everything the bar can show. What is not on the bar is in "Altro" (more).
+  const fingerToggle = () => {
+    const on = !getTools().fingerDraws;
+    setTools({ fingerDraws: on });
+    try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
+    toast(on ? 'Ora scrivi anche col dito' : 'Ora il dito scorre la pagina: scrivi con la penna');
+  };
   const items: BarItem[] = [
+    { id: 'finger', label: st.fingerDraws ? 'Il dito scrive (tocca per scorrere col dito)' : 'Il dito scorre (tocca per scrivere col dito)', icon: st.fingerDraws ? <Hand size={19} /> : <PenLineIcon size={19} />, run: fingerToggle, on: st.fingerDraws, show: true },
+    { id: 'search', label: 'Cerca uno strumento', icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
+    { id: 'link', label: 'Link', icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
+    { id: 'plane', label: 'Piano cartesiano', icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'signature', label: 'Firma', icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
     { id: 'undo', label: 'Annulla', icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
     { id: 'redo', label: 'Ripeti', icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
     { id: 'zoom', label: 'Zoom', icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
@@ -155,7 +173,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
+              <b>{open === 'planeData' ? 'Dati del grafico' : open === 'search' ? 'Cerca uno strumento' : open === 'link' ? 'Link' : open === 'plane' ? 'Piano cartesiano' : open === 'signature' ? 'Firma' : open === 'insert' ? 'Inserisci' : open === 'extend' ? 'Allarga la pagina' : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? 'Portapenne' : open === 'zoom' ? 'Zoom' : open === 'layers' ? 'Livelli' : open === 'more' ? 'Altri strumenti' : 'Pagina e foglio'}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label="Chiudi"><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
@@ -165,6 +183,11 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
+            {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const c = currentCase(); const t = c.tools.find((x) => x.kind === k); if (t) selectTool(t.id); else addTool(k); }} />}
+            {open === 'link' && sheet && <LinkPanel block={sheet} onDone={() => setOpen('none')} />}
+            {open === 'plane' && sheet && <PlanePanel block={sheet} onDone={() => setOpen('none')} />}
+            {open === 'signature' && sheet && <SignaturePanel block={sheet} onDone={() => setOpen('none')} />}
+            {open === 'planeData' && sheet && planeId && <PlaneData block={sheet} id={planeId} onChange={onBlock} />}
             {open === 'more' && (
               <div className="tool-grid">
                 {TOOL_GROUPS.map((g) => {
@@ -258,7 +281,6 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
   return (
     <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }} onPointerDown={(e) => e.stopPropagation()}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title="Trascina"><GripVertical size={16} /></span>
-      <FingerToggle />
       <button className="pc-name" onClick={openCase} title="Portapenne">{pc.name.slice(0, 1).toUpperCase()}</button>
       {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} onClick={() => tap(t)} />)}
       <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title="Aggiungi" aria-label="Aggiungi strumento"><Plus size={18} /></button>
@@ -267,30 +289,12 @@ function PenCaseFloat({ pc, tool, openTool, openCase }: { pc: PenCase; tool: Pen
   );
 }
 
-/** Always in view: does the finger write, or scroll the page? */
-function FingerToggle() {
-  const st = useTools();
-  const [tip, setTip] = useState('');
-  useEffect(() => { if (!tip) return; const t = setTimeout(() => setTip(''), 1800); return () => clearTimeout(t); }, [tip]);
-  const on = st.fingerDraws;
-  return (
-    <span className="finger-wrap">
-      <button className={on ? 'pen-btn finger on' : 'pen-btn finger'} aria-pressed={on} aria-label={on ? 'Il dito scrive: tocca per scorrere col dito' : 'Il dito scorre: tocca per scrivere col dito'}
-        title={on ? 'Il dito scrive' : 'Il dito scorre la pagina'}
-        onClick={() => { setTools({ fingerDraws: !on }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } setTip(!on ? 'Ora scrivi anche col dito' : 'Ora il dito scorre la pagina; scrivi con la penna'); }}>
-        {on ? <Hand size={19} /> : <PenLineIcon size={19} />}
-      </button>
-      {tip && <span className="finger-tip">{tip}</span>}
-    </span>
-  );
-}
-
 function ToolButton({ t, on, onClick }: { t: PenTool; on: boolean; onClick: () => void }) {
   const color = t.color === 'ink' ? 'var(--text)' : t.color;
   return (
-    <button className={on ? 'pen-btn on' : 'pen-btn'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? ' — tocca di nuovo per le opzioni' : ''}`} aria-label={kindLabel(t.kind)}>
-      <KindIcon kind={t.kind} size={19} />
-      {!['eraser', 'lasso', 'laser'].includes(t.kind) && <span className="dot-color" style={{ background: color }} />}
+    <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? ' — tocca di nuovo per le opzioni' : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
+      <PenArt kind={t.kind} color={t.color} />
+      {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} eraser={t.kind === 'eraser'} />}
     </button>
   );
 }
@@ -402,7 +406,36 @@ const pxToSlider = (px: number, eraser: boolean) => { const [a, b] = pxRange(era
 const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(eraser); const px = a * Math.pow(b / a, v / 1000); return px < 10 ? Math.round(px * 10) / 10 : Math.round(px); };
 const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#ffeb3b', '#9e9e9e'];
 
-/** Minimal options for one tool: type, colour, size, pressure. More colours on demand. */
+const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
+  { name: 'Per scrivere', kinds: ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush'] },
+  { name: 'Per evidenziare', kinds: ['highlighter', 'tape'] },
+  { name: 'Altro', kinds: ['eraser', 'lasso', 'laser'] },
+];
+const SHORT: Record<Kind, string> = { pen: 'Sfera', fountain: 'Stilografica', calligraphy: 'Calligrafica', brush: 'Pennello', marker: 'Pennarello', pencil: 'Matita', highlighter: 'Evidenziatore', tape: 'Nastro', laser: 'Laser', lasso: 'Lazo', eraser: 'Gomma' };
+const QUICK_MM = [0.25, 0.4, 0.7, 1.2, 2];
+const QUICK_MM_WIDE = [3, 5, 8, 12, 20];
+
+/** What a line drawn with this tool looks like (colour, thickness, pressure). */
+function StrokePreview({ tool }: { tool: PenTool }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = cv.current!;
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
+    const ctx = c.getContext('2d')!;
+    const k = 1.35; // screen px per page unit, about 100% zoom on a tablet
+    ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+    const W = r.width / k, H = r.height / k;
+    if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
+    const pts: number[] = [];
+    for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(12 + t * (W - 24), H / 2 + Math.sin(t * Math.PI * 2) * H * 0.22, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
+    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, pts }, getComputedStyle(document.body).color);
+  });
+  return <canvas ref={cv} className="stroke-preview" aria-hidden />;
+}
+
+/** Options for one tool: kind, colour, thickness. Pressure, tilt and units under "Altre opzioni". */
 function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) {
   const st = useTools();
   const [more, setMore] = useState(false);
@@ -410,88 +443,112 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const set = (p: Partial<PenTool>) => updateTool({ ...tool, ...p });
   const pickColor = (c: string) => { set({ color: c }); if (c !== 'ink') { rememberColor(c); setHex(c); } };
   const isEraser = tool.kind === 'eraser';
+  const noInk = isEraser || tool.kind === 'lasso' || tool.kind === 'laser';
   const hasPressure = PRESSURE_KINDS.has(tool.kind);
   const screen = tool.sizeMode === 'screen';
+  const wide = isEraser || tool.kind === 'highlighter' || tool.kind === 'tape';
   const max = isEraser ? 50 : 20;
   const swatch = (c: string) => (
     <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c === 'ink' ? 'Automatico' : c} title={c === 'ink' ? 'Automatico (nero / bianco)' : c} onClick={() => pickColor(c)} />
   );
-
   return (
     <div className="opts">
-      <div className="kind-row">
-        {KINDS.map((k) => (
-          <button key={k.id} className={tool.kind === k.id ? 'kind on' : 'kind'} title={k.label} aria-label={k.label}
-            onClick={() => set({ kind: k.id as Kind, pressure: PRESSURE_KINDS.has(k.id) ? (tool.pressure || k.id === 'brush' || k.id === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' })}>
-            <KindIcon kind={k.id} size={20} />
-          </button>
-        ))}
-      </div>
-
-      {isEraser ? (
-        <div className="seg full">
-          <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>Dove passo</button>
-          <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>Tratto intero</button>
+      {!noInk && <StrokePreview tool={tool} />}
+      {KIND_GROUPS.map((g) => (
+        <div key={g.name}>
+          <p className="set-sub">{g.name}</p>
+          <div className="kind-row">
+            {g.kinds.map((k) => (
+              <button key={k} className={tool.kind === k ? 'kind on' : 'kind'} title={kindLabel(k)} aria-label={kindLabel(k)}
+                onClick={() => set({ kind: k, pressure: PRESSURE_KINDS.has(k) ? (tool.pressure || k === 'brush' || k === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' })}>
+                <KindIcon kind={k} size={19} /><small>{SHORT[k]}</small>
+              </button>
+            ))}
+          </div>
         </div>
-      ) : (
-        <>
+      ))}
+
+      {isEraser && (
+        <div>
+          <p className="set-sub">Cosa cancella</p>
+          <div className="seg full">
+            <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>Solo dove passo</button>
+            <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>Il tratto intero</button>
+          </div>
+        </div>
+      )}
+      {!noInk && (
+        <div>
+          <p className="set-sub">Colore</p>
           <div className="sw-row">
             {QUICK.map(swatch)}
             <button className={more ? 'sw more on' : 'sw more'} onClick={() => setMore(!more)} aria-label="Altri colori" title="Altri colori"><Plus size={14} /></button>
           </div>
           {more && (
-            <>
+            <div className="more-colors">
               <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
               <div className="palette">{PALETTE.flat().map(swatch)}</div>
-              {st.recentColors.length > 0 && <div className="sw-row">{st.recentColors.map(swatch)}</div>}
-              <div className="sw-row">
-                <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7}
-                  onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
-                  onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
-              </div>
-            </>
+              {st.recentColors.length > 0 && <><p className="set-sub">Usati di recente</p><div className="sw-row">{st.recentColors.map(swatch)}</div></>}
+              <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label="Codice esadecimale del colore"
+                onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
+                onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
+            </div>
           )}
-        </>
-      )}
-
-      <div className="size-row">
-        <input className="slider" type="range" min={0} max={1000}
-          value={screen ? pxToSlider(tool.px ?? 3, isEraser) : toSlider(tool.mm, max)}
-          onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label="Dimensione" />
-        <span className="size-val">{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</span>
-        <div className="seg mini">
-          <button className={!screen ? 'on' : ''} onClick={() => set({ sizeMode: 'paper' })} title="Dimensione sul foglio: cresce con lo zoom">mm</button>
-          <button className={screen ? 'on' : ''} onClick={() => set({ sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) })} title="Dimensione sullo schermo: uguale a ogni zoom">px</button>
         </div>
-      </div>
-
-      {hasPressure && (
-        <label className="switch-row">
-          <span>Pressione della penna</span>
-          <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
-        </label>
       )}
-      {hasPressure && (
-        <label className="switch-row">
-          <span>Inclinazione della penna <small className="muted">{tiltSupported() ? '(rilevata su questo dispositivo)' : '(non ancora rilevata: prova a scrivere inclinando la penna)'}</small></span>
-          <input type="checkbox" className="switch" checked={!!tool.tilt} onChange={(e) => set({ tilt: e.target.checked })} />
-        </label>
+
+      {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
+        <div>
+          <p className="set-sub">Spessore: <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
+          {!screen && (
+            <div className="size-quick">
+              {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm) => (
+                <button key={mm} className={Math.abs(tool.mm - mm) < 0.01 ? 'on' : ''} onClick={() => set({ mm })} aria-label={fmtMm(mm)} title={fmtMm(mm)}>
+                  <SizeDot mm={mm} color={tool.color} eraser={isEraser} />
+                </button>
+              ))}
+            </div>
+          )}
+          <input className="slider" type="range" min={0} max={1000}
+            value={screen ? pxToSlider(tool.px ?? 3, isEraser) : toSlider(tool.mm, max)}
+            onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label="Spessore" />
+        </div>
+      )}
+
+      {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
+        <More>
+          <label className="opt">
+            <span className="opt-l"><span>Spessore uguale a ogni zoom</span><small>{screen ? 'In pixel sullo schermo' : 'In mm sul foglio: cresce con lo zoom'}</small></span>
+            <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
+          </label>
+          {hasPressure && (
+            <label className="opt">
+              <span className="opt-l"><span>Pressione della penna</span><small>Premendo di più la linea si allarga</small></span>
+              <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
+            </label>
+          )}
+          {hasPressure && (
+            <label className="opt">
+              <span className="opt-l"><span>Inclinazione della penna</span><small>{tiltSupported() ? 'Penna inclinata = tratto più largo' : 'Non ancora rilevata su questo dispositivo'}</small></span>
+              <input type="checkbox" className="switch" checked={!!tool.tilt} onChange={(e) => set({ tilt: e.target.checked })} />
+            </label>
+          )}
+        </More>
       )}
 
       <div className="opts-foot">
         <button className="text-btn" onClick={() => { const c = currentCase(); const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> Duplica</button>
-        {canDelete && <button className="text-btn danger" onClick={() => removeTool(tool.id)}><Trash2 size={15} /> Rimuovi</button>}
+        {canDelete && <button className="text-btn danger" onClick={() => removeTool(tool.id)}><Trash2 size={15} /> Togli dal portapenne</button>}
       </div>
     </div>
   );
 }
 
-function CaseEditor({ pc }: { pc: PenCase }) {
-  const rotate = () => dispatchEvent(new Event('pencase-rotate'));
-  const st = useTools();
-  const [spenSeen, setSpenSeen] = useState<boolean | null>(null);
-  useEffect(() => onSPen((down) => setSpenSeen(down)), []);
+const STAB = [{ id: 0, label: 'Spenta' }, { id: 3, label: 'Leggera' }, { id: 6, label: 'Media' }, { id: 9, label: 'Forte' }];
 
+/** The pen cases: pick one, make a new one; options of the current one, grouped. */
+function CaseEditor({ pc }: { pc: PenCase }) {
+  const st = useTools();
   const choose = (c: PenCase) => setTools({ caseId: c.id, toolId: c.tools[0].id, prevToolId: null });
   const create = async () => {
     const name = await ask('Nome del nuovo portapenne', 'Nuovo portapenne');
@@ -506,35 +563,52 @@ function CaseEditor({ pc }: { pc: PenCase }) {
     const left = st.cases.filter((c) => c.id !== pc.id);
     setTools({ cases: left, caseId: left[0].id, toolId: left[0].tools[0].id, prevToolId: null });
   };
-
+  const stab = st.stabilize ?? 0;
+  const vertical = (() => { try { return JSON.parse(localStorage.getItem('penCaseFloat') || '{}').vertical; } catch { return false; } })();
   return (
-    <>
-      <div className="ink-row wrap">
-        {st.cases.map((c) => <button key={c.id} className={c.id === pc.id ? 'chip on' : 'chip'} onClick={() => choose(c)}>{c.name}</button>)}
-        <button className="chip" onClick={create}><Plus size={14} /> Nuovo</button>
+    <div className="opts">
+      <div>
+        <p className="set-sub">I tuoi portapenne</p>
+        <div className="case-list">
+          {st.cases.map((c) => (
+            <button key={c.id} className={c.id === pc.id ? 'case-row on' : 'case-row'} onClick={() => choose(c)} aria-pressed={c.id === pc.id}>
+              <b>{c.name}</b>
+              <span className="case-dots">{c.tools.filter((t) => !['eraser', 'lasso', 'laser'].includes(t.kind)).slice(0, 8).map((t) => <i key={t.id} style={{ background: t.color === 'ink' ? 'var(--text)' : t.color }} />)}</span>
+              {c.id === pc.id && <Check size={17} />}
+            </button>
+          ))}
+          <button className="case-row add" onClick={create}><Plus size={16} /> Nuovo portapenne</button>
+        </div>
+        <div className="row case-actions">
+          <button className="text-btn" onClick={rename}>Rinomina “{pc.name}”</button>
+          {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>Elimina</button>}
+        </div>
       </div>
-      <div className="row">
-        <button className="btn" onClick={rotate}><RotateCw size={14} /> Verticale / orizzontale</button>
-        <button className="btn" onClick={rename}>Rinomina</button>
-        {st.cases.length > 1 && <button className="btn danger" onClick={remove}>Elimina</button>}
+      <Opt label="Tasto della S Pen" hint={`In “${pc.name}”`}>
+        <select className="select" value={pc.spen} onChange={(e) => updateCase({ ...pc, spen: e.target.value as PenCase['spen'] })}>
+          {SPEN_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+        </select>
+      </Opt>
+      {pc.spen !== 'undo' && pc.spen !== 'previous' && pc.spen !== 'none' && <SPenModeSeg />}
+      <div>
+        <p className="set-sub">Tratto più morbido (stabilizzazione)</p>
+        <Seg full value={STAB.reduce((b, x) => (Math.abs(x.id - stab) < Math.abs(b.id - stab) ? x : b)).id} options={STAB} onChange={(v) => setTools({ stabilize: v })} />
       </div>
+      <Opt label="Disposizione">
+        <Seg value={vertical ? 'v' : 'h'} options={[{ id: 'h', label: 'Orizzontale' }, { id: 'v', label: 'Verticale' }]} onChange={(v) => { if ((v === 'v') !== !!vertical) dispatchEvent(new Event('pencase-rotate')); }} />
+      </Opt>
+    </div>
+  );
+}
 
-      <p className="panel-label">Tasto della S Pen in “{pc.name}”</p>
-      <select className="select" value={pc.spen} onChange={(e) => updateCase({ ...pc, spen: e.target.value as PenCase['spen'] })}>
-        {SPEN_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-      </select>
-      <p className={spenSeen ? 'spen-test ok' : 'spen-test'}>
-        {spenSeen === null ? 'Prova: avvicina la S Pen allo schermo e premi il tasto.' : spenSeen ? 'Tasto premuto: rilevato ✓' : 'Tasto rilasciato: funziona ✓'}
-      </p>
-
-      <p className="panel-label">Stabilizzazione del tratto: <b>{(st.stabilize ?? 0) === 0 ? 'spenta' : st.stabilize}</b></p>
-      <input className="slider" type="range" min={0} max={10} value={st.stabilize ?? 0} onChange={(e) => setTools({ stabilize: +e.target.value })} aria-label="Stabilizzazione" />
-      <p className="muted small">Rende il tratto più morbido e regolare; più è alta, più la linea “segue” la penna con calma.</p>
-      <label className="check-opt">
-        <input type="checkbox" checked={st.fingerDraws} onChange={(e) => setTools({ fingerDraws: e.target.checked })} />
-        Disegna anche col dito (se disattivo, il dito scorre la pagina e scopre il nastro)
-      </label>
-    </>
+/** How the S Pen button switches tool: while held, or one press on / one press off (per device). */
+export function SPenModeSeg() {
+  const [m, setM] = useState(getSPenMode());
+  return (
+    <div className="seg full">
+      <button className={m === 'hold' ? 'on' : ''} onClick={() => { setSPenMode('hold'); setM('hold'); }}>Finché lo tieni premuto</button>
+      <button className={m === 'toggle' ? 'on' : ''} onClick={() => { setSPenMode('toggle'); setM('toggle'); }}>Premi una volta / di nuovo</button>
+    </div>
   );
 }
 
@@ -605,5 +679,204 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addImage(f); }} />
       <p className="muted small">Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.</p>
     </>
+  );
+}
+
+
+// ---- 1.2 tools ----
+
+/** Words people may type for each tool, besides its name. */
+const TOOL_WORDS: Record<string, string> = {
+  finger: 'dito penna palmo scrivere', search: 'cerca trova', undo: 'indietro annulla', redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
+  pages: 'miniature pagine barra laterale', grid: 'griglia riordina pagine', paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
+  extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
+  plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
+  protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
+};
+
+/** Type the name of what you need: tools of the bar, pens and actions. */
+function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  const [q, setQ] = useState('');
+  const t = q.trim().toLowerCase();
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const match = (text: string) => !t || norm(text).includes(norm(t));
+  const tools = items.filter((it) => it.show && it.id !== 'search' && match(`${it.label} ${toolInfo(it.id)?.short ?? ''} ${TOOL_WORDS[it.id] ?? ''}`));
+  const kinds = KINDS.filter((k) => match(`${k.label} ${SHORT[k.id]} penna strumento`));
+  return (
+    <div className="opts">
+      <input className="search" autoFocus placeholder="Es. gomma, righello, grafico…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Nome dello strumento" />
+      <div className="search-res">
+        {tools.map((it) => (
+          <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
+            <span className="more-ic">{TOOL_ICONS[it.id] ?? it.icon}</span><span>{toolInfo(it.id)?.label ?? it.label}</span><small>{toolInfo(it.id)?.group}</small>
+          </button>
+        ))}
+        {kinds.map((k) => (
+          <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
+            <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>Portapenne</small>
+          </button>
+        ))}
+        {!tools.length && !kinds.length && <p className="set-hint">Nessuno strumento con questo nome.</p>}
+      </div>
+    </div>
+  );
+}
+
+function useCurrentPageId(block: InkBlock) {
+  const { page: i } = useCurrentPage(block.id);
+  return block.pages[Math.min(i, block.pages.length - 1)].id;
+}
+const nid = () => Math.random().toString(36).slice(2, 10);
+
+const LINK_STYLES: { id: NonNullable<PageItem['linkStyle']>; label: string; hint: string }[] = [
+  { id: 'card', label: 'Anteprima', hint: 'Titolo, riassunto e immagine (come Wikipedia)' },
+  { id: 'button', label: 'Pulsante', hint: 'Un pulsante con il tuo testo' },
+  { id: 'short', label: 'Link breve', hint: 'Solo il testo, sottolineato' },
+  { id: 'full', label: 'Link esteso', hint: 'L’indirizzo completo' },
+];
+
+/** A link on the page: to a site, a video or another note, in one of four looks. */
+function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
+  const pageId = useCurrentPageId(block);
+  const [url, setUrl] = useState('');
+  const [text, setText] = useState('');
+  const [style, setStyle] = useState<NonNullable<PageItem['linkStyle']>>('button');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const toNote = !url && !!linkClipboard;
+  const insert = async () => {
+    setErr('');
+    const u = url.trim() ? normalizeUrl(url.trim()) : '';
+    if (!u && !linkClipboard) { setErr('Scrivi un indirizzo, oppure copia prima il collegamento a una nota.'); return; }
+    let label = text.trim() || (u ? (isVideo(u) ? 'Guarda il video' : u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) : linkClipboard!.label);
+    let desc: string | undefined, thumb: string | undefined;
+    if (style === 'card' && u) {
+      setBusy(true);
+      try {
+        const { linkPreview } = await import('./WebSnapshot');
+        const pv = await linkPreview(u);
+        if (!text.trim()) label = pv.title; desc = pv.desc; thumb = pv.thumb;
+      } catch { /* no preview: the card shows just the title */ }
+      setBusy(false);
+    }
+    const w = style === 'card' ? 320 : style === 'full' ? 300 : 200;
+    const item: PageItem = { id: nid(), type: 'link', ...(u ? { url: u } : { target: linkClipboard!.target }), text: label, linkStyle: style, desc, thumb, x: 0, y: 0, w, h: style === 'card' ? 110 : 44 };
+    dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, item } }));
+    onDone();
+  };
+  return (
+    <div className="opts">
+      <input className="search" autoFocus inputMode="url" placeholder={linkClipboard ? `Indirizzo, oppure lascia vuoto per “${linkClipboard.label}”` : 'Indirizzo del sito o del video'} value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Indirizzo" />
+      <input className="search" placeholder={style === 'card' ? 'Titolo (facoltativo: lo prendo dalla pagina)' : 'Testo da mostrare (facoltativo)'} value={text} onChange={(e) => setText(e.target.value)} aria-label="Testo del link" />
+      <div className="link-styles">
+        {LINK_STYLES.map((s) => (
+          <button key={s.id} className={style === s.id ? 'link-style on' : 'link-style'} onClick={() => setStyle(s.id)} aria-pressed={style === s.id}>
+            <span className={`ls-demo ls-${s.id}`}>{s.id === 'card' ? <><i /><span><b>Titolo</b><small>Riassunto…</small></span></> : s.id === 'button' ? 'Apri' : s.id === 'short' ? 'link' : 'sito.it/pagina'}</span>
+            <b>{s.label}</b><small>{s.hint}</small>
+          </button>
+        ))}
+      </div>
+      {toNote && <p className="set-hint">Senza indirizzo, il link porta alla nota copiata: “{linkClipboard!.label}”.</p>}
+      {err && <p className="set-msg">{err}</p>}
+      <button className="btn primary" disabled={busy} onClick={insert}>{busy ? 'Leggo la pagina…' : 'Inserisci il link'}</button>
+    </div>
+  );
+}
+
+/** Empty plane to draw on, or one with a little table of values. */
+function PlanePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
+  const pageId = useCurrentPageId(block);
+  const [quad, setQuad] = useState<1 | 2 | 4>(4);
+  const [data, setData] = useState(false);
+  const insert = () => {
+    const size = quad === 1 ? [300, 260] : quad === 2 ? [380, 220] : [340, 340];
+    const item: PageItem = { id: nid(), type: 'plane', plane: newPlane(quad, data), x: 0, y: 0, w: size[0], h: size[1] };
+    dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, item } }));
+    onDone();
+    if (data) setTimeout(() => dispatchEvent(new CustomEvent('plane-edit', { detail: item.id })), 250);
+  };
+  return (
+    <div className="opts">
+      <div>
+        <p className="set-sub">Quadranti</p>
+        <div className="plane-pick">
+          {([1, 2, 4] as const).map((q) => (
+            <button key={q} className={quad === q ? 'on' : ''} onClick={() => setQuad(q)} aria-pressed={quad === q}>
+              <img alt="" src={planeDataUrl({ id: 'demo', type: 'plane', x: 0, y: 0, w: q === 2 ? 150 : 110, h: q === 2 ? 90 : 110, plane: { ...newPlane(q, false), xMax: 4, yMax: 4, xLabel: '', yLabel: '' } })} />
+              {q === 1 ? '1 quadrante' : q === 2 ? '2 quadranti' : '4 quadranti'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Seg full value={data ? 'd' : 'f'} options={[{ id: 'f', label: 'Libero, per disegnarci' }, { id: 'd', label: 'Con tabella di dati' }]} onChange={(v) => setData(v === 'd')} />
+      <p className="set-hint">{data ? 'Scrivi i valori di x e y in una tabella: i punti compaiono sul grafico. Puoi comunque scriverci sopra con la penna.' : 'Assi e griglia: disegna tu la funzione con la penna.'} Per spostarlo o ingrandirlo usa il lazo.</p>
+      <button className="btn primary" onClick={insert}>Inserisci il piano</button>
+    </div>
+  );
+}
+
+/** The table of a plane: points, axis names and ranges. */
+function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onChange: (b: InkBlock) => void }) {
+  const page = block.pages.find((p) => p.items?.some((x) => x.id === id));
+  const it = page?.items?.find((x) => x.id === id);
+  if (!page || !it?.plane) return <p className="set-hint">Il grafico non c’è più.</p>;
+  const p = it.plane;
+  const set = (np: Partial<typeof p>) => onChange({ ...block, pages: block.pages.map((pg) => (pg.id === page.id ? { ...pg, items: pg.items!.map((x) => (x.id === id ? { ...x, plane: { ...p, ...np } } : x)) } : pg)) });
+  const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return isFinite(n) ? n : 0; };
+  const rows = p.pts.length ? p.pts : [];
+  const fit = () => {
+    if (!p.pts.length) return;
+    const mx = Math.max(...p.pts.map(([x]) => Math.abs(x))), my = Math.max(...p.pts.map(([, y]) => Math.abs(y)));
+    const nice = (v: number) => { const st = niceStep(v || 1, 5); return Math.ceil((v || 1) / st) * st; };
+    const neg = p.pts.some(([x]) => x < 0), negY = p.pts.some(([, y]) => y < 0);
+    set({ xMax: nice(mx), yMax: nice(my), quad: negY ? 4 : neg ? 2 : p.quad });
+  };
+  return (
+    <div className="opts">
+      <div className="plane-table">
+        <div className="pt-head"><input value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label="Nome dell’asse x" /><input value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label="Nome dell’asse y" /><span /></div>
+        {rows.map(([x, y], i) => (
+          <div key={i} className="pt-row">
+            <input inputMode="decimal" defaultValue={String(x).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={`x del punto ${i + 1}`} />
+            <input inputMode="decimal" defaultValue={String(y).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [q[0], num(e.target.value)] : q)) })} aria-label={`y del punto ${i + 1}`} />
+            <button className="icon small" onClick={() => set({ pts: p.pts.filter((_, j) => j !== i) })} aria-label="Togli il punto"><Trash2 size={15} /></button>
+          </div>
+        ))}
+        <button className="text-btn" onClick={() => set({ pts: [...p.pts, [p.pts.length ? p.pts[p.pts.length - 1][0] + 1 : 0, 0]] })}><Plus size={15} /> Aggiungi un punto</button>
+      </div>
+      <label className="opt"><span className="opt-l"><span>Unisci i punti con una linea</span></span><input type="checkbox" className="switch" checked={p.line} onChange={(e) => set({ line: e.target.checked })} /></label>
+      <Opt label="Colore">
+        <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />)}</span>
+      </Opt>
+      <Opt label="Fino a" hint="Valore massimo sugli assi">
+        <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label="Massimo x" /> y <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label="Massimo y" /></span>
+      </Opt>
+      <button className="btn" onClick={fit}>Adatta gli assi ai dati</button>
+    </div>
+  );
+}
+
+/** Put the saved signature on the page (draw it the first time). */
+function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
+  const pageId = useCurrentPageId(block);
+  const sig = useSignature();
+  const [draw, setDraw] = useState(!sig);
+  const place = () => {
+    const s = getSignature();
+    if (!s) return;
+    // About 5 cm wide on the page.
+    const k = 190 / s.w;
+    const strokes = s.strokes.map((st) => ({ ...st, size: st.size * k, pts: st.pts.map((v, i) => (i % 3 === 2 ? v : v * k)) }));
+    dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, strokes, w: s.w * k, h: s.h * k } }));
+    onDone();
+  };
+  if (draw) return <div className="opts"><p className="set-hint">Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.</p><SignaturePad onDone={() => setDraw(false)} /></div>;
+  return (
+    <div className="opts">
+      {sig && <div className="sig-saved"><SignaturePreview sig={sig} height={70} /></div>}
+      <button className="btn primary" onClick={place}>Metti la firma sulla pagina</button>
+      <button className="text-btn" onClick={() => setDraw(true)}>Ridisegna la firma</button>
+      <p className="set-hint">Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.</p>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hasPin } from './settings';
 import { onSecureChange, isUnlocked } from './secure';
 import LockScreen from './components/LockScreen';
+import { quoteOfTheDay } from './quotes';
 import NoteList from './components/NoteList';
 import Editor from './components/Editor';
 import SettingsView from './components/SettingsView';
@@ -11,7 +12,7 @@ import { TimerSheet, TimerWidget } from './components/Timer';
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
   | { name: 'edit'; id: string; secure?: boolean }
-  | { name: 'settings'; section?: string }
+  | { name: 'settings'; section?: string; focus?: string }
   | { name: 'secure' };
 
 const LOCK_AFTER_MS = 60_000;
@@ -20,10 +21,24 @@ const inSecure = (v: View) => v.name === 'secure' || ((v.name === 'list' || v.na
 export default function App() {
   const [locked, setLocked] = useState(hasPin());
   // Screens form a stack: "back" (button or Android back) returns to the previous one.
-  const [stack, setStack] = useState<View[]>([{ name: 'list' }]);
+  // If Android restarted the app a moment ago (e.g. a keyboard was attached), reopen the note that was open.
+  const [stack, setStack] = useState<View[]>(() => {
+    try {
+      const r = JSON.parse(localStorage.getItem('lastScreen') || 'null') as { v: View; at: number } | null;
+      if (r && r.v.name === 'edit' && !r.v.secure && Date.now() - r.at < 15 * 60_000) return [{ name: 'list' }, r.v];
+    } catch { /* ignore */ }
+    return [{ name: 'list' }];
+  });
   const stackRef = useRef(stack);
   stackRef.current = stack;
   const view = stack[stack.length - 1];
+  useEffect(() => {
+    const save = () => { try { localStorage.setItem('lastScreen', JSON.stringify({ v: stackRef.current[stackRef.current.length - 1], at: Date.now() })); } catch { /* ignore */ } };
+    save();
+    const t = setInterval(save, 30_000);
+    document.addEventListener('visibilitychange', save);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', save); };
+  }, [view]);
   const skipPop = useRef(false);
 
   // Optional lock of the whole app (off unless a PIN is set in Settings).
@@ -61,6 +76,11 @@ export default function App() {
   const [sideId, setSideId] = useState<string | null>(null);
   const [split, setSplit] = useState(50);
   const addTab = (id: string) => setTabs((t) => (t.includes(id) ? t : [...t, id].slice(-8)));
+  useEffect(() => {
+    // A note reopened after a restart: back must still return to the list.
+    const top = stackRef.current[stackRef.current.length - 1];
+    if (stackRef.current.length > 1 && top.name === 'edit') { history.pushState({ depth: 1 }, ''); addTab(top.id); }
+  }, []);
 
   const go = (v: View) => {
     history.pushState({ depth: stackRef.current.length }, '');
@@ -132,7 +152,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}</>;
+  return <>{screen()}<TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
 
   function screen() {
 
@@ -150,11 +170,34 @@ export default function App() {
       );
     }
     case 'settings':
-      return <SettingsView key={view.section ?? 'menu'} section={view.section} onBack={back} go={go} />;
+      return <SettingsView key={(view.section ?? 'menu') + (view.focus ?? '')} section={view.section} focus={view.focus} onBack={back} go={go} />;
     case 'secure':
       return <SecureView go={go} onBack={back} />;
     default:
       return <NoteList key={`${view.trash}-${view.secure}-${view.folder}`} trash={!!view.trash} secure={!!view.secure} folder={view.folder ?? null} go={go} onBack={back} />;
   }
   }
+}
+
+/** The first time the app is opened each day: a short sentence about studying (can be turned off in Settings → Aspetto). */
+function DailyQuote() {
+  const [q, setQ] = useState<string | null>(null);
+  useEffect(() => {
+    // Not during the first-launch tour.
+    let tour = false;
+    try { tour = !localStorage.getItem('tourList'); } catch { /* ignore */ }
+    if (tour) return;
+    const t = setTimeout(() => setQ(quoteOfTheDay()), 500);
+    return () => clearTimeout(t);
+  }, []);
+  if (!q) return null;
+  return (
+    <div className="quote-back" onClick={() => setQ(null)}>
+      <div className="quote-card" role="dialog" aria-label="Frase del giorno" onClick={(e) => e.stopPropagation()}>
+        <p className="quote-day">{new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <p className="quote-txt">{q}</p>
+        <button className="btn primary" autoFocus onClick={() => setQ(null)}>Buono studio!</button>
+      </div>
+    </div>
+  );
 }

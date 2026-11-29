@@ -35,6 +35,17 @@ export const choose = (message: string, options: { label: string; hint?: string 
 /** A message with an OK button. */
 export const notify = (message: string) => open({ kind: 'info', message }) as Promise<boolean>;
 
+// ---- short messages that disappear by themselves ----
+let pushToast: ((m: string) => void) | null = null;
+/** A short message at the bottom of the screen, gone after a moment (no button to press). */
+export const toast = (message: string) => pushToast?.(message);
+export function ToastHost() {
+  const [msg, setMsg] = useState<{ m: string; k: number } | null>(null);
+  useEffect(() => { pushToast = (m) => setMsg({ m, k: Date.now() }); return () => { pushToast = null; }; }, []);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2200); return () => clearTimeout(t); }, [msg]);
+  return msg ? <div key={msg.k} className="snack" role="status">{msg.m}</div> : null;
+}
+
 export function DialogHost() {
   const [list, setList] = useState<Req[]>([]);
   useEffect(() => {

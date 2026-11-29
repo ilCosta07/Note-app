@@ -66,7 +66,7 @@ export function setTagMeta(name: string, meta: TagMeta | null) {
 }
 
 export const FOLDER_COLORS = ['#1f6feb', '#e5484d', '#f59e0b', '#3cb371', '#14b8a6', '#8b5cf6', '#ec4899', '#64748b'];
-export const FOLDER_ICONS = ['folder', 'book', 'graduation', 'briefcase', 'flask', 'calculator', 'globe', 'music', 'heart', 'star', 'home', 'pen'] as const;
+// Folder and tag icons: see ICON_GROUPS in components/FolderIcon.tsx.
 /** Ready-made notebook covers (CSS backgrounds). */
 export const COVERS: { id: string; label: string; css: string }[] = [
   { id: 'plain', label: 'Tinta unita', css: 'var(--folder-color)' },

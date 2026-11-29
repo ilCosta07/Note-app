@@ -1,4 +1,5 @@
 // Export a note as PDF (real page sizes, vector ink) or a page as PNG, then share / save it.
+import { planeDataUrl } from './plane';
 import { Capacitor } from '@capacitor/core';
 import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import { stickerSrc } from './stickers';
@@ -208,7 +209,9 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
     const x = cx - (Math.cos(th) * w / 2 - Math.sin(th) * h / 2), y = cy - (Math.sin(th) * w / 2 + Math.cos(th) * h / 2);
     const rotate = degrees(-(it.rot ?? 0));
     if (it.type === 'link') {
-      page.drawText(safe(it.text ?? ''), { x, y: y + h * 0.3, size: Math.min(10, h * 0.5), font, color: rgb(0.12, 0.43, 0.92) });
+      const label = it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? '';
+      page.drawText(safe(label), { x, y: y + h * 0.3, size: Math.min(10, h * 0.5), font, color: rgb(0.12, 0.43, 0.92) });
+      if (it.linkStyle === 'card' && it.desc) page.drawText(safe(it.desc.slice(0, 120)), { x, y: y + h * 0.3 - 11, size: 8, font, color: rgb(0.35, 0.35, 0.35) });
       continue;
     }
     if (it.type === 'sticky') {
@@ -236,6 +239,7 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
     }
     let src = '';
     if (it.type === 'sticker') src = stickerSrc(it.sticker);
+    else if (it.type === 'plane' && it.plane) src = planeDataUrl(it);
     else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
     if (!src) continue;
     const png = await pngOf(src, Math.min(1600, w * 3), Math.min(1600, h * 3));
@@ -351,6 +355,7 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
     } else {
       let src = '';
       if (it.type === 'sticker') src = stickerSrc(it.sticker);
+      else if (it.type === 'plane' && it.plane) src = planeDataUrl(it);
       else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
       if (src) { const img = new Image(); img.src = src; try { await img.decode(); ctx.drawImage(img, 0, 0, it.w, it.h); } catch { /* skip */ } }
     }

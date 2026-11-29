@@ -1,13 +1,14 @@
+import RichText from './RichText';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
-import { clampZoom, getZoomPrefs } from '../zoom';
+import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
 import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 import { notePdf, pagePng, shareFile } from '../exporter';
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
-import { currentCase, getTools, onSPen, selectTool } from '../ink';
+import { currentCase, getTools, onSPen, selectTool, spenSwitch } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
@@ -30,6 +31,15 @@ export interface EditorPaneProps {
   onTab?: (id: string) => void;
   onCloseTab?: (id: string) => void;
   onSplit?: (id: string) => void;
+}
+
+/** The element that scrolls the pages vertically (null = the window). */
+function scrollerOf(el: HTMLElement): HTMLElement | null {
+  for (let e: HTMLElement | null = el; e && e !== document.body; e = e.parentElement) {
+    const oy = getComputedStyle(e).overflowY;
+    if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e;
+  }
+  return null;
 }
 
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
@@ -134,30 +144,35 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   }, [id]);
 
   // S Pen button pressed (reported by the Android app): instant actions run once, here.
-  useEffect(() => onSPen((down) => {
-    const action = currentCase().spen;
-    if (down && (action === 'undo' || action === 'previous')) runSPenAction(action, () => undoRef.current());
-  }), []);
+  useEffect(() => onSPen((down) => spenSwitch(down, () => undoRef.current())), []);
 
   /** Zoom keeping the page point under (cx, cy) on screen where it is. */
-  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number } | null>(null);
+  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean } | null>(null);
   const zoomAt = (z: number, cx = innerWidth / 2, cy = innerHeight / 2, target?: HTMLElement | null) => {
     const nz = clampZoom(z);
+    if (nz === zoomRef.current) return;
     const pages = target ?? document.querySelector<HTMLElement>('.ink-pages');
     const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
     if (pages && inner) {
       const r = inner.getBoundingClientRect();
       anchor.current = { inner, pages, ox: cx - r.left, oy: cy - r.top, cx, cy, k: nz / zoomRef.current };
+      zoomGate.busy = true;
     }
     setZoom(nz);
   };
+  // Runs after the pages got their new size, before the screen is painted: put the anchored point
+  // back under the fingers, drop the temporary enlargement, then let the pages draw once.
   useLayoutEffect(() => {
     const a = anchor.current;
     if (!a) return;
     anchor.current = null;
+    if (a.pinch) { a.inner.style.transform = ''; a.inner.style.transformOrigin = ''; a.inner.style.willChange = ''; }
     const r = a.inner.getBoundingClientRect();
     a.pages.scrollLeft += r.left + a.ox * a.k - a.cx;
-    window.scrollBy(0, r.top + a.oy * a.k - a.cy);
+    const dy = r.top + a.oy * a.k - a.cy;
+    const sc = scrollerOf(a.pages);
+    if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
+    releaseZoomGate();
   }, [zoom]);
 
   const hasNoteG = !!note;
@@ -204,45 +219,69 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     return () => clearTimeout(t);
   }, [freeScroll, hasNoteG]);
 
-  // Two-finger pinch: the pages are scaled with a cheap CSS transform while the fingers move,
-  // then redrawn sharp at the new zoom when they lift. Locked zoom: two fingers just scroll.
+  // Two-finger pinch: while the fingers move, the pages are one picture that is enlarged and moved
+  // with the fingers (cheap, smooth); when they lift, the pages are laid out at the new zoom and
+  // redrawn sharp, with the point that was under the fingers still under them.
   const hasNote = !!note;
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    let g: { d: number; z: number; pages: HTMLElement; inner: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number } | null = null;
+    type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
+      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number };
+    let g: G | null = null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mid = (t: TouchList) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    const paint = () => {
+      if (!g) return;
+      g.raf = 0;
+      // Where the pages are laid out now (the browser may still be scrolling them a little).
+      const sl = g.pages.scrollLeft - g.sl0, st = (g.sc ? g.sc.scrollTop : scrollY) - (g.sc ? g.st0 : g.sy0);
+      const left = g.l0 - sl, top = g.t0 - st;
+      const tx = g.mx - g.px * g.k - left, ty = g.my - g.py * g.k - top;
+      g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
+    };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 2 || getZoomPrefs().locked) return;
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;
-      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      e.preventDefault(); // the browser must not scroll the page while we zoom it
+      const [mx, my] = mid(e.touches);
       const r = inner.getBoundingClientRect();
-      g = { d: dist(e.touches), z: zoomRef.current, pages, inner, ox: cx - r.left, oy: cy - r.top, cx, cy, k: 1 };
-      inner.style.transformOrigin = `${g.ox}px ${g.oy}px`;
-      // Only while the fingers move: the pages become one picture that is just enlarged (fast);
-      // keeping this on all the time made huge zoomed pages run out of graphics memory.
+      const sc = scrollerOf(pages);
+      g = { d: dist(e.touches), z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
+        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0 };
+      zoomGate.busy = true;
+      inner.style.transformOrigin = '0 0';
+      // Only while the fingers move: keeping this on all the time made huge zoomed pages run out of graphics memory.
       inner.style.willChange = 'transform';
     };
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
       e.preventDefault();
       g.k = clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
-      g.inner.style.transform = `scale(${g.k})`;
+      [g.mx, g.my] = mid(e.touches);
+      if (!g.raf) g.raf = requestAnimationFrame(paint);
     };
     const onEnd = (e: TouchEvent) => {
       if (!g || e.touches.length >= 2) return;
       const done = g;
       g = null;
-      done.inner.style.transform = '';
-      done.inner.style.willChange = '';
-      if (Math.abs(done.k - 1) > 0.01) {
-        anchor.current = { inner: done.inner, pages: done.pages, ox: done.ox, oy: done.oy, cx: done.cx, cy: done.cy, k: done.k };
-        setZoom(clampZoom(done.z * done.k));
+      cancelAnimationFrame(done.raf);
+      const nz = clampZoom(done.z * done.k);
+      if (nz === done.z) {
+        // Only moved: keep the pages where the fingers left them, as a scroll.
+        const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(done.inner.style.transform);
+        done.inner.style.transform = ''; done.inner.style.transformOrigin = ''; done.inner.style.willChange = '';
+        if (m) { done.pages.scrollLeft -= +m[1]; if (done.sc) done.sc.scrollTop -= +m[2]; else window.scrollBy(0, -+m[2]); }
+        releaseZoomGate();
+        return;
       }
+      // Lay out at the new zoom: the point (px, py) of the old layout must end under the fingers' last midpoint.
+      anchor.current = { inner: done.inner, pages: done.pages, ox: done.px, oy: done.py, cx: done.mx, cy: done.my, k: nz / done.z, pinch: true };
+      setZoom(nz);
     };
-    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchstart', onStart, { passive: false });
     el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);
     el.addEventListener('touchcancel', onEnd);
@@ -251,6 +290,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       el.removeEventListener('touchend', onEnd); el.removeEventListener('touchcancel', onEnd);
     };
   }, [hasNote]);
+  useEffect(() => () => { if (zoomGate.busy) releaseZoomGate(); }, []);
 
   const update = (patch: Partial<Note> | ((n: Note) => Partial<Note>)) => {
     setNote((prev) => {
@@ -406,8 +446,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
-            <AutoText key={b.id} value={b.text} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && !b.text)}
-              onChange={(text) => setBlock(i, { ...b, text })}
+            <RichText key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && !b.text)}
+              onChange={(nb) => setBlock(i, nb)}
               onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
           ) : b.type === 'ink' ? (
             <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
@@ -459,21 +499,6 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}
-    </div>
-  );
-}
-
-function AutoText({ value, onChange, onRemove, autoFocus }: { value: string; onChange: (v: string) => void; onRemove?: () => void; autoFocus?: boolean }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-  }, [value]);
-  return (
-    <div className="block">
-      <textarea ref={ref} className="text-block" rows={1} placeholder="Scrivi qui…" value={value} autoFocus={autoFocus}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Backspace' && !value && onRemove) { e.preventDefault(); onRemove(); } }} />
     </div>
   );
 }

@@ -13,10 +13,32 @@ export function pointInPolygon(x: number, y: number, poly: Pt[]) {
 }
 
 /** A stroke is inside the lasso when most of its points are. */
-export function strokeInLasso(s: Stroke, poly: Pt[]) {
+/** partial = any piece of the stroke inside the loop; otherwise most of it must be inside. */
+export function strokeInLasso(s: Stroke, poly: Pt[], partial = false) {
   let inside = 0, n = 0;
-  for (let i = 0; i < s.pts.length; i += 3) { n++; if (pointInPolygon(s.pts[i], s.pts[i + 1], poly)) inside++; }
+  for (let i = 0; i < s.pts.length; i += 3) {
+    n++;
+    if (pointInPolygon(s.pts[i], s.pts[i + 1], poly)) { inside++; if (partial) return true; }
+  }
   return n > 0 && inside / n >= 0.5;
+}
+/** A rectangle (x, y, w, h) touched by the loop: a corner or its centre inside, or a loop point inside it. */
+export function rectInLasso(x: number, y: number, w: number, h: number, poly: Pt[], partial = false) {
+  if (pointInPolygon(x + w / 2, y + h / 2, poly)) return true;
+  if (!partial) return false;
+  if ([[x, y], [x + w, y], [x, y + h], [x + w, y + h]].some(([a, b]) => pointInPolygon(a, b, poly))) return true;
+  return poly.some(([a, b]) => a >= x && a <= x + w && b >= y && b <= y + h);
+}
+/** Lasso selection mode, per device: 'partial' (default) or 'full'. */
+export const getLassoMode = (): 'partial' | 'full' => { try { return (localStorage.getItem('lassoMode') as 'partial' | 'full') || 'partial'; } catch { return 'partial'; } };
+export const setLassoMode = (m: 'partial' | 'full') => { try { localStorage.setItem('lassoMode', m); } catch { /* ignore */ } };
+/** Is the loop drawn so far closed (the end came back near the start)? Distances in page units. */
+export function lassoClosed(poly: Pt[], tol: number) {
+  if (poly.length < 8) return false;
+  let len = 0; for (let i = 1; i < poly.length; i++) len += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+  const [x0, y0] = poly[0], [x1, y1] = poly[poly.length - 1];
+  const gap = Math.hypot(x1 - x0, y1 - y0);
+  return len > tol * 3 && (gap < tol || gap < len * 0.12);
 }
 
 export interface Box { x0: number; y0: number; x1: number; y1: number }

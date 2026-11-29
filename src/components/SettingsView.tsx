@@ -1,39 +1,347 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { ArrowLeft, ChevronRight, CircleHelp, Cloud, Palette, PenLine, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
-import { onSPen, setTools, useTools } from '../ink';
+import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
 import { SheetEditor } from './PaperEditor';
-import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from '../paper';
+import { getDefaultSheet, PAGE_FORMATS, paperLabel, setDefaultSheet, type SheetDefaults } from '../paper';
 import { db, type Note } from '../db';
 import { signIn, signOut, signUp, syncNow, useSync } from '../sync';
-import { getTheme, hasPin, setPin, setTheme, THEMES, type Theme } from '../settings';
-import { ask, confirmAsk, notify } from '../dialogs';
+import {
+  BLUE_LEVELS, CUSTOM_DEFAULT, getBlueLight, getCustomTheme, getTheme, hasPin, isHex, setBlueLight, setCustomTheme, setPin, setTheme, THEMES,
+  type BlueLight, type Theme, type ThemeColors,
+} from '../settings';
+import { getLassoMode, setLassoMode } from '../geometry';
+import { FONTS, fontCss, getTextDefaults, setTextDefaults, SIZES } from '../textfmt';
+import { getQuoteOn, setQuoteOn } from '../quotes';
+import { useSignature, setSignature } from '../signature';
+import { SignaturePad, SignaturePreview } from './SignaturePad';
+import { ask, confirmAsk, notify, toast } from '../dialogs';
+import { Card, More, Opt, Seg } from './ui';
 
-export default function SettingsView({ onBack, go, section }: { onBack: () => void; go: (v: View) => void; section?: string }) {
+const SECTIONS = [
+  { id: 'aspetto', group: 'Personalizza', label: 'Aspetto', hint: 'Tema e colori, filtro luce blu, caratteri del testo', icon: <Palette size={20} /> },
+  { id: 'scrittura', group: 'Personalizza', label: 'Penna e scrittura', hint: 'Penna o dito, tasto S Pen, lazo, nota rapida, firma', icon: <PenLine size={20} /> },
+  { id: 'toolbar', group: 'Personalizza', label: 'Barra strumenti', hint: 'Quali strumenti mostrare e dove', icon: <SlidersHorizontal size={20} /> },
+  { id: 'gesti', group: 'Personalizza', label: 'Gesti con le dita', hint: 'Tocchi con due o tre dita, doppio tocco', icon: <Hand size={20} /> },
+  { id: 'account', group: 'I tuoi dati', label: 'Account e sincronizzazione', hint: 'Le stesse note su telefono, tablet e PC', icon: <Cloud size={20} /> },
+  { id: 'backup', group: 'I tuoi dati', label: 'Backup', hint: 'Copie automatiche, esporta e importa', icon: <HardDriveDownload size={20} /> },
+  { id: 'sicurezza', group: 'I tuoi dati', label: 'Sicurezza', hint: 'Cartella sicura, blocco dell’app', icon: <ShieldCheck size={20} /> },
+  { id: 'aiuto', group: 'Aiuto', label: 'Aiuto', hint: 'Tutorial e guida a tutte le funzioni', icon: <CircleHelp size={20} /> },
+];
+
+/** Every setting, to find it by name from the search at the top. */
+const INDEX: { label: string; keys: string; section: string; card: string }[] = [
+  { label: 'Tema', keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
+  { label: 'Il tuo tema (colori personalizzati)', keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
+  { label: 'Filtro luce blu', keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
+  { label: 'Carattere e dimensione del testo', keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
+  { label: 'Frase del giorno', keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
+  { label: 'Penna o dito', keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
+  { label: 'Tasto della S Pen', keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
+  { label: 'Lazo: cosa seleziona', keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
+  { label: 'Foglio della nota rapida', keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
+  { label: 'Firma', keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
+  { label: 'Barra strumenti', keys: 'posizione strumenti sopra sotto', section: 'toolbar', card: 'toolbar' },
+  { label: 'Gesti con le dita', keys: 'annulla ripeti due tre dita doppio tocco scorrimento libero', section: 'gesti', card: 'gesti' },
+  { label: 'Account e sincronizzazione', keys: 'accedi email password sync', section: 'account', card: 'account' },
+  { label: 'Backup automatico', keys: 'copia salvataggio', section: 'backup', card: 'autobackup' },
+  { label: 'Esporta o importa tutte le note', keys: 'backup file', section: 'backup', card: 'file' },
+  { label: 'Cartella sicura', keys: 'privata nascosta pin password', section: 'sicurezza', card: 'cartella' },
+  { label: 'PIN dell’app', keys: 'blocco codice', section: 'sicurezza', card: 'pin' },
+  { label: 'Tutorial', keys: 'guida visita aiuto', section: 'aiuto', card: 'tutorial' },
+  { label: 'Guida alle funzioni', keys: 'aiuto spiegazioni', section: 'aiuto', card: 'guida' },
+];
+
+export default function SettingsView({ onBack, go, section, focus }: { onBack: () => void; go: (v: View) => void; section?: string; focus?: string }) {
   const { config: secureCfg } = useSecure();
+  const [q, setQ] = useState('');
+  const cur = SECTIONS.find((x) => x.id === section);
+  // Opened from the search: show the setting that was looked for.
+  useEffect(() => {
+    if (!focus) return;
+    const t = setTimeout(() => {
+      const el = document.getElementById(`set-${focus}`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1400);
+    }, 120);
+    return () => clearTimeout(t);
+  }, [focus]);
+  const t = q.trim().toLowerCase();
+  const found = useMemo(() => (t ? INDEX.filter((x) => (x.label + ' ' + x.keys).toLowerCase().includes(t)) : []), [t]);
+
+  return (
+    <div className="screen">
+      <header className="bar">
+        <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
+        <h1>{cur ? cur.label : 'Impostazioni'}</h1>
+      </header>
+      <main className="page settings">
+        {!cur && (
+          <>
+            <div className="set-search">
+              <Search size={18} />
+              <input type="search" placeholder="Cerca un’impostazione" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cerca un’impostazione" />
+              {q && <button className="icon small" onClick={() => setQ('')} aria-label="Cancella ricerca"><X size={16} /></button>}
+            </div>
+            {t ? (
+              <nav className="set-menu">
+                {found.map((x) => (
+                  <button key={x.label} className="set-row" onClick={() => go({ name: 'settings', section: x.section, focus: x.card })}>
+                    <span className="set-txt"><b>{x.label}</b><small>{SECTIONS.find((s) => s.id === x.section)!.label}</small></span>
+                    <ChevronRight size={18} className="muted" />
+                  </button>
+                ))}
+                {!found.length && <p className="muted small">Nessuna impostazione trovata.</p>}
+              </nav>
+            ) : (
+              ['Personalizza', 'I tuoi dati', 'Aiuto'].map((g) => (
+                <nav key={g} className="set-menu">
+                  <p className="set-group">{g}</p>
+                  {SECTIONS.filter((x) => x.group === g && (x.id !== 'sicurezza' || true)).map((x) => (
+                    <button key={x.id} className="set-row" onClick={() => go({ name: 'settings', section: x.id })}>
+                      <span className="set-ic">{x.icon}</span>
+                      <span className="set-txt"><b>{x.label}</b><small>{x.id === 'sicurezza' && secureCfg && !secureCfg.access.visible ? 'Blocco dell’app' : x.hint}</small></span>
+                      <ChevronRight size={18} className="muted" />
+                    </button>
+                  ))}
+                </nav>
+              ))
+            )}
+            <p className="muted small set-version">Note {import.meta.env.VITE_APP_VERSION ?? '1.2'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
+          </>
+        )}
+        {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><QuoteCard /></>}
+        {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><QuickNoteCard /><SignatureCard /></>}
+        {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
+        {section === 'gesti' && <GestureSection />}
+        {section === 'account' && <Account />}
+        {section === 'backup' && <><AutoBackup /><FileBackup /></>}
+        {section === 'sicurezza' && <SecuritySection go={go} />}
+        {section === 'aiuto' && <>
+          <Card id="tutorial" title="Tutorial" hint="Una breve visita guidata: portapenne, barra strumenti, pulsante +.">
+            <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>Rivedi il tutorial</button>
+          </Card>
+          <div className="set-card" id="set-guida"><Guide /></div>
+        </>}
+      </main>
+    </div>
+  );
+}
+
+// ---- Aspetto ----
+
+function ThemeCard() {
   const [theme, setT] = useState<Theme>(getTheme());
-  const [pinOn, setPinOn] = useState(hasPin());
+  const pick = (id: Theme) => { setTheme(id); setT(id); };
+  const sample = (c: ThemeColors, auto = false) => (
+    <span className="theme-sample" style={{ background: auto ? 'linear-gradient(135deg, #f4f4f5 50%, #121212 50%)' : c.bg }}>
+      {!auto && <span style={{ background: c.surface }}><i style={{ background: c.accent }} /><b style={{ background: c.icon }} /></span>}
+    </span>
+  );
+  return (
+    <Card id="tema" title="Tema" hint="Il colore dei fogli non cambia con il tema.">
+      {(['neutri', 'colori'] as const).map((g) => (
+        <div key={g}>
+          <p className="set-sub">{g === 'neutri' ? 'Neutri' : 'Colorati'}</p>
+          <div className="themes">
+            {THEMES.filter((x) => x.group === g).map((x) => (
+              <button key={x.id} className={theme === x.id ? 'theme on' : 'theme'} onClick={() => pick(x.id)} aria-pressed={theme === x.id}>
+                {sample(x, x.id === 'system')}{x.label}
+              </button>
+            ))}
+            {g === 'colori' && (
+              <button className={theme === 'custom' ? 'theme on' : 'theme'} onClick={() => pick('custom')} aria-pressed={theme === 'custom'}>
+                {sample(getCustomTheme())}Il tuo tema
+              </button>
+            )}
+          </div>
+        </div>
+      ))}
+      {theme === 'custom' && <CustomTheme />}
+    </Card>
+  );
+}
+
+const GROUPS: { k: keyof Omit<ThemeColors, 'dark'>; label: string; hint: string }[] = [
+  { k: 'bg', label: 'Sfondo', hint: 'Dietro a elenchi e note' },
+  { k: 'surface', label: 'Pannelli', hint: 'Schede, menu, barre' },
+  { k: 'text', label: 'Testo', hint: 'Scritte' },
+  { k: 'accent', label: 'Pulsanti', hint: 'Pulsanti, selezioni, interruttori' },
+  { k: 'icon', label: 'Icone', hint: 'Icone dei pulsanti' },
+];
+/** Your own theme: one colour per group of elements, by colour picker or hex code. */
+function CustomTheme() {
+  const [c, setC] = useState<ThemeColors>(getCustomTheme());
+  const upd = (p: Partial<ThemeColors>) => { const v = { ...c, ...p }; setC(v); setCustomTheme(v); };
+  return (
+    <div className="custom-theme">
+      <Opt label="Base" hint="Chiara o scura: decide il colore dei post-it e del codice">
+        <Seg value={c.dark ? 'd' : 'l'} options={[{ id: 'l', label: 'Chiara' }, { id: 'd', label: 'Scura' }]} onChange={(v) => upd({ dark: v === 'd' })} />
+      </Opt>
+      {GROUPS.map((g) => <HexRow key={g.k} label={g.label} hint={g.hint} value={c[g.k] as string} onChange={(v) => upd({ [g.k]: v })} />)}
+      <button className="text-btn" onClick={() => { setC(CUSTOM_DEFAULT); setCustomTheme(CUSTOM_DEFAULT); }}>Ripristina i colori di esempio</button>
+    </div>
+  );
+}
+function HexRow({ label, hint, value, onChange }: { label: string; hint: string; value: string; onChange: (v: string) => void }) {
+  const [txt, setTxt] = useState(value);
+  useEffect(() => setTxt(value), [value]);
+  return (
+    <Opt label={label} hint={hint}>
+      <label className="hex-pick" style={{ background: value }} aria-label={`Scegli il colore: ${label}`}>
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      <input className="hex" value={txt} maxLength={7} aria-label={`Codice esadecimale: ${label}`}
+        onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setTxt(v); if (isHex(v)) onChange(v.toLowerCase()); }} />
+    </Opt>
+  );
+}
+
+function BlueLightCard() {
+  const [b, setB] = useState<BlueLight>(getBlueLight());
+  const upd = (p: Partial<BlueLight>) => { const v = { ...b, ...p }; setB(v); setBlueLight(v); };
+  return (
+    <Card id="luce" title="Filtro luce blu" hint="Colori più caldi, più riposanti per gli occhi. Non cambia le note.">
+      <Seg full value={b.level} options={BLUE_LEVELS.map((l, i) => ({ id: i, label: l }))} onChange={(level) => upd({ level })} />
+      {b.level > 0 && (
+        <label className="opt">
+          <span className="opt-l"><span>Solo la sera</span><small>Dalle 20 alle 7</small></span>
+          <input type="checkbox" className="switch" checked={b.evening} onChange={(e) => upd({ evening: e.target.checked })} />
+        </label>
+      )}
+    </Card>
+  );
+}
+
+function TextCard() {
+  const [d, setD] = useState(getTextDefaults());
+  const upd = (p: Partial<typeof d>) => { const v = { ...d, ...p }; setD(v); setTextDefaults(v); };
+  return (
+    <Card id="testo" title="Testo scritto con la tastiera" hint="Carattere e dimensione di partenza; in ogni nota puoi cambiarli e usare grassetto, colori e allineamento.">
+      <div className="font-list">
+        {FONTS.map((f) => (
+          <button key={f.id} className={d.font === f.id ? 'font-opt on' : 'font-opt'} style={{ fontFamily: f.css }} onClick={() => upd({ font: f.id })}>
+            {f.label}{d.font === f.id && <Check size={16} />}
+          </button>
+        ))}
+      </div>
+      <Opt label="Dimensione">
+        <select className="select" value={d.size} onChange={(e) => upd({ size: +e.target.value })}>
+          {SIZES.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </Opt>
+      <p className="font-sample" style={{ fontFamily: fontCss(d.font), fontSize: d.size }}>Così appariranno i tuoi appunti.</p>
+    </Card>
+  );
+}
+
+function QuoteCard() {
+  const [on, setOn] = useState(getQuoteOn());
+  return (
+    <Card id="frase" title="Frase del giorno">
+      <label className="opt">
+        <span className="opt-l"><span>Una frase sullo studio</span><small>La prima volta che apri l’app ogni giorno</small></span>
+        <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setQuoteOn(e.target.checked); }} />
+      </label>
+    </Card>
+  );
+}
+
+// ---- Penna e scrittura ----
+
+function PenFingerCard() {
+  const st = useTools();
+  return (
+    <Card id="dito" title="Penna o dito" hint="Si cambia al volo anche dal primo pulsante della barra strumenti. Vale solo su questo dispositivo.">
+      <Seg full value={st.fingerDraws ? 'f' : 'p'}
+        options={[{ id: 'p', label: 'Scrivo con la penna' }, { id: 'f', label: 'Scrivo anche col dito' }]}
+        onChange={(v) => { setTools({ fingerDraws: v === 'f' }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } }} />
+      <p className="set-hint">{st.fingerDraws ? 'Il dito scrive; per scorrere usa due dita.' : 'Il dito scorre e ingrandisce la pagina, il palmo non lascia segni.'}</p>
+    </Card>
+  );
+}
+
+function SPenCard() {
+  const st = useTools();
+  const pc = currentCase(st);
+  const [mode, setMode] = useState<SPenMode>(getSPenMode());
+  const [seen, setSeen] = useState<'none' | 'down' | 'up'>('none');
+  useEffect(() => onSPen((d) => setSeen(d ? 'down' : 'up')), []);
+  return (
+    <Card id="spen" title="Tasto della S Pen">
+      <Opt label="Cosa fa" hint={`Nel portapenne “${pc.name}”`}>
+        <select className="select" value={pc.spen} onChange={(e) => updateCase({ ...pc, spen: e.target.value as typeof pc.spen })}>
+          {SPEN_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+        </select>
+      </Opt>
+      {pc.spen !== 'undo' && pc.spen !== 'previous' && pc.spen !== 'none' && (
+        <Seg full value={mode} options={[{ id: 'hold', label: 'Finché lo tieni premuto' }, { id: 'toggle', label: 'Premi una volta / di nuovo' }]}
+          onChange={(m) => { setSPenMode(m); setMode(m); }} />
+      )}
+      <div className={seen === 'none' ? 'spen-box' : 'spen-box ok'}>
+        {seen === 'none' ? 'Prova: tieni premuto il tasto e appoggia la penna qui.' : seen === 'down' ? 'Tasto premuto: ricevuto ✓' : 'Tasto rilasciato ✓'}
+      </div>
+      <More label="Non funziona?">
+        <p className="set-hint">Se si apre il menu della S Pen di Samsung, disattiva “Air command” in Impostazioni di Android → Funzioni avanzate → S Pen.</p>
+      </More>
+    </Card>
+  );
+}
+
+function LassoCard() {
+  const [m, setM] = useState(getLassoMode());
+  return (
+    <Card id="lazo" title="Lazo" hint="Il lazo seleziona quando chiudi il giro.">
+      <Seg full value={m} options={[{ id: 'partial', label: 'Anche ciò che tocca in parte' }, { id: 'full', label: 'Solo ciò che è dentro' }]}
+        onChange={(v) => { setLassoMode(v); setM(v); }} />
+    </Card>
+  );
+}
+
+function QuickNoteCard() {
+  const [d, setD] = useState<SheetDefaults>(getDefaultSheet());
+  const [open, setOpen] = useState(false);
+  return (
+    <Card id="rapida" title="Nota rapida" hint="Il foglio usato da + → Nota rapida. Vale su tutti i tuoi dispositivi.">
+      <Opt label={`${PAGE_FORMATS.find((f) => f.id === d.format)?.label ?? d.format}${d.landscape && d.format !== 'infinite' ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`}>
+        <button className="btn" onClick={() => setOpen(!open)}>{open ? 'Fatto' : 'Cambia'}</button>
+      </Opt>
+      {open && <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape} custom={d.custom}
+        onChange={(paper, format, landscape, custom) => { const v = { paper, format, landscape, custom }; setD(v); setDefaultSheet(v); }} />}
+    </Card>
+  );
+}
+
+function SignatureCard() {
+  const sig = useSignature();
+  const [edit, setEdit] = useState(false);
+  return (
+    <Card id="firma" title="Firma" hint="Disegnala una volta: poi la metti su note e PDF dallo strumento Firma.">
+      {edit ? <SignaturePad onDone={() => { setEdit(false); toast('Firma salvata'); }} /> : sig ? (
+        <div className="sig-saved">
+          <SignaturePreview sig={sig} />
+          <div className="row">
+            <button className="btn" onClick={() => setEdit(true)}>Cambia</button>
+            <button className="btn" onClick={async () => (await confirmAsk('Eliminare la firma salvata?')) && setSignature(null)}>Elimina</button>
+          </div>
+        </div>
+      ) : <button className="btn" onClick={() => setEdit(true)}>Disegna la tua firma</button>}
+    </Card>
+  );
+}
+
+// ---- I tuoi dati ----
+
+function FileBackup() {
   const [msg, setMsg] = useState('');
-
-  const choose = (t: Theme) => { setTheme(t); setT(t); };
-
-  const newPin = async () => {
-    const a = await ask('Nuovo PIN (da 4 a 8 cifre)', '', { secret: true, numeric: true });
-    if (!a) return;
-    if (!/^\d{4,8}$/.test(a)) return void notify('Il PIN deve avere da 4 a 8 cifre.');
-    if ((await ask('Ripeti il PIN', '', { secret: true, numeric: true })) !== a) return void notify('I due PIN non coincidono.');
-    await setPin(a);
-    setPinOn(true);
-    setMsg('PIN impostato.');
-  };
-  const removePin = async () => { await setPin(null); setPinOn(false); setMsg('PIN rimosso.'); };
-
   const exportAll = async () => {
     // Notes of the secure folder never go into backup files.
     const notes = (await db.notes.toArray()).filter((n) => !n.secure);
@@ -58,132 +366,46 @@ export default function SettingsView({ onBack, go, section }: { onBack: () => vo
       setMsg('File non valido.');
     }
   };
-
-  const SECTIONS = [
-    { id: 'aspetto', label: 'Aspetto', hint: "Tema dell'app", icon: <Palette size={20} /> },
-    { id: 'scrittura', label: 'Scrittura e penna', hint: 'Nota rapida, penna o dito, tasto S Pen, gesti', icon: <PenLine size={20} /> },
-    { id: 'toolbar', label: 'Barra strumenti', hint: 'Posizione e strumenti sempre a portata di mano', icon: <SlidersHorizontal size={20} /> },
-    { id: 'sicurezza', label: 'Sicurezza', hint: (!secureCfg || secureCfg.access.visible) ? "Cartella sicura, blocco dell'app" : "Blocco dell'app", icon: <ShieldCheck size={20} /> },
-    { id: 'backup', label: 'Backup e sincronizzazione', hint: 'Account, copie automatiche, esporta e importa', icon: <Cloud size={20} /> },
-    { id: 'aiuto', label: 'Aiuto', hint: 'Tutorial e guida alle funzioni', icon: <CircleHelp size={20} /> },
-  ];
-  const cur = SECTIONS.find((x) => x.id === section);
-
   return (
-    <div className="screen">
-      <header className="bar">
-        <button className="icon" onClick={onBack} aria-label="Indietro"><ArrowLeft size={22} /></button>
-        <h1>{cur ? cur.label : 'Impostazioni'}</h1>
-      </header>
-      <main className="page settings">
-        {!cur && (
-          <nav className="set-menu">
-            {SECTIONS.map((x) => (
-              <button key={x.id} className="set-row" onClick={() => go({ name: 'settings', section: x.id })}>
-                <span className="set-ic">{x.icon}</span>
-                <span className="set-txt"><b>{x.label}</b><small>{x.hint}</small></span>
-                <ChevronRight size={18} className="muted" />
-              </button>
-            ))}
-          </nav>
-        )}
-        {section === 'aspetto' && (
-          <section>
-            <h2>Tema</h2>
-            <div className="themes">
-              {THEMES.map((t) => (
-                <button key={t.id} className={theme === t.id ? 'theme on' : 'theme'} onClick={() => choose(t.id)}>
-                  <span className="theme-sample" style={{ background: t.id === 'system' ? `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)` : t.colors[0] }}>
-                    <span style={{ background: t.id === 'system' ? 'transparent' : t.colors[1] }} /><i style={{ background: t.colors[2] }} />
-                  </span>
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <p className="muted small">Il colore dei fogli non cambia col tema.</p>
-          </section>
-        )}
-        {section === 'scrittura' && <>
-          <DefaultPaper />
-          <PenFinger />
-          <SPenTest />
-          <GestureSection />
-        </>}
-        {section === 'toolbar' && <ToolbarSettings />}
-        {section === 'sicurezza' && <>
-          {/* Once configured, the secure folder leaves no trace here unless it was made visible. */}
-          {(!secureCfg || secureCfg.access.visible) && (
-            <section>
-              <h2>Cartella sicura</h2>
-              <p className="muted small">{secureCfg ? 'Note private protette da codice.' : 'Note private, nascoste dalla lista e dalla ricerca, protette da PIN, password o sequenza, anche cifrate. Dopo la configurazione questa voce sparisce dalle impostazioni (a meno che tu non scelga di mostrarla).'}</p>
-              <button className="btn" onClick={() => go({ name: 'secure' })}>{secureCfg ? 'Apri' : 'Configura'}</button>
-            </section>
-          )}
-          <section>
-            <h2>Blocco dell’intera app (facoltativo)</h2>
-            <p className="muted small">Disattivato se non imposti un PIN. Vale solo su questo dispositivo: l’app si blocca all’avvio e dopo un minuto in background. Per proteggere solo alcune note usa la cartella sicura.</p>
-            {pinOn ? (
-              <div className="row"><button className="btn" onClick={newPin}>Cambia PIN</button><button className="btn" onClick={removePin}>Rimuovi PIN</button></div>
-            ) : (
-              <button className="btn" onClick={newPin}>Imposta PIN</button>
-            )}
-          </section>
-          <ResetSecure />
-        </>}
-        {section === 'backup' && <>
-          <Account />
-          <AutoBackup />
-          <section>
-            <h2>Backup su file</h2>
-            <p className="muted small">Salva tutte le note in un file, o ripristinale da un backup.</p>
-            <div className="row">
-              <button className="btn" onClick={exportAll}>Esporta</button>
-              <label className="btn">Importa<input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importAll(e.target.files[0])} /></label>
-            </div>
-          </section>
-        </>}
-        {section === 'aiuto' && <>
-          <section>
-            <h2>Tutorial</h2>
-            <p className="muted small">Una breve visita guidata alle cose principali: portapenne, penna o dito, barra strumenti, pulsante +.</p>
-            <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>Rivedi il tutorial</button>
-          </section>
-          <Guide />
-        </>}
-        {!cur && <p className="muted small set-version">Note {import.meta.env.VITE_APP_VERSION ?? '1.1'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>}
-        {msg && <p className="toast">{msg}</p>}
-      </main>
-    </div>
-  );
-}
-
-/** Does the finger write or scroll? Same switch as the first button of the pen case. */
-function PenFinger() {
-  const st = useTools();
-  return (
-    <section>
-      <h2>Penna o dito</h2>
-      <label className="switch-row"><span>Scrivi anche con il dito <small className="muted">(se disattivo, il dito scorre e ingrandisce la pagina e il palmo non lascia segni)</small></span>
-        <input type="checkbox" className="switch" checked={st.fingerDraws} onChange={(e) => { setTools({ fingerDraws: e.target.checked }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } }} /></label>
-      <p className="muted small">Si cambia anche al volo dal primo pulsante del portapenne (mano = il dito scrive, penna = scrive solo la penna). Vale solo su questo dispositivo.</p>
-    </section>
-  );
-}
-
-/** Check that the S Pen side button reaches the app. */
-function SPenTest() {
-  const [seen, setSeen] = useState<'none' | 'down' | 'up'>('none');
-  useEffect(() => onSPen((d) => setSeen(d ? 'down' : 'up')), []);
-  return (
-    <section>
-      <h2>Tasto della S Pen</h2>
-      <p className="muted small">Cosa fa il tasto si sceglie per ogni portapenne (tocca la lettera all’inizio del portapenne). Qui puoi provare se l’app lo riceve.</p>
-      <div className={seen === 'none' ? 'spen-box' : 'spen-box ok'}
-        onPointerDown={(e) => { if (e.pointerType === 'pen' && (e.buttons & 2)) setSeen('down'); }}>
-        {seen === 'none' ? 'Appoggia la S Pen in questo riquadro tenendo premuto il tasto.' : seen === 'down' ? 'Tasto premuto: ricevuto ✓' : 'Tasto rilasciato: funziona ✓'}
+    <Card id="file" title="Tutte le note in un file" hint="Per conservarle a parte o spostarle. Le note della cartella sicura non vengono incluse.">
+      <div className="row">
+        <button className="btn" onClick={exportAll}>Esporta</button>
+        <label className="btn">Importa<input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importAll(e.target.files[0])} /></label>
       </div>
-      <p className="muted small">Se non succede nulla e invece si apre il menu della S Pen di Samsung, disattiva “Air command” (Impostazioni di Android → Funzioni avanzate → S Pen) oppure tieni premuto il tasto solo mentre la punta tocca lo schermo.</p>
-    </section>
+      {msg && <p className="set-msg">{msg}</p>}
+    </Card>
+  );
+}
+
+function SecuritySection({ go }: { go: (v: View) => void }) {
+  const { config: secureCfg } = useSecure();
+  const [pinOn, setPinOn] = useState(hasPin());
+  const newPin = async () => {
+    const a = await ask('Nuovo PIN (da 4 a 8 cifre)', '', { secret: true, numeric: true });
+    if (!a) return;
+    if (!/^\d{4,8}$/.test(a)) return void notify('Il PIN deve avere da 4 a 8 cifre.');
+    if ((await ask('Ripeti il PIN', '', { secret: true, numeric: true })) !== a) return void notify('I due PIN non coincidono.');
+    await setPin(a);
+    setPinOn(true);
+    toast('PIN impostato');
+  };
+  return (
+    <>
+      {/* Once configured, the secure folder leaves no trace here unless it was made visible. */}
+      {(!secureCfg || secureCfg.access.visible) && (
+        <Card id="cartella" title="Cartella sicura" hint={secureCfg ? 'Note private protette da codice.' : 'Note private, nascoste da elenco e ricerca, protette da PIN, password o sequenza. Dopo la configurazione questa voce sparisce da qui, se non scegli di mostrarla.'}>
+          <button className="btn" onClick={() => go({ name: 'secure' })}>{secureCfg ? 'Apri' : 'Configura'}</button>
+        </Card>
+      )}
+      <Card id="pin" title="Blocco dell’app" hint="Facoltativo, solo su questo dispositivo: l’app chiede il PIN all’avvio e dopo un minuto fuori dall’app.">
+        {pinOn ? (
+          <div className="row"><button className="btn" onClick={newPin}>Cambia PIN</button><button className="btn" onClick={async () => { await setPin(null); setPinOn(false); toast('PIN rimosso'); }}>Rimuovi PIN</button></div>
+        ) : (
+          <button className="btn" onClick={newPin}>Imposta un PIN</button>
+        )}
+      </Card>
+      <More label="Zona pericolosa"><ResetSecure /></More>
+    </>
   );
 }
 
@@ -204,22 +426,19 @@ function Account() {
 
   if (email) {
     return (
-      <section>
-        <h2>Sincronizzazione</h2>
+      <Card id="account" title="Sincronizzazione">
         <p className="small">Accesso come <b>{email}</b></p>
         <p className="muted small">{STATE_LABEL[state]}{state === 'error' && lastError ? `: ${translate(lastError)}` : ''}</p>
         <div className="row">
           <button className="btn" disabled={busy} onClick={() => run(syncNow)}>Sincronizza ora</button>
           <button className="btn" disabled={busy} onClick={async () => (await confirmAsk('Uscire dall’account? Le note restano su questo dispositivo.', { ok: 'Esci' })) && run(signOut)}>Esci</button>
         </div>
-      </section>
+      </Card>
     );
   }
 
   return (
-    <section>
-      <h2>Sincronizzazione</h2>
-      <p className="muted small">Accedi con lo stesso account su telefono, tablet e computer per avere le stesse note ovunque. Le note già presenti qui verranno caricate.</p>
+    <Card id="account" title="Accedi" hint="Con lo stesso account su telefono, tablet e computer hai le stesse note ovunque. Le note già presenti qui vengono caricate.">
       <form className="login" onSubmit={(e) => { e.preventDefault(); run(() => signIn(mail, pw)); }}>
         <input type="email" autoComplete="email" placeholder="Email" value={mail} onChange={(e) => setMail(e.target.value)} required />
         <input type="password" autoComplete="current-password" placeholder="Password (almeno 6 caratteri)" value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
@@ -232,8 +451,8 @@ function Account() {
           })}>Crea account</button>
         </div>
       </form>
-      {msg && <p className="toast">{msg}</p>}
-    </section>
+      {msg && <p className="set-msg">{msg}</p>}
+    </Card>
   );
 }
 
@@ -245,18 +464,6 @@ function translate(m: string) {
   if (/failed to fetch|network/i.test(m)) return 'Nessuna connessione.';
   if (/relation .*notes.* does not exist|could not find the table/i.test(m)) return 'Il database non è ancora configurato (manca la tabella delle note).';
   return m;
-}
-
-function DefaultPaper() {
-  const [d, setD] = useState<SheetDefaults>(getDefaultSheet());
-  return (
-    <section>
-      <h2>Nota rapida</h2>
-      <p className="muted small">Il foglio della “Nota rapida” del pulsante +: scegli una volta il tuo foglio preferito e poi crei note a mano con un tocco. Vale su tutti i tuoi dispositivi.</p>
-      <SheetEditor paper={d.paper} format={d.format} landscape={d.landscape} custom={d.custom}
-        onChange={(paper, format, landscape, custom) => { const v = { paper, format, landscape, custom }; setD(v); setDefaultSheet(v); }} />
-    </section>
-  );
 }
 
 /**
@@ -278,7 +485,7 @@ function ResetSecure() {
     setMsg('Cartella sicura reimpostata. Puoi configurarne una nuova.');
   };
   return (
-    <section>
+    <section className="set-card">
       <h2>Reimposta la cartella sicura</h2>
       {!open ? (
         <button className="btn danger" onClick={() => { setOpen(true); setMsg(''); }}>Reimposta cartella sicura</button>
@@ -293,7 +500,7 @@ function ResetSecure() {
           </div>
         </div>
       )}
-      {msg && <p className="toast">{msg}</p>}
+      {msg && <p className="set-msg">{msg}</p>}
     </section>
   );
 }
@@ -302,26 +509,24 @@ function GestureSection() {
   const [g, setG] = useState<GestureSettings>(getGestures());
   const upd = (p: Partial<GestureSettings>) => { const v = { ...g, ...p }; setG(v); setGestures(v); };
   const row = (key: 'two' | 'three' | 'double', label: string) => (
-    <label className="gesture-row">
-      <span>{label}</span>
+    <label className="opt">
+      <span className="opt-l"><span>{label}</span></span>
       <select className="select" value={g[key]} onChange={(e) => upd({ [key]: e.target.value as GestureAction })}>
         {GESTURE_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
       </select>
     </label>
   );
   return (
-    <section>
-      <h2>Gesti sulle pagine a mano</h2>
-      <p className="muted small">Valgono solo su questo dispositivo. Un tocco rapido con le dita, senza trascinare.</p>
+    <Card id="gesti" title="Tocchi sulle pagine a mano" hint="Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.">
       {row('two', 'Tocco con due dita')}
       {row('three', 'Tocco con tre dita')}
       {row('double', 'Doppio tocco con un dito')}
-      <p className="muted small">Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).</p>
-      <label className="switch-row">
-        <span>Scorrimento libero <small className="muted">(la pagina si può spostare oltre i bordi, non resta centrata)</small></span>
+      <p className="set-hint">Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).</p>
+      <label className="opt">
+        <span className="opt-l"><span>Scorrimento libero</span><small>La pagina si può spostare oltre i bordi</small></span>
         <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
       </label>
-    </section>
+    </Card>
   );
 }
 
@@ -330,21 +535,20 @@ function AutoBackup() {
   const [msg, setMsg] = useState('');
   const upd = (x: Partial<BackupPrefs>) => { const v = { ...p, ...x }; setP(v); setBackupPrefs(v); };
   return (
-    <section>
-      <h2>Backup automatico</h2>
+    <Card id="autobackup" title="Backup automatico" hint="Una copia di tutte le note salvata sul dispositivo.">
       {!backupSupported() ? <p className="muted small">Disponibile nelle app Android e Windows.</p> : (
         <>
-          <label className="switch-row"><span>Salva una copia di tutte le note sul dispositivo</span>
+          <label className="opt"><span className="opt-l"><span>Backup automatico attivo</span></span>
             <input type="checkbox" className="switch" checked={p.on} onChange={(e) => upd({ on: e.target.checked })} /></label>
           {p.on && <>
             <div className="seg"><button className={p.every === 'day' ? 'on' : ''} onClick={() => upd({ every: 'day' })}>Ogni giorno</button><button className={p.every === 'week' ? 'on' : ''} onClick={() => upd({ every: 'week' })}>Ogni settimana</button></div>
-            <label className="gesture-row"><span>Copie da tenere</span><input className="num" type="number" min={1} max={60} value={p.keep} onChange={(e) => upd({ keep: Math.max(1, Number(e.target.value)) })} /></label>
+            <label className="opt"><span className="opt-l"><span>Copie da tenere</span></span><input className="num" type="number" min={1} max={60} value={p.keep} onChange={(e) => upd({ keep: Math.max(1, Number(e.target.value)) })} /></label>
           </>}
           <p className="muted small">{p.last ? `Ultimo backup: ${new Date(p.last).toLocaleString('it-IT')}${p.where ? ` · in ${p.where}` : ''}` : 'Nessun backup ancora.'} Le note della cartella sicura non vengono incluse.</p>
           <button className="btn" onClick={async () => { try { const w = await backupNow(); setP(getBackupPrefs()); setMsg('Backup salvato in ' + w); } catch (e) { setMsg('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}>Fai un backup adesso</button>
-          {msg && <p className="toast">{msg}</p>}
+          {msg && <p className="set-msg">{msg}</p>}
         </>
       )}
-    </section>
+    </Card>
   );
 }

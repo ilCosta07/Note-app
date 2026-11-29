@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { zoomGate } from '../zoom';
 import type { InkPage as InkPageT } from '../db';
 import {
-  currentCase, currentTool, drawAll, tiltAmount, drawStroke, eraseArea, getTools, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
+  currentCase, currentTool, drawAll, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
-import { boxOf, pointInPolygon, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
+import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, ocr, pdfText, recognizeStrokes } from '../textrec';
 import { getFile } from '../files';
@@ -19,7 +20,7 @@ import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { renderPdfRegion } from '../files';
-import { ask, notify } from '../dialogs';
+import { ask, notify, toast } from '../dialogs';
 
 interface Props {
   page: InkPageT;
@@ -72,6 +73,8 @@ async function addBackLink(to: LinkTarget, from: LinkTarget, label: string) {
   await saveNote({ ...note, blocks });
   dispatchEvent(new CustomEvent('note-updated', { detail: to.note }));
 }
+
+const layersKeyOf = (l: Layer[]) => l.map((x) => `${x.id}:${x.visible ? 1 : 0}:${x.opacity}`).join(',');
 
 export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -138,14 +141,64 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   const clearLive = () => { if (region.current && live.current) place(live.current, region.current); };
 
+  // ---- low-resolution copy of the whole page, under the sharp region ----
+  // Shown where the sharp drawing does not reach (while zooming out or scrolling fast), so the
+  // writing never disappears: it is just a little blurry for a moment.
+  const loWrap = useRef<HTMLDivElement>(null);
+  const loInk = useRef<HTMLCanvasElement>(null);
+  const loPdf = useRef<HTMLCanvasElement>(null);
+  const lo = useRef({ dirty: true, has: false, timer: 0, cancel: undefined as undefined | (() => void) });
+  const renderLo = () => {
+    const c = loInk.current;
+    if (!c) return;
+    const { width, height, page, auto, layers, bgWidth } = props.current;
+    const k = Math.min(1.25, Math.sqrt(2.4e6 / (width * height)));
+    const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
+    const pc = loPdf.current;
+    if (pc && page.bg) {
+      lo.current.cancel?.();
+      pc.width = Math.round((bgWidth ?? width) * k); pc.height = h;
+      pc.style.width = `${((bgWidth ?? width) / width) * 100}%`;
+      lo.current.cancel = renderPdfRegion(page.bg.file, page.bg.page, pc, (bgWidth ?? width) * k, 0, 0, 1);
+    }
+    lo.current.dirty = false; lo.current.has = true;
+  };
+  const freeLo = () => {
+    lo.current.cancel?.();
+    for (const c of [loInk.current, loPdf.current]) if (c) { c.width = 1; c.height = 1; }
+    lo.current.has = false; lo.current.dirty = true;
+  };
+  /** Keep the copy only for pages near the screen (memory), and redraw it shortly after changes. */
+  const checkLo = () => {
+    if (!sheet.current) return;
+    const r = sheet.current.getBoundingClientRect();
+    const near = r.bottom > -1.5 * innerHeight && r.top < 2.5 * innerHeight && r.right > -innerWidth && r.left < 2 * innerWidth;
+    if (!near) { if (lo.current.has) freeLo(); return; }
+    if (lo.current.dirty && !lo.current.timer) lo.current.timer = window.setTimeout(() => { lo.current.timer = 0; if (!active.current) renderLo(); else lo.current.dirty = true; }, lo.current.has ? 500 : 60);
+  };
+  useEffect(() => { lo.current.dirty = true; checkLo(); }, [page.strokes, layersKeyOf(layers), auto, page.bg?.file]);
+  useEffect(() => () => { clearTimeout(lo.current.timer); lo.current.cancel?.(); }, []);
+  /** The copy is hidden where the sharp drawing is (no doubled, darker lines). */
+  const clipLo = () => {
+    const w = loWrap.current, reg = region.current;
+    if (!w) return;
+    const W = props.current.width * props.current.scale, H = props.current.height * props.current.scale;
+    w.style.clipPath = reg ? `path(evenodd, 'M0 0H${W}V${H}H0Z M${reg.x0} ${reg.y0}V${reg.y1}H${reg.x1}V${reg.y0}Z')` : '';
+  };
+
   /** Re-render if what is on screen is no longer covered by the rendered region. */
   const update = (force = false) => {
-    if (!sheet.current || active.current) return;
+    checkLo();
+    if (!sheet.current || active.current || zoomGate.busy) return;
     const v = visible();
     const empty = v.x1 <= v.x0 || v.y1 <= v.y0;
     const reg = region.current;
     if (empty) {
-      if (reg) { region.current = null; for (const c of [base.current, live.current]) if (c) { c.width = 1; c.height = 1; c.style.width = '0px'; } }
+      if (reg) { region.current = null; for (const c of [base.current, live.current]) if (c) { c.width = 1; c.height = 1; c.style.width = '0px'; } clipLo(); }
       return;
     }
     if (!force && reg && v.x0 >= reg.x0 && v.y0 >= reg.y0 && v.x1 <= reg.x1 && v.y1 <= reg.y1) return;
@@ -157,6 +210,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     render();
     renderBg();
     clearLive();
+    clipLo();
   };
 
   const layersKey = JSON.stringify(layers);
@@ -166,7 +220,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
     addEventListener('scroll', onScroll, { capture: true, passive: true });
     addEventListener('resize', onScroll);
-    return () => { removeEventListener('scroll', onScroll, { capture: true }); removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
+    const relayout = () => update(true);
+    addEventListener('ink-relayout', relayout);
+    return () => { removeEventListener('scroll', onScroll, { capture: true }); removeEventListener('resize', onScroll); removeEventListener('ink-relayout', relayout); cancelAnimationFrame(raf); };
   }, []);
 
   // ---- input ----
@@ -235,20 +291,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!region.current) update(true);
     const tool: PenTool = currentTool(st);
     const pc = currentCase(st);
-    // S Pen side button: action chosen per pen case. The Android app reports the button itself
-    // (and runs "undo" / "previous tool" as soon as it is pressed); the browser fallback is buttons & 2.
-    const nativeDown = isSPenDown();
-    const sideButton = e.pointerType === 'pen' && (nativeDown || !!(e.buttons & 2));
+    // S Pen side button. In the Android app the button itself switches the selected tool (see spenSwitch);
+    // elsewhere (pens on Windows) the browser reports it as buttons & 2 and only "eraser" is supported.
+    const sideButton = e.pointerType === 'pen' && !hasNativeSPen() && !!(e.buttons & 2);
     let erase = tool.kind === 'eraser' || (e.pointerType === 'pen' && !!(e.buttons & 32));
     let eraser: PenTool | undefined = tool.kind === 'eraser' ? tool : undefined;
-    if (sideButton) {
-      if (pc.spen === 'eraser') {
-        erase = true;
-        eraser = pc.tools.find((x) => x.kind === 'eraser');
-      } else if (pc.spen !== 'none') {
-        if (!nativeDown) runSPenAction(pc.spen, onUndo);
-        return;
-      }
+    if (sideButton && pc.spen === 'eraser') {
+      erase = true;
+      eraser = pc.tools.find((x) => x.kind === 'eraser');
+    } else if (sideButton && (pc.spen === 'undo' || pc.spen === 'previous')) {
+      runSPenAction(pc.spen, onUndo);
+      return;
     }
     sheet.current!.setPointerCapture(e.pointerId);
     const { x, y } = toPage(e);
@@ -347,7 +400,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
     // The S Pen button can be reported a moment after the pen touches: a line that has just
     // started becomes an eraser stroke (when the pen case uses the button as eraser).
-    if (a.mode === 'draw' && e.pointerType === 'pen' && (isSPenDown() || (e.buttons & 2)) && !a.shaped && (a.stroke?.pts.length ?? 0) < 60) {
+    if (a.mode === 'draw' && e.pointerType === 'pen' && (isSPenDown() || (!hasNativeSPen() && (e.buttons & 2))) && !a.shaped && (a.stroke?.pts.length ?? 0) < 60) {
       const pc = currentCase(getTools());
       const eraser = pc.tools.find((x) => x.kind === 'eraser');
       if (pc.spen === 'eraser') {
@@ -382,13 +435,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
+  /** The loop being drawn: just a line until it is closed, then the area appears. */
   const drawLasso = (poly: Pt[]) => {
     if (!region.current || !live.current) return;
     const ctx = place(live.current, region.current);
     const sc = props.current.scale;
+    const closed = lassoClosed(poly, 40 / sc);
     ctx.strokeStyle = '#1f6feb'; ctx.lineWidth = 1.5 / sc; ctx.setLineDash([6 / sc, 4 / sc]);
-    ctx.fillStyle = 'rgba(31,111,235,0.06)';
-    ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    if (closed) { ctx.closePath(); ctx.fillStyle = 'rgba(31,111,235,0.10)'; ctx.fill(); }
+    ctx.stroke();
+    if (!closed) {
+      // Where to come back to.
+      ctx.setLineDash([]); ctx.fillStyle = 'rgba(31,111,235,0.25)';
+      ctx.beginPath(); ctx.arc(poly[0][0], poly[0][1], 7 / sc, 0, Math.PI * 2); ctx.fill();
+    }
   };
 
   // ---- selection ----
@@ -403,8 +464,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (hit) setShapeEdit(hit);
       return;
     }
-    const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly));
-    const items = (pg.items ?? []).filter((i) => pointInPolygon(i.x + i.w / 2, i.y + i.h / 2, poly));
+    if (!lassoClosed(poly, 40 / props.current.scale)) { toast('Chiudi il giro del lazo per selezionare'); return; }
+    const partial = getLassoMode() === 'partial';
+    const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly, partial));
+    const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
     const area = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
     // On an imported PDF an empty area can be selected too, to read its text.
@@ -435,7 +498,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // Paste and insert (sticky notes, stickers, images) on this page.
   useEffect(() => {
     const onIns = (ev: Event) => {
-      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean };
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number };
       if (d.pageId !== props.current.page.id) return;
       const pg = props.current.page;
       const v = visible();
@@ -450,6 +513,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         setSel({ strokes, items: [...items, here] });
         const li = linkRef.current;
         if (li && lc.target.note) addBackLink(lc.target, { note: li.note, page: li.page, x: cx, y: cy }, li.label);
+        return;
+      }
+      if (d.strokes) {
+        // Strokes made elsewhere (the signature): centred on screen and selected, ready to move.
+        const ox = cx - (d.w ?? 0) / 2, oy = cy - (d.h ?? 0) / 2;
+        const strokes = d.strokes.map((s) => ({ ...s, pts: s.pts.map((n, i) => (i % 3 === 0 ? n + ox : i % 3 === 1 ? n + oy : n)), layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
+        onChange({ ...pg, strokes: [...pg.strokes, ...strokes] }, pg.strokes);
+        setSel({ strokes, items: [] });
         return;
       }
       if (d.paste) {
@@ -494,6 +565,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   return (
     <div ref={sheet} className="ink-sheet" style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
+      <div ref={loWrap} className="ink-lo" aria-hidden>
+        {page.bg && <canvas ref={loPdf} className="lo-pdf" />}
+        <canvas ref={loInk} className="lo-ink" />
+      </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />

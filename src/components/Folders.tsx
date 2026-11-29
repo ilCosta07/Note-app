@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { ChevronRight, Folder as FolderI, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
-import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, FOLDER_ICONS, getOrgs, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
-import FolderIcon from './FolderIcon';
+import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, getOrgs, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
+import FolderIcon, { IconPicker } from './FolderIcon';
 import { useFileUrl } from './Items';
 import { ask, confirmAsk } from '../dialogs';
 
@@ -57,8 +57,8 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
         <input className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label="Nome" />
         <p className="panel-label">Colore</p>
         <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={f.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set({ color: c })} />)}</div>
-        <p className="panel-label">Icona</p>
-        <div className="sw-row">{FOLDER_ICONS.map((i) => <button key={i} className={f.icon === i ? 'kind on' : 'kind'} style={{ flex: 'none', width: 42 }} onClick={() => set({ icon: i })} aria-label={i}><FolderIcon name={i} size={18} /></button>)}</div>
+        <p className="panel-label">Icona (per materia)</p>
+        <IconPicker value={f.icon} onPick={(i) => set({ icon: i })} />
         <p className="panel-label">Copertina</p>
         <div className="covers">
           {COVERS.map((c) => <button key={c.id} className={f.cover === c.id ? 'cover on' : 'cover'} title={c.label} style={{ background: c.css, ['--folder-color' as string]: f.color }} onClick={() => set({ cover: c.id })} />)}
@@ -134,7 +134,7 @@ export function TagSheet({ tags, onClose }: { tags: string[]; onClose: () => voi
                 {open === t && (
                   <div className="tag-edit">
                     <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={m?.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => setTagMeta(t, { color: c, icon: m?.icon })} />)}</div>
-                    <div className="sw-row">{FOLDER_ICONS.map((i) => <button key={i} className={m?.icon === i ? 'kind on' : 'kind'} style={{ flex: 'none', width: 38, height: 38 }} onClick={() => setTagMeta(t, { color: m?.color ?? FOLDER_COLORS[0], icon: i })} aria-label={i}><FolderIcon name={i} size={16} /></button>)}</div>
+                    <IconPicker value={m?.icon} size={16} onPick={(i) => setTagMeta(t, { color: m?.color ?? FOLDER_COLORS[0], icon: i })} />
                     <div className="row"><button className="text-btn" onClick={() => rename(t)}>Rinomina</button>{m && <button className="text-btn" onClick={() => setTagMeta(t, null)}>Togli colore</button>}</div>
                   </div>
                 )}

@@ -98,13 +98,19 @@ export function tiltAmount(e: PointerEvent) {
 export const toolUnits = (t: PenTool, scale: number) => (t.sizeMode === 'screen' ? (t.px ?? 3) / scale : mmToUnits(t.mm));
 export const fmtPx = (px: number) => (px < 10 ? px.toFixed(1) : px.toFixed(0)).replace('.', ',') + ' px';
 export const fmtSize = (t: PenTool) => (t.sizeMode === 'screen' ? fmtPx(t.px ?? 3) : fmtMm(t.mm));
-export type SPenAction = 'eraser' | 'undo' | 'previous' | 'none';
+export type SPenAction = 'eraser' | 'lasso' | 'highlighter' | 'undo' | 'previous' | 'none';
 export const SPEN_ACTIONS: { id: SPenAction; label: string }[] = [
-  { id: 'eraser', label: 'Gomma (tieni premuto)' },
+  { id: 'eraser', label: 'Passa alla gomma' },
+  { id: 'lasso', label: 'Passa al lazo' },
+  { id: 'highlighter', label: 'Passa all’evidenziatore' },
   { id: 'undo', label: 'Annulla ultima operazione' },
   { id: 'previous', label: 'Torna allo strumento precedente' },
   { id: 'none', label: 'Nessuna azione' },
 ];
+/** How the S Pen button switches tool (per device): only while held, or press once / press again. */
+export type SPenMode = 'hold' | 'toggle';
+export const getSPenMode = (): SPenMode => { try { return (localStorage.getItem('spenMode') as SPenMode) || 'hold'; } catch { return 'hold'; } };
+export const setSPenMode = (m: SPenMode) => { try { localStorage.setItem('spenMode', m); } catch { /* ignore */ } };
 export interface PenCase { id: string; name: string; tools: PenTool[]; spen: SPenAction }
 
 export interface ToolState {
@@ -365,14 +371,54 @@ export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] 
 
 // ---- S Pen side button, reported by the Android app (MainActivity) ----
 let spenDown = false;
+let spenNative = false;
 const spenSubs = new Set<(down: boolean) => void>();
 export const isSPenDown = () => spenDown;
+/** True once the Android app has reported the button at least once (then the browser's own report is ignored). */
+export const hasNativeSPen = () => spenNative;
 export const onSPen = (f: (down: boolean) => void) => { spenSubs.add(f); return () => void spenSubs.delete(f); };
 if (typeof window !== 'undefined') {
   window.addEventListener('spenbutton', (e) => {
     const down = !!(e as CustomEvent).detail?.down;
+    spenNative = true;
     if (down === spenDown) return;
     spenDown = down;
     spenSubs.forEach((f) => f(down));
   });
+}
+
+/**
+ * S Pen button: switch the selected tool in a visible way (the pen case shows the new tool).
+ * "hold": the tool is used while the button is held, then the previous one comes back.
+ * "toggle": one press switches, the next press goes back.
+ */
+let spenPrev: string | null = null;
+export function spenSwitch(down: boolean, onUndo: () => void) {
+  const pc = currentCase();
+  const action = pc.spen;
+  const mode = getSPenMode();
+  if (action === 'none') return;
+  if (action === 'undo' || action === 'previous') {
+    if (!down) return;
+    if (action === 'undo') onUndo();
+    else if (tools.prevToolId && pc.tools.some((x) => x.id === tools.prevToolId)) selectTool(tools.prevToolId);
+    return;
+  }
+  const target = pc.tools.find((x) => x.kind === action);
+  const cur = currentTool();
+  if (mode === 'hold') {
+    if (down) {
+      if (!target || cur.kind === action) return;
+      spenPrev = cur.id;
+      setTools({ toolId: target.id });
+    } else if (spenPrev) {
+      const back = spenPrev;
+      spenPrev = null;
+      if (pc.tools.some((x) => x.id === back)) setTools({ toolId: back });
+    }
+    return;
+  }
+  if (!down) return;
+  if (cur.kind === action && spenPrev && pc.tools.some((x) => x.id === spenPrev)) { setTools({ toolId: spenPrev }); spenPrev = null; }
+  else if (target && cur.kind !== action) { spenPrev = cur.id; setTools({ toolId: target.id }); }
 }

@@ -10,9 +10,10 @@ import { getZoomPrefs, setZoomPrefs, type ZoomPrefs } from './zoom';
 import { getSecureConfig, setSecureConfig, type SecureConfig } from './secure';
 import { getOrgs, setOrgs, type Folder, type TagMeta } from './orgs';
 import { getCustomSeqs, setCustomSeqs, type Sequence } from './timer';
+import { getSignature, setSignature, type Signature } from './signature';
 
 /** Preferences are stored as one extra row in the notes table, whose id is the user's id. */
-interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs; secure?: SecureConfig | null; orgs?: { folders: Folder[]; tags: Record<string, TagMeta> }; timers?: Sequence[] }
+interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs; secure?: SecureConfig | null; orgs?: { folders: Folder[]; tags: Record<string, TagMeta> }; timers?: Sequence[]; signature?: Signature | null }
 
 function applyPrefs(d: PrefsData, updatedAt: number) {
   if (updatedAt <= prefsUpdatedAt() && !(prefsUpdatedAt() === 0)) return;
@@ -26,6 +27,7 @@ function applyPrefs(d: PrefsData, updatedAt: number) {
   if (d.secure !== undefined) setSecureConfig(d.secure, true);
   if (d.orgs) setOrgs(d.orgs, true);
   if (d.timers) setCustomSeqs(d.timers, true);
+  if (d.signature !== undefined) setSignature(d.signature, true);
   markPrefsSynced(updatedAt);
 }
 
@@ -113,7 +115,7 @@ async function push() {
   if (prefsDirty()) {
     const at = prefsUpdatedAt();
     const t = getTools();
-    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs(), secure: getSecureConfig(), orgs: getOrgs(), timers: getCustomSeqs() };
+    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs(), secure: getSecureConfig(), orgs: getOrgs(), timers: getCustomSeqs(), signature: getSignature() };
     const { error } = await supabase.from('notes').upsert({ id: session!.user.id, user_id: session!.user.id, data, updated_at: at });
     if (error) throw error;
     markPrefsSynced(at, prefsUpdatedAt() !== at);

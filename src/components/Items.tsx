@@ -3,6 +3,11 @@ import type { PageItem } from '../db';
 import { getFile } from '../files';
 import { stickerSrc } from '../stickers';
 import { LinkChip } from './LinkChip';
+import { Table2 } from 'lucide-react';
+import { planeDataUrl } from '../plane';
+import { openTarget, openUrl } from '../links';
+
+const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
 const urls = new Map<string, string>();
 /** Object URL of a stored file (images placed on pages). */
@@ -34,8 +39,29 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     left: it.x * scale, top: it.y * scale, width: it.w * scale, height: it.h * scale,
     transform: it.rot ? `rotate(${it.rot}deg)` : undefined,
   };
+  if (it.type === 'plane' && it.plane) {
+    return (
+      <div className="item plane-item" style={style}>
+        <img src={planeDataUrl(it)} alt="Piano cartesiano" draggable={false} />
+        {it.plane.data && <button className="plane-edit" style={{ fontSize: Math.max(9, 12 * scale) }} onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('plane-edit', { detail: it.id })); }}><Table2 size={Math.max(10, 13 * scale)} /> Dati</button>}
+      </div>
+    );
+  }
   if (it.type === 'link') {
-    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: Math.max(8, 13 * scale) }}><LinkChip compact label={it.text ?? 'Collegamento'} url={it.url} target={it.target} /></div>;
+    const open = (e: React.MouseEvent) => { e.stopPropagation(); if (it.url) openUrl(it.url); else if (it.target) openTarget(it.target); };
+    const fs = Math.max(8, 13 * scale);
+    if (it.linkStyle === 'card') {
+      return (
+        <div className="item link-card" style={{ ...style, height: 'auto', fontSize: fs }} onPointerDown={(e) => e.stopPropagation()} onClick={open} role="link" title={it.url}>
+          {it.thumb && <img src={it.thumb} alt="" draggable={false} />}
+          <span className="lc-txt"><b>{it.text}</b>{it.desc && <span>{it.desc}</span>}<small>{it.url ? hostOf(it.url) : 'Nota'}</small></span>
+        </div>
+      );
+    }
+    if (it.linkStyle === 'button') return <div className="item link-btn-item" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><button onPointerDown={(e) => e.stopPropagation()} onClick={open}>{it.text}</button></div>;
+    if (it.linkStyle === 'short') return <div className="item link-short" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><a href={it.url ?? '#'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); open(e); }}>{it.text}</a></div>;
+    return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? 'Collegamento'} url={it.url} target={it.target} /></div>;
   }
   if (it.type === 'sticky') {
     return (

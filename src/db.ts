@@ -3,7 +3,7 @@ import { defaultLayers, type Layer, type Stroke } from './ink';
 import { open, seal, type Sealed } from './secure';
 import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } from './paper';
 
-export type TextBlock = { id: string; type: 'text'; text: string };
+export type TextBlock = { id: string; type: 'text'; text: string; /** Formatted text (bold, colours, alignment…); `text` keeps the plain version for search and export. */ html?: string; font?: string; size?: number };
 export type CheckItem = { id: string; text: string; done: boolean };
 export type ChecklistBlock = { id: string; type: 'checklist'; items: CheckItem[] };
 export interface InkPage {
@@ -18,13 +18,17 @@ export interface InkPage {
 }
 export interface PageItem {
   id: string;
-  type: 'sticky' | 'image' | 'sticker' | 'link';
+  type: 'sticky' | 'image' | 'sticker' | 'link' | 'plane';
   x: number; y: number; w: number; h: number; rot?: number;
   text?: string; color?: string;   // sticky notes
   file?: string;                   // images (file id)
   sticker?: string;                // built-in sticker name
   url?: string;                    // web / video links
   target?: LinkTarget;             // links to a note, page or part of a page
+  /** How a link looks: whole address, button, short text, or a preview card (title, summary, picture). */
+  linkStyle?: 'full' | 'button' | 'short' | 'card';
+  desc?: string; thumb?: string;   // preview card: summary and small picture (data URL)
+  plane?: import('./plane').PlaneSpec; // cartesian plane
 }
 export interface LinkTarget { note: string; page?: string; x?: number; y?: number }
 export type LinkBlock = { id: string; type: 'link'; url?: string; target?: LinkTarget; label: string };

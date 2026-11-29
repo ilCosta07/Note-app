@@ -125,3 +125,32 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
     </div>
   );
 }
+
+/** Title, short summary and a small picture of a page, for link preview cards (like Wikipedia's). */
+export async function linkPreview(url: string): Promise<{ title: string; desc: string; thumb?: string }> {
+  const small = async (src?: string) => {
+    if (!src) return undefined;
+    const d = await getDataUrl(src);
+    if (!d) return undefined;
+    // Keep it small: the card shows it at about 80 px.
+    const img = new Image(); img.src = d;
+    try { await img.decode(); } catch { return undefined; }
+    const k = Math.min(1, 220 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  };
+  const wiki = /^https?:\/\/([a-z]+)(?:\.m)?\.wikipedia\.org\/wiki\/([^?#]+)/.exec(url);
+  if (wiki) {
+    const r = JSON.parse(await getText(`https://${wiki[1]}.wikipedia.org/api/rest_v1/page/summary/${wiki[2]}`));
+    return { title: r.title ?? decodeURIComponent(wiki[2]).replace(/_/g, ' '), desc: (r.extract ?? '').slice(0, 280), thumb: await small(r.thumbnail?.source) };
+  }
+  const html = await getText(url);
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const meta = (k: string) => doc.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.getAttribute('content')?.trim() ?? '';
+  const title = meta('og:title') || doc.title || url;
+  const desc = (meta('og:description') || meta('description')).slice(0, 280);
+  let img = meta('og:image') || meta('twitter:image');
+  if (img) try { img = new URL(img, url).href; } catch { img = ''; }
+  return { title, desc, thumb: await small(img) };
+}
