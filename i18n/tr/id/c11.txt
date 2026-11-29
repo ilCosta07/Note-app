@@ -1,0 +1,14 @@
+0	{0} - halaman {1}
+1	Halaman {0} sebagai gambar
+2	Semua ({0})
+3	 — ketuk lagi untuk opsi
+4	Zoom dari {0}% hingga {1}%. Dengan dua jari di kertas, zoom dimulai dari titik di antara jari.
+5	Lapisan yang dipilih hanya ada di halaman {0}: di halaman lain Anda menulis di Lapisan 1.
+6	Lapisan {0}
+7	Hanya di halaman ini ({0})
+8	Halaman {0}: tambahkan ruang untuk menulis melewati tepi kertas. Di PDF hasil ekspor, halaman menjadi lebih besar.
+9	Ruang ekstra: {0} cm di kanan, {1} cm di bawah
+10	Terapkan ke semua {0} halaman
+11	 · {0} catatan dibaca
+12	· langkah {0} dari {1}
+13	Total: {0} menit

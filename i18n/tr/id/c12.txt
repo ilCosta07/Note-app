@@ -1,0 +1,4 @@
+0	1 subfolder
+1	{0} subfolder
+2	 dan 
+3	Isinya ({0}) dipindahkan {1}: tidak ada catatan yang dihapus.

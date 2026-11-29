@@ -1,0 +1,4 @@
+0	1 bagian
+1	{0} bagian
+2	Ganti nama "{0}"
+3	Tanpa alamat, tautan mengarah ke catatan yang disalin: "{0}".

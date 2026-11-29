@@ -1,0 +1,140 @@
+0	Gambar tanda tangan Anda sekali (juga di Pengaturan → Pena dan tulisan), lalu tempelkan dengan sekali ketuk di catatan dan PDF, sudah terpilih sehingga bisa dipindahkan dan diubah ukurannya.
+1	Semua bagian yang disorot di catatan dalam satu daftar, bisa difilter menurut warna; di PDF teks yang disorot juga ditampilkan. Ketuk satu bagian untuk membuka halamannya.
+2	Penggaris, penggaris segitiga, dan busur derajat
+3	Di Lainnya → Ukur. Geser dengan jari, putar dengan tombol bulat; pena meluncur di sepanjang tepinya untuk garis lurus, sudut tepat, dan busur. Penggaris segitiga beralih dari 45° ke 30/60° dengan tombol panah.
+4	Catatan tempel, stiker, gambar Anda sendiri, tautan ke situs atau video, tautan ke halaman, dan tempel.
+5	Tulis besar di kotak bawah dan goresannya masuk kecil di halaman; kotak bergeser sendiri.
+6	Hanya menampilkan halaman, tanpa bilah.
+7	Pomodoro, fokus, atau urutan Anda sendiri dengan langkah dan nama; tetap terlihat di atas meski Anda berganti catatan.
+8	Teks, PDF, dan tautan
+9	Blok
+10	Di akhir catatan: teks, daftar periksa, tulisan tangan, tautan, tabel, kode, dan halaman web yang disimpan. Di kode, ketuk nama bahasa untuk mencarinya (lebih dari 30, dikelompokkan, yang terbaru di atas); baris panjang dibungkus.
+11	Teks berformat
+12	Saat menulis teks muncul bilah: font (standar, sangat mudah dibaca, bulat, buku, elegan, tulisan tangan, mesin tik), ukuran, tebal, miring, garis bawah, coret, warna, stabilo, perataan (kiri, tengah, kanan, rata kiri-kanan), dan daftar. Font dan ukuran awal dipilih di Pengaturan → Tampilan.
+13	Tulis di atas halaman yang diimpor; teks PDF bisa dicari dan disalin dengan memilihnya memakai laso lalu mengetuk Teks.
+14	Alat "Jendela mengambang" (di Lainnya, atau ketuk tautan): video YouTube, Vimeo, atau Dailymotion, sebuah situs, atau video maupun audio dari perangkat tetap berada di jendela kecil di atas catatan saat Anda menulis. Geser lewat bilahnya, perbesar dari sudutnya, kecilkan menjadi strip. Tidak ada yang diunduh. Jika situs tetap kosong, tombol buku menampilkan versi baca. Anda bisa memilih agar tautan dibuka di peramban saja.
+15	Tombol bergaris di bilah (muncul pada catatan dengan PDF atau e-book): geser jari atau pena di atas teks dan muncul bilah kecil untuk menyorot, menggaris bawahi, atau mencoretnya dengan warna pilihan, menyalinnya, atau menaruhnya di catatan tempel. Tandanya menyesuaikan diri dengan baris teks. Ketuk tombol lagi (atau pilih pena) untuk kembali menulis.
+16	Teks dari tulisan tangan dan foto
+17	Dengan laso → Teks Anda membaca tulisan tangan (Android) atau teks gambar dan menambahkannya ke catatan.
+18	Dengan laso → Tautkan Anda menyalin tautan ke bagian itu atau kutipan bertaut; tempel di catatan lain melalui Sisipkan. Tautan balik juga terbentuk.
+19	Ekspor dan perlindungan
+20	Ikon bagikan di catatan: PDF seluruh catatan (ukuran asli), halaman sebagai gambar, Word, halaman web, Markdown, atau teks biasa. PDF, Word, dan halaman web mempertahankan font, warna, tebal, miring, garis bawah, coret, sorotan, perataan, dan daftar.
+21	Menu ⋯ → Riwayat versi: aplikasi menyimpan salinan setiap 10 menit saat Anda bekerja (30 terakhir) dan Anda bisa kembali.
+22	Catatan tersembunyi yang dilindungi PIN, kata sandi, atau pola (juga sidik jari), bisa dienkripsi. Atur di Pengaturan → Keamanan.
+23	Sinkronisasi dan cadangan
+24	Dengan akun, catatan sama di ponsel, tablet, dan PC. Anda juga bisa menyimpan cadangan otomatis di perangkat atau mengekspor semuanya ke satu file.
+25	Meminjamkan aplikasi
+26	Teman bisa memakai aplikasi dengan akunnya sendiri: catatan tetap terpisah, tetapi memakan ruang di server aplikasi. Atau, di Pengaturan → Akun → "Gunakan server sendiri", hubungkan proyek Supabase gratis miliknya dengan mengikuti tiga langkah (skrip penyiapan disalin dengan sekali ketuk). Tanpa akun aplikasi tetap berjalan, hanya di perangkat itu.
+27	Di aplikasi Android, tulisan tangan Anda dibaca di latar belakang dan bisa ditemukan lewat pencarian catatan, juga dari PC. Pertama kali, pengenal tulisan diunduh (sekitar 20 MB). Di Pengaturan → Pena dan tulisan Anda bisa melihat statusnya, mencobanya, dan membaca ulang semua catatan.
+28	Tampilan dan pengaturan
+29	Tema
+30	Tema dasar berwarna abu-abu. Ada tema netral (terang, gelap, putih, grafit, hitam, kontras tinggi) dan berwarna, serta "Tema Anda": pilih dengan pemilih warna atau kode heksadesimal warna latar, panel, teks, tombol, dan ikon.
+31	Membuat warna lebih hangat dengan empat tingkat, bisa juga hanya malam hari (20–7). Tidak mengubah catatan.
+32	Saat pertama membuka aplikasi setiap hari, satu kalimat singkat tentang belajar. Matikan di Pengaturan → Tampilan.
+33	Dibagi menjadi Sesuaikan, Data Anda, dan Bantuan, dengan pencarian di atas untuk langsung menemukan opsi. Opsi yang jarang dipakai dilipat di "Opsi lainnya".
+34	file ini tampaknya bukan PDF yang valid
+35	Membaca teks… {0}/{1}
+36	Lapisan 1
+37	Pena bolpoin
+38	Selotip (tutup dan buka)
+39	Penunjuk laser
+40	Laso (pilih)
+41	Beralih ke penghapus
+42	Beralih ke laso
+43	Beralih ke stabilo
+44	Urungkan tindakan terakhir
+45	Kembali ke alat sebelumnya
+46	Catatan
+47	Presentasi
+48	Halaman {0} dari {1}…
+49	Slide {0} dari {1}…
+50	tidak ada halaman dalam file
+51	Polos
+52	Garis-garis
+53	Polkadot
+54	Kotak-kotak
+55	Matahari terbenam
+56	Samudra
+57	Hutan
+58	Kertas
+59	Malam
+60	Kulit
+61	Polos
+62	Titik-titik
+63	Milimeter
+64	Paranada
+65	Cornell
+66	Daftar tugas
+67	Kebiasaan
+68	Jadwal
+69	Agenda harian
+70	Minggu
+71	Lapangan sepak bola
+72	Metode McKinsey
+73	Universitas Tokyo
+74	Gading
+75	Persik
+76	Lila
+77	Biru muda
+78	Mint
+79	Abu-abu muda
+80	Abu-abu tua
+81	Biru tengah malam
+82	Papan tulis
+83	Merah marun
+84	Kotak 5 mm
+85	Kotak 4 mm (kecil)
+86	Kotak 10 mm (besar)
+87	Garis 8 mm dengan margin
+88	Titik 5 mm
+89	Kotak di atas hitam
+90	Universitas Tokyo (garis titik-titik)
+91	Halaman tanpa batas
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Persegi
+103	Presentasi 16:9
+104	Presentasi 4:3
+105	Khusus
+106	Selangkah demi selangkah: hari ini juga berarti.
+107	Tidak perlu sempurna, yang perlu adalah konsisten.
+108	Yang Anda pelajari hari ini adalah hadiah untuk diri Anda besok.
+109	Dua puluh lima menit fokus lebih berharga daripada tiga jam terganggu.
+110	Setiap halaman yang dipahami adalah halaman yang melekat.
+111	Kesalahan adalah cara belajar yang sesungguhnya.
+112	Mulailah dari yang paling sulit: sisanya akan terasa mudah.
+113	Motivasi membuat Anda mulai, kebiasaan membuat Anda bertahan.
+114	Jelaskan dengan kata-kata sendiri: itu cara terbaik untuk memahami.
+115	Istirahat yang baik adalah bagian dari belajar.
+116	Jangan bandingkan diri dengan orang lain: bandingkan dengan diri Anda kemarin.
+117	Kemajuan kecil setiap hari menghasilkan hasil besar.
+118	Jika sesuatu terasa mustahil, pecah menjadi bagian-bagian kecil.
+119	Mengulang hari ini berarti lebih sedikit lupa besok.
+120	Rasa ingin tahu adalah mesin terbaik untuk belajar.
+121	Lakukan hari ini apa yang akan disyukuri diri Anda besok.
+122	Fokus pada satu hal saja: otak Anda akan berterima kasih.
+123	Belajar bukan mengisi wadah, melainkan menyalakan api.
+124	Yang banyak bertanya belajar dua kali lipat.
+125	Gambar, buat skema, warnai: ingatan menyukai gambar.
+126	Rahasia untuk maju adalah memulai.
+127	Sepuluh menit pun lebih baik daripada tidak sama sekali.
+128	Setiap ahli dulunya pemula.
+129	Percayai kerja keras hari ini: hasilnya akan datang.
+130	Jauhkan ponsel selama setengah jam: Anda akan melihat bedanya.
+131	Tidur yang cukup adalah bagian dari persiapan.
+132	Memahami lebih baik daripada menghafal.
+133	Usaha hari ini adalah keyakinan saat ujian besok.
+134	Baca ulang catatan Anda seolah harus menjelaskannya kepada teman.
+135	Rayakan juga kemenangan kecil.
+136	Setiap kali Anda keluar dari aplikasi
+137	Setelah 30 detik
+138	Setelah 1 menit
+139	Setelah 5 menit
