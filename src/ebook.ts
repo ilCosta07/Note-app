@@ -3,12 +3,13 @@
 // then imported like any PDF, so search, text selection, highlights and handwriting all work on it.
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import { PdfFonts } from './pdffonts';
+import { COMPLEX } from './fontpacks';
 import type { Note } from './db';
 
 export const EBOOK_EXT = /\.(epub|mobi|azw3?|prc|fb2|html?|xhtml)$/i;
 
 interface Chapter { doc: Document; img: (src: string) => Promise<Blob | null> }
-interface Book { title: string; author?: string; chapters: () => AsyncGenerator<Chapter> }
+interface Book { title: string; author?: string; lang?: string; chapters: () => AsyncGenerator<Chapter> }
 
 // ---------- reading the formats ----------
 const parse = (text: string, xml: boolean) => {
@@ -39,7 +40,7 @@ async function epub(file: Blob): Promise<Book> {
   const spine = Array.from(opf.querySelectorAll('spine > itemref')).filter((r) => r.getAttribute('linear') !== 'no').map((r) => man.get(r.getAttribute('idref')!)).filter(Boolean) as { href: string; type: string }[];
   const meta = (n: string) => opf.getElementsByTagNameNS('*', n)[0]?.textContent?.trim();
   return {
-    title: meta('title') || '', author: meta('creator'),
+    title: meta('title') || '', author: meta('creator'), lang: meta('language'),
     async *chapters() {
       for (const it of spine) {
         const text = await read(it.href);
@@ -55,7 +56,7 @@ async function mobi(file: Blob): Promise<Book> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const book: any = await new MOBI({ unzlib: unzlibSync }).open(file);
   return {
-    title: book.metadata?.title ?? '', author: Array.isArray(book.metadata?.author) ? book.metadata.author.join(', ') : undefined,
+    title: book.metadata?.title ?? '', lang: typeof book.metadata?.language === 'string' ? book.metadata.language : undefined, author: Array.isArray(book.metadata?.author) ? book.metadata.author.join(', ') : undefined,
     async *chapters() {
       for (const s of book.sections) {
         if (s.linear === 'no') continue;
@@ -193,7 +194,9 @@ const MM = 72 / 25.4;
 const PW = 148 * MM, PH = 210 * MM, MX = 16 * MM, MT = 18 * MM, MB = 20 * MM;
 
 /** Puts the book on A5 PDF pages. */
-async function layout(book: Book, progress: (s: string) => void): Promise<Uint8Array> {
+type Parsed = { items: Item[]; img: Chapter['img'] };
+type Fallback = { data: ArrayBuffer; ranges: [number, number][]; whole?: boolean };
+async function layout(book: Book, chapters: Parsed[], fallback: Fallback[], progress: (s: string) => void): Promise<{ bytes: Uint8Array; extraText: string[] }> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(book.title || 'Libro');
   if (book.author) pdf.setAuthor(book.author);
@@ -207,11 +210,33 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
   const room = (h: number) => { if (!page || y - h < MB) newPage(); };
   const ink = rgb(0.1, 0.1, 0.12);
   const glyphs = new Map<PDFFont, Set<number>>();
-  const clean = (f: PDFFont, t: string) => {
-    let set = glyphs.get(f);
-    if (!set) { set = new Set(f.getCharacterSet()); glyphs.set(f, set); }
-    return Array.from(t).map((ch) => (set!.has(ch.codePointAt(0)!) ? ch : ch === ' ' ? ' ' : /[‐-―]/.test(ch) ? '-' : /[‘’]/.test(ch) ? "'" : /[“”]/.test(ch) ? '"' : '?')).join('');
+  const setOf = (f: PDFFont) => { let g = glyphs.get(f); if (!g) { try { g = new Set(f.getCharacterSet()); } catch { g = new Set(); } glyphs.set(f, g); } return g; };
+  // Alphabets downloaded for this book: embedded only when a character needs them.
+  const fb = fallback.map((x) => ({ ...x, font: null as PDFFont | null }));
+  const fbFont = async (cp: number) => {
+    // A piece that cannot be read is skipped (the next one covering the character is tried).
+    for (const x of fb) {
+      if (!x.ranges.some(([a, b]) => cp >= a && cp <= b)) continue;
+      if (x.font === null) { try { x.font = await pdf.embedFont(new Uint8Array(x.data), { subset: !x.whole }); } catch { x.font = undefined as never; } }
+      if (x.font && setOf(x.font).has(cp)) return x.font;
+    }
+    return null;
   };
+  const subst = (ch: string) => (ch === '\u00a0' ? ' ' : /[\u2010-\u2015]/.test(ch) ? '-' : /[\u2018\u2019]/.test(ch) ? "'" : /[\u201c\u201d]/.test(ch) ? '"' : '?');
+  /** Splits text into parts, each in a font that has its characters (the book font first, then the alphabets). */
+  const parts = async (f: PDFFont, t: string) => {
+    const out: { t: string; f: PDFFont }[] = [];
+    for (const ch of Array.from(t)) {
+      const cp = ch.codePointAt(0)!;
+      let use = f, c = ch;
+      if (!setOf(f).has(cp)) { const alt = await fbFont(cp); if (alt) use = alt; else c = subst(ch); }
+      const last = out[out.length - 1];
+      if (last && last.f === use) last.t += c; else out.push({ t: c, f: use });
+    }
+    return out;
+  };
+  // Text drawn as pictures (scripts with joined or right-to-left letters), kept for the search, by page.
+  const extra = new Map<PDFPage, string[]>();
   // Title page.
   newPage();
   if (book.title) {
@@ -225,11 +250,18 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
     const left = MX + (it.indent ?? 0) * 12, maxW = PW - MX - left;
     if (startY !== undefined) y = startY;
     if (it.h) { room(lh * 3); if (!empty) y -= size * 0.9; }
-    type P = { t: string; f: PDFFont; w: number; sp: boolean; u?: boolean };
+    if (COMPLEX.test(it.runs.map((r) => r.t).join(''))) { await complexPara(it, size, lh, left, maxW); y -= it.h ? size * 0.6 : size * 0.45; return; }
+    type P = { t: string; f: PDFFont; w: number; sp: boolean; u?: boolean; parts: { t: string; f: PDFFont }[] };
     const ps: P[] = [];
+    // Words split at spaces; Chinese / Japanese characters can break anywhere.
+    const TOK = /(\s+|[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF][\u3001\u3002\uFF0C\uFF0E\uFF1A\uFF1B\uFF01\uFF1F\u300D\u300F]?)/u;
     for (const r of it.runs) {
       const f = r.mono ? mono : (await fonts.get('serif', !!r.b, !!r.i)).font;
-      for (const t of it.pre ? [r.t] : r.t.split(/(\s+)/)) if (t) { const c = clean(f, t); ps.push({ t: c, f, w: f.widthOfTextAtSize(c, size), sp: /^\s+$/.test(t) && !it.pre, u: r.u }); }
+      for (const t of it.pre ? [r.t] : r.t.split(TOK)) if (t) {
+        const pp = await parts(f, t);
+        const text = pp.map((x) => x.t).join('');
+        ps.push({ t: text, f, parts: pp, w: pp.reduce((a, x) => a + x.f.widthOfTextAtSize(x.t, size), 0), sp: /^\s+$/.test(t) && !it.pre, u: r.u });
+      }
     }
     const lines: P[][] = [[]];
     let w = 0;
@@ -238,7 +270,7 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
       if (!p.sp && w + p.w > maxW && line.some((x) => !x.sp)) { while (line.length && line[line.length - 1].sp) line.pop(); lines.push([p]); w = p.w; continue; }
       if (p.sp && !line.length) continue;
       // A single word longer than the line (a URL…) is cut.
-      if (!p.sp && p.w > maxW) { let s = ''; for (const ch of p.t) { if (p.f.widthOfTextAtSize(s + ch, size) > maxW) { lines[lines.length - 1].push({ ...p, t: s, w: p.f.widthOfTextAtSize(s, size) }); lines.push([]); s = ''; } s += ch; } p.t = s; p.w = p.f.widthOfTextAtSize(s, size); }
+      if (!p.sp && p.w > maxW && p.parts.length === 1) { const f = p.parts[0].f; let s = ''; for (const ch of p.t) { if (f.widthOfTextAtSize(s + ch, size) > maxW) { lines[lines.length - 1].push({ ...p, t: s, parts: [{ t: s, f }], w: f.widthOfTextAtSize(s, size) }); lines.push([]); s = ''; } s += ch; } p.t = s; p.parts = [{ t: s, f }]; p.w = f.widthOfTextAtSize(s, size); }
       lines[lines.length - 1].push(p); w += p.w;
     }
     lines.forEach((line, li) => {
@@ -251,12 +283,53 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
       let x = left + (it.align === 'center' ? free / 2 : it.align === 'right' ? free : 0);
       for (const p of line) {
         const pw = p.w + (justify && p.sp ? free / spaces : 0);
-        if (!p.sp) page!.drawText(p.t, { x, y, size, font: p.f, color: ink });
+        if (!p.sp) { let px = x; for (const q of p.parts) { page!.drawText(q.t, { x: px, y, size, font: q.f, color: ink }); px += q.f.widthOfTextAtSize(q.t, size); } }
         if (p.u) page!.drawLine({ start: { x, y: y - 1.5 }, end: { x: x + pw, y: y - 1.5 }, thickness: 0.5, color: ink });
         x += pw;
       }
     });
     y -= it.h ? size * 0.6 : size * 0.45;
+  }
+
+  /**
+   * Arabic, Hebrew, Indian scripts, Thai…: letters join, change shape or run right to left, which only the
+   * device's own text engine does well. Each line is drawn as a sharp picture with the device's fonts.
+   */
+  async function complexPara(it: Extract<Item, { kind: 'p' }>, size: number, lh: number, left: number, maxW: number) {
+    const text = it.runs.map((r) => r.t).join('').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    const rtl = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u.test(text);
+    const K = 4; // picture pixels per PDF point: sharp when zoomed
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d')!;
+    const font = `${it.h || it.runs.every((r) => r.b) ? 'bold ' : ''}${size * K}px "Noto Serif", "Noto Naskh Arabic", "Noto Sans", serif`;
+    g.font = font;
+    // Words (also for scripts without spaces, like Thai) from the browser's own word breaker.
+    const Seg = (Intl as unknown as { Segmenter?: new (l?: string, o?: object) => { segment(t: string): Iterable<{ segment: string }> } }).Segmenter;
+    const words = Seg ? Array.from(new Seg(undefined, { granularity: 'word' }).segment(text), (x) => x.segment) : text.split(/(\s+)/);
+    const lines: string[] = [];
+    let cur = '';
+    for (const w of words) {
+      const t = cur + w;
+      if (g.measureText(t).width / K > maxW && cur.trim()) { lines.push(cur.trim()); cur = w.trimStart(); } else cur = t;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    for (const line of lines) {
+      room(lh);
+      y -= lh;
+      const w = Math.min(maxW, g.measureText(line).width / K + 2);
+      c.width = Math.ceil(w * K); c.height = Math.ceil(lh * K);
+      g.font = font; g.fillStyle = '#1a1a1f'; g.textBaseline = 'alphabetic'; g.direction = rtl ? 'rtl' : 'ltr';
+      g.textAlign = rtl ? 'right' : 'left';
+      g.fillText(line, rtl ? c.width : 0, lh * K * 0.72);
+      const png = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+      if (!png) continue;
+      const im = await pdf.embedPng(new Uint8Array(await png.arrayBuffer()));
+      const x = it.align === 'center' ? left + (maxW - w) / 2 : rtl ? left + maxW - w : left;
+      page!.drawImage(im, { x, y: y - lh * 0.28, width: w, height: lh });
+      empty = false; filled.add(page!);
+      (extra.get(page!) ?? extra.set(page!, []).get(page!)!).push(line);
+    }
   }
 
   const embedded = new Map<string, PDFImage | null>();
@@ -292,10 +365,10 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
   }
 
   let n = 0;
-  for await (const ch of book.chapters()) {
-    progress(`Impagino il libro… capitolo ${++n}`);
+  for (const ch of chapters) {
+    progress(`Impagino il libro… capitolo ${++n} di ${chapters.length}`);
     if (!empty) newPage();
-    for (const it of items(ch.doc)) {
+    for (const it of ch.items) {
       if (it.kind === 'p') await para(it);
       else if (it.kind === 'hr') { room(14); y -= 7; page!.drawLine({ start: { x: PW * 0.35, y }, end: { x: PW * 0.65, y }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6) }); y -= 7; }
       else await image(await ch.img(it.src).catch(() => null), it.src);
@@ -305,7 +378,8 @@ async function layout(book: Book, progress: (s: string) => void): Promise<Uint8A
   // Pages left empty (a chapter made only of things that are not shown) are dropped.
   const all = pdf.getPages();
   for (let i = all.length - 1; i >= 0; i--) if (!filled.has(all[i]) && pdf.getPageCount() > 1) pdf.removePage(i);
-  return pdf.save();
+  const kept = pdf.getPages();
+  return { bytes: await pdf.save(), extraText: kept.map((pg) => (extra.get(pg) ?? []).join('\n')) };
 }
 
 /** Opens an e-book / web page file and makes the note (pages of the book, ready to annotate). */
@@ -321,8 +395,33 @@ export async function ebookNote(file: File, progress: (s: string) => void): Prom
     }
   } else if (name.endsWith('.fb2')) book = await fb2(file);
   else book = await html(file);
-  const bytes = await layout(book, progress);
+  // Read the whole book first: its characters tell which alphabets are needed.
+  const chapters: Parsed[] = [];
+  for await (const ch of book.chapters()) chapters.push({ items: items(ch.doc), img: ch.img });
+  const text = (book.title ?? '') + (book.author ?? '') + chapters.flatMap((c) => c.items.map((i) => (i.kind === 'p' ? i.runs.map((r) => r.t).join('') : ''))).join('');
+  const { packsFor, missing, ensure } = await import('./fontpacks');
+  const packs = packsFor(text, book.lang);
+  let fallback: Fallback[] = [];
+  if (packs.length) {
+    const m = await missing(packs, text).catch(() => ({ files: 1, bytes: 0 }));
+    let ok = true;
+    if (m.files) {
+      const { confirmAsk } = await import('./dialogs');
+      const kb = Math.max(50, Math.round(m.bytes / 1024));
+      ok = await confirmAsk(`Questo libro usa: ${packs.map((p) => p.label.split(' (')[0]).join(', ')}. Scarico i caratteri che servono (circa ${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}, una volta sola, poi restano sul dispositivo)?`, { ok: 'Scarica' });
+    }
+    if (ok) {
+      try { fallback = await ensure(packs, text, progress); } catch (e) {
+        const { notify } = await import('./dialogs');
+        await notify('Non riesco a scaricare i caratteri (' + (e instanceof Error ? e.message : String(e)) + '). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.');
+      }
+    }
+  }
+  const { bytes, extraText } = await layout(book, chapters, fallback, progress);
   const { pdfNote } = await import('./importers');
   const note = await pdfNote(new Blob([bytes], { type: 'application/pdf' }), (book.title || file.name.replace(/\.[^.]+$/, '')) + '.pdf', progress);
+  // Lines drawn as pictures are still found by the search.
+  const blk = note.blocks[0];
+  if (blk?.type === 'ink') blk.pages.forEach((p, i) => { if (extraText[i]) p.text = ((p.text ?? '') + '\n' + extraText[i]).trim(); });
   return note;
 }

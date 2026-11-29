@@ -43,6 +43,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: 'Il tuo tema (colori personalizzati)', keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
   { label: 'Filtro luce blu', keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
   { label: 'Carattere e dimensione del testo', keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
+  { label: 'Alfabeti per gli e-book', keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
   { label: 'Frase del giorno', keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
   { label: 'Penna o dito', keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: 'Tasto della S Pen', keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
@@ -121,7 +122,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
             <p className="muted small set-version">Note {import.meta.env.VITE_APP_VERSION ?? '1.3'}{import.meta.env.VITE_BUILD ? ` (build ${import.meta.env.VITE_BUILD})` : ' (sviluppo)'}</p>
           </>
         )}
-        {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><QuoteCard /></>}
+        {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
         {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><HwCard /><QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
@@ -305,6 +306,31 @@ function LassoCard() {
     <Card id="lazo" title="Lazo" hint="Il lazo seleziona quando chiudi il giro.">
       <Seg full value={m} options={[{ id: 'partial', label: 'Anche ciò che tocca in parte' }, { id: 'full', label: 'Solo ciò che è dentro' }]}
         onChange={(v) => { setLassoMode(v); setM(v); }} />
+    </Card>
+  );
+}
+
+function AlphabetsCard() {
+  const [have, setHave] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+  const refresh = () => void import('../fontpacks').then((m) => m.installed()).then(setHave).catch(() => {});
+  useEffect(refresh, []);
+  const [packs, setPacks] = useState<{ id: string; label: string; approxMB: number }[]>([]);
+  useEffect(() => { void import('../fontpacks').then((m) => setPacks(m.PACKS)); }, []);
+  const mb = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
+  return (
+    <Card id="alfabeti" title="Alfabeti per gli e-book" hint="L’app contiene solo l’alfabeto latino. Quando apri un libro in un’altra scrittura, scarica soltanto i caratteri che servono a quel libro e li tiene qui. Arabo, ebraico, hindi, thai e scritture simili usano i caratteri già presenti nel dispositivo.">
+      <More label={`Alfabeti scaricati: ${Object.keys(have).length ? Object.keys(have).length : 'nessuno'}`}>
+        {packs.map((p) => (
+          <Opt key={p.id} label={p.label.split(' (')[0]} hint={have[p.id] ? `Sul dispositivo: ${mb(have[p.id])}` : `Completo: circa ${p.approxMB < 1 ? Math.round(p.approxMB * 1000) + ' KB' : p.approxMB + ' MB'}`}>
+            {have[p.id]
+              ? <button className="btn" disabled={!!busy} onClick={async () => { const m = await import('../fontpacks'); await m.removePack(p.id); refresh(); }}>Elimina</button>
+              : <button className="btn" disabled={!!busy} onClick={async () => { const m = await import('../fontpacks'); setBusy(p.id); setMsg(''); try { await m.ensure([m.PACKS.find((x) => x.id === p.id)!], null, setMsg); setMsg(''); } catch (e) { setMsg('Download non riuscito: ' + (e instanceof Error ? e.message : String(e))); } setBusy(''); refresh(); }}>{busy === p.id ? 'Scarico…' : 'Scarica'}</button>}
+          </Opt>
+        ))}
+        {msg && <p className="set-msg">{msg}</p>}
+      </More>
     </Card>
   );
 }

@@ -125,7 +125,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       setBusy('');
       await create('text', undefined, n);
     } catch (e) {
-      setBusy('Impossibile importare: ' + (e instanceof Error ? e.message : String(e)));
+      console.error('import', e instanceof Error ? e.stack : e); setBusy('Impossibile importare: ' + (e instanceof Error ? e.message : String(e)));
     }
   };
 

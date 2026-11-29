@@ -44,15 +44,22 @@ export async function pdfText(file: string, page: number, pageWidthUnits: number
   const vp = pg.getViewport({ scale: 1 });
   const k = pageWidthUnits / vp.width;
   const tc = await pg.getTextContent();
-  const rows = new Map<number, { x: number; s: string }[]>();
-  for (const it of tc.items as { str: string; transform: number[] }[]) {
+  const rows = new Map<number, { x: number; w: number; h: number; s: string }[]>();
+  for (const it of tc.items as { str: string; transform: number[]; width: number }[]) {
     if (!it.str?.trim()) continue;
     const x = it.transform[4] * k, y = (vp.height - it.transform[5]) * k;
     if (box && (x < box.x0 - 5 || x > box.x1 || y < box.y0 || y > box.y1 + 10)) continue;
     const key = Math.round(y / 4);
-    (rows.get(key) ?? rows.set(key, []).get(key)!).push({ x, s: it.str });
+    (rows.get(key) ?? rows.set(key, []).get(key)!).push({ x, w: (it.width || 0) * k, h: Math.abs(it.transform[3]) * k || 10, s: it.str });
   }
-  return [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, r]) => r.sort((a, b) => a.x - b.x).map((x) => x.s).join(' ')).join('\n');
+  // Pieces of the same word (a change of font splits them) are joined without a space.
+  const join = (r: { x: number; w: number; h: number; s: string }[]) => r.sort((a, b) => a.x - b.x).reduce((acc, it, i) => {
+    if (!i) return it.s;
+    const prev = r[i - 1];
+    const touching = it.x - (prev.x + prev.w) < it.h * 0.12;
+    return acc + (touching || /\s$/.test(acc) || /^\s/.test(it.s) ? '' : ' ') + it.s;
+  }, '');
+  return [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, r]) => join(r)).join('\n');
 }
 
 /** Printed text in a picture (works on every device; the language data is downloaded once). */
@@ -77,7 +84,7 @@ export function pdfWords(file: string, page: number, pageWidthUnits: number): Pr
     const k = pageWidthUnits / vp.width;
     const tc = await pg.getTextContent();
     const out: PdfWord[] = [];
-    let line = -1, lastBase = NaN, lastX = Infinity;
+    let line = -1, lastBase = NaN, lastX = Infinity, glued = false;
     for (const it of tc.items as { str: string; transform: number[]; width: number; height: number }[]) {
       if (!it.str?.trim()) continue;
       const [a, b, , d, e, f] = it.transform;
@@ -87,12 +94,17 @@ export function pdfWords(file: string, page: number, pageWidthUnits: number): Pr
       // A new line when the baseline moves, or the text jumps back to the left.
       if (!(Math.abs(base - lastBase) < h * 0.5) || x < lastX - h) line++;
       lastBase = base;
+      // Continues the previous piece without a gap (a font change inside a word)?
+      glued = out.length > 0 && out[out.length - 1].line === line && Math.abs(x - lastX) < h * 0.12 && !/^\s/.test(it.str);
       const cw = w / Math.max(1, it.str.length);
-      const re = /\S+/g;
+      // Words; Chinese and Japanese characters are words of their own (no spaces in those languages).
+      const re = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]|[^\s\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]+/gu;
       let m: RegExpExecArray | null;
       while ((m = re.exec(it.str))) {
-        const x0 = x + m.index * cw;
-        out.push({ s: m[0], x0, x1: x0 + m[0].length * cw, y0: base - h * 0.8, y1: base + h * 0.22, line });
+        const x0 = x + m.index * cw, x1 = x0 + m[0].length * cw;
+        const prev = out[out.length - 1];
+        if (glued && m.index === 0 && prev && !CJK.test(prev.s) && !CJK.test(m[0])) { prev.s += m[0]; prev.x1 = x1; continue; }
+        out.push({ s: m[0], x0, x1, y0: base - h * 0.8, y1: base + h * 0.22, line });
       }
       lastX = x + w;
     }
@@ -127,9 +139,14 @@ export function selRects(words: PdfWord[], a: number, b: number) {
   return rects;
 }
 
+const CJK = /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/u;
 export function selText(words: PdfWord[], a: number, b: number) {
   const [i0, i1] = a <= b ? [a, b] : [b, a];
   let t = '';
-  for (let i = i0; i <= i1; i++) t += (i > i0 ? (words[i].line !== words[i - 1].line ? '\n' : ' ') : '') + words[i].s;
+  for (let i = i0; i <= i1; i++) {
+    const w = words[i], p = words[i - 1];
+    const sep = i === i0 ? '' : w.line !== p.line ? (CJK.test(w.s) ? '' : '\n') : CJK.test(w.s) || CJK.test(p.s) || w.x0 - p.x1 < (w.y1 - w.y0) * 0.12 ? '' : ' ';
+    t += sep + w.s;
+  }
   return t.replace(/-\n(?=\p{Ll})/gu, '');
 }

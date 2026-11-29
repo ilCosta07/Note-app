@@ -49,14 +49,17 @@ export default function FloatWin() {
   };
 
   // Keep it on screen.
+  /** Horizontal limits: the whole window (or the whole shrunk bar) stays on screen. */
+  const xRange = (s: { w: number; min: boolean }) => { const shown = s.min ? Math.min(s.w, 280) : s.w; return [4, Math.max(4, innerWidth - shown - 4)] as const; };
   const clamp = () => {
     const s = getFloat();
     const w = Math.min(s.w, innerWidth - 8), h = Math.min(s.h, innerHeight - 60);
-    const x = s.x < 0 ? innerWidth - w - 12 : Math.min(Math.max(4, s.x), innerWidth - Math.min(w, 120));
+    const [lo, hi] = xRange({ w, min: s.min });
+    const x = s.x < 0 && s.x === -1 ? hi - 8 : Math.min(Math.max(lo, s.x), hi);
     const y = Math.min(Math.max(4, s.y), innerHeight - 44);
     if (x !== s.x || y !== s.y || w !== s.w || h !== s.h) setFloat({ x, y, w, h });
   };
-  useLayoutEffect(() => { if (src) clamp(); }, [src?.url]);
+  useLayoutEffect(() => { if (src) clamp(); }, [src?.url, f.min]);
   useEffect(() => { addEventListener('resize', clamp); return () => removeEventListener('resize', clamp); }, []);
 
   const drag = useRef<{ mode: 'move' | 'size'; sx: number; sy: number; x: number; y: number; w: number; h: number } | null>(null);
@@ -72,7 +75,7 @@ export default function FloatWin() {
     const d = drag.current;
     if (!d) return;
     const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
-    if (d.mode === 'move') setFloat({ x: Math.min(Math.max(-d.w + 80, d.x + dx), innerWidth - 80), y: Math.min(Math.max(0, d.y + dy), innerHeight - 40) });
+    if (d.mode === 'move') { const [lo, hi] = xRange({ w: d.w, min: getFloat().min }); setFloat({ x: Math.min(Math.max(lo, d.x + dx), hi), y: Math.min(Math.max(0, d.y + dy), innerHeight - 40) }); }
     else setFloat({ w: Math.max(220, Math.min(innerWidth - d.x - 4, d.w + dx)), h: Math.max(140, Math.min(innerHeight - d.y - 4, d.h + dy)) });
   };
   const end = () => { drag.current = null; box.current?.classList.remove('dragging'); };
@@ -87,7 +90,7 @@ export default function FloatWin() {
         <span className="fw-title" title={src.title}>{reader?.title ?? src.title}</span>
         {src.kind === 'web' && <button className={reader ? 'on' : ''} onClick={() => (reader ? setReader(null) : void openReader())} title="Versione da leggere" aria-label="Versione da leggere"><BookOpenText size={16} /></button>}
         {src.kind !== 'file' && <button onClick={() => openExternal(src.url)} title="Apri nel browser" aria-label="Apri nel browser"><ExternalLink size={16} /></button>}
-        <button onClick={() => setFloat({ min: !f.min })} title={f.min ? 'Ingrandisci' : 'Riduci'} aria-label={f.min ? 'Ingrandisci la finestra' : 'Riduci la finestra'}>{f.min ? <Maximize2 size={16} /> : <Minimize2 size={16} />}</button>
+        <button onClick={() => { setFloat({ min: !f.min }); clamp(); }} title={f.min ? 'Ingrandisci' : 'Riduci'} aria-label={f.min ? 'Ingrandisci la finestra' : 'Riduci la finestra'}>{f.min ? <Maximize2 size={16} /> : <Minimize2 size={16} />}</button>
         <button onClick={() => { if (src.kind === 'file' && src.url.startsWith('blob:')) URL.revokeObjectURL(src.url); setFloat({ src: null }); }} title="Chiudi" aria-label="Chiudi la finestra"><X size={17} /></button>
       </div>
       <div className="fw-body" style={f.min ? { display: 'none' } : undefined}>

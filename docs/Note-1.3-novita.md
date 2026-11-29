@@ -23,3 +23,8 @@
 - **Codice**: il linguaggio si cerca per nome, è diviso per gruppi e i recenti stanno in alto (più di 30 linguaggi). Il blocco usa tutta la larghezza e le righe lunghe vanno a capo.
 - **Scrittura a mano nella ricerca**: viene letta in sottofondo per tutte le note, anche se esci subito, e all'avvio recupera quelle rimaste indietro. In Impostazioni ci sono lo stato, una prova e "Rileggi tutto".
 - **Prestare l'app**: un amico può collegare un suo progetto Supabase gratuito (Impostazioni → Account → "Usa un tuo server") con tre passi guidati e lo script copiato con un tocco.
+- **Alfabeti per gli e-book, scaricati solo quando servono**:
+  - Greco, cirillico, lettere latine speciali, vietnamita, armeno, georgiano, etiope, cinese, giapponese e coreano. Quando un libro li usa, l'app chiede di scaricare solo i caratteri di quel libro (di solito da poche decine di KB a 2 MB per lingua) e li tiene sul dispositivo. Il testo resta selezionabile, evidenziabile e cercabile.
+  - Arabo, ebraico, hindi e le altre scritture indiane, thai e simili usano i caratteri del dispositivo, senza download. Si leggono e si cercano, ma non si selezionano.
+  - Si gestiscono in Impostazioni → Aspetto → Alfabeti per gli e-book.
+- Selezione e ricerca del testo dei PDF più precise: niente spazi in mezzo alle parole quando cambia carattere, e il cinese e il giapponese si trovano.
