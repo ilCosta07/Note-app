@@ -10,11 +10,11 @@
 9	Vasakul
 10	Paremal
 11	Ribal
-12	Alati käepärast, selles järjekorras. Ülejäänu on jaotises „Rohkem” (⋯). Kehtib ainult selles seadmes.
+12	Alati käepärast, selles järjekorras. Ülejäänu on jaotises „Veel” (⋯). Kehtib ainult selles seadmes.
 13	Liiguta varasemaks
 14	Liiguta hilisemaks
 15	Eemalda {0} ribalt
-16	Riba on tühi: alles on ainult „Rohkem”.
+16	Riba on tühi: alles on ainult „Veel”.
 17	Lisatavad
 18	Lisa {0} ribale
 19	Taasta vaikimisi riba
@@ -129,7 +129,7 @@
 133	Kirjuta eraldi kihtidele, mida saad peita või läbipaistvaks muuta, kogu märkmele või ühele leheküljele.
 134	Kahe sõrmega: suum püsib sõrmede vahel keskel ja järgib neid; suumimise ajal on kiri nähtav ja muutub uuesti teravaks, kui sõrmed tõstad. Riba protsendist: 10%–1600%, lemmikud ja suumilukk.
 135	Tööriistad
-136	Enim kasutatud tööriistad on ribal; kõik teised jaotises „Rohkem” (⋯), rühmiti. Mida ribale panna ja kuhu (üles, alla, küljele), valid jaotises Seaded → Tööriistariba, iga seadme jaoks.
+136	Enim kasutatud tööriistad on ribal; kõik teised jaotises „Veel” (⋯), rühmiti. Mida ribale panna ja kuhu (üles, alla, küljele), valid jaotises Seaded → Tööriistariba, iga seadme jaoks.
 137	Riba luup: kirjuta, mida vajad (nt „joonlaud”, „graafik”, „kustutuskumm”, „allkiri”), ja ava kohe, pliiatsid kaasa arvatud.
 138	Tööriist Link: sait, video või muu märge nelja välimusega: eelvaade (pealkiri, kokkuvõte ja pilt, nagu Vikipeedias), nupp, lühike link või täielik aadress.
 139	1, 2 või 4 veerandiga. Vaba, et funktsioon käsitsi joonistada, või x- ja y-väärtuste tabeliga, mis muutuvad punktideks (ka joonega ühendatult); nupp Andmed avab tabeli uuesti ja „Sobita teljed andmetega” seab skaala. Pliiatsiga saad sellele alati kirjutada.

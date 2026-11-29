@@ -10,11 +10,11 @@
 9	Vlevo
 10	Vpravo
 11	Na liště
-12	Vždy po ruce, v tomto pořadí. Zbytek je v „Více“ (⋯). Platí jen na tomto zařízení.
+12	Vždy po ruce, v tomto pořadí. Zbytek je v nabídce „Další“ (⋯). Platí jen na tomto zařízení.
 13	Posunout dřív
 14	Posunout později
 15	Odebrat {0} z lišty
-16	Lišta je prázdná: zbývá jen „Více“.
+16	Lišta je prázdná: zbývá jen „Další“.
 17	K přidání
 18	Přidat {0} na lištu
 19	Obnovit výchozí lištu
@@ -129,7 +129,7 @@
 133	Piš do oddělených vrstev, které můžeš skrýt nebo zprůhlednit, pro celou poznámku nebo jednu stránku.
 134	Dvěma prsty: přiblížení zůstává vystředěné mezi prsty a sleduje je, když jimi pohneš; při přibližování zůstává písmo viditelné a hned po zvednutí prstů je zase ostré. Z procent na liště: od 10 % do 1600 %, oblíbené a zámek přiblížení.
 135	Nástroje
-136	Nejpoužívanější nástroje jsou na liště; všechny ostatní ve „Více“ (⋯), po skupinách. Co dát na lištu a kam (nahoru, dolů, na stranu), vybereš v Nastavení → Panel nástrojů, pro každé zařízení.
+136	Nejpoužívanější nástroje jsou na liště; všechny ostatní v nabídce „Další“ (⋯), po skupinách. Co dát na lištu a kam (nahoru, dolů, na stranu), vybereš v Nastavení → Panel nástrojů, pro každé zařízení.
 137	Lupa na liště: napiš, co potřebuješ (např. „pravítko“, „graf“, „guma“, „podpis“), a hned to otevři, včetně per.
 138	Nástroj Odkaz: web, video nebo jiná poznámka, ve čtyřech podobách: náhled (název, shrnutí a obrázek, jako Wikipedie), tlačítko, krátký odkaz nebo celá adresa.
 139	S 1, 2 nebo 4 kvadranty. Volná, abys funkci nakreslil rukou, nebo s tabulkou hodnot x a y, které se stanou body (i spojené čarou); tlačítko Data znovu otevře tabulku a „Přizpůsobit osy datům“ upraví měřítko. Perem po ní můžeš vždy psát.
