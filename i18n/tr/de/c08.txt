@@ -1,0 +1,140 @@
+0	Du zeichnest deine Unterschrift einmal (auch unter Einstellungen → Stift und Schreiben) und setzt sie dann mit einem Tippen auf Notizen und PDFs, bereits ausgewählt, um sie zu verschieben und in der Größe zu ändern.
+1	Alle markierten Stellen der Notiz in einer Liste, nach Farbe filterbar; bei PDFs wird auch der markierte Text angezeigt. Tippe auf eine Stelle, um zu ihrer Seite zu springen.
+2	Lineal, Geodreieck und Winkelmesser
+3	Unter Mehr → Messen. Verschiebe sie mit dem Finger, drehe sie mit dem runden Knopf; der Stift gleitet an den Kanten entlang für gerade Linien, genaue Winkel und Bögen. Das Geodreieck wechselt mit dem Pfeilknopf von 45° auf 30/60°.
+4	Haftnotizen, Sticker, eigene Bilder, Links zu Websites oder Videos, Links zu einer Seite und Einfügen.
+5	Schreibe groß in einem Feld unten, und der Strich landet klein auf der Seite; das Feld rückt von selbst weiter.
+6	Zeigt nur die Seiten, ohne Leisten.
+7	Pomodoro, Konzentration oder eigene Abläufe mit Schritten und Namen; bleibt oben sichtbar, auch wenn du die Notiz wechselst.
+8	Text, PDF und Verknüpfungen
+9	Blöcke
+10	Am Ende der Notiz: Text, Checkliste, Handschrift, Link, Tabelle, Code und gespeicherte Webseite. Im Code tippst du auf den Namen der Sprache, um sie zu suchen (mehr als 30, in Gruppen, die zuletzt verwendeten oben); lange Zeilen werden umbrochen.
+11	Formatierter Text
+12	Beim Schreiben eines Textes erscheint eine Leiste: Schrift (Standard, sehr gut lesbar, abgerundet, Buch, elegant, handschriftlich, Schreibmaschine), Größe, fett, kursiv, unterstrichen, durchgestrichen, Farben, Textmarker, Ausrichtung (links, zentriert, rechts, Blocksatz) und Listen. Startschrift und -größe wählst du unter Einstellungen → Darstellung.
+13	Schreibe auf importierte Seiten; der PDF-Text ist durchsuchbar und lässt sich kopieren, indem du ihn mit dem Lasso auswählst und auf Text tippst.
+14	Werkzeug „Schwebendes Fenster“ (unter Mehr, oder tippe auf einen Link): ein Video von YouTube, Vimeo oder Dailymotion, eine Website oder ein Video bzw. Audio vom Gerät bleibt in einem kleinen Fenster über der Notiz, während du schreibst. Du verschiebst es an der Leiste, vergrößerst es an der Ecke und verkleinerst es zu einem Streifen. Es wird nichts heruntergeladen. Bleibt eine Website leer, zeigt der Knopf mit dem Buch die Leseansicht. Du kannst auch einstellen, dass Links stattdessen im Browser geöffnet werden.
+15	Knopf mit den Linien in der Leiste (erscheint bei Notizen mit PDFs oder E-Books): Zieh den Finger oder den Stift über den Text, und eine kleine Leiste erscheint, um ihn in der gewünschten Farbe zu markieren, zu unterstreichen oder durchzustreichen, zu kopieren oder in eine Haftnotiz zu setzen. Die Markierungen richten sich von selbst an den Textzeilen aus. Tippe erneut auf den Knopf (oder wähle einen Stift), um wieder zu schreiben.
+16	Text aus Handschrift und Fotos
+17	Mit Lasso → Text liest du Handschrift (Android) oder den Text eines Bildes und fügst ihn der Notiz hinzu.
+18	Mit Lasso → Verknüpfen kopierst du eine Verknüpfung zu diesem Teil oder einen verknüpften Auszug; füge ihn in einer anderen Notiz über Einfügen ein. Dabei entstehen auch Rückverweise.
+19	Exportieren und schützen
+20	Teilen-Symbol in der Notiz: PDF der ganzen Notiz (in Originalgröße), Seite als Bild, Word, Webseite, Markdown oder reiner Text. PDF, Word und Webseite behalten Schriften, Farben, fett, kursiv, unterstrichen, durchgestrichen, Markierungen, Ausrichtung und Listen.
+21	Menü ⋯ → Versionsverlauf: Die App speichert alle 10 Minuten eine Kopie, während du arbeitest (die letzten 30), und du kannst zurückgehen.
+22	Notizen versteckt und geschützt durch PIN, Passwort oder Muster (auch Fingerabdruck), auf Wunsch verschlüsselt. Einzurichten unter Einstellungen → Sicherheit.
+23	Synchronisierung und Sicherung
+24	Mit einem Konto sind die Notizen auf Handy, Tablet und PC gleich. Außerdem kannst du automatische Sicherungen auf dem Gerät speichern oder alles in eine Datei exportieren.
+25	Die App verleihen
+26	Ein Freund kann die App mit einem eigenen Konto nutzen: Die Notizen bleiben getrennt, belegen aber Platz auf dem Server der App. Alternativ verbindest du unter Einstellungen → Konto → „Eigenen Server verwenden“ ein kostenloses Supabase-Projekt von ihm, indem du den drei Schritten folgst (das Einrichtungsskript wird mit einem Tippen kopiert). Ohne Konto funktioniert die App trotzdem, nur auf diesem Gerät.
+27	In der Android-App wird deine Handschrift im Hintergrund gelesen und lässt sich mit der Notizsuche finden, auch vom PC aus. Beim ersten Mal wird die Erkennung heruntergeladen (etwa 20 MB). Unter Einstellungen → Stift und Schreiben siehst du den Status, kannst sie ausprobieren und alle Notizen neu lesen lassen.
+28	Darstellung und Einstellungen
+29	Designs
+30	Das Grunddesign ist in Graustufen. Es gibt neutrale Designs (hell, dunkel, weiß, Graphit, schwarz, hoher Kontrast) und farbige sowie „Dein Design“: Wähle mit dem Farbwähler oder einem Hexcode die Farbe von Hintergrund, Bereichen, Text, Knöpfen und Symbolen.
+31	Macht die Farben wärmer, in vier Stärken, auf Wunsch nur abends (20–7). Die Notizen ändern sich nicht.
+32	Beim ersten Öffnen der App am Tag ein kurzer Satz zum Lernen. Abschalten unter Einstellungen → Darstellung.
+33	Aufgeteilt in Anpassen, Deine Daten und Hilfe, mit einer Suche oben, um eine Option sofort zu finden. Seltener genutzte Optionen sind unter „Weitere Optionen“ eingeklappt.
+34	die Datei scheint kein gültiges PDF zu sein
+35	Text wird gelesen… {0}/{1}
+36	Ebene 1
+37	Kugelschreiber
+38	Klebeband (verdecken und aufdecken)
+39	Laserpointer
+40	Lasso (auswählen)
+41	Zum Radierer wechseln
+42	Zum Lasso wechseln
+43	Zum Textmarker wechseln
+44	Letzte Aktion rückgängig
+45	Zurück zum vorherigen Werkzeug
+46	Notizen
+47	Präsentationen
+48	Seite {0} von {1}…
+49	Folie {0} von {1}…
+50	keine Seiten in der Datei gefunden
+51	Einfarbig
+52	Linien
+53	Punkte
+54	Karos
+55	Sonnenuntergang
+56	Ozean
+57	Wald
+58	Papier
+59	Nacht
+60	Leder
+61	Blanko
+62	Gepunktet
+63	Millimeterpapier
+64	Notenlinien
+65	Cornell
+66	To-do
+67	Gewohnheiten
+68	Stundenplan
+69	Tagesplaner
+70	Woche
+71	Fußballfeld
+72	McKinsey-Methode
+73	Universität Tokio
+74	Elfenbein
+75	Pfirsich
+76	Flieder
+77	Hellblau
+78	Mint
+79	Hellgrau
+80	Dunkelgrau
+81	Nachtblau
+82	Tafel
+83	Bordeaux
+84	Karos 5 mm
+85	Karos 4 mm (klein)
+86	Karos 10 mm (groß)
+87	Linien 8 mm mit Rand
+88	Punkte 5 mm
+89	Karos auf Schwarz
+90	Universität Tokio (gepunktete Linien)
+91	Unendliche Seite
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Quadratisch
+103	Präsentation 16:9
+104	Präsentation 4:3
+105	Benutzerdefiniert
+106	Ein Schritt nach dem anderen: Auch heute zählt.
+107	Du musst nicht perfekt sein, sondern dranbleiben.
+108	Was du heute lernst, ist ein Geschenk für dein Ich von morgen.
+109	Fünfundzwanzig Minuten Konzentration sind mehr wert als drei Stunden Ablenkung.
+110	Jede verstandene Seite ist eine Seite, die bleibt.
+111	Fehler sind der Weg, auf dem man wirklich lernt.
+112	Fang mit dem Schwierigsten an: Der Rest wird dir leicht vorkommen.
+113	Motivation bringt dich zum Anfangen, Gewohnheit zum Weitermachen.
+114	Erkläre es mit eigenen Worten: Das ist der beste Weg, es zu verstehen.
+115	Eine gute Pause gehört zum Lernen dazu.
+116	Vergleich dich nicht mit anderen, sondern mit dir von gestern.
+117	Kleine Fortschritte jeden Tag ergeben große Ergebnisse.
+118	Wenn etwas unmöglich scheint, teile es in kleinere Stücke.
+119	Heute wiederholen heißt morgen weniger vergessen.
+120	Neugier ist der beste Antrieb zum Lernen.
+121	Tu heute, wofür dir dein Ich von morgen danken wird.
+122	Konzentriere dich auf eine einzige Sache: Dein Gehirn dankt es dir.
+123	Lernen heißt nicht, ein Gefäß zu füllen, sondern ein Feuer zu entfachen.
+124	Wer Fragen stellt, lernt doppelt.
+125	Zeichne, skizziere, male: Das Gedächtnis liebt Bilder.
+126	Das Geheimnis des Vorankommens ist anzufangen.
+127	Auch zehn Minuten sind besser als nichts.
+128	Jeder Experte war einmal Anfänger.
+129	Vertrau auf die Arbeit von heute: Die Ergebnisse kommen.
+130	Leg das Handy für eine halbe Stunde weg: Du wirst den Unterschied merken.
+131	Gut schlafen gehört zur Vorbereitung.
+132	Verstehen ist besser als auswendig lernen.
+133	Die Mühe von heute ist die Sicherheit von morgen in der Prüfung.
+134	Lies deine Notizen, als müsstest du sie einem Freund erklären.
+135	Feiere auch die kleinen Erfolge.
+136	Jedes Mal, wenn du die App verlässt
+137	Nach 30 Sekunden
+138	Nach 1 Minute
+139	Nach 5 Minuten

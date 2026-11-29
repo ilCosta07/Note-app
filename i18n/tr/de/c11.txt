@@ -1,0 +1,14 @@
+0	{0} - Seite {1}
+1	Seite {0} als Bild
+2	Alle ({0})
+3	 — erneut tippen für Optionen
+4	Zoom von {0}% bis {1}%. Mit zwei Fingern auf dem Blatt startet der Zoom am Punkt zwischen den Fingern.
+5	Die ausgewählte Ebene gibt es nur auf Seite {0}: Auf den anderen Seiten schreibst du auf Ebene 1.
+6	Ebene {0}
+7	Nur auf dieser Seite ({0})
+8	Seite {0}: Füge Platz hinzu, um über den Blattrand hinaus zu schreiben. Im exportierten PDF wird die Seite größer.
+9	Zusätzlicher Platz: {0} cm rechts, {1} cm unten
+10	Auf alle {0} Seiten anwenden
+11	 · {0} Notizen gelesen
+12	· Schritt {0} von {1}
+13	Gesamt: {0} Minuten

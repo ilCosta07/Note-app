@@ -1,0 +1,4 @@
+0	1 subfolder
+1	{0} subfolders
+2	 and 
+3	What it contains ({0}) moves {1}: no notes are deleted.

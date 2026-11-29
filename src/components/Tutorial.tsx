@@ -75,7 +75,7 @@ export default function Tutorial() {
         <div className="tour-hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad }} />
       ) : <div className="tour-dim" />}
       <div className="tour-card" style={cardStyle}>
-        <p className="tour-step">{i + 1} {$t("di")} {tour.steps.length}</p>
+        <p className="tour-step">{$t("{0} di {1}", [i + 1, tour.steps.length])}</p>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
         {step.finger ? (

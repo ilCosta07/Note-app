@@ -1,0 +1,4 @@
+0	1 section
+1	{0} sections
+2	Renommer « {0} »
+3	Sans adresse, le lien mène à la note copiée : « {0} ».

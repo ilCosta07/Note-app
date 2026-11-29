@@ -9,8 +9,8 @@
 8	1 note
 9	{0} notes
 10	Edit folder
-11	in the parent folder
-12	on the main screen
+11	to the parent folder
+12	to the main screen
 13	the note
 14	the {0} notes
 15	the subfolder

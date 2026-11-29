@@ -1,0 +1,2 @@
+0	{0} · gespeichert am {1}
+1	Die Schriften können nicht heruntergeladen werden ({0}). Das Buch öffnet sich trotzdem, aber einige Buchstaben werden durch „?“ ersetzt.

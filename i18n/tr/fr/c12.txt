@@ -1,0 +1,4 @@
+0	1 sous-dossier
+1	{0} sous-dossiers
+2	 et 
+3	Son contenu ({0}) passe {1} : aucune note n’est supprimée.

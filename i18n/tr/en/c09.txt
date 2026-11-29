@@ -1,0 +1,127 @@
+0	Secure folder locked
+1	Open the secure folder
+2	Fingerprint not set up
+3	Light
+4	Dark
+5	Graphite
+6	Lavender
+7	Sand
+8	Wine
+9	Off
+10	Light
+11	Medium
+12	Star
+13	Heart
+14	Wrong
+15	Important
+16	Question
+17	Idea
+18	Pin
+19	Flag
+20	Arrow
+21	Deadline
+22	Smile
+23	Urgent
+24	Goal
+25	Topic
+26	Summary
+27	Habit tracker
+28	Priority
+29	Date
+30	Key question / problem to solve
+31	Interpretation
+32	Actions
+33	Conclusion (in one sentence)
+34	My explanations
+35	Shopping list
+36	Shopping
+37	Diary
+38	How today went:⏎⏎
+39	What I'm grateful for:⏎⏎
+40	Meeting minutes
+41	Meeting — {0}
+42	Attendees:⏎⏎Topics:⏎⏎Decisions:⏎
+43	Weekly plan
+44	Weekend
+45	Analysis — {0}
+46	University of Tokyo notebook
+47	Lesson — {0}
+48	Lecture notes
+49	Standard
+50	Very legible
+51	Rounded
+52	Elegant
+53	Handwritten
+54	Typewriter
+55	Handwriting recognition works in the Android app.
+56	Pomodoro
+57	Extra Pomodoro
+58	Focus (50/10)
+59	Deep work (90/20)
+60	Essentials
+61	Pen/finger
+62	Sheet
+63	Extend
+64	Graph
+65	Measure
+66	Study and view
+67	Window
+68	PDF text
+69	Highlights
+70	Magnifier
+71	Reading
+72	Timer
+73	Italian
+74	English
+75	Spanish (Spain)
+76	French
+77	German
+78	Portuguese (Portugal)
+79	Dutch
+80	Polish
+81	Romanian
+82	Czech
+83	Slovak
+84	Hungarian
+85	Swedish
+86	Danish
+87	Norwegian
+88	Finnish
+89	Icelandic
+90	Greek
+91	Bulgarian
+92	Croatian
+93	Bosnian
+94	Serbian
+95	Slovenian
+96	Macedonian
+97	Albanian
+98	Ukrainian
+99	Belarusian
+100	Russian
+101	Lithuanian
+102	Latvian
+103	Estonian
+104	Irish
+105	Maltese
+106	Catalan
+107	Basque
+108	Galician
+109	Turkish
+110	Hindi
+111	Bengali
+112	Tamil
+113	Urdu
+114	Indonesian
+115	Malay
+116	Filipino
+117	Thai
+118	Vietnamese
+119	Arabic
+120	Persian
+121	Hebrew
+122	Spanish (Latin America)
+123	Portuguese (Brazil)
+124	Europe
+125	Asia and Middle East
+126	Americas

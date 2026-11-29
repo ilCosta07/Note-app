@@ -1,0 +1,2 @@
+0	{0} · saved on {1}
+1	Can't download the fonts ({0}). The book opens anyway, but some letters will be replaced by “?”.

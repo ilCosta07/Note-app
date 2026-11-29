@@ -1,0 +1,4 @@
+0	1 Unterordner
+1	{0} Unterordner
+2	 und 
+3	Der Inhalt ({0}) kommt {1}: Es wird keine Notiz gelöscht.

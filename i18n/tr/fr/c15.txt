@@ -1,0 +1,2 @@
+0	{0} · enregistrée le {1}
+1	Impossible de télécharger les polices ({0}). Le livre s’ouvre quand même, mais certaines lettres seront remplacées par « ? ».

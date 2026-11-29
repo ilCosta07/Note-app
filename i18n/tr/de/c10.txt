@@ -1,0 +1,7 @@
+0	Stärke:
+2	y
+3	 KB
+4	 MB
+6	Achtung:
+8	Min.
+11	Thema:

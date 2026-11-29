@@ -1,0 +1,127 @@
+0	Dossier sécurisé verrouillé
+1	Ouvrir le dossier sécurisé
+2	Empreinte non configurée
+3	Clair
+4	Sombre
+5	Graphite
+6	Lavande
+7	Sable
+8	Lie-de-vin
+9	Désactivé
+10	Léger
+11	Moyen
+12	Étoile
+13	Cœur
+14	Faux
+15	Important
+16	Question
+17	Idée
+18	Punaise
+19	Drapeau
+20	Flèche
+21	Échéance
+22	Sourire
+23	Urgent
+24	Objectif
+25	Sujet
+26	Résumé
+27	Suivi des habitudes
+28	Priorité
+29	Date
+30	Question clé / problème à résoudre
+31	Interprétation
+32	Actions
+33	Conclusion (en une phrase)
+34	Mes explications
+35	Liste de courses
+36	Courses
+37	Journal
+38	Comment s’est passée la journée :⏎⏎
+39	Ce pour quoi je suis reconnaissant :⏎⏎
+40	Compte rendu de réunion
+41	Réunion — {0}
+42	Participants :⏎⏎Sujets :⏎⏎Décisions :⏎
+43	Plan de la semaine
+44	Week-end
+45	Analyse — {0}
+46	Cahier Université de Tokyo
+47	Cours — {0}
+48	Notes de cours
+49	Standard
+50	Très lisible
+51	Arrondie
+52	Élégante
+53	Manuscrite
+54	Machine à écrire
+55	La reconnaissance de l’écriture manuscrite fonctionne dans l’app Android.
+56	Pomodoro
+57	Pomodoro plus
+58	Concentration (50/10)
+59	Travail profond (90/20)
+60	Essentiels
+61	Stylet/doigt
+62	Feuille
+63	Agrandir
+64	Graphique
+65	Mesure
+66	Étude et affichage
+67	Fenêtre
+68	Texte PDF
+69	Surlignages
+70	Loupe
+71	Lecture
+72	Minuteur
+73	Italien
+74	Anglais
+75	Espagnol (Espagne)
+76	Français
+77	Allemand
+78	Portugais (Portugal)
+79	Néerlandais
+80	Polonais
+81	Roumain
+82	Tchèque
+83	Slovaque
+84	Hongrois
+85	Suédois
+86	Danois
+87	Norvégien
+88	Finnois
+89	Islandais
+90	Grec
+91	Bulgare
+92	Croate
+93	Bosnien
+94	Serbe
+95	Slovène
+96	Macédonien
+97	Albanais
+98	Ukrainien
+99	Biélorusse
+100	Russe
+101	Lituanien
+102	Letton
+103	Estonien
+104	Irlandais
+105	Maltais
+106	Catalan
+107	Basque
+108	Galicien
+109	Turc
+110	Hindi
+111	Bengali
+112	Tamoul
+113	Ourdou
+114	Indonésien
+115	Malais
+116	Filipino
+117	Thaï
+118	Vietnamien
+119	Arabe
+120	Persan
+121	Hébreu
+122	Espagnol (Amérique latine)
+123	Portugais (Brésil)
+124	Europe
+125	Asie et Moyen-Orient
+126	Amériques

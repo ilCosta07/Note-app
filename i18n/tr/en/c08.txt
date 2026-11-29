@@ -1,0 +1,140 @@
+0	Draw your signature once (also in Settings → Pen and writing) and then place it with a tap on notes and PDFs, already selected so you can move and resize it.
+1	All the highlighted passages of the note in one list, filterable by colour; on PDFs it also shows the highlighted text. Tap a passage to go to its page.
+2	Ruler, set square and protractor
+3	In More → Measure. Move them with your finger, rotate them with the round button; the pen glides along the edges for straight lines, precise angles and arcs. The set square switches from 45° to 30/60° with the arrows button.
+4	Sticky notes, stickers, your own images, links to websites or videos, links to a page, and paste.
+5	Write big in a box at the bottom and the stroke lands small on the page; the box moves forward by itself.
+6	Shows only the pages, without bars.
+7	Pomodoro, focus or your own sequences with steps and names; it stays visible at the top even when you switch notes.
+8	Text, PDF and links
+9	Blocks
+10	At the bottom of the note: text, checklist, handwriting, link, table, code and saved web page. In code, tap the language name to search for it (more than 30, divided into groups, recent ones at the top); long lines wrap.
+11	Formatted text
+12	When you write text a bar appears: font (standard, very legible, rounded, book, elegant, handwritten, typewriter), size, bold, italic, underline, strikethrough, colours, highlighter, alignment (left, centre, right, justified) and lists. The starting font and size are chosen in Settings → Appearance.
+13	Write over imported pages; the PDF text is searchable and can be copied by selecting it with the lasso and tapping Text.
+14	“Floating window” tool (in More, or tap a link): a YouTube, Vimeo or Dailymotion video, a website, or a video or audio file from the device stays in a small window above the note while you write. Move it by its bar, enlarge it from the corner, shrink it to a strip. Nothing is downloaded. If a website stays blank, the button with the book shows the reading version. You can choose to open links in the browser instead.
+15	Button with the lines in the bar (it appears in notes with PDFs or e-books): drag your finger or the pen over the text and a small bar appears to highlight, underline or strike it through in the colour you want, copy it or put it in a sticky note. The marks line up with the lines of text by themselves. Tap the button again (or pick a pen) to go back to writing.
+16	Text from handwriting and photos
+17	With lasso → Text you read handwriting (Android) or the text of an image and add it to the note.
+18	With lasso → Link you copy a link to that part or a linked excerpt; paste it into another note from Insert. Backlinks are created too.
+19	Export and protect
+20	Share icon in the note: PDF of the whole note (actual size), page as image, Word, web page, Markdown or plain text. PDF, Word and web page keep fonts, colours, bold, italic, underline, strikethrough, highlights, alignment and lists.
+21	Menu ⋯ → Version history: the app keeps a copy every 10 minutes while you work (the last 30) and you can go back.
+22	Notes hidden and protected by PIN, password or pattern (fingerprint too), optionally encrypted. Set it up in Settings → Security.
+23	Sync and backup
+24	With an account your notes are the same on phone, tablet and PC. You can also save automatic backups on the device or export everything to a file.
+25	Lending the app
+26	A friend can use the app with their own account: the notes stay separate, but they take up space on the app's server. Alternatively, in Settings → Account → “Use your own server”, connect a free Supabase project of theirs by following the three steps (the setup script is copied with one tap). Without an account the app works anyway, only on that device.
+27	In the Android app what you write by hand is read in the background and can be found with the note search, from the PC too. The first time it downloads the recogniser (about 20 MB). In Settings → Pen and writing you can see its status, try it and have all notes read again.
+28	Appearance and settings
+29	Themes
+30	The base theme is greyscale. There are neutral themes (light, dark, white, graphite, black, high contrast) and coloured ones, and “Your theme”: pick the colour of the background, panels, text, buttons and icons with the picker or a hex code.
+31	Makes colours warmer with four strengths, even only in the evening (20–7). It doesn't change your notes.
+32	The first time you open the app each day, a short sentence about studying. Turn it off in Settings → Appearance.
+33	Divided into Customise, Your data and Help, with a search at the top to find an option straight away. Less-used options are tucked away under “More options”.
+34	the file doesn't look like a valid PDF
+35	Reading the text… {0}/{1}
+36	Layer 1
+37	Ballpoint pen
+38	Tape (cover and reveal)
+39	Laser pointer
+40	Lasso (select)
+41	Switch to eraser
+42	Switch to lasso
+43	Switch to highlighter
+44	Undo last action
+45	Back to previous tool
+46	Notes
+47	Presentations
+48	Page {0} of {1}…
+49	Slide {0} of {1}…
+50	no pages found in the file
+51	Plain colour
+52	Lines
+53	Polka dots
+54	Squares
+55	Sunset
+56	Ocean
+57	Forest
+58	Paper
+59	Night
+60	Leather
+61	Blank
+62	Dots
+63	Graph paper
+64	Staff
+65	Cornell
+66	To-do
+67	Habits
+68	Timetable
+69	Daily planner
+70	Week
+71	Football pitch
+72	McKinsey method
+73	University of Tokyo
+74	Ivory
+75	Peach
+76	Lilac
+77	Light blue
+78	Mint
+79	Light grey
+80	Dark grey
+81	Midnight blue
+82	Blackboard
+83	Burgundy
+84	5 mm squares
+85	4 mm squares (small)
+86	10 mm squares (large)
+87	8 mm lines with margin
+88	5 mm dots
+89	Squares on black
+90	University of Tokyo (dotted lines)
+91	Infinite page
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Square
+103	Presentation 16:9
+104	Presentation 4:3
+105	Custom
+106	One step at a time: today counts too.
+107	You don't need to be perfect, you need to be consistent.
+108	What you study today is a gift to tomorrow's you.
+109	Twenty-five minutes of focus are worth more than three hours of distraction.
+110	Every page you understand is a page that stays.
+111	Mistakes are how you really learn.
+112	Start with the hardest thing: the rest will seem easy.
+113	Motivation gets you started, habit keeps you going.
+114	Explain it in your own words: it's the best way to understand.
+115	A well-taken break is part of studying.
+116	Don't compare yourself with others: compare yourself with yesterday's you.
+117	Small progress every day adds up to big results.
+118	If something seems impossible, break it into smaller pieces.
+119	Reviewing today means forgetting less tomorrow.
+120	Curiosity is the best engine for learning.
+121	Do today what tomorrow's you will thank you for.
+122	Focus on one thing only: your brain will thank you.
+123	Studying is not filling a vase, it's lighting a fire.
+124	Those who ask questions learn twice as much.
+125	Draw, sketch, colour: memory loves pictures.
+126	The secret of getting ahead is getting started.
+127	Even ten minutes are better than nothing.
+128	Every expert was once a beginner.
+129	Believe in today's work: results will come.
+130	Put your phone away for half an hour: you'll see the difference.
+131	Sleeping well is part of preparing.
+132	Understanding beats memorising.
+133	Today's effort is tomorrow's confidence at the exam.
+134	Reread your notes as if you had to explain them to a friend.
+135	Celebrate the small wins too.
+136	Every time you leave the app
+137	After 30 seconds
+138	After 1 minute
+139	After 5 minutes

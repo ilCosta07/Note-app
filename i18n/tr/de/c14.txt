@@ -1,0 +1,2 @@
+0	Öffne im Projekt {0}, füge das Skript unten ein und drücke {1}.
+1	Kopiere unter {0} die Projektadresse und den Schlüssel {1} und füge sie hier ein.

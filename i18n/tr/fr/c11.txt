@@ -1,0 +1,14 @@
+0	{0} - page {1}
+1	Page {0} en image
+2	Tous ({0})
+3	 — touche de nouveau pour les options
+4	Zoom de {0} % à {1} %. Avec deux doigts sur la feuille, le zoom part du point entre les doigts.
+5	Le calque sélectionné n’existe qu’à la page {0} : sur les autres pages tu écris sur le Calque 1.
+6	Calque {0}
+7	Seulement sur cette page ({0})
+8	Page {0} : ajoute de l’espace pour écrire au-delà du bord de la feuille. Dans le PDF exporté, la page devient plus grande.
+9	Espace supplémentaire : {0} cm à droite, {1} cm en bas
+10	Appliquer aux {0} pages
+11	 · {0} notes lues
+12	· étape {0} sur {1}
+13	Total : {0} minutes

@@ -1,0 +1,127 @@
+0	Sicherer Ordner gesperrt
+1	Sicheren Ordner öffnen
+2	Fingerabdruck nicht eingerichtet
+3	Hell
+4	Dunkel
+5	Graphit
+6	Lavendel
+7	Sand
+8	Weinrot
+9	Aus
+10	Leicht
+11	Mittel
+12	Stern
+13	Herz
+14	Falsch
+15	Wichtig
+16	Frage
+17	Idee
+18	Pin
+19	Fähnchen
+20	Pfeil
+21	Frist
+22	Lächeln
+23	Dringend
+24	Ziel
+25	Thema
+26	Zusammenfassung
+27	Gewohnheitstracker
+28	Priorität
+29	Datum
+30	Schlüsselfrage / zu lösendes Problem
+31	Deutung
+32	Maßnahmen
+33	Fazit (in einem Satz)
+34	Meine Erklärungen
+35	Einkaufsliste
+36	Einkauf
+37	Tagebuch
+38	Wie war der Tag:⏎⏎
+39	Wofür ich dankbar bin:⏎⏎
+40	Besprechungsprotokoll
+41	Besprechung — {0}
+42	Teilnehmer:⏎⏎Themen:⏎⏎Beschlüsse:⏎
+43	Wochenplan
+44	Wochenende
+45	Analyse — {0}
+46	Heft Universität Tokio
+47	Unterricht — {0}
+48	Vorlesungsnotizen
+49	Standard
+50	Sehr gut lesbar
+51	Abgerundet
+52	Elegant
+53	Handschriftlich
+54	Schreibmaschine
+55	Die Handschrifterkennung funktioniert in der Android-App.
+56	Pomodoro
+57	Extra-Pomodoro
+58	Konzentration (50/10)
+59	Tiefenarbeit (90/20)
+60	Wesentliches
+61	Stift/Finger
+62	Blatt
+63	Erweitern
+64	Diagramm
+65	Messen
+66	Lernen und Ansicht
+67	Fenster
+68	PDF-Text
+69	Markierungen
+70	Lupe
+71	Lesen
+72	Timer
+73	Italienisch
+74	Englisch
+75	Spanisch (Spanien)
+76	Französisch
+77	Deutsch
+78	Portugiesisch (Portugal)
+79	Niederländisch
+80	Polnisch
+81	Rumänisch
+82	Tschechisch
+83	Slowakisch
+84	Ungarisch
+85	Schwedisch
+86	Dänisch
+87	Norwegisch
+88	Finnisch
+89	Isländisch
+90	Griechisch
+91	Bulgarisch
+92	Kroatisch
+93	Bosnisch
+94	Serbisch
+95	Slowenisch
+96	Mazedonisch
+97	Albanisch
+98	Ukrainisch
+99	Belarussisch
+100	Russisch
+101	Litauisch
+102	Lettisch
+103	Estnisch
+104	Irisch
+105	Maltesisch
+106	Katalanisch
+107	Baskisch
+108	Galicisch
+109	Türkisch
+110	Hindi
+111	Bengalisch
+112	Tamil
+113	Urdu
+114	Indonesisch
+115	Malaiisch
+116	Filipino
+117	Thailändisch
+118	Vietnamesisch
+119	Arabisch
+120	Persisch
+121	Hebräisch
+122	Spanisch (Lateinamerika)
+123	Portugiesisch (Brasilien)
+124	Europa
+125	Asien und Naher Osten
+126	Amerika
