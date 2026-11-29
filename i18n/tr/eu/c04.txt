@@ -1,0 +1,140 @@
+0	Idatzi PINa
+1	Hurrengoa
+2	Lerro berria
+3	Handitzea
+4	Itxi lupa
+5	Azpikarpetaren (edo atalaren) izena
+6	Karpetaren (edo koadernoaren) izena
+7	Fitxategia inportatzen…
+8	fitxategi mota hau ez da onartzen (PDF, EPUB / MOBI / AZW3 / FB2 liburu elektronikoak, Word, PowerPoint, web orriak, irudiak edo testua)
+9	Ezin izan da inportatu: 
+10	Zakarrontziko ohar guztiak behin betiko ezabatu?
+11	Hustu
+12	Karpeta segurua
+13	Bilatu
+14	Zakarrontzia
+15	Karpetaren ezarpenak
+16	Blokeatu
+17	Azpikarpeta berria
+18	Karpeta berria
+19	Azpikarpeta edo atal berria
+20	Karpeta edo koaderno berria
+21	Ezarpenak
+22	Karpetak eta etiketak
+23	Ohar guztiak
+24	Karpetak
+25	Karpetarik ez
+26	Guztiak
+27	PDF
+28	Etiketen koloreak eta ikonoak
+29	Ordenatu
+30	Azken aldian aldatuak
+31	Azken aldian sortuak
+32	Izenburua (A–Z)
+33	Ikuspegia
+34	Sareta-ikuspegia
+35	Sareta
+36	Zerrenda-ikuspegia
+37	Zerrenda
+38	Zakarrontzia hutsik dago.
+39	Ez da oharrik aurkitu.
+40	Karpeta segurua hutsik dago. Sakatu + ohar bat sortzeko, edo ekarri hona lehendik dagoen ohar bat bere menutik.
+41	Ez dago oharrik. Sakatu + bat sortzeko.
+42	Ohar azkarra
+43	Ohar berria…
+44	Eskuz beste orri batekin, testua, txantiloia, agenda
+45	Inportatu fitxategia
+46	PDF, liburu elektronikoak (EPUB, Kindle), Word, PowerPoint, irudiak, testua
+47	Ohar berria
+48	Aukeratu formatua eta orria
+49	Testuzkoa
+50	Testua, taulak, kodea eta estekak
+51	Txantiloitik
+52	Erosketa-zerrenda, egunerokoa, eskola…
+53	Agendaren urtea
+54	Agenda
+55	Lotutako urtea, hilabeteak eta asteak
+56	Aukeratu orria
+57	Pertsonalizatu…
+58	Sortu oharra
+59	Aukeratu txantiloi bat
+60	Ainguratua
+61	Ohar hutsa
+62	Sinkronizatzen…
+63	Sinkronizatuta
+64	Konexiorik gabe: sarea itzuli bezain laster sinkronizatuko dut
+65	Sinkronizazio-errorea
+66	Orrialde bakarra da: ezabatzeko, ezabatu orria.
+67	{0}. orrialdea ezabatu?
+68	Orrialdeak
+69	Joan {0}. orrialdera
+70	Eraman gora
+71	Eraman behera
+72	Bikoiztu orrialdea
+73	Ezabatu orrialdea
+74	Gehitu orrialdea
+75	Ezin dituzu orrialde guztiak ezabatu.
+76	Hautatutako orrialdea ezabatu?
+77	{0} orrialde ezabatu?
+78	1 hautatuta
+79	{0} hautatuta
+80	Orrialde 1
+81	one:Orrialde {0}|other:{0} orrialde
+82	Hasieran
+83	Amaieran
+84	Sakatu hautatzeko, eduki sakatuta eta arrastatu mugitzeko. Sakatu bi aldiz orrialdea irekitzeko.
+85	Txantiloi prestatuak
+86	Orri mota
+87	Lerroartea
+88	Marren arteko tartea
+89	Tamaina
+90	Neurri pertsonalizatua mm-tan
+91	Orriaren kolorea
+92	(ez da aldatzen aplikazioaren gaiarekin)
+93	Atzeko plano pertsonalizatua
+94	Marren kolorea
+95	Marren kolore pertsonalizatua
+96	Ezkerreko marjina gorria
+97	Orrialdearen formatua
+98	Zabalera mm-tan
+99	Altuera mm-tan
+100	Aplikatu
+101	Orrialde amaigabea bera luzatzen da idazten duzun bitartean.
+102	Azken orrialdearen azken laurdenean idazten duzunean, beste bat gehitzen da azpian.
+103	Letra-tipoa
+104	Testu txikiagoa
+105	Testu handiagoa
+106	Lodia
+107	Etzana
+108	Azpimarratua
+109	Marratua
+110	Testuaren kolorea
+111	{0} kolorea
+112	Kolore arrunta
+113	Nabarmendu
+114	Nabarmendu {0}
+115	Kendu nabarmentzea
+116	Lerrokatu ezkerrean
+117	Ezkerrean
+118	Zentratu
+119	Zentratuta
+120	Lerrokatu eskuinean
+121	Eskuinean
+122	Justifikatu
+123	Justifikatuta
+124	Buletdun zerrenda
+125	Zenbakidun zerrenda
+126	Garbitu formatua
+127	Biratu
+128	Aldatu kartaboia
+129	Aldatu 30/60°-ko kartaboira
+130	Aldatu 45°-ko kartaboira
+131	Ados
+132	Ezabatu
+133	Pasahitza
+134	Lotu gutxienez 4 puntu
+135	PIN
+136	Eredua
+137	Hatz-marka ez da ezagutu
+138	Erabili hatz-marka
+139	Eredu okerra

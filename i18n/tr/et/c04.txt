@@ -1,0 +1,140 @@
+0	Sisesta PIN-kood
+1	Edasi
+2	Uus rida
+3	Suurendus
+4	Sulge luup
+5	Alamkausta (või jaotise) nimi
+6	Kausta (või vihiku) nimi
+7	Impordin faili…
+8	seda failitüüpi ei toetata (PDF, e-raamatud EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, veebilehed, pildid või tekst)
+9	Importimine ebaõnnestus: 
+10	Kas kustutada kõik prügikasti märkmed jäädavalt?
+11	Tühjenda
+12	Turvaline kaust
+13	Otsi
+14	Prügikast
+15	Kausta seaded
+16	Lukusta
+17	Uus alamkaust
+18	Uus kaust
+19	Uus alamkaust või jaotis
+20	Uus kaust või vihik
+21	Seaded
+22	Kaustad ja sildid
+23	Kõik märkmed
+24	Kaustad
+25	Kaust puudub
+26	Kõik
+27	PDF
+28	Siltide värvid ja ikoonid
+29	Sordi
+30	Hiljuti muudetud
+31	Hiljuti loodud
+32	Pealkiri (A–Ü)
+33	Vaade
+34	Ruudustikuvaade
+35	Ruudustik
+36	Loendivaade
+37	Loend
+38	Prügikast on tühi.
+39	Märkmeid ei leitud.
+40	Turvaline kaust on tühi. Puuduta +, et märge luua, või tõsta siia olemasolev märge selle menüüst.
+41	Märkmeid pole. Puuduta +, et üks luua.
+42	Kiirmärge
+43	Uus märge…
+44	Käsitsi teise lehega, tekst, mall, päevik
+45	Impordi fail
+46	PDF, e-raamatud (EPUB, Kindle), Word, PowerPoint, pildid, tekst
+47	Uus märge
+48	Vali vorming ja leht
+49	Tekst
+50	Tekst, tabelid, kood ja lingid
+51	Mallist
+52	Ostunimekiri, päevik, loeng…
+53	Päeviku aasta
+54	Päevik
+55	Seotud aasta, kuud ja nädalad
+56	Vali leht
+57	Kohanda…
+58	Loo märge
+59	Vali mall
+60	Kinnitatud
+61	Tühi märge
+62	Sünkroonin…
+63	Sünkroonitud
+64	Võrguühenduseta: sünkroonin kohe, kui võrk tagasi tuleb
+65	Sünkroonimise viga
+66	See on ainus lehekülg: selle kustutamiseks kustuta leht.
+67	Kas kustutada lehekülg {0}?
+68	Leheküljed
+69	Mine leheküljele {0}
+70	Liiguta üles
+71	Liiguta alla
+72	Tee leheküljest koopia
+73	Kustuta lehekülg
+74	Lisa lehekülg
+75	Kõiki lehekülgi ei saa kustutada.
+76	Kas kustutada valitud lehekülg?
+77	Kas kustutada {0} lehekülge?
+78	1 valitud
+79	{0} valitud
+80	1 lehekülg
+81	{0} lehekülge
+82	Algusesse
+83	Lõppu
+84	Puuduta valimiseks, hoia ja lohista liigutamiseks. Topeltpuudutus avab lehekülje.
+85	Valmis mallid
+86	Lehe tüüp
+87	Reavahe
+88	Joonte vahe
+89	Suurus
+90	Kohandatud mõõt mm-des
+91	Lehe värv
+92	(ei muutu rakenduse teemaga)
+93	Kohandatud taust
+94	Joonte värv
+95	Kohandatud joonte värv
+96	Punane veeris vasakul
+97	Lehekülje vorming
+98	Laius mm-des
+99	Kõrgus mm-des
+100	Rakenda
+101	Lõputu lehekülg pikeneb kirjutamise ajal ise.
+102	Kui kirjutad viimase lehekülje viimasesse veerandisse, lisatakse selle alla uus.
+103	Font
+104	Väiksem tekst
+105	Suurem tekst
+106	Paks
+107	Kursiiv
+108	Allajoonitud
+109	Läbikriipsutatud
+110	Teksti värv
+111	Värv {0}
+112	Tavaline värv
+113	Tõsta esile
+114	Tõsta esile {0}
+115	Eemalda esiletõst
+116	Joonda vasakule
+117	Vasakule
+118	Joonda keskele
+119	Keskel
+120	Joonda paremale
+121	Paremale
+122	Rööpjoonda
+123	Rööpjoondatud
+124	Täpploend
+125	Nummerdatud loend
+126	Tühjenda vorming
+127	Pööra
+128	Vaheta kolmnurka
+129	Lülitu 30/60° kolmnurgale
+130	Lülitu 45° kolmnurgale
+131	OK
+132	Kustuta
+133	Parool
+134	Ühenda vähemalt 4 punkti
+135	PIN-kood
+136	Muster
+137	Sõrmejälge ei tuvastatud
+138	Kasuta sõrmejälge
+139	Vale muster

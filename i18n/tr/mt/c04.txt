@@ -1,0 +1,140 @@
+0	Daħħal il-PIN
+1	Li jmiss
+2	Linja ġdida
+3	Tkabbir
+4	Agħlaq il-lenti
+5	Isem is-sottofolder (jew is-sezzjoni)
+6	Isem il-folder (jew il-kotba)
+7	Qed nimporta l-fajl…
+8	dan it-tip ta’ fajl mhux appoġġat (PDF, ktieb elettroniku EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, paġni web, immaġni jew test)
+9	Ma setax jiġi importat: 
+10	Tħassar għal kollox in-noti kollha fil-barmil?
+11	Battal
+12	Folder sigur
+13	Fittex
+14	Barmil
+15	Issettjar tal-folder
+16	Sakkar
+17	Sottofolder ġdid
+18	Folder ġdid
+19	Sottofolder jew sezzjoni ġdida
+20	Folder jew kotba ġdida
+21	Issettjar
+22	Folders u tikketti
+23	In-noti kollha
+24	Folders
+25	L-ebda folder
+26	Kollha
+27	PDF
+28	Kuluri u ikoni tat-tikketti
+29	Issortja
+30	Mibdula reċentement
+31	Maħluqa reċentement
+32	Titlu (A–Z)
+33	Dehra
+34	Dehra ta’ grilja
+35	Grilja
+36	Dehra ta’ lista
+37	Lista
+38	Il-barmil vojt.
+39	Ma nstabet l-ebda nota.
+40	Il-folder sigur vojt. Agħfas + biex toħloq nota, jew ressaq hawn nota eżistenti mill-menu tagħha.
+41	L-ebda nota. Agħfas + biex toħloq waħda.
+42	Nota mgħaġġla
+43	Nota ġdida…
+44	Bl-idejn b’folja oħra, test, mudell, aġenda
+45	Importa fajl
+46	PDF, kotba elettroniċi (EPUB, Kindle), Word, PowerPoint, immaġni, test
+47	Nota ġdida
+48	Agħżel format u folja
+49	Test
+50	Test, tabelli, kodiċi u links
+51	Minn mudell
+52	Lista tax-xiri, djarju, lezzjoni…
+53	Sena tal-aġenda
+54	Aġenda
+55	Sena, xhur u ġimgħat marbuta
+56	Agħżel il-folja
+57	Personalizza…
+58	Oħloq nota
+59	Agħżel mudell
+60	Imwaħħla
+61	Nota vojta
+62	Qed nissinkronizza…
+63	Sinkronizzat
+64	Offline: nissinkronizza malli tirritorna n-netwerk
+65	Żball fis-sinkronizzazzjoni
+66	Hija l-unika paġna: biex tħassarha, ħassar il-folja.
+67	Tħassar il-paġna {0}?
+68	Paġni
+69	Mur fil-paġna {0}
+70	Ċaqlaq ’il fuq
+71	Ċaqlaq ’l isfel
+72	Idduplika l-paġna
+73	Ħassar il-paġna
+74	Żid paġna
+75	Ma tistax tħassar il-paġni kollha.
+76	Tħassar il-paġna magħżula?
+77	one:Tħassar {0} paġna?|two:Tħassar {0} paġni?|few:Tħassar {0} paġni?|many:Tħassar {0} paġna?|other:Tħassar {0} paġna?
+78	1 magħżula
+79	{0} magħżula
+80	Paġna 1
+81	one:{0} paġna|two:{0} paġni|few:{0} paġni|many:{0} paġna|other:{0} paġna
+82	Fil-bidu
+83	Fl-aħħar
+84	Agħfas biex tagħżel, żomm magħfus u kaxkar biex iċċaqlaq. Agħfas darbtejn biex tiftaħ il-paġna.
+85	Mudelli lesti
+86	Tip ta’ folja
+87	Spazju bejn il-linji
+88	Distanza bejn il-linji
+89	Daqs
+90	Daqs personalizzat f’mm
+91	Kulur tal-folja
+92	(ma jinbidilx mat-tema tal-app)
+93	Sfond personalizzat
+94	Kulur tal-linji
+95	Kulur personalizzat tal-linji
+96	Marġni aħmar fuq ix-xellug
+97	Format tal-paġna
+98	Wisa’ f’mm
+99	Għoli f’mm
+100	Applika
+101	Il-paġna bla tmiem titwal waħedha waqt li tikteb.
+102	Meta tikteb fl-aħħar kwart tal-aħħar paġna, tiżdied waħda ġdida taħtha.
+103	Tipa
+104	Test iżgħar
+105	Test akbar
+106	Grassett
+107	Korsiv
+108	Sottolinjat
+109	Ingassat
+110	Kulur tat-test
+111	Kulur {0}
+112	Kulur normali
+113	Enfasizza
+114	Enfasizza {0}
+115	Neħħi l-enfasi
+116	Allinja max-xellug
+117	Xellug
+118	Iċċentra
+119	Iċċentrat
+120	Allinja mal-lemin
+121	Lemin
+122	Iġġustifika
+123	Iġġustifikat
+124	Lista b’punti
+125	Lista nnumerata
+126	Neħħi l-formattjar
+127	Dawwar
+128	Ibdel is-sett square
+129	Aqleb għas-sett square ta’ 30/60°
+130	Aqleb għas-sett square ta’ 45°
+131	OK
+132	Ħassar
+133	Password
+134	Għaqqad mill-inqas 4 punti
+135	PIN
+136	Disinn
+137	Il-marka tas-saba’ ma ntgħarfitx
+138	Uża l-marka tas-saba’
+139	Disinn ħażin

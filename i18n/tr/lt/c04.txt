@@ -1,0 +1,140 @@
+0	Įvesk PIN kodą
+1	Toliau
+2	Nauja eilutė
+3	Didinimas
+4	Uždaryti didintuvą
+5	Poaplankio (ar skyriaus) pavadinimas
+6	Aplanko (ar sąsiuvinio) pavadinimas
+7	Importuoju failą…
+8	šis failo tipas nepalaikomas (PDF, e. knygos EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, tinklalapiai, paveikslėliai ar tekstas)
+9	Nepavyko importuoti: 
+10	Visam laikui ištrinti visus užrašus šiukšlinėje?
+11	Ištuštinti
+12	Saugus aplankas
+13	Ieškoti
+14	Šiukšlinė
+15	Aplanko nustatymai
+16	Užrakinti
+17	Naujas poaplankis
+18	Naujas aplankas
+19	Naujas poaplankis ar skyrius
+20	Naujas aplankas ar sąsiuvinis
+21	Nustatymai
+22	Aplankai ir žymos
+23	Visi užrašai
+24	Aplankai
+25	Be aplanko
+26	Visi
+27	PDF
+28	Žymų spalvos ir piktogramos
+29	Rikiuoti
+30	Neseniai pakeisti
+31	Neseniai sukurti
+32	Pavadinimas (A–Ž)
+33	Rodinys
+34	Tinklelio rodinys
+35	Tinklelis
+36	Sąrašo rodinys
+37	Sąrašas
+38	Šiukšlinė tuščia.
+39	Užrašų nerasta.
+40	Saugus aplankas tuščias. Paliesk +, kad sukurtum užrašą, arba perkelk čia esamą užrašą iš jo meniu.
+41	Užrašų nėra. Paliesk +, kad sukurtum.
+42	Greitas užrašas
+43	Naujas užrašas…
+44	Ranka su kitu lapu, tekstas, šablonas, kalendorius
+45	Importuoti failą
+46	PDF, e. knygos (EPUB, Kindle), Word, PowerPoint, paveikslėliai, tekstas
+47	Naujas užrašas
+48	Pasirink formatą ir lapą
+49	Tekstinis
+50	Tekstas, lentelės, kodas ir nuorodos
+51	Iš šablono
+52	Pirkinių sąrašas, dienoraštis, paskaita…
+53	Kalendoriaus metai
+54	Kalendorius
+55	Susieti metai, mėnesiai ir savaitės
+56	Pasirink lapą
+57	Tinkinti…
+58	Sukurti užrašą
+59	Pasirink šabloną
+60	Prisegtas
+61	Tuščias užrašas
+62	Sinchronizuojama…
+63	Sinchronizuota
+64	Neprisijungta: sinchronizuosiu, kai tik grįš tinklas
+65	Sinchronizavimo klaida
+66	Tai vienintelis puslapis: norėdamas jį ištrinti, ištrink lapą.
+67	Ištrinti {0} puslapį?
+68	Puslapiai
+69	Eiti į {0} puslapį
+70	Perkelti aukštyn
+71	Perkelti žemyn
+72	Dubliuoti puslapį
+73	Ištrinti puslapį
+74	Pridėti puslapį
+75	Negali ištrinti visų puslapių.
+76	Ištrinti pažymėtą puslapį?
+77	one:Ištrinti {0} puslapį?|few:Ištrinti {0} puslapius?|many:Ištrinti {0} puslapio?|other:Ištrinti {0} puslapių?
+78	1 pažymėtas
+79	one:{0} pažymėtas|few:{0} pažymėti|many:{0} pažymėta|other:{0} pažymėta
+80	1 puslapis
+81	one:{0} puslapis|few:{0} puslapiai|many:{0} puslapio|other:{0} puslapių
+82	Pradžioje
+83	Pabaigoje
+84	Paliesk, kad pažymėtum; palaikyk ir vilk, kad perkeltum. Dukart paliesk, kad atidarytum puslapį.
+85	Paruošti šablonai
+86	Lapo tipas
+87	Tarpai tarp eilučių
+88	Atstumas tarp linijų
+89	Dydis
+90	Savas dydis mm
+91	Lapo spalva
+92	(nesikeičia su programos tema)
+93	Savas fonas
+94	Linijų spalva
+95	Sava linijų spalva
+96	Raudona paraštė kairėje
+97	Puslapio formatas
+98	Plotis mm
+99	Aukštis mm
+100	Taikyti
+101	Begalinis puslapis pats ilgėja, kol rašai.
+102	Kai rašai paskutiniame paskutinio puslapio ketvirtyje, apačioje pridedamas naujas.
+103	Šriftas
+104	Mažesnis tekstas
+105	Didesnis tekstas
+106	Pusjuodis
+107	Kursyvas
+108	Pabrauktas
+109	Perbrauktas
+110	Teksto spalva
+111	Spalva {0}
+112	Įprasta spalva
+113	Paryškinti
+114	Paryškinti {0}
+115	Pašalinti paryškinimą
+116	Lygiuoti kairėje
+117	Kairėje
+118	Centruoti
+119	Centre
+120	Lygiuoti dešinėje
+121	Dešinėje
+122	Lygiuoti abipus
+123	Abipus
+124	Ženklinamasis sąrašas
+125	Numeruotas sąrašas
+126	Išvalyti formatavimą
+127	Pasukti
+128	Keisti kampainį
+129	Perjungti į 30/60° kampainį
+130	Perjungti į 45° kampainį
+131	Gerai
+132	Ištrinti
+133	Slaptažodis
+134	Sujunk bent 4 taškus
+135	PIN kodas
+136	Piešinys
+137	Piršto atspaudas neatpažintas
+138	Naudok piršto atspaudą
+139	Neteisingas piešinys

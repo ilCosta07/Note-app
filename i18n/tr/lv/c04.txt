@@ -1,0 +1,140 @@
+0	Ievadi PIN kodu
+1	Tālāk
+2	Jauna rinda
+3	Palielinājums
+4	Aizvērt lupu
+5	Apakšmapes (vai sadaļas) nosaukums
+6	Mapes (vai burtnīcas) nosaukums
+7	Importēju failu…
+8	šis faila tips netiek atbalstīts (PDF, e-grāmatas EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, tīmekļa lapas, attēli vai teksts)
+9	Neizdevās importēt: 
+10	Neatgriezeniski dzēst visas piezīmes atkritnē?
+11	Iztukšot
+12	Droša mape
+13	Meklēt
+14	Atkritne
+15	Mapes iestatījumi
+16	Bloķēt
+17	Jauna apakšmape
+18	Jauna mape
+19	Jauna apakšmape vai sadaļa
+20	Jauna mape vai burtnīca
+21	Iestatījumi
+22	Mapes un birkas
+23	Visas piezīmes
+24	Mapes
+25	Nav mapes
+26	Visas
+27	PDF
+28	Birku krāsas un ikonas
+29	Kārtot
+30	Nesen mainītās
+31	Nesen izveidotās
+32	Nosaukums (A–Ž)
+33	Skats
+34	Režģa skats
+35	Režģis
+36	Saraksta skats
+37	Saraksts
+38	Atkritne ir tukša.
+39	Piezīmes nav atrastas.
+40	Drošā mape ir tukša. Pieskaries +, lai izveidotu piezīmi, vai pārvieto šeit esošu piezīmi no tās izvēlnes.
+41	Nav piezīmju. Pieskaries +, lai izveidotu.
+42	Ātrā piezīme
+43	Jauna piezīme…
+44	Ar roku ar citu lapu, teksts, veidne, plānotājs
+45	Importēt failu
+46	PDF, e-grāmatas (EPUB, Kindle), Word, PowerPoint, attēli, teksts
+47	Jauna piezīme
+48	Izvēlies formātu un lapu
+49	Teksta
+50	Teksts, tabulas, kods un saites
+51	No veidnes
+52	Iepirkumu saraksts, dienasgrāmata, lekcija…
+53	Plānotāja gads
+54	Plānotājs
+55	Saistīti gads, mēneši un nedēļas
+56	Izvēlies lapu
+57	Pielāgot…
+58	Izveidot piezīmi
+59	Izvēlies veidni
+60	Piesprausta
+61	Tukša piezīme
+62	Sinhronizē…
+63	Sinhronizēts
+64	Bezsaistē: sinhronizēšu, tiklīdz tīkls atgriezīsies
+65	Sinhronizācijas kļūda
+66	Šī ir vienīgā lapa: lai to dzēstu, dzēs lapu.
+67	Dzēst {0}. lappusi?
+68	Lappuses
+69	Iet uz {0}. lappusi
+70	Pārvietot augšup
+71	Pārvietot lejup
+72	Dublēt lappusi
+73	Dzēst lappusi
+74	Pievienot lappusi
+75	Tu nevari dzēst visas lappuses.
+76	Dzēst atlasīto lappusi?
+77	zero:Dzēst {0} lappuses?|one:Dzēst {0} lappusi?|other:Dzēst {0} lappuses?
+78	1 atlasīta
+79	zero:{0} atlasītas|one:{0} atlasīta|other:{0} atlasītas
+80	1 lappuse
+81	zero:{0} lappuses|one:{0} lappuse|other:{0} lappuses
+82	Sākumā
+83	Beigās
+84	Pieskaries, lai atlasītu; turi un velc, lai pārvietotu. Pieskaries divreiz, lai atvērtu lappusi.
+85	Gatavas veidnes
+86	Lapas veids
+87	Rindstarpa
+88	Attālums starp līnijām
+89	Izmērs
+90	Pielāgots izmērs mm
+91	Lapas krāsa
+92	(nemainās līdz ar lietotnes motīvu)
+93	Pielāgots fons
+94	Līniju krāsa
+95	Pielāgota līniju krāsa
+96	Sarkana mala kreisajā pusē
+97	Lappuses formāts
+98	Platums mm
+99	Augstums mm
+100	Lietot
+101	Bezgalīgā lappuse pati pagarinās, kamēr raksti.
+102	Kad raksti pēdējās lappuses pēdējā ceturtdaļā, zem tās tiek pievienota jauna.
+103	Fonts
+104	Mazāks teksts
+105	Lielāks teksts
+106	Treknraksts
+107	Slīpraksts
+108	Pasvītrots
+109	Pārsvītrots
+110	Teksta krāsa
+111	Krāsa {0}
+112	Parastā krāsa
+113	Izcelt
+114	Izcelt {0}
+115	Noņemt izcēlumu
+116	Līdzināt pa kreisi
+117	Pa kreisi
+118	Centrēt
+119	Centrēts
+120	Līdzināt pa labi
+121	Pa labi
+122	Līdzināt abās malās
+123	Abās malās
+124	Aizzīmju saraksts
+125	Numurēts saraksts
+126	Notīrīt formatējumu
+127	Pagriezt
+128	Mainīt stūreni
+129	Pārslēgt uz 30/60° stūreni
+130	Pārslēgt uz 45° stūreni
+131	Labi
+132	Dzēst
+133	Parole
+134	Savieno vismaz 4 punktus
+135	PIN
+136	Raksts
+137	Pirksta nospiedums netika atpazīts
+138	Izmanto pirksta nospiedumu
+139	Nepareizs raksts
