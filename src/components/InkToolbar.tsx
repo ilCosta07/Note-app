@@ -306,7 +306,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
 function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean }) {
   const color = t.color === 'ink' ? ink ?? 'var(--text)' : t.color;
   return (
-    <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? ' — tocca di nuovo per le opzioni' : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
+    <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? $t(' — tocca di nuovo per le opzioni') : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
       <PenArt kind={t.kind} color={t.color} ink={ink} left={left} />
       {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} ink={ink} eraser={t.kind === 'eraser'} />}
     </button>
@@ -350,7 +350,7 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
       <label className="check-opt">
         <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
         {$t("Blocca lo zoom (con due dita la pagina scorre invece di zoomare)")}</label>
-      <p className="muted small">{$t("Zoom da")} {MIN_PCT}{$t("% a")} {MAX_PCT}{$t("%. Con due dita sul foglio lo zoom parte dal punto tra le dita.")}</p>
+      <p className="muted small">{$t("Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.", [MIN_PCT, MAX_PCT])}</p>
     </>
   );
 }
@@ -376,7 +376,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   return (
     <>
       {(() => { const a = layers.find((l) => l.id === block.activeLayer); return a?.pageId && a.pageId !== curPage?.id
-        ? <p className="small warn">{$t("Il livello selezionato esiste solo a pagina")} {pageNo(a.pageId)}{$t(": sulle altre pagine scrivi sul Livello 1.")}</p> : null; })()}
+        ? <p className="small warn">{$t("Il livello selezionato esiste solo a pagina {0}: sulle altre pagine scrivi sul Livello 1.", [pageNo(a.pageId)])}</p> : null; })()}
       <p className="muted small">{$t("Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.")}</p>
       <div className="layers">
         {[...layers].map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
@@ -396,9 +396,9 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
         ))}
       </div>
       <div className="row">
-        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1 }], id); }}><Plus size={14} /> {$t("Livello su tutta la nota")}</button>
+        <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: $t('Livello {0}', [layers.length + 1]), visible: true, opacity: 1 }], id); }}><Plus size={14} /> {$t("Livello su tutta la nota")}</button>
         {block.format !== 'infinite' && block.pages.length > 1 && curPage && (
-          <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: `Livello ${layers.length + 1}`, visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> {$t("Solo su questa pagina (")}{curIdx + 1})</button>
+          <button className="btn" onClick={() => { const id = uid(); set([...layers, { id, name: $t('Livello {0}', [layers.length + 1]), visible: true, opacity: 1, pageId: curPage.id }], id); }}><Plus size={14} /> {$t("Solo su questa pagina ({0})", [curIdx + 1])}</button>
         )}
         <button className="btn" onClick={async () => { const l = layers.find((x) => x.id === block.activeLayer); const n = l && await ask($t("Nome del livello"), l.name); if (l && n) upd(l.id, { name: n }); }}>{$t("Rinomina")}</button>
       </div>
@@ -641,20 +641,20 @@ function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   const cm = (u: number) => Math.round((u * 210) / 800 / 10);
   return (
     <>
-      <p className="muted small">{$t("Pagina")} {idx + 1}{$t(": aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.")}</p>
+      <p className="muted small">{$t("Pagina {0}: aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.", [idx + 1])}</p>
       <div className="row">
         <button className="btn" onClick={() => set({ r: r + STEP, b })}>{$t("+ 5 cm a destra")}</button>
         <button className="btn" onClick={() => set({ r, b: b + STEP })}>{$t("+ 5 cm sotto")}</button>
       </div>
       {(r > 0 || b > 0) && (
         <div className="row">
-          <span className="muted small">{$t("Spazio extra:")} {cm(r)} {$t("cm a destra,")} {cm(b)} {$t("cm sotto")}</span>
+          <span className="muted small">{$t("Spazio extra: {0} cm a destra, {1} cm sotto", [cm(r), cm(b)])}</span>
           <button className="text-btn" onClick={() => set(undefined)}>{$t("Togli lo spazio extra")}</button>
         </div>
       )}
       {block.pages.length > 1 && (
         <button className="btn" onClick={() => onChange({ ...block, pages: block.pages.map((p) => ({ ...p, ext: r || b ? { r, b } : undefined })) })}>
-          {$t("Applica a tutte le")} {block.pages.length} {$t("pagine")}</button>
+          {$t("Applica a tutte le {0} pagine", [block.pages.length])}</button>
       )}
     </>
   );

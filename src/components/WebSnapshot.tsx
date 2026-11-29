@@ -9,7 +9,7 @@ import { $t, locale } from '../i18n';
 
 export async function getText(url: string) {
   if (Capacitor.isNativePlatform()) {
-    const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { 'User-Agent': $t("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36") } });
+    const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36' } });
     if (r.status >= 400) throw new Error($t("il sito ha risposto {0}", [r.status]));
     return typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
   }

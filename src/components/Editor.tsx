@@ -431,9 +431,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           {currentInk && (
             <button className="btn" disabled={!!exporting} onClick={async () => {
               setExporting($t("Creo l’immagine…"));
-              try { await shareFile(await pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), `${note.title || 'Nota'} - pagina ${curPage + 1}`, 'png'); setExporting(''); }
+              try { await shareFile(await pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), $t('{0} - pagina {1}', [note.title || $t('Nota'), curPage + 1]), 'png'); setExporting(''); }
               catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
-            }}><ImageDown size={16} /> {$t("Pagina")} {curPage + 1} {$t("come immagine")}</button>
+            }}><ImageDown size={16} /> {$t("Pagina {0} come immagine", [curPage + 1])}</button>
           )}
           <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo il documento Word…")); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Word (.docx)")}</button>
           <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo la pagina web…")); try { flush(); const { noteHtml } = await import('../docexport'); await shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Pagina web (.html)")}</button>

@@ -348,11 +348,15 @@
   "f": "components/Editor.tsx"
  },
  {
-  "k": "Pagina",
+  "k": "{0} - pagina {1}",
   "f": "components/Editor.tsx"
  },
  {
-  "k": "come immagine",
+  "k": "Nota",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Pagina {0} come immagine",
   "f": "components/Editor.tsx"
  },
  {
@@ -704,7 +708,11 @@
   "f": "components/Highlights.tsx"
  },
  {
-  "k": "Tutti (",
+  "k": "Tutti ({0})",
+  "f": "components/Highlights.tsx"
+ },
+ {
+  "k": "Pagina",
   "f": "components/Highlights.tsx"
  },
  {
@@ -736,16 +744,16 @@
   "f": "components/InkBlock.tsx"
  },
  {
+  "k": "p. {0}",
+  "f": "components/InkBlock.tsx"
+ },
+ {
   "k": "Più spazio",
   "f": "components/InkBlock.tsx"
  },
  {
   "k": "Elimina foglio",
   "f": "components/InkBlock.tsx"
- },
- {
-  "k": "path(evenodd, 'M0 0H{0}V{1}H0Z M{2} {3}V{4}H{5}V{6}Z')",
-  "f": "components/InkPage.tsx"
  },
  {
   "k": "Questa pagina non ha testo selezionabile (è una scansione o un’immagine)",
@@ -972,6 +980,10 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": " — tocca di nuovo per le opzioni",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Riduci zoom",
   "f": "components/InkToolbar.tsx"
  },
@@ -1008,15 +1020,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Zoom da",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "% a",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "%. Con due dita sul foglio lo zoom parte dal punto tra le dita.",
+  "k": "Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1024,11 +1028,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Il livello selezionato esiste solo a pagina",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": ": sulle altre pagine scrivi sul Livello 1.",
+  "k": "Il livello selezionato esiste solo a pagina {0}: sulle altre pagine scrivi sul Livello 1.",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1084,11 +1084,15 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": "Livello {0}",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Livello su tutta la nota",
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Solo su questa pagina (",
+  "k": "Solo su questa pagina ({0})",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1300,7 +1304,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": ": aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.",
+  "k": "Pagina {0}: aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1312,15 +1316,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Spazio extra:",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "cm a destra,",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "cm sotto",
+  "k": "Spazio extra: {0} cm a destra, {1} cm sotto",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1328,11 +1324,7 @@
   "f": "components/InkToolbar.tsx"
  },
  {
-  "k": "Applica a tutte le",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "pagine",
+  "k": "Applica a tutte le {0} pagine",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1353,14 +1345,6 @@
  },
  {
   "k": "Link a sito o video",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "Nota",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "p. {0}",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -2840,6 +2824,10 @@
   "f": "components/SettingsView.tsx"
  },
  {
+  "k": " · {0} note lette",
+  "f": "components/SettingsView.tsx"
+ },
+ {
   "k": "Prova il riconoscimento",
   "f": "components/SettingsView.tsx"
  },
@@ -3328,11 +3316,7 @@
   "f": "components/TextResult.tsx"
  },
  {
-  "k": "· passo",
-  "f": "components/Timer.tsx"
- },
- {
-  "k": "di",
+  "k": "· passo {0} di {1}",
   "f": "components/Timer.tsx"
  },
  {
@@ -3392,11 +3376,7 @@
   "f": "components/Timer.tsx"
  },
  {
-  "k": "Totale:",
-  "f": "components/Timer.tsx"
- },
- {
-  "k": "minuti",
+  "k": "Totale: {0} minuti",
   "f": "components/Timer.tsx"
  },
  {
@@ -3576,16 +3556,16 @@
   "f": "components/Tutorial.tsx"
  },
  {
+  "k": "di",
+  "f": "components/Tutorial.tsx"
+ },
+ {
   "k": "Il dito scorre la pagina, il palmo non lascia segni",
   "f": "components/Tutorial.tsx"
  },
  {
   "k": "Salta",
   "f": "components/Tutorial.tsx"
- },
- {
-  "k": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36",
-  "f": "components/WebSnapshot.tsx"
  },
  {
   "k": "il sito ha risposto {0}",
@@ -3654,10 +3634,6 @@
  {
   "k": "Rosa",
   "f": "components/colors.ts"
- },
- {
-  "k": "color-mix(in srgb, {0} 55%, {1})",
-  "f": "components/icons.tsx"
  },
  {
   "k": "Altre opzioni",

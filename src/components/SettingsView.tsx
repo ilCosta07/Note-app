@@ -391,7 +391,7 @@ function HwCard() {
   );
   return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
-      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : `Pronto${st.done ? ` · ${st.done} note lette` : ''}`}</p>
+      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : `Pronto${st.done ? $t(' · {0} note lette', [st.done]) : ''}`}</p>
       <Opt label={$t("Prova il riconoscimento")}>
         <button className="btn" onClick={async () => { setTest($t("Provo… (la prima volta scarica il riconoscitore)")); try { const t = await testHw(); setTest(t ? $t("Funziona: ho letto “{0}”", [t]) : $t("Il riconoscitore risponde, ma non ha letto niente")); } catch (e) { setTest($t("Non funziona: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Prova")}</button>
       </Opt>

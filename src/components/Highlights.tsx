@@ -40,7 +40,7 @@ export default function Highlights({ block, onDone }: { block: InkBlock; onDone:
   return (
     <div className="opts">
       <div className="sw-row">
-        <button className={!color ? 'chip on' : 'chip'} onClick={() => setColor(null)}>{$t("Tutti (")}{marks.length})</button>
+        <button className={!color ? 'chip on' : 'chip'} onClick={() => setColor(null)}>{$t("Tutti ({0})", [marks.length])}</button>
         {colors.map((c) => <button key={c} className={color === c ? 'chip on' : 'chip'} onClick={() => setColor(color === c ? null : c)}><i className="hl-dot" style={{ background: c }} /> {marks.filter((m) => m.color === c).length}</button>)}
       </div>
       <div className="hl-list">

@@ -18,7 +18,7 @@ export function TimerWidget() {
       <TimerIcon size={15} /><b>{fmt(left(r))}</b><span className="tw-label">{st.label}</span>
       {open && (
         <div className="tw-more" onClick={(e) => e.stopPropagation()}>
-          <span className="muted small">{r.seq.name} {$t("· passo")} {r.i + 1} {$t("di")} {steps.length}{nx ? $t(" · poi: {0} {1} min", [nx.label, nx.min]) : ''}</span>
+          <span className="muted small">{r.seq.name} {$t("· passo {0} di {1}", [r.i + 1, steps.length])}{nx ? $t(" · poi: {0} {1} min", [nx.label, nx.min]) : ''}</span>
           <div className="row">
             {r.pausedLeft ? <button className="icon small" onClick={resume} aria-label={$t("Riprendi")}><Play size={16} /></button> : <button className="icon small" onClick={pause} aria-label={$t("Pausa")}><Pause size={16} /></button>}
             <button className="icon small" onClick={next} aria-label={$t("Passo successivo")}><SkipForward size={16} /></button>
@@ -56,7 +56,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={() => set({ steps: [...edit.steps, { label: $t("Pausa"), min: 5, kind: 'break' }] })}><Plus size={14} /> {$t("Pausa")}</button>
         </div>
         <label className="gesture-row"><span>{$t("Ripeti la sequenza")}</span><input className="num" type="number" min={1} max={10} value={edit.repeat} onChange={(e) => set({ repeat: Math.max(1, Number(e.target.value)) })} /></label>
-        <p className="muted small">{$t("Totale:")} {total(edit)} {$t("minuti")}</p>
+        <p className="muted small">{$t("Totale: {0} minuti", [total(edit)])}</p>
         <div className="row">
           <button className="btn primary" disabled={!edit.steps.length} onClick={() => { save([...seqs.filter((x) => x.id !== edit.id), edit]); go(edit); }}>{$t("Salva e avvia")}</button>
           <button className="btn" disabled={!edit.steps.length} onClick={() => { save([...seqs.filter((x) => x.id !== edit.id), edit]); setEdit(null); }}>{$t("Salva")}</button>

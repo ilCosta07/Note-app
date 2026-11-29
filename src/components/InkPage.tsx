@@ -190,7 +190,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const w = loWrap.current, reg = region.current;
     if (!w) return;
     const W = props.current.width * props.current.scale, H = props.current.height * props.current.scale;
-    w.style.clipPath = reg ? $t("path(evenodd, 'M0 0H{0}V{1}H0Z M{2} {3}V{4}H{5}V{6}Z')", [W, H, reg.x0, reg.y0, reg.y1, reg.x1, reg.y0]) : '';
+    w.style.clipPath = reg ? `path(evenodd, 'M0 0H${W}V${H}H0Z M${reg.x0} ${reg.y0}V${reg.y1}H${reg.x1}V${reg.y0}Z')` : '';
   };
 
   /** Re-render if what is on screen is no longer covered by the rendered region. */

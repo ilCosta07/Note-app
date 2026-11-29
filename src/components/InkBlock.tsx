@@ -96,7 +96,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}
-                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || 'Nota'} · p. ${i + 1}` } : undefined} />
+                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} />
             </div>
           ))}
         </div>
