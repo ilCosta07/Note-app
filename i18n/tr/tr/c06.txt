@@ -1,0 +1,131 @@
+0	Elle yazdıkların cihazda okunur ve not aramasıyla bulunur. İlk seferde uygulama tanıyıcıyı indirir (yaklaşık 20 MB, internet gerekir).
+1	El yazısı okunuyor… (sırada: {0})
+2	Hata: {0}
+3	Sırada {0} not
+4	Tanımayı dene
+5	Deneniyor… (ilk seferde tanıyıcı indirilir)
+6	Çalışıyor: “{0}” okudum
+7	Tanıyıcı yanıt veriyor ama hiçbir şey okumadı
+8	Çalışmıyor: 
+9	Dene
+10	El yazısı tüm notları yeniden oku
+11	Tüm notları arka planda yeniden okuyorum: uygulamayı kullanmaya devam edebilirsin.
+12	Yeniden oku
+13	+ → Hızlı not’un kullandığı kâğıt. Tüm cihazlarında geçerlidir.
+14	Bir kez çiz: sonra İmza aracıyla notlara ve PDF’lere eklersin.
+15	İmza kaydedildi
+16	Kaydedilen imza silinsin mi?
+17	İmzanı çiz
+18	{0} not içe aktarıldı.
+19	Geçersiz dosya.
+20	Tüm notlar tek dosyada
+21	Ayrı saklamak veya taşımak için. Güvenli klasördeki notlar dahil edilmez.
+22	Dışa aktar
+23	İçe aktar
+24	Yeni PIN (4 ila 8 rakam)
+25	PIN 4 ila 8 rakam olmalı.
+26	PIN’i tekrarla
+27	İki PIN eşleşmiyor.
+28	PIN ayarlandı
+29	Kodla korunan özel notlar.
+30	Listede ve aramada gizlenen, PIN, parola veya desenle korunan özel notlar. Kurulumdan sonra bu öğe buradan kaybolur, göstermeyi seçmezsen.
+31	Kur
+32	İsteğe bağlı, yalnızca bu cihazda: uygulama açılışta ve uygulamadan bir dakika uzak kalınca PIN ister.
+33	PIN’i değiştir
+34	PIN kaldırıldı
+35	PIN’i kaldır
+36	PIN ayarla
+37	Tehlikeli bölge
+38	Eşitleniyor…
+39	Adres https://xxxx.supabase.co gibi olmalı
+40	Bu sunucu kullanılsın mı? Uygulama yeniden başlar. Giriş yaptıktan sonra bu cihazdaki notlar oraya yüklenir.
+41	Kullan
+42	Uygulamanın sunucusuna dönülsün mü? Uygulama yeniden başlar.
+43	Dön
+44	Artık kendi sunucunu kullanıyorsun: {0}
+45	Artık uygulamanın sunucusunu kullanıyorsun.
+46	Uygulamayı ödünç alan için: kendi ücretsiz Supabase projesiyle notları ayrı kalır ve seninkinde yer kaplamaz.
+47	supabase.com’da bir hesap ve yeni bir proje oluştur (ücretsiz).
+56	Betik kopyalandı: Supabase’in SQL Editor’üne yapıştır.
+57	Kurulum betiğini kopyala
+58	Sunucu adresi
+59	Publishable anahtarı
+60	Bu sunucuyu kullan
+61	Uygulamanın sunucusuna dön
+62	Eşitleme
+63	Giriş yapan:
+64	Şimdi eşitle
+65	Çıkış yapılsın mı? Notlar bu cihazda kalır.
+66	Çıkış yap
+67	Giriş yap
+68	Telefonda, tablette ve bilgisayarda aynı hesapla her yerde aynı notlara sahip olursun. Buradaki notlar yüklenir.
+69	E-posta
+70	Parola (en az 6 karakter)
+71	Bir e-posta ve en az 6 karakterli bir parola gir.
+72	Hesap oluşturuldu. E-postayla gelen bağlantıyla adresini onayla, sonra buraya dönüp Giriş yap’a dokun.
+73	Hesap oluştur
+74	Kendi sunucunu kullan (uygulamayı ödünç vermek için)
+75	E-posta veya parola yanlış.
+76	Önce gelen bağlantıyla e-postanı onaylaman gerekiyor.
+77	Bu e-postayla zaten bir hesap var: Giriş yap’ı kullan.
+78	Yeni hesap oluşturma kapalı.
+79	Bağlantı yok.
+80	Veritabanı henüz kurulmadı (notlar tablosu eksik).
+81	Güvenli klasör sıfırlandı. Yenisini kurabilirsin.
+82	Güvenli klasörü sıfırla
+83	Güvenli klasörü sıfırla
+84	güvenli bir klasör varsa, tüm notları (şifreli olsun ya da olmasın) bu cihazdan ve eşitleme sunucusundan kalıcı olarak silinir ve kodu silinir. Diğer notlara dokunulmaz. Diğer cihazlar bir sonraki eşitlemede onları siler. Uygulama dışına kaydettiğin yedek dosyaları güvenli klasörün notlarını içermez.
+85	Onaylamak için yaz
+86	SİL
+87	Her şeyi sil ve sıfırla
+88	El yazısı sayfalarda dokunmalar
+89	Parmaklarla sürüklemeden hızlı bir dokunuş. Yalnızca bu cihazda geçerlidir.
+90	İki parmakla dokunma
+91	Üç parmakla dokunma
+92	Tek parmakla çift dokunma
+93	Çift dokunma, parmak çizmiyorken (yani kalem kullanırken) çalışır.
+94	Serbest kaydırma
+95	Sayfa kenarlarının ötesine taşınabilir
+96	Tüm notların cihaza kaydedilen bir kopyası.
+97	Android ve Windows uygulamalarında kullanılabilir.
+98	Otomatik yedekleme açık
+99	Her gün
+100	Her hafta
+101	Saklanacak kopyalar
+102	Son yedek: {0}{1}
+103	 · konum: {0}
+104	Henüz yedek yok.
+105	Güvenli klasördeki notlar dahil edilmez.
+106	Yedek şuraya kaydedildi: 
+107	Şimdi yedekle
+108	Siyah
+109	Lacivert
+110	Mavi
+111	Baştan başla
+112	İmzayı kaydet
+113	Altını çiz
+114	Üstünü çiz
+115	Metni kopyala
+116	Metni yapışkan nota
+117	Şu renkle vurgula:
+118	Şu renkle altını çiz:
+119	Şu renkle üstünü çiz:
+120	Tanınan metin
+121	Metin okunuyor… (ilk seferde dil verileri indirilir)
+122	Yapışkan nota koy
+123	Nota metin olarak ekle
+125	 · sonra: {0} {1} dk
+126	Devam et
+127	Duraklat
+128	Sonraki adım
+129	Zamanlayıcı durdurulsun mu?
+130	Durdur
+131	Özel zamanlayıcı
+132	Ad (ör. Fizik çalışması)
+133	Adımın adı
+134	Dakika
+135	Ders çalışma
+136	Adımı kaldır
+137	Diziyi tekrarla
+138	Kaydet ve başlat
+139	Kaydet

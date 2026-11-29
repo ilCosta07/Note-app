@@ -1,0 +1,131 @@
+0	Léitear an méid a scríobhann tú de láimh ar an ngléas agus aimsítear é le cuardach na nótaí. An chéad uair, íoslódálann an aip an t-aitheantóir (thart ar 20 MB, teastaíonn an t-idirlíon).
+1	Ag léamh na lámhscríbhneoireachta… (sa scuaine: {0})
+2	Earráid: {0}
+3	{0} nóta sa scuaine
+4	Tástáil an aithint
+5	Ag tástáil… (an chéad uair íoslódáiltear an t-aitheantóir)
+6	Oibríonn sé: léigh mé “{0}”
+7	Freagraíonn an t-aitheantóir, ach níor léigh sé rud ar bith
+8	Ní oibríonn sé: 
+9	Tástáil
+10	Léigh arís na nótaí lámhscríofa go léir
+11	Ag léamh na nótaí go léir arís sa chúlra: is féidir leat leanúint ar aghaidh ag úsáid na haipe.
+12	Léigh arís
+13	An bhileog a úsáideann + → Nóta tapa. Bailí ar do ghléasanna go léir.
+14	Tarraing é uair amháin: ansin cuireann tú ar nótaí agus PDFanna é leis an uirlis Síniú.
+15	Síniú sábháilte
+16	An síniú sábháilte a scriosadh?
+17	Tarraing do shíniú
+18	Iompórtáladh {0} nóta.
+19	Comhad neamhbhailí.
+20	Na nótaí go léir i gcomhad amháin
+21	Chun iad a choinneáil ar leith nó a aistriú. Níl nótaí an fhillteáin shláin san áireamh.
+22	Easpórtáil
+23	Iompórtáil
+24	UAP nua (4 go 8 ndigit)
+25	Caithfidh 4 go 8 ndigit a bheith san UAP.
+26	Déan an UAP arís
+27	Ní hionann an dá UAP.
+28	UAP socraithe
+29	Nótaí príobháideacha cosanta le cód.
+30	Nótaí príobháideacha, i bhfolach ón liosta agus ón gcuardach, cosanta le UAP, pasfhocal nó patrún. Tar éis an tsocraithe imíonn an rogha seo as seo, mura roghnaíonn tú í a thaispeáint.
+31	Socraigh
+32	Roghnach, ar an ngléas seo amháin: iarrann an aip an UAP ag an tús agus tar éis nóiméad amháin taobh amuigh den aip.
+33	Athraigh an UAP
+34	UAP bainte
+35	Bain an UAP
+36	Socraigh UAP
+37	Crios contúirte
+38	Sioncrónú ar siúl…
+39	Caithfidh an seoladh a bheith cosúil le https://xxxx.supabase.co
+40	An freastalaí seo a úsáid? Atosóidh an aip. Tar éis síniú isteach, uaslódáiltear ansin na nótaí atá ar an ngléas seo.
+41	Úsáid
+42	Filleadh ar fhreastalaí na haipe? Atosóidh an aip.
+43	Fill
+44	Úsáideann tú do fhreastalaí féin anois: {0}
+45	Úsáideann tú freastalaí na haipe anois.
+46	Don duine a fhaigheann an aip ar iasacht: lena thionscadal Supabase saor in aisce féin fanann a nótaí ar leith agus ní thógann siad spás ar do cheannsa.
+47	Ar supabase.com cruthaigh cuntas agus tionscadal nua (saor in aisce).
+56	Script cóipeáilte: greamaigh é i SQL Editor Supabase.
+57	Cóipeáil an script socraithe
+58	Seoladh an fhreastalaí
+59	Eochair publishable
+60	Úsáid an freastalaí seo
+61	Fill ar fhreastalaí na haipe
+62	Sioncrónú
+63	Sínithe isteach mar
+64	Sioncrónaigh anois
+65	Sínigh amach? Fanann na nótaí ar an ngléas seo.
+66	Sínigh amach
+67	Sínigh isteach
+68	Leis an gcuntas céanna ar an bhfón, ar an táibléad agus ar an ríomhaire tá na nótaí céanna agat i ngach áit. Uaslódáiltear na nótaí atá anseo cheana.
+69	Ríomhphost
+70	Pasfhocal (6 charachtar ar a laghad)
+71	Cuir isteach ríomhphost agus pasfhocal 6 charachtar ar a laghad.
+72	Cuntas cruthaithe. Deimhnigh an seoladh leis an nasc a fuair tú i ríomhphost, ansin fill anseo agus tapáil Sínigh isteach.
+73	Cruthaigh cuntas
+74	Úsáid do fhreastalaí féin (chun an aip a thabhairt ar iasacht)
+75	Ríomhphost nó pasfhocal mícheart.
+76	Ar dtús caithfidh tú do ríomhphost a dheimhniú leis an nasc a fuair tú.
+77	Tá cuntas leis an ríomhphost seo ann cheana: úsáid Sínigh isteach.
+78	Tá cruthú cuntas nua múchta.
+79	Gan nasc.
+80	Níl an bunachar sonraí socraithe fós (tá tábla na nótaí in easnamh).
+81	Athshocraíodh an fillteán slán. Is féidir leat ceann nua a shocrú.
+82	Athshocraigh an fillteán slán
+83	Athshocraigh an fillteán slán
+84	má tá fillteán slán ann, scriostar a nótaí go léir (criptithe nó nach ea) go buan ón ngléas seo agus ón bhfreastalaí sioncrónaithe, agus scriostar a chód. Ní bhaintear leis na nótaí eile. Scriosann na gléasanna eile iad ag an gcéad sioncrónú eile. Níl nótaí an fhillteáin shláin sna comhaid chúltaca a shábháil tú taobh amuigh den aip.
+85	Chun deimhniú, scríobh
+86	SCRIOS
+87	Scrios gach rud agus athshocraigh
+88	Tapáil ar leathanaigh lámhscríofa
+89	Tapáil thapa leis na méara, gan tarraingt. Ní bhaineann siad ach leis an ngléas seo.
+90	Tapáil le dhá mhéar
+91	Tapáil le trí mhéar
+92	Tapáil dhúbailte le méar amháin
+93	Oibríonn an tapáil dhúbailte nuair nach bhfuil an mhéar ag tarraingt (is é sin, nuair a úsáideann tú an peann).
+94	Scrollú saor
+95	Is féidir an leathanach a bhogadh thar na himill
+96	Cóip de na nótaí go léir sábháilte ar an ngléas.
+97	Ar fáil sna haipeanna Android agus Windows.
+98	Cúltaca uathoibríoch ar siúl
+99	Gach lá
+100	Gach seachtain
+101	Cóipeanna le coinneáil
+102	An cúltaca deireanach: {0}{1}
+103	 · in {0}
+104	Gan chúltaca fós.
+105	Níl nótaí an fhillteáin shláin san áireamh.
+106	Cúltaca sábháilte i 
+107	Déan cúltaca anois
+108	Dubh
+109	Gorm dorcha
+110	Gorm
+111	Tosaigh arís
+112	Sábháil an síniú
+113	Folínigh
+114	Cuir líne tríd
+115	Cóipeáil an téacs
+116	Téacs i nóta greamaitheach
+117	Aibhsigh le
+118	Folínigh le
+119	Líne tríd le
+120	Téacs aitheanta
+121	Ag léamh an téacs… (an chéad uair íoslódáiltear sonraí na teanga)
+122	Cuir i nóta greamaitheach
+123	Cuir leis an nóta mar théacs
+125	 · ansin: {0} {1} nóim.
+126	Lean ar aghaidh
+127	Sos
+128	An chéad chéim eile
+129	An t-amadóir a stopadh?
+130	Stop
+131	Amadóir saincheaptha
+132	Ainm (m.sh. Staidéar fisice)
+133	Ainm na céime
+134	Nóiméid
+135	Staidéar
+136	Bain an chéim
+137	Athdhéan an seicheamh
+138	Sábháil agus tosaigh
+139	Sábháil

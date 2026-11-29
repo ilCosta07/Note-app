@@ -1,0 +1,131 @@
+0	Eskuz idazten duzuna gailuan irakurtzen da eta oharren bilaketarekin aurki daiteke. Lehen aldian, aplikazioak ezagutzailea deskargatzen du (20 MB inguru, internet behar da).
+1	Idazkera irakurtzen… (ilaran: {0})
+2	Errorea: {0}
+3	one:Ohar {0} ilaran|other:{0} ohar ilaran
+4	Probatu ezagutza
+5	Probatzen… (lehen aldian ezagutzailea deskargatzen da)
+6	Badabil: «{0}» irakurri dut
+7	Ezagutzaileak erantzuten du, baina ez du ezer irakurri
+8	Ez dabil: 
+9	Probatu
+10	Irakurri berriro eskuz idatzitako ohar guztiak
+11	Ohar guztiak berriro irakurtzen ari naiz atzeko planoan: aplikazioa erabiltzen jarrai dezakezu.
+12	Irakurri berriro
+13	+ → Ohar azkarra aukerak erabiltzen duen orria. Zure gailu guztietan balio du.
+14	Marraztu behin: gero Sinadura tresnarekin jarriko duzu oharretan eta PDFetan.
+15	Sinadura gorde da
+16	Gordetako sinadura ezabatu?
+17	Marraztu zure sinadura
+18	one:Ohar {0} inportatu da.|other:{0} ohar inportatu dira.
+19	Fitxategi baliogabea.
+20	Ohar guztiak fitxategi batean
+21	Bereiz gordetzeko edo lekuz aldatzeko. Karpeta seguruko oharrak ez daude barne.
+22	Esportatu
+23	Inportatu
+24	PIN berria (4 eta 8 zifra artean)
+25	PINak 4 eta 8 zifra artean izan behar ditu.
+26	Errepikatu PINa
+27	Bi PINak ez datoz bat.
+28	PINa ezarri da
+29	Kode batez babestutako ohar pribatuak.
+30	Ohar pribatuak, zerrendatik eta bilaketatik ezkutatuak, PIN, pasahitz edo eredu batez babestuak. Konfiguratu ondoren, aukera hau hemendik desagertzen da, erakustea aukeratzen ez baduzu.
+31	Konfiguratu
+32	Aukerakoa, gailu honetan bakarrik: aplikazioak PINa eskatzen du abiaraztean eta aplikaziotik minutu bat kanpo egon ondoren.
+33	Aldatu PINa
+34	PINa kendu da
+35	Kendu PINa
+36	Ezarri PIN bat
+37	Arrisku-eremua
+38	Sinkronizatzen…
+39	Helbideak honen antzekoa izan behar du: https://xxxx.supabase.co
+40	Zerbitzari hau erabili? Aplikazioa berrabiaraziko da. Saioa hasi ondoren, gailu honetako oharrak hara igoko dira.
+41	Erabili
+42	Aplikazioaren zerbitzarira itzuli? Aplikazioa berrabiaraziko da.
+43	Itzuli
+44	Orain zure zerbitzaria erabiltzen duzu: {0}
+45	Orain aplikazioaren zerbitzaria erabiltzen duzu.
+46	Aplikazioa maileguan hartzen duenarentzat: bere Supabase proiektu doakoarekin, bere oharrak bereizita geratzen dira eta ez dute lekurik hartzen zurean.
+47	Supabase.com-en sortu kontu bat eta proiektu berri bat (doan).
+56	Scripta kopiatu da: itsatsi Supabase-ko SQL Editorrean.
+57	Kopiatu konfigurazio-scripta
+58	Zerbitzariaren helbidea
+59	Publishable gakoa
+60	Erabili zerbitzari hau
+61	Itzuli aplikazioaren zerbitzarira
+62	Sinkronizazioa
+63	Saioa hasita honela:
+64	Sinkronizatu orain
+65	Saioa itxi? Oharrak gailu honetan geratzen dira.
+66	Itxi saioa
+67	Hasi saioa
+68	Kontu berarekin telefonoan, tabletan eta ordenagailuan ohar berak dituzu leku guztietan. Hemen dauden oharrak igotzen dira.
+69	Posta elektronikoa
+70	Pasahitza (gutxienez 6 karaktere)
+71	Idatzi helbide elektroniko bat eta gutxienez 6 karaktereko pasahitz bat.
+72	Kontua sortu da. Berretsi helbidea posta elektronikoz jaso duzun estekarekin, eta itzuli hona eta sakatu Hasi saioa.
+73	Sortu kontua
+74	Erabili zure zerbitzaria (aplikazioa uzteko)
+75	Posta edo pasahitz okerra.
+76	Lehenik, jaso duzun estekarekin berretsi behar duzu posta.
+77	Badago kontu bat posta honekin: erabili Hasi saioa.
+78	Kontu berriak sortzea desaktibatuta dago.
+79	Ez dago konexiorik.
+80	Datu-basea ez dago oraindik konfiguratuta (oharren taula falta da).
+81	Karpeta segurua berrezarri da. Berri bat konfigura dezakezu.
+82	Berrezarri karpeta segurua
+83	Berrezarri karpeta segurua
+84	karpeta segurua badago, bere ohar guztiak (enkriptatuak edo ez) behin betiko ezabatzen dira gailu honetatik eta sinkronizazio-zerbitzaritik, eta bere kodea ezabatzen da. Beste oharrak ez dira ukitzen. Beste gailuek hurrengo sinkronizazioan ezabatzen dituzte. Aplikaziotik kanpo gorde dituzun babeskopiek ez dituzte karpeta seguruko oharrak.
+85	Berresteko, idatzi
+86	EZABATU
+87	Ezabatu dena eta berrezarri
+88	Eskuzko orrietako ukituak
+89	Hatzekin ukitu azkar bat, arrastatu gabe. Gailu honetan bakarrik balio dute.
+90	Bi hatzekin ukitzea
+91	Hiru hatzekin ukitzea
+92	Hatz batekin ukitze bikoitza
+93	Ukitze bikoitzak hatzak marrazten ez duenean funtzionatzen du (hau da, arkatza erabiltzen duzunean).
+94	Korritze librea
+95	Orria ertzetatik haratago mugi daiteke
+96	Ohar guztien kopia bat gailuan gordeta.
+97	Android eta Windows aplikazioetan erabilgarri.
+98	Babeskopia automatikoa aktibatuta
+99	Egunero
+100	Astero
+101	Gordetzeko kopiak
+102	Azken babeskopia: {0}{1}
+103	 · hemen: {0}
+104	Oraindik ez dago babeskopiarik.
+105	Karpeta seguruko oharrak ez daude barne.
+106	Babeskopia hemen gorde da: 
+107	Egin babeskopia orain
+108	Beltza
+109	Urdin iluna
+110	Urdina
+111	Hasi berriro
+112	Gorde sinadura
+113	Azpimarratu
+114	Marratu
+115	Kopiatu testua
+116	Testua ohar itsaskor batean
+117	Nabarmendu kolore honekin:
+118	Azpimarratu kolore honekin:
+119	Marratu kolore honekin:
+120	Ezagututako testua
+121	Testua irakurtzen… (lehen aldian hizkuntzaren datuak deskargatzen dira)
+122	Jarri ohar itsaskor batean
+123	Gehitu oharrari testu gisa
+125	 · gero: {0} {1} min
+126	Jarraitu
+127	Pausatu
+128	Hurrengo urratsa
+129	Tenporizadorea gelditu?
+130	Gelditu
+131	Tenporizadore pertsonalizatua
+132	Izena (adib. Fisika ikastea)
+133	Urratsaren izena
+134	Minutuak
+135	Ikasketa
+136	Kendu urratsa
+137	Errepikatu sekuentzia
+138	Gorde eta hasi
+139	Gorde
