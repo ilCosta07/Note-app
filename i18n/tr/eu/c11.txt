@@ -1,0 +1,14 @@
+0	{0} - {1}. orria
+1	{0}. orria irudi gisa
+2	Guztiak ({0})
+3	 — ukitu berriro aukerak ikusteko
+4	Zooma % {0} eta % {1} artean. Bi hatzekin orrian, zooma hatzen arteko puntutik abiatzen da.
+5	Hautatutako geruza {0}. orrian bakarrik dago: gainerako orrietan 1. geruzan idazten duzu.
+6	{0}. geruza
+7	Orri honetan bakarrik ({0})
+8	{0}. orria: gehitu lekua orriaren ertzetik haratago idazteko. Esportatutako PDFan orria handiagoa izango da.
+9	Leku gehigarria: {0} cm eskuinean, {1} cm behean
+10	Aplikatu {0} orri guztiei
+11	 · {0} ohar irakurrita
+12	· {0}/{1}. urratsa
+13	Guztira: {0} minutu

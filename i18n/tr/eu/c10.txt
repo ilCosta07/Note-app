@@ -1,0 +1,7 @@
+0	Lodiera:
+2	y
+3	 kB
+4	 MB
+6	Kontuz:
+8	min
+11	Gaia:

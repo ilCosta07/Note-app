@@ -1,0 +1,2 @@
+0	{0} · gordeta: {1}
+1	Ezin dira letra-tipoak deskargatu ({0}). Liburua ireki egingo da hala ere, baina letra batzuk «?» ikurrarekin ordezkatuko dira.

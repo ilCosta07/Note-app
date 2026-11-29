@@ -1,0 +1,4 @@
+0	Atal 1
+1	{0} atal
+2	Aldatu «{0}» izena
+3	Helbiderik gabe, estekak kopiatutako oharrera eramaten du: «{0}».
