@@ -1,0 +1,4 @@
+0	1 bahagian
+1	{0} bahagian
+2	Namakan semula "{0}"
+3	Tanpa alamat, pautan membawa ke nota yang disalin: "{0}".

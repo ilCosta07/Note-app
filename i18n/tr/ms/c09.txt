@@ -1,0 +1,127 @@
+0	Folder selamat dikunci
+1	Buka folder selamat
+2	Cap jari belum ditetapkan
+3	Cerah
+4	Gelap
+5	Grafit
+6	Lavender
+7	Pasir
+8	Wain
+9	Mati
+10	Ringan
+11	Sederhana
+12	Bintang
+13	Hati
+14	Salah
+15	Penting
+16	Soalan
+17	Idea
+18	Paku tekan
+19	Bendera
+20	Anak panah
+21	Tarikh akhir
+22	Senyuman
+23	Segera
+24	Matlamat
+25	Topik
+26	Ringkasan
+27	Penjejak tabiat
+28	Keutamaan
+29	Tarikh
+30	Soalan utama / masalah untuk diselesaikan
+31	Tafsiran
+32	Tindakan
+33	Kesimpulan (dalam satu ayat)
+34	Penerangan saya
+35	Senarai beli-belah
+36	Beli-belah
+37	Diari
+38	Bagaimana hari ini:⏎⏎
+39	Perkara yang saya syukuri:⏎⏎
+40	Minit mesyuarat
+41	Mesyuarat — {0}
+42	Peserta:⏎⏎Topik:⏎⏎Keputusan:⏎
+43	Rancangan mingguan
+44	Hujung minggu
+45	Analisis — {0}
+46	Buku nota Universiti Tokyo
+47	Pelajaran — {0}
+48	Nota kuliah
+49	Standard
+50	Sangat mudah dibaca
+51	Bulat
+52	Elegan
+53	Tulisan tangan
+54	Mesin taip
+55	Pengecaman tulisan tangan berfungsi dalam apl Android.
+56	Pomodoro
+57	Pomodoro tambahan
+58	Fokus (50/10)
+59	Kerja mendalam (90/20)
+60	Asas
+61	Pen/jari
+62	Kertas
+63	Kembangkan
+64	Graf
+65	Ukur
+66	Belajar dan paparan
+67	Tetingkap
+68	Teks PDF
+69	Serlahan
+70	Kanta pembesar
+71	Bacaan
+72	Pemasa
+73	Itali
+74	Inggeris
+75	Sepanyol (Sepanyol)
+76	Perancis
+77	Jerman
+78	Portugis (Portugal)
+79	Belanda
+80	Poland
+81	Romania
+82	Czech
+83	Slovak
+84	Hungary
+85	Sweden
+86	Denmark
+87	Norway
+88	Finland
+89	Iceland
+90	Greek
+91	Bulgaria
+92	Croatia
+93	Bosnia
+94	Serbia
+95	Slovenia
+96	Macedonia
+97	Albania
+98	Ukraine
+99	Belarus
+100	Rusia
+101	Lithuania
+102	Latvia
+103	Estonia
+104	Ireland
+105	Malta
+106	Catalonia
+107	Basque
+108	Galicia
+109	Turki
+110	Hindi
+111	Benggali
+112	Tamil
+113	Urdu
+114	Indonesia
+115	Melayu
+116	Filipina
+117	Thai
+118	Vietnam
+119	Arab
+120	Parsi
+121	Ibrani
+122	Sepanyol (Amerika Latin)
+123	Portugis (Brazil)
+124	Eropah
+125	Asia dan Timur Tengah
+126	Amerika

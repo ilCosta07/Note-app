@@ -1,0 +1,2 @@
+0	{0} · disimpan pada {1}
+1	Fon tidak dapat dimuat turun ({0}). Buku tetap dibuka, tetapi sesetengah huruf akan diganti dengan "?".

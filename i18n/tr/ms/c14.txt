@@ -1,0 +1,2 @@
+0	Dalam projek, buka {0}, tampal skrip di bawah dan tekan {1}.
+1	Dalam {0} salin alamat projek dan kunci {1}, kemudian tampalkannya di sini.
