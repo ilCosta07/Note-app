@@ -1,0 +1,2 @@
+0	{0} · išsaugota {1}
+1	Nepavyksta atsisiųsti šriftų ({0}). Knyga vis tiek atsidarys, bet kai kurios raidės bus pakeistos „?“.

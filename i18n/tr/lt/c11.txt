@@ -1,0 +1,14 @@
+0	{0} - {1} puslapis
+1	{0} puslapis kaip paveikslėlis
+2	Visi ({0})
+3	 — paliesk dar kartą, kad matytum parinktis
+4	Mastelis nuo {0} % iki {1} %. Dviem pirštais ant lapo mastelis keičiamas nuo taško tarp pirštų.
+5	Pasirinktas sluoksnis yra tik {0} puslapyje: kituose puslapiuose rašai 1 sluoksnyje.
+6	{0} sluoksnis
+7	Tik šiame puslapyje ({0})
+8	{0} puslapis: pridėk vietos, kad rašytum už lapo krašto. Eksportuotame PDF puslapis bus didesnis.
+9	Papildoma vieta: {0} cm dešinėje, {1} cm apačioje
+10	Taikyti visiems puslapiams ({0})
+11	 · perskaityta užrašų: {0}
+12	· {0} žingsnis iš {1}
+13	Iš viso: {0} min.

@@ -1,0 +1,4 @@
+0	1 skyrius
+1	one:{0} skyrius|few:{0} skyriai|many:{0} skyriaus|other:{0} skyrių
+2	Pervardyti „{0}“
+3	Be adreso nuoroda veda į nukopijuotą užrašą: „{0}“.

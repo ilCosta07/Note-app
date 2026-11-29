@@ -1,0 +1,127 @@
+0	Apsaugotas aplankas užrakintas
+1	Atidaryti apsaugotą aplanką
+2	Piršto atspaudas nenustatytas
+3	Šviesi
+4	Tamsi
+5	Grafito
+6	Levandų
+7	Smėlio
+8	Vyno
+9	Išjungta
+10	Silpnas
+11	Vidutinis
+12	Žvaigždė
+13	Širdis
+14	Neteisingai
+15	Svarbu
+16	Klausimas
+17	Idėja
+18	Smeigtukas
+19	Vėliavėlė
+20	Rodyklė
+21	Terminas
+22	Šypsena
+23	Skubu
+24	Tikslas
+25	Tema
+26	Santrauka
+27	Įpročių sekiklis
+28	Prioritetas
+29	Data
+30	Pagrindinis klausimas / spręstina problema
+31	Interpretacija
+32	Veiksmai
+33	Išvada (vienu sakiniu)
+34	Mano paaiškinimai
+35	Pirkinių sąrašas
+36	Pirkiniai
+37	Dienoraštis
+38	Kaip praėjo diena:⏎⏎
+39	Už ką esu dėkingas:⏎⏎
+40	Susitikimo protokolas
+41	Susitikimas — {0}
+42	Dalyviai:⏎⏎Temos:⏎⏎Sprendimai:⏎
+43	Savaitės planas
+44	Savaitgalis
+45	Analizė — {0}
+46	Tokijo universiteto sąsiuvinis
+47	Pamoka — {0}
+48	Paskaitų konspektai
+49	Standartinis
+50	Labai įskaitomas
+51	Apvalus
+52	Elegantiškas
+53	Ranka rašytas
+54	Rašomoji mašinėlė
+55	Rašysenos atpažinimas veikia „Android“ programėlėje.
+56	Pomodoro
+57	Papildomas Pomodoro
+58	Susikaupimas (50/10)
+59	Gilus darbas (90/20)
+60	Pagrindiniai
+61	Rašiklis/pirštas
+62	Lapas
+63	Išplėsti
+64	Grafikas
+65	Matavimas
+66	Mokymasis ir rodinys
+67	Langas
+68	PDF tekstas
+69	Žymėjimai
+70	Didinamasis stiklas
+71	Skaitymas
+72	Laikmatis
+73	Italų
+74	Anglų
+75	Ispanų (Ispanija)
+76	Prancūzų
+77	Vokiečių
+78	Portugalų (Portugalija)
+79	Olandų
+80	Lenkų
+81	Rumunų
+82	Čekų
+83	Slovakų
+84	Vengrų
+85	Švedų
+86	Danų
+87	Norvegų
+88	Suomių
+89	Islandų
+90	Graikų
+91	Bulgarų
+92	Kroatų
+93	Bosnių
+94	Serbų
+95	Slovėnų
+96	Makedonų
+97	Albanų
+98	Ukrainiečių
+99	Baltarusių
+100	Rusų
+101	Lietuvių
+102	Latvių
+103	Estų
+104	Airių
+105	Maltiečių
+106	Katalonų
+107	Baskų
+108	Galisų
+109	Turkų
+110	Hindi
+111	Bengalų
+112	Tamilų
+113	Urdu
+114	Indoneziečių
+115	Malajų
+116	Filipiniečių
+117	Tajų
+118	Vietnamiečių
+119	Arabų
+120	Persų
+121	Hebrajų
+122	Ispanų (Lotynų Amerika)
+123	Portugalų (Brazilija)
+124	Europa
+125	Azija ir Artimieji Rytai
+126	Amerika
