@@ -1,0 +1,2 @@
+0	Sa project, buksan ang {0}, i-paste ang script sa ibaba at pindutin ang {1}.
+1	Sa {0}, kopyahin ang address ng project at ang {1} key, at i-paste dito.

@@ -1,0 +1,4 @@
+0	1 seksyon
+1	{0} seksyon
+2	Palitan ang pangalan ng "{0}"
+3	Kapag walang address, papunta ang link sa kinopyang tala: "{0}".

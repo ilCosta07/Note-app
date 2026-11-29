@@ -1,0 +1,7 @@
+0	Kapal:
+2	y
+3	 KB
+4	 MB
+6	Paalala:
+8	min
+11	Paksa:

@@ -1,0 +1,4 @@
+0	1 subfolder
+1	{0} subfolder
+2	 at 
+3	Ang laman nito ({0}) ay ililipat {1}: walang tala na mabubura.

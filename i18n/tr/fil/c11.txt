@@ -1,0 +1,14 @@
+0	{0} - pahina {1}
+1	Pahina {0} bilang larawan
+2	Lahat ({0})
+3	 — i-tap ulit para sa mga opsyon
+4	Zoom mula {0}% hanggang {1}%. Kapag dalawang daliri sa papel, nagsisimula ang zoom sa puntong nasa pagitan ng mga daliri.
+5	Nasa pahina {0} lang ang napiling layer: sa ibang mga pahina sa Layer 1 ka sumusulat.
+6	Layer {0}
+7	Sa pahinang ito lang ({0})
+8	Pahina {0}: magdagdag ng espasyo para makasulat lampas sa gilid ng papel. Sa na-export na PDF, lumalaki ang pahina.
+9	Dagdag na espasyo: {0} cm sa kanan, {1} cm sa ibaba
+10	Ilapat sa lahat ng {0} pahina
+11	 · {0} tala ang nabasa
+12	· hakbang {0} ng {1}
+13	Kabuuan: {0} minuto
