@@ -44,7 +44,7 @@
 43	Fosforlu kaleme geç
 44	Son işlemi geri al
 45	Önceki araca dön
-46	Ders notları
+46	Notlar
 47	Sunumlar
 48	Sayfa {0}/{1}…
 49	Slayt {0}/{1}…
