@@ -81,6 +81,12 @@ export function $t(key: string, args?: unknown[]): string {
   return s;
 }
 
+/** Like $t, but {0}, {1}… become the given pieces (e.g. bold words), so a whole sentence is translated at once. */
+export function $tx<T>(key: string, parts: T[]): (string | T)[] {
+  const s = (dict && dict[key]) || key;
+  return s.split(/(\{\d\})/).filter((x) => x !== '').map((x) => { const m = /^\{(\d)\}$/.exec(x); return m ? parts[+m[1]] : x; });
+}
+
 export const currentLang = () => current;
 /** For dates and numbers. */
 export const locale = () => (current === 'it' ? 'it-IT' : current === 'nb' ? 'nb-NO' : current);

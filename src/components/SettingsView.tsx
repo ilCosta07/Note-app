@@ -26,7 +26,7 @@ import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
-import { $t, locale } from '../i18n';
+import { $t, $tx, locale } from '../i18n';
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
@@ -532,8 +532,8 @@ function ServerSetup() {
       <p className="set-hint">{usingCustomServer ? $t("Ora usi il tuo server: {0}", [SUPABASE_URL.replace('https://', '')]) : $t("Ora usi il server dell’app.")} {$t("Per chi prende in prestito l’app: con un proprio progetto Supabase gratuito le sue note restano separate e non occupano spazio sul tuo.")}</p>
       <ol className="set-steps">
         <li>{$t("Su supabase.com crea un account e un nuovo progetto (gratis).")}</li>
-        <li>{$t("Nel progetto apri")} <b>{$t("SQL Editor")}</b>{$t(", incolla lo script qui sotto e premi")} <b>{$t("Run")}</b>.</li>
-        <li>{$t("In")} <b>{$t("Project Settings → API")}</b> {$t("copia l’indirizzo del progetto e la chiave")} <b>{$t("publishable")}</b>{$t(", e incollali qui.")}</li>
+        <li>{$tx("Nel progetto apri {0}, incolla lo script qui sotto e premi {1}.", [<b key="a">SQL Editor</b>, <b key="b">Run</b>])}</li>
+        <li>{$tx("In {0} copia l’indirizzo del progetto e la chiave {1}, e incollali qui.", [<b key="a">Project Settings → API</b>, <b key="b">publishable</b>])}</li>
       </ol>
       <button className="btn" onClick={async () => { const { default: sql } = await import('../../supabase/schema.sql?raw'); try { await navigator.clipboard.writeText(sql); setMsg($t("Script copiato: incollalo nello SQL Editor di Supabase.")); } catch { setMsg(sql); } }}>{$t("Copia lo script di configurazione")}</button>
       <input className="search" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo del server")} />
@@ -632,7 +632,7 @@ function ResetSecure() {
           <p className="small">{$t("Per confermare scrivi")} <b>{$t("ELIMINA")}</b>:</p>
           <input className="secret-pw" value={word} onChange={(e) => setWord(e.target.value)} placeholder={$t("ELIMINA")} />
           <div className="row">
-            <button className="btn danger" disabled={word.trim().toUpperCase() !== $t('ELIMINA').toUpperCase()} onClick={run}>{$t("Elimina tutto e reimposta")}</button>
+            <button className="btn danger" disabled={word.trim().toLocaleUpperCase(locale()) !== $t('ELIMINA').toLocaleUpperCase(locale())} onClick={run}>{$t("Elimina tutto e reimposta")}</button>
             <button className="btn" onClick={() => { setOpen(false); setWord(''); }}>{$t("Annulla")}</button>
           </div>
         </div>

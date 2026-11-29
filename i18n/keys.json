@@ -3008,39 +3008,11 @@
   "f": "components/SettingsView.tsx"
  },
  {
-  "k": "Nel progetto apri",
+  "k": "Nel progetto apri {0}, incolla lo script qui sotto e premi {1}.",
   "f": "components/SettingsView.tsx"
  },
  {
-  "k": "SQL Editor",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": ", incolla lo script qui sotto e premi",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "Run",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "In",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "Project Settings → API",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "copia l’indirizzo del progetto e la chiave",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "publishable",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": ", e incollali qui.",
+  "k": "In {0} copia l’indirizzo del progetto e la chiave {1}, e incollali qui.",
   "f": "components/SettingsView.tsx"
  },
  {

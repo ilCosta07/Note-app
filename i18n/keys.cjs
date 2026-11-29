@@ -13,7 +13,7 @@ const add = (k, f) => { if (!keys.has(k)) keys.set(k, f); };
     if (!/\.tsx?$/.test(f)) continue;
     const sf = ts.createSourceFile(p, fs.readFileSync(p, 'utf8'), ts.ScriptTarget.Latest, true, f.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const visit = (n) => {
-      if (ts.isCallExpression(n) && n.expression.getText() === '$t' && n.arguments[0] && (ts.isStringLiteral(n.arguments[0]) || ts.isNoSubstitutionTemplateLiteral(n.arguments[0]))) add(n.arguments[0].text, path.relative(ROOT, p));
+      if (ts.isCallExpression(n) && ['$t', '$tx'].includes(n.expression.getText()) && n.arguments[0] && (ts.isStringLiteral(n.arguments[0]) || ts.isNoSubstitutionTemplateLiteral(n.arguments[0]))) add(n.arguments[0].text, path.relative(ROOT, p));
       ts.forEachChild(n, visit);
     };
     visit(sf);
