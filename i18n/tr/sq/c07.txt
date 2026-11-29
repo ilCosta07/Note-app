@@ -1,0 +1,135 @@
+0	Të fshihet “{0}”?
+1	Kohëmatësit e tu
+2	Kohëmatësi im
+3	Përsëritje
+4	Ushtrime
+5	Krijo një kohëmatës të personalizuar
+6	Pozicioni
+7	Lart
+8	Poshtë
+9	Majtas
+10	Djathtas
+11	Në shirit
+12	Gjithmonë pranë, në këtë rend. Pjesa tjetër është te “Më shumë” (⋯). Vlen vetëm në këtë pajisje.
+13	Lëvize më përpara
+14	Lëvize më pas
+15	Hiq {0} nga shiriti
+16	Shiriti është bosh: mbetet vetëm “Më shumë”.
+17	Për t’u shtuar
+18	Shto {0} në shirit
+19	Rikthe shiritin e parazgjedhur
+20	Mirë se vjen në Note
+21	Shënime me dorë dhe të shtypura, PDF për t’i shënuar, gjithçka e sinkronizuar në telefon, tablet dhe kompjuter. Të tregoj gjërat kryesore për një minutë: mund ta kalosh kur të duash.
+22	Butoni +
+23	Nga këtu krijon gjithçka. “Shënim i shpejtë” hap menjëherë një shënim me dorë me fletën tënde të preferuar; pastaj Lista kontrolli, “Shënim i ri…” për të zgjedhur fletën, tekstin, modelin ose axhendën, dhe “Importo skedar” për PDF, libra elektronikë, Word, PowerPoint dhe imazhe.
+24	Dosje dhe fletore
+25	Krijo dosje me ngjyrë, ikonë dhe kopertinë, edhe njëra brenda tjetrës (si fletore me seksione).
+26	Gjej shënimet sipas titullit, tekstit, etiketave, tekstit të PDF-ve dhe shkrimit të dorës.
+27	Tema, fleta e shënimit të shpejtë, laps ose gisht, shiriti i mjeteve, siguria dhe kopjet rezervë. Te “Ndihmë” gjen udhëzuesin e të gjitha funksioneve dhe mund ta shohësh sërish këtë udhëzues.
+28	Gati!
+29	Krijo një shënim me dorë: herën e parë të tregoj edhe kutinë e lapsave dhe mjetet.
+30	Kutia e lapsave
+31	Lapsat e tu, secili me ngjyrën e vet; pika poshtë tregon trashësinë. Prek një laps për ta zgjedhur dhe prek sërish për llojin, ngjyrën dhe trashësinë. Tërhiqe nga doreza ku të duash; butoni me shigjeta e zvogëlon në një rreth.
+32	Butoni i parë i shiritit vendos nëse shkruan gishti (dora), apo shkruan vetëm lapsi dhe gishti lëviz e zmadhon faqen (lapsi). Si shkruan në këtë pajisje?
+33	Kuti të ndryshme lapsash
+34	Prek shkronjën për të krijuar kuti të ndryshme lapsash (p.sh. Shënime dhe Prezantime), për të zgjedhur çfarë bën butoni i S Pen dhe sa ta zbutësh vijën.
+35	Shiriti i mjeteve
+36	Zhbëj, ribëj, zmadhim dhe mjetet që përdor më shumë. Prek përqindjen për zmadhim të saktë dhe të preferuarat; me dy gishta mbi faqe zmadhon nga cilido vend.
+37	Nuk gjen diçka? Shkruaj emrin (p.sh. “vizore”, “grafik”, “gomë”) dhe hape menjëherë.
+38	Të gjitha mjetet e tjera, sipas grupeve: faqe, fut (shënime ngjitëse, imazhe, lidhje, sistem koordinativ, nënshkrim), mat (vizore, trekëndësh, raportor), lupë, lexim dhe kohëmatës. Çfarë mbetet në shirit e zgjedh te Cilësimet → Shiriti i mjeteve.
+39	PDF, imazh, Word ose tekst. Pranë, menyja ⋯ me ngjyrë, etiketa, dosje, historik dhe kosh.
+40	Truke
+41	Prekje me dy gishta = zhbëj, me tre = ribëj. Vizato një formë dhe mbaje lapsin të palëvizur: bëhet e përsosur. Me lazon (mbyll rrethin) lëviz, ndryshon madhësinë dhe kopjon. Studim të mbarë!
+42	Gishti lëviz faqen, pëllëmba nuk lë shenja
+43	Kalo
+45	faqja u përgjigj {0}
+46	nga shfletuesi faqet nuk kopjohen: përdor aplikacionin për Android ose Windows
+47	Po përgatis faqet…
+48	one:U shtua {0} faqe për shënime në fund të shënimit.|other:U shtuan {0} faqe për shënime në fund të shënimit.
+49	Nuk mund ta konvertoj këtë faqe: 
+51	Hap faqen
+52	Shkruaj mbi të
+53	Të hiqet faqja e internetit nga shënimi?
+54	Asnjë
+55	E kuqe
+56	Portokalli
+57	E verdhë
+58	E gjelbër
+59	Bruz
+60	Vjollcë
+61	Rozë
+63	Më shumë opsione
+64	Faqe interneti:
+65	Faqja {0}
+66	*({0} faqe të shkruara me dorë: eksportoji në PDF për t’i parë)*
+67	EPUB i pavlefshëm
+68	ky libër elektronik është i mbrojtur (DRM) dhe nuk mund të hapet
+69	skedar FB2 i pavlefshëm
+70	Libër
+71	Po faqoj librin… kapitulli {0} nga {1}
+72	nuk gjeta tekst në libër
+73	Po hap librin…
+74	nuk mund ta lexoj këtë skedar Kindle: 
+75	Ky libër përdor: {0}. T’i shkarkoj shkronjat që duhen (rreth {1}, vetëm një herë, pastaj mbeten në pajisje)?
+78	Faqe interneti: {0}
+79	Ndaj ose ruaj
+80	Greqisht, cirilik (rusisht, ukrainisht, bullgarisht…), shkronja latine të veçanta (polonisht, çekisht, turqisht, rumanisht…) dhe vietnamisht
+81	Armenisht
+82	Gjeorgjisht
+83	Etiopisht (amarisht, tigrinja…)
+84	Kinezisht e thjeshtuar
+85	Kinezisht tradicionale
+86	Japonisht
+87	Koreanisht
+88	shkarkimi dështoi ({0})
+89	Po shkarkoj alfabetin: {0} {1}
+90	Asnjë veprim
+91	Mjeti i mëparshëm
+92	Gomë ↔ laps
+93	Shfaq / fshih shiritin
+94	Krijo dhe importo
+95	Butoni + → Shënim i shpejtë: një shënim me dorë me fletën tënde të preferuar, gati me një prekje. Fleta zgjidhet te Cilësimet → Lapsi dhe shkrimi → Shënim i shpejtë.
+96	Butoni + → Lista kontrolli. Enter shton një zë, Fshi mbi një zë bosh e heq; zërat e kryer zbresin në fund.
+97	Butoni + → Shënim i ri: me dorë me format dhe fletë tjetër, tekst, nga modeli (lista e blerjeve, ditar, procesverbal, leksion…) ose axhendë me vit, muaj dhe javë të lidhura.
+98	Butoni + → Importo skedar: PDF, libra elektronikë (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), faqe HTML, Word, PowerPoint, imazhe ose tekst. Aplikacioni e njeh vetë llojin. Librat elektronikë faqosen si libër (faqe A5, kapituj, imazhe) për t’i lexuar, kërkuar, theksuar dhe shkruar mbi to; ata të mbrojtur me DRM nuk hapen. Libra në greqisht, cirilik, armenisht, gjeorgjisht, etiopisht, kinezisht, japonisht ose koreanisht: aplikacioni kërkon të shkarkojë vetëm shkronjat që i duhen atij libri (pastaj mbeten në pajisje; menaxhohen te Cilësimet → Pamja → Alfabetet). Arabishtja, hebraishtja, hindishtja, tajlandishtja dhe të ngjashme përdorin shkronjat e pajisjes dhe mbeten të kërkueshme.
+99	Ndaj → Note (Android)
+100	Nga një aplikacion tjetër zgjidh Ndaj → Note: PDF, imazhe, tekst dhe lidhje bëhen shënim. Miniaplikacioni në ekranin kryesor krijon një shënim në çast.
+101	Organizo
+102	Ikona e dosjes me + lart në listë (ose “Dosje e re” në shiritin anësor në tablet). Çdo dosje ka ngjyrë, kopertinë dhe një ikonë mes rreth 80, sipas lëndës (shkollë, matematikë, shkenca, gjuhë, histori, art, informatikë…). Mund të përmbajë nëndosje (seksione). Nga ⋮ e ndryshon ose e fshin (shënimet nuk humbasin).
+103	Lista e shënimeve
+104	Filtra Të gjitha, Me dorë, Tekst dhe PDF; renditje sipas ndryshimit, krijimit ose titullit; pamje rrjetë ose listë kompakte. Në tablet horizontalisht, majtas është shiriti me të gjitha dosjet, etiketat dhe koshin.
+105	Në shënim: menyja ⋯ → Etiketat, pastaj shkruaj një etiketë. Në listë etiketat bëhen filtra; me ikonën e paletës u jep ngjyrë dhe ikonë.
+106	Kërkimi
+107	Kërkon në titull, tekst, etiketa, tekstin e PDF-ve dhe (në Android) shkrimin e dorës.
+108	Në shënim, menyja ⋯ lart djathtas: Fikso lart, Ngjyra, Etiketat, Zhvendos në dosje, Privatësia, Historiku i versioneve dhe Zhvendos në kosh.
+109	Shënimet e fshira mbeten në kosh derisa ta zbrazësh; prej andej i rikthen.
+110	Skeda dhe ekran i ndarë
+111	Shënimet e hapura mbeten si skeda lart (në tablet dhe kompjuter). Ikona pranë një skede e hap krah për krah.
+112	Shkrimi me dorë
+113	Shiriti lundrues me lapsat: çdo laps vizatohet me ngjyrën e vet dhe pika poshtë tregon trashësinë. Prek një laps për ta zgjedhur, prek sërish për llojin, ngjyrën, trashësinë dhe (te Më shumë opsione) opacitetin, presionin dhe pjerrësinë; një parapamje tregon vijën. Tërhiqe nga doreza; butoni me shigjeta e zvogëlon në një rreth.
+114	Butoni i parë i shiritit të mjeteve: dora = shkruan gishti; lapsi = shkruan vetëm lapsi dhe gishti lëviz e zmadhon. Vlen për të gjitha kutitë e lapsave. Sapo përdor S Pen, gishti kalon vetë në lëvizje.
+115	Më shumë kuti lapsash
+116	Prek shkronjën në fillim të kutisë së lapsave: zgjidh ose krijo kuti të ndryshme (p.sh. Shënime, Prezantime), butonin e S Pen, sa zbutet vija dhe nëse kutia qëndron horizontalisht apo vertikalisht. Sinkronizohen në të gjitha pajisjet.
+117	Lapsa
+118	Stilolaps, penë me bojë, kaligrafik, penel, marker, laps grafiti, theksues, shirit (mbulon dhe zbulohet me një prekje), tregues lazer, lazo dhe gomë.
+119	“Vetëm ku kaloj” ose “Të gjithë vijën”: zgjidhet duke prekur sërish gomën. Fshin vetëm në shtresën e zgjedhur.
+120	Kalon te goma, lazoja ose theksuesi (kutia e lapsave tregon mjetin aktiv), ose zhbën ose kthehet te lapsi i mëparshëm. Funksionon “sa e mban të shtypur” (edhe nëse shtyp para se të prekësh fletën) ose “shtyp një herë / sërish”. Zgjidhet te kutia e lapsave ose te Cilësimet → Lapsi dhe shkrimi, ku ka edhe një fushë prove.
+121	Forma të përsosura
+122	Vizato një formë dhe mbaje lapsin të palëvizur: bëhet vijë, drejtkëndësh, trekëndësh ose elips i saktë. Pastaj mund t’i lëvizësh kulmet dhe të shohësh këndet dhe gjatësitë.
+123	Vizato një lak rreth vijave dhe objekteve: zgjedhja nis kur e mbyll lakun (ose pothuajse). Merr edhe atë që prek vetëm pjesërisht (ndryshohet te Cilësimet → Lapsi dhe shkrimi). Pastaj mund të lëvizësh, ndryshosh madhësinë, rrotullosh, ndryshosh ngjyrën, kopjosh, dyfishosh, fshish, lexosh tekstin ose lidhësh.
+124	Zhbëj dhe ribëj
+125	Shigjeta në shirit; me gjeste, prekje me dy gishta = zhbëj, me tre = ribëj (ndryshohen te Cilësimet).
+126	Faqe dhe fletë
+127	Formatet
+128	Faqe e pafundme, A6–A3, B5, B4, Letter, Legal, katror, prezantim 16:9 dhe 4:3 ose i personalizuar, vertikal ose horizontal. Kur shkruan në çerekun e fundit të faqes së fundit, shtohet një e re.
+129	Fletë
+130	E bardhë, me vija, me katrorë, me pika, milimetrike, pentagram dhe modele (Cornell, detyra, zakone, orar, ditë, javë, fushë futbolli, metoda McKinsey me fakte / interpretim / veprime, Universiteti i Tokios me vija me pika). Ngjyra e fletës nuk ndryshon me temën.
+131	Shirit anësor me miniatura (shto, lëviz, dyfisho, fshi) ose rrjetë e të gjitha faqeve për t’i rirenditur duke i tërhequr.
+132	Shton hapësirë djathtas ose poshtë për të shkruar përtej skajit të fletës (e dobishme pranë PDF-ve), në një faqe ose në të gjitha.
+133	Shkruaj në shtresa të veçanta që mund t’i fshehësh ose t’i bësh transparente, për gjithë shënimin ose për një faqe.
+134	Me dy gishta: zmadhimi mbetet në qendër mes gishtave dhe i ndjek nëse i lëviz; gjatë zmadhimit shkrimi mbetet i dukshëm dhe bëhet sërish i qartë sapo ngre gishtat. Nga përqindja në shirit: nga 10% deri në 1600%, të preferuara dhe kyçje e zmadhimit.
+135	Mjetet
+136	Mjetet që përdor më shumë janë në shirit; të gjitha të tjerat te “Më shumë” (⋯), sipas grupeve. Çfarë vendoset në shirit dhe ku (lart, poshtë, anash) zgjidhet te Cilësimet → Shiriti i mjeteve, për çdo pajisje.
+137	Lupa në shirit: shkruaj çfarë të duhet (p.sh. “vizore”, “grafik”, “gomë”, “nënshkrim”) dhe hape menjëherë, përfshirë lapsat.
+138	Mjeti Lidhje: një faqe, një video ose një shënim tjetër, në katër pamje: parapamje (titull, përmbledhje dhe imazh, si Wikipedia), buton, lidhje e shkurtër ose adresë e plotë.
+139	Me 1, 2 ose 4 kuadrantë. I lirë, për ta vizatuar funksionin me dorë, ose me një tabelë vlerash x dhe y që bëhen pika (edhe të bashkuara me vijë); butoni Të dhënat rihap tabelën dhe “Përshtat boshtet me të dhënat” rregullon shkallën. Gjithmonë mund të shkruash mbi të me laps.
