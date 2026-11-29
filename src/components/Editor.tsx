@@ -423,9 +423,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             }}><ImageDown size={16} /> Pagina {curPage + 1} come immagine</button>
           )}
           <button className="btn" disabled={!!exporting} onClick={async () => { setExporting('Creo il documento Word…'); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> Word (.docx)</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> Testo (.txt)</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting('Creo la pagina web…'); try { flush(); const { noteHtml } = await import('../docexport'); await shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting('Errore: ' + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> Pagina web (.html)</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> Markdown (.md)</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> Testo semplice (.txt)</button>
           <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> Cronologia versioni</button>
-          <span className="muted small">{exporting || 'Le pagine a mano mantengono il formato reale (A4, A3…), quindi si stampano in scala. Dal menu di condivisione puoi salvare, inviare o stampare.'}</span>
+          <span className="muted small">{exporting || 'PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.'}</span>
         </div>
       )}
       {panel === 'secure' && (

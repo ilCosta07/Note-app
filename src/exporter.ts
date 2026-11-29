@@ -8,6 +8,9 @@ import { getFile, renderPdfRegion } from './files';
 import { drawAll, layersFor, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, isTemplate, pageSize, pageSvg, paperIsDark, templateFor, type PaperSpec } from './paper';
 import type { AgendaTpl } from './agenda';
+import { richParas, type Para, type Run } from './richmodel';
+import { PdfFonts } from './pdffonts';
+import { getTextDefaults } from './textfmt';
 
 const PT_PER_MM = 72 / 25.4;
 const PT_PER_UNIT = MM_PER_UNIT * PT_PER_MM;
@@ -187,6 +190,57 @@ class TextFlow {
     }
   }
   gap(h = 6) { this.y -= h; }
+  /** Formatted paragraphs: fonts, bold/italic, colours, highlight, underline, strike, alignment and lists. */
+  async rich(paras: Para[], fonts: PdfFonts, family: string, sizePx: number) {
+    const size = sizePx * 0.7, lh = size * 1.42;
+    const maxW = this.W - 2 * this.M;
+    for (const p of paras) {
+      const indent = p.list ? size * 1.6 : 0;
+      // Words (with the spaces after them) in their own style and font.
+      type Piece = { t: string; r: Run; f: PDFFont; w: number; space: boolean };
+      const pieces: Piece[] = [];
+      for (const r of p.runs) {
+        const { font: f, std } = await fonts.get(family, !!r.b, !!r.i);
+        const chars = std ? null : new Set(f.getCharacterSet());
+        const clean = (t: string) => (std ? safe(t) : Array.from(t.replace(/\t/g, '    ')).map((ch) => (chars!.has(ch.codePointAt(0)!) ? ch : safe(ch))).join(''));
+        for (const t of r.text.split(/(\s+)/)) if (t) { const c = clean(t); pieces.push({ t: c, r, f, w: f.widthOfTextAtSize(c, size), space: /^\s+$/.test(t) }); }
+      }
+      // Break into lines.
+      const lines: Piece[][] = [[]];
+      let w = 0;
+      for (const pc of pieces) {
+        const line = lines[lines.length - 1];
+        if (!pc.space && w + pc.w > maxW - indent && line.some((x) => !x.space)) { while (line.length && line[line.length - 1].space) line.pop(); lines.push([pc]); w = pc.w; continue; }
+        if (pc.space && !line.length && lines.length > 1) continue;
+        line.push(pc); w += pc.w;
+      }
+      lines.forEach((line, li) => {
+        this.room(lh);
+        this.y -= lh;
+        const page = this.page!;
+        if (li === 0 && p.list) {
+          const { font: f } = { font: this.font };
+          const mark = p.list === 'ul' ? '•' : `${p.n ?? 1}.`;
+          page.drawText(mark, { x: this.M + indent - f.widthOfTextAtSize(mark, size) - size * 0.4, y: this.y, size, font: f, color: rgb(0.11, 0.11, 0.13) });
+        }
+        const used = line.reduce((a, x) => a + x.w, 0);
+        const free = maxW - indent - used;
+        const spaces = line.filter((x) => x.space).length;
+        const last = li === lines.length - 1;
+        let x = this.M + indent + (p.align === 'center' ? free / 2 : p.align === 'right' ? free : 0);
+        const extra = p.align === 'justify' && !last && spaces ? free / spaces : 0;
+        for (const pc of line) {
+          const pw = pc.w + (pc.space ? extra : 0);
+          const col = pc.r.color ? hex(pc.r.color) : rgb(0.11, 0.11, 0.13);
+          if (pc.r.bg) page.drawRectangle({ x, y: this.y - size * 0.28, width: pw, height: size * 1.22, color: hex(pc.r.bg) });
+          if (!pc.space) page.drawText(pc.t, { x, y: this.y, size, font: pc.f, color: col });
+          if (pc.r.u) page.drawLine({ start: { x, y: this.y - size * 0.14 }, end: { x: x + pw, y: this.y - size * 0.14 }, thickness: size * 0.06, color: col });
+          if (pc.r.s) page.drawLine({ start: { x, y: this.y + size * 0.3 }, end: { x: x + pw, y: this.y + size * 0.3 }, thickness: size * 0.06, color: col });
+          x += pw;
+        }
+      });
+    }
+  }
 }
 
 // ---- page items (sticky notes, images, stickers) ----
@@ -263,12 +317,14 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const flow = new TextFlow(doc, font, bold);
   flow.mono = await doc.embedFont(StandardFonts.Courier);
+  const fonts = new PdfFonts(doc);
+  const defs = getTextDefaults();
   // The title goes on the first text page; notes made only of handwriting (or an imported PDF) get no extra page.
   let titled = !note.title;
   const title = () => { if (!titled) { titled = true; flow.line(note.title, 18, true); flow.gap(); } };
   for (const b of note.blocks) {
     if (b.type !== 'ink') title();
-    if (b.type === 'text') { if (b.text.trim()) { for (const para of b.text.split('\n')) flow.line(para); flow.gap(); } }
+    if (b.type === 'text') { if (b.text.trim()) { await flow.rich(richParas(b), fonts, b.font ?? defs.font, b.size ?? defs.size); flow.gap(); } }
     else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
     else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { flow.table(b.rows, !!b.header); flow.gap(10); } }
     else if (b.type === 'code') { if (b.code.trim()) { flow.code(b.code); flow.gap(10); } }
@@ -372,7 +428,7 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
 // ---- save / share ----
 const fileName = (title: string, ext: string) => `${(title || 'Nota').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'Nota'}.${ext}`;
 
-const MIME = { pdf: 'application/pdf', png: 'image/png', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', json: 'application/json' };
+const MIME = { pdf: 'application/pdf', png: 'image/png', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', html: 'text/html', md: 'text/markdown', json: 'application/json' };
 export async function shareFile(data: Uint8Array | Blob, title: string, ext: keyof typeof MIME) {
   const name = fileName(title, ext);
   const blob = data instanceof Blob ? data : new Blob([data], { type: MIME[ext] });
