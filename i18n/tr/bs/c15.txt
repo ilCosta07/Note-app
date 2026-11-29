@@ -1,0 +1,2 @@
+0	{0} · sačuvano {1}
+1	Ne mogu preuzeti fontove ({0}). Knjiga se svejedno otvara, ali neka slova će biti zamijenjena znakom „?”.

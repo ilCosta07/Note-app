@@ -1,0 +1,140 @@
+0	Potpis nacrtaš jednom (i u Postavke → Olovka i pisanje), a zatim ga jednim dodirom staviš na bilješke i PDF-ove, već odabran da ga pomjeriš i promijeniš mu veličinu.
+1	Svi istaknuti odlomci bilješke na jednoj listi, s filterom po boji; kod PDF-ova prikazuje i istaknuti tekst. Dodirni odlomak da odeš na njegovu stranicu.
+2	Lenjir, trokut i uglomjer
+3	U Više → Mjerenje. Pomjeraj ih prstom, okreći okruglim dugmetom; olovka klizi uz ivice za ravne linije, precizne uglove i lukove. Trokut se dugmetom sa strelicama prebacuje s 45° na 30/60°.
+4	Ljepljive bilješke, naljepnice, vlastite slike, linkovi na web stranice ili videozapise, link na stranicu i lijepljenje.
+5	Piši krupno u okvir dolje, a potez na stranici ispadne sitan; okvir sam napreduje.
+6	Prikazuje samo stranice, bez traka.
+7	Pomodoro, koncentracija ili vlastiti nizovi s koracima i nazivima; ostaje vidljiv gore i kad promijeniš bilješku.
+8	Tekst, PDF i veze
+9	Blokovi
+10	Na kraju bilješke: tekst, lista zadataka, rukopis, link, tabela, kod i sačuvana web stranica. U kodu dodirneš naziv jezika da ga potražiš (više od 30, po grupama, nedavni na vrhu); duži redovi se prelamaju.
+11	Formatirani tekst
+12	Dok pišeš tekst, pojavi se traka: font (standardni, vrlo čitljiv, zaobljen, knjiški, elegantan, rukopisni, pisaća mašina), veličina, podebljano, kurziv, podvučeno, precrtano, boje, marker, poravnanje (lijevo, sredina, desno, obostrano) i liste. Početni font i veličinu biraš u Postavke → Izgled.
+13	Piši preko uvezenih stranica; tekst PDF-a može se pretraživati i kopirati tako da ga odabereš lasom i dodirneš Tekst.
+14	Alat „Plutajući prozor” (u Više ili dodirni link): videozapis s YouTubea, Vimea ili Dailymotiona, web stranica ili video ili zvuk s uređaja ostaju u malom prozoru iznad bilješke dok pišeš. Pomjeraš ga za traku, povećavaš za ugao i smanjuješ u traku. Ništa se ne preuzima. Ako web stranica ostane prazna, dugme s knjigom prikazuje verziju za čitanje. Možeš odabrati da se linkovi otvaraju u pretraživaču.
+15	Dugme s linijama na traci (pojavljuje se u bilješkama s PDF-ovima ili e-knjigama): prevuci prstom ili olovkom preko teksta i pojavi se trakica da ga istakneš, podvučeš ili precrtaš u željenoj boji, kopiraš ili staviš na ljepljivu bilješku. Oznake se same poravnaju s redovima teksta. Ponovo dodirni dugme (ili odaberi olovku) da se vratiš pisanju.
+16	Tekst iz rukopisa i fotografija
+17	Lasom → Tekst čitaš rukopis (Android) ili tekst slike i dodaješ ga u bilješku.
+18	Lasom → Poveži kopiraš vezu na taj dio ili povezani izvod; zalijepi ga u drugu bilješku preko Umetni. Nastaju i povratne veze.
+19	Izvoz i zaštita
+20	Ikona dijeljenja u bilješci: PDF cijele bilješke (u stvarnoj veličini), stranica kao slika, Word, web stranica, Markdown ili obični tekst. PDF, Word i web stranica čuvaju fontove, boje, podebljano, kurziv, podvučeno, precrtano, isticanja, poravnanje i liste.
+21	Meni ⋯ → Historija verzija: aplikacija dok radiš čuva kopiju svakih 10 minuta (zadnjih 30) i možeš se vratiti.
+22	Skrivene bilješke zaštićene PIN-om, lozinkom ili uzorkom (i otiskom prsta), po želji šifrovane. Postavlja se u Postavke → Sigurnost.
+23	Sinhronizacija i rezervna kopija
+24	S računom su bilješke iste na telefonu, tabletu i računaru. Uz to možeš čuvati automatske rezervne kopije na uređaju ili sve izvesti u fajl.
+25	Posudba aplikacije
+26	Prijatelj može koristiti aplikaciju s vlastitim računom: bilješke ostaju odvojene, ali zauzimaju prostor na serveru aplikacije. Ili u Postavke → Račun → „Koristi vlastiti server” poveži njegov besplatni Supabase projekat prateći tri koraka (skripta za podešavanje kopira se jednim dodirom). Bez računa aplikacija svejedno radi, samo na tom uređaju.
+27	U aplikaciji za Android ono što pišeš rukom čita se u pozadini i pronalazi pretragom bilješki, i s računara. Prvi put se preuzima prepoznavač (oko 20 MB). U Postavke → Olovka i pisanje vidiš njegovo stanje, možeš ga isprobati i ponovo pročitati sve bilješke.
+28	Izgled i postavke
+29	Teme
+30	Osnovna tema je u nijansama sive. Postoje neutralne teme (svijetla, tamna, bijela, grafit, crna, visoki kontrast) i obojene, te „Tvoja tema”: biraj biračem ili heksadecimalnim kodom boju pozadine, panela, teksta, dugmadi i ikona.
+31	Čini boje toplijim u četiri jačine, po želji samo uveče (20–7). Ne mijenja bilješke.
+32	Kad prvi put u danu otvoriš aplikaciju, kratka rečenica o učenju. Isključuje se u Postavke → Izgled.
+33	Podijeljene na Prilagodi, Tvoji podaci i Pomoć, s pretragom na vrhu da odmah nađeš opciju. Rjeđe korištene opcije skupljene su pod „Više opcija”.
+34	fajl ne izgleda kao ispravan PDF
+35	Čitam tekst… {0}/{1}
+36	Sloj 1
+37	Hemijska olovka
+38	Traka (prekrij i otkrij)
+39	Laserski pokazivač
+40	Laso (odabir)
+41	Prebaci na gumicu
+42	Prebaci na laso
+43	Prebaci na marker
+44	Poništi zadnju radnju
+45	Nazad na prethodni alat
+46	Bilješke
+47	Prezentacije
+48	Stranica {0} od {1}…
+49	Slajd {0} od {1}…
+50	u fajlu nisu pronađene stranice
+51	Jednobojno
+52	Pruge
+53	Tačkice
+54	Kvadratići
+55	Zalazak sunca
+56	Okean
+57	Šuma
+58	Papir
+59	Noć
+60	Koža
+61	Prazan
+62	Tačkasti
+63	Milimetarski
+64	Notni sistem
+65	Cornell
+66	Zadaci
+67	Navike
+68	Raspored
+69	Dnevni plan
+70	Sedmica
+71	Fudbalski teren
+72	McKinsey metoda
+73	Univerzitet u Tokiju
+74	Slonovača
+75	Breskva
+76	Lila
+77	Svijetloplava
+78	Nana
+79	Svijetlosiva
+80	Tamnosiva
+81	Ponoćno plava
+82	Školska tabla
+83	Bordo
+84	Kvadratići 5 mm
+85	Kvadratići 4 mm (mali)
+86	Kvadratići 10 mm (veliki)
+87	Linije 8 mm s marginom
+88	Tačkice 5 mm
+89	Kvadratići na crnom
+90	Univerzitet u Tokiju (tačkaste linije)
+91	Beskonačna stranica
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Kvadrat
+103	Prezentacija 16:9
+104	Prezentacija 4:3
+105	Prilagođeno
+106	Korak po korak: i današnji dan se računa.
+107	Ne moraš biti savršen, moraš biti uporan.
+108	Ono što danas učiš poklon je sebi za sutra.
+109	Dvadeset pet minuta koncentracije vrijedi više od tri sata ometanja.
+110	Svaka shvaćena stranica je stranica koja ostaje.
+111	Greške su način na koji se zaista uči.
+112	Počni od najtežeg: ostalo će se činiti lakim.
+113	Motivacija te pokreće, navika te tjera dalje.
+114	Objasni svojim riječima: to je najbolji način da shvatiš.
+115	Dobra pauza je dio učenja.
+116	Ne poredi se s drugima: poredi se sa sobom od jučer.
+117	Mali napreci svaki dan donose velike rezultate.
+118	Ako se nešto čini nemogućim, podijeli to na manje dijelove.
+119	Ponavljati danas znači sutra manje zaboraviti.
+120	Radoznalost je najbolji pokretač učenja.
+121	Uradi danas ono na čemu ćeš sebi sutra biti zahvalan.
+122	Fokusiraj se na jednu stvar: mozak će ti biti zahvalan.
+123	Učiti ne znači napuniti posudu, nego zapaliti vatru.
+124	Ko pita, uči dvostruko.
+125	Crtaj, skiciraj, boji: pamćenje voli slike.
+126	Tajna napredovanja je započeti.
+127	I deset minuta je bolje nego ništa.
+128	Svaki stručnjak je nekad bio početnik.
+129	Vjeruj u današnji rad: rezultati će doći.
+130	Odloži telefon na pola sata: vidjet ćeš razliku.
+131	Dobar san je dio pripreme.
+132	Razumjeti je bolje nego naučiti napamet.
+133	Današnji trud je sutrašnja sigurnost na ispitu.
+134	Pročitaj svoje bilješke kao da ih moraš objasniti prijatelju.
+135	Slavi i male pobjede.
+136	Svaki put kad izađeš iz aplikacije
+137	Nakon 30 sekundi
+138	Nakon 1 minute
+139	Nakon 5 minuta

@@ -1,0 +1,127 @@
+0	Sigurni folder zaključan
+1	Otvori sigurni folder
+2	Otisak prsta nije postavljen
+3	Svijetla
+4	Tamna
+5	Grafit
+6	Lavanda
+7	Pijesak
+8	Vinska
+9	Isključeno
+10	Blago
+11	Srednje
+12	Zvijezda
+13	Srce
+14	Pogrešno
+15	Važno
+16	Pitanje
+17	Ideja
+18	Čioda
+19	Zastavica
+20	Strelica
+21	Rok
+22	Osmijeh
+23	Hitno
+24	Cilj
+25	Tema
+26	Sažetak
+27	Praćenje navika
+28	Prioritet
+29	Datum
+30	Ključno pitanje / problem za rješavanje
+31	Tumačenje
+32	Radnje
+33	Zaključak (u jednoj rečenici)
+34	Moja objašnjenja
+35	Lista za kupovinu
+36	Kupovina
+37	Dnevnik
+38	Kako je prošao dan:⏎⏎
+39	Na čemu sam zahvalan:⏎⏎
+40	Zapisnik sa sastanka
+41	Sastanak — {0}
+42	Učesnici:⏎⏎Teme:⏎⏎Odluke:⏎
+43	Sedmični plan
+44	Vikend
+45	Analiza — {0}
+46	Sveska Univerziteta u Tokiju
+47	Čas — {0}
+48	Bilješke s predavanja
+49	Standardni
+50	Vrlo čitljiv
+51	Zaobljen
+52	Elegantan
+53	Rukopisni
+54	Pisaća mašina
+55	Prepoznavanje rukopisa radi u aplikaciji za Android.
+56	Pomodoro
+57	Dodatni Pomodoro
+58	Koncentracija (50/10)
+59	Dubinski rad (90/20)
+60	Osnovno
+61	Olovka/prst
+62	List
+63	Proširi
+64	Grafikon
+65	Mjerenje
+66	Učenje i prikaz
+67	Prozor
+68	Tekst PDF-a
+69	Isticanja
+70	Lupa
+71	Čitanje
+72	Tajmer
+73	Italijanski
+74	Engleski
+75	Španski (Španija)
+76	Francuski
+77	Njemački
+78	Portugalski (Portugal)
+79	Holandski
+80	Poljski
+81	Rumunski
+82	Češki
+83	Slovački
+84	Mađarski
+85	Švedski
+86	Danski
+87	Norveški
+88	Finski
+89	Islandski
+90	Grčki
+91	Bugarski
+92	Hrvatski
+93	Bosanski
+94	Srpski
+95	Slovenski
+96	Makedonski
+97	Albanski
+98	Ukrajinski
+99	Bjeloruski
+100	Ruski
+101	Litvanski
+102	Latvijski
+103	Estonski
+104	Irski
+105	Malteški
+106	Katalonski
+107	Baskijski
+108	Galicijski
+109	Turski
+110	Hindi
+111	Bengalski
+112	Tamilski
+113	Urdu
+114	Indonezijski
+115	Malajski
+116	Filipinski
+117	Tajlandski
+118	Vijetnamski
+119	Arapski
+120	Perzijski
+121	Hebrejski
+122	Španski (Latinska Amerika)
+123	Portugalski (Brazil)
+124	Evropa
+125	Azija i Bliski istok
+126	Amerika

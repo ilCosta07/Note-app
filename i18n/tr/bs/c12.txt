@@ -1,0 +1,4 @@
+0	1 podfolder
+1	one:{0} podfolder|few:{0} podfoldera|other:{0} podfoldera
+2	 i 
+3	Sadržaj ({0}) premješta se {1}: nijedna bilješka se ne briše.
