@@ -1,0 +1,131 @@
+0	Tai, ką rašai ranka, nuskaitoma įrenginyje ir randama užrašų paieška. Pirmą kartą programėlė atsisiunčia atpažinimo modulį (apie 20 MB, reikia interneto).
+1	Skaitau rašyseną… (eilėje: {0})
+2	Klaida: {0}
+3	one:{0} užrašas eilėje|few:{0} užrašai eilėje|many:{0} užrašo eilėje|other:{0} užrašų eilėje
+4	Išbandyti atpažinimą
+5	Bandau… (pirmą kartą atsisiunčiamas atpažinimo modulis)
+6	Veikia: perskaičiau „{0}“
+7	Atpažinimo modulis atsako, bet nieko neperskaitė
+8	Neveikia: 
+9	Išbandyti
+10	Iš naujo perskaityti visus ranka rašytus užrašus
+11	Iš naujo skaitau visus užrašus fone: gali toliau naudotis programėle.
+12	Perskaityti iš naujo
+13	Lapas, kurį naudoja + → Greitas užrašas. Galioja visuose tavo įrenginiuose.
+14	Nupiešk jį vieną kartą: paskui įrankiu Parašas dedi jį į užrašus ir PDF.
+15	Parašas išsaugotas
+16	Ištrinti išsaugotą parašą?
+17	Nupiešk savo parašą
+18	one:Importuotas {0} užrašas.|few:Importuoti {0} užrašai.|many:Importuota {0} užrašo.|other:Importuota {0} užrašų.
+19	Netinkamas failas.
+20	Visi užrašai viename faile
+21	Kad laikytum juos atskirai ar perkeltum. Saugaus aplanko užrašai neįtraukiami.
+22	Eksportuoti
+23	Importuoti
+24	Naujas PIN kodas (nuo 4 iki 8 skaitmenų)
+25	PIN kodą turi sudaryti nuo 4 iki 8 skaitmenų.
+26	Pakartok PIN kodą
+27	PIN kodai nesutampa.
+28	PIN kodas nustatytas
+29	Privatūs užrašai, apsaugoti kodu.
+30	Privatūs užrašai, paslėpti sąraše ir paieškoje, apsaugoti PIN kodu, slaptažodžiu ar piešiniu. Po sąrankos šis punktas iš čia dingsta, nebent pasirinksi jį rodyti.
+31	Nustatyti
+32	Nebūtina, tik šiame įrenginyje: programėlė prašo PIN kodo paleidžiant ir po minutės už programėlės ribų.
+33	Keisti PIN kodą
+34	PIN kodas pašalintas
+35	Pašalinti PIN kodą
+36	Nustatyti PIN kodą
+37	Pavojinga zona
+38	Vyksta sinchronizavimas…
+39	Adresas turi atrodyti taip: https://xxxx.supabase.co
+40	Naudoti šį serverį? Programėlė pasileis iš naujo. Prisijungus, šio įrenginio užrašai bus įkelti ten.
+41	Naudoti
+42	Grįžti į programėlės serverį? Programėlė pasileis iš naujo.
+43	Grįžti
+44	Dabar naudoji savo serverį: {0}
+45	Dabar naudoji programėlės serverį.
+46	Tam, kas skolinasi programėlę: su savo nemokamu „Supabase“ projektu jo užrašai lieka atskirai ir neužima vietos tavajame.
+47	Svetainėje supabase.com susikurk paskyrą ir naują projektą (nemokamai).
+56	Scenarijus nukopijuotas: įklijuok jį į „Supabase“ SQL Editor.
+57	Kopijuoti sąrankos scenarijų
+58	Serverio adresas
+59	Raktas publishable
+60	Naudoti šį serverį
+61	Grįžti į programėlės serverį
+62	Sinchronizavimas
+63	Prisijungta kaip
+64	Sinchronizuoti dabar
+65	Atsijungti? Užrašai liks šiame įrenginyje.
+66	Atsijungti
+67	Prisijungti
+68	Su ta pačia paskyra telefone, planšetėje ir kompiuteryje visur turi tuos pačius užrašus. Čia jau esantys užrašai įkeliami.
+69	El. paštas
+70	Slaptažodis (bent 6 simboliai)
+71	Įvesk el. paštą ir bent 6 simbolių slaptažodį.
+72	Paskyra sukurta. Patvirtink adresą nuoroda, kurią gavai el. paštu, tada grįžk čia ir paliesk Prisijungti.
+73	Sukurti paskyrą
+74	Naudoti savo serverį (kad paskolintum programėlę)
+75	Neteisingas el. paštas arba slaptažodis.
+76	Pirmiausia turi patvirtinti el. paštą gauta nuoroda.
+77	Paskyra su šiuo el. paštu jau yra: naudok Prisijungti.
+78	Naujų paskyrų kūrimas išjungtas.
+79	Nėra ryšio.
+80	Duomenų bazė dar nesukonfigūruota (trūksta užrašų lentelės).
+81	Saugus aplankas atstatytas. Gali nustatyti naują.
+82	Atstatyti saugų aplanką
+83	Atstatyti saugų aplanką
+84	jei saugus aplankas yra, visi jo užrašai (šifruoti ar ne) visam laikui ištrinami iš šio įrenginio ir sinchronizavimo serverio, o jo kodas ištrinamas. Kiti užrašai neliečiami. Kiti įrenginiai juos ištrins kito sinchronizavimo metu. Atsarginių kopijų failuose, kuriuos išsaugojai už programėlės ribų, saugaus aplanko užrašų nėra.
+85	Norėdamas patvirtinti, įrašyk
+86	IŠTRINTI
+87	Ištrinti viską ir atstatyti
+88	Palietimai ranka rašytuose puslapiuose
+89	Greitas palietimas pirštais, be vilkimo. Galioja tik šiame įrenginyje.
+90	Palietimas dviem pirštais
+91	Palietimas trimis pirštais
+92	Dvigubas palietimas vienu pirštu
+93	Dvigubas palietimas veikia, kai pirštas nepiešia (t. y. kai naudoji rašiklį).
+94	Laisvas slinkimas
+95	Puslapį galima pastumti už kraštų
+96	Visų užrašų kopija, išsaugota įrenginyje.
+97	Yra „Android“ ir „Windows“ programėlėse.
+98	Automatinė atsarginė kopija įjungta
+99	Kasdien
+100	Kas savaitę
+101	Kiek kopijų laikyti
+102	Paskutinė kopija: {0}{1}
+103	 · {0}
+104	Kopijų dar nėra.
+105	Saugaus aplanko užrašai neįtraukiami.
+106	Kopija išsaugota: 
+107	Daryti kopiją dabar
+108	Juoda
+109	Tamsiai mėlyna
+110	Mėlyna
+111	Pradėti iš naujo
+112	Išsaugoti parašą
+113	Pabraukti
+114	Perbraukti
+115	Kopijuoti tekstą
+116	Tekstas lipniame lapelyje
+117	Paryškinti spalva
+118	Pabraukti spalva
+119	Perbraukti spalva
+120	Atpažintas tekstas
+121	Skaitau tekstą… (pirmą kartą atsisiunčiami kalbos duomenys)
+122	Į lipnų lapelį
+123	Pridėti prie užrašo kaip tekstą
+125	 · paskui: {0} {1} min.
+126	Tęsti
+127	Pristabdyti
+128	Kitas žingsnis
+129	Sustabdyti laikmatį?
+130	Sustabdyti
+131	Savas laikmatis
+132	Pavadinimas (pvz. Fizikos mokymasis)
+133	Žingsnio pavadinimas
+134	Minutės
+135	Mokymasis
+136	Pašalinti žingsnį
+137	Kartoti seką
+138	Išsaugoti ir paleisti
+139	Išsaugoti

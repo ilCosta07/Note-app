@@ -1,0 +1,131 @@
+0	Käsitsi kirjutatu loetakse seadmes ja selle leiab märkmete otsinguga. Esimesel korral laadib rakendus tuvastaja alla (umbes 20 MB, vaja on internetti).
+1	Loen käekirja… (järjekorras: {0})
+2	Viga: {0}
+3	one:{0} märge järjekorras|other:{0} märget järjekorras
+4	Proovi tuvastust
+5	Proovin… (esimesel korral laaditakse tuvastaja alla)
+6	Töötab: lugesin „{0}”
+7	Tuvastaja vastab, kuid ei lugenud midagi
+8	Ei tööta: 
+9	Proovi
+10	Loe kõik käsitsi kirjutatud märkmed uuesti
+11	Loen kõiki märkmeid taustal uuesti: võid rakendust edasi kasutada.
+12	Loe uuesti
+13	Leht, mida kasutab + → Kiirmärge. Kehtib kõigis sinu seadmetes.
+14	Joonista see üks kord: seejärel lisad selle tööriistaga Allkiri märkmetele ja PDF-idele.
+15	Allkiri salvestatud
+16	Kas kustutada salvestatud allkiri?
+17	Joonista oma allkiri
+18	one:Imporditi {0} märge.|other:Imporditi {0} märget.
+19	Vigane fail.
+20	Kõik märkmed ühes failis
+21	Et neid eraldi hoida või teise kohta viia. Turvalise kausta märkmeid ei kaasata.
+22	Ekspordi
+23	Impordi
+24	Uus PIN-kood (4 kuni 8 numbrit)
+25	PIN-koodis peab olema 4 kuni 8 numbrit.
+26	Korda PIN-koodi
+27	PIN-koodid ei kattu.
+28	PIN-kood määratud
+29	Koodiga kaitstud privaatsed märkmed.
+30	Privaatsed märkmed, peidetud loendist ja otsingust, kaitstud PIN-koodi, parooli või mustriga. Pärast seadistamist kaob see kirje siit, kui sa ei vali selle kuvamist.
+31	Seadista
+32	Valikuline, ainult selles seadmes: rakendus küsib PIN-koodi käivitamisel ja pärast minutit rakendusest eemal.
+33	Muuda PIN-koodi
+34	PIN-kood eemaldatud
+35	Eemalda PIN-kood
+36	Määra PIN-kood
+37	Ohutsoon
+38	Sünkroonimine käib…
+39	Aadress peab olema kujul https://xxxx.supabase.co
+40	Kas kasutada seda serverit? Rakendus taaskäivitub. Pärast sisselogimist laaditakse selle seadme märkmed sinna üles.
+41	Kasuta
+42	Kas naasta rakenduse serverisse? Rakendus taaskäivitub.
+43	Naase
+44	Kasutad nüüd oma serverit: {0}
+45	Kasutad nüüd rakenduse serverit.
+46	Sellele, kes rakenduse laenab: oma tasuta Supabase’i projektiga jäävad tema märkmed eraldi ega võta sinu omas ruumi.
+47	Loo saidil supabase.com konto ja uus projekt (tasuta).
+56	Skript kopeeritud: kleebi see Supabase’i SQL Editori.
+57	Kopeeri seadistusskript
+58	Serveri aadress
+59	Publishable-võti
+60	Kasuta seda serverit
+61	Naase rakenduse serverisse
+62	Sünkroonimine
+63	Sisse logitud kui
+64	Sünkrooni kohe
+65	Kas logida välja? Märkmed jäävad sellesse seadmesse.
+66	Logi välja
+67	Logi sisse
+68	Sama kontoga telefonis, tahvelarvutis ja arvutis on sul kõikjal samad märkmed. Siin juba olevad märkmed laaditakse üles.
+69	E-post
+70	Parool (vähemalt 6 märki)
+71	Sisesta e-posti aadress ja vähemalt 6-märgiline parool.
+72	Konto loodud. Kinnita aadress e-kirjas saadud lingiga, tule siis siia tagasi ja puuduta Logi sisse.
+73	Loo konto
+74	Kasuta oma serverit (rakenduse laenamiseks)
+75	Vale e-post või parool.
+76	Esmalt pead e-posti saadud lingiga kinnitama.
+77	Selle e-postiga konto on juba olemas: kasuta Logi sisse.
+78	Uute kontode loomine on välja lülitatud.
+79	Ühendus puudub.
+80	Andmebaas pole veel seadistatud (märkmete tabel puudub).
+81	Turvaline kaust lähtestati. Saad seadistada uue.
+82	Lähtesta turvaline kaust
+83	Lähtesta turvaline kaust
+84	kui turvaline kaust on olemas, kustutatakse kõik selle märkmed (krüptitud või mitte) jäädavalt sellest seadmest ja sünkroonimisserverist ning selle kood kustutatakse. Teisi märkmeid see ei puuduta. Teised seadmed kustutavad need järgmisel sünkroonimisel. Rakendusest väljaspool salvestatud varukoopiad turvalise kausta märkmeid ei sisalda.
+85	Kinnitamiseks kirjuta
+86	KUSTUTA
+87	Kustuta kõik ja lähtesta
+88	Puudutused käsitsi kirjutatud lehtedel
+89	Kiire puudutus sõrmedega, ilma lohistamata. Kehtivad ainult selles seadmes.
+90	Kahe sõrmega puudutus
+91	Kolme sõrmega puudutus
+92	Ühe sõrmega topeltpuudutus
+93	Topeltpuudutus töötab, kui sõrm ei joonista (st kui kasutad pliiatsit).
+94	Vaba kerimine
+95	Lehte saab liigutada üle servade
+96	Kõigi märkmete koopia, salvestatud seadmesse.
+97	Saadaval Androidi ja Windowsi rakendustes.
+98	Automaatne varundus sees
+99	Iga päev
+100	Iga nädal
+101	Säilitatavad koopiad
+102	Viimane varukoopia: {0}{1}
+103	 · kaustas {0}
+104	Varukoopiat veel pole.
+105	Turvalise kausta märkmeid ei kaasata.
+106	Varukoopia salvestati: 
+107	Varunda kohe
+108	Must
+109	Tumesinine
+110	Sinine
+111	Alusta uuesti
+112	Salvesta allkiri
+113	Jooni alla
+114	Kriipsuta läbi
+115	Kopeeri tekst
+116	Tekst kleepmärkmele
+117	Tõsta esile värviga
+118	Jooni alla värviga
+119	Kriipsuta läbi värviga
+120	Tuvastatud tekst
+121	Loen teksti… (esimesel korral laaditakse keele andmed alla)
+122	Pane kleepmärkmele
+123	Lisa märkmesse tekstina
+125	 · seejärel: {0} {1} min
+126	Jätka
+127	Paus
+128	Järgmine samm
+129	Kas peatada taimer?
+130	Peata
+131	Kohandatud taimer
+132	Nimi (nt Füüsika õppimine)
+133	Sammu nimi
+134	Minutid
+135	Õppimine
+136	Eemalda samm
+137	Korda jada
+138	Salvesta ja käivita
+139	Salvesta

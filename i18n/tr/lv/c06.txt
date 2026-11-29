@@ -1,0 +1,131 @@
+0	Tas, ko raksti ar roku, tiek nolasīts ierīcē un atrodams ar piezīmju meklēšanu. Pirmo reizi lietotne lejupielādē atpazinēju (aptuveni 20 MB, vajag internetu).
+1	Lasu rokrakstu… (rindā: {0})
+2	Kļūda: {0}
+3	zero:{0} piezīmes rindā|one:{0} piezīme rindā|other:{0} piezīmes rindā
+4	Izmēģināt atpazīšanu
+5	Mēģinu… (pirmo reizi tiek lejupielādēts atpazinējs)
+6	Darbojas: izlasīju “{0}”
+7	Atpazinējs atbild, bet neko neizlasīja
+8	Nedarbojas: 
+9	Izmēģināt
+10	Vēlreiz nolasīt visas ar roku rakstītās piezīmes
+11	Vēlreiz lasu visas piezīmes fonā: vari turpināt lietot lietotni.
+12	Nolasīt vēlreiz
+13	Lapa, ko izmanto + → Ātrā piezīme. Attiecas uz visām tavām ierīcēm.
+14	Uzzīmē to vienreiz: pēc tam ar rīku Paraksts to ievieto piezīmēs un PDF.
+15	Paraksts saglabāts
+16	Dzēst saglabāto parakstu?
+17	Uzzīmē savu parakstu
+18	zero:Importētas {0} piezīmes.|one:Importēta {0} piezīme.|other:Importētas {0} piezīmes.
+19	Nederīgs fails.
+20	Visas piezīmes vienā failā
+21	Lai glabātu tās atsevišķi vai pārvietotu. Drošās mapes piezīmes netiek iekļautas.
+22	Eksportēt
+23	Importēt
+24	Jauns PIN (no 4 līdz 8 cipariem)
+25	PIN jābūt no 4 līdz 8 cipariem.
+26	Atkārto PIN
+27	Abi PIN nesakrīt.
+28	PIN iestatīts
+29	Privātas piezīmes, aizsargātas ar kodu.
+30	Privātas piezīmes, paslēptas no saraksta un meklēšanas, aizsargātas ar PIN, paroli vai rakstu. Pēc iestatīšanas šis vienums no šejienes pazūd, ja vien neizvēlies to rādīt.
+31	Iestatīt
+32	Pēc izvēles, tikai šajā ierīcē: lietotne prasa PIN palaižot un pēc minūtes ārpus lietotnes.
+33	Mainīt PIN
+34	PIN noņemts
+35	Noņemt PIN
+36	Iestatīt PIN
+37	Bīstamā zona
+38	Notiek sinhronizācija…
+39	Adresei jāizskatās šādi: https://xxxx.supabase.co
+40	Izmantot šo serveri? Lietotne restartēsies. Pēc pieteikšanās šīs ierīces piezīmes tiks augšupielādētas tur.
+41	Izmantot
+42	Atgriezties pie lietotnes servera? Lietotne restartēsies.
+43	Atgriezties
+44	Tagad izmanto savu serveri: {0}
+45	Tagad izmanto lietotnes serveri.
+46	Tam, kas aizņemas lietotni: ar savu bezmaksas Supabase projektu viņa piezīmes paliek atsevišķi un neaizņem vietu tavējā.
+47	Vietnē supabase.com izveido kontu un jaunu projektu (bez maksas).
+56	Skripts nokopēts: ielīmē to Supabase SQL Editor.
+57	Kopēt iestatīšanas skriptu
+58	Servera adrese
+59	Atslēga publishable
+60	Izmantot šo serveri
+61	Atgriezties pie lietotnes servera
+62	Sinhronizācija
+63	Pieteicies kā
+64	Sinhronizēt tagad
+65	Izrakstīties? Piezīmes paliek šajā ierīcē.
+66	Izrakstīties
+67	Pieteikties
+68	Ar to pašu kontu tālrunī, planšetē un datorā tev visur ir tās pašas piezīmes. Šeit jau esošās piezīmes tiek augšupielādētas.
+69	E-pasts
+70	Parole (vismaz 6 rakstzīmes)
+71	Ievadi e-pastu un paroli ar vismaz 6 rakstzīmēm.
+72	Konts izveidots. Apstiprini adresi ar saiti, ko saņēmi e-pastā, tad atgriezies šeit un pieskaries Pieteikties.
+73	Izveidot kontu
+74	Izmantot savu serveri (lai aizdotu lietotni)
+75	Nepareizs e-pasts vai parole.
+76	Vispirms jāapstiprina e-pasts ar saņemto saiti.
+77	Konts ar šo e-pastu jau ir: izmanto Pieteikties.
+78	Jaunu kontu izveide ir izslēgta.
+79	Nav savienojuma.
+80	Datubāze vēl nav iestatīta (trūkst piezīmju tabulas).
+81	Drošā mape atiestatīta. Vari iestatīt jaunu.
+82	Atiestatīt drošo mapi
+83	Atiestatīt drošo mapi
+84	ja droša mape pastāv, visas tās piezīmes (šifrētas vai nē) neatgriezeniski tiek dzēstas no šīs ierīces un sinhronizācijas servera, un tās kods tiek izdzēsts. Citas piezīmes netiek skartas. Citas ierīces tās izdzēš nākamajā sinhronizācijā. Dublējuma faili, ko saglabāji ārpus lietotnes, nesatur drošās mapes piezīmes.
+85	Lai apstiprinātu, ieraksti
+86	DZĒST
+87	Dzēst visu un atiestatīt
+88	Pieskārieni ar roku rakstītās lappusēs
+89	Ātrs pieskāriens ar pirkstiem, bez vilkšanas. Attiecas tikai uz šo ierīci.
+90	Pieskāriens ar diviem pirkstiem
+91	Pieskāriens ar trim pirkstiem
+92	Dubultskāriens ar vienu pirkstu
+93	Dubultskāriens darbojas, kad pirksts nezīmē (tas ir, kad izmanto pildspalvu).
+94	Brīva ritināšana
+95	Lappusi var pārvietot pāri malām
+96	Visu piezīmju kopija, saglabāta ierīcē.
+97	Pieejams Android un Windows lietotnēs.
+98	Automātiskā dublēšana ieslēgta
+99	Katru dienu
+100	Katru nedēļu
+101	Glabājamās kopijas
+102	Pēdējā kopija: {0}{1}
+103	 · mapē {0}
+104	Kopiju vēl nav.
+105	Drošās mapes piezīmes netiek iekļautas.
+106	Kopija saglabāta: 
+107	Dublēt tagad
+108	Melna
+109	Tumši zila
+110	Zila
+111	Sākt no jauna
+112	Saglabāt parakstu
+113	Pasvītrot
+114	Pārsvītrot
+115	Kopēt tekstu
+116	Teksts līmlapiņā
+117	Izcelt ar
+118	Pasvītrot ar
+119	Pārsvītrot ar
+120	Atpazītais teksts
+121	Lasu tekstu… (pirmo reizi tiek lejupielādēti valodas dati)
+122	Ielikt līmlapiņā
+123	Pievienot piezīmei kā tekstu
+125	 · pēc tam: {0} {1} min
+126	Turpināt
+127	Pauze
+128	Nākamais solis
+129	Apturēt taimeri?
+130	Apturēt
+131	Pielāgots taimeris
+132	Nosaukums (piem., Fizikas mācības)
+133	Soļa nosaukums
+134	Minūtes
+135	Mācības
+136	Noņemt soli
+137	Atkārtot secību
+138	Saglabāt un sākt
+139	Saglabāt
