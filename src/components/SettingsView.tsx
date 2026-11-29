@@ -1,3 +1,4 @@
+import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } from '../config';
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
@@ -433,6 +434,45 @@ function SecuritySection({ go }: { go: (v: View) => void }) {
 
 const STATE_LABEL = { off: '', syncing: 'Sincronizzazione in corso…', ok: 'Sincronizzato', offline: 'Offline: sincronizzo appena torna la rete', error: 'Errore di sincronizzazione' };
 
+/** For friends using the app: their own free Supabase project, so their notes are separate and take no space on yours. */
+function ServerSetup() {
+  const cur = getCustomServer();
+  const [url, setUrl] = useState(cur?.url ?? '');
+  const [key, setKey] = useState(cur?.key ?? '');
+  const [msg, setMsg] = useState('');
+  const apply = async (s: { url: string; key: string } | null) => {
+    if (s) {
+      const u = s.url.trim().replace(/\/+$/, ''), k = s.key.trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)) { setMsg('L’indirizzo deve essere come https://xxxx.supabase.co'); return; }
+      if (!/^(sb_publishable_|eyJ)/.test(k)) { setMsg('Serve la chiave “publishable” (inizia con sb_publishable_), non quella segreta.'); return; }
+      if (!(await confirmAsk('Usare questo server? L’app si riavvia. Dopo l’accesso, le note già su questo dispositivo vengono caricate lì.', { ok: 'Usa' }))) return;
+      setCustomServer({ url: u, key: k });
+    } else {
+      if (!(await confirmAsk('Tornare al server dell’app? L’app si riavvia.', { ok: 'Torna' }))) return;
+      setCustomServer(null);
+    }
+    location.reload();
+  };
+  return (
+    <div className="opts">
+      <p className="set-hint">{usingCustomServer ? `Ora usi il tuo server: ${SUPABASE_URL.replace('https://', '')}` : 'Ora usi il server dell’app.'} Per chi prende in prestito l’app: con un proprio progetto Supabase gratuito le sue note restano separate e non occupano spazio sul tuo.</p>
+      <ol className="set-steps">
+        <li>Su supabase.com crea un account e un nuovo progetto (gratis).</li>
+        <li>Nel progetto apri <b>SQL Editor</b>, incolla lo script qui sotto e premi <b>Run</b>.</li>
+        <li>In <b>Project Settings → API</b> copia l’indirizzo del progetto e la chiave <b>publishable</b>, e incollali qui.</li>
+      </ol>
+      <button className="btn" onClick={async () => { const { default: sql } = await import('../../supabase/schema.sql?raw'); try { await navigator.clipboard.writeText(sql); setMsg('Script copiato: incollalo nello SQL Editor di Supabase.'); } catch { setMsg(sql); } }}>Copia lo script di configurazione</button>
+      <input className="search" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} aria-label="Indirizzo del server" />
+      <input className="search" placeholder="sb_publishable_…" value={key} onChange={(e) => setKey(e.target.value)} aria-label="Chiave publishable" />
+      <div className="row">
+        <button className="btn primary" disabled={!url || !key} onClick={() => void apply({ url, key })}>Usa questo server</button>
+        {usingCustomServer && <button className="btn" onClick={() => void apply(null)}>Torna al server dell’app</button>}
+      </div>
+      {msg && <p className="set-msg" style={{ whiteSpace: 'pre-wrap' }}>{msg}</p>}
+    </div>
+  );
+}
+
 function Account() {
   const { state, lastError, email } = useSync();
   const [mail, setMail] = useState('');
@@ -474,6 +514,7 @@ function Account() {
         </div>
       </form>
       {msg && <p className="set-msg">{msg}</p>}
+      <More label="Usa un tuo server (per prestare l’app)"><ServerSetup /></More>
     </Card>
   );
 }

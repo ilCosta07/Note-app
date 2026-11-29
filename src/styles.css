@@ -970,3 +970,4 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .fw-reader pre { white-space: pre-wrap; background: color-mix(in srgb, var(--text) 6%, transparent); padding: 8px; border-radius: 8px; }
 .fw-size { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; display: grid; place-items: center; cursor: nwse-resize; touch-action: none;
   color: var(--muted); background: var(--surface); border-top-left-radius: 10px; }
+.set-steps { margin: 4px 0 6px; padding-left: 20px; font-size: 0.9rem; color: var(--text); display: grid; gap: 4px; }

@@ -8,3 +8,18 @@
   - *Università di Tokyo*: righe a puntini, con la metà per la lavagna e la metà per le tue spiegazioni.
   - Si scelgono come foglio, oppure da "Nuova nota → Da modello".
 - Guida alle funzioni aggiornata.
+
+## Aggiunte dopo la prima prova
+
+- **Finestra mobile**: un video (YouTube, Vimeo, Dailymotion), un sito o un video/audio del dispositivo restano in una finestrella sopra la nota, che si sposta, si ridimensiona e si riduce. Niente viene scaricato. I siti che non si lasciano mostrare hanno la *versione da leggere*. I link delle note si aprono qui, oppure nel browser se lo scegli.
+- **Zoom**:
+  - con lo zoom alto le pagine arrivano fino ai bordi dello schermo, senza le due strisce laterali;
+  - il centro dello zoom resta preciso anche vicino al bordo;
+  - le aree di disegno non vengono più ricreate a ogni zoom o scorrimento vicino al bordo del foglio, che era la causa più probabile degli scatti.
+- **Portapenne ridisegnato**:
+  - le penne restano dentro il bordo, anche in verticale (prima erano tagliate);
+  - l'inchiostro automatico si vede del colore che ha davvero sul foglio (nero su foglio bianco anche col tema scuro).
+- **Temi**: il tema scuro è grigio invece che nero, quello chiaro un grigio più neutro attorno al foglio.
+- **Codice**: il linguaggio si cerca per nome, è diviso per gruppi e i recenti stanno in alto (più di 30 linguaggi). Il blocco usa tutta la larghezza e le righe lunghe vanno a capo.
+- **Scrittura a mano nella ricerca**: viene letta in sottofondo per tutte le note, anche se esci subito, e all'avvio recupera quelle rimaste indietro. In Impostazioni ci sono lo stato, una prova e "Rileggi tutto".
+- **Prestare l'app**: un amico può collegare un suo progetto Supabase gratuito (Impostazioni → Account → "Usa un tuo server") con tre passi guidati e lo script copiato con un tocco.
