@@ -1,0 +1,4 @@
+0	1 odjeljak
+1	one:{0} odjeljak|few:{0} odjeljka|other:{0} odjeljaka
+2	Preimenuj „{0}”
+3	Bez adrese poveznica vodi na kopiranu bilješku: „{0}”.
