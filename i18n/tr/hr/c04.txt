@@ -1,0 +1,140 @@
+0	Unesi PIN
+1	Dalje
+2	Novi redak
+3	Povećanje
+4	Zatvori povećalo
+5	Naziv podmape (ili odjeljka)
+6	Naziv mape (ili bilježnice)
+7	Uvozim datoteku…
+8	ova vrsta datoteke nije podržana (PDF, e-knjige EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, web-stranice, slike ili tekst)
+9	Uvoz nije uspio: 
+10	Trajno izbrisati sve bilješke u smeću?
+11	Isprazni
+12	Sigurna mapa
+13	Traži
+14	Smeće
+15	Postavke mape
+16	Zaključaj
+17	Nova podmapa
+18	Nova mapa
+19	Nova podmapa ili odjeljak
+20	Nova mapa ili bilježnica
+21	Postavke
+22	Mape i oznake
+23	Sve bilješke
+24	Mape
+25	Bez mape
+26	Sve
+27	PDF
+28	Boje i ikone oznaka
+29	Poredaj
+30	Nedavno izmijenjene
+31	Nedavno stvorene
+32	Naslov (A–Ž)
+33	Prikaz
+34	Prikaz mreže
+35	Mreža
+36	Prikaz popisa
+37	Popis
+38	Smeće je prazno.
+39	Nema pronađenih bilježaka.
+40	Sigurna mapa je prazna. Dodirni + za novu bilješku ili ovamo premjesti postojeću bilješku iz njezina izbornika.
+41	Nema bilježaka. Dodirni + za novu.
+42	Brza bilješka
+43	Nova bilješka…
+44	Rukom s drugim listom, tekst, predložak, planer
+45	Uvezi datoteku
+46	PDF, e-knjige (EPUB, Kindle), Word, PowerPoint, slike, tekst
+47	Nova bilješka
+48	Odaberi format i list
+49	Tekstna
+50	Tekst, tablice, kôd i poveznice
+51	Iz predloška
+52	Popis za kupnju, dnevnik, predavanje…
+53	Godina planera
+54	Planer
+55	Povezani godina, mjeseci i tjedni
+56	Odaberi list
+57	Prilagodi…
+58	Stvori bilješku
+59	Odaberi predložak
+60	Prikvačena
+61	Prazna bilješka
+62	Sinkronizacija…
+63	Sinkronizirano
+64	Izvanmrežno: sinkroniziram čim se mreža vrati
+65	Pogreška sinkronizacije
+66	To je jedina stranica: da je izbrišeš, izbriši list.
+67	Izbrisati stranicu {0}?
+68	Stranice
+69	Idi na stranicu {0}
+70	Pomakni gore
+71	Pomakni dolje
+72	Dupliciraj stranicu
+73	Izbriši stranicu
+74	Dodaj stranicu
+75	Ne možeš izbrisati sve stranice.
+76	Izbrisati odabranu stranicu?
+77	one:Izbrisati {0} stranicu?|few:Izbrisati {0} stranice?|other:Izbrisati {0} stranica?
+78	1 odabrana
+79	one:{0} odabrana|few:{0} odabrane|other:{0} odabranih
+80	1 stranica
+81	one:{0} stranica|few:{0} stranice|other:{0} stranica
+82	Na početak
+83	Na kraj
+84	Dodirni za odabir, zadrži i povuci za premještanje. Dvaput dodirni za otvaranje stranice.
+85	Gotovi predlošci
+86	Vrsta lista
+87	Prored
+88	Razmak između crta
+89	Veličina
+90	Prilagođena mjera u mm
+91	Boja lista
+92	(ne mijenja se s temom aplikacije)
+93	Prilagođena pozadina
+94	Boja crta
+95	Prilagođena boja crta
+96	Crvena margina lijevo
+97	Format stranice
+98	Širina u mm
+99	Visina u mm
+100	Primijeni
+101	Beskonačna stranica sama se produljuje dok pišeš.
+102	Kad pišeš u zadnjoj četvrtini zadnje stranice, ispod se dodaje nova.
+103	Font
+104	Manji tekst
+105	Veći tekst
+106	Podebljano
+107	Kurziv
+108	Podcrtano
+109	Precrtano
+110	Boja teksta
+111	Boja {0}
+112	Uobičajena boja
+113	Istakni
+114	Istakni {0}
+115	Ukloni isticanje
+116	Poravnaj lijevo
+117	Lijevo
+118	Centriraj
+119	Centrirano
+120	Poravnaj desno
+121	Desno
+122	Obostrano poravnaj
+123	Obostrano
+124	Popis s grafičkim oznakama
+125	Numerirani popis
+126	Očisti oblikovanje
+127	Zakreni
+128	Promijeni trokut
+129	Prebaci na trokut 30/60°
+130	Prebaci na trokut 45°
+131	U redu
+132	Izbriši
+133	Lozinka
+134	Spoji barem 4 točke
+135	PIN
+136	Uzorak
+137	Otisak prsta nije prepoznat
+138	Koristi otisak prsta
+139	Pogrešan uzorak

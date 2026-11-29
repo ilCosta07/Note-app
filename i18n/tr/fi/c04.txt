@@ -1,0 +1,140 @@
+0	Anna PIN-koodi
+1	Seuraava
+2	Uusi rivi
+3	Suurennus
+4	Sulje suurennuslasi
+5	Alikansion (tai osion) nimi
+6	Kansion (tai vihon) nimi
+7	Tuodaan tiedostoa…
+8	tätä tiedostotyyppiä ei tueta (PDF, e-kirjat EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, verkkosivut, kuvat tai teksti)
+9	Tuonti epäonnistui: 
+10	Poistetaanko kaikki roskakorin muistiinpanot pysyvästi?
+11	Tyhjennä
+12	Suojattu kansio
+13	Haku
+14	Roskakori
+15	Kansion asetukset
+16	Lukitse
+17	Uusi alikansio
+18	Uusi kansio
+19	Uusi alikansio tai osio
+20	Uusi kansio tai vihko
+21	Asetukset
+22	Kansiot ja tunnisteet
+23	Kaikki muistiinpanot
+24	Kansiot
+25	Ei kansiota
+26	Kaikki
+27	PDF
+28	Tunnisteiden värit ja kuvakkeet
+29	Lajittele
+30	Viimeksi muokatut
+31	Viimeksi luodut
+32	Otsikko (A–Ö)
+33	Näkymä
+34	Ruudukkonäkymä
+35	Ruudukko
+36	Luettelonäkymä
+37	Luettelo
+38	Roskakori on tyhjä.
+39	Muistiinpanoja ei löytynyt.
+40	Suojattu kansio on tyhjä. Luo muistiinpano napauttamalla +, tai siirrä tänne olemassa oleva muistiinpano sen valikosta.
+41	Ei muistiinpanoja. Luo sellainen napauttamalla +.
+42	Pikamuistiinpano
+43	Uusi muistiinpano…
+44	Käsin toisella arkilla, teksti, malli, kalenteri
+45	Tuo tiedosto
+46	PDF, e-kirjat (EPUB, Kindle), Word, PowerPoint, kuvat, teksti
+47	Uusi muistiinpano
+48	Valitse muoto ja arkki
+49	Teksti
+50	Teksti, taulukot, koodi ja linkit
+51	Mallista
+52	Ostoslista, päiväkirja, luento…
+53	Kalenterin vuosi
+54	Kalenteri
+55	Linkitetyt vuosi, kuukaudet ja viikot
+56	Valitse arkki
+57	Mukauta…
+58	Luo muistiinpano
+59	Valitse malli
+60	Kiinnitetty
+61	Tyhjä muistiinpano
+62	Synkronoidaan…
+63	Synkronoitu
+64	Offline: synkronoin heti, kun verkko palaa
+65	Synkronointivirhe
+66	Tämä on ainoa sivu: poista se poistamalla arkki.
+67	Poistetaanko sivu {0}?
+68	Sivut
+69	Siirry sivulle {0}
+70	Siirrä ylös
+71	Siirrä alas
+72	Monista sivu
+73	Poista sivu
+74	Lisää sivu
+75	Et voi poistaa kaikkia sivuja.
+76	Poistetaanko valittu sivu?
+77	Poistetaanko {0} sivua?
+78	1 valittu
+79	{0} valittu
+80	1 sivu
+81	{0} sivua
+82	Alkuun
+83	Loppuun
+84	Valitse napauttamalla, siirrä painamalla pitkään ja vetämällä. Avaa sivu kaksoisnapautuksella.
+85	Valmiit mallit
+86	Arkin tyyppi
+87	Riviväli
+88	Viivojen väli
+89	Koko
+90	Oma koko millimetreinä
+91	Arkin väri
+92	(ei muutu sovelluksen teeman mukana)
+93	Oma tausta
+94	Viivojen väri
+95	Oma viivojen väri
+96	Punainen marginaali vasemmalla
+97	Sivun muoto
+98	Leveys millimetreinä
+99	Korkeus millimetreinä
+100	Käytä
+101	Loputon sivu pitenee itsestään, kun kirjoitat.
+102	Kun kirjoitat viimeisen sivun viimeiseen neljännekseen, sen alle lisätään uusi.
+103	Fontti
+104	Pienempi teksti
+105	Suurempi teksti
+106	Lihavointi
+107	Kursiivi
+108	Alleviivaus
+109	Yliviivaus
+110	Tekstin väri
+111	Väri {0}
+112	Tavallinen väri
+113	Korosta
+114	Korosta {0}
+115	Poista korostus
+116	Tasaa vasemmalle
+117	Vasemmalle
+118	Keskitä
+119	Keskitetty
+120	Tasaa oikealle
+121	Oikealle
+122	Tasaa molemmat reunat
+123	Tasattu
+124	Luettelomerkit
+125	Numeroitu luettelo
+126	Poista muotoilu
+127	Kierrä
+128	Vaihda kolmioviivain
+129	Vaihda 30/60° kolmioviivaimeen
+130	Vaihda 45° kolmioviivaimeen
+131	OK
+132	Poista
+133	Salasana
+134	Yhdistä vähintään 4 pistettä
+135	PIN-koodi
+136	Kuvio
+137	Sormenjälkeä ei tunnistettu
+138	Käytä sormenjälkeä
+139	Väärä kuvio

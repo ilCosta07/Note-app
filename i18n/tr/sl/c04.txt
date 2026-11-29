@@ -1,0 +1,140 @@
+0	Vnesi kodo PIN
+1	Naprej
+2	Nova vrstica
+3	Povečava
+4	Zapri povečevalno steklo
+5	Ime podmape (ali razdelka)
+6	Ime mape (ali zvezka)
+7	Uvažam datoteko…
+8	ta vrsta datoteke ni podprta (PDF, e-knjige EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, spletne strani, slike ali besedilo)
+9	Uvoz ni uspel: 
+10	Trajno izbrišem vse zapiske v košu?
+11	Izprazni
+12	Varna mapa
+13	Iskanje
+14	Koš
+15	Nastavitve mape
+16	Zakleni
+17	Nova podmapa
+18	Nova mapa
+19	Nova podmapa ali razdelek
+20	Nova mapa ali zvezek
+21	Nastavitve
+22	Mape in oznake
+23	Vsi zapiski
+24	Mape
+25	Brez mape
+26	Vse
+27	PDF
+28	Barve in ikone oznak
+29	Razvrsti
+30	Nedavno spremenjeni
+31	Nedavno ustvarjeni
+32	Naslov (A–Ž)
+33	Pogled
+34	Mrežni pogled
+35	Mreža
+36	Pogled seznama
+37	Seznam
+38	Koš je prazen.
+39	Ni najdenih zapiskov.
+40	Varna mapa je prazna. Tapni + za nov zapisek ali sem premakni obstoječi zapisek iz njegovega menija.
+41	Ni zapiskov. Tapni + za novega.
+42	Hitri zapisek
+43	Nov zapisek…
+44	Ročno z drugim listom, besedilo, predloga, rokovnik
+45	Uvozi datoteko
+46	PDF, e-knjige (EPUB, Kindle), Word, PowerPoint, slike, besedilo
+47	Nov zapisek
+48	Izberi obliko in list
+49	Besedilni
+50	Besedilo, tabele, koda in povezave
+51	Iz predloge
+52	Nakupovalni seznam, dnevnik, predavanje…
+53	Leto rokovnika
+54	Rokovnik
+55	Povezani leto, meseci in tedni
+56	Izberi list
+57	Prilagodi…
+58	Ustvari zapisek
+59	Izberi predlogo
+60	Pripet
+61	Prazen zapisek
+62	Sinhronizacija…
+63	Sinhronizirano
+64	Brez povezave: sinhroniziram, takoj ko se omrežje vrne
+65	Napaka pri sinhronizaciji
+66	To je edina stran: če jo želiš izbrisati, izbriši list.
+67	Izbrišem stran {0}?
+68	Strani
+69	Pojdi na stran {0}
+70	Premakni gor
+71	Premakni dol
+72	Podvoji stran
+73	Izbriši stran
+74	Dodaj stran
+75	Ne moreš izbrisati vseh strani.
+76	Izbrišem izbrano stran?
+77	one:Izbrišem {0} stran?|two:Izbrišem {0} strani?|few:Izbrišem {0} strani?|other:Izbrišem {0} strani?
+78	1 izbrana
+79	one:{0} izbrana|two:{0} izbrani|few:{0} izbrane|other:{0} izbranih
+80	1 stran
+81	one:{0} stran|two:{0} strani|few:{0} strani|other:{0} strani
+82	Na začetek
+83	Na konec
+84	Tapni za izbiro, pridrži in povleci za premik. Dvakrat tapni, da odpreš stran.
+85	Pripravljene predloge
+86	Vrsta lista
+87	Razmik med vrsticami
+88	Razmik med črtami
+89	Velikost
+90	Velikost po meri v mm
+91	Barva lista
+92	(ne spreminja se s temo aplikacije)
+93	Ozadje po meri
+94	Barva črt
+95	Barva črt po meri
+96	Rdeč rob na levi
+97	Oblika strani
+98	Širina v mm
+99	Višina v mm
+100	Uporabi
+101	Neskončna stran se med pisanjem sama podaljšuje.
+102	Ko pišeš v zadnji četrtini zadnje strani, se pod njo doda nova.
+103	Pisava
+104	Manjše besedilo
+105	Večje besedilo
+106	Krepko
+107	Ležeče
+108	Podčrtano
+109	Prečrtano
+110	Barva besedila
+111	Barva {0}
+112	Običajna barva
+113	Označi
+114	Označi {0}
+115	Odstrani oznako
+116	Poravnaj levo
+117	Levo
+118	Na sredino
+119	Na sredini
+120	Poravnaj desno
+121	Desno
+122	Obojestransko poravnaj
+123	Obojestransko
+124	Označeni seznam
+125	Oštevilčeni seznam
+126	Počisti oblikovanje
+127	Zavrti
+128	Zamenjaj trikotnik
+129	Preklopi na trikotnik 30/60°
+130	Preklopi na trikotnik 45°
+131	V redu
+132	Izbriši
+133	Geslo
+134	Poveži vsaj 4 točke
+135	PIN
+136	Vzorec
+137	Prstni odtis ni prepoznan
+138	Uporabi prstni odtis
+139	Napačen vzorec

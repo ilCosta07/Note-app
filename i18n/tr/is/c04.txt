@@ -1,0 +1,140 @@
+0	Sláðu inn PIN-númerið
+1	Áfram
+2	Ný lína
+3	Stækkun
+4	Loka stækkunargleri
+5	Heiti undirmöppu (eða hluta)
+6	Heiti möppu (eða stílabókar)
+7	Flyt inn skrána…
+8	þessi skráargerð er ekki studd (PDF, rafbækur EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, vefsíður, myndir eða texti)
+9	Ekki tókst að flytja inn: 
+10	Eyða öllum minnispunktum í ruslinu endanlega?
+11	Tæma
+12	Örugg mappa
+13	Leita
+14	Rusl
+15	Stillingar möppu
+16	Læsa
+17	Ný undirmappa
+18	Ný mappa
+19	Ný undirmappa eða hluti
+20	Ný mappa eða stílabók
+21	Stillingar
+22	Möppur og merki
+23	Allir minnispunktar
+24	Möppur
+25	Engin mappa
+26	Allt
+27	PDF
+28	Litir og tákn merkja
+29	Raða
+30	Nýlega breytt
+31	Nýlega búið til
+32	Titill (A–Ö)
+33	Sýn
+34	Reitasýn
+35	Reitir
+36	Listasýn
+37	Listi
+38	Ruslið er tómt.
+39	Engir minnispunktar fundust.
+40	Örugga mappan er tóm. Ýttu á + til að búa til minnispunkt, eða færðu hingað minnispunkt úr valmynd hans.
+41	Engir minnispunktar. Ýttu á + til að búa til einn.
+42	Fljótlegur minnispunktur
+43	Nýr minnispunktur…
+44	Handskrifað með öðru blaði, texti, sniðmát, dagbók
+45	Flytja inn skrá
+46	PDF, rafbækur (EPUB, Kindle), Word, PowerPoint, myndir, texti
+47	Nýr minnispunktur
+48	Veldu snið og blað
+49	Texti
+50	Texti, töflur, kóði og tenglar
+51	Úr sniðmáti
+52	Innkaupalisti, dagbók, fyrirlestur…
+53	Ár dagbókarinnar
+54	Dagbók
+55	Tengt ár, mánuðir og vikur
+56	Veldu blaðið
+57	Sérsníða…
+58	Búa til minnispunkt
+59	Veldu sniðmát
+60	Fest
+61	Tómur minnispunktur
+62	Samstillir…
+63	Samstillt
+64	Ótengt: ég samstilli um leið og netið kemur aftur
+65	Villa í samstillingu
+66	Þetta er eina síðan: til að eyða henni skaltu eyða blaðinu.
+67	Eyða síðu {0}?
+68	Síður
+69	Fara á síðu {0}
+70	Færa upp
+71	Færa niður
+72	Tvítaka síðu
+73	Eyða síðu
+74	Bæta við síðu
+75	Þú getur ekki eytt öllum síðunum.
+76	Eyða valinni síðu?
+77	one:Eyða {0} síðu?|other:Eyða {0} síðum?
+78	1 valin
+79	one:{0} valin|other:{0} valdar
+80	1 síða
+81	one:{0} síða|other:{0} síður
+82	Í byrjun
+83	Í lokin
+84	Ýttu til að velja, haltu inni og dragðu til að færa. Tvísmelltu til að opna síðuna.
+85	Tilbúin sniðmát
+86	Gerð blaðs
+87	Línubil
+88	Bil milli lína
+89	Stærð
+90	Sérsniðin stærð í mm
+91	Litur blaðsins
+92	(breytist ekki með þema forritsins)
+93	Sérsniðinn bakgrunnur
+94	Litur línanna
+95	Sérsniðinn línulitur
+96	Rauð spássía vinstra megin
+97	Síðusnið
+98	Breidd í mm
+99	Hæð í mm
+100	Nota
+101	Endalausa síðan lengist sjálf á meðan þú skrifar.
+102	Þegar þú skrifar í síðasta fjórðungi síðustu síðu bætist ný við fyrir neðan.
+103	Leturgerð
+104	Minni texti
+105	Stærri texti
+106	Feitletrað
+107	Skáletrað
+108	Undirstrikað
+109	Yfirstrikað
+110	Litur texta
+111	Litur {0}
+112	Venjulegur litur
+113	Auðkenna
+114	Auðkenna {0}
+115	Fjarlægja auðkenningu
+116	Jafna til vinstri
+117	Vinstri
+118	Miðja
+119	Miðjað
+120	Jafna til hægri
+121	Hægri
+122	Jafna báðum megin
+123	Jafnað báðum megin
+124	Punktalisti
+125	Númeraður listi
+126	Hreinsa snið
+127	Snúa
+128	Skipta um horn
+129	Skipta yfir í 30/60° horn
+130	Skipta yfir í 45° horn
+131	Í lagi
+132	Eyða
+133	Lykilorð
+134	Tengdu að minnsta kosti 4 punkta
+135	PIN
+136	Mynstur
+137	Fingrafar þekktist ekki
+138	Nota fingrafar
+139	Rangt mynstur
