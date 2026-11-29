@@ -1,9 +1,9 @@
 import { BookOpen, CalendarDays, GraduationCap, Briefcase, NotebookPen, ShoppingCart, Users, type LucideIcon } from 'lucide-react';
 import { newInkBlock, newNote, uid, type Note } from './db';
-import { $t } from './i18n';
+import { $t, locale } from './i18n';
 
 const items = (...t: string[]) => t.map((text) => ({ id: uid(), text, done: false }));
-const today = () => new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const today = () => new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
 export const TEMPLATES: { id: string; icon: LucideIcon; label: string; make: () => Note }[] = [
   {
@@ -43,7 +43,7 @@ export const TEMPLATES: { id: string; icon: LucideIcon; label: string; make: () 
   {
     id: 'appunti', icon: GraduationCap, label: $t("Appunti di lezione"),
     make: () => ({ ...newNote(), title: $t("Lezione — {0}", [today()]), tags: ['studio'], blocks: [
-      { id: uid(), type: 'text', text: 'Argomento:' },
+      { id: uid(), type: 'text', text: $t("Argomento:") },
       newInkBlock({ kind: 'grid', spacing: 5, bg: 'auto', line: 'auto', margin: false }),
     ] }),
   },

@@ -427,7 +427,7 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
 }
 
 // ---- save / share ----
-const fileName = (title: string, ext: string) => `${(title || 'Nota').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'Nota'}.${ext}`;
+const fileName = (title: string, ext: string) => `${(title || $t('Nota')).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || $t('Nota')}.${ext}`;
 
 const MIME = { pdf: 'application/pdf', png: 'image/png', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', html: 'text/html', md: 'text/markdown', json: 'application/json' };
 export async function shareFile(data: Uint8Array | Blob, title: string, ext: keyof typeof MIME) {

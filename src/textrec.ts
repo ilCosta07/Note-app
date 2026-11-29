@@ -3,7 +3,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { Stroke } from './ink';
 import { strokeBox } from './ink';
 import { getPdf } from './files';
-import { $t } from './i18n';
+import { $t, currentLang } from './i18n';
 
 const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string }): Promise<{ text: string }> }>('Handwriting');
 export const hwAvailable = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting');
@@ -25,7 +25,9 @@ function lines(strokes: Stroke[]) {
 }
 
 /** Handwriting → text (Android only). */
-export async function recognizeStrokes(strokes: Stroke[], lang = 'it'): Promise<string> {
+/** The handwriting language follows the app's language (ML Kit names a few scripts its own way). */
+const hwLang = () => ({ 'zh-Hans': 'zh-Hani-CN', 'zh-Hant': 'zh-Hani-TW', 'es-419': 'es', 'pt-BR': 'pt-BR', fil: 'fil' } as Record<string, string>)[currentLang()] ?? currentLang().split('-')[0];
+export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Promise<string> {
   if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
   const out: string[] = [];
   for (const line of lines(strokes)) {

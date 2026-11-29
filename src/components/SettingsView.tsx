@@ -25,7 +25,8 @@ import { useSignature, setSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, Seg } from './ui';
-import { $t } from '../i18n';
+import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
+import { $t, locale } from '../i18n';
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
@@ -40,6 +41,7 @@ const SECTIONS = [
 
 /** Every setting, to find it by name from the search at the top. */
 const INDEX: { label: string; keys: string; section: string; card: string }[] = [
+  { label: $t("Lingua dell’app"), keys: $t("lingua language idioma langue sprache inglese english"), section: 'aspetto', card: 'lingua' },
   { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
   { label: $t("Filtro luce blu"), keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
@@ -123,7 +125,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
             <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.3'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
-        {section === 'aspetto' && <><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
+        {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
         {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><HwCard /><QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
@@ -310,6 +312,52 @@ function LassoCard() {
   );
 }
 
+function LangCard() {
+  const pref = getLangPref();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const dev = LANGS.find((l) => l.code === deviceLang());
+  const cur = LANGS.find((l) => l.code === currentLang());
+  const n = q.trim().toLowerCase();
+  const list = LANGS.filter((l) => hasPack(l.code) && (!n || `${l.name} ${l.it} ${$t(l.it)} ${l.code}`.toLowerCase().includes(n)));
+  const pick = async (code: string) => {
+    if (code === pref) { setOpen(false); return; }
+    if (await confirmAsk($t('Cambiare lingua? L’app si riavvia (le note non cambiano).'), { ok: $t('Cambia') })) setLangPref(code);
+  };
+  const regions: Lang['region'][] = ['Europa', 'Americhe', 'Asia e Medio Oriente'];
+  return (
+    <Card id="lingua" title={$t('Lingua dell’app')} hint={$t('Ogni lingua è un piccolo file a parte, caricato solo quando la scegli. Le tue note restano come le hai scritte.')}>
+      <Opt label={pref === 'auto' ? $t('Automatica: {0}', [dev?.name ?? $t("Italiano")]) : cur?.name ?? $t("Italiano")}>
+        <button className="btn" onClick={() => setOpen(!open)}>{open ? $t('Fatto') : $t('Cambia')}</button>
+      </Opt>
+      {open && (
+        <div className="lang-choose">
+          <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t('Cerca una lingua')} aria-label={$t('Cerca una lingua')} />
+          <button className={pref === 'auto' ? 'lang-item on' : 'lang-item'} onClick={() => void pick('auto')}>
+            <span><b>{$t('Automatica')}</b><small>{$t('La lingua del dispositivo: {0}', [dev?.name ?? $t("Italiano")])}</small></span>{pref === 'auto' && <Check size={16} />}
+          </button>
+          {regions.map((r) => {
+            const ls = list.filter((l) => l.region === r);
+            if (!ls.length) return null;
+            return (
+              <div key={r}>
+                <p className="panel-label">{$t(r)}</p>
+                <div className="lang-grid">
+                  {ls.map((l) => (
+                    <button key={l.code} className={pref === l.code ? 'lang-item on' : 'lang-item'} onClick={() => void pick(l.code)} lang={l.code} dir={l.rtl ? 'rtl' : 'ltr'}>
+                      <span><b>{l.name}</b><small dir="auto">{$t(l.it)}</small></span>{pref === l.code && <Check size={16} />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function AlphabetsCard() {
   const [have, setHave] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState('');
@@ -323,7 +371,7 @@ function AlphabetsCard() {
     <Card id="alfabeti" title={$t("Alfabeti per gli e-book")} hint={$t("L’app contiene solo l’alfabeto latino. Quando apri un libro in un’altra scrittura, scarica soltanto i caratteri che servono a quel libro e li tiene qui. Arabo, ebraico, hindi, thai e scritture simili usano i caratteri già presenti nel dispositivo.")}>
       <More label={$t("Alfabeti scaricati: {0}", [Object.keys(have).length ? Object.keys(have).length : 'nessuno'])}>
         {packs.map((p) => (
-          <Opt key={p.id} label={p.label.split(' (')[0]} hint={have[p.id] ? $t("Sul dispositivo: {0}", [mb(have[p.id])]) : $t("Completo: circa {0}", [p.approxMB < 1 ? Math.round(p.approxMB * 1000) + ' KB' : p.approxMB + ' MB'])}>
+          <Opt key={p.id} label={p.label.split(' (')[0]} hint={have[p.id] ? $t("Sul dispositivo: {0}", [mb(have[p.id])]) : $t("Completo: circa {0}", [p.approxMB < 1 ? Math.round(p.approxMB * 1000) + $t(" KB") : p.approxMB + $t(" MB")])}>
             {have[p.id]
               ? <button className="btn" disabled={!!busy} onClick={async () => { const m = await import('../fontpacks'); await m.removePack(p.id); refresh(); }}>{$t("Elimina")}</button>
               : <button className="btn" disabled={!!busy} onClick={async () => { const m = await import('../fontpacks'); setBusy(p.id); setMsg(''); try { await m.ensure([m.PACKS.find((x) => x.id === p.id)!], null, setMsg); setMsg(''); } catch (e) { setMsg($t("Download non riuscito: ") + (e instanceof Error ? e.message : String(e))); } setBusy(''); refresh(); }}>{busy === p.id ? $t("Scarico…") : $t("Scarica")}</button>}
@@ -485,7 +533,7 @@ function ServerSetup() {
       <ol className="set-steps">
         <li>{$t("Su supabase.com crea un account e un nuovo progetto (gratis).")}</li>
         <li>{$t("Nel progetto apri")} <b>{$t("SQL Editor")}</b>{$t(", incolla lo script qui sotto e premi")} <b>{$t("Run")}</b>.</li>
-        <li>{$t("In")} <b>{$t("Project Settings → API")}</b> {$t("copia l’indirizzo del progetto e la chiave")} <b>publishable</b>{$t(", e incollali qui.")}</li>
+        <li>{$t("In")} <b>{$t("Project Settings → API")}</b> {$t("copia l’indirizzo del progetto e la chiave")} <b>{$t("publishable")}</b>{$t(", e incollali qui.")}</li>
       </ol>
       <button className="btn" onClick={async () => { const { default: sql } = await import('../../supabase/schema.sql?raw'); try { await navigator.clipboard.writeText(sql); setMsg($t("Script copiato: incollalo nello SQL Editor di Supabase.")); } catch { setMsg(sql); } }}>{$t("Copia lo script di configurazione")}</button>
       <input className="search" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo del server")} />
@@ -580,7 +628,7 @@ function ResetSecure() {
         <button className="btn danger" onClick={() => { setOpen(true); setMsg(''); }}>{$t("Reimposta cartella sicura")}</button>
       ) : (
         <div className="reset-box">
-          <p className="small"><b>Attenzione:</b> {$t("se esiste una cartella sicura, tutte le sue note (cifrate e non) vengono eliminate definitivamente da questo dispositivo e dal server di sincronizzazione, e il suo codice viene cancellato. Le altre note non vengono toccate. Gli altri dispositivi le eliminano alla prossima sincronizzazione. Eventuali file di backup salvati da te fuori dall'app non contengono le note della cartella sicura.")}</p>
+          <p className="small"><b>{$t("Attenzione:")}</b> {$t("se esiste una cartella sicura, tutte le sue note (cifrate e non) vengono eliminate definitivamente da questo dispositivo e dal server di sincronizzazione, e il suo codice viene cancellato. Le altre note non vengono toccate. Gli altri dispositivi le eliminano alla prossima sincronizzazione. Eventuali file di backup salvati da te fuori dall'app non contengono le note della cartella sicura.")}</p>
           <p className="small">{$t("Per confermare scrivi")} <b>{$t("ELIMINA")}</b>:</p>
           <input className="secret-pw" value={word} onChange={(e) => setWord(e.target.value)} placeholder={$t("ELIMINA")} />
           <div className="row">
@@ -633,7 +681,7 @@ function AutoBackup() {
             <div className="seg"><button className={p.every === 'day' ? 'on' : ''} onClick={() => upd({ every: 'day' })}>{$t("Ogni giorno")}</button><button className={p.every === 'week' ? 'on' : ''} onClick={() => upd({ every: 'week' })}>{$t("Ogni settimana")}</button></div>
             <label className="opt"><span className="opt-l"><span>{$t("Copie da tenere")}</span></span><input className="num" type="number" min={1} max={60} value={p.keep} onChange={(e) => upd({ keep: Math.max(1, Number(e.target.value)) })} /></label>
           </>}
-          <p className="muted small">{p.last ? $t("Ultimo backup: {0}{1}", [new Date(p.last).toLocaleString('it-IT'), p.where ? ` · in ${p.where}` : '']) : $t("Nessun backup ancora.")} {$t("Le note della cartella sicura non vengono incluse.")}</p>
+          <p className="muted small">{p.last ? $t("Ultimo backup: {0}{1}", [new Date(p.last).toLocaleString(locale()), p.where ? $t(' · in {0}', [p.where]) : '']) : $t("Nessun backup ancora.")} {$t("Le note della cartella sicura non vengono incluse.")}</p>
           <button className="btn" onClick={async () => { try { const w = await backupNow(); setP(getBackupPrefs()); setMsg($t("Backup salvato in ") + w); } catch (e) { setMsg($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Fai un backup adesso")}</button>
           {msg && <p className="set-msg">{msg}</p>}
         </>

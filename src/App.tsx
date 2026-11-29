@@ -9,7 +9,7 @@ import SettingsView from './components/SettingsView';
 import SecureView from './components/SecureView';
 import { TimerSheet, TimerWidget } from './components/Timer';
 import FloatWin from './components/FloatWin';
-import { $t } from './i18n';
+import { $t, locale } from './i18n';
 
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
@@ -196,7 +196,7 @@ function DailyQuote() {
   return (
     <div className="quote-back" onClick={() => setQ(null)}>
       <div className="quote-card" role="dialog" aria-label={$t("Frase del giorno")} onClick={(e) => e.stopPropagation()}>
-        <p className="quote-day">{new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <p className="quote-day">{new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <p className="quote-txt">{q}</p>
         <button className="btn primary" autoFocus onClick={() => setQ(null)}>{$t("Buono studio!")}</button>
       </div>

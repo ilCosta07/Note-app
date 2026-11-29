@@ -4,7 +4,7 @@ import { noteText, normInk, type InkBlock, type Note, type TextBlock } from './d
 import { pagePng } from './exporter';
 import { richParas } from './richmodel';
 import { getTextDefaults } from './textfmt';
-import { $t } from './i18n';
+import { $t, currentLang } from './i18n';
 
 /** Fonts every Windows / Office install has, closest to each app font. */
 export const OFFICE_FONT: Record<string, string> = { system: 'Calibri', readable: 'Verdana', rounded: 'Trebuchet MS', serif: 'Georgia', elegant: 'Palatino Linotype', hand: 'Segoe Print', typewriter: 'Courier New' };
@@ -77,13 +77,13 @@ export async function noteHtml(n: Note): Promise<string> {
     else if (b.type === 'code') out.push(`<pre><code>${esc(b.code)}</code></pre>`);
     else if (b.type === 'table') out.push(`<table>${b.rows.map((r, ri) => `<tr>${r.map((c) => (ri === 0 && b.header ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</table>`);
     else if (b.type === 'link') out.push(`<p><a href="${esc(b.url ?? "")}">${esc(b.label || b.url || "")}</a></p>`);
-    else if (b.type === 'web') out.push(`<p>Pagina web: <a href="${esc(b.url)}">${esc(b.title)}</a></p>`);
+    else if (b.type === 'web') out.push(`<p>${esc($t("Pagina web:"))} <a href="${esc(b.url)}">${esc(b.title)}</a></p>`);
     else if (b.type === 'ink') {
       const blk = normInk(b as InkBlock);
-      for (let i = 0; i < blk.pages.length; i++) out.push(`<img class="page" alt="Pagina ${i + 1}" src="${await blobUrl(await pagePng(blk, i, 1400))}">`);
+      for (let i = 0; i < blk.pages.length; i++) out.push(`<img class="page" alt="${esc($t("Pagina {0}", [i + 1]))}" src="${await blobUrl(await pagePng(blk, i, 1400))}">`);
     }
   }
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(n.title || 'Nota')}</title>
+  return `<!doctype html><html lang="${currentLang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(n.title || $t('Nota'))}</title>
 <style>body{max-width:820px;margin:32px auto;padding:0 18px;font:16px/1.5 system-ui,sans-serif;color:#1d1d1f}h1{font-size:28px}.t{margin:0 0 14px}
 table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #ccc;padding:5px 9px}th{background:#f1f1f3}pre{background:#f4f4f6;padding:12px;border-radius:8px;overflow:auto}
 ul.check{list-style:none;padding:0}li.done{text-decoration:line-through;color:#888}img.page{width:100%;margin:10px 0;border:1px solid #ddd;border-radius:6px}</style></head>

@@ -17,10 +17,10 @@ const IT_WORDS = /\b(il|la|le|lo|gli|un|una|di|da|in|con|per|su|tra|non|che|e|è
 
 function textOf(n) { return n.text; }
 const NEVER = new Set(['Calibri', 'Verdana', 'Trebuchet MS', 'Georgia', 'Palatino Linotype', 'Segoe Print', 'Courier New', 'PBKDF2', 'AES-GCM', 'Handwriting', 'ShareIn', 'span', 'url, pack', 'note-app:', 'file://', 'SHA-256', 'Inter', 'Lora']);
-function looksUI(s, ctxUI) {
+function looksUI(s, ctxUI, jsx = false) {
   if (!/[A-Za-zÀ-ÿ]/.test(s) || NEVER.has(s.trim())) return false;
-  if (/^[a-z][a-z0-9]*$/.test(s)) return false; // a lowercase single word in code is an identifier
-  if (/_/.test(s) || /^[\w.{}-]+:[\w{}.-]*$/.test(s) || /^\d{4}-\d\d/.test(s) || /^[\w-]+(,\s*[\w-]+)+$/.test(s)) return false; // keys, dates, column lists
+  if (/^[a-z][a-z0-9]*$/.test(s) && !jsx) return false; // a lowercase single word in code is an identifier
+  if (/_/.test(s) || (/^[a-z][\w.{}-]*:[\w{}.-]*$/.test(s) && !jsx) || /^\d{4}-\d\d/.test(s) || /^[\w-]+(,\s*[\w-]+)+$/.test(s)) return false; // keys, dates, column lists
   if (/[<>]/.test(s) || /(gradient|translate|scale|rotate|rgba?|var|url|calc)\(/.test(s) || /^\s*[\d.%{}\s-]*(px|mm)\b/.test(s) || /\b(sans-)?serif\b|solid /.test(s)) return false; // markup, CSS
   if (/(\d|\})(px|mm|%|deg|em|vh|vw)\b/.test(s) && !/[a-zà-ù]{3,}\s[a-zà-ù]{3,}/i.test(s.replace(/(px|mm|deg|em|vh|vw)/g, ''))) return false; // CSS values
   if (/^(https?:|data:|blob:|#|\.|\/|[a-z-]+:[a-z]|[\w-]+\.(js|css|png|svg|json|woff2?|pdf)$)/.test(s)) return false;
@@ -50,7 +50,7 @@ for (const file of files) {
     if (ts.isJsxText(node)) {
       const raw = node.getText();
       const t = raw.replace(/\s+/g, ' ').trim();
-      if (t && /[A-Za-zÀ-ÿ]/.test(t) && looksUI(t, true)) {
+      if (t && /[A-Za-zÀ-ÿ]/.test(t) && looksUI(t, true, true)) {
         const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
         const keepL = /\S/.test(raw) && /^\s*\n/.test(raw) ? '' : (lead ? ' ' : ''), keepR = /\n\s*$/.test(raw) ? '' : (tail ? ' ' : '');
         edits.push({ start: node.getStart(), end: node.getEnd(), text: `${keepL}{$t(${JSON.stringify(t)})}${keepR}`, key: t, file, kind: 'jsx' });
@@ -111,7 +111,7 @@ for (const file of files) {
       const repl = e.ctxJsx ? `{${e.text}}` : e.text;
       out = out.slice(0, e.start) + repl + out.slice(e.end);
     }
-    if (!/import \{ \$t \} from/.test(out)) {
+    if (!/import \{ \$t[ ,}]/.test(out)) {
       const rel = path.relative(path.dirname(file), path.join(ROOT, 'i18n')).replace(/\\/g, '/');
       const imp = `import { $t } from '${rel.startsWith('.') ? rel : './' + rel}';\n`;
       // after the first comment block / at top, after other imports

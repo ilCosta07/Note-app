@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { History as HistoryIcon, X } from 'lucide-react';
 import { db, noteText, openNote, type Note } from '../db';
 import { confirmAsk } from '../dialogs';
-import { $t } from '../i18n';
+import { $t, locale } from '../i18n';
 
 /** Earlier versions of a note (kept on this device); restoring keeps the current one as a version too. */
 export default function History({ noteId, onRestore, onClose }: { noteId: string; onRestore: (n: Note) => void; onClose: () => void }) {
@@ -18,7 +18,7 @@ export default function History({ noteId, onRestore, onClose }: { noteId: string
           {versions.map((v, i) => (
             <div key={v.id} className="cust-row">
               <span className="cust-label">
-                <b>{new Date(v.at).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })}</b>{i === 0 && <span className="muted small"> {$t("· più recente")}</span>}
+                <b>{new Date(v.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</b>{i === 0 && <span className="muted small"> {$t("· più recente")}</span>}
                 <br /><span className="muted small">{v.note.enc ? $t("Nota cifrata") : (noteText(v.note).trim().slice(0, 80) || v.note.title || '—')}</span>
               </span>
               {i > 0 && <button className="btn" onClick={async () => { if (await confirmAsk($t("Ripristinare questa versione? Quella attuale resta nella cronologia."))) onRestore(await openNote(v.note)); }}>{$t("Ripristina")}</button>}

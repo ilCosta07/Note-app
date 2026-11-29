@@ -971,3 +971,12 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .fw-size { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; display: grid; place-items: center; cursor: nwse-resize; touch-action: none;
   color: var(--muted); background: var(--surface); border-top-left-radius: 10px; }
 .set-steps { margin: 4px 0 6px; padding-left: 20px; font-size: 0.9rem; color: var(--text); display: grid; gap: 4px; }
+
+/* 1.4 — language picker */
+.lang-choose { display: grid; gap: 8px; margin-top: 4px; }
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+.lang-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: start; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 8px 12px; min-height: 52px; }
+.lang-item span { display: grid; gap: 1px; min-width: 0; }
+.lang-item b { font-size: 0.98rem; }
+.lang-item small { color: var(--muted); font-size: 0.8rem; }
+.lang-item.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }

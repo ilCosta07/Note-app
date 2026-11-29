@@ -1,0 +1,5038 @@
+[
+ {
+  "k": "Frase del giorno",
+  "f": "App.tsx"
+ },
+ {
+  "k": "Buono studio!",
+  "f": "App.tsx"
+ },
+ {
+  "k": "Gennaio",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Febbraio",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Marzo",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Aprile",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Maggio",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Giugno",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Luglio",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Agosto",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Settembre",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Ottobre",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Novembre",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Dicembre",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Lun",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Mar",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Mer",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Gio",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Ven",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Sab",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Dom",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Lunedì",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Martedì",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Mercoledì",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Giovedì",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Venerdì",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Sabato",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Domenica",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Settimana {0} {1} – {2} {3} {4}",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Note",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Agenda {0}",
+  "f": "agenda.ts"
+ },
+ {
+  "k": "Backup",
+  "f": "backup.ts"
+ },
+ {
+  "k": "i backup automatici funzionano nelle app Android e Windows",
+  "f": "backup.ts"
+ },
+ {
+  "k": "Scuola e scienza",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Python",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "MATLAB / Octave",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Arduino",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Pagine web",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "HTML / XML",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Programmi e app",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Java",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Kotlin",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Swift",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Dart / Flutter",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Go",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Rust",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Visual Basic",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Ruby",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Lua",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Dati e sistema",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Terminale (Bash)",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Markdown",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Testo semplice",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Usati di recente",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Cerca un linguaggio",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Nessun linguaggio con questo nome: scegli “Testo semplice”.",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Linguaggio",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Copia codice",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Eliminare il blocco di codice?",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Elimina",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Elimina blocco",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Scrivi il codice…",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Riga",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Colonna",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Intestazione",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Eliminare la tabella?",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Elimina tabella",
+  "f": "components/Blocks.tsx"
+ },
+ {
+  "k": "Tonalità",
+  "f": "components/ColorWheel.tsx"
+ },
+ {
+  "k": "Indietro",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Eliminare definitivamente questa nota?",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Chiudi nota affiancata",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Ripristina",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Fissata in alto",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Esporta e condividi",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Altre azioni",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Togli da in alto",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Fissa in alto",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Colore",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Etichette",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Sposta in cartella",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Privacy",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Cronologia versioni",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Sposta nel cestino",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Creo il PDF…",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Errore: ",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "PDF di tutta la nota",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Creo l’immagine…",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Pagina",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "come immagine",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Creo il documento Word…",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Word (.docx)",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Creo la pagina web…",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Pagina web (.html)",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Markdown (.md)",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Testo semplice (.txt)",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Sposta nella cartella sicura",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Non cifrare",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Cifra questa nota",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Togli dalla cartella sicura",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Cifrata: illeggibile senza il codice, anche sul server.",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Nascosta e protetta dal codice, ma non cifrata.",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Titolo",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Testo",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Checklist",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "A mano",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Inserire il collegamento a \"{0}\"?",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Indirizzo del sito o del video (es. youtube.com/…)",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Testo del collegamento",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Guarda il video",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Link",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Tabella",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Codice",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Indirizzo della pagina web da salvare nella nota",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Non riesco a salvare la pagina: ",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Pagina web",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Modificata",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Fatto",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Elemento",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Rimuovi",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "+ Elemento",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Nuova etichetta",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Versione da leggere",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Apri nel browser",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Ingrandisci",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Riduci",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Ingrandisci la finestra",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Riduci la finestra",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Chiudi",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Chiudi la finestra",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Pagina vuota? Alcuni siti non si lasciano mostrare dentro altre app:",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "versione da leggere",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Chiudi avviso",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Preparo la versione da leggere…",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Non riesco a leggere la pagina:",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Ridimensiona",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Trascina per ridimensionare",
+  "f": "components/FloatWin.tsx"
+ },
+ {
+  "k": "Generali",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Scuola",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Matematica",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Scienze",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Lingue e lettere",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Storia e geografia",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Arte e musica",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Informatica",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Lavoro ed economia",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Sport e salute",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "Tempo libero",
+  "f": "components/FolderIcon.tsx"
+ },
+ {
+  "k": "1 nota",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "{0} note",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Modifica cartella",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "nella cartella superiore",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "nella schermata principale",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "la nota",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "le {0} note",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "la sottocartella",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "le {0} sottocartelle",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Eliminare la cartella “{0}”?",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "\n{0} che contiene passa{1} {2}: nessuna nota viene eliminata.",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Cartella / quaderno",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Nome",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Icona (per materia)",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Copertina",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Foto",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Si trova in",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Schermata principale",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Elimina cartella",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Sposta in…",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Non hai ancora cartelle: creane una dal pulsante + nella schermata principale.",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Nuovo nome dell’etichetta",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Rinomina",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Togli colore",
+  "f": "components/Folders.tsx"
+ },
+ {
+  "k": "Guida alle funzioni",
+  "f": "components/Guide.tsx"
+ },
+ {
+  "k": "Cerca una funzione",
+  "f": "components/Guide.tsx"
+ },
+ {
+  "k": "Nessuna funzione trovata.",
+  "f": "components/Guide.tsx"
+ },
+ {
+  "k": "Ancora nessuna evidenziatura. Usa l’evidenziatore sulle pagine: qui ritrovi tutti i passaggi evidenziati, divisi per colore.",
+  "f": "components/Highlights.tsx"
+ },
+ {
+  "k": "Tutti (",
+  "f": "components/Highlights.tsx"
+ },
+ {
+  "k": "Cronologia delle versioni",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "Una copia ogni 10 minuti di modifiche, le ultime 30, salvate su questo dispositivo.",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "Ancora nessuna versione precedente.",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "· più recente",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "Nota cifrata",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "Ripristinare questa versione? Quella attuale resta nella cronologia.",
+  "f": "components/History.tsx"
+ },
+ {
+  "k": "Eliminare questo foglio a mano?",
+  "f": "components/InkBlock.tsx"
+ },
+ {
+  "k": "Più spazio",
+  "f": "components/InkBlock.tsx"
+ },
+ {
+  "k": "Elimina foglio",
+  "f": "components/InkBlock.tsx"
+ },
+ {
+  "k": "path(evenodd, 'M0 0H{0}V{1}H0Z M{2} {3}V{4}H{5}V{6}Z')",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Questa pagina non ha testo selezionabile (è una scansione o un’immagine)",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Chiudi il giro del lazo per selezionare",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Testo copiato",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento.",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Nessun testo trovato.",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Testo del post-it",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Come scrivi su questo dispositivo?",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Con la penna",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il dito scorre e ingrandisce la pagina, il palmo non lascia segni",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Con il dito",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il dito scrive; per scorrere usa due dita",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano).",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Ora scrivi anche col dito",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Ora il dito scorre la pagina: scrivi con la penna",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il dito scrive (tocca per scorrere col dito)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il dito scorre (tocca per scrivere col dito)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Cerca uno strumento",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Piano cartesiano",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Finestra mobile (video e siti)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Seleziona testo del PDF: attivo (tocca per tornare a scrivere)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Seleziona testo del PDF",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Evidenziature",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Firma",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Annulla",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Ripeti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Zoom",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Livelli",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pagine (barra laterale)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Tutte le pagine (griglia)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pagina e foglio",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Inserisci",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Righello",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Squadra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Goniometro",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Allarga la pagina",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Lente per scrivere",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Timer di studio",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Modalità lettura",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Mostra barra strumenti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Altro",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nascondi barra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Esci dalla modalità lettura",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Finestra mobile",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Dati del grafico",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Altri strumenti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Scegli cosa mettere nella barra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Portapenne: tocca per aprire, trascina per spostare",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Trascina",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aggiungi",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aggiungi strumento",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Riduci portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Riduci zoom",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Zoom in percentuale",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aumenta zoom",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Adatta alla larghezza",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Preferiti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Modifica",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nuovo preferito in percentuale",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aggiungi ai preferiti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Blocca lo zoom (con due dita la pagina scorre invece di zoomare)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Zoom da",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "% a",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "%. Con due dita sul foglio lo zoom parte dal punto tra le dita.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Eliminare il livello e i suoi {0} tratti?",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il livello selezionato esiste solo a pagina",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": ": sulle altre pagine scrivi sul Livello 1.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Scrivi sul livello selezionato. Gli altri restano sotto o sopra: puoi nasconderli o renderli trasparenti. La gomma cancella solo sul livello selezionato.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nascondi",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Mostra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nome del livello",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "solo pagina {0}",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "tutta la nota",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "1 tratto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "{0} tratti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Trasparenza",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Opacità {0}%",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Sposta sopra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Sposta sotto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Elimina livello",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Livello su tutta la nota",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Solo su questa pagina (",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Per scrivere",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Per evidenziare",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Sfera",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Stilografica",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Calligrafica",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pennello",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pennarello",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Matita",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Evidenziatore",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nastro",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Laser",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Lazo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Gomma",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Automatico",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Automatico (nero / bianco)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Cosa cancella",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Solo dove passo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il tratto intero",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Altri colori",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Codice esadecimale del colore",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Spessore:",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Spessore",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Opacità:",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Opacità",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Spessore uguale a ogni zoom",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "In pixel sullo schermo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "In mm sul foglio: cresce con lo zoom",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pressione della penna",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Premendo di più la linea si allarga",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Inclinazione della penna",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Penna inclinata = tratto più largo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Non ancora rilevata su questo dispositivo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Duplica",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Togli dal portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Spenta",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Leggera",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Media",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Forte",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nome del nuovo portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nuovo portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nuovo nome del portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Eliminare il portapenne \"{0}\"?",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "I tuoi portapenne",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Rinomina “",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Tasto della S Pen",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "In “{0}”",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Tratto più morbido (stabilizzazione)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Disposizione",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Orizzontale",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Verticale",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Finché lo tieni premuto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Premi una volta / di nuovo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": ": aggiungi spazio per scrivere oltre il bordo del foglio. Nel PDF esportato la pagina diventa più grande.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "+ 5 cm a destra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "+ 5 cm sotto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Spazio extra:",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "cm a destra,",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "cm sotto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Togli lo spazio extra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Applica a tutte le",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "pagine",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Post-it",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Adesivi",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Collegamenti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Indirizzo del sito o del video",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Link a sito o video",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nota",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "p. {0}",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Collegamento a questa pagina copiato: incollalo in un'altra nota da Inserisci.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Copia link a questa pagina",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Incolla collegamento",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Incolla estratto con collegamento",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Immagine o adesivo tuo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Incolla",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "dito penna palmo scrivere",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "finestra video youtube sito pagina web picture in picture film vlc",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "testo pdf seleziona sottolinea sottolineatura barra evidenzia copia",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "cerca trova",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "indietro annulla",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "miniature pagine barra laterale",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "griglia riordina pagine",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Es. gomma, righello, grafico…",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nome dello strumento",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nessuno strumento con questo nome.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Anteprima",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Titolo, riassunto e immagine (come Wikipedia)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Pulsante",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Un pulsante con il tuo testo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Link breve",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Solo il testo, sottolineato",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Link esteso",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "L’indirizzo completo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Un video o un sito restano in una finestrella sopra la nota mentre scrivi: la sposti dalla barra, la ingrandisci dall’angolo e la riduci a una striscia. Niente viene scaricato.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Indirizzo di un video (YouTube, Vimeo…) o di un sito",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Indirizzo da aprire",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Apri nella finestra",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Video o audio dal dispositivo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "I link nelle note si aprono",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nella finestra mobile",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nel browser",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Scrivi un indirizzo, oppure copia prima il collegamento a una nota.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Indirizzo, oppure lascia vuoto per “{0}”",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Indirizzo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Titolo (facoltativo: lo prendo dalla pagina)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Testo da mostrare (facoltativo)",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Testo del link",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Riassunto…",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Apri",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Senza indirizzo, il link porta alla nota copiata: “",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Leggo la pagina…",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Inserisci il link",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Quadranti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "1 quadrante",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "2 quadranti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "4 quadranti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Libero, per disegnarci",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Con tabella di dati",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Scrivi i valori di x e y in una tabella: i punti compaiono sul grafico. Puoi comunque scriverci sopra con la penna.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Assi e griglia: disegna tu la funzione con la penna.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Per spostarlo o ingrandirlo usa il lazo.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Inserisci il piano",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Il grafico non c’è più.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nome dell’asse x",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nome dell’asse y",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "x del punto {0}",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "y del punto {0}",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Togli il punto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aggiungi un punto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Unisci i punti con una linea",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Fino a",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Valore massimo sugli assi",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Massimo x",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "y",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Massimo y",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Adatta gli assi ai dati",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Metti la firma sulla pagina",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Ridisegna la firma",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Dati",
+  "f": "components/Items.tsx"
+ },
+ {
+  "k": "Collegamento",
+  "f": "components/Items.tsx"
+ },
+ {
+  "k": "Apri il collegamento",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Togliere il collegamento?",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Togli collegamento",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Nota privata",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Senza titolo",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Apri affiancata",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "Chiudi scheda",
+  "f": "components/LinkChip.tsx"
+ },
+ {
+  "k": "PIN errato",
+  "f": "components/LockScreen.tsx"
+ },
+ {
+  "k": "Inserisci il PIN",
+  "f": "components/LockScreen.tsx"
+ },
+ {
+  "k": "Avanti",
+  "f": "components/Magnifier.tsx"
+ },
+ {
+  "k": "A capo",
+  "f": "components/Magnifier.tsx"
+ },
+ {
+  "k": "Ingrandimento",
+  "f": "components/Magnifier.tsx"
+ },
+ {
+  "k": "Chiudi lente",
+  "f": "components/Magnifier.tsx"
+ },
+ {
+  "k": "Nome della sottocartella (o sezione)",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nome della cartella (o quaderno)",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Importo il file…",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Impossibile importare: ",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Eliminare definitivamente tutte le note nel cestino?",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Svuota",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Cartella sicura",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Cerca",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Cestino",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Impostazioni cartella",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Blocca",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova sottocartella",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova cartella",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova sottocartella o sezione",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova cartella o quaderno",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Impostazioni",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Cartelle ed etichette",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Tutte le note",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Cartelle",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nessuna cartella",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Tutte",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "PDF",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Colori e icone delle etichette",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Ordina",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Modificate di recente",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Create di recente",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Titolo (A–Z)",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Vista",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Vista a griglia",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Griglia",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Vista a elenco",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Elenco",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Il cestino è vuoto.",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nessuna nota trovata.",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nessuna nota. Tocca + per crearne una.",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nota rapida",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova nota…",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "A mano con un altro foglio, testo, modello, agenda",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Importa file",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nuova nota",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Scegli formato e foglio",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Di testo",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Testo, tabelle, codice e link",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Da modello",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Lista della spesa, diario, lezione…",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Anno dell'agenda",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Agenda",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Anno, mesi e settimane collegati",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Scegli il foglio",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Personalizza…",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Crea nota",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Scegli un modello",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Fissata",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Nota vuota",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Sincronizzazione…",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Sincronizzato",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Offline: sincronizzo appena torna la rete",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Errore di sincronizzazione",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "È l'unica pagina: per eliminarla elimina il foglio.",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Eliminare la pagina {0}?",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Pagine",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Vai alla pagina {0}",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Sposta su",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Sposta giù",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Duplica pagina",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Elimina pagina",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Aggiungi pagina",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Non puoi eliminare tutte le pagine.",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Eliminare la pagina selezionata?",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Eliminare {0} pagine?",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "1 selezionata",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "{0} selezionate",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "1 pagina",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "{0} pagine",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "All'inizio",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Alla fine",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Tocca per selezionare, tieni premuto e trascina per spostare. Doppio tocco per aprire la pagina.",
+  "f": "components/PageNav.tsx"
+ },
+ {
+  "k": "Modelli pronti",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Tipo di foglio",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Distanza tra le righe",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Distanza tra le linee",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Dimensione",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Misura personalizzata in mm",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Colore del foglio",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "(non cambia col tema dell'app)",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Sfondo personalizzato",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Colore delle linee",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Colore linee personalizzato",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Margine rosso a sinistra",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Formato pagina",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Larghezza in mm",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Altezza in mm",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Applica",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "La pagina infinita si allunga da sola mentre scrivi.",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.",
+  "f": "components/PaperEditor.tsx"
+ },
+ {
+  "k": "Carattere",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Testo più piccolo",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Testo più grande",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Grassetto",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Corsivo",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Sottolineato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Barrato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Colore del testo",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Colore {0}",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Colore normale",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Evidenzia",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Evidenzia {0}",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Togli evidenziatura",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Allinea a sinistra",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "A sinistra",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Centra",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Centrato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Allinea a destra",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "A destra",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Giustifica",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Giustificato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Elenco puntato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Elenco numerato",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Togli formattazione",
+  "f": "components/RichText.tsx"
+ },
+ {
+  "k": "Ruota",
+  "f": "components/Ruler.tsx"
+ },
+ {
+  "k": "Cambia squadra",
+  "f": "components/Ruler.tsx"
+ },
+ {
+  "k": "Passa alla squadra 30/60°",
+  "f": "components/Ruler.tsx"
+ },
+ {
+  "k": "Passa alla squadra 45°",
+  "f": "components/Ruler.tsx"
+ },
+ {
+  "k": "OK",
+  "f": "components/SecretInput.tsx"
+ },
+ {
+  "k": "Cancella",
+  "f": "components/SecretInput.tsx"
+ },
+ {
+  "k": "Password",
+  "f": "components/SecretInput.tsx"
+ },
+ {
+  "k": "Collega almeno 4 punti",
+  "f": "components/SecretInput.tsx"
+ },
+ {
+  "k": "PIN",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Sequenza",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Impronta non valida",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Usa l’impronta digitale",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Sequenza errata",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Password errata",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Verifica…",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Come si apre la cartella (scegline uno o più)",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Tieni premuto 2 secondi il titolo “Note” nella schermata principale",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Tocca 5 volte di fila il titolo “Note”",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Scrivi un codice nella ricerca",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Codice da scrivere nella ricerca",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Mostra la cartella (icona nella schermata principale): non è nascosta",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Scegli almeno un modo, altrimenti non potrai più aprirla.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Blocca di nuovo la cartella",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Cifra automaticamente le nuove note della cartella",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "I due codici non coincidono: riprova.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Nuova cartella sicura",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Le note nella cartella sicura non compaiono nella lista né nella ricerca. Per vederle serve il codice che scegli qui. Le note cifrate non possono essere lette da nessun altro, neanche dal server:",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "se dimentichi il codice non si possono recuperare",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Codice di sblocco",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Ripeti per conferma",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Disegna la sequenza",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Scegli un PIN (almeno 4 cifre)",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Scegli una password (almeno 4 caratteri)",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Prima scegli almeno un modo per aprire la cartella.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "I due codici non coincidono.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Codice cambiato. {0} note cifrate aggiornate.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Eliminare la cartella sicura e TUTTE le sue note? Non si può annullare.",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Impostazioni cartella sicura",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Ripeti il nuovo codice",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Nuovo codice",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Nuovo",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Elimina cartella sicura",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Apri con l’impronta digitale",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Inserisci il codice della cartella per collegarlo all’impronta",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Codice errato",
+  "f": "components/SecureView.tsx"
+ },
+ {
+  "k": "Copia",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Taglia",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Modifica testo",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Riconosci testo",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Collega",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Fine",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Fine selezione",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Copia collegamento a questa parte",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Copia come estratto collegato",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Aspetto",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tema e colori, filtro luce blu, caratteri del testo",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Penna e scrittura",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Penna o dito, tasto S Pen, lazo, nota rapida, firma",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Barra strumenti",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Quali strumenti mostrare e dove",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Gesti con le dita",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tocchi con due o tre dita, doppio tocco",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Account e sincronizzazione",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Le stesse note su telefono, tablet e PC",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Copie automatiche, esporta e importa",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sicurezza",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cartella sicura, blocco dell’app",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Aiuto",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tutorial e guida a tutte le funzioni",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Lingua dell’app",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "lingua language idioma langue sprache inglese english",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tema",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il tuo tema (colori personalizzati)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Filtro luce blu",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Carattere e dimensione del testo",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Alfabeti per gli e-book",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Penna o dito",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Lazo: cosa seleziona",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Riconoscimento della scrittura a mano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Foglio della nota rapida",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Backup automatico",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Esporta o importa tutte le note",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "PIN dell’app",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tutorial",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cerca un’impostazione",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cancella ricerca",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nessuna impostazione trovata.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Personalizza",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "I tuoi dati",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Blocco dell’app",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": " (build {0})",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": " (sviluppo)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Una breve visita guidata: portapenne, barra strumenti, pulsante +.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Rivedi il tutorial",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il colore dei fogli non cambia con il tema.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Neutri",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Colorati",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il tuo tema",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sfondo",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Dietro a elenchi e note",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Pannelli",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scritte",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Pulsanti",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Icone",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Icone dei pulsanti",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Base",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Chiara o scura: decide il colore dei post-it e del codice",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Chiara",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scura",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ripristina i colori di esempio",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scegli il colore: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Codice esadecimale: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Colori più caldi, più riposanti per gli occhi. Non cambia le note.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Solo la sera",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Dalle 20 alle 7",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Testo scritto con la tastiera",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Carattere e dimensione di partenza; in ogni nota puoi cambiarli e usare grassetto, colori e allineamento.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Così appariranno i tuoi appunti.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Una frase sullo studio",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "La prima volta che apri l’app ogni giorno",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Si cambia al volo anche dal primo pulsante della barra strumenti. Vale solo su questo dispositivo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scrivo con la penna",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scrivo anche col dito",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il dito scrive; per scorrere usa due dita.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il dito scorre e ingrandisce la pagina, il palmo non lascia segni.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cosa fa",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nel portapenne “{0}”",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Prova: tieni premuto il tasto e appoggia la penna qui.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tasto premuto: ricevuto ✓",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tasto rilasciato ✓",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Non funziona?",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Se si apre il menu della S Pen di Samsung, disattiva “Air command” in Impostazioni di Android → Funzioni avanzate → S Pen.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il lazo seleziona quando chiudi il giro.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Anche ciò che tocca in parte",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Solo ciò che è dentro",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cambiare lingua? L’app si riavvia (le note non cambiano).",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cambia",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ogni lingua è un piccolo file a parte, caricato solo quando la scegli. Le tue note restano come le hai scritte.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Automatica: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Italiano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cerca una lingua",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Automatica",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "La lingua del dispositivo: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "{0} MB",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "{0} KB",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "L’app contiene solo l’alfabeto latino. Quando apri un libro in un’altra scrittura, scarica soltanto i caratteri che servono a quel libro e li tiene qui. Arabo, ebraico, hindi, thai e scritture simili usano i caratteri già presenti nel dispositivo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Alfabeti scaricati: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sul dispositivo: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Completo: circa {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": " KB",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": " MB",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Download non riuscito: ",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scarico…",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scarica",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scrittura a mano nella ricerca",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sto leggendo la scrittura… ({0} note in coda)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Errore: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "{0} note in coda",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Prova il riconoscimento",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Provo… (la prima volta scarica il riconoscitore)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Funziona: ho letto “{0}”",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il riconoscitore risponde, ma non ha letto niente",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Non funziona: ",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Prova",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Rileggi tutte le note scritte a mano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Rileggo tutte le note in sottofondo: puoi continuare a usare l’app.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Rileggi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il foglio usato da + → Nota rapida. Vale su tutti i tuoi dispositivi.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Disegnala una volta: poi la metti su note e PDF dallo strumento Firma.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Firma salvata",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Eliminare la firma salvata?",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Disegna la tua firma",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Importate {0} note.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "File non valido.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tutte le note in un file",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Per conservarle a parte o spostarle. Le note della cartella sicura non vengono incluse.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Esporta",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Importa",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nuovo PIN (da 4 a 8 cifre)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il PIN deve avere da 4 a 8 cifre.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ripeti il PIN",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "I due PIN non coincidono.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "PIN impostato",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Note private protette da codice.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Note private, nascoste da elenco e ricerca, protette da PIN, password o sequenza. Dopo la configurazione questa voce sparisce da qui, se non scegli di mostrarla.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Configura",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Facoltativo, solo su questo dispositivo: l’app chiede il PIN all’avvio e dopo un minuto fuori dall’app.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cambia PIN",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "PIN rimosso",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Rimuovi PIN",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Imposta un PIN",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Zona pericolosa",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sincronizzazione in corso…",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "L’indirizzo deve essere come https://xxxx.supabase.co",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Usare questo server? L’app si riavvia. Dopo l’accesso, le note già su questo dispositivo vengono caricate lì.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Usa",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tornare al server dell’app? L’app si riavvia.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Torna",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ora usi il tuo server: {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ora usi il server dell’app.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Per chi prende in prestito l’app: con un proprio progetto Supabase gratuito le sue note restano separate e non occupano spazio sul tuo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Su supabase.com crea un account e un nuovo progetto (gratis).",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nel progetto apri",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "SQL Editor",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": ", incolla lo script qui sotto e premi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Run",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "In",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Project Settings → API",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "copia l’indirizzo del progetto e la chiave",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "publishable",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": ", e incollali qui.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Script copiato: incollalo nello SQL Editor di Supabase.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Copia lo script di configurazione",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Indirizzo del server",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Chiave publishable",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Usa questo server",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Torna al server dell’app",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sincronizzazione",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Accesso come",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Sincronizza ora",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Uscire dall’account? Le note restano su questo dispositivo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Esci",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Accedi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Con lo stesso account su telefono, tablet e computer hai le stesse note ovunque. Le note già presenti qui vengono caricate.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Email",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Password (almeno 6 caratteri)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Inserisci email e una password di almeno 6 caratteri.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Account creato. Conferma l'indirizzo dal link che ti è arrivato via email, poi torna qui e tocca Accedi.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Crea account",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Usa un tuo server (per prestare l’app)",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Email o password errati.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Devi prima confermare l'email dal link che ti è arrivato.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Esiste già un account con questa email: usa Accedi.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "La creazione di nuovi account è disattivata.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nessuna connessione.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il database non è ancora configurato (manca la tabella delle note).",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Cartella sicura reimpostata. Puoi configurarne una nuova.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Reimposta la cartella sicura",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Reimposta cartella sicura",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Attenzione:",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "se esiste una cartella sicura, tutte le sue note (cifrate e non) vengono eliminate definitivamente da questo dispositivo e dal server di sincronizzazione, e il suo codice viene cancellato. Le altre note non vengono toccate. Gli altri dispositivi le eliminano alla prossima sincronizzazione. Eventuali file di backup salvati da te fuori dall'app non contengono le note della cartella sicura.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Per confermare scrivi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "ELIMINA",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Elimina tutto e reimposta",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tocchi sulle pagine a mano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tocco con due dita",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Tocco con tre dita",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Doppio tocco con un dito",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Scorrimento libero",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "La pagina si può spostare oltre i bordi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Una copia di tutte le note salvata sul dispositivo.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Disponibile nelle app Android e Windows.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Backup automatico attivo",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ogni giorno",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ogni settimana",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Copie da tenere",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ultimo backup: {0}{1}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": " · in {0}",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nessun backup ancora.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Le note della cartella sicura non vengono incluse.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Backup salvato in ",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Fai un backup adesso",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Nero",
+  "f": "components/SignaturePad.tsx"
+ },
+ {
+  "k": "Blu scuro",
+  "f": "components/SignaturePad.tsx"
+ },
+ {
+  "k": "Blu",
+  "f": "components/SignaturePad.tsx"
+ },
+ {
+  "k": "Ricomincia",
+  "f": "components/SignaturePad.tsx"
+ },
+ {
+  "k": "Salva firma",
+  "f": "components/SignaturePad.tsx"
+ },
+ {
+  "k": "Sottolinea",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Barra",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Copia il testo",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Testo in un post-it",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Evidenzia in",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Sottolinea in",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Barra in",
+  "f": "components/TextMarkBar.tsx"
+ },
+ {
+  "k": "Testo riconosciuto",
+  "f": "components/TextResult.tsx"
+ },
+ {
+  "k": "Leggo il testo… (la prima volta scarica i dati della lingua)",
+  "f": "components/TextResult.tsx"
+ },
+ {
+  "k": "Metti in un post-it",
+  "f": "components/TextResult.tsx"
+ },
+ {
+  "k": "Aggiungi alla nota come testo",
+  "f": "components/TextResult.tsx"
+ },
+ {
+  "k": "· passo",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "di",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": " · poi: {0} {1} min",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Riprendi",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Pausa",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Passo successivo",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Fermare il timer?",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Ferma",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Timer personalizzato",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Nome (es. Studio di fisica)",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Nome del passo",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Minuti",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "min",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Studio",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Togli passo",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Ripeti la sequenza",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Totale:",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "minuti",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Salva e avvia",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Salva",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Eliminare \"{0}\"?",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "I tuoi timer",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Il mio timer",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Ripasso",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Esercizi",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Crea un timer personalizzato",
+  "f": "components/Timer.tsx"
+ },
+ {
+  "k": "Posizione",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sopra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sotto",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sinistra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Destra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Nella barra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sempre a portata di mano, in quest’ordine. Il resto è in “Altro” (⋯). Vale solo su questo dispositivo.",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sposta prima",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Sposta dopo",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Togli {0} dalla barra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "La barra è vuota: resta solo “Altro”.",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Da aggiungere",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Aggiungi {0} alla barra",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Ripristina la barra predefinita",
+  "f": "components/ToolbarSettings.tsx"
+ },
+ {
+  "k": "Benvenuto in Note",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Il pulsante +",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Da qui crei tutto. “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Checklist, “Nuova nota…” per scegliere foglio, testo, modello o agenda, e “Importa file” per PDF, e-book, Word, PowerPoint e immagini.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Cartelle e quaderni",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Crea cartelle con colore, icona e copertina, anche una dentro l’altra (come quaderni con le sezioni).",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Tema, foglio della Nota rapida, penna o dito, barra strumenti, sicurezza e backup. In “Aiuto” trovi la guida di tutte le funzioni e puoi rivedere questo tutorial.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Pronto!",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Crea una nota a mano: la prima volta ti mostro anche il portapenne e gli strumenti.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Il portapenne",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Portapenne diversi",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "La barra strumenti",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Trucchi",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo (chiudi il giro) sposti, ridimensioni e copi. Buono studio!",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Il dito scorre la pagina, il palmo non lascia segni",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Salta",
+  "f": "components/Tutorial.tsx"
+ },
+ {
+  "k": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126 Mobile Safari/537.36",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "il sito ha risposto {0}",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "dal browser i siti non si lasciano copiare: usa l’app Android o Windows",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Preparo le pagine…",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Aggiunte {0} pagine da annotare in fondo alla nota.",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Non riesco a convertire questa pagina: ",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "· salvata il",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Apri il sito",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Scrivici sopra",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Togliere la pagina web dalla nota?",
+  "f": "components/WebSnapshot.tsx"
+ },
+ {
+  "k": "Nessuno",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Rosso",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Arancione",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Giallo",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Verde",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Turchese",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Viola",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "Rosa",
+  "f": "components/colors.ts"
+ },
+ {
+  "k": "color-mix(in srgb, {0} 55%, {1})",
+  "f": "components/icons.tsx"
+ },
+ {
+  "k": "Altre opzioni",
+  "f": "components/ui.tsx"
+ },
+ {
+  "k": "Pagina web:",
+  "f": "docexport.ts"
+ },
+ {
+  "k": "Pagina {0}",
+  "f": "docexport.ts"
+ },
+ {
+  "k": "*({0} pagine scritte a mano: esportale in PDF per vederle)*",
+  "f": "docexport.ts"
+ },
+ {
+  "k": "EPUB non valido",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "questo e-book è protetto (DRM) e non si può aprire",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "file FB2 non valido",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Libro",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Impagino il libro… capitolo {0} di {1}",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "non ho trovato testo nel libro",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Apro il libro…",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "non riesco a leggere questo file Kindle: ",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Questo libro usa: {0}. Scarico i caratteri che servono (circa {1}, una volta sola, poi restano sul dispositivo)?",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Non riesco a scaricare i caratteri (",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "). Il libro si apre lo stesso, ma alcune lettere saranno sostituite da “?”.",
+  "f": "ebook.ts"
+ },
+ {
+  "k": "Pagina web: {0}",
+  "f": "exporter.ts"
+ },
+ {
+  "k": "Condividi o salva",
+  "f": "exporter.ts"
+ },
+ {
+  "k": "Greco, cirillico (russo, ucraino, bulgaro…), lettere latine speciali (polacco, ceco, turco, rumeno…) e vietnamita",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Armeno",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Georgiano",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Etiope (amarico, tigrino…)",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Cinese semplificato",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Cinese tradizionale",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Giapponese",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Coreano",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "download non riuscito ({0})",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Scarico l’alfabeto: {0} {1}",
+  "f": "fontpacks.ts"
+ },
+ {
+  "k": "Nessuna azione",
+  "f": "gestures.ts"
+ },
+ {
+  "k": "Strumento precedente",
+  "f": "gestures.ts"
+ },
+ {
+  "k": "Gomma ↔ penna",
+  "f": "gestures.ts"
+ },
+ {
+  "k": "Mostra / nascondi barra",
+  "f": "gestures.ts"
+ },
+ {
+  "k": "Creare e importare",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pulsante + → Nota rapida: una nota a mano con il tuo foglio preferito, pronta in un tocco. Il foglio si sceglie in Impostazioni → Penna e scrittura → Nota rapida.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pulsante + → Checklist. Invio aggiunge una voce, Cancella su una voce vuota la toglie; le voci fatte scendono in fondo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pulsante + → Nuova nota: a mano con un altro formato e foglio, di testo, da modello (lista della spesa, diario, verbale, lezione…) o agenda con anno, mesi e settimane collegati.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pulsante + → Importa file: PDF, e-book (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), pagine web HTML, Word, PowerPoint, immagini o testo. L’app riconosce da sola il tipo. Gli e-book vengono impaginati come un libro (pagine A5, capitoli, immagini) su cui leggere, cercare, evidenziare e scrivere; quelli protetti da DRM non si possono aprire. Libri in greco, cirillico, armeno, georgiano, etiope, cinese, giapponese o coreano: l’app chiede di scaricare solo i caratteri che servono a quel libro (poi restano sul dispositivo; si gestiscono in Impostazioni → Aspetto → Alfabeti). Arabo, ebraico, hindi, thai e simili usano i caratteri del dispositivo e restano cercabili.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Condividi → Note (Android)",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Da un’altra app scegli Condividi → Note: PDF, immagini, testo e link diventano una nota. Il widget sulla schermata Home crea una nota al volo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Organizzare",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Icona cartella con + in alto nell’elenco (o “Nuova cartella” nella barra laterale sul tablet). Ogni cartella ha colore, copertina e un’icona scelta tra circa 80, divise per materia (scuola, matematica, scienze, lingue, storia, arte, informatica…). Può contenere sottocartelle (sezioni). Dal ⋮ la modifichi o la elimini (le note non si perdono).",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Elenco delle note",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Filtri Tutte, A mano, Testo e PDF; ordine per modifica, creazione o titolo; vista a griglia o a elenco compatto. Sul tablet in orizzontale a sinistra c’è la barra con tutte le cartelle, le etichette e il cestino.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Nella nota: menu ⋯ → Etichette, poi scrivi un’etichetta. In elenco le etichette diventano filtri; con l’icona tavolozza dai loro colore e icona.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Ricerca",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Cerca nel titolo, nel testo, nelle etichette, nel testo dei PDF e (su Android) nella scrittura a mano.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Nella nota, menu ⋯ in alto a destra: Fissa in alto, Colore, Etichette, Sposta in cartella, Privacy, Cronologia versioni e Sposta nel cestino.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Le note eliminate restano nel cestino finché non lo svuoti; da lì le ripristini.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Schede e schermo diviso",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Le note aperte restano come schede in alto (su tablet e PC). L’icona accanto a una scheda la apre affiancata.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Scrivere a mano",
+  "f": "guide.ts"
+ },
+ {
+  "k": "La barra mobile con le penne: ogni penna è disegnata col suo colore e il pallino sotto mostra lo spessore. Tocca una penna per sceglierla, toccala di nuovo per tipo, colore, spessore e (in Altre opzioni) opacità, pressione e inclinazione; un’anteprima mostra il tratto. Trascinalo dalla maniglia; il pulsante con le frecce lo riduce a un cerchio.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Il primo pulsante della barra strumenti: mano = il dito scrive; penna = scrive solo la penna e il dito scorre e ingrandisce. Vale per tutti i portapenne. Appena usi la S Pen il dito passa da solo a scorrere.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Più portapenne",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Tocca la lettera all’inizio del portapenne: scegli o crei portapenne diversi (es. Appunti, Presentazioni), il tasto della S Pen, quanto ammorbidire il tratto e se il portapenne sta in orizzontale o in verticale. Si sincronizzano su tutti i dispositivi.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Penne",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Penna a sfera, stilografica, calligrafica, pennello, pennarello, matita, evidenziatore, nastro (copre e si scopre con un tocco), puntatore laser, lazo e gomma.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "“Solo dove passo” o “Il tratto intero”: si sceglie toccando di nuovo la gomma. Cancella solo sul livello selezionato.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Passa alla gomma, al lazo o all’evidenziatore (il portapenne mostra lo strumento attivo), oppure annulla o torna alla penna precedente. Funziona “finché lo tieni premuto” (anche se premi prima di toccare il foglio) o “premi una volta / di nuovo”. Si sceglie nel portapenne o in Impostazioni → Penna e scrittura, dove c’è anche un riquadro di prova.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Forme perfette",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Disegna una forma e tieni ferma la penna: diventa una linea, un rettangolo, un triangolo o un’ellisse precisi. Poi puoi spostarne i vertici e vedere angoli e lunghezze.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Disegna un giro attorno a tratti e oggetti: la selezione parte quando chiudi il giro (o quasi). Prende anche ciò che tocchi solo in parte (si può cambiare in Impostazioni → Penna e scrittura). Poi puoi spostare, ridimensionare, ruotare, cambiare colore, copiare, duplicare, eliminare, leggere il testo o collegare.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Annulla e ripeti",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Frecce nella barra; con i gesti, tocco con due dita = annulla, con tre dita = ripeti (modificabili in Impostazioni).",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pagine e fogli",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Formati",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pagina infinita, A6–A3, B5, B4, Letter, Legal, quadrato, presentazione 16:9 e 4:3 o personalizzato, verticale o orizzontale. Scrivendo nell’ultimo quarto dell’ultima pagina se ne aggiunge una.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Fogli",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Bianco, righe, quadretti, puntini, millimetrata, pentagramma e modelli (Cornell, cose da fare, abitudini, orario, giornata, settimana, campo da calcio, metodo McKinsey con fatti / interpretazione / azioni, Università di Tokyo con righe a puntini). Il colore del foglio non cambia col tema.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Barra laterale con le miniature (aggiungi, sposta, duplica, elimina) o griglia di tutte le pagine per riordinarle trascinando.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Aggiunge spazio a destra o sotto per scrivere oltre il bordo del foglio (utile accanto ai PDF), su una pagina o su tutte.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Scrivi su livelli separati da nascondere o rendere trasparenti, per tutta la nota o per una pagina.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Con due dita: lo zoom resta centrato tra le dita e le segue se le sposti; mentre zoomi la scrittura resta visibile e torna nitida appena alzi le dita. Dalla percentuale nella barra: dal 10% al 1600%, preferiti e blocco dello zoom.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Strumenti",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Gli strumenti che usi di più sono nella barra; tutti gli altri in “Altro” (⋯), divisi per gruppi. Cosa mettere nella barra e dove (sopra, sotto, a lato) si sceglie in Impostazioni → Barra strumenti, per ogni dispositivo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "La lente nella barra: scrivi cosa ti serve (es. “righello”, “grafico”, “gomma”, “firma”) e lo apri subito, comprese le penne.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Strumento Link: un sito, un video o un’altra nota, in quattro aspetti: anteprima (titolo, riassunto e immagine, come Wikipedia), pulsante, link breve o indirizzo completo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Con 1, 2 o 4 quadranti. Libero, per disegnarci la funzione a mano, o con una tabella di valori x e y che diventano punti (anche uniti da una linea); il pulsante Dati riapre la tabella e “Adatta gli assi” sistema la scala. Si può sempre scrivere sopra con la penna.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Disegni la firma una volta (anche in Impostazioni → Penna e scrittura) e poi la metti con un tocco su note e PDF, già selezionata per spostarla e ridimensionarla.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Tutti i passaggi evidenziati della nota in un elenco, filtrabili per colore; sui PDF mostra anche il testo evidenziato. Tocca un passaggio per andare alla sua pagina.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Righello, squadra e goniometro",
+  "f": "guide.ts"
+ },
+ {
+  "k": "In Altro → Misura. Spostali con il dito, ruotali dal pulsante rotondo; la penna scorre lungo i bordi per linee dritte, angoli precisi e archi. La squadra passa da 45° a 30/60° con il pulsante a frecce.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Post-it, adesivi, immagini tue, link a siti o video, link a una pagina e incolla.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Scrivi grande in un riquadro in basso e il tratto finisce piccolo sulla pagina; il riquadro avanza da solo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Mostra solo le pagine, senza barre.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pomodoro, concentrazione o sequenze tue con passi e nomi; resta visibile in alto anche cambiando nota.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Testo, PDF e collegamenti",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Blocchi",
+  "f": "guide.ts"
+ },
+ {
+  "k": "In fondo alla nota: testo, checklist, a mano, link, tabella, codice e pagina web salvata. Nel codice tocchi il nome del linguaggio per cercarlo (più di 30, divisi per gruppi, i recenti in alto); le righe lunghe vanno a capo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Testo formattato",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Scrivendo un testo compare una barra: carattere (standard, molto leggibile, arrotondato, libro, elegante, scritto a mano, macchina da scrivere), dimensione, grassetto, corsivo, sottolineato, barrato, colori, evidenziatore, allineamento (sinistra, centro, destra, giustificato) ed elenchi. Carattere e dimensione di partenza si scelgono in Impostazioni → Aspetto.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Scrivi sopra le pagine importate; il testo del PDF è cercabile e si può copiare selezionandolo col lazo e toccando Testo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Strumento “Finestra mobile” (in Altro, o tocca un link): un video di YouTube, Vimeo o Dailymotion, un sito, oppure un video o un audio dal dispositivo restano in una finestrella sopra la nota mentre scrivi. La sposti dalla barra, la ingrandisci dall’angolo, la riduci a una striscia. Niente viene scaricato. Se un sito resta vuoto, il pulsante col libro mostra la versione da leggere. Puoi scegliere che i link si aprano invece nel browser.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Pulsante con le righe nella barra (compare nelle note con PDF o e-book): trascini il dito o la penna sul testo e compare una barretta per evidenziarlo, sottolinearlo o barrarlo nel colore che vuoi, copiarlo o metterlo in un post-it. I segni si allineano da soli alle righe del testo. Ritocca il pulsante (o scegli una penna) per tornare a scrivere.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Testo da scrittura e foto",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Col lazo → Testo leggi la scrittura a mano (Android) o il testo di un’immagine e lo aggiungi alla nota.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Col lazo → Collega copi un collegamento a quella parte o un estratto collegato; incollalo in un’altra nota da Inserisci. Nascono anche i collegamenti di ritorno.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Esportare e proteggere",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Icona condividi nella nota: PDF della nota intera (a dimensione reale), pagina come immagine, Word, pagina web, Markdown o testo semplice. PDF, Word e pagina web mantengono caratteri, colori, grassetto, corsivo, sottolineato, barrato, evidenziato, allineamento ed elenchi.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Menu ⋯ → Cronologia versioni: l’app tiene una copia ogni 10 minuti mentre lavori (le ultime 30) e puoi tornare indietro.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Note nascoste e protette da PIN, password o sequenza (anche impronta digitale), eventualmente cifrate. Si configura in Impostazioni → Sicurezza.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Sincronizzazione e backup",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Con un account le note sono uguali su telefono, tablet e PC. In più puoi salvare backup automatici sul dispositivo o esportare tutto in un file.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Prestare l’app",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Un amico può usare l’app con un suo account: le note restano separate, ma occupano spazio sul server dell’app. In alternativa, in Impostazioni → Account → “Usa un tuo server”, collega un suo progetto Supabase gratuito seguendo i tre passi (lo script di configurazione si copia con un tocco). Senza account l’app funziona lo stesso, solo su quel dispositivo.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Nell’app Android quello che scrivi a mano viene letto in sottofondo e si trova con la ricerca delle note, anche dal PC. La prima volta scarica il riconoscitore (circa 20 MB). In Impostazioni → Penna e scrittura vedi lo stato, puoi provarlo e far rileggere tutte le note.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Aspetto e impostazioni",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Temi",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Il tema di base è in scala di grigi. Ci sono temi neutri (chiaro, scuro, bianco, grafite, nero, alto contrasto) e colorati, e “Il tuo tema”: scegli col selettore o col codice esadecimale il colore di sfondo, pannelli, testo, pulsanti e icone.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Rende i colori più caldi con quattro intensità, anche solo la sera (20–7). Non cambia le note.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "La prima volta che apri l’app ogni giorno, una breve frase sullo studio. Si spegne in Impostazioni → Aspetto.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Divise in Personalizza, I tuoi dati e Aiuto, con una ricerca in alto per trovare subito un’opzione. Le opzioni meno usate sono chiuse sotto “Altre opzioni”.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "il file non sembra un PDF valido",
+  "f": "importers.ts"
+ },
+ {
+  "k": "Leggo il testo… {0}/{1}",
+  "f": "importers.ts"
+ },
+ {
+  "k": "Livello 1",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Penna a sfera",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Nastro (copri e scopri)",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Puntatore laser",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Lazo (seleziona)",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Passa alla gomma",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Passa al lazo",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Passa all’evidenziatore",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Annulla ultima operazione",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Torna allo strumento precedente",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Appunti",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Presentazioni",
+  "f": "ink.ts"
+ },
+ {
+  "k": "Pagina {0} di {1}…",
+  "f": "officeimport.ts"
+ },
+ {
+  "k": "Diapositiva {0} di {1}…",
+  "f": "officeimport.ts"
+ },
+ {
+  "k": "nessuna pagina trovata nel file",
+  "f": "officeimport.ts"
+ },
+ {
+  "k": "Tinta unita",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Righe",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Pois",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Quadretti",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Tramonto",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Oceano",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Bosco",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Carta",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Notte",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Pelle",
+  "f": "orgs.ts"
+ },
+ {
+  "k": "Bianco",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Puntini",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Millimetrata",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Pentagramma",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Cornell",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Cose da fare",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Abitudini",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Orario",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Agenda del giorno",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Settimana",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Campo da calcio",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Metodo McKinsey",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Università di Tokyo",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Avorio",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Pesca",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Lilla",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Azzurro",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Menta",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Grigio chiaro",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Grigio scuro",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Blu notte",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Lavagna",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Bordeaux",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Quadretti 5 mm",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Quadretti 4 mm (piccoli)",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Quadretti 10 mm (grandi)",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Righe 8 mm con margine",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Puntini 5 mm",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Quadretti su nero",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Università di Tokyo (righe a puntini)",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Pagina infinita",
+  "f": "paper.ts"
+ },
+ {
+  "k": "A6",
+  "f": "paper.ts"
+ },
+ {
+  "k": "A5",
+  "f": "paper.ts"
+ },
+ {
+  "k": "A4",
+  "f": "paper.ts"
+ },
+ {
+  "k": "A3",
+  "f": "paper.ts"
+ },
+ {
+  "k": "B5",
+  "f": "paper.ts"
+ },
+ {
+  "k": "B4",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Letter",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Legal",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Executive",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Tabloid",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Quadrato",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Presentazione 16:9",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Presentazione 4:3",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Personalizzato",
+  "f": "paper.ts"
+ },
+ {
+  "k": "Un passo alla volta: anche oggi conta.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Non serve essere perfetti, serve essere costanti.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Quello che studi oggi è un regalo per il te di domani.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Venticinque minuti di concentrazione valgono più di tre ore di distrazione.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Ogni pagina capita è una pagina che resta.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Gli errori sono il modo in cui si impara davvero.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Inizia dalla cosa più difficile: il resto sembrerà facile.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "La motivazione ti fa iniziare, l’abitudine ti fa continuare.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Spiega con parole tue: è il modo migliore per capire.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Una pausa fatta bene fa parte dello studio.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Non confrontarti con gli altri: confrontati con te di ieri.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Piccoli progressi ogni giorno fanno grandi risultati.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Se una cosa sembra impossibile, dividila in pezzi più piccoli.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Ripassare oggi è dimenticare meno domani.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "La curiosità è il miglior motore per imparare.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Fai oggi quello che il te di domani ti ringrazierà di aver fatto.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Concentrati su una cosa sola: il cervello ringrazia.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Studiare non è riempire un vaso, è accendere un fuoco.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Chi fa domande impara il doppio.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Disegna, schematizza, colora: la memoria ama le immagini.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Il segreto per andare avanti è iniziare.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Anche dieci minuti sono meglio di niente.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Ogni esperto è stato un principiante.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Credi nel lavoro di oggi: i risultati arrivano.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Metti via il telefono per mezz’ora: vedrai la differenza.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Dormire bene è parte della preparazione.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Capire è meglio che ricordare a memoria.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "La fatica di oggi è la sicurezza di domani all’esame.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Rileggi i tuoi appunti come se dovessi spiegarli a un amico.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Festeggia anche le piccole vittorie.",
+  "f": "quotes.ts"
+ },
+ {
+  "k": "Ogni volta che esci dall’app",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Dopo 30 secondi",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Dopo 1 minuto",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Dopo 5 minuti",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Cartella sicura bloccata",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Apri la cartella sicura",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Impronta non configurata",
+  "f": "secure.ts"
+ },
+ {
+  "k": "Chiaro",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Scuro",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Grafite",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Lavanda",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Sabbia",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Vinaccia",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Spento",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Leggero",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Medio",
+  "f": "settings.ts"
+ },
+ {
+  "k": "Stella",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Cuore",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Sbagliato",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Importante",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Domanda",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Idea",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Puntina",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Bandierina",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Freccia",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Scadenza",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Sorriso",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Urgente",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Obiettivo",
+  "f": "stickers.ts"
+ },
+ {
+  "k": "Argomento",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Riassunto",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Tracker delle abitudini",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Priorità",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Data",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Domanda chiave / problema da risolvere",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Interpretazione",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Azioni",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Conclusione (in una frase)",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Le mie spiegazioni",
+  "f": "templates-paper.ts"
+ },
+ {
+  "k": "Lista della spesa",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Spesa",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Diario",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Com'è andata oggi:\n\n",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Per cosa sono grato:\n\n",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Verbale riunione",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Riunione — {0}",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Partecipanti:\n\nArgomenti:\n\nDecisioni:\n",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Piano della settimana",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Weekend",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Analisi — {0}",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Quaderno Università di Tokyo",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Lezione — {0}",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Appunti di lezione",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Argomento:",
+  "f": "templates.ts"
+ },
+ {
+  "k": "Standard",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Molto leggibile",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Arrotondato",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Elegante",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Scritto a mano",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Macchina da scrivere",
+  "f": "textfmt.ts"
+ },
+ {
+  "k": "Il riconoscimento della scrittura a mano funziona nell’app Android.",
+  "f": "textrec.ts"
+ },
+ {
+  "k": "Pomodoro",
+  "f": "timer.ts"
+ },
+ {
+  "k": "Pomodoro extra",
+  "f": "timer.ts"
+ },
+ {
+  "k": "Concentrazione (50/10)",
+  "f": "timer.ts"
+ },
+ {
+  "k": "Lavoro profondo (90/20)",
+  "f": "timer.ts"
+ },
+ {
+  "k": "Essenziali",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Penna/dito",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Foglio",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Allarga",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Grafico",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Misura",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Studio e vista",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Finestra",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Testo PDF",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Evidenziate",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Lente",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Lettura",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Timer",
+  "f": "toolbar.ts"
+ },
+ {
+  "k": "Inglese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Spagnolo (Spagna)",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Francese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Tedesco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Portoghese (Portogallo)",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Olandese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Polacco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Rumeno",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Ceco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Slovacco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Ungherese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Svedese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Danese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Norvegese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Finlandese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Islandese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Greco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Bulgaro",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Croato",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Bosniaco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Serbo",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Sloveno",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Macedone",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Albanese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Ucraino",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Bielorusso",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Russo",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Lituano",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Lettone",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Estone",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Irlandese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Maltese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Catalano",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Basco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Galiziano",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Turco",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Hindi",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Bengalese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Tamil",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Urdu",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Indonesiano",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Malese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Filippino",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Thailandese",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Vietnamita",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Arabo",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Persiano",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Ebraico",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Spagnolo (America Latina)",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Portoghese (Brasile)",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Europa",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Asia e Medio Oriente",
+  "f": "i18n.ts"
+ },
+ {
+  "k": "Americhe",
+  "f": "i18n.ts"
+ }
+]

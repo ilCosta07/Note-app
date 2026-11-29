@@ -511,7 +511,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
-          <p className="set-sub">Spessore: <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
+          <p className="set-sub">{$t("Spessore:")} <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
           {!screen && (
             <div className="size-quick">
               {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm, qi) => (
@@ -654,8 +654,7 @@ function ExtendPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
       )}
       {block.pages.length > 1 && (
         <button className="btn" onClick={() => onChange({ ...block, pages: block.pages.map((p) => ({ ...p, ext: r || b ? { r, b } : undefined })) })}>
-          {$t("Applica a tutte le")} {block.pages.length} pagine
-        </button>
+          {$t("Applica a tutte le")} {block.pages.length} {$t("pagine")}</button>
       )}
     </>
   );
@@ -691,7 +690,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <p className="panel-label">{$t("Collegamenti")}</p>
       <div className="row">
         <button className="btn" onClick={async () => { const u = await ask($t("Indirizzo del sito o del video")); if (!u) return; const url = normalizeUrl(u); const label = (await ask($t("Testo del collegamento"), isVideo(url) ? $t("Guarda il video") : url.replace(/^https?:\/\//, ''))) || url; send({ item: { id: id(), type: 'link', url, text: label, x: 0, y: 0, w: 220, h: 44 } }); }}><Globe size={16} /> {$t("Link a sito o video")}</button>
-        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || 'Nota'} · p. ${pi + 1}` }); void notify($t("Collegamento a questa pagina copiato: incollalo in un'altra nota da Inserisci.")); onDone(); }}><Link2 size={16} /> {$t("Copia link a questa pagina")}</button>
+        <button className="btn" onClick={() => { const pi = Math.min(i, block.pages.length - 1); setLinkClipboard({ target: { note: noteIdOf(block.id), page: pageId }, label: `${document.querySelector<HTMLInputElement>('.title')?.value || $t('Nota')} · ${$t('p. {0}', [pi + 1])}` }); void notify($t("Collegamento a questa pagina copiato: incollalo in un'altra nota da Inserisci.")); onDone(); }}><Link2 size={16} /> {$t("Copia link a questa pagina")}</button>
         {linkClipboard && <button className="btn" onClick={() => send({ link: true })}><Link2 size={16} /> {$t("Incolla collegamento")}</button>}
         {linkClipboard && clipboard.strokes.length > 0 && <button className="btn" onClick={() => send({ link: true, excerpt: true })}><Link2 size={16} /> {$t("Incolla estratto con collegamento")}</button>}
       </div>
@@ -891,7 +890,7 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
         <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />)}</span>
       </Opt>
       <Opt label={$t("Fino a")} hint={$t("Valore massimo sugli assi")}>
-        <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo x")} /> y <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo y")} /></span>
+        <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo x")} /> {$t("y")} <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo y")} /></span>
       </Opt>
       <button className="btn" onClick={fit}>{$t("Adatta gli assi ai dati")}</button>
     </div>

@@ -1,0 +1,140 @@
+0	Citation du jour
+1	Bonnes révisions !
+2	Janvier
+3	Février
+4	Mars
+5	Avril
+6	Mai
+7	Juin
+8	Juillet
+9	Août
+10	Septembre
+11	Octobre
+12	Novembre
+13	Décembre
+14	Lun
+15	Mar
+16	Mer
+17	Jeu
+18	Ven
+19	Sam
+20	Dim
+21	Lundi
+22	Mardi
+23	Mercredi
+24	Jeudi
+25	Vendredi
+26	Samedi
+27	Dimanche
+28	Semaine {0} {1} – {2} {3} {4}
+29	Notes
+30	Agenda {0}
+31	Sauvegarde
+32	les sauvegardes automatiques fonctionnent dans les applis Android et Windows
+33	École et sciences
+34	Python
+35	MATLAB / Octave
+36	Arduino
+37	Pages web
+38	HTML / XML
+39	Programmes et applis
+40	Java
+41	Kotlin
+42	Swift
+43	Dart / Flutter
+44	Go
+45	Rust
+46	Visual Basic
+47	Ruby
+48	Lua
+49	Données et système
+50	Terminal (Bash)
+51	Markdown
+52	Texte brut
+53	Utilisés récemment
+54	Rechercher un langage
+55	Aucun langage de ce nom : choisissez « Texte brut ».
+56	Langage
+57	Copier le code
+58	Supprimer le bloc de code ?
+59	Supprimer
+60	Supprimer le bloc
+61	Écrivez le code…
+62	Ligne
+63	Colonne
+64	En-tête
+65	Supprimer le tableau ?
+66	Supprimer le tableau
+67	Teinte
+68	Retour
+69	Supprimer définitivement cette note ?
+70	Fermer la note à côté
+71	Restaurer
+72	Épinglée en haut
+73	Exporter et partager
+74	Autres actions
+75	Désépingler
+76	Épingler en haut
+77	Couleur
+78	Étiquettes
+79	Déplacer dans un dossier
+80	Confidentialité
+81	Historique des versions
+82	Mettre à la corbeille
+83	Création du PDF…
+84	Erreur :
+85	PDF de toute la note
+86	Création de l’image…
+87	Page
+88	en image
+89	Création du document Word…
+90	Word (.docx)
+91	Création de la page web…
+92	Page web (.html)
+93	Markdown (.md)
+94	Texte brut (.txt)
+95	PDF, Word et page web conservent polices, couleurs, gras, alignement et listes. Les pages manuscrites gardent leur format réel (A4, A3…). Depuis le menu de partage, vous pouvez enregistrer, envoyer ou imprimer.
+96	Déplacer dans le dossier sécurisé
+97	Ne pas chiffrer
+98	Chiffrer cette note
+99	Retirer du dossier sécurisé
+100	Chiffrée : illisible sans le code, même sur le serveur.
+101	Masquée et protégée par le code, mais pas chiffrée.
+102	Titre
+103	Texte
+104	Liste de tâches
+105	Manuscrite
+106	Insérer le lien vers « {0} » ?
+107	Adresse du site ou de la vidéo (ex. youtube.com/…)
+108	Texte du lien
+109	Regarder la vidéo
+110	Lien
+111	Tableau
+112	Code
+113	Adresse de la page web à enregistrer dans la note
+114	Impossible d’enregistrer la page :
+115	Page web
+116	Modifiée
+117	Terminé
+118	Élément
+119	Retirer
+120	+ Élément
+121	Nouvelle étiquette
+122	Mode lecture
+123	Ouvrir dans le navigateur
+124	Agrandir
+125	Réduire
+126	Agrandir la fenêtre
+127	Réduire la fenêtre
+128	Fermer
+129	Fermer la fenêtre
+130	Page vide ? Certains sites ne se laissent pas afficher dans d’autres applis :
+131	mode lecture
+132	Fermer l’avis
+133	Préparation du mode lecture…
+134	Impossible de lire la page :
+135	Redimensionner
+136	Faites glisser pour redimensionner
+137	Général
+138	École
+139	Mathématiques

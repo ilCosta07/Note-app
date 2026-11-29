@@ -22,7 +22,7 @@ import { MoveSheet } from './Folders';
 import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 import { ask, confirmAsk, notify } from '../dialogs';
-import { $t } from '../i18n';
+import { $t, locale } from '../i18n';
 
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
 
@@ -502,7 +502,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             }}><Globe size={16} /> {$t("Pagina web")}</button>
           </div>
         )}
-        <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString('it-IT')}</p>
+        <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale())}</p>
       </main>
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}

@@ -18,7 +18,7 @@ import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, confirmAsk } from '../dialogs';
-import { $t } from '../i18n';
+import { $t, locale } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
@@ -85,7 +85,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     .filter((n) => kind === 'all' || (kind === 'pdf' ? isPdf(n) : kind === 'ink' ? isInk(n) && !isPdf(n) : !isInk(n)))
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned)
-      || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', 'it') : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
+      || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', locale()) : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template' | 'custom'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
@@ -329,8 +329,8 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
 
 const fmtDate = (t: number) => {
   const d = new Date(t), now = new Date();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
 };
 
 const SYNC_LABEL = { off: '', syncing: $t("Sincronizzazione…"), ok: $t("Sincronizzato"), offline: $t("Offline: sincronizzo appena torna la rete"), error: $t("Errore di sincronizzazione") };

@@ -5,7 +5,7 @@ import { db, newInkBlock, openNote, saveNote, uid, type WebBlock } from '../db';
 import { addFile, getFile } from '../files';
 import { openExternal } from '../links';
 import { confirmAsk } from '../dialogs';
-import { $t } from '../i18n';
+import { $t, locale } from '../i18n';
 
 export async function getText(url: string) {
   if (Capacitor.isNativePlatform()) {
@@ -114,7 +114,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
   return (
     <div className="block web-block">
       <div className="web-head">
-        <div className="web-title"><b>{block.title}</b><span className="muted small">{new URL(block.url).hostname} {$t("· salvata il")} {new Date(block.savedAt).toLocaleDateString('it-IT')}</span></div>
+        <div className="web-title"><b>{block.title}</b><span className="muted small">{new URL(block.url).hostname} {$t("· salvata il")} {new Date(block.savedAt).toLocaleDateString(locale())}</span></div>
         <button className="icon small" onClick={() => openExternal(block.url)} title={$t("Apri il sito")} aria-label={$t("Apri il sito")}><ExternalLink size={16} /></button>
         <button className="icon small" onClick={() => setBig(!big)} title={big ? $t("Riduci") : $t("Ingrandisci")} aria-label={$t("Ingrandisci")}>{big ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>
         <button className="icon small" onClick={toPages} title={$t("Scrivici sopra")} aria-label={$t("Scrivici sopra")}><PenLine size={16} /></button>
