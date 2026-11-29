@@ -1,0 +1,135 @@
+0	Radera ”{0}”?
+1	Dina timrar
+2	Min timer
+3	Repetition
+4	Övningar
+5	Skapa en egen timer
+6	Position
+7	Upptill
+8	Nedtill
+9	Vänster
+10	Höger
+11	I fältet
+12	Alltid nära till hands, i den här ordningen. Resten finns under ”Mer” (⋯). Gäller bara på den här enheten.
+13	Flytta tidigare
+14	Flytta senare
+15	Ta bort {0} från fältet
+16	Fältet är tomt: bara ”Mer” finns kvar.
+17	Att lägga till
+18	Lägg till {0} i fältet
+19	Återställ standardfältet
+20	Välkommen till Note
+21	Handskrivna och skrivna anteckningar, PDF:er att anteckna i, allt synkat på telefon, surfplatta och dator. Jag visar det viktigaste på en minut: du kan hoppa över när du vill.
+22	Knappen +
+23	Härifrån skapar du allt. ”Snabbanteckning” öppnar direkt en handskriven anteckning med ditt favoritark; sedan Checklista, ”Ny anteckning…” för att välja ark, text, mall eller kalender, och ”Importera fil” för PDF:er, e-böcker, Word, PowerPoint och bilder.
+24	Mappar och anteckningsböcker
+25	Skapa mappar med färg, ikon och omslag, även i varandra (som anteckningsböcker med avsnitt).
+26	Hitta anteckningar via titel, text, etiketter, PDF-text och handskrift.
+27	Tema, snabbanteckningens ark, penna eller finger, verktygsfält, säkerhet och säkerhetskopiering. Under ”Hjälp” finns guiden till alla funktioner och där kan du se den här introduktionen igen.
+28	Klart!
+29	Skapa en handskriven anteckning: första gången visar jag också pennskrinet och verktygen.
+30	Pennskrinet
+31	Dina pennor, var och en i sin färg; pricken under visar tjockleken. Tryck på en penna för att välja den och tryck igen för typ, färg och tjocklek. Dra det i handtaget dit du vill; knappen med pilarna krymper det till en cirkel.
+32	Den första knappen i fältet avgör om fingret skriver (hand) eller om bara pennan skriver och fingret rullar och zoomar sidan (penna). Hur skriver du på den här enheten?
+33	Olika pennskrin
+34	Tryck på bokstaven för att skapa olika pennskrin (t.ex. Anteckningar och Presentationer), välja vad S Pen-knappen gör och hur mycket strecket ska jämnas ut.
+35	Verktygsfältet
+36	Ångra, gör om, zoom och de verktyg du använder mest. Tryck på procenttalet för exakt zoom och favoriter; med två fingrar på sidan zoomar du in var du vill.
+37	Hittar du inte något? Skriv namnet (t.ex. ”linjal”, ”diagram”, ”suddgummi”) och öppna det direkt.
+38	Alla andra verktyg, i grupper: sidor, infoga (lappar, bilder, länkar, koordinatsystem, namnteckning), mät (linjal, vinkelhake, gradskiva), förstoringsglas, läsning och timer. Vad som ska finnas i fältet väljer du i Inställningar → Verktygsfält.
+39	PDF, bild, Word eller text. Bredvid finns menyn ⋯ med färg, etiketter, mapp, historik och papperskorg.
+40	Tips
+41	Tryck med två fingrar = ångra, med tre = gör om. Rita en form och håll pennan stilla: den blir perfekt. Med lassot (slut slingan) flyttar, ändrar storlek på och kopierar du. Lycka till med pluggandet!
+42	Fingret rullar sidan, handflatan lämnar inga märken
+43	Hoppa över
+45	webbplatsen svarade {0}
+46	från webbläsaren går det inte att kopiera webbplatser: använd appen för Android eller Windows
+47	Förbereder sidorna…
+48	one:{0} sida att anteckna i lades till i slutet av anteckningen.|other:{0} sidor att anteckna i lades till i slutet av anteckningen.
+49	Jag kan inte konvertera den här sidan: 
+51	Öppna webbplatsen
+52	Skriv på den
+53	Ta bort webbsidan från anteckningen?
+54	Ingen
+55	Röd
+56	Orange
+57	Gul
+58	Grön
+59	Turkos
+60	Lila
+61	Rosa
+63	Fler alternativ
+64	Webbsida:
+65	Sida {0}
+66	*({0} handskrivna sidor: exportera dem till PDF för att se dem)*
+67	Ogiltig EPUB
+68	den här e-boken är skyddad (DRM) och kan inte öppnas
+69	ogiltig FB2-fil
+70	Bok
+71	Sätter boken… kapitel {0} av {1}
+72	jag hittade ingen text i boken
+73	Öppnar boken…
+74	jag kan inte läsa den här Kindle-filen: 
+75	Den här boken använder: {0}. Ladda ned de tecken som behövs (cirka {1}, bara en gång, sedan stannar de på enheten)?
+78	Webbsida: {0}
+79	Dela eller spara
+80	Grekiska, kyrilliska (ryska, ukrainska, bulgariska…), särskilda latinska bokstäver (polska, tjeckiska, turkiska, rumänska…) och vietnamesiska
+81	Armeniska
+82	Georgiska
+83	Etiopiska (amhariska, tigrinja…)
+84	Förenklad kinesiska
+85	Traditionell kinesiska
+86	Japanska
+87	Koreanska
+88	nedladdningen misslyckades ({0})
+89	Laddar ned alfabetet: {0} {1}
+90	Ingen åtgärd
+91	Föregående verktyg
+92	Suddgummi ↔ penna
+93	Visa / dölj fältet
+94	Skapa och importera
+95	Knappen + → Snabbanteckning: en handskriven anteckning med ditt favoritark, klar med ett tryck. Arket väljs i Inställningar → Penna och skrivande → Snabbanteckning.
+96	Knappen + → Checklista. Enter lägger till en punkt, Radera på en tom punkt tar bort den; klara punkter flyttas längst ned.
+97	Knappen + → Ny anteckning: handskriven med ett annat format och ark, text, från mall (inköpslista, dagbok, protokoll, föreläsning…) eller kalender med länkade år, månader och veckor.
+98	Knappen + → Importera fil: PDF, e-böcker (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-webbsidor, Word, PowerPoint, bilder eller text. Appen känner igen typen själv. E-böcker sätts som en bok (A5-sidor, kapitel, bilder) att läsa, söka i, färgmarkera och skriva på; DRM-skyddade kan inte öppnas. Böcker på grekiska, kyrilliska, armeniska, georgiska, etiopiska, kinesiska, japanska eller koreanska: appen frågar om den ska ladda ned bara de tecken boken behöver (sedan stannar de på enheten; hanteras i Inställningar → Utseende → Alfabet). Arabiska, hebreiska, hindi, thai och liknande använder enhetens typsnitt och går att söka i.
+99	Dela → Note (Android)
+100	I en annan app väljer du Dela → Note: PDF:er, bilder, text och länkar blir en anteckning. Widgeten på startskärmen skapar en anteckning i ett nafs.
+101	Organisera
+102	Mappikonen med + högst upp i listan (eller ”Ny mapp” i sidofältet på surfplattan). Varje mapp har färg, omslag och en ikon bland cirka 80, ordnade efter ämne (skola, matte, naturvetenskap, språk, historia, konst, datorer…). Den kan innehålla undermappar (avsnitt). Via ⋮ redigerar eller raderar du den (anteckningarna försvinner inte).
+103	Anteckningslista
+104	Filter Alla, Handskrivet, Text och PDF; sortering efter ändring, skapande eller titel; rutnät eller kompakt lista. På surfplattan i liggande läge finns till vänster fältet med alla mappar, etiketter och papperskorgen.
+105	I anteckningen: menyn ⋯ → Etiketter, skriv sedan en etikett. I listan blir etiketter filter; med palettikonen ger du dem färg och ikon.
+106	Sök
+107	Söker i titel, text, etiketter, PDF-text och (på Android) handskrift.
+108	I anteckningen, menyn ⋯ uppe till höger: Fäst högst upp, Färg, Etiketter, Flytta till mapp, Integritet, Versionshistorik och Flytta till papperskorgen.
+109	Raderade anteckningar ligger kvar i papperskorgen tills du tömmer den; därifrån återställer du dem.
+110	Flikar och delad skärm
+111	Öppna anteckningar ligger kvar som flikar högst upp (på surfplatta och dator). Ikonen bredvid en flik öppnar den bredvid.
+112	Skriva för hand
+113	Det flytande fältet med pennorna: varje penna visas i sin färg och pricken under visar tjockleken. Tryck på en penna för att välja den, tryck igen för typ, färg, tjocklek och (under Fler alternativ) opacitet, tryck och lutning; en förhandsvisning visar strecket. Dra det i handtaget; knappen med pilarna krymper det till en cirkel.
+114	Verktygsfältets första knapp: hand = fingret skriver; penna = bara pennan skriver och fingret rullar och zoomar. Gäller alla pennskrin. Så fort du använder S Pen växlar fingret själv till rullning.
+115	Fler pennskrin
+116	Tryck på bokstaven i början av pennskrinet: välj eller skapa olika pennskrin (t.ex. Anteckningar, Presentationer), S Pen-knappen, hur mycket strecket jämnas ut och om pennskrinet är vågrätt eller lodrätt. De synkas på alla enheter.
+117	Pennor
+118	Kulspetspenna, reservoarpenna, kalligrafipenna, pensel, tuschpenna, blyerts, överstrykningspenna, tejp (täcker och visas med ett tryck), laserpekare, lasso och suddgummi.
+119	”Bara där jag drar” eller ”Hela strecket”: väljs genom att trycka på suddgummit igen. Det suddar bara på det valda lagret.
+120	Byter till suddgummi, lasso eller överstrykningspenna (pennskrinet visar det aktiva verktyget), eller ångrar eller går tillbaka till föregående penna. Fungerar ”medan du håller den nedtryckt” (även om du trycker innan du rör arket) eller ”tryck en gång / igen”. Väljs i pennskrinet eller i Inställningar → Penna och skrivande, där det också finns en testyta.
+121	Perfekta former
+122	Rita en form och håll pennan stilla: den blir en exakt linje, rektangel, triangel eller ellips. Sedan kan du flytta hörnen och se vinklar och längder.
+123	Rita en slinga runt streck och objekt: markeringen börjar när du sluter slingan (eller nästan). Den tar även det du bara delvis rör (kan ändras i Inställningar → Penna och skrivande). Sedan kan du flytta, ändra storlek, rotera, byta färg, kopiera, duplicera, radera, läsa texten eller länka.
+124	Ångra och gör om
+125	Pilar i fältet; med gester tryck med två fingrar = ångra, med tre = gör om (kan ändras i Inställningar).
+126	Sidor och ark
+127	Format
+128	Oändlig sida, A6–A3, B5, B4, Letter, Legal, kvadrat, presentation 16:9 och 4:3 eller eget, stående eller liggande. När du skriver i sista fjärdedelen av sista sidan läggs en ny till.
+129	Ark
+130	Blankt, linjerat, rutat, prickat, millimeterpapper, notsystem och mallar (Cornell, att göra, vanor, schema, dag, vecka, fotbollsplan, McKinsey-metoden med fakta / tolkning / åtgärder, Tokyos universitet med prickade linjer). Arkets färg ändras inte med temat.
+131	Sidofält med miniatyrer (lägg till, flytta, duplicera, radera) eller ett rutnät med alla sidor för att ordna om dem genom att dra.
+132	Lägger till utrymme till höger eller nedanför för att skriva utanför arkets kant (praktiskt bredvid PDF:er), på en sida eller på alla.
+133	Skriv på separata lager som du kan dölja eller göra genomskinliga, för hela anteckningen eller en sida.
+134	Med två fingrar: zoomen förblir centrerad mellan fingrarna och följer dem om du flyttar dem; under zoomningen syns skriften och blir skarp igen så fort du lyfter fingrarna. Via procenttalet i fältet: från 10 % till 1600 %, favoriter och zoomlås.
+135	Verktyg
+136	De verktyg du använder mest finns i fältet; alla andra under ”Mer” (⋯), i grupper. Vad som ska finnas i fältet och var (upptill, nedtill, vid sidan) väljer du i Inställningar → Verktygsfält, för varje enhet.
+137	Förstoringsglaset i fältet: skriv vad du behöver (t.ex. ”linjal”, ”diagram”, ”suddgummi”, ”namnteckning”) och öppna det direkt, pennor inräknade.
+138	Verktyget Länk: en webbplats, en video eller en annan anteckning, i fyra utseenden: förhandsvisning (titel, sammanfattning och bild, som Wikipedia), knapp, kort länk eller fullständig adress.
+139	Med 1, 2 eller 4 kvadranter. Fritt, för att rita funktionen för hand, eller med en tabell med x- och y-värden som blir punkter (även förbundna med en linje); knappen Data öppnar tabellen igen och ”Anpassa axlarna till data” justerar skalan. Du kan alltid skriva på det med pennan.

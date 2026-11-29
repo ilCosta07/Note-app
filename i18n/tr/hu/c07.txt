@@ -1,0 +1,135 @@
+0	Törlöd: „{0}”?
+1	Időzítőid
+2	Saját időzítőm
+3	Ismétlés
+4	Gyakorlatok
+5	Egyéni időzítő létrehozása
+6	Elhelyezés
+7	Fent
+8	Lent
+9	Balra
+10	Jobbra
+11	Az eszköztáron
+12	Mindig kéznél, ebben a sorrendben. A többi a „Továbbiak” (⋯) alatt van. Csak ezen az eszközön érvényes.
+13	Előrébb
+14	Hátrébb
+15	{0} eltávolítása az eszköztárról
+16	Az eszköztár üres: csak a „Továbbiak” maradt.
+17	Hozzáadható
+18	{0} hozzáadása az eszköztárhoz
+19	Alapértelmezett eszköztár visszaállítása
+20	Üdv a Note-ban!
+21	Kézzel írt és gépelt jegyzetek, jegyzetelhető PDF-ek, minden szinkronban telefonon, táblagépen és számítógépen. Egy perc alatt megmutatom a lényeget: bármikor kihagyhatod.
+22	A + gomb
+23	Innen hozol létre mindent. A „Gyors jegyzet” azonnal megnyit egy kézírásos jegyzetet a kedvenc lapoddal; aztán Ellenőrzőlista, „Új jegyzet…” a lap, szöveg, sablon vagy naptár kiválasztásához, és „Fájl importálása” PDF-ekhez, e-könyvekhez, Wordhöz, PowerPointhoz és képekhez.
+24	Mappák és füzetek
+25	Hozz létre mappákat színnel, ikonnal és borítóval, akár egymásba ágyazva is (mint a szakaszokra osztott füzetek).
+26	Keress jegyzetet cím, szöveg, címkék, PDF-szöveg és kézírás alapján.
+27	Téma, a gyors jegyzet lapja, toll vagy ujj, eszköztár, biztonság és mentés. A „Súgóban” megtalálod az összes funkció útmutatóját, és újra megnézheted ezt a bemutatót.
+28	Kész!
+29	Hozz létre egy kézírásos jegyzetet: első alkalommal a tolltartót és az eszközöket is megmutatom.
+30	A tolltartó
+31	A tollaid, mindegyik a saját színével; az alatta lévő pötty a vastagságot mutatja. Koppints egy tollra a kiválasztásához, és még egyszer a típushoz, színhez és vastagsághoz. Húzd a fogójánál fogva, ahová szeretnéd; a nyilas gomb körré kicsinyíti.
+32	Az eszköztár első gombja dönti el, hogy az ujjad ír-e (kéz), vagy csak a toll ír, az ujj pedig görgeti és nagyítja az oldalt (toll). Hogyan írsz ezen az eszközön?
+33	Különböző tolltartók
+34	Koppints a betűre, hogy különböző tolltartókat hozz létre (pl. Jegyzetek és Prezentációk), kiválaszd, mit csináljon az S Pen gombja, és mennyire simítsa a vonalat.
+35	Az eszköztár
+36	Visszavonás, ismétlés, nagyítás és a leggyakrabban használt eszközök. Koppints a százalékra a pontos nagyításhoz és a kedvencekhez; két ujjal az oldalon bárhonnan nagyíthatsz.
+37	Nem találsz valamit? Írd be a nevét (pl. „vonalzó”, „grafikon”, „radír”), és máris megnyílik.
+38	Az összes többi eszköz csoportokban: oldalak, beszúrás (cetlik, képek, hivatkozások, koordináta-rendszer, aláírás), mérés (vonalzó, derékszögű vonalzó, szögmérő), nagyító, olvasás és időzítő. Hogy mi maradjon az eszköztáron, a Beállítások → Eszköztár alatt választod ki.
+39	PDF, kép, Word vagy szöveg. Mellette a ⋯ menü színnel, címkékkel, mappával, előzményekkel és kukával.
+40	Trükkök
+41	Koppintás két ujjal = visszavonás, hárommal = ismétlés. Rajzolj egy alakzatot, és tartsd mozdulatlanul a tollat: tökéletes lesz. A lasszóval (zárd be a hurkot) mozgatsz, átméretezel és másolsz. Jó tanulást!
+42	Az ujj görgeti az oldalt, a tenyér nem hagy nyomot
+43	Kihagyás
+45	az oldal ezt válaszolta: {0}
+46	böngészőből az oldalak nem másolhatók: használd az Android- vagy Windows-alkalmazást
+47	Az oldalak előkészítése…
+48	{0} jegyzetelhető oldal hozzáadva a jegyzet végéhez.
+49	Nem tudom átalakítani ezt az oldalt: 
+51	Az oldal megnyitása
+52	Írás rá
+53	Eltávolítod a weboldalt a jegyzetből?
+54	Nincs
+55	Piros
+56	Narancs
+57	Sárga
+58	Zöld
+59	Türkiz
+60	Lila
+61	Rózsaszín
+63	További beállítások
+64	Weboldal:
+65	{0}. oldal
+66	*({0} kézzel írt oldal: exportáld PDF-be a megtekintéshez)*
+67	Érvénytelen EPUB
+68	ez az e-könyv védett (DRM), nem nyitható meg
+69	érvénytelen FB2-fájl
+70	Könyv
+71	A könyv tördelése… fejezet: {0} / {1}
+72	nem találtam szöveget a könyvben
+73	A könyv megnyitása…
+74	nem tudom olvasni ezt a Kindle-fájlt: 
+75	Ez a könyv ezeket használja: {0}. Letöltsem a szükséges karaktereket (kb. {1}, csak egyszer, utána az eszközön maradnak)?
+78	Weboldal: {0}
+79	Megosztás vagy mentés
+80	Görög, cirill (orosz, ukrán, bolgár…), különleges latin betűk (lengyel, cseh, török, román…) és vietnami
+81	Örmény
+82	Grúz
+83	Etióp (amhara, tigrinya…)
+84	Egyszerűsített kínai
+85	Hagyományos kínai
+86	Japán
+87	Koreai
+88	a letöltés nem sikerült ({0})
+89	Ábécé letöltése: {0} {1}
+90	Nincs művelet
+91	Előző eszköz
+92	Radír ↔ toll
+93	Eszköztár megjelenítése / elrejtése
+94	Létrehozás és importálás
+95	+ gomb → Gyors jegyzet: kézírásos jegyzet a kedvenc lapoddal, egy koppintással kész. A lapot a Beállítások → Toll és írás → Gyors jegyzet alatt választod.
+96	+ gomb → Ellenőrzőlista. Az Enter új tételt ad hozzá, a Törlés egy üres tételen eltávolítja; a kész tételek a végére kerülnek.
+97	+ gomb → Új jegyzet: kézírásos más formátummal és lappal, szöveges, sablonból (bevásárlólista, napló, jegyzőkönyv, előadás…) vagy naptár összekapcsolt évvel, hónapokkal és hetekkel.
+98	+ gomb → Fájl importálása: PDF, e-könyvek (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), HTML-weboldalak, Word, PowerPoint, képek vagy szöveg. Az alkalmazás magától felismeri a típust. Az e-könyveket könyvként tördeli (A5-ös oldalak, fejezetek, képek), amelyen olvashatsz, kereshetsz, kiemelhetsz és írhatsz; a DRM-mel védetteket nem lehet megnyitni. Görög, cirill, örmény, grúz, etióp, kínai, japán vagy koreai könyvek: az alkalmazás csak az adott könyvhöz szükséges karakterek letöltését kéri (utána az eszközön maradnak; a Beállítások → Megjelenés → Ábécék alatt kezelheted őket). Az arab, héber, hindi, thai és hasonló írások az eszköz betűtípusait használják, és kereshetők maradnak.
+99	Megosztás → Note (Android)
+100	Egy másik alkalmazásban válaszd a Megosztás → Note lehetőséget: a PDF-ek, képek, szövegek és hivatkozások jegyzetté válnak. A kezdőképernyő widgetje pillanatok alatt jegyzetet hoz létre.
+101	Rendszerezés
+102	Mappa ikon + jellel a lista tetején (vagy „Új mappa” az oldalsávon táblagépen). Minden mappának van színe, borítója és egy ikonja kb. 80 közül, tantárgyak szerint csoportosítva (iskola, matek, természettudomány, nyelvek, történelem, művészet, informatika…). Tartalmazhat almappákat (szakaszokat). A ⋮ menüből szerkeszted vagy törlöd (a jegyzetek nem vesznek el).
+103	Jegyzetlista
+104	Szűrők: Mind, Kézírásos, Szöveg és PDF; rendezés módosítás, létrehozás vagy cím szerint; rács- vagy tömör listanézet. Fekvő táblagépen bal oldalon ott a sáv az összes mappával, címkével és a kukával.
+105	A jegyzetben: ⋯ menü → Címkék, majd írj be egy címkét. A listában a címkék szűrőkké válnak; a paletta ikonnal színt és ikont adhatsz nekik.
+106	Keresés
+107	Keres a címben, a szövegben, a címkékben, a PDF-ek szövegében és (Androidon) a kézírásban.
+108	A jegyzetben a jobb felső ⋯ menü: Kitűzés felülre, Szín, Címkék, Áthelyezés mappába, Adatvédelem, Verzióelőzmények és Áthelyezés a kukába.
+109	A törölt jegyzetek a kukában maradnak, amíg ki nem üríted; onnan visszaállíthatod őket.
+110	Lapok és osztott képernyő
+111	A megnyitott jegyzetek fülként maradnak fent (táblagépen és PC-n). A fül melletti ikon egymás mellett nyitja meg.
+112	Kézírás
+113	A lebegő sáv a tollakkal: minden toll a saját színével látszik, az alatta lévő pötty a vastagságot mutatja. Koppints egy tollra a kiválasztáshoz, újra a típushoz, színhez, vastagsághoz és (a További beállításokban) átlátszatlansághoz, nyomáshoz és dőléshez; az előnézet mutatja a vonást. Húzd a fogójánál; a nyilas gomb körré kicsinyíti.
+114	Az eszköztár első gombja: kéz = az ujj ír; toll = csak a toll ír, az ujj görget és nagyít. Minden tolltartóra érvényes. Amint az S Pent használod, az ujj magától görgetésre vált.
+115	Több tolltartó
+116	Koppints a tolltartó elején lévő betűre: válassz vagy hozz létre különböző tolltartókat (pl. Jegyzetek, Prezentációk), állítsd be az S Pen gombját, a vonal simítását és azt, hogy a tolltartó vízszintes vagy függőleges legyen. Minden eszközön szinkronizálódnak.
+117	Tollak
+118	Golyóstoll, töltőtoll, kalligrafikus toll, ecset, filctoll, ceruza, szövegkiemelő, szalag (eltakar, és egy koppintással felfedi), lézermutató, lasszó és radír.
+119	„Csak ahol áthaladok” vagy „A teljes vonást”: a radírra újra koppintva választható. Csak a kijelölt rétegen töröl.
+120	Radírra, lasszóra vagy szövegkiemelőre vált (a tolltartó mutatja az aktív eszközt), vagy visszavon, illetve visszatér az előző tollhoz. Működhet „amíg nyomva tartod” (akkor is, ha a lap megérintése előtt nyomod meg) vagy „egyszer megnyomva / újra”. A tolltartóban vagy a Beállítások → Toll és írás alatt választható, ahol próbamező is van.
+121	Tökéletes alakzatok
+122	Rajzolj egy alakzatot, és tartsd mozdulatlanul a tollat: pontos vonallá, téglalappá, háromszöggé vagy ellipszissé válik. Utána mozgathatod a csúcsait, és láthatod a szögeket és hosszakat.
+123	Rajzolj hurkot vonások és objektumok köré: a kijelölés akkor indul, amikor bezárod a hurkot (vagy majdnem). Azt is kijelöli, amit csak részben érintesz (a Beállítások → Toll és írás alatt módosítható). Utána mozgathatod, átméretezheted, forgathatod, átszínezheted, másolhatod, duplikálhatod, törölheted, kiolvashatod a szövegét vagy összekapcsolhatod.
+124	Visszavonás és ismétlés
+125	Nyilak az eszköztáron; mozdulatokkal két ujjas koppintás = visszavonás, háromujjas = ismétlés (a Beállításokban módosítható).
+126	Oldalak és lapok
+127	Formátumok
+128	Végtelen oldal, A6–A3, B5, B4, Letter, Legal, négyzet, 16:9-es és 4:3-as prezentáció vagy egyéni, álló vagy fekvő. Ha az utolsó oldal utolsó negyedébe írsz, új oldal kerül hozzá.
+129	Lapok
+130	Üres, vonalas, kockás, pöttyös, milliméterpapír, kottavonal és sablonok (Cornell, teendők, szokások, órarend, nap, hét, focipálya, McKinsey-módszer tények / értelmezés / teendők részekkel, Tokiói Egyetem pontozott sorokkal). A lap színe nem változik a témával.
+131	Oldalsáv bélyegképekkel (hozzáadás, áthelyezés, duplikálás, törlés) vagy az összes oldal rácsa húzással való átrendezéshez.
+132	Helyet ad jobbra vagy alul, hogy a lap szélén túl is írhass (PDF-ek mellett hasznos), egy oldalon vagy mindegyiken.
+133	Írj külön rétegekre, amelyeket elrejthetsz vagy átlátszóvá tehetsz, az egész jegyzetre vagy egy oldalra.
+134	Két ujjal: a nagyítás az ujjaid között marad középen, és követi őket, ha mozgatod; nagyítás közben az írás látható marad, és amint felemeled az ujjaidat, újra éles lesz. Az eszköztár százalékértékéből: 10%-tól 1600%-ig, kedvencek és nagyítászár.
+135	Eszközök
+136	A leggyakrabban használt eszközök az eszköztáron vannak; az összes többi a „Továbbiak” (⋯) alatt, csoportokban. Hogy mi kerüljön az eszköztárra és hová (fent, lent, oldalt), a Beállítások → Eszköztár alatt választod ki, eszközönként.
+137	Az eszköztár nagyítója: írd be, mire van szükséged (pl. „vonalzó”, „grafikon”, „radír”, „aláírás”), és azonnal megnyitod, a tollakat is.
+138	Hivatkozás eszköz: egy oldal, egy videó vagy egy másik jegyzet, négyféle megjelenéssel: előnézet (cím, összefoglaló és kép, mint a Wikipédiában), gomb, rövid hivatkozás vagy teljes cím.
+139	1, 2 vagy 4 síknegyeddel. Szabadon, hogy kézzel rajzold meg a függvényt, vagy x és y értékek táblázatával, amelyek pontokká válnak (vonallal összekötve is); az Adatok gomb újra megnyitja a táblázatot, a „Tengelyek igazítása az adatokhoz” pedig beállítja a léptéket. A tollal mindig írhatsz rá.
