@@ -1,0 +1,4 @@
+0	1 apakšmape
+1	zero:{0} apakšmapju|one:{0} apakšmape|other:{0} apakšmapes
+2	 un 
+3	Saturs ({0}) tiek pārvietots {1}: neviena piezīme netiek dzēsta.

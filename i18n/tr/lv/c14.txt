@@ -1,0 +1,2 @@
+0	Projektā atver {0}, ielīmē zemāk esošo skriptu un nospied {1}.
+1	Sadaļā {0} nokopē projekta adresi un atslēgu {1} un ielīmē tās šeit.

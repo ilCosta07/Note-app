@@ -1,0 +1,2 @@
+0	{0} · saglabāta {1}
+1	Neizdodas lejupielādēt fontus ({0}). Grāmata tāpat atvērsies, bet daži burti tiks aizstāti ar “?”.

@@ -1,0 +1,127 @@
+0	Drošā mape bloķēta
+1	Atvērt drošo mapi
+2	Pirksta nospiedums nav iestatīts
+3	Gaišs
+4	Tumšs
+5	Grafīts
+6	Lavanda
+7	Smilšu
+8	Vīnsarkans
+9	Izslēgts
+10	Viegls
+11	Vidējs
+12	Zvaigzne
+13	Sirds
+14	Nepareizi
+15	Svarīgi
+16	Jautājums
+17	Ideja
+18	Spraudīte
+19	Karodziņš
+20	Bultiņa
+21	Termiņš
+22	Smaids
+23	Steidzami
+24	Mērķis
+25	Tēma
+26	Kopsavilkums
+27	Ieradumu izsekotājs
+28	Prioritāte
+29	Datums
+30	Galvenais jautājums / risināmā problēma
+31	Interpretācija
+32	Darbības
+33	Secinājums (vienā teikumā)
+34	Mani skaidrojumi
+35	Iepirkumu saraksts
+36	Iepirkšanās
+37	Dienasgrāmata
+38	Kā pagāja diena:⏎⏎
+39	Par ko esmu pateicīgs:⏎⏎
+40	Sapulces protokols
+41	Sapulce — {0}
+42	Dalībnieki:⏎⏎Tēmas:⏎⏎Lēmumi:⏎
+43	Nedēļas plāns
+44	Nedēļas nogale
+45	Analīze — {0}
+46	Tokijas Universitātes burtnīca
+47	Nodarbība — {0}
+48	Lekciju konspekti
+49	Standarta
+50	Ļoti salasāms
+51	Noapaļots
+52	Elegants
+53	Rokraksta
+54	Rakstāmmašīna
+55	Rokraksta atpazīšana darbojas Android lietotnē.
+56	Pomodoro
+57	Papildu Pomodoro
+58	Koncentrēšanās (50/10)
+59	Dziļš darbs (90/20)
+60	Pamati
+61	Pildspalva/pirksts
+62	Lapa
+63	Paplašināt
+64	Grafiks
+65	Mērīšana
+66	Mācības un skats
+67	Logs
+68	PDF teksts
+69	Iezīmējumi
+70	Lupa
+71	Lasīšana
+72	Taimeris
+73	Itāļu
+74	Angļu
+75	Spāņu (Spānija)
+76	Franču
+77	Vācu
+78	Portugāļu (Portugāle)
+79	Nīderlandiešu
+80	Poļu
+81	Rumāņu
+82	Čehu
+83	Slovāku
+84	Ungāru
+85	Zviedru
+86	Dāņu
+87	Norvēģu
+88	Somu
+89	Islandiešu
+90	Grieķu
+91	Bulgāru
+92	Horvātu
+93	Bosniešu
+94	Serbu
+95	Slovēņu
+96	Maķedoniešu
+97	Albāņu
+98	Ukraiņu
+99	Baltkrievu
+100	Krievu
+101	Lietuviešu
+102	Latviešu
+103	Igauņu
+104	Īru
+105	Maltiešu
+106	Katalāņu
+107	Basku
+108	Galisiešu
+109	Turku
+110	Hindi
+111	Bengāļu
+112	Tamilu
+113	Urdu
+114	Indonēziešu
+115	Malajiešu
+116	Filipīniešu
+117	Taju
+118	Vjetnamiešu
+119	Arābu
+120	Persiešu
+121	Ivrits
+122	Spāņu (Latīņamerika)
+123	Portugāļu (Brazīlija)
+124	Eiropa
+125	Āzija un Tuvie Austrumi
+126	Amerika
