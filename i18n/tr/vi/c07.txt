@@ -1,0 +1,135 @@
+0	Xóa "{0}"?
+1	Hẹn giờ của bạn
+2	Hẹn giờ của tôi
+3	Ôn tập
+4	Bài tập
+5	Tạo hẹn giờ tùy chỉnh
+6	Vị trí
+7	Trên
+8	Dưới
+9	Trái
+10	Phải
+11	Trên thanh
+12	Luôn trong tầm tay, theo thứ tự này. Phần còn lại nằm trong "Thêm" (⋯). Chỉ áp dụng trên thiết bị này.
+13	Chuyển lên trước
+14	Chuyển ra sau
+15	Bỏ {0} khỏi thanh
+16	Thanh trống: chỉ còn "Thêm".
+17	Có thể thêm
+18	Thêm {0} vào thanh
+19	Khôi phục thanh mặc định
+20	Chào mừng đến với Note
+21	Ghi chú viết tay và gõ phím, PDF để chú thích, tất cả được đồng bộ trên điện thoại, máy tính bảng và máy tính. Tôi sẽ cho bạn xem những điều chính trong một phút: bạn có thể bỏ qua bất cứ lúc nào.
+22	Nút +
+23	Mọi thứ đều được tạo từ đây. "Ghi chú nhanh" mở ngay một ghi chú viết tay với loại giấy yêu thích của bạn; tiếp đó là Danh sách kiểm tra, "Ghi chú mới…" để chọn giấy, văn bản, mẫu hoặc sổ kế hoạch, và "Nhập tệp" cho PDF, sách điện tử, Word, PowerPoint và hình ảnh.
+24	Thư mục và sổ tay
+25	Tạo thư mục có màu, biểu tượng và bìa, kể cả thư mục lồng trong thư mục (như sổ tay có các phần).
+26	Tìm ghi chú theo tiêu đề, văn bản, nhãn, văn bản PDF và chữ viết tay.
+27	Chủ đề, giấy của Ghi chú nhanh, bút hay ngón tay, thanh công cụ, bảo mật và sao lưu. Trong "Trợ giúp" có hướng dẫn mọi tính năng và bạn có thể xem lại phần hướng dẫn này.
+28	Sẵn sàng!
+29	Hãy tạo một ghi chú viết tay: lần đầu tôi sẽ cho bạn xem cả hộp bút và các công cụ.
+30	Hộp bút
+31	Các cây bút của bạn, mỗi cây một màu; chấm bên dưới cho biết độ dày. Chạm vào bút để chọn và chạm lần nữa để đổi loại, màu và độ dày. Kéo nó từ tay cầm đến nơi bạn muốn; nút mũi tên thu nhỏ nó thành một vòng tròn.
+32	Nút đầu tiên trên thanh quyết định ngón tay viết (tay) hay chỉ bút viết còn ngón tay cuộn và phóng to trang (bút). Bạn viết thế nào trên thiết bị này?
+33	Nhiều hộp bút khác nhau
+34	Chạm vào chữ cái để tạo các hộp bút khác nhau (ví dụ Ghi chép và Thuyết trình), chọn chức năng của nút S Pen và độ làm mượt nét.
+35	Thanh công cụ
+36	Hoàn tác, làm lại, thu phóng và các công cụ bạn dùng nhiều nhất. Chạm vào phần trăm để thu phóng chính xác và mục yêu thích; dùng hai ngón tay trên trang để phóng to từ điểm bạn muốn.
+37	Không tìm thấy gì đó? Gõ tên (ví dụ "thước kẻ", "đồ thị", "tẩy") và mở ngay.
+38	Tất cả công cụ khác, chia theo nhóm: trang, chèn (giấy ghi chú, hình ảnh, liên kết, mặt phẳng tọa độ, chữ ký), đo (thước kẻ, ê-ke, thước đo góc), kính lúp, đọc và hẹn giờ. Chọn những gì để trên thanh trong Cài đặt → Thanh công cụ.
+39	PDF, hình ảnh, Word hoặc văn bản. Bên cạnh là menu ⋯ với màu, nhãn, thư mục, lịch sử và thùng rác.
+40	Mẹo
+41	Chạm hai ngón = hoàn tác, ba ngón = làm lại. Vẽ một hình rồi giữ yên bút: nó sẽ thành hình chuẩn. Với lasso (khép kín vòng) bạn di chuyển, đổi kích thước và sao chép. Học tốt nhé!
+42	Ngón tay cuộn trang, lòng bàn tay không để lại vết
+43	Bỏ qua
+45	trang web trả lời {0}
+46	từ trình duyệt không thể sao chép trang web: hãy dùng ứng dụng Android hoặc Windows
+47	Đang chuẩn bị trang…
+48	Đã thêm {0} trang để chú thích vào cuối ghi chú.
+49	Không thể chuyển đổi trang này: 
+51	Mở trang web
+52	Viết lên trên
+53	Bỏ trang web khỏi ghi chú?
+54	Không có
+55	Đỏ
+56	Cam
+57	Vàng
+58	Xanh lá
+59	Ngọc lam
+60	Tím
+61	Hồng
+63	Tùy chọn khác
+64	Trang web:
+65	Trang {0}
+66	*({0} trang viết tay: hãy xuất ra PDF để xem)*
+67	EPUB không hợp lệ
+68	sách điện tử này được bảo vệ (DRM) và không thể mở
+69	tệp FB2 không hợp lệ
+70	Sách
+71	Đang dàn trang sách… chương {0} / {1}
+72	không tìm thấy văn bản trong sách
+73	Đang mở sách…
+74	không thể đọc tệp Kindle này: 
+75	Sách này dùng: {0}. Tải xuống các phông chữ cần thiết (khoảng {1}, chỉ một lần, sau đó lưu trên thiết bị)?
+78	Trang web: {0}
+79	Chia sẻ hoặc lưu
+80	Hy Lạp, Kirin (Nga, Ukraina, Bulgaria…), chữ Latinh đặc biệt (Ba Lan, Séc, Thổ Nhĩ Kỳ, Romania…) và tiếng Việt
+81	Armenia
+82	Gruzia
+83	Ethiopia (Amhara, Tigrinya…)
+84	Tiếng Trung giản thể
+85	Tiếng Trung phồn thể
+86	Tiếng Nhật
+87	Tiếng Hàn
+88	tải xuống không thành công ({0})
+89	Đang tải bảng chữ cái: {0} {1}
+90	Không làm gì
+91	Công cụ trước
+92	Tẩy ↔ bút
+93	Hiện / ẩn thanh
+94	Tạo và nhập
+95	Nút + → Ghi chú nhanh: một ghi chú viết tay với loại giấy yêu thích, sẵn sàng chỉ với một chạm. Chọn giấy trong Cài đặt → Bút và viết → Ghi chú nhanh.
+96	Nút + → Danh sách kiểm tra. Enter thêm một mục, Backspace trên mục trống sẽ xóa nó; các mục đã xong chuyển xuống cuối.
+97	Nút + → Ghi chú mới: viết tay với khổ và giấy khác, văn bản, từ mẫu (danh sách mua sắm, nhật ký, biên bản, bài giảng…) hoặc sổ kế hoạch có năm, tháng và tuần liên kết.
+98	Nút + → Nhập tệp: PDF, sách điện tử (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), trang web HTML, Word, PowerPoint, hình ảnh hoặc văn bản. Ứng dụng tự nhận diện loại tệp. Sách điện tử được dàn trang như sách (trang A5, chương, hình ảnh) để đọc, tìm kiếm, tô sáng và viết lên; sách có DRM không thể mở. Với sách tiếng Hy Lạp, Kirin, Armenia, Gruzia, Ethiopia, Trung, Nhật hoặc Hàn, ứng dụng hỏi có tải xuống chỉ những phông chữ cuốn sách cần không (sau đó lưu trên thiết bị; quản lý trong Cài đặt → Giao diện → Bảng chữ cái cho sách điện tử). Tiếng Ả Rập, Do Thái, Hindi, Thái và tương tự dùng phông chữ của thiết bị và vẫn tìm kiếm được.
+99	Chia sẻ → Note (Android)
+100	Từ ứng dụng khác, chọn Chia sẻ → Note: PDF, hình ảnh, văn bản và liên kết trở thành ghi chú. Tiện ích trên màn hình chính tạo ghi chú tức thì.
+101	Sắp xếp
+102	Biểu tượng thư mục có dấu + ở đầu danh sách (hoặc "Thư mục mới" trong thanh bên trên máy tính bảng). Mỗi thư mục có màu, bìa và biểu tượng chọn từ khoảng 80 cái, chia theo môn học (trường học, toán, khoa học, ngôn ngữ, lịch sử, nghệ thuật, tin học…). Có thể chứa thư mục con (phần). Từ ⋮ bạn sửa hoặc xóa nó (ghi chú không bị mất).
+103	Danh sách ghi chú
+104	Bộ lọc Tất cả, Viết tay, Văn bản và PDF; sắp xếp theo lần sửa, ngày tạo hoặc tiêu đề; dạng lưới hoặc danh sách gọn. Trên máy tính bảng nằm ngang, bên trái có thanh với tất cả thư mục, nhãn và thùng rác.
+105	Trong ghi chú: menu ⋯ → Nhãn, rồi gõ một nhãn. Trong danh sách, nhãn trở thành bộ lọc; dùng biểu tượng bảng màu để đặt màu và biểu tượng cho chúng.
+106	Tìm kiếm
+107	Tìm trong tiêu đề, văn bản, nhãn, văn bản PDF và (trên Android) chữ viết tay.
+108	Trong ghi chú, menu ⋯ ở góc trên bên phải: Ghim lên đầu, Màu, Nhãn, Chuyển vào thư mục, Quyền riêng tư, Lịch sử phiên bản và Chuyển vào thùng rác.
+109	Ghi chú đã xóa nằm trong thùng rác cho đến khi bạn dọn sạch; bạn khôi phục chúng từ đó.
+110	Thẻ và chia đôi màn hình
+111	Các ghi chú đang mở nằm thành thẻ ở trên cùng (trên máy tính bảng và PC). Biểu tượng cạnh thẻ mở ghi chú đó song song.
+112	Viết tay
+113	Thanh nổi với các cây bút: mỗi bút được vẽ bằng màu của nó và chấm bên dưới cho biết độ dày. Chạm vào bút để chọn, chạm lần nữa để chỉnh loại, màu, độ dày và (trong Tùy chọn khác) độ mờ, lực nhấn và độ nghiêng; bản xem trước hiển thị nét. Kéo từ tay cầm; nút mũi tên thu nhỏ nó thành vòng tròn.
+114	Nút đầu tiên của thanh công cụ: tay = ngón tay viết; bút = chỉ bút viết, ngón tay cuộn và phóng to. Áp dụng cho mọi hộp bút. Ngay khi bạn dùng S Pen, ngón tay tự chuyển sang cuộn.
+115	Nhiều hộp bút
+116	Chạm vào chữ cái ở đầu hộp bút: chọn hoặc tạo các hộp bút khác nhau (ví dụ Ghi chép, Thuyết trình), nút S Pen, độ làm mượt nét và hộp bút nằm ngang hay dọc. Được đồng bộ trên mọi thiết bị.
+117	Bút
+118	Bút bi, bút máy, bút thư pháp, cọ vẽ, bút dạ, bút chì, bút dạ quang, băng dính (che lại và hiện ra khi chạm), bút laser, lasso và tẩy.
+119	"Chỉ chỗ tôi đi qua" hoặc "Cả nét": chọn bằng cách chạm lại vào tẩy. Chỉ xóa trên lớp đang chọn.
+120	Chuyển sang tẩy, lasso hoặc bút dạ quang (hộp bút hiển thị công cụ đang dùng), hoặc hoàn tác hay quay lại bút trước. Hoạt động "khi đang giữ nút" (kể cả khi nhấn trước khi chạm giấy) hoặc "nhấn một lần / nhấn lần nữa". Chọn trong hộp bút hoặc trong Cài đặt → Bút và viết, nơi có cả ô để thử.
+121	Hình hoàn hảo
+122	Vẽ một hình rồi giữ yên bút: nó thành đường thẳng, hình chữ nhật, tam giác hoặc elip chính xác. Sau đó bạn có thể di chuyển các đỉnh và xem góc, độ dài.
+123	Vẽ một vòng quanh nét và đối tượng: vùng chọn bắt đầu khi bạn khép vòng (hoặc gần khép). Nó lấy cả những gì chỉ chạm một phần (có thể đổi trong Cài đặt → Bút và viết). Sau đó bạn có thể di chuyển, đổi kích thước, xoay, đổi màu, sao chép, nhân bản, xóa, đọc văn bản hoặc liên kết.
+124	Hoàn tác và làm lại
+125	Mũi tên trên thanh; bằng cử chỉ, chạm hai ngón = hoàn tác, ba ngón = làm lại (có thể đổi trong Cài đặt).
+126	Trang và giấy
+127	Khổ giấy
+128	Trang vô hạn, A6–A3, B5, B4, Letter, Legal, vuông, trình chiếu 16:9 và 4:3 hoặc tùy chỉnh, dọc hoặc ngang. Khi viết vào một phần tư cuối của trang cuối, một trang mới sẽ được thêm.
+129	Giấy
+130	Trắng, kẻ dòng, ô vuông, chấm, giấy kẻ li, khuông nhạc và mẫu (Cornell, việc cần làm, thói quen, thời khóa biểu, ngày, tuần, sân bóng đá, phương pháp McKinsey với sự kiện / diễn giải / hành động, kiểu Đại học Tokyo với dòng chấm). Màu giấy không đổi theo chủ đề.
+131	Thanh bên với hình thu nhỏ (thêm, di chuyển, nhân bản, xóa) hoặc lưới tất cả các trang để sắp xếp lại bằng cách kéo.
+132	Thêm khoảng trống bên phải hoặc bên dưới để viết vượt mép giấy (hữu ích cạnh PDF), trên một trang hoặc tất cả.
+133	Viết trên các lớp riêng có thể ẩn hoặc làm trong suốt, cho cả ghi chú hoặc một trang.
+134	Bằng hai ngón tay: thu phóng luôn lấy tâm giữa hai ngón và đi theo khi bạn di chuyển; khi thu phóng, chữ viết vẫn hiển thị và sắc nét lại ngay khi nhấc ngón tay. Từ phần trăm trên thanh: 10% đến 1600%, mục yêu thích và khóa thu phóng.
+135	Công cụ
+136	Những công cụ bạn dùng nhiều nhất nằm trên thanh; tất cả công cụ khác trong "Thêm" (⋯), chia theo nhóm. Để gì trên thanh và ở đâu (trên, dưới, bên cạnh) được chọn trong Cài đặt → Thanh công cụ, cho từng thiết bị.
+137	Kính lúp trên thanh: gõ thứ bạn cần (ví dụ "thước kẻ", "đồ thị", "tẩy", "chữ ký") và mở ngay, kể cả các bút.
+138	Công cụ Liên kết: trang web, video hoặc ghi chú khác, với bốn kiểu: xem trước (tiêu đề, tóm tắt và hình ảnh, như Wikipedia), nút, liên kết ngắn hoặc địa chỉ đầy đủ.
+139	Với 1, 2 hoặc 4 góc phần tư. Để trống để vẽ hàm số bằng tay, hoặc dùng bảng giá trị x và y thành các điểm (có thể nối bằng đường); nút Dữ liệu mở lại bảng và "Khớp trục với dữ liệu" chỉnh tỷ lệ. Bạn luôn có thể viết lên trên bằng bút.

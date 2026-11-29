@@ -1,0 +1,135 @@
+0	Hapus "{0}"?
+1	Timer Anda
+2	Timer saya
+3	Mengulang
+4	Latihan
+5	Buat timer khusus
+6	Posisi
+7	Atas
+8	Bawah
+9	Kiri
+10	Kanan
+11	Di bilah
+12	Selalu siap dipakai, dengan urutan ini. Sisanya ada di "Lainnya" (⋯). Hanya berlaku di perangkat ini.
+13	Pindahkan ke depan
+14	Pindahkan ke belakang
+15	Hapus {0} dari bilah
+16	Bilah kosong: hanya tersisa "Lainnya".
+17	Untuk ditambahkan
+18	Tambahkan {0} ke bilah
+19	Kembalikan bilah bawaan
+20	Selamat datang di Note
+21	Catatan tulisan tangan dan ketikan, PDF untuk dianotasi, semuanya tersinkron di ponsel, tablet, dan komputer. Saya tunjukkan hal-hal utama dalam satu menit: Anda bisa melewatinya kapan saja.
+22	Tombol +
+23	Dari sini Anda membuat segalanya. "Catatan cepat" langsung membuka catatan tulisan tangan dengan kertas favorit Anda; lalu Daftar periksa, "Catatan baru…" untuk memilih kertas, teks, templat, atau agenda, dan "Impor file" untuk PDF, e-book, Word, PowerPoint, dan gambar.
+24	Folder dan buku catatan
+25	Buat folder dengan warna, ikon, dan sampul, bahkan folder di dalam folder (seperti buku catatan dengan bagian).
+26	Temukan catatan berdasarkan judul, teks, label, teks PDF, dan tulisan tangan.
+27	Tema, kertas Catatan cepat, pena atau jari, bilah alat, keamanan, dan cadangan. Di "Bantuan" ada panduan semua fitur dan Anda bisa melihat tutorial ini lagi.
+28	Siap!
+29	Buat catatan tulisan tangan: pertama kali saya juga akan menunjukkan kotak pena dan alat-alatnya.
+30	Kotak pena
+31	Pena Anda, masing-masing dengan warnanya; titik di bawah menunjukkan ketebalan. Ketuk pena untuk memilihnya dan ketuk lagi untuk jenis, warna, dan ketebalan. Seret dari pegangannya ke mana saja; tombol panah mengecilkannya menjadi lingkaran.
+32	Tombol pertama di bilah menentukan apakah jari menulis (tangan) atau hanya pena yang menulis dan jari menggulir serta memperbesar halaman (pena). Bagaimana Anda menulis di perangkat ini?
+33	Kotak pena yang berbeda
+34	Ketuk huruf untuk membuat kotak pena yang berbeda (mis. Catatan dan Presentasi), memilih fungsi tombol S Pen, dan seberapa halus goresan.
+35	Bilah alat
+36	Urungkan, ulangi, zoom, dan alat yang paling sering Anda pakai. Ketuk persentase untuk zoom presisi dan favorit; dengan dua jari di halaman, perbesar dari titik mana pun.
+37	Tidak menemukan sesuatu? Ketik namanya (mis. "penggaris", "grafik", "penghapus") dan langsung terbuka.
+38	Semua alat lainnya, dikelompokkan: halaman, sisipkan (catatan tempel, gambar, tautan, bidang koordinat, tanda tangan), ukur (penggaris, penggaris segitiga, busur derajat), kaca pembesar, membaca, dan timer. Pilih apa yang ada di bilah di Pengaturan → Bilah alat.
+39	PDF, gambar, Word, atau teks. Di sebelahnya, menu ⋯ dengan warna, label, folder, riwayat, dan sampah.
+40	Trik
+41	Ketuk dua jari = urungkan, tiga jari = ulangi. Gambar bentuk dan tahan pena diam: bentuknya jadi sempurna. Dengan laso (tutup lingkarannya) Anda bisa memindahkan, mengubah ukuran, dan menyalin. Selamat belajar!
+42	Jari menggulir halaman, telapak tangan tidak meninggalkan bekas
+43	Lewati
+45	situs merespons {0}
+46	dari peramban, situs tidak bisa disalin: gunakan aplikasi Android atau Windows
+47	Menyiapkan halaman…
+48	{0} halaman untuk dianotasi ditambahkan di akhir catatan.
+49	Tidak bisa mengonversi halaman ini: 
+51	Buka situs
+52	Tulis di atasnya
+53	Hapus halaman web dari catatan?
+54	Tidak ada
+55	Merah
+56	Oranye
+57	Kuning
+58	Hijau
+59	Pirus
+60	Ungu
+61	Merah muda
+63	Opsi lainnya
+64	Halaman web:
+65	Halaman {0}
+66	*({0} halaman tulisan tangan: ekspor ke PDF untuk melihatnya)*
+67	EPUB tidak valid
+68	e-book ini dilindungi (DRM) dan tidak bisa dibuka
+69	file FB2 tidak valid
+70	Buku
+71	Menata buku… bab {0} dari {1}
+72	tidak ada teks yang ditemukan di buku
+73	Membuka buku…
+74	tidak bisa membaca file Kindle ini: 
+75	Buku ini menggunakan: {0}. Unduh font yang diperlukan (sekitar {1}, sekali saja, lalu tetap di perangkat)?
+78	Halaman web: {0}
+79	Bagikan atau simpan
+80	Yunani, Sirilik (Rusia, Ukraina, Bulgaria…), huruf Latin khusus (Polandia, Ceko, Turki, Rumania…), dan Vietnam
+81	Armenia
+82	Georgia
+83	Etiopia (Amhara, Tigrinya…)
+84	Tionghoa Sederhana
+85	Tionghoa Tradisional
+86	Jepang
+87	Korea
+88	unduhan gagal ({0})
+89	Mengunduh aksara: {0} {1}
+90	Tidak ada tindakan
+91	Alat sebelumnya
+92	Penghapus ↔ pena
+93	Tampilkan / sembunyikan bilah
+94	Membuat dan mengimpor
+95	Tombol + → Catatan cepat: catatan tulisan tangan dengan kertas favorit Anda, siap dalam sekali ketuk. Kertas dipilih di Pengaturan → Pena dan tulisan → Catatan cepat.
+96	Tombol + → Daftar periksa. Enter menambah item, Backspace pada item kosong menghapusnya; item yang selesai turun ke bawah.
+97	Tombol + → Catatan baru: tulisan tangan dengan ukuran dan kertas lain, teks, dari templat (daftar belanja, buku harian, notulen, pelajaran…) atau agenda dengan tahun, bulan, dan minggu yang terhubung.
+98	Tombol + → Impor file: PDF, e-book (EPUB, Kindle MOBI / AZW3 / AZW / PRC, FB2), halaman web HTML, Word, PowerPoint, gambar, atau teks. Aplikasi mengenali jenisnya sendiri. E-book ditata seperti buku (halaman A5, bab, gambar) untuk dibaca, dicari, disorot, dan ditulisi; yang dilindungi DRM tidak bisa dibuka. Untuk buku berbahasa Yunani, Sirilik, Armenia, Georgia, Etiopia, Tionghoa, Jepang, atau Korea, aplikasi menawarkan untuk mengunduh hanya font yang diperlukan buku itu (lalu tetap di perangkat; kelola di Pengaturan → Tampilan → Aksara untuk e-book). Arab, Ibrani, Hindi, Thai, dan sejenisnya memakai font perangkat dan tetap bisa dicari.
+99	Bagikan → Note (Android)
+100	Dari aplikasi lain pilih Bagikan → Note: PDF, gambar, teks, dan tautan menjadi catatan. Widget di layar Utama membuat catatan dengan cepat.
+101	Mengatur
+102	Ikon folder dengan + di atas daftar (atau "Folder baru" di bilah samping pada tablet). Setiap folder punya warna, sampul, dan ikon pilihan dari sekitar 80, dikelompokkan per mata pelajaran (sekolah, matematika, sains, bahasa, sejarah, seni, komputer…). Bisa berisi subfolder (bagian). Dari ⋮ Anda mengedit atau menghapusnya (catatan tidak hilang).
+103	Daftar catatan
+104	Filter Semua, Tulisan tangan, Teks, dan PDF; urutkan menurut perubahan, pembuatan, atau judul; tampilan kisi atau daftar ringkas. Di tablet dalam posisi mendatar, di kiri ada bilah dengan semua folder, label, dan sampah.
+105	Di catatan: menu ⋯ → Label, lalu ketik label. Di daftar, label menjadi filter; dengan ikon palet beri mereka warna dan ikon.
+106	Pencarian
+107	Mencari di judul, teks, label, teks PDF, dan (di Android) tulisan tangan.
+108	Di catatan, menu ⋯ di kanan atas: Sematkan di atas, Warna, Label, Pindahkan ke folder, Privasi, Riwayat versi, dan Pindahkan ke sampah.
+109	Catatan yang dihapus tetap di sampah sampai Anda mengosongkannya; dari sana Anda bisa memulihkannya.
+110	Tab dan layar terbagi
+111	Catatan yang terbuka tetap sebagai tab di atas (di tablet dan PC). Ikon di samping tab membukanya berdampingan.
+112	Menulis tangan
+113	Bilah melayang dengan pena: setiap pena digambar dengan warnanya dan titik di bawah menunjukkan ketebalan. Ketuk pena untuk memilihnya, ketuk lagi untuk jenis, warna, ketebalan, dan (di Opsi lainnya) opasitas, tekanan, dan kemiringan; pratinjau menunjukkan goresannya. Seret dari pegangannya; tombol panah mengecilkannya menjadi lingkaran.
+114	Tombol pertama bilah alat: tangan = jari menulis; pena = hanya pena yang menulis dan jari menggulir serta memperbesar. Berlaku untuk semua kotak pena. Begitu Anda memakai S Pen, jari otomatis beralih ke menggulir.
+115	Beberapa kotak pena
+116	Ketuk huruf di awal kotak pena: pilih atau buat kotak pena yang berbeda (mis. Catatan, Presentasi), tombol S Pen, seberapa halus goresan, dan apakah kotak pena mendatar atau tegak. Tersinkron di semua perangkat.
+117	Pena
+118	Pena bolpoin, pena tinta, kaligrafi, kuas, spidol, pensil, stabilo, selotip (menutupi dan terbuka dengan sekali ketuk), penunjuk laser, laso, dan penghapus.
+119	"Hanya yang saya lewati" atau "Seluruh goresan": dipilih dengan mengetuk penghapus lagi. Hanya menghapus di lapisan yang dipilih.
+120	Beralih ke penghapus, laso, atau stabilo (kotak pena menampilkan alat yang aktif), atau urungkan atau kembali ke pena sebelumnya. Bekerja "selama ditekan" (meski ditekan sebelum menyentuh kertas) atau "tekan sekali / tekan lagi". Dipilih di kotak pena atau di Pengaturan → Pena dan tulisan, tempat juga ada kotak uji coba.
+121	Bentuk sempurna
+122	Gambar bentuk dan tahan pena diam: bentuknya menjadi garis, persegi panjang, segitiga, atau elips yang presisi. Lalu Anda bisa memindahkan sudut-sudutnya dan melihat sudut serta panjangnya.
+123	Gambar lingkaran di sekitar goresan dan objek: seleksi dimulai saat Anda menutup lingkaran (atau hampir). Yang tersentuh sebagian juga ikut terpilih (bisa diubah di Pengaturan → Pena dan tulisan). Lalu Anda bisa memindahkan, mengubah ukuran, memutar, mengganti warna, menyalin, menggandakan, menghapus, membaca teks, atau menautkan.
+124	Urungkan dan ulangi
+125	Panah di bilah; dengan gestur, ketuk dua jari = urungkan, tiga jari = ulangi (bisa diubah di Pengaturan).
+126	Halaman dan kertas
+127	Ukuran
+128	Halaman tanpa batas, A6–A3, B5, B4, Letter, Legal, persegi, presentasi 16:9 dan 4:3, atau khusus, tegak atau mendatar. Menulis di seperempat terakhir halaman terakhir akan menambah satu halaman.
+129	Kertas
+130	Polos, bergaris, kotak-kotak, titik-titik, milimeter, paranada, dan templat (Cornell, daftar tugas, kebiasaan, jadwal, hari, minggu, lapangan sepak bola, metode McKinsey dengan fakta / interpretasi / tindakan, Universitas Tokyo dengan garis titik-titik). Warna kertas tidak berubah mengikuti tema.
+131	Bilah samping dengan gambar mini (tambah, pindahkan, gandakan, hapus) atau kisi semua halaman untuk mengurutkan dengan menyeret.
+132	Menambah ruang di kanan atau bawah untuk menulis melewati tepi kertas (berguna di samping PDF), di satu halaman atau semuanya.
+133	Tulis di lapisan terpisah yang bisa disembunyikan atau dibuat transparan, untuk seluruh catatan atau satu halaman.
+134	Dengan dua jari: zoom tetap berpusat di antara jari dan mengikutinya saat digeser; saat zoom, tulisan tetap terlihat dan kembali tajam begitu jari diangkat. Dari persentase di bilah: 10% hingga 1600%, favorit, dan kunci zoom.
+135	Alat
+136	Alat yang paling sering dipakai ada di bilah; semua lainnya di "Lainnya" (⋯), dikelompokkan. Apa yang ada di bilah dan di mana (atas, bawah, samping) dipilih di Pengaturan → Bilah alat, per perangkat.
+137	Kaca pembesar di bilah: ketik yang Anda perlukan (mis. "penggaris", "grafik", "penghapus", "tanda tangan") dan langsung terbuka, termasuk pena.
+138	Alat Tautan: situs, video, atau catatan lain, dalam empat tampilan: pratinjau (judul, ringkasan, dan gambar, seperti Wikipedia), tombol, tautan pendek, atau alamat lengkap.
+139	Dengan 1, 2, atau 4 kuadran. Kosong, untuk menggambar fungsi dengan tangan, atau dengan tabel nilai x dan y yang menjadi titik (bisa juga disambung garis); tombol Data membuka lagi tabelnya dan "Sesuaikan sumbu dengan data" mengatur skalanya. Anda selalu bisa menulis di atasnya dengan pena.
