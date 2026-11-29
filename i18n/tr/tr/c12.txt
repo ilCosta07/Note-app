@@ -1,0 +1,4 @@
+0	1 alt klasör
+1	{0} alt klasör
+2	 ve 
+3	İçindekiler ({0}) {1} taşınır: hiçbir not silinmez.

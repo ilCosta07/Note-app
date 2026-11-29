@@ -1,0 +1,140 @@
+0	İmzanı bir kez çizersin (Ayarlar → Kalem ve yazı bölümünde de) ve sonra tek dokunuşla notlara ve PDF'lere koyarsın; taşıyıp boyutunu değiştirebilmen için zaten seçili gelir.
+1	Notun vurgulanan tüm bölümleri tek bir listede, renge göre filtrelenebilir; PDF'lerde vurgulanan metni de gösterir. Sayfasına gitmek için bir bölüme dokun.
+2	Cetvel, gönye ve iletki
+3	Diğer → Ölçüm bölümünde. Parmağınla taşı, yuvarlak düğmeyle döndür; kalem düz çizgiler, kesin açılar ve yaylar için kenarlar boyunca kayar. Gönye ok düğmesiyle 45°'den 30/60°'ye geçer.
+4	Yapışkan notlar, çıkartmalar, kendi resimlerin, sitelere veya videolara bağlantılar, bir sayfaya bağlantı ve yapıştırma.
+5	Alttaki bir kutuya büyük yaz, çizgi sayfada küçük olarak yer alır; kutu kendiliğinden ilerler.
+6	Çubuklar olmadan yalnızca sayfaları gösterir.
+7	Pomodoro, odaklanma veya adımları ve adları olan kendi dizilerin; not değiştirsen de üstte görünür kalır.
+8	Metin, PDF ve bağlantılar
+9	Bloklar
+10	Notun sonunda: metin, yapılacaklar listesi, el yazısı, bağlantı, tablo, kod ve kaydedilmiş web sayfası. Kodda dilin adına dokunarak onu ararsın (30'dan fazla, gruplara ayrılmış, son kullanılanlar üstte); uzun satırlar kaydırılır.
+11	Biçimlendirilmiş metin
+12	Metin yazarken bir çubuk belirir: yazı tipi (standart, çok okunaklı, yuvarlak, kitap, zarif, el yazısı, daktilo), boyut, kalın, italik, altı çizili, üstü çizili, renkler, fosforlu kalem, hizalama (sol, orta, sağ, iki yana) ve listeler. Başlangıç yazı tipi ve boyutu Ayarlar → Görünüm bölümünden seçilir.
+13	İçe aktarılan sayfaların üzerine yaz; PDF metni aranabilir ve kementle seçip Metin'e dokunarak kopyalanabilir.
+14	“Kayan pencere” aracı (Diğer içinde veya bir bağlantıya dokun): bir YouTube, Vimeo veya Dailymotion videosu, bir site ya da cihazdaki bir video veya ses, sen yazarken notun üstünde küçük bir pencerede kalır. Çubuğundan taşır, köşesinden büyütür, bir şerite küçültürsün. Hiçbir şey indirilmez. Bir site boş kalırsa kitaplı düğme okuma sürümünü gösterir. Bağlantıların bunun yerine tarayıcıda açılmasını seçebilirsin.
+15	Çubuktaki çizgili düğme (PDF veya e-kitap içeren notlarda görünür): parmağını ya da kalemi metnin üzerinde gezdir; istediğin renkte vurgulamak, altını veya üstünü çizmek, kopyalamak ya da yapışkan nota koymak için küçük bir çubuk belirir. İşaretler metin satırlarına kendiliğinden hizalanır. Yazmaya dönmek için düğmeye yeniden dokun (veya bir kalem seç).
+16	El yazısından ve fotoğraflardan metin
+17	Kement → Metin ile el yazısını (Android) veya bir resmin metnini okur ve nota eklersin.
+18	Kement → Bağla ile o bölüme bir bağlantı veya bağlantılı bir alıntı kopyalarsın; Ekle üzerinden başka bir nota yapıştır. Geri bağlantılar da oluşur.
+19	Dışa aktarma ve koruma
+20	Nottaki paylaş simgesi: notun tamamının PDF'si (gerçek boyutta), resim olarak sayfa, Word, web sayfası, Markdown veya düz metin. PDF, Word ve web sayfası yazı tiplerini, renkleri, kalın, italik, altı çizili, üstü çizili, vurguları, hizalamayı ve listeleri korur.
+21	⋯ menüsü → Sürüm geçmişi: sen çalışırken uygulama 10 dakikada bir kopya tutar (son 30) ve geri dönebilirsin.
+22	PIN, şifre veya desenle (parmak iziyle de) korunan gizli notlar, istersen şifrelenmiş. Ayarlar → Güvenlik bölümünden yapılandırılır.
+23	Eşitleme ve yedekleme
+24	Bir hesapla notlar telefonda, tablette ve bilgisayarda aynıdır. Ayrıca cihaza otomatik yedekler kaydedebilir veya her şeyi bir dosyaya aktarabilirsin.
+25	Uygulamayı ödünç vermek
+26	Bir arkadaşın uygulamayı kendi hesabıyla kullanabilir: notlar ayrı kalır ama uygulamanın sunucusunda yer kaplar. Alternatif olarak Ayarlar → Hesap → “Kendi sunucunu kullan” bölümünde, üç adımı izleyerek onun ücretsiz Supabase projesini bağla (kurulum betiği tek dokunuşla kopyalanır). Hesap olmadan da uygulama çalışır, yalnızca o cihazda.
+27	Android uygulamasında elle yazdıkların arka planda okunur ve not aramasıyla, bilgisayardan da bulunur. İlk seferde tanıyıcı indirilir (yaklaşık 20 MB). Ayarlar → Kalem ve yazı bölümünde durumunu görür, deneyebilir ve tüm notları yeniden okutabilirsin.
+28	Görünüm ve ayarlar
+29	Temalar
+30	Temel tema gri tonlardadır. Nötr temalar (açık, koyu, beyaz, grafit, siyah, yüksek kontrast) ve renkli temalar var; bir de “Senin teman”: seçiciyle veya onaltılık kodla arka planın, panellerin, metnin, düğmelerin ve simgelerin rengini seç.
+31	Renkleri dört şiddette daha sıcak yapar, istersen yalnızca akşamları (20–7). Notları değiştirmez.
+32	Uygulamayı her gün ilk açtığında, ders çalışmayla ilgili kısa bir söz. Ayarlar → Görünüm bölümünden kapatılır.
+33	Özelleştir, Verilerin ve Yardım olarak bölünmüş; bir seçeneği hemen bulmak için üstte arama var. Daha az kullanılan seçenekler “Diğer seçenekler” altında toplanmıştır.
+34	dosya geçerli bir PDF'ye benzemiyor
+35	Metin okunuyor… {0}/{1}
+36	Katman 1
+37	Tükenmez kalem
+38	Bant (kapat ve aç)
+39	Lazer işaretçi
+40	Kement (seç)
+41	Silgiye geç
+42	Kemente geç
+43	Fosforlu kaleme geç
+44	Son işlemi geri al
+45	Önceki araca dön
+46	Ders notları
+47	Sunumlar
+48	Sayfa {0}/{1}…
+49	Slayt {0}/{1}…
+50	dosyada sayfa bulunamadı
+51	Düz renk
+52	Çizgiler
+53	Puantiye
+54	Kareler
+55	Gün batımı
+56	Okyanus
+57	Orman
+58	Kâğıt
+59	Gece
+60	Deri
+61	Boş
+62	Noktalı
+63	Milimetrik
+64	Porte
+65	Cornell
+66	Yapılacaklar
+67	Alışkanlıklar
+68	Ders programı
+69	Günlük plan
+70	Hafta
+71	Futbol sahası
+72	McKinsey yöntemi
+73	Tokyo Üniversitesi
+74	Fildişi
+75	Şeftali
+76	Leylak
+77	Açık mavi
+78	Nane
+79	Açık gri
+80	Koyu gri
+81	Gece mavisi
+82	Kara tahta
+83	Bordo
+84	5 mm kareli
+85	4 mm kareli (küçük)
+86	10 mm kareli (büyük)
+87	Kenar boşluklu 8 mm çizgili
+88	5 mm noktalı
+89	Siyah üzerine kareli
+90	Tokyo Üniversitesi (noktalı satırlar)
+91	Sonsuz sayfa
+92	A6
+93	A5
+94	A4
+95	A3
+96	B5
+97	B4
+98	Letter
+99	Legal
+100	Executive
+101	Tabloid
+102	Kare
+103	Sunum 16:9
+104	Sunum 4:3
+105	Özel
+106	Adım adım: bugün de önemli.
+107	Mükemmel olman gerekmiyor, istikrarlı olman gerekiyor.
+108	Bugün çalıştığın şey, yarınki kendine bir hediyedir.
+109	Yirmi beş dakikalık odaklanma, üç saatlik dağınıklıktan daha değerlidir.
+110	Anlaşılan her sayfa kalıcı bir sayfadır.
+111	Hatalar gerçekten öğrenmenin yoludur.
+112	En zorundan başla: gerisi kolay görünecek.
+113	Motivasyon başlatır, alışkanlık devam ettirir.
+114	Kendi kelimelerinle anlat: anlamanın en iyi yolu bu.
+115	İyi verilmiş bir mola da çalışmanın parçasıdır.
+116	Kendini başkalarıyla değil, dünkü kendinle kıyasla.
+117	Her gün küçük ilerlemeler büyük sonuçlar doğurur.
+118	Bir şey imkânsız görünüyorsa onu daha küçük parçalara böl.
+119	Bugün tekrar etmek, yarın daha az unutmaktır.
+120	Merak, öğrenmenin en iyi motorudur.
+121	Yarınki kendinin sana teşekkür edeceği şeyi bugün yap.
+122	Tek bir şeye odaklan: beynin sana teşekkür eder.
+123	Öğrenmek bir kabı doldurmak değil, bir ateşi yakmaktır.
+124	Soru soran iki kat öğrenir.
+125	Çiz, şema yap, boya: hafıza resimleri sever.
+126	İlerlemenin sırrı başlamaktır.
+127	On dakika bile hiç yoktan iyidir.
+128	Her uzman bir zamanlar acemiydi.
+129	Bugünkü emeğe güven: sonuçlar gelecek.
+130	Telefonu yarım saat kenara koy: farkı göreceksin.
+131	İyi uyumak hazırlığın bir parçasıdır.
+132	Anlamak ezberlemekten iyidir.
+133	Bugünün emeği, yarın sınavdaki güvendir.
+134	Notlarını bir arkadaşına anlatacakmış gibi yeniden oku.
+135	Küçük zaferleri de kutla.
+136	Uygulamadan her çıktığında
+137	30 saniye sonra
+138	1 dakika sonra
+139	5 dakika sonra

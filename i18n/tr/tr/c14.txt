@@ -1,0 +1,2 @@
+0	Projede {0} bölümünü aç, aşağıdaki betiği yapıştır ve {1} düğmesine bas.
+1	{0} bölümünde proje adresini ve {1} anahtarını kopyala, sonra buraya yapıştır.

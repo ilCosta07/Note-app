@@ -1,4 +1,4 @@
-0	Debuxas a sinatura unha vez (tamén en Axustes → Lapis e escritura) e despois pos a sinatura cun toque en notas e PDF, xa seleccionada para movela e cambiarlle o tamaño.
+0	Debuxas a sinatura unha vez (tamén en Axustes → Lapis e escritura) e despois pola cun toque en notas e PDF, xa seleccionada para movela e cambiarlle o tamaño.
 1	Todos os pasaxes resaltados da nota nunha lista, filtrables por cor; nos PDF tamén amosa o texto resaltado. Toca un pasaxe para ir á súa páxina.
 2	Regra, escuadra e transportador
 3	En Máis → Medir. Móveos co dedo, xíraos co botón redondo; o lapis esvara ao longo dos bordos para liñas rectas, ángulos precisos e arcos. A escuadra pasa de 45° a 30/60° co botón das frechas.
