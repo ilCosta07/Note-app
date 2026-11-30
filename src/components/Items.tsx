@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, CircleAlert, CircleHelp, ListTodo, Star } from 'lucide-react';
+import { markInfo } from '../marks';
 import type { PageItem } from '../db';
 import { getFile } from '../files';
 import { stickerSrc } from '../stickers';
@@ -64,6 +66,7 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     if (it.linkStyle === 'short') return <div className="item link-short" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><a href={it.url ?? '#'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); open(e); }}>{it.text}</a></div>;
     return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? $t("Collegamento")} url={it.url} target={it.target} /></div>;
   }
+  if (it.type === 'mark') return <MarkItem it={it} scale={scale} />;
   if (it.type === 'table' && it.rows) {
     // Text grows with the page zoom, like handwriting.
     return (
@@ -81,4 +84,28 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
   }
   const src = it.type === 'sticker' ? stickerSrc(it.sticker) : url;
   return src ? <img className="item" style={style} src={src} alt="" draggable={false} decoding="async" /> : <div className="item loading" style={style} />;
+}
+
+/** A reminder mark: a small round icon, always the same size on screen; drag it to move it, tap to open it. */
+function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
+  const info = markInfo(it.mark);
+  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const [off, setOff] = useState<[number, number]>([0, 0]);
+  const cx = (it.x + it.w / 2) * scale, cy = (it.y + it.h / 2) * scale;
+  const Icon = it.mark === 'important' ? Star : it.mark === 'question' ? CircleHelp : it.mark === 'missing' ? CircleAlert : ListTodo;
+  return (
+    <button className={it.done ? 'mark-item done' : 'mark-item'} data-mark={it.id} style={{ left: cx + off[0], top: cy + off[1], background: info.color }}
+      title={it.text || info.label} aria-label={`${info.label}: ${it.text ?? ''}`}
+      onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, ox: 0, oy: 0, moved: false }; }}
+      onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > 6) d.moved = true; if (d.moved) setOff([dx, dy]); }}
+      onPointerUp={(e) => {
+        const d = drag.current; drag.current = null; setOff([0, 0]);
+        if (!d) return;
+        if (d.moved) dispatchEvent(new CustomEvent('mark-move', { detail: { id: it.id, dx: (e.clientX - d.x) / scale, dy: (e.clientY - d.y) / scale } }));
+        else dispatchEvent(new CustomEvent('mark-open', { detail: it.id }));
+      }}>
+      <Icon size={16} strokeWidth={2.2} />
+      {it.done && <Check className="mark-done" size={11} strokeWidth={3} />}
+    </button>
+  );
 }

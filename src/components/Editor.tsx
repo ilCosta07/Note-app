@@ -1,3 +1,5 @@
+import MarksList from './MarksList';
+import { openMarks } from '../marks';
 import RichText from './RichText';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
@@ -5,7 +7,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -44,7 +46,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [calc, setCalc] = useState(false);
-  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
+  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -434,6 +436,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
             {!(currentInk && !side) && <button onClick={() => { setPanel('none'); setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>}
             <button className="danger" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
@@ -448,6 +451,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         </div>
       )}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
+      {panel === 'marks' && <MarksList note={note} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
+        update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });
+      }} />}
       {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={(v) => { flush(); setNote({ ...v }); pending.current = { ...v }; flush(); setPanel('none'); }} />}
       {panel === 'move' && <MoveSheet note={note} onMove={(folder) => { update({ folder }); setPanel('none'); }} onClose={() => setPanel('none')} />}
       {panel === 'export' && (

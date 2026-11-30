@@ -16,6 +16,7 @@ import { getShapePref } from '../shapeprefs';
 import { Calculator, Table2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
+import MarkPopover from './MarkPopover';
 import { textSelOn, useTextSel } from '../textsel';
 import TextMarkBar, { type MarkKind } from './TextMarkBar';
 import { getFile } from '../files';
@@ -400,6 +401,24 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => clearTimeout(tableTimer.current), []);
   const [tableEdit, setTableEdit] = useState<PageItem | null>(null);
+  // ---- reminder marks: dragged and opened from the mark itself ----
+  const [markOpen, setMarkOpen] = useState<string | null>(null);
+  useEffect(() => {
+    const mine = (id: string) => (props.current.page.items ?? []).some((i) => i.id === id);
+    const move = (e: Event) => {
+      const { id, dx, dy } = (e as CustomEvent).detail as { id: string; dx: number; dy: number };
+      if (!mine(id)) return;
+      const pg = props.current.page;
+      onChange({ ...pg, items: (pg.items ?? []).map((i) => (i.id === id ? { ...i, x: i.x + dx, y: i.y + dy } : i)) }, pg.strokes);
+    };
+    const open = (e: Event) => { const id = (e as CustomEvent).detail as string; if (mine(id)) setMarkOpen(id); };
+    addEventListener('mark-move', move); addEventListener('mark-open', open);
+    return () => { removeEventListener('mark-move', move); removeEventListener('mark-open', open); };
+  }, []);
+  const updateMark = (id: string, patch: Partial<PageItem> | null) => {
+    const pg = props.current.page;
+    onChange({ ...pg, items: patch ? (pg.items ?? []).map((i) => (i.id === id ? { ...i, ...patch } : i)) : (pg.items ?? []).filter((i) => i.id !== id) }, pg.strokes);
+  };
   const makeTable = () => {
     const t = tableSpot;
     if (!t) return;
@@ -850,7 +869,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         for (let i = 0; i < 12 && (pg.items ?? []).some((o) => Math.abs(o.x + o.w / 2 - (x + w / 2)) < 30 && Math.abs(o.y + o.h / 2 - (y + h / 2)) < Math.max(24, Math.min(o.h, h) * 0.6)); i++) { x += 24; y += Math.min(h, 60) + 10; }
         const it = { ...d.item, x, y };
         onChange({ ...pg, items: [...(pg.items ?? []), it] }, pg.strokes);
-        setSel({ strokes: [], items: [it] });
+        if (it.type === 'mark') setMarkOpen(it.text ? null : it.id); // a new empty mark opens to write in it
+        else setSel({ strokes: [], items: [it] });
       }
     };
     addEventListener('ink-insert', onIns);
@@ -938,6 +958,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
+      {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
+        <MarkPopover item={it} scale={scale} pageW={cssW} onChange={(p) => updateMark(it.id, p)} onDelete={() => { updateMark(it.id, null); setMarkOpen(null); }} onClose={() => setMarkOpen(null)} />
+      ) : null; })()}
       {tableEdit && (
         <TableEditor item={tableEdit} onClose={() => setTableEdit(null)}
           onSave={(it) => { const pg = props.current.page; onChange({ ...pg, items: (pg.items ?? []).map((x) => (x.id === it.id ? it : x)) }, pg.strokes); setSel(null); }}

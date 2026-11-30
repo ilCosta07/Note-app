@@ -1221,3 +1221,23 @@ button.shape-label:disabled { cursor: default; }
 .te-grid { display: grid; gap: 4px; max-height: 50vh; overflow: auto; margin-bottom: 8px; }
 .te-grid input { min-width: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; text-align: center; }
 .te-grid input.head { font-weight: 600; background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
+/* Reminder marks: always the same size on screen, centred on their spot. */
+.mark-item { position: absolute; z-index: 4; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; border: 2px solid #fff; color: #fff; display: grid; place-items: center; padding: 0; pointer-events: auto; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); touch-action: none; }
+.mark-item.done { opacity: 0.45; }
+.mark-item .mark-done { position: absolute; right: -4px; bottom: -4px; background: #2e7d32; border-radius: 50%; padding: 1px; color: #fff; }
+.mark-pop { position: absolute; z-index: 6; width: min(300px, 86vw); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.22); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.mark-pop textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; background: var(--bg, transparent); color: var(--text); }
+.mark-kinds { display: flex; gap: 4px; flex-wrap: wrap; }
+.mark-kinds button { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.mark-kinds button.on { border-color: var(--text); font-weight: 600; }
+.mark-kinds i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.ins-marks button { padding: 8px 12px; font-size: 14px; }
+.menu-count { margin-left: auto; background: #f57c00; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 700; }
+.marks-list .ml-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.marks-list .ml-row.done b { text-decoration: line-through; opacity: 0.55; }
+.ml-check { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--border); background: transparent; display: grid; place-items: center; color: #2e7d32; flex: none; }
+.ml-main { flex: 1; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--text); text-align: start; padding: 4px; font: inherit; cursor: pointer; }
+.ml-main span:last-child { display: flex; flex-direction: column; }
+.ml-main small { color: var(--muted); }
+.ml-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.mark-badge { display: inline-flex; align-items: center; gap: 3px; background: #f57c00; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 700; }

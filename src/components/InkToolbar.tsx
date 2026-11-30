@@ -1,3 +1,4 @@
+import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
 import { SHAPE_GROUPS, shapeIconPath, shapeLabel, type ShapeId } from '../shapes';
 import { Capacitor } from '@capacitor/core';
@@ -780,6 +781,12 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
+      <p className="panel-label">{$t("Promemoria")}</p>
+      <div className="mark-kinds ins-marks">
+        {MARK_KINDS.map((k) => (
+          <button key={k.id} onClick={() => send({ item: { id: id(), type: 'mark', mark: k.id, text: '', x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE } })}><i style={{ background: k.color }} /> {k.label}</button>
+        ))}
+      </div>
       <p className="panel-label">{$t("Post-it")}</p>
       <div className="sw-row">
         {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label={$t("Post-it")}
