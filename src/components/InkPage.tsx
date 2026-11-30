@@ -126,6 +126,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
     c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
+    // Low-latency drawing only for the line being drawn: on the other canvases it could show a half-drawn
+    // frame (the page cleared but not yet redrawn), which made the writing blink.
     const ctx = c.getContext('2d', { desynchronized: true })!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -170,9 +172,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     });
     cancelPdf.current = () => { stop(); off.width = 0; off.height = 0; };
   };
+  const renderBuf = useRef<HTMLCanvasElement | null>(null);
   /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
   const freeCanvases = (all = false) => {
-    for (const c of [base.current, live.current, pdf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    for (const c of [base.current, live.current, pdf.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
     liveUsed.current = false;
     if (pdf.current) pdf.current.style.visibility = 'hidden';
   };
@@ -189,9 +192,23 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!reg || !base.current) return;
     // A page with nothing written on it (most slides) needs no ink canvas at all.
     if (!strokes.length) { if (base.current.width > 0) { base.current.width = 0; base.current.height = 0; base.current.style.width = '0px'; } return; }
-    const ctx = place(base.current, reg);
+    // Drawn on a hidden canvas first, then copied over in one go: the screen never shows the page cleared
+    // but not yet redrawn (with low-latency canvases that showed as writing that blinked).
+    const buf = (renderBuf.current ??= document.createElement('canvas'));
+    const ctx = place(buf, reg);
     drawAll(ctx, strokes, props.current.auto, props.current.layers, view());
+    const c = base.current;
+    if (c.width !== buf.width || c.height !== buf.height) { c.width = buf.width; c.height = buf.height; }
+    c.style.left = buf.style.left; c.style.top = buf.style.top; c.style.width = buf.style.width; c.style.height = buf.style.height;
+    const out = c.getContext('2d', { desynchronized: true })!;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalCompositeOperation = 'copy';
+    out.drawImage(buf, 0, 0);
+    out.globalCompositeOperation = 'source-over';
+    // The hidden copy stays only on the page being written on (it is as big as the page).
+    if (!liveUsed.current) { buf.width = 0; buf.height = 0; }
   };
+
   // The canvas for the line being drawn is as big as the screen: it is made only on the page you write on
   // (first touch), not on every page that scrolls by.
   const liveUsed = useRef(false);
@@ -301,7 +318,27 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
 
   const layersKey = JSON.stringify(layers);
-  useLayoutEffect(() => { update(true); }, [page.strokes, width, height, scale, auto, layersKey]);
+  // What the page was last drawn with: when only new strokes were added (the usual case while writing),
+  // just those are drawn on top — not the whole page again, and not the PDF under it.
+  const drawn = useRef<{ strokes: Stroke[]; key: string } | null>(null);
+  useLayoutEffect(() => {
+    const key = `${width}|${height}|${scale}|${auto}|${layersKey}`;
+    const prev = drawn.current;
+    drawn.current = { strokes: page.strokes, key };
+    const reg = region.current, b = base.current;
+    if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
+      const a = prev.strokes, n = page.strokes;
+      const appended = a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && b.width > 0 && !(play.replay && play.rec);
+      if (appended) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const ctx = b.getContext('2d')!;
+        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
+        drawAll(ctx, n.slice(a.length), props.current.auto, props.current.layers, view());
+      } else render();
+      return;
+    }
+    update(true);
+  }, [page.strokes, width, height, scale, auto, layersKey]);
   // Playing a recording: redraw only when what is "already written" changes, and follow the writing.
   useEffect(() => {
     let last = '';
@@ -627,8 +664,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => { el.removeEventListener('touchstart', onTouch); el.removeEventListener('touchmove', onTouch); };
   }, []);
 
+  // While a line is drawn the page does not move: its position is read once per line, not at every point.
+  const rectCache = useRef<{ r: DOMRect; at: number } | null>(null);
   const toPage = (e: PointerEvent | React.PointerEvent) => {
-    const r = sheet.current!.getBoundingClientRect();
+    const now = performance.now();
+    let r = rectCache.current && active.current && now - rectCache.current.at < 250 ? rectCache.current.r : null;
+    if (!r) { r = sheet.current!.getBoundingClientRect(); rectCache.current = { r, at: now }; }
     return { x: (e.clientX - r.left) / props.current.scale, y: (e.clientY - r.top) / props.current.scale };
   };
   const pressure = (e: PointerEvent) => {
@@ -755,6 +796,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     render();
   };
 
+  const eraseRaf = useRef(0);
   const eraseAt = (x: number, y: number) => {
     const a = active.current!;
     const r = a.eraserR;
@@ -775,7 +817,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (pieces) { changed = true; left.push(...pieces); a.split = a.split ?? new Map(); a.split.set(s, pieces); } else left.push(s);
       }
     }
-    if (changed) { a.strokes = left; render(left); }
+    if (changed) {
+      a.strokes = left;
+      // One redraw per frame, however many pointer events arrive.
+      cancelAnimationFrame(eraseRaf.current);
+      eraseRaf.current = requestAnimationFrame(() => { if (active.current === a) render(a.strokes); });
+    }
     // Show the eraser outline.
     if (region.current && live.current) {
       const ctx = place(live.current, region.current);
@@ -785,12 +832,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
   };
 
+  // The line being drawn: the canvas is prepared once per line; at every move only the area around the line
+  // is cleared and the line drawn again (clearing the whole page-sized canvas each time was slow on tablets).
+  const liveBox = useRef<{ stroke: Stroke; box: [number, number, number, number]; n: number } | null>(null);
   const drawLive = () => {
-    if (!region.current || !live.current || !active.current?.stroke) return;
-    const ctx = place(live.current, region.current);
+    const a = active.current, reg = region.current, c = live.current;
+    if (!reg || !c || !a?.stroke) return;
+    const st = a.stroke, p = st.pts;
+    let lb = liveBox.current;
+    let ctx: CanvasRenderingContext2D;
+    if (!lb || lb.stroke !== st || st.shape) {
+      ctx = place(c, reg);
+      lb = liveBox.current = { stroke: st, box: [p[0], p[1], p[0], p[1]], n: 0 };
+    } else {
+      ctx = c.getContext('2d', { desynchronized: true })!;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), sc = props.current.scale;
+      const pad = st.size * 2 + 4, [x0, y0, x1, y1] = lb.box;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(Math.floor((x0 - pad) * sc * dpr - reg.x0 * dpr), Math.floor((y0 - pad) * sc * dpr - reg.y0 * dpr), Math.ceil((x1 - x0 + 2 * pad) * sc * dpr) + 2, Math.ceil((y1 - y0 + 2 * pad) * sc * dpr) + 2);
+      ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr, -reg.y0 * dpr);
+    }
+    // Grow the box with the points added since the last draw.
+    const b = lb.box;
+    for (let i = lb.n; i < p.length; i += 3) { if (p[i] < b[0]) b[0] = p[i]; if (p[i] > b[2]) b[2] = p[i]; if (p[i + 1] < b[1]) b[1] = p[i + 1]; if (p[i + 1] > b[3]) b[3] = p[i + 1]; }
+    lb.n = p.length;
     const l = props.current.layers.find((x) => x.id === props.current.activeLayer);
     ctx.globalAlpha = l?.opacity ?? 1;
-    drawStroke(ctx, active.current.stroke, props.current.auto);
+    drawStroke(ctx, st, props.current.auto);
+    ctx.globalAlpha = 1;
   };
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -1075,7 +1144,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       }
       return;
     }
-    clearLive();
+    // The line being drawn stays until the finished one is on the page (two frames later), so the writing
+    // never blinks between the two.
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!active.current) clearLive(); }));
     const pg = props.current.page;
     // A short tap with the pen on a figure or line: it can be adjusted again (no dot is left).
     if (a.mode === 'draw' && !a.shaped && a.stroke) {

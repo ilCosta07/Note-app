@@ -18,6 +18,14 @@ for pkg in ('sympy', 'mpmath'):
             if f.endswith('.py'): os.remove(os.path.join(root, f))
         for d in list(dirs):
             if d in ('__pycache__', 'tests'): shutil.rmtree(os.path.join(root, d)); dirs.remove(d)
+# Parts of SymPy the calculator never uses (about 1 MB less). Physics, vector, categories and codegen stay:
+# SymPy's own solvers and printers import pieces of them.
+for d in ('stats', 'crypto', 'diffgeom', 'liealgebras', 'unify', 'sandbox', 'benchmarks', 'parsing/latex', 'parsing/autolev',
+          'parsing/fortran', 'parsing/c', 'physics/quantum', 'physics/mechanics', 'physics/biomechanics',
+          'physics/continuum_mechanics', 'physics/control', 'physics/optics', 'physics/hep', 'physics/vector'):
+    shutil.rmtree(os.path.join(sp, 'sympy', d), ignore_errors=True)
+for f in ('parsing/maxima.pyc', 'parsing/mathematica.pyc', 'parsing/sym_expr.pyc'):
+    if os.path.exists(os.path.join(sp, 'sympy', f)): os.remove(os.path.join(sp, 'sympy', f))
 buf = io.BytesIO()
 with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for pkg in ('sympy', 'mpmath'):
