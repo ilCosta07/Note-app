@@ -44,6 +44,15 @@ export function textNote(text: string, subject?: string): Note {
 // ---- Android: shared to the app / widget buttons ----
 const ShareIn = registerPlugin<{ take(): Promise<{ data?: { action?: string; text?: string; subject?: string; path?: string; mime?: string; name?: string } }> }>('ShareIn');
 
+/** A document opened with the app (PDF, e-book, Word, PowerPoint) as a new note; null for other files. */
+export async function importFileNote(file: File): Promise<Note | null> {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.pdf') || file.type === 'application/pdf') return pdfNote(file, file.name);
+  if (/\.(epub|mobi|azw3?|prc|fb2)$/.test(lower)) { const { ebookNote } = await import('./ebook'); return ebookNote(file, () => {}); }
+  if (/\.(docx|pptx)$/.test(lower)) { const { importOffice } = await import('./officeimport'); return importOffice(file, () => {}); }
+  return null;
+}
+
 export async function takeShared(): Promise<Note | null> {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('ShareIn')) return null;
   const { data } = await ShareIn.take();
@@ -54,6 +63,11 @@ export async function takeShared(): Promise<Note | null> {
     const name = data.name ?? 'condiviso';
     if (data.mime === 'application/pdf' || /\.pdf$/i.test(name)) return pdfNote(blob, name);
     if (data.mime?.startsWith('image/')) return imageNote(blob, name);
+    // Opened with "Apri con": e-books, Word and PowerPoint become notes like from "Importa file".
+    const lower = name.toLowerCase();
+    const ext = /\.[a-z0-9]+$/.test(lower) ? '' : data.mime === 'application/epub+zip' ? '.epub' : /presentation/.test(data.mime ?? '') ? '.pptx' : /wordprocessing/.test(data.mime ?? '') ? '.docx' : '';
+    const n = await importFileNote(new File([blob], name + ext, { type: data.mime || blob.type })).catch(() => null);
+    if (n) return n;
   }
   if (data.text) return textNote(data.text, data.subject);
   return null;

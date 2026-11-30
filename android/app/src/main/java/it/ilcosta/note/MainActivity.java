@@ -37,18 +37,24 @@ public class MainActivity extends BridgeActivity {
             JSObject data = new JSObject();
             if ("it.ilcosta.note.NEW".equals(intent.getAction())) {
                 data.put("action", intent.getStringExtra("note_action"));
-            } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
-                String text = intent.getStringExtra(Intent.EXTRA_TEXT);
+            } else if (Intent.ACTION_SEND.equals(intent.getAction()) || Intent.ACTION_VIEW.equals(intent.getAction())) {
+                // SEND: shared from another app. VIEW: "Apri con" on a PDF (or e-book, Word, PowerPoint) file.
+                boolean view = Intent.ACTION_VIEW.equals(intent.getAction());
+                String text = view ? null : intent.getStringExtra(Intent.EXTRA_TEXT);
                 if (text != null) data.put("text", text);
-                String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                String subject = view ? null : intent.getStringExtra(Intent.EXTRA_SUBJECT);
                 if (subject != null) data.put("subject", subject);
-                Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                Uri uri = view ? intent.getData() : intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                if (view && uri == null) return;
                 if (uri != null) {
                     String type = getContentResolver().getType(uri);
                     String name = "condiviso";
                     try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
                         if (c != null && c.moveToFirst()) { int i = c.getColumnIndex(OpenableColumns.DISPLAY_NAME); if (i >= 0) name = c.getString(i); }
                     }
+                    catch (Exception ignoredName) { }
+                    if ("condiviso".equals(name) && uri.getLastPathSegment() != null) name = uri.getLastPathSegment();
+                    if (type == null && name.toLowerCase().endsWith(".pdf")) type = "application/pdf";
                     File dir = new File(getCacheDir(), "shared");
                     dir.mkdirs();
                     File out = new File(dir, System.currentTimeMillis() + "-" + name.replaceAll("[^A-Za-z0-9._-]", "_"));

@@ -133,6 +133,20 @@ export default function App() {
     };
     check();
     addEventListener('share-in', check);
+    // Windows app: files opened with it ("Apri con") become notes, like from "Importa file".
+    const desk = (window as unknown as { desktop?: { takeOpened?: () => Promise<{ name: string; data: Uint8Array }[]>; onOpened?: (cb: () => void) => void } }).desktop;
+    const openDesk = async () => {
+      const list = await desk?.takeOpened?.().catch(() => []) ?? [];
+      for (const f of list) {
+        const { importFileNote } = await import('./importers');
+        const n = await importFileNote(new File([f.data], f.name)).catch(() => null);
+        if (!n) continue;
+        const { saveNote } = await import('./db');
+        await saveNote(n);
+        go({ name: 'edit', id: n.id });
+      }
+    };
+    if (desk?.takeOpened) { void openDesk(); desk.onOpened?.(() => void openDesk()); }
     return () => removeEventListener('share-in', check);
   }, []);
   const [timerSheet, setTimerSheet] = useState(false);

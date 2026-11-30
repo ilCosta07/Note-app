@@ -77,7 +77,20 @@
     "nsis": {
       "artifactName": "Note-${version}-installazione.exe",
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "Documento PDF",
+        "role": "Viewer"
+      },
+      {
+        "ext": "epub",
+        "name": "E-book EPUB",
+        "role": "Viewer"
+      }
+    ]
   }
 }
