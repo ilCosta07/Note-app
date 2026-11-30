@@ -109,9 +109,10 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
                 {!found.length && <p className="muted small">{$t("Nessuna impostazione trovata.")}</p>}
               </nav>
             ) : (
-              [$t("Personalizza"), $t("I tuoi dati"), $t("Aiuto")].map((g) => (
+              // Groups are matched by their Italian id; the heading is shown in the app's language.
+              ([['Personalizza', $t("Personalizza")], ['I tuoi dati', $t("I tuoi dati")], ['Aiuto', $t("Aiuto")]] as const).map(([g, label]) => (
                 <nav key={g} className="set-menu">
-                  <p className="set-group">{g}</p>
+                  <p className="set-group">{label}</p>
                   {SECTIONS.filter((x) => x.group === g && (x.id !== 'sicurezza' || true)).map((x) => (
                     <button key={x.id} className="set-row" onClick={() => go({ name: 'settings', section: x.id })}>
                       <span className="set-ic">{x.icon}</span>
