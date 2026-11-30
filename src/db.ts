@@ -224,7 +224,7 @@ export function noteText(n: Note): string {
   return n.blocks
     .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label
       : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'web' ? b.title + ' ' + b.url
-      : b.type === 'ink' ? ((b as InkBlock).pages ?? []).map((p) => [p.text, p.hw, ...(p.items ?? []).map((i) => i.text ?? '')].filter(Boolean).join(' ')).join('\n') : ''))
+      : b.type === 'ink' ? [((b as InkBlock).pages ?? []).map((p) => [p.text, p.hw, ...(p.items ?? []).map((i) => i.text ?? '')].filter(Boolean).join(' ')).join('\n'), ...((b as InkBlock).audio ?? []).map((r) => (r.transcript ?? []).map((x) => x.text).join(' '))].filter(Boolean).join('\n') : ''))
     .join('\n');
 }
 

@@ -91,6 +91,15 @@
         "name": "E-book EPUB",
         "role": "Viewer"
       }
+    ],
+    "extraResources": [
+      {
+        "from": "desktop-bin/whisper",
+        "to": "whisper",
+        "filter": [
+          "**/*"
+        ]
+      }
     ]
   }
 }

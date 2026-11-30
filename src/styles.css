@@ -1257,3 +1257,16 @@ button.shape-label:disabled { cursor: default; }
 .rec-player .chip.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 .rec-player select { max-width: 160px; }
 .rec-player .rp-hint { margin: 0; font-size: 0.78em; opacity: 0.7; }
+.rec-player .rp-job { font-size: 0.85em; opacity: 0.85; }
+.rec-player .rp-job.err { color: #c0392b; opacity: 1; }
+.rec-player .rp-text { max-height: 30vh; overflow-y: auto; line-height: 1.5; font-size: 0.95em; padding: 4px 2px; border-top: 1px solid var(--border); position: relative; }
+.rec-player .rp-text span { cursor: pointer; border-radius: 4px; }
+.rec-player .rp-text span:hover { background: var(--hover, rgb(0 0 0 / 0.05)); }
+.rec-player .rp-text span.now { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.rec-player .rp-text span.later { opacity: 0.4; }
+.rec-player .rp-text small { opacity: 0.55; font-variant-numeric: tabular-nums; font-size: 0.75em; }
+.stt-model { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.stt-model .stt-pick { flex: 1; display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.stt-model .stt-pick small { display: block; opacity: 0.7; }
+.stt-words { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.rec-player .rp-sum pre { white-space: pre-wrap; font: inherit; margin: 0 0 6px; }

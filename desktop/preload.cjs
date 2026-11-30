@@ -7,4 +7,13 @@ contextBridge.exposeInMainWorld('desktop', {
   // Files opened with the app from Windows ("Apri con").
   takeOpened: () => ipcRenderer.invoke('opened-take'),
   onOpened: (cb) => ipcRenderer.on('opened-files', () => cb()),
+  // Speech to text (whisper.cpp, see whisper.cjs).
+  whisper: {
+    models: () => ipcRenderer.invoke('whisper-models'),
+    download: (id) => ipcRenderer.invoke('whisper-download', id),
+    remove: (id) => ipcRenderer.invoke('whisper-remove', id),
+    transcribe: (o) => ipcRenderer.invoke('whisper-transcribe', o),
+    cancel: () => ipcRenderer.invoke('whisper-cancel'),
+    onEvent: (cb) => { const f = (_e, d) => cb(d); ipcRenderer.on('whisper-event', f); return () => ipcRenderer.removeListener('whisper-event', f); },
+  },
 });

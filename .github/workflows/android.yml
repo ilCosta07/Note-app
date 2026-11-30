@@ -59,6 +59,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Speech to text: whisper.cpp 1.7.6 (as in Registratore Lezioni), built as a small program
+      # with the C++ runtime inside, plus the voice detector model.
+      - name: Build whisper.cpp
+        shell: bash
+        run: |
+          git clone -q https://github.com/ggml-org/whisper.cpp.git wsrc
+          git -C wsrc checkout -q a8d002cfd879315632a579e73f0148d06959de36
+          cmake -S wsrc -B wbuild -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DWHISPER_SDL2=OFF -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build wbuild --config Release -j 4 --target whisper-cli
+          mkdir -p desktop-bin/whisper
+          find wbuild -name whisper-cli.exe -exec cp {} desktop-bin/whisper/ \;
+          cp android/app/src/main/assets/whisper/ggml-silero-v5.1.2.bin desktop-bin/whisper/
+          ls -la desktop-bin/whisper
+          desktop-bin/whisper/whisper-cli.exe -h > /dev/null 2>&1 || desktop-bin/whisper/whisper-cli.exe --help | head -3
       - name: Build Windows app
         shell: bash
         run: npx electron-builder --win portable nsis --publish never --config.extraMetadata.version=${{ env.APP_VERSION }}.${{ github.run_number }}

@@ -3,7 +3,9 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2 } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus } from 'lucide-react';
+import { gemmaOnDevice, gemmaReady } from '../gemma';
+import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
 import { fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopRecording, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
 import { notify, confirmAsk } from '../dialogs';
@@ -45,12 +47,17 @@ export function useRecStart(noteId: string) {
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 
-export function Player({ recs, onDelete, onClose }: { recs: Recording[]; onDelete: (id: string) => void; onClose: () => void }) {
+export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }: { recs: Recording[]; noteId: string; noteTitle: string; onDelete: (id: string) => void; onSummary: (id: string, text: string) => void; onClose: () => void }) {
   const [cur, setCur] = useState(() => recs.find((r) => r.id === play.rec) ?? recs[recs.length - 1]);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [, tick] = useState(0);
   const [speed, setSpeed] = useState(1);
   const pendingSeek = useRef<number | null>(null);
+  const [showText, setShowText] = useState(() => { try { return localStorage.getItem('recShowText') !== '0'; } catch { return true; } });
+  const toggleText = () => setShowText((v) => { try { localStorage.setItem('recShowText', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
+  const textBox = useRef<HTMLDivElement>(null);
+  const [sum, setSum] = useState<{ id: string; p: number } | null>(null);
+  const [showSum, setShowSum] = useState(false);
   useEffect(() => onClock(() => tick((n) => n + 1)), []);
 
   // Load the chosen recording.
@@ -98,6 +105,35 @@ export function Player({ recs, onDelete, onClose }: { recs: Recording[]; onDelet
     return () => removeEventListener('rec-seek', f);
   }, [recs, cur?.id]);
 
+  const live = recs.find((r) => r.id === cur?.id) ?? cur;
+  const job = useTranscribeJob(live?.id);
+  const segs = live?.transcript ?? (job?.segs.length ? job.segs : undefined);
+  const curSeg = segs ? segAt(segs, play.t) : -1;
+  useEffect(() => {
+    if (!play.playing || curSeg < 0) return;
+    const el = textBox.current?.querySelector(`[data-i="${curSeg}"]`) as HTMLElement | null;
+    if (el && textBox.current) textBox.current.scrollTo({ top: el.offsetTop - textBox.current.clientHeight / 3, behavior: 'smooth' });
+  }, [curSeg]);
+  const startText = async () => {
+    if (!live) return;
+    if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
+    const b = await getFile(live.file);
+    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle });
+  };
+  const makeSummary = async () => {
+    if (!live || !segs) return;
+    if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale.")); return; }
+    const recId = live.id;
+    setSum({ id: recId, p: 0 });
+    try {
+      const { summarizeLesson } = await import('../lessonsummary');
+      const text = await summarizeLesson(segs, noteTitle, (p) => setSum({ id: recId, p }));
+      onSummary(recId, text);
+      setShowSum(true);
+    } catch (e) { notify($t("Riassunto non riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
+    finally { setSum(null); }
+  };
+  const seekText = (t: number) => { const el = audio.current; if (!el) return; el.currentTime = t / 1000; setClock({ t }); void el.play().catch(() => {}); };
   if (!cur) return null;
   const a = audio.current;
   const dur = a && isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 : cur.dur;
@@ -126,6 +162,42 @@ export function Player({ recs, onDelete, onClose }: { recs: Recording[]; onDelet
         )}
         <button className="icon" onClick={async () => { if (await confirmAsk($t("Eliminare questa registrazione? La scrittura resta."))) { onDelete(cur.id); } }} aria-label={$t("Elimina registrazione")}><Trash2 size={16} /></button>
       </div>
+      {sttEngine && (
+        <div className="rp-row">
+          {segs && <button className={`chip${showText ? ' on' : ''}`} onClick={toggleText}><FileText size={15} /> {$t("Testo")}</button>}
+          {job && job.phase !== 'done' && job.phase !== 'error' && (
+            <>
+              <span className="rp-job">{job.phase === 'upload' ? $t("Preparo l’audio…") : job.phase === 'decode' ? $t("Leggo l’audio… {0}%", [Math.round(job.p * 100)]) : $t("Trascrivo… {0}%", [Math.round(job.p * 100)])}</span>
+              <button className="chip" onClick={() => void cancelTranscription(live?.id)}>{$t("Interrompi")}</button>
+            </>
+          )}
+          {job?.phase === 'error' && <span className="rp-job err">{job.error}</span>}
+          {!segs && !job && <button className="chip" onClick={() => void startText()}><FileText size={15} /> {$t("Trascrivi")}</button>}
+          {segs && !job && (
+            <>
+              <button className="icon" title={$t("Copia il testo")} aria-label={$t("Copia il testo")} onClick={() => { void navigator.clipboard?.writeText(segs.map((x) => x.text).join(' ')); }}><Copy size={16} /></button>
+              {gemmaOnDevice && !live?.summary && <button className="chip" disabled={!!sum} onClick={() => void makeSummary()}><Sparkles size={15} /> {sum ? $t("Riassumo… {0}%", [Math.round(sum.p * 100)]) : $t("Riassunto")}</button>}
+              {live?.summary && <button className={`chip${showSum ? ' on' : ''}`} onClick={() => setShowSum((v) => !v)}><Sparkles size={15} /> {$t("Riassunto")}</button>}
+              <button className="icon" title={$t("Trascrivi di nuovo")} aria-label={$t("Trascrivi di nuovo")} onClick={() => void startText()}><RefreshCw size={16} /></button>
+            </>
+          )}
+        </div>
+      )}
+      {live?.summary && showSum && (
+        <div className="rp-text rp-sum">
+          <pre>{live.summary}</pre>
+          <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: live.summary } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
+        </div>
+      )}
+      {segs && showText && (
+        <div className="rp-text" ref={textBox}>
+          {segs.map((x, i) => (
+            <span key={i} data-i={i} className={i === curSeg ? 'now' : x.t0 > play.t && play.replay ? 'later' : ''} onClick={() => seekText(x.t0)}>
+              <small>{fmtTime(x.t0)}</small> {x.text}{' '}
+            </span>
+          ))}
+        </div>
+      )}
       <p className="rp-hint">{$t("Tocca con il dito quello che hai scritto per sentire quel momento.")}</p>
     </div>
   );

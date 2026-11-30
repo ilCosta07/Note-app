@@ -13,6 +13,10 @@ export interface Recording {
   start: number;
   dur: number;
   title?: string;
+  /** What was said, sentence by sentence, with its moment in the audio (speech to text on the device). */
+  transcript?: import('./transcribe').Segment[];
+  /** Summary of the lesson (Markdown), made with Gemma on the device. */
+  summary?: string;
 }
 
 type Listener = () => void;

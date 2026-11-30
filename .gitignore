@@ -8,3 +8,4 @@ android/.gradle
 !android/app/notes-signing.jks
 release
 public/cas/py
+desktop-bin/

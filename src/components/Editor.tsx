@@ -1,6 +1,8 @@
 import MarksList from './MarksList';
 import { Player, RecBar, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
+import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, type Segment } from '../transcribe';
+import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
 import RichText from './RichText';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -9,7 +11,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { AudioLines, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -66,6 +68,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     addEventListener('rec-follow', f);
     return () => removeEventListener('rec-follow', f);
   }, []);
+  // Text of a recording arriving from the transcriber: it goes into this note if it is open.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent<{ noteId: string; recId: string; segs: Segment[]; handled: boolean }>).detail;
+      if (d.noteId !== id) return;
+      d.handled = true;
+      update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === d.recId) ? b : { ...b, audio: b.audio.map((r) => (r.id === d.recId ? { ...r, transcript: d.segs } : r)) })) }));
+    };
+    addEventListener('transcript', f);
+    return () => removeEventListener('transcript', f);
+  }, [id]);
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [redo, setRedo] = useState<UndoEntry[]>([]);
@@ -412,6 +425,27 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     if (!first) return {};
     return { blocks: n.blocks.map((b) => (b.id !== first.id || b.type !== 'ink' ? b : { ...b, audio: [...(b.audio ?? []).filter((x) => x.id !== r.id), r] })) };
   });
+  const autoTranscribe = async (r: Recording) => {
+    if (!sttEngine || !sttAuto() || !(await modelReady())) return;
+    const blob = await getFile(r.file);
+    if (blob) transcribeLater({ recId: r.id, noteId: note.id, blob, prompt: note.title });
+  };
+  /** Audio or video from elsewhere (a lesson recorded with another app, a video call): into the note, with its text. */
+  const importAudio = () => {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.webm,.mp4,.mov,.mkv';
+    inp.onchange = async () => {
+      const f = inp.files?.[0];
+      if (!f) return;
+      const file = await addFile(f, f.type || 'application/octet-stream');
+      const dur = await new Promise<number>((res) => { const a = document.createElement(f.type.startsWith('video') ? 'video' : 'audio'); a.preload = 'metadata'; a.onloadedmetadata = () => { res(isFinite(a.duration) ? a.duration * 1000 : 0); URL.revokeObjectURL(a.src); }; a.onerror = () => res(0); a.src = URL.createObjectURL(f); });
+      const r: Recording = { id: Math.random().toString(36).slice(2, 10), file, mime: f.type, start: f.lastModified || Date.now(), dur: Math.round(dur), title: f.name.replace(/\.[^.]+$/, '') };
+      addRec(r);
+      setPlayer(true);
+      void autoTranscribe(r);
+    };
+    inp.click();
+  };
   const delRec = (rid: string) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((x) => x.id === rid) ? b : { ...b, audio: b.audio.filter((x) => x.id !== rid) })) }));
   // A recording cut short by the app closing: it is put back in its note.
   if (!recoveredRef.current) {
@@ -468,6 +502,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
             {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
             {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
@@ -571,8 +606,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
-      <RecBar onSaved={(r) => { addRec(r); setPlayer(true); }} />
-      {player && recs.length > 0 && <Player recs={recs} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
+      <RecBar onSaved={(r) => { addRec(r); setPlayer(true); void autoTranscribe(r); }} />
+      {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title} onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
       {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
