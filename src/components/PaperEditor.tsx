@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { PAGE_FORMATS, PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, paperStyle, type PageFormat, type PaperSpec } from '../paper';
+import { PAGE_FORMATS, PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, isTemplate, paperStyle, type PageFormat, type PaperSpec } from '../paper';
 import { $t, decSep } from '../i18n';
 
 /** Pick a sheet style: presets, pattern, spacing, colours. */
-export default function PaperEditor({ value, onChange }: { value: PaperSpec; onChange: (p: PaperSpec) => void }) {
+export default function PaperEditor({ value, onChange, compact }: { value: PaperSpec; onChange: (p: PaperSpec) => void; compact?: boolean }) {
   const kind = PAPER_KINDS.find((k) => k.id === value.kind)!;
   const set = (p: Partial<PaperSpec>) => onChange({ ...value, ...p });
   const [customBg, setCustomBg] = useState(PAPER_BGS.some((b) => b.color === value.bg) ? '' : value.bg);
 
   return (
     <div className="paper-editor">
-      <p className="panel-label">{$t("Modelli pronti")}</p>
+      {!compact && <><p className="panel-label">{$t("Modelli pronti")}</p>
       <div className="paper-presets">
         {PAPER_PRESETS.map((p) => (
           <button key={p.label} className={JSON.stringify(p.spec) === JSON.stringify(value) ? 'preset on' : 'preset'} onClick={() => onChange(p.spec)}>
@@ -18,11 +18,11 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
             <span>{p.label}</span>
           </button>
         ))}
-      </div>
+      </div></>}
 
       <p className="panel-label">{$t("Tipo di foglio")}</p>
       <div className="ink-row wrap">
-        {PAPER_KINDS.map((k) => (
+        {PAPER_KINDS.filter((k) => !compact || !isTemplate(k.id)).map((k) => (
           <button key={k.id} className={value.kind === k.id ? 'chip on' : 'chip'}
             onClick={() => set({ kind: k.id, spacing: k.spacings.includes(value.spacing) ? value.spacing : k.spacings[Math.min(1, k.spacings.length - 1)] ?? 5 })}>
             {k.label}
@@ -76,8 +76,8 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
           {$t("Margine rosso a sinistra")}</label>
       )}
 
-      <p className="panel-label">{$t("Anteprima")}</p>
-      <div className="paper-preview" style={paperStyle(value, 0.6)} />
+      {!compact && <><p className="panel-label">{$t("Anteprima")}</p>
+      <div className="paper-preview" style={paperStyle(value, 0.6)} /></>}
     </div>
   );
 }

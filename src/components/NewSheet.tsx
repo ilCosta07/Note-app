@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Check, RectangleHorizontal, RectangleVertical, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, FileText, PenLine, RectangleHorizontal, RectangleVertical, SlidersHorizontal } from 'lucide-react';
+import { TEMPLATES } from '../templates';
+import { createAgenda } from '../agenda';
+import { newNote, type Note } from '../db';
 import { PAGE_FORMATS, PAPER_PRESETS, getDefaultSheet, isTemplate, pageSize, paperLabel, paperStyle, setDefaultSheet, type PageFormat, type PaperSpec } from '../paper';
 import PaperEditor from './PaperEditor';
 import { $t, decSep } from '../i18n';
@@ -10,13 +13,18 @@ const same = (a: PaperSpec, b: PaperSpec) => JSON.stringify(a) === JSON.stringif
 const fmtMm = (v: number) => String(Math.round(v * 10) / 10).replace('.', decSep());
 
 /**
- * Full screen for a new handwritten note: one big live preview, page formats drawn to scale,
- * sheets shown as real thumbnails. Fine details (spacing, colours) stay one tap away.
+ * One screen for every new note. "A mano": a live preview, page formats drawn to scale, sheets and page
+ * models shown as real pictures, and the year planner. "Testo": an empty text note or a ready-made one.
+ * Fine details (spacing, colours) stay one tap away.
  */
-export default function NewSheet({ onClose, onCreate }: {
+export default function NewSheet({ onClose, onCreate, onCreateNote }: {
   onClose: () => void;
   onCreate: (paper: PaperSpec, format: PageFormat, landscape: boolean, custom?: { w: number; h: number }) => void;
+  onCreateNote: (n: Note) => void;
 }) {
+  const [tab, setTab] = useState<'ink' | 'text'>('ink');
+  const thisYear = new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0);
+  const [agenda, setAgenda] = useState<number | null>(null);
   const d = getDefaultSheet();
   const [paper, setPaper] = useState<PaperSpec>(d.paper);
   const [format, setFormat] = useState<PageFormat>(d.format);
@@ -38,33 +46,51 @@ export default function NewSheet({ onClose, onCreate }: {
 
   const sheets = PAPER_PRESETS.filter((p) => !isTemplate(p.spec.kind));
   const templates = PAPER_PRESETS.filter((p) => isTemplate(p.spec.kind));
-  const thumb = (spec: PaperSpec) => {
-    const k = 64 / size.h || 0.08;
-    const w = Math.min(96, Math.max(40, size.w * k));
-    return { width: w, height: 64, ...paperStyle(spec, spec.kind === 'millimeter' ? 0.9 : Math.max(0.12, k), { w: size.w, h: size.h }) };
+  // A whole page in small: page models need room to be read, plain sheets less.
+  const thumb = (spec: PaperSpec, tall = 64) => {
+    const k = tall / size.h || 0.08;
+    const w = Math.min(tall * 1.5, Math.max(tall * 0.6, size.w * k));
+    const kk = Math.min(w / size.w, tall / size.h);
+    return { width: size.w * kk, height: size.h * kk, ...paperStyle(spec, spec.kind === 'millimeter' ? 0.9 : Math.max(0.12, kk), { w: size.w, h: size.h }) };
   };
+  const pick = (spec: PaperSpec) => { setPaper(spec); setAgenda(null); };
   const fmtLabel = PAGE_FORMATS.find((f) => f.id === format)?.label ?? '';
   const create = () => {
+    if (agenda) { onCreateNote(createAgenda(agenda)); return; }
     const c = format === 'custom' ? custom : undefined;
     if (remember) setDefaultSheet({ paper, format, landscape, custom: c });
     onCreate(paper, format, landscape, c);
   };
 
   return (
-    <div className="newsheet" role="dialog" aria-modal="true" aria-label={$t("Nuova nota a mano")}>
+    <div className="newsheet" role="dialog" aria-modal="true" aria-label={$t("Nuova nota")}>
       <header className="bar">
         <button className="icon" onClick={onClose} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
-        <h1>{$t("Nuova nota a mano")}</h1>
-        <button className="btn primary ns-create-top" onClick={create}>{$t("Crea nota")}</button>
+        <h1>{$t("Nuova nota")}</h1>
+        {tab === 'ink' && <button className="btn primary ns-create-top" onClick={create}>{$t("Crea nota")}</button>}
       </header>
+      <div className="ns-tabs seg" role="tablist">
+        <button role="tab" aria-selected={tab === 'ink'} className={tab === 'ink' ? 'on' : ''} onClick={() => setTab('ink')}><PenLine size={17} /> {$t("A mano")}</button>
+        <button role="tab" aria-selected={tab === 'text'} className={tab === 'text' ? 'on' : ''} onClick={() => setTab('text')}><FileText size={17} /> {$t("Testo")}</button>
+      </div>
 
+      {tab === 'text' ? (
+        <div className="ns-body ns-text">
+          <div className="ns-list">
+            <button onClick={() => onCreateNote(newNote('text'))}><FileText size={22} /><span><b>{$t("Nota vuota")}</b><small>{$t("Testo, tabelle, codice e link")}</small></span></button>
+            {TEMPLATES.map((t) => <button key={t.id} onClick={() => onCreateNote(t.make())}><t.icon size={22} /><span><b>{t.label}</b></span></button>)}
+          </div>
+        </div>
+      ) : (
       <div className="ns-body">
         <div className="ns-preview">
-          <div className={infinite ? 'ns-page infinite' : 'ns-page'} style={{ width: pv.w, height: pv.h, ...paperStyle(paper, pv.k, { w: size.w, h: size.h }) }} />
-          <p className="ns-caption"><b>{fmtLabel}</b>{!infinite && <> · {landscape ? $t("Orizzontale") : $t("Verticale")}</>} · {paperLabel(paper)}</p>
+          {agenda ? (
+            <div className="ns-agenda-pv"><CalendarDays size={40} /><b>{$t("Agenda {0}", [agenda])}</b><small>{$t("Anno, mesi e settimane collegati")}</small></div>
+          ) : <div className={infinite ? 'ns-page infinite' : 'ns-page'} style={{ width: pv.w, height: pv.h, ...paperStyle(paper, pv.k, { w: size.w, h: size.h }) }} />}
+          {!agenda && <p className="ns-caption"><b>{fmtLabel}</b>{!infinite && <> · {landscape ? $t("Orizzontale") : $t("Verticale")}</>} · {paperLabel(paper)}</p>}
         </div>
 
-        <section className="ns-sec">
+        {!agenda && <section className="ns-sec">
           <h2>{$t("Formato pagina")}</h2>
           <div className="ns-formats">
             {(moreFmt ? [...MAIN_FORMATS, ...MORE_FORMATS] : MAIN_FORMATS).map((id) => {
@@ -102,39 +128,48 @@ export default function NewSheet({ onClose, onCreate }: {
             </div>
           )}
           <p className="muted small">{infinite ? $t("La pagina infinita non ha bordi: si allarga da sola in ogni direzione mentre scrivi.") : $t("Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.")}</p>
-        </section>
+        </section>}
 
         <section className="ns-sec">
           <h2>{$t("Foglio")}</h2>
           <div className="ns-papers">
             {sheets.map((p) => (
-              <button key={p.label} className={same(p.spec, paper) ? 'ns-paper on' : 'ns-paper'} aria-pressed={same(p.spec, paper)} onClick={() => setPaper(p.spec)}>
-                <span className="ns-thumb" style={thumb(p.spec)}>{same(p.spec, paper) && <Check size={16} className="ns-tick" />}</span>
+              <button key={p.label} className={!agenda && same(p.spec, paper) ? 'ns-paper on' : 'ns-paper'} aria-pressed={!agenda && same(p.spec, paper)} onClick={() => pick(p.spec)}>
+                <span className="ns-thumb" style={thumb(p.spec)}>{!agenda && same(p.spec, paper) && <Check size={16} className="ns-tick" />}</span>
                 <span>{p.label}</span>
               </button>
             ))}
           </div>
           <h2>{$t("Modelli di pagina")}</h2>
-          <div className="ns-papers">
+          <div className="ns-papers ns-models">
             {templates.map((p) => (
-              <button key={p.label} className={same(p.spec, paper) ? 'ns-paper on' : 'ns-paper'} aria-pressed={same(p.spec, paper)} onClick={() => setPaper(p.spec)}>
-                <span className="ns-thumb" style={thumb(p.spec)}>{same(p.spec, paper) && <Check size={16} className="ns-tick" />}</span>
+              <button key={p.label} className={!agenda && same(p.spec, paper) ? 'ns-paper on' : 'ns-paper'} aria-pressed={!agenda && same(p.spec, paper)} onClick={() => pick(p.spec)}>
+                <span className="ns-thumb" style={thumb(p.spec, 124)}>{!agenda && same(p.spec, paper) && <Check size={16} className="ns-tick" />}</span>
                 <span>{p.label}</span>
               </button>
             ))}
+            <button className={agenda ? 'ns-paper on' : 'ns-paper'} aria-pressed={!!agenda} onClick={() => setAgenda(agenda ?? thisYear)}>
+              <span className="ns-thumb ns-agenda-thumb"><CalendarDays size={34} />{agenda && <Check size={16} className="ns-tick" />}</span>
+              <span>{$t("Agenda dell’anno")}</span>
+            </button>
           </div>
+          {agenda && (
+            <label className="mp-opt ns-year"><span>{$t("Anno")}</span>
+              <input type="number" min={1901} max={2199} value={agenda} onChange={(e) => { const y = parseInt(e.target.value); if (y > 1900 && y < 2200) setAgenda(y); }} /></label>
+          )}
           <button className={details ? 'set-sub theme-more-btn ns-more open' : 'set-sub theme-more-btn ns-more'} aria-expanded={details} onClick={() => setDetails(!details)}>
             <SlidersHorizontal size={16} /> {$t("Personalizza righe, quadretti e colori")}
           </button>
-          {details && <div className="ns-details"><PaperEditor value={paper} onChange={setPaper} /></div>}
+          {details && <div className="ns-details"><PaperEditor value={paper} onChange={pick} compact /></div>}
         </section>
 
-        <label className="opt ns-remember">
+        {!agenda && <label className="opt ns-remember">
           <span className="opt-l"><span>{$t("Usa anche per la Nota rapida")}</span><small>{$t("La Nota rapida userà questo formato e questo foglio")}</small></span>
           <input type="checkbox" className="switch" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-        </label>
+        </label>}
       </div>
-      <div className="ns-foot"><button className="btn primary" onClick={create}>{$t("Crea nota")}</button></div>
+      )}
+      {tab === 'ink' && <div className="ns-foot"><button className="btn primary" onClick={create}>{$t("Crea nota")}</button></div>}
     </div>
   );
 }

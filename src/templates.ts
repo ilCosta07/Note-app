@@ -33,14 +33,6 @@ export const TEMPLATES: { id: string; icon: LucideIcon; label: string; make: () 
       ]) }),
   },
   {
-    id: 'mckinsey', icon: Briefcase, label: $t("Metodo McKinsey"),
-    make: () => ({ ...newNote(), title: $t("Analisi — {0}", [today()]), tags: ['studio'], blocks: [newInkBlock({ kind: 'mckinsey', spacing: 8, bg: '#ffffff', line: 'auto', margin: false })] }),
-  },
-  {
-    id: 'todai', icon: NotebookPen, label: $t("Quaderno Università di Tokyo"),
-    make: () => ({ ...newNote(), title: $t("Lezione — {0}", [today()]), tags: ['studio'], blocks: [newInkBlock({ kind: 'todai', spacing: 7, bg: '#ffffff', line: 'auto', margin: false })] }),
-  },
-  {
     id: 'appunti', icon: GraduationCap, label: $t("Appunti di lezione"),
     make: () => ({ ...newNote(), title: $t("Lezione — {0}", [today()]), tags: ['studio'], blocks: [
       { id: uid(), type: 'text', text: $t("Argomento:") },

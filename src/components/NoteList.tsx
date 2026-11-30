@@ -4,13 +4,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
-import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
 import { useSync } from '../sync';
-import { createAgenda } from '../agenda';
 import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
 import { FolderCard, FolderSheet, TagSheet } from './Folders';
@@ -101,7 +99,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     return () => io.disconnect();
   }, [shown, notes.length > shown]);
 
-  const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template'>('closed');
+  const [menu, setMenu] = useState<'closed' | 'main' | 'paper'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
   const newFolder = async () => {
     setMenu('closed');
@@ -266,7 +264,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       </div>
 
       {menu === 'paper' && (
-        <NewSheet onClose={() => setMenu('new')} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
+        <NewSheet onClose={() => setMenu('closed')} onCreateNote={(n) => void create('text', undefined, n)} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
       )}
       {!trash && menu !== 'closed' && menu !== 'paper' && (
         <div className="fab-backdrop" onClick={() => setMenu('closed')}>
@@ -275,25 +273,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
               <>
                 <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">{$t("Nota rapida")}<small>{sheetLabel()}</small></span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">{$t("Checklist")}</span></button>
-                <button onClick={() => setMenu('new')}><Plus size={20} /><span className="mi">{$t("Nuova nota…")}<small>{$t("A mano con un altro foglio, testo, modello, agenda")}</small></span></button>
+                <button onClick={() => setMenu('paper')}><Plus size={20} /><span className="mi">{$t("Nuova nota…")}<small>{$t("A mano con un altro foglio, testo, modello, agenda")}</small></span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
-              </>
-            )}
-            {menu === 'new' && (
-              <>
-                <p className="menu-title">{$t("Nuova nota")}</p>
-                <button onClick={() => setMenu('paper')}><PenLine size={20} /><span className="mi">{$t("A mano")}<small>{$t("Scegli formato e foglio")}</small></span></button>
-                <button onClick={() => create('text')}><FileText size={20} /><span className="mi">{$t("Di testo")}<small>{$t("Testo, tabelle, codice e link")}</small></span></button>
-                <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">{$t("Da modello")}<small>{$t("Lista della spesa, diario, lezione…")}</small></span></button>
-                <button onClick={async () => { const y = Number(await ask($t("Anno dell'agenda"), String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)), { numeric: true })); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">{$t("Agenda")}<small>{$t("Anno, mesi e settimane collegati")}</small></span></button>
-              </>
-            )}
-            {menu === 'template' && (
-              <>
-                <p className="menu-title">{$t("Scegli un modello")}</p>
-                {TEMPLATES.map((t) => (
-                  <button key={t.id} onClick={() => create('text', undefined, t.make())}><t.icon size={20} /><span className="mi">{t.label}</span></button>
-                ))}
               </>
             )}
           </div>
