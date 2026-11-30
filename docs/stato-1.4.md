@@ -5,7 +5,10 @@ Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvi
 ## Fatto
 - 54 lingue tradotte (blocchi c01–c19), controllo automatico `node i18n/check.cjs` → 0 problemi.
 
-## In corso / da fare (in quest'ordine)
+## Da fare
+- Tutti i controlli richiesti sono completati. Manca solo la pubblicazione: solo dopo "pubblica".
+
+## Piano originale (completato)
 1. Test lingue: scansione automatica di tutte le schermate in tutte le lingue
    (telefono, tablet, PC; anche lingue da destra a sinistra) per testi che escono dai tasti,
    si sovrappongono o fanno scorrere la pagina in orizzontale. Correggere.
@@ -38,3 +41,5 @@ Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvi
 - 2026-11-30 ~03:00: il controllo in attesa della scansione si è fermato per il tempo massimo dei comandi in background;
   riavviato, la scansione stessa non si è interrotta.
 - 2026-11-30 ~03:10: primo ricontrollo fr/cs/ru/pt/be lanciato con argomento sbagliato (file invece di cartella); rilanciato correttamente.
+- 2026-11-30 03:10–03:59: ricontrollo fermo (macchina di lavoro in pausa per inattività); ripartito da solo alle 03:59,
+  completato: fr, cs, ru, pt, be × telefono/tablet/PC → 0 problemi.
