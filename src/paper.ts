@@ -5,7 +5,7 @@ import { agendaSvg, type AgendaTpl } from './agenda';
 import { svgUrl, templateSvg, TEMPLATE_KINDS, type TemplateKind } from './templates-paper';
 export const isTemplate = (k: string): k is TemplateKind => (TEMPLATE_KINDS as string[]).includes(k);
 import { markPrefsChanged } from './prefs';
-import { $t } from './i18n';
+import { $t, decSep } from './i18n';
 
 export type PaperKind = 'blank' | 'lines' | 'grid' | 'dots' | 'millimeter' | 'music' | TemplateKind;
 
@@ -95,7 +95,7 @@ export function toSpec(p: unknown): PaperSpec {
 
 export function paperLabel(s: PaperSpec) {
   const k = PAPER_KINDS.find((x) => x.id === s.kind)!;
-  const sp = k.spacings.length > 1 ? ` ${String(s.spacing).replace('.', ',')} mm` : '';
+  const sp = k.spacings.length > 1 ? ` ${String(s.spacing).replace('.', decSep())} mm` : '';
   const bg = PAPER_BGS.find((b) => b.color === s.bg);
   return k.label + sp + (bg ? (s.bg === '#ffffff' ? '' : `, ${bg.label.toLowerCase()}`) : ', colore personalizzato');
 }

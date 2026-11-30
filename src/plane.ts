@@ -1,3 +1,4 @@
+import { decSep } from './i18n';
 // Cartesian planes placed on handwritten pages: 1, 2 or 4 quadrants, empty (to draw on)
 // or with data typed in a small table (points and an optional line). Ink can go over them.
 import type { PageItem } from './db';
@@ -22,7 +23,7 @@ export function niceStep(range: number, n = 10) {
   const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
   return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
 }
-const fmt = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', ',');
+const fmt = (v: number) => String(Math.round(v * 1000) / 1000).replace('.', decSep());
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 /** Value range of each axis. */

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PAGE_FORMATS, PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, paperStyle, type PageFormat, type PaperSpec } from '../paper';
-import { $t } from '../i18n';
+import { $t, decSep } from '../i18n';
 
 /** Pick a sheet style: presets, pattern, spacing, colours. */
 export default function PaperEditor({ value, onChange }: { value: PaperSpec; onChange: (p: PaperSpec) => void }) {
@@ -32,10 +32,10 @@ export default function PaperEditor({ value, onChange }: { value: PaperSpec; onC
 
       {kind.spacings.length > 1 && (
         <>
-          <p className="panel-label">{value.kind === 'lines' ? $t("Distanza tra le righe") : value.kind === 'music' ? $t("Distanza tra le linee") : $t("Dimensione")}: <b>{String(value.spacing).replace('.', ',')} mm</b></p>
+          <p className="panel-label">{value.kind === 'lines' ? $t("Distanza tra le righe") : value.kind === 'music' ? $t("Distanza tra le linee") : $t("Dimensione")}: <b>{String(value.spacing).replace('.', decSep())} mm</b></p>
           <div className="ink-row wrap">
             {kind.spacings.map((sp) => (
-              <button key={sp} className={value.spacing === sp ? 'chip on' : 'chip'} onClick={() => set({ spacing: sp })}>{String(sp).replace('.', ',')} mm</button>
+              <button key={sp} className={value.spacing === sp ? 'chip on' : 'chip'} onClick={() => set({ spacing: sp })}>{String(sp).replace('.', decSep())} mm</button>
             ))}
             <input className="num" type="number" min={1} max={40} step={0.5} value={value.spacing} aria-label={$t("Misura personalizzata in mm")}
               onChange={(e) => { const v = parseFloat(e.target.value); if (v >= 1 && v <= 40) set({ spacing: v }); }} />
@@ -90,7 +90,7 @@ export function SheetEditor({ paper, format, landscape, custom, onChange }: {
   const [cw, setCw] = useState(String(custom?.w ?? 210));
   const [ch, setCh] = useState(String(custom?.h ?? 297));
   const cust = () => ({ w: Math.min(1000, Math.max(50, parseFloat(cw) || 210)), h: Math.min(2000, Math.max(50, parseFloat(ch) || 297)) });
-  const fmt = (v: number) => String(v).replace('.', ',');
+  const fmt = (v: number) => String(v).replace('.', decSep());
   return (
     <div className="paper-editor">
       <p className="panel-label">{$t("Formato pagina")}</p>

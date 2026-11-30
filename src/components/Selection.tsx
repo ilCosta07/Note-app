@@ -3,7 +3,7 @@ import { ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, T
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
 import type { Stroke } from '../ink';
-import { $t } from '../i18n';
+import { $t, decSep } from '../i18n';
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
@@ -146,7 +146,7 @@ export function ShapeEditor({ scale, stroke, onPreview, onCommit, onClose }: {
     return { ...sh, v };
   };
   const mm = (u: number) => (u * 210) / 800;
-  const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', ',');
+  const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
 
   return (
     <div className="shape-edit" onPointerDown={(e) => e.stopPropagation()}>

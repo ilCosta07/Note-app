@@ -1,7 +1,7 @@
 // Handwriting model and renderer, shared by the editor and the note previews.
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
-import { $t } from './i18n';
+import { $t, decSep } from './i18n';
 
 /** All ink is stored in "page units": the page is always PAGE_W wide, whatever the screen,
  *  so strokes line up identically on phone, tablet and computer. */
@@ -57,7 +57,7 @@ export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
 /** A4 width is 210 mm over PAGE_W units, so sizes can be shown in millimetres like real pens. */
 export const MM_PER_UNIT = 210 / PAGE_W;
 export const mmToUnits = (mm: number) => mm / MM_PER_UNIT;
-export const fmtMm = (mm: number) => (mm < 1 ? mm.toFixed(2) : mm < 10 ? mm.toFixed(1) : mm.toFixed(0)).replace('.', ',') + ' mm';
+export const fmtMm = (mm: number) => (mm < 1 ? mm.toFixed(2) : mm < 10 ? mm.toFixed(1) : mm.toFixed(0)).replace('.', decSep()) + ' mm';
 
 // Colour table: each row is one hue, from light to dark.
 export const PALETTE: string[][] = [
@@ -101,7 +101,7 @@ export function tiltAmount(e: PointerEvent) {
 }
 /** Width of a tool in page units at the given zoom scale (screen px per page unit). */
 export const toolUnits = (t: PenTool, scale: number) => (t.sizeMode === 'screen' ? (t.px ?? 3) / scale : mmToUnits(t.mm));
-export const fmtPx = (px: number) => (px < 10 ? px.toFixed(1) : px.toFixed(0)).replace('.', ',') + ' px';
+export const fmtPx = (px: number) => (px < 10 ? px.toFixed(1) : px.toFixed(0)).replace('.', decSep()) + ' px';
 export const fmtSize = (t: PenTool) => (t.sizeMode === 'screen' ? fmtPx(t.px ?? 3) : fmtMm(t.mm));
 export type SPenAction = 'eraser' | 'lasso' | 'highlighter' | 'undo' | 'previous' | 'none';
 export const SPEN_ACTIONS: { id: SPenAction; label: string }[] = [

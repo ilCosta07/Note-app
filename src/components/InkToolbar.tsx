@@ -34,7 +34,7 @@ import ColorWheel from './ColorWheel';
 import { tiltSupported } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
-import { $t } from '../i18n';
+import { $t, decSep } from '../i18n';
 
 interface Props {
   sheet: InkBlock | null;
@@ -878,8 +878,8 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
         <div className="pt-head"><input value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label={$t("Nome dell’asse x")} /><input value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label={$t("Nome dell’asse y")} /><span /></div>
         {rows.map(([x, y], i) => (
           <div key={i} className="pt-row">
-            <input inputMode="decimal" defaultValue={String(x).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={$t("x del punto {0}", [i + 1])} />
-            <input inputMode="decimal" defaultValue={String(y).replace('.', ',')} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [q[0], num(e.target.value)] : q)) })} aria-label={$t("y del punto {0}", [i + 1])} />
+            <input inputMode="decimal" defaultValue={String(x).replace('.', decSep())} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={$t("x del punto {0}", [i + 1])} />
+            <input inputMode="decimal" defaultValue={String(y).replace('.', decSep())} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [q[0], num(e.target.value)] : q)) })} aria-label={$t("y del punto {0}", [i + 1])} />
             <button className="icon small" onClick={() => set({ pts: p.pts.filter((_, j) => j !== i) })} aria-label={$t("Togli il punto")}><Trash2 size={15} /></button>
           </div>
         ))}

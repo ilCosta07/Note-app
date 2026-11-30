@@ -130,3 +130,10 @@ export async function initLang() {
   el.lang = current;
   el.dir = isRtl() ? 'rtl' : 'ltr';
 }
+
+/** Decimal separator of the app's language ("," in Italian, "." in English…), always with Latin digits. */
+export function decSep(): string {
+  try { return (1.5).toLocaleString(`${locale()}-u-nu-latn`).replace(/\d/g, '').charAt(0) || ','; } catch { return ','; }
+}
+/** "0.4" → "0,4" or "0.4" according to the language. */
+export const dec = (s: string | number) => String(s).replace('.', decSep());
