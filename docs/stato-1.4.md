@@ -3,7 +3,7 @@
 Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvio).
 
 ## Fatto
-- 54 lingue tradotte (blocchi c01–c16), controllo automatico `node i18n/check.cjs` → 0 problemi.
+- 54 lingue tradotte (blocchi c01–c19), controllo automatico `node i18n/check.cjs` → 0 problemi.
 
 ## In corso / da fare (in quest'ordine)
 1. Test lingue: scansione automatica di tutte le schermate in tutte le lingue
@@ -23,7 +23,13 @@ Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvi
 - Pacchetti lingua compatti (5,2 → 3,0 MB); avvio più leggero (PDF, esportazione, colori codice a richiesta).
 - Robustezza: note danneggiate non bloccano l'app; schermata di recupero.
 - Suite funzionali: full.cjs (56 OK) e func14.cjs (42 OK) nella cartella temporanea di lavoro.
-- In corso: scansione completa 54 lingue × telefono/tablet/PC (isall2).
+- Lista note veloce anche con centinaia di note (400 note: apertura 2,0 → 0,9 s; ritorno alla lista 1,2 → 0,16 s).
+- Trovate e tradotte in 54 lingue 18 scritte rimaste in italiano (temi Alto contrasto/Notte blu, filtro Molto forte,
+  testi nei modelli di pagina, Pausa lunga, segnaposto "Scrivi qui…", messaggi server). Pausa (riposo) separata da Metti in pausa.
+- Comodità: pannello Zoom più semplice, temi colorati a comparsa, data di modifica senza secondi.
+- Scansione finale lingue: cartella temporanea `final` (copia congelata dell'app sulla porta 4175).
 
 ## Registro interruzioni
+- 2026-11-30 01:30: scansione isall2 fermata di proposito (la build cambiava durante la scansione e falsava i risultati);
+  rifatta da capo su copia congelata come `final`.
 - 2026-11-30: riavvio del processo e limite di utilizzo raggiunto, ripreso dal punto 1.

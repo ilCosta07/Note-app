@@ -10,5 +10,7 @@
   - il pannello Pagine si apre sopra la nota invece di schiacciarla;
   - in fondo alle note c'è spazio per raggiungere i pulsanti (Link, Tabella, Codice…) anche con il portapenne aperto.
 - **Testi sempre leggibili**: nei pulsanti e nei riquadri, le parole lunghe vanno a capo invece di essere tagliate.
+- **Lista più veloce**: anche con centinaia di note la lista si apre subito; le anteprime si disegnano mentre scorri.
+- **Più semplice**: nel pannello Zoom la riga per aggiungere un preferito compare solo con "Modifica"; i temi colorati si aprono con un tocco su "Colorati".
 - **Avvio più leggero**: il motore dei PDF, l'esportazione e i colori del codice si caricano solo quando servono.
 - **Più sicura**: una nota danneggiata (da un vecchio backup o un errore di sincronizzazione) non blocca più l'app. Se qualcosa va storto compare una schermata con "Torna indietro" e "Riavvia", invece di una pagina bianca.
