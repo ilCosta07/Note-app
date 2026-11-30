@@ -20,14 +20,15 @@ const LIST_TOUR: Step[] = [
 ];
 
 const NOTE_TOUR: Step[] = [
-  { sel: '.pencase', title: $t("Il portapenne"), text: $t("Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo dalla maniglia dove vuoi; il pulsante con le frecce lo riduce a un cerchio.") },
+  { sel: '.pencase', title: $t("Il portapenne"), text: $t("Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo da un punto qualsiasi (anche col dito) dove vuoi; il pulsante con le frecce lo riduce a un cerchio.") },
+  { sel: '.ink-topbar .tb[aria-label^="Gomma"]', title: $t("Gomma, lazo e forme"), text: $t("Sono nella barra strumenti, uguali per tutti i portapenne: tocca per usarli, tocca di nuovo per le opzioni. Accanto, “Strumento al volo” ti dà una penna diversa per un momento, senza cambiare il portapenne.") },
   { sel: '.ink-topbar .tb[aria-label^="Il dito"]', title: $t("Penna o dito"), text: $t("Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?"), finger: true },
   { sel: '.pencase .pc-name', title: $t("Portapenne diversi"), text: $t("Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.") },
   { sel: '.ink-topbar', title: $t("La barra strumenti"), text: $t("Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.") },
   { sel: '.ink-topbar [aria-label="Cerca uno strumento"]', title: $t("Cerca uno strumento"), text: $t("Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.") },
-  { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Altri strumenti"), text: $t("Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Barra strumenti.") },
+  { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Altri strumenti"), text: $t("Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Strumenti e forme.") },
   { sel: '.bar [aria-label="Esporta e condividi"]', title: $t("Esporta e condividi"), text: $t("PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.") },
-  { title: $t("Trucchi"), text: $t("Tocco con due dita = annulla, con tre = ripeti. Disegna una forma e tieni ferma la penna: diventa perfetta. Col lazo (chiudi il giro) sposti, ridimensioni e copi. Buono studio!") },
+  { title: $t("Trucchi"), text: $t("Tocco con due dita = annulla, con tre = ripeti. Disegna una forma o una freccia e tieni ferma la penna: diventa perfetta (toccala per modificarla). Col lazo sposti, copi, allinei la scrittura o la riscrivi in bella col tuo carattere. Il microfono registra la lezione legata a ciò che scrivi. Buono studio!") },
 ];
 
 export default function Tutorial() {

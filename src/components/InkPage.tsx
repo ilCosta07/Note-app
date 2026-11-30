@@ -1220,7 +1220,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           } : undefined}
           onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
-            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Penna e scrittura → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
+            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
             toast($t("Riscrivo in bella…"));
             try {
               const r = await rewriteNeatly(sel.strokes);

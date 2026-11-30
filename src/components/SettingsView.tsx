@@ -7,7 +7,7 @@ import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type Ges
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { ArrowLeft, AudioLines, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
@@ -48,8 +48,9 @@ const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
-  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, lazo, forme, calcoli, nota rapida, firma") : $t("Lazo, forme, nota rapida, firma"), icon: <PenLine size={20} /> },
-  { id: 'toolbar', group: 'Personalizza', label: $t("Barra strumenti"), hint: $t("Quali strumenti mostrare e dove"), icon: <SlidersHorizontal size={20} /> },
+  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, mano, nota rapida, firma") : $t("Mano con cui scrivi, nota rapida, firma"), icon: <PenLine size={20} /> },
+  { id: 'strumenti', group: 'Personalizza', label: $t("Strumenti e forme"), hint: $t("Barra strumenti, lazo, forme, linee, frecce e gesti con la penna"), icon: <Shapes size={20} /> },
+  { id: 'smart', group: 'Personalizza', label: $t("Scrittura intelligente"), hint: isAndroid ? $t("Riconoscimento, calcoli, tabelle, parole poco chiare, il mio carattere") : $t("Il mio carattere, allinea la scrittura"), icon: <WandSparkles size={20} /> },
   { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
   { id: 'trascrizione', group: 'Personalizza', label: $t("Trascrizione"), hint: $t("Il testo delle registrazioni e degli audio, sul dispositivo"), icon: <AudioLines size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
@@ -70,15 +71,16 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
-  { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata', section: 'scrittura', card: 'forme' },
+  { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure riempimento puntini scarabocchio', section: 'strumenti', card: 'forme' },
   { label: $t("Mano con cui scrivi"), keys: 'mancino sinistra destra destrorso mano', section: 'scrittura', card: 'mano' },
-  { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'scrittura', card: 'carattere' },
-  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
-  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
-  { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'scrittura', card: 'spot' },
+  { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'smart', card: 'carattere' },
+  { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'smart', card: 'hw' },
+  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
+  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'smart', card: 'hw' },
+  { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'smart', card: 'spot' },
   { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
-  { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto', section: 'toolbar', card: 'toolbar' },
+  { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo', section: 'strumenti', card: 'toolbar' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Gesti con le dita"), keys: 'annulla ripeti due tre dita doppio tocco scorrimento libero', section: 'gesti', card: 'gesti' },
@@ -153,8 +155,9 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><LassoCard /><ShapeHelpCard /><FontCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
-        {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /></>}
+        {(section === 'strumenti' || section === 'toolbar') && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /></>}
+        {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
         {section === 'gesti' && <GestureSection />}
         {section === 'trascrizione' && <TranscribeSettings />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
