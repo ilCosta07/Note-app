@@ -1068,3 +1068,8 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
   .list-bar .app-title { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .list-bar .icon { min-width: 40px; }
 }
+
+/* Favourites */
+.fav-mark { position: absolute; top: 8px; right: 8px; color: #e6a118; }
+.fav-mark + .pin-mark { right: 28px; }
+.icon.star-on { color: #e6a118; }

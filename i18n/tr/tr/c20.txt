@@ -7,3 +7,9 @@
 6	Hızlı not bu biçimi ve bu kâğıdı kullanacak
 7	Şifreyi gizle
 8	Şifreyi göster
+9	Favorilerden çıkar
+10	Favorilere ekle
+11	Favoriler
+12	Favori
+13	Favori notlar
+14	Notun üstündeki yıldıza dokun. Tüm klasörlerdeki favoriler Favoriler’de bir arada.

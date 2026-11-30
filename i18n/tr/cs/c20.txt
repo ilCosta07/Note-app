@@ -7,3 +7,9 @@
 6	Rychlá poznámka použije tento formát a tento list
 7	Skrýt heslo
 8	Zobrazit heslo
+9	Odebrat z oblíbených
+10	Přidat do oblíbených
+11	Oblíbené
+12	Oblíbená
+13	Oblíbené poznámky
+14	Klepni na hvězdičku nahoře v poznámce. Oblíbené ze všech složek najdeš pohromadě v Oblíbených.

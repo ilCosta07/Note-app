@@ -7,3 +7,9 @@
 6	La nota ràpida farà servir aquest format i aquest full
 7	Amaga la contrasenya
 8	Mostra la contrasenya
+9	Treu de les preferides
+10	Afegeix a les preferides
+11	Preferides
+12	Preferida
+13	Notes preferides
+14	Toca l’estrella de dalt de la nota. Les preferides de totes les carpetes es troben juntes a Preferides.

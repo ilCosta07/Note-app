@@ -7,3 +7,9 @@
 6	Úsáidfidh an nóta tapa an fhormáid agus an leathán seo
 7	Folaigh an pasfhocal
 8	Taispeáin an pasfhocal
+9	Bain de na ceanáin
+10	Cuir leis na ceanáin
+11	Ceanáin
+12	Ceanán
+13	Nótaí ceanáin
+14	Tapáil an réalta ag barr an nóta. Bailítear na ceanáin ó gach fillteán le chéile faoi Ceanáin.

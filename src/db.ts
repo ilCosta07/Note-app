@@ -86,6 +86,8 @@ export interface Note {
   tags: string[];
   color: NoteColor;
   pinned: boolean;
+  /** Favourite: starred, listed together under "Preferite" from every folder. */
+  fav?: boolean;
   createdAt: number;
   updatedAt: number;
   /** Soft delete: notes go to the trash first. Kept as a field so deletions can sync. */

@@ -7,3 +7,9 @@
 6	Shënimi i shpejtë do të përdorë këtë format dhe këtë fletë
 7	Fshih fjalëkalimin
 8	Shfaq fjalëkalimin
+9	Hiqe nga të preferuarat
+10	Shtoje te të preferuarat
+11	Të preferuarat
+12	E preferuar
+13	Shënimet e preferuara
+14	Prek yllin në krye të shënimit. Të preferuarat nga të gjitha dosjet mblidhen bashkë te Të preferuarat.

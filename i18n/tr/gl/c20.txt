@@ -7,3 +7,9 @@
 6	A nota rápida usará este formato e esta folla
 7	Ocultar contrasinal
 8	Mostrar contrasinal
+9	Quitar das favoritas
+10	Engadir ás favoritas
+11	Favoritas
+12	Favorita
+13	Notas favoritas
+14	Toca a estrela de arriba na nota. As favoritas de todos os cartafoles atópanse xuntas en Favoritas.

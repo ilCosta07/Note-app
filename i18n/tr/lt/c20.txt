@@ -7,3 +7,9 @@
 6	Greitas užrašas naudos šį formatą ir šį lapą
 7	Slėpti slaptažodį
 8	Rodyti slaptažodį
+9	Pašalinti iš mėgstamų
+10	Pridėti prie mėgstamų
+11	Mėgstami
+12	Mėgstamas
+13	Mėgstami užrašai
+14	Bakstelėk žvaigždutę užrašo viršuje. Mėgstami iš visų aplankų surenkami kartu skiltyje Mėgstami.

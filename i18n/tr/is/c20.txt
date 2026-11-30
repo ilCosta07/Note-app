@@ -7,3 +7,9 @@
 6	Fljótlegur minnispunktur notar þetta snið og þessa örk
 7	Fela lykilorð
 8	Sýna lykilorð
+9	Fjarlægja úr eftirlætum
+10	Bæta við eftirlæti
+11	Eftirlæti
+12	Eftirlæti
+13	Eftirlætisminnispunktar
+14	Ýttu á stjörnuna efst í minnispunktinum. Eftirlæti úr öllum möppum eru saman undir Eftirlæti.

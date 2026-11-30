@@ -7,3 +7,9 @@
 6	A gyors jegyzet ezt a formátumot és ezt a lapot használja
 7	Jelszó elrejtése
 8	Jelszó megjelenítése
+9	Eltávolítás a kedvencek közül
+10	Hozzáadás a kedvencekhez
+11	Kedvencek
+12	Kedvenc
+13	Kedvenc jegyzetek
+14	Koppints a csillagra a jegyzet tetején. Az összes mappa kedvenceit együtt találod a Kedvencek között.

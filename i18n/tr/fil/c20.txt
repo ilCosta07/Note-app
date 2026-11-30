@@ -7,3 +7,9 @@
 6	Gagamitin ng Mabilis na tala ang format at papel na ito
 7	Itago ang password
 8	Ipakita ang password
+9	Alisin sa mga paborito
+10	Idagdag sa mga paborito
+11	Mga paborito
+12	Paborito
+13	Mga paboritong tala
+14	I-tap ang bituin sa itaas ng tala. Magkakasama sa Mga paborito ang mga paborito mula sa lahat ng folder.

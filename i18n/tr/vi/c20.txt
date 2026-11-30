@@ -7,3 +7,9 @@
 6	Ghi chú nhanh sẽ dùng khổ và loại giấy này
 7	Ẩn mật khẩu
 8	Hiện mật khẩu
+9	Bỏ khỏi yêu thích
+10	Thêm vào yêu thích
+11	Yêu thích
+12	Yêu thích
+13	Ghi chú yêu thích
+14	Chạm vào ngôi sao ở đầu ghi chú. Mục yêu thích từ mọi thư mục được gom lại trong Yêu thích.

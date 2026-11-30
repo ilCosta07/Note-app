@@ -7,3 +7,9 @@
 6	Brza bilješka će koristiti ovaj format i ovaj list
 7	Sakrij lozinku
 8	Prikaži lozinku
+9	Ukloni iz omiljenih
+10	Dodaj u omiljene
+11	Omiljene
+12	Omiljena
+13	Omiljene bilješke
+14	Dodirni zvjezdicu na vrhu bilješke. Omiljene iz svih mapa nalaze se zajedno u „Omiljene“.

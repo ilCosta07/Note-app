@@ -7,3 +7,9 @@
 6	Nota pantas akan guna format dan kertas ini
 7	Sembunyikan kata laluan
 8	Tunjukkan kata laluan
+9	Buang daripada kegemaran
+10	Tambah ke kegemaran
+11	Kegemaran
+12	Kegemaran
+13	Nota kegemaran
+14	Ketik bintang di bahagian atas nota. Kegemaran daripada semua folder terkumpul dalam Kegemaran.

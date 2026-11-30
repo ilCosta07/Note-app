@@ -7,3 +7,9 @@
 6	Hurtignotatet bruker dette formatet og dette arket
 7	Skjul passord
 8	Vis passord
+9	Fjern fra favoritter
+10	Legg til i favoritter
+11	Favoritter
+12	Favoritt
+13	Favorittnotater
+14	Trykk på stjernen øverst i notatet. Favoritter fra alle mapper samles under Favoritter.

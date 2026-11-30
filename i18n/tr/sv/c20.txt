@@ -7,3 +7,9 @@
 6	Snabbanteckningen använder det här formatet och det här arket
 7	Dölj lösenord
 8	Visa lösenord
+9	Ta bort från favoriter
+10	Lägg till i favoriter
+11	Favoriter
+12	Favorit
+13	Favoritanteckningar
+14	Tryck på stjärnan högst upp i anteckningen. Favoriter från alla mappar samlas under Favoriter.

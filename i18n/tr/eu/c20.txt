@@ -7,3 +7,9 @@
 6	Ohar azkarrak formatu hau eta orri hau erabiliko ditu
 7	Ezkutatu pasahitza
 8	Erakutsi pasahitza
+9	Kendu gogokoetatik
+10	Gehitu gogokoetara
+11	Gogokoak
+12	Gogokoa
+13	Ohar gogokoak
+14	Sakatu oharraren goiko izarra. Karpeta guztietako gogokoak Gogokoak atalean daude bilduta.

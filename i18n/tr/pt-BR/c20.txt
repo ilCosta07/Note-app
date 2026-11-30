@@ -7,3 +7,9 @@
 6	A nota rápida vai usar este formato e esta folha
 7	Ocultar senha
 8	Mostrar senha
+9	Remover dos favoritos
+10	Adicionar aos favoritos
+11	Favoritos
+12	Favorito
+13	Notas favoritas
+14	Toque na estrela no alto da nota. Os favoritos de todas as pastas ficam juntos em Favoritos.

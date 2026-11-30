@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -407,6 +407,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         ) : (
           <>
             {note.pinned && <span className="pin-flag" title={$t("Fissata in alto")}><Pin size={15} fill="currentColor" /></span>}
+            <button className={note.fav ? 'icon star-on' : 'icon'} onClick={() => update({ fav: !note.fav })} aria-pressed={!!note.fav}
+              title={note.fav ? $t("Togli dalle preferite") : $t("Aggiungi alle preferite")} aria-label={note.fav ? $t("Togli dalle preferite") : $t("Aggiungi alle preferite")}><Star size={20} fill={note.fav ? 'currentColor' : 'none'} /></button>
             <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title={$t("Esporta e condividi")} aria-label={$t("Esporta e condividi")}><Share2 size={20} /></button>
             <button className={panel === 'menu' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'menu' ? 'none' : 'menu')} title={$t("Altre azioni")} aria-label={$t("Altre azioni")}><MoreVertical size={20} /></button>
           </>

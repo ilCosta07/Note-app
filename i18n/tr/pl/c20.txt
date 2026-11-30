@@ -7,3 +7,9 @@
 6	Szybka notatka użyje tego formatu i tej kartki
 7	Ukryj hasło
 8	Pokaż hasło
+9	Usuń z ulubionych
+10	Dodaj do ulubionych
+11	Ulubione
+12	Ulubiona
+13	Ulubione notatki
+14	Stuknij gwiazdkę u góry notatki. Ulubione ze wszystkich folderów znajdziesz razem w Ulubionych.

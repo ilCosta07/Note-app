@@ -7,3 +7,9 @@
 6	La nota rápida va a usar este formato y esta hoja
 7	Ocultar contraseña
 8	Mostrar contraseña
+9	Quitar de favoritas
+10	Agregar a favoritas
+11	Favoritas
+12	Favorita
+13	Notas favoritas
+14	Toca la estrella arriba en la nota. Las favoritas de todas las carpetas se juntan en Favoritas.

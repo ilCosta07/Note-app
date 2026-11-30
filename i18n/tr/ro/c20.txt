@@ -7,3 +7,9 @@
 6	Notița rapidă va folosi acest format și această foaie
 7	Ascunde parola
 8	Arată parola
+9	Scoate din favorite
+10	Adaugă la favorite
+11	Favorite
+12	Favorită
+13	Notițe favorite
+14	Atinge steaua din partea de sus a notiței. Favoritele din toate dosarele se adună în Favorite.

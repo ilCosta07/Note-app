@@ -7,3 +7,9 @@
 6	Hurtig note bruger dette format og dette ark
 7	Skjul adgangskode
 8	Vis adgangskode
+9	Fjern fra favoritter
+10	Føj til favoritter
+11	Favoritter
+12	Favorit
+13	Favoritnoter
+14	Tryk på stjernen øverst i noten. Favoritter fra alle mapper samles under Favoritter.

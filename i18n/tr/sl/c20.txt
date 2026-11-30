@@ -7,3 +7,9 @@
 6	Hitri zapisek bo uporabljal to obliko in ta list
 7	Skrij geslo
 8	Pokaži geslo
+9	Odstrani iz priljubljenih
+10	Dodaj med priljubljene
+11	Priljubljene
+12	Priljubljena
+13	Priljubljeni zapiski
+14	Tapni zvezdico na vrhu zapiska. Priljubljene iz vseh map so zbrane skupaj v Priljubljenih.

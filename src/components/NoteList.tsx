@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
 import { TEMPLATES } from '../templates';
@@ -23,7 +23,7 @@ import { $t, locale } from '../i18n';
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
   // What kind of notes to show, in which order and how (remembered on this device).
-  const [kind, setKind] = useState<'all' | 'ink' | 'text' | 'pdf'>('all');
+  const [kind, setKind] = useState<'all' | 'ink' | 'text' | 'pdf' | 'fav'>('all');
   const pdfOnly = kind === 'pdf';
   const [sort, setSortS] = useState<'updated' | 'created' | 'title'>(() => { try { return (localStorage.getItem('listSort') as 'updated') || 'updated'; } catch { return 'updated'; } });
   const [view, setViewS] = useState<'grid' | 'list'>(() => { try { return (localStorage.getItem('listView') as 'grid') || 'grid'; } catch { return 'grid'; } });
@@ -68,6 +68,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     setQ(v);
   };
 
+  const hasFav = useMemo(() => all.some((n) => n.fav && !n.deletedAt && !n.purged), [all]);
   const tags = useMemo(
     () => [...new Set(all.filter((n) => !n.deletedAt && !n.purged).flatMap((n) => n.tags))].sort((a, b) => a.localeCompare(b)),
     [all],
@@ -82,7 +83,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     .filter((n) => !n.purged && (trash ? !!n.deletedAt : !n.deletedAt))
     .filter((n) => flat || (folder ? n.folder === folder : !n.folder || !known.has(n.folder)))
     .filter((n) => !tag || n.tags.includes(tag))
-    .filter((n) => kind === 'all' || (kind === 'pdf' ? isPdf(n) : kind === 'ink' ? isInk(n) && !isPdf(n) : !isInk(n)))
+    .filter((n) => kind === 'all' || (kind === 'fav' ? !!n.fav : kind === 'pdf' ? isPdf(n) : kind === 'ink' ? isInk(n) && !isPdf(n) : !isInk(n)))
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned)
       || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', locale()) : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
@@ -200,6 +201,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {!trash && !secure && (
         <aside className="lib-side" aria-label={$t("Cartelle ed etichette")}>
           <button className={!folder && !tag && kind === 'all' ? 'side-row on' : 'side-row'} onClick={() => { setTag(null); setKind('all'); go({ name: 'list' }); }}><Home size={17} /> {$t("Tutte le note")}</button>
+          <button className={kind === 'fav' ? 'side-row on' : 'side-row'} onClick={() => { setTag(null); setKind('fav'); }}><Star size={17} /> {$t("Preferite")}</button>
           <p className="side-head">{$t("Cartelle")}</p>
           {(() => {
             const rows: React.ReactNode[] = [];
@@ -221,6 +223,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       {!trash && (
         <div className="chips-row"><div className="chips">
           <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>{$t("Tutte")}</button>
+          {(kind === 'fav' || hasFav) && <button className={kind === 'fav' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'fav' ? 'all' : 'fav')}><Star size={13} /> {$t("Preferite")}</button>}
           <button className={kind === 'ink' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'ink' ? 'all' : 'ink')}><PenLine size={13} /> {$t("A mano")}</button>
           <button className={kind === 'text' ? 'chip on' : 'chip'} onClick={() => setKind(kind === 'text' ? 'all' : 'text')}><Type size={13} /> {$t("Testo")}</button>
           {!secure && <button className={pdfOnly ? 'chip on' : 'chip'} onClick={() => setKind(pdfOnly ? 'all' : 'pdf')}><FileText size={13} /> {$t("PDF")}</button>}
@@ -319,6 +322,7 @@ const Card = memo(function Card({ note, trash, onOpen: open }: { note: Note; tra
   const ink = note.blocks[0]?.type === 'ink';
   return (
     <article className={`card c-${note.color}`} onClick={onOpen}>
+      {note.fav && <span className="fav-mark" title={$t("Preferita")}><Star size={14} fill="currentColor" /></span>}
       {note.pinned && <span className="pin-mark" title={$t("Fissata")}><Pin size={14} fill="currentColor" /></span>}
       {note.title && <h2>{note.title}</h2>}
       {ink && <InkThumb note={note} />}

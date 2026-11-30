@@ -7,3 +7,9 @@
 6	Quick note will use this format and this sheet
 7	Hide password
 8	Show password
+9	Remove from favourites
+10	Add to favourites
+11	Favourites
+12	Favourite
+13	Favourite notes
+14	Tap the star at the top of the note. Favourites from every folder are gathered under Favourites.

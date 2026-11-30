@@ -1,5 +1,6 @@
 # Note 1.5 — novità (in preparazione, non ancora pubblicata)
 
+- **Note preferite**: tocca la stella in alto nella nota. Le preferite di tutte le cartelle si ritrovano insieme in "Preferite" (barra laterale su tablet e PC, filtro in alto anche sul telefono); sulle schede compare una stellina. "Fissa in alto" resta per tenere una nota in cima alla sua lista.
 - **Doppio tocco più affidabile**: mentre scrivi con la penna, appoggiare e sollevare la mano non cambia più strumento.
   - I tocchi vengono ignorati per un secondo dopo l'uso della penna (o mentre la penna è vicina allo schermo).
   - I tocchi col palmo (appoggio largo) non contano.

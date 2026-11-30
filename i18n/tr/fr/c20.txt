@@ -7,3 +7,9 @@
 6	La note rapide utilisera ce format et cette feuille
 7	Masquer le mot de passe
 8	Afficher le mot de passe
+9	Retirer des favorites
+10	Ajouter aux favorites
+11	Favorites
+12	Favorite
+13	Notes favorites
+14	Touche l’étoile en haut de la note. Les favorites de tous les dossiers sont réunies dans Favorites.

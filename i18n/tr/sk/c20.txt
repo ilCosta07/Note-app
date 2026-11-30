@@ -7,3 +7,9 @@
 6	Rýchla poznámka použije tento formát a tento list
 7	Skryť heslo
 8	Zobraziť heslo
+9	Odstrániť z obľúbených
+10	Pridať do obľúbených
+11	Obľúbené
+12	Obľúbená
+13	Obľúbené poznámky
+14	Ťukni na hviezdičku hore v poznámke. Obľúbené zo všetkých priečinkov nájdeš spolu v Obľúbených.

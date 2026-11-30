@@ -7,3 +7,9 @@
 6	In-nota mgħaġġla se tuża dan il-format u din il-folja
 7	Aħbi l-password
 8	Uri l-password
+9	Neħħi mill-favoriti
+10	Żid mal-favoriti
+11	Favoriti
+12	Favorita
+13	Noti favoriti
+14	Agħfas l-istilla fuq nett tan-nota. Il-favoriti mill-folders kollha jinġabru flimkien f’Favoriti.

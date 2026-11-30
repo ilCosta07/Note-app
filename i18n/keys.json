@@ -308,6 +308,14 @@
   "f": "components/Editor.tsx"
  },
  {
+  "k": "Togli dalle preferite",
+  "f": "components/Editor.tsx"
+ },
+ {
+  "k": "Aggiungi alle preferite",
+  "f": "components/Editor.tsx"
+ },
+ {
   "k": "Esporta e condividi",
   "f": "components/Editor.tsx"
  },
@@ -1848,6 +1856,10 @@
   "f": "components/NoteList.tsx"
  },
  {
+  "k": "Preferite",
+  "f": "components/NoteList.tsx"
+ },
+ {
   "k": "Cartelle",
   "f": "components/NoteList.tsx"
  },
@@ -1977,6 +1989,10 @@
  },
  {
   "k": "Scegli un modello",
+  "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Preferita",
   "f": "components/NoteList.tsx"
  },
  {
@@ -3857,6 +3873,14 @@
  },
  {
   "k": "Cerca nel titolo, nel testo, nelle etichette, nel testo dei PDF e (su Android) nella scrittura a mano.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Note preferite",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Tocca la stella in alto nella nota. Le preferite di tutte le cartelle si ritrovano insieme in Preferite.",
   "f": "guide.ts"
  },
  {

@@ -7,3 +7,9 @@
 6	Catatan cepat akan memakai format dan kertas ini
 7	Sembunyikan kata sandi
 8	Tampilkan kata sandi
+9	Hapus dari favorit
+10	Tambahkan ke favorit
+11	Favorit
+12	Favorit
+13	Catatan favorit
+14	Ketuk bintang di bagian atas catatan. Favorit dari semua folder terkumpul di Favorit.

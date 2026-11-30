@@ -7,3 +7,9 @@
 6	Pikamuistiinpano käyttää tätä muotoa ja tätä paperia
 7	Piilota salasana
 8	Näytä salasana
+9	Poista suosikeista
+10	Lisää suosikkeihin
+11	Suosikit
+12	Suosikki
+13	Suosikkimuistiinpanot
+14	Napauta tähteä muistiinpanon yläreunassa. Kaikkien kansioiden suosikit löytyvät yhdessä kohdasta Suosikit.
