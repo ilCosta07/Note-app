@@ -326,7 +326,7 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 .layer.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .layer-name { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 8px 4px; display: flex; flex-direction: column; }
 .layer-opacity { width: 90px; accent-color: var(--accent); }
-@media (max-width: 600px) { .with-sidebar .page, .with-sidebar .bar { margin-left: 0; } .page-sidebar { width: 140px; box-shadow: 4px 0 20px rgb(0 0 0 / 0.2); } }
+@media (max-width: 600px) { .with-sidebar .page, .with-sidebar .bar { margin-left: 0; width: auto; } .page-sidebar { width: 140px; box-shadow: 4px 0 20px rgb(0 0 0 / 0.2); } }
 
 html, body { overflow-x: clip; }
 .warn { color: #b26a00; margin: 0; }
@@ -762,7 +762,7 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .hex-pick input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .custom-theme .hex { width: 92px; }
 .font-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
-.font-opt { white-space: nowrap; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 1.02rem; text-align: left; }
+.font-opt { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; padding: 10px 12px; font-size: 1.02rem; text-align: left; }
 .font-opt.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .font-opt svg { color: var(--accent-ink, var(--accent)); flex: none; }
 .font-sample { margin: 0; padding: 12px; border-radius: 10px; background: var(--bg); }
@@ -980,3 +980,15 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .lang-item b { font-size: 0.98rem; }
 .lang-item small { color: var(--muted); font-size: 0.8rem; }
 .lang-item.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* 1.4: on narrow phones every tool bar button stays on screen (they shrink a little; the bar scrolls as a last resort). */
+.ink-topbar.at-top, .ink-topbar.at-bottom { overflow-x: auto; scrollbar-width: none; }
+.ink-topbar.at-top::-webkit-scrollbar, .ink-topbar.at-bottom::-webkit-scrollbar { display: none; }
+@media (max-width: 480px) {
+  .ink-topbar { gap: 0; padding: 0 2px; }
+  .ink-topbar .tb { flex: 0 1 40px; min-width: 32px; }
+  .ink-topbar .tb.zoom { padding: 0 4px; font-size: 0.8rem; }
+}
+/* 1.4: room at the end of a note so the floating pen case never covers the last buttons (Link, Table, Code…). */
+.topbar-on .editor .page { padding-bottom: 130px; }
+.topbar-on.bar-bottom .editor .page { padding-bottom: 180px; }
