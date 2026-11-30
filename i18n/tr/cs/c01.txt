@@ -53,7 +53,7 @@
 52	Prostý text
 53	Nedávno použité
 54	Hledat jazyk
-55	Žádný jazyk s tímto názvem: zvolte „Prostý text“.
+55	Žádný jazyk s tímto názvem: zvol „Prostý text“.
 56	Jazyk
 57	Kopírovat kód
 58	Smazat blok kódu?
@@ -93,7 +93,7 @@
 92	Webová stránka (.html)
 93	Markdown (.md)
 94	Prostý text (.txt)
-95	PDF, Word a webová stránka zachovají písma, barvy, tučné písmo, zarovnání a seznamy. Ručně psané stránky si zachovají skutečný formát (A4, A3…). Z nabídky sdílení můžete uložit, odeslat nebo vytisknout.
+95	PDF, Word a webová stránka zachovají písma, barvy, tučné písmo, zarovnání a seznamy. Ručně psané stránky si zachovají skutečný formát (A4, A3…). Z nabídky sdílení můžeš uložit, odeslat nebo vytisknout.
 96	Přesunout do zabezpečené složky
 97	Nešifrovat
 98	Zašifrovat tuto poznámku
@@ -111,7 +111,7 @@
 110	Odkaz
 111	Tabulka
 112	Kód
-113	Adresa webové stránky, kterou chcete uložit do poznámky
+113	Adresa webové stránky, kterou chceš uložit do poznámky
 114	Stránku nelze uložit:
 115	Webová stránka
 116	Upraveno
@@ -134,7 +134,7 @@
 133	Připravuji zobrazení pro čtení…
 134	Stránku nelze přečíst:
 135	Změnit velikost
-136	Tažením změníte velikost
+136	Tažením změníš velikost
 137	Obecné
 138	Škola
 139	Matematika

@@ -53,13 +53,13 @@
 52	Texto simples
 53	Usados recentemente
 54	Procurar uma linguagem
-55	Nenhuma linguagem com este nome: escolha «Texto simples».
+55	Nenhuma linguagem com este nome: escolhe «Texto simples».
 56	Linguagem
 57	Copiar código
 58	Eliminar o bloco de código?
 59	Eliminar
 60	Eliminar bloco
-61	Escreva o código…
+61	Escreve o código…
 62	Linha
 63	Coluna
 64	Cabeçalho
@@ -93,7 +93,7 @@
 92	Página web (.html)
 93	Markdown (.md)
 94	Texto simples (.txt)
-95	PDF, Word e página web mantêm tipos de letra, cores, negrito, alinhamento e listas. As páginas manuscritas mantêm o tamanho real (A4, A3…). No menu de partilha pode guardar, enviar ou imprimir.
+95	PDF, Word e página web mantêm tipos de letra, cores, negrito, alinhamento e listas. As páginas manuscritas mantêm o tamanho real (A4, A3…). No menu de partilha podes guardar, enviar ou imprimir.
 96	Mover para a pasta segura
 97	Não encriptar
 98	Encriptar esta nota
@@ -134,7 +134,7 @@
 133	A preparar a versão de leitura…
 134	Não consigo ler a página:
 135	Redimensionar
-136	Arraste para redimensionar
+136	Arrasta para redimensionar
 137	Gerais
 138	Escola
 139	Matemática

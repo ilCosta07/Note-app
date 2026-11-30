@@ -53,13 +53,13 @@
 52	Texte brut
 53	Utilisés récemment
 54	Rechercher un langage
-55	Aucun langage de ce nom : choisissez « Texte brut ».
+55	Aucun langage de ce nom : choisis « Texte brut ».
 56	Langage
 57	Copier le code
 58	Supprimer le bloc de code ?
 59	Supprimer
 60	Supprimer le bloc
-61	Écrivez le code…
+61	Écris le code…
 62	Ligne
 63	Colonne
 64	En-tête
@@ -93,7 +93,7 @@
 92	Page web (.html)
 93	Markdown (.md)
 94	Texte brut (.txt)
-95	PDF, Word et page web conservent polices, couleurs, gras, alignement et listes. Les pages manuscrites gardent leur format réel (A4, A3…). Depuis le menu de partage, vous pouvez enregistrer, envoyer ou imprimer.
+95	PDF, Word et page web conservent polices, couleurs, gras, alignement et listes. Les pages manuscrites gardent leur format réel (A4, A3…). Depuis le menu de partage, tu peux enregistrer, envoyer ou imprimer.
 96	Déplacer dans le dossier sécurisé
 97	Ne pas chiffrer
 98	Chiffrer cette note

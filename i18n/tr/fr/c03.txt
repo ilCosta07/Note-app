@@ -39,7 +39,7 @@
 39	Disposition
 40	Horizontale
 41	Verticale
-42	Tant que vous le maintenez appuyé
+42	Tant que tu le maintiens appuyé
 43	Appuyer une fois / à nouveau
 45	+ 5 cm à droite
 46	+ 5 cm en dessous
@@ -51,13 +51,13 @@
 56	Lien vers un site ou une vidéo
 57	Note
 58	p. {0}
-59	Lien vers cette page copié : collez-le dans une autre note depuis Insérer.
+59	Lien vers cette page copié : colle-le dans une autre note depuis Insérer.
 60	Copier le lien vers cette page
 61	Coller le lien
 62	Coller l’extrait avec lien
 63	Votre image ou autocollant
 64	Coller
-65	Pour déplacer, redimensionner, faire pivoter ou supprimer un objet, sélectionnez-le avec le lasso.
+65	Pour déplacer, redimensionner, faire pivoter ou supprimer un objet, sélectionne-le avec le lasso.
 66	doigt stylet paume écrire
 67	fenêtre vidéo youtube site page web image dans l’image film vlc
 68	texte pdf sélectionner souligner barrer surligner copier
@@ -71,12 +71,12 @@
 76	Aperçu
 77	Titre, résumé et image (comme Wikipédia)
 78	Bouton
-79	Un bouton avec votre texte
+79	Un bouton avec ton texte
 80	Lien court
 81	Juste le texte, souligné
 82	Lien complet
 83	L’adresse complète
-84	Une vidéo ou un site restent dans une petite fenêtre au-dessus de la note pendant que vous écrivez : déplacez-la par sa barre, agrandissez-la par le coin et réduisez-la en bandeau. Rien n’est téléchargé.
+84	Une vidéo ou un site restent dans une petite fenêtre au-dessus de la note pendant que tu écris : déplace-la par sa barre, agrandis-la par le coin et réduis-la en bandeau. Rien n’est téléchargé.
 85	Adresse d’une vidéo (YouTube, Vimeo…) ou d’un site
 86	Adresse à ouvrir
 87	Ouvrir dans la fenêtre
@@ -84,8 +84,8 @@
 89	Les liens des notes s’ouvrent
 90	Dans la fenêtre flottante
 91	Dans le navigateur
-92	Saisissez une adresse, ou copiez d’abord le lien vers une note.
-93	Adresse, ou laissez vide pour « {0} »
+92	Saisis une adresse, ou copie d’abord le lien vers une note.
+93	Adresse, ou laisse vide pour « {0} »
 94	Adresse
 95	Titre (facultatif : je le prends sur la page)
 96	Texte à afficher (facultatif)
@@ -100,9 +100,9 @@
 106	4 quadrants
 107	Libre, pour dessiner dessus
 108	Avec tableau de données
-109	Saisissez les valeurs de x et y dans un tableau : les points apparaissent sur le graphique. Vous pouvez quand même écrire dessus au stylet.
-110	Axes et quadrillage : tracez vous-même la fonction au stylet.
-111	Pour le déplacer ou l’agrandir, utilisez le lasso.
+109	Saisis les valeurs de x et y dans un tableau : les points apparaissent sur le graphique. Tu peux quand même écrire dessus au stylet.
+110	Axes et quadrillage : trace toi-même la fonction au stylet.
+111	Pour le déplacer ou l’agrandir, utilise le lasso.
 112	Insérer le repère
 113	Le graphique n’existe plus.
 114	Nom de l’axe des x
@@ -117,10 +117,10 @@
 123	x maximum
 124	y maximum
 125	Adapter les axes aux données
-126	Dessinez votre signature : je l’enregistre, puis vous la placez d’un geste, même sur les PDF. Vous la retrouvez dans Réglages → Stylet et écriture.
+126	Dessine ta signature : je l’enregistre, puis tu la places d’un geste, même sur les PDF. Tu la retrouves dans Réglages → Stylet et écriture.
 127	Placer la signature sur la page
 128	Redessiner la signature
-129	Elle apparaît au centre de l’écran, déjà sélectionnée : faites-la glisser où il faut et redimensionnez-la.
+129	Elle apparaît au centre de l’écran, déjà sélectionnée : fais-la glisser où il faut et redimensionne-la.
 130	Données
 131	Lien
 132	Ouvrir le lien

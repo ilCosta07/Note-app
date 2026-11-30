@@ -21,14 +21,14 @@
 25	Ecrã principal
 26	Eliminar pasta
 27	Mover para…
-28	Ainda não tem pastas: crie uma com o botão + no ecrã principal.
+28	Ainda não tens pastas: cria uma com o botão + no ecrã principal.
 29	Novo nome da etiqueta
 30	Mudar o nome
 31	Remover cor
 32	Guia de funções
 33	Procurar uma função
 34	Nenhuma função encontrada.
-35	Ainda não há destaques. Use o marcador nas páginas: aqui encontra todas as passagens destacadas, agrupadas por cor.
+35	Ainda não há destaques. Usa o marcador nas páginas: aqui encontras todas as passagens destacadas, agrupadas por cor.
 37	Histórico de versões
 38	Uma cópia a cada 10 minutos de alterações, as últimas 30, guardadas neste dispositivo.
 39	Ainda não há versões anteriores.
@@ -40,29 +40,29 @@
 45	Eliminar folha
 47	Esta página não tem texto selecionável (é uma digitalização ou uma imagem)
 48	A camada «{0}» está oculta: torne-a visível para escrever nela.
-49	Feche a volta do laço para selecionar
+49	Fecha a volta do laço para selecionar
 50	Texto copiado
 51	Excerto copiado. Noutra nota: Inserir → Colar excerto com ligação.
 52	Ligação copiada. Noutra nota: Inserir → Colar ligação.
 53	O reconhecimento da escrita à mão funciona na app para Android (o texto reconhecido aparece depois também aqui).
 54	Nenhum texto encontrado.
 55	Texto do post-it
-56	Como escreve neste dispositivo?
+56	Como escreves neste dispositivo?
 57	Com a caneta
 58	O dedo desloca e amplia a página; a palma não deixa marcas
 59	Com o dedo
-60	O dedo escreve; para deslocar use dois dedos
-61	Pode mudar isto quando quiser no primeiro botão da barra de ferramentas (caneta ou mão).
-62	Agora também escreve com o dedo
-63	Agora o dedo desloca a página: escreva com a caneta
-64	O dedo escreve (toque para deslocar com o dedo)
-65	O dedo desloca (toque para escrever com o dedo)
+60	O dedo escreve; para deslocar usa dois dedos
+61	Podes mudar isto quando quiseres no primeiro botão da barra de ferramentas (caneta ou mão).
+62	Agora também escreves com o dedo
+63	Agora o dedo desloca a página: escreve com a caneta
+64	O dedo escreve (toca para deslocar com o dedo)
+65	O dedo desloca (toca para escrever com o dedo)
 66	Procurar uma ferramenta
 67	Plano cartesiano
 68	Janela flutuante (vídeos e sites)
-69	Selecionar texto do PDF: ativo (toque para voltar a escrever)
+69	Selecionar texto do PDF: ativo (toca para voltar a escrever)
 70	Selecionar texto do PDF
-71	Arraste sobre o texto do PDF para o destacar, sublinhar ou copiar
+71	Arrasta sobre o texto do PDF para o destacar, sublinhar ou copiar
 72	Destaques
 73	Assinatura
 74	Anular
@@ -88,8 +88,8 @@
 94	Dados do gráfico
 95	Estojo
 96	Mais ferramentas
-97	Escolha o que fica na barra
-98	Estojo: toque para abrir, arraste para mover
+97	Escolhe o que fica na barra
+98	Estojo: toca para abrir, arrasta para mover
 99	Arrastar
 100	Adicionar
 101	Adicionar ferramenta
@@ -104,7 +104,7 @@
 110	Adicionar aos favoritos
 111	Bloquear o zoom (com dois dedos a página desloca-se em vez de ampliar)
 115	Eliminar a camada e os seus {0} traços?
-118	Escreva na camada selecionada. As outras ficam por baixo ou por cima: pode ocultá-las ou torná-las transparentes. A borracha só apaga na camada selecionada.
+118	Escreve na camada selecionada. As outras ficam por baixo ou por cima: podes ocultá-las ou torná-las transparentes. A borracha só apaga na camada selecionada.
 119	Ocultar
 120	Mostrar
 121	Nome da camada

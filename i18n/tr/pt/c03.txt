@@ -32,7 +32,7 @@
 31	Novo estojo
 32	Novo nome do estojo
 33	Eliminar o estojo «{0}»?
-34	Os seus estojos
+34	Os teus estojos
 36	Botão da S Pen
 37	Em «{0}»
 38	Traço mais suave (estabilização)
@@ -51,13 +51,13 @@
 56	Ligação a um site ou vídeo
 57	Nota
 58	p. {0}
-59	Ligação a esta página copiada: cole-a noutra nota a partir de Inserir.
+59	Ligação a esta página copiada: cola-a noutra nota a partir de Inserir.
 60	Copiar ligação a esta página
 61	Colar ligação
 62	Colar excerto com ligação
-63	Imagem ou autocolante seu
+63	Imagem ou autocolante teu
 64	Colar
-65	Para mover, redimensionar, rodar ou eliminar um objeto, selecione-o com o laço.
+65	Para mover, redimensionar, rodar ou eliminar um objeto, seleciona-o com o laço.
 66	dedo caneta palma escrever
 67	janela vídeo youtube site página web imagem na imagem filme vlc
 68	texto pdf selecionar sublinhar riscar destacar copiar
@@ -71,12 +71,12 @@
 76	Pré-visualização
 77	Título, resumo e imagem (como a Wikipédia)
 78	Botão
-79	Um botão com o seu texto
+79	Um botão com o teu texto
 80	Ligação curta
 81	Só o texto, sublinhado
 82	Ligação completa
 83	O endereço completo
-84	Um vídeo ou um site ficam numa janelinha por cima da nota enquanto escreve: mova-a pela barra, aumente-a pelo canto e reduza-a a uma faixa. Nada é transferido.
+84	Um vídeo ou um site ficam numa janelinha por cima da nota enquanto escreves: move-a pela barra, aumenta-a pelo canto e reduz-a a uma faixa. Nada é transferido.
 85	Endereço de um vídeo (YouTube, Vimeo…) ou de um site
 86	Endereço a abrir
 87	Abrir na janela
@@ -84,8 +84,8 @@
 89	As ligações das notas abrem
 90	Na janela flutuante
 91	No navegador
-92	Escreva um endereço ou copie antes a ligação para uma nota.
-93	Endereço, ou deixe vazio para «{0}»
+92	Escreve um endereço ou copia antes a ligação para uma nota.
+93	Endereço, ou deixa vazio para «{0}»
 94	Endereço
 95	Título (opcional: tiro-o da página)
 96	Texto a mostrar (opcional)
@@ -100,9 +100,9 @@
 106	4 quadrantes
 107	Livre, para desenhar
 108	Com tabela de dados
-109	Escreva os valores de x e y numa tabela: os pontos aparecem no gráfico. Pode na mesma escrever por cima com a caneta.
-110	Eixos e grelha: desenhe a função com a caneta.
-111	Para o mover ou aumentar use o laço.
+109	Escreve os valores de x e y numa tabela: os pontos aparecem no gráfico. Podes na mesma escrever por cima com a caneta.
+110	Eixos e grelha: desenha tu a função com a caneta.
+111	Para o mover ou aumentar usa o laço.
 112	Inserir o plano
 113	O gráfico já não existe.
 114	Nome do eixo x
@@ -117,10 +117,10 @@
 123	Máximo x
 124	Máximo y
 125	Ajustar os eixos aos dados
-126	Desenhe a sua assinatura: guardo-a e depois coloca-a com um toque, também nos PDF. Encontra-a em Definições → Caneta e escrita.
+126	Desenha a tua assinatura: guardo-a e depois podes colocá-la com um toque, também nos PDF. Está em Definições → Caneta e escrita.
 127	Colocar a assinatura na página
 128	Desenhar de novo a assinatura
-129	Aparece no centro do ecrã, já selecionada: arraste-a para onde precisar e redimensione-a.
+129	Aparece no centro do ecrã, já selecionada: arrasta-a para onde precisares e redimensiona-a.
 130	Dados
 131	Ligação
 132	Abrir a ligação

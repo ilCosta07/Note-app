@@ -21,14 +21,14 @@
 25	Hlavní obrazovka
 26	Smazat složku
 27	Přesunout do…
-28	Zatím nemáte žádné složky: vytvořte si ji tlačítkem + na hlavní obrazovce.
+28	Zatím nemáš žádné složky: vytvoř si ji tlačítkem + na hlavní obrazovce.
 29	Nový název štítku
 30	Přejmenovat
 31	Odebrat barvu
 32	Průvodce funkcemi
 33	Hledat funkci
 34	Žádná funkce nenalezena.
-35	Zatím žádné zvýraznění. Použijte na stránkách zvýrazňovač: tady najdete všechny zvýrazněné pasáže seřazené podle barvy.
+35	Zatím žádné zvýraznění. Použij na stránkách zvýrazňovač: tady najdeš všechny zvýrazněné pasáže seřazené podle barvy.
 37	Historie verzí
 38	Kopie každých 10 minut úprav, posledních 30, uložené v tomto zařízení.
 39	Zatím žádné předchozí verze.
@@ -39,30 +39,30 @@
 44	Více místa
 45	Smazat list
 47	Tato stránka nemá text k označení (je to sken nebo obrázek)
-48	Vrstva „{0}“ je skrytá: zobrazte ji, abyste na ni mohli psát.
-49	Pro výběr uzavřete smyčku lasa
+48	Vrstva „{0}“ je skrytá: zobraz ji, abys na ni mohl psát.
+49	Pro výběr uzavři smyčku lasa
 50	Text zkopírován
 51	Výňatek zkopírován. V jiné poznámce: Vložit → Vložit výňatek s odkazem.
 52	Odkaz zkopírován. V jiné poznámce: Vložit → Vložit odkaz.
 53	Rozpoznávání rukopisu funguje v aplikaci pro Android (rozpoznaný text se pak zobrazí i tady).
 54	Nenalezen žádný text.
 55	Text lístečku
-56	Jak píšete na tomto zařízení?
+56	Jak píšeš na tomto zařízení?
 57	Perem
 58	Prst posouvá a zvětšuje stránku, dlaň nezanechává stopy
 59	Prstem
-60	Prst píše; k posouvání použijte dva prsty
-61	Můžete to kdykoli změnit prvním tlačítkem panelu nástrojů (pero nebo ruka).
-62	Teď píšete i prstem
+60	Prst píše; k posouvání použij dva prsty
+61	Můžeš to kdykoli změnit prvním tlačítkem panelu nástrojů (pero nebo ruka).
+62	Teď píšeš i prstem
 63	Teď prst posouvá stránku: pište perem
-64	Prst píše (klepněte pro posouvání prstem)
-65	Prst posouvá (klepněte pro psaní prstem)
+64	Prst píše (klepni pro posouvání prstem)
+65	Prst posouvá (klepni pro psaní prstem)
 66	Hledat nástroj
 67	Soustava souřadnic
 68	Plovoucí okno (videa a weby)
-69	Výběr textu PDF: zapnuto (klepnutím se vrátíte k psaní)
+69	Výběr textu PDF: zapnuto (klepnutím se vrátíš k psaní)
 70	Vybrat text PDF
-71	Táhněte přes text PDF a zvýrazněte, podtrhněte nebo zkopírujte ho
+71	Táhni přes text PDF a zvýrazni, podtrhni nebo zkopíruj ho
 72	Zvýraznění
 73	Podpis
 74	Zpět
@@ -88,8 +88,8 @@
 94	Data grafu
 95	Penál
 96	Další nástroje
-97	Vyberte, co bude na panelu
-98	Penál: klepnutím otevřete, tažením přesunete
+97	Vyber, co bude na panelu
+98	Penál: klepnutím otevřeš, tažením přesuneš
 99	Táhnout
 100	Přidat
 101	Přidat nástroj
@@ -104,7 +104,7 @@
 110	Přidat do oblíbených
 111	Zamknout přiblížení (dvěma prsty se stránka posouvá místo přibližování)
 115	Smazat vrstvu a její tahy ({0})?
-118	Pište na vybranou vrstvu. Ostatní zůstávají pod ní nebo nad ní: můžete je skrýt nebo zprůhlednit. Guma maže jen na vybrané vrstvě.
+118	Piš na vybranou vrstvu. Ostatní zůstávají pod ní nebo nad ní: můžeš je skrýt nebo zprůhlednit. Guma maže jen na vybrané vrstvě.
 119	Skrýt
 120	Zobrazit
 121	Název vrstvy
