@@ -9,7 +9,7 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, ocr, pdfText, pdfWords, recognizeMath, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { hwAvailable, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
@@ -31,6 +31,8 @@ import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
 import { $t } from '../i18n';
+import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
+import { hasFont } from '../handfont';
 import { onClock, play, recNow, seekTo } from '../recorder';
 
 interface Props {
@@ -449,8 +451,27 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)), items: [...(pg.items ?? []), item] }, pg.strokes);
   };
 
+  // "Raddrizza le righe mentre scrivi": a moment after you stop, the line just written is turned level.
+  const alignTimer = useRef(0);
+  const autoStraighten = (st: Stroke) => {
+    clearTimeout(alignTimer.current);
+    if (!getAutoAlign() || st.shape) return;
+    alignTimer.current = window.setTimeout(() => {
+      if (active.current) return;
+      const pg = props.current.page, now = performance.now();
+      const b = strokeBox(st), h = Math.max(8, b[3] - b[1]);
+      const line = pg.strokes.filter((s) => { const t = recentAt.current.get(s); if (t === undefined || now - t > 30000 || s.shape) return false; const q = strokeBox(s); return q[1] < b[3] + h * 0.8 && q[3] > b[1] - h * 0.8; });
+      const fixed = straightenLine(line);
+      if (!fixed) return;
+      const m = new Map(line.map((s, i) => [s, fixed[i]]));
+      fixed.forEach((x) => recentAt.current.set(x, now));
+      onChange({ ...pg, strokes: pg.strokes.map((s) => m.get(s) ?? s) }, pg.strokes);
+    }, 2200);
+  };
+  useEffect(() => () => clearTimeout(alignTimer.current), []);
   const noteStroke = (st: Stroke) => {
     recentAt.current.set(st, performance.now());
+    autoStraighten(st);
     checkTable();
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
@@ -1134,6 +1155,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
+          onAlign={sel.strokes.length ? async () => {
+            // Straighten and line up; on Android the lines are also read, so list markers become digital.
+            let texts: string[] | undefined;
+            if (hwAvailable()) { try { texts = (await recognizeLines(sel.strokes)).map((c) => c[0] ?? ''); } catch { /* without */ } }
+            replaceSel(alignWriting(sel.strokes, texts), sel.items, true);
+          } : undefined}
+          onNeat={sel.strokes.length && hwAvailable() ? async () => {
+            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Penna e scrittura → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
+            toast($t("Riscrivo in bella…"));
+            try {
+              const r = await rewriteNeatly(sel.strokes);
+              if (r.done) replaceSel(r.strokes, sel.items, true);
+              if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
+            } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
+          } : undefined}
           onSolve={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;

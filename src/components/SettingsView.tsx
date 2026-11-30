@@ -35,6 +35,9 @@ import { $t, $tx, locale } from '../i18n';
 import { Capacitor } from '@capacitor/core';
 import { engine as sttEngine } from '../transcribe';
 import TranscribeSettings from './TranscribeSettings';
+import FontMaker from './FontMaker';
+import { useFont } from '../handfont';
+import { getAutoAlign, setAutoAlign } from '../handtidy';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
 // live in the Android app; "pen or finger" means nothing without a touch screen.
@@ -68,6 +71,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata', section: 'scrittura', card: 'forme' },
   { label: $t("Mano con cui scrivi"), keys: 'mancino sinistra destra destrorso mano', section: 'scrittura', card: 'mano' },
+  { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'scrittura', card: 'carattere' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'scrittura', card: 'spot' },
@@ -148,7 +152,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><LassoCard /><ShapeHelpCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><LassoCard /><ShapeHelpCard /><FontCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
         {section === 'trascrizione' && <TranscribeSettings />}
@@ -439,6 +443,24 @@ function HwCard() {
         <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
       </label>
+    </Card>
+  );
+}
+
+function FontCard() {
+  const font = useFont();
+  const [open, setOpen] = useState(false);
+  const [auto, setAuto] = useState(getAutoAlign);
+  const n = Object.keys(font).length;
+  return (
+    <Card id="carattere" title={$t("Il mio carattere")} hint={$t("Scrivi una volta ogni lettera: poi selezionando la scrittura col lazo, “Riscrivi in bella” la riscrive con la tua grafia, ordinata e dritta (Android). “Allinea” raddrizza le righe e mette in colonna gli elenchi.")}>
+      <p className="small">{n ? $t("Lettere scritte: {0}", [n]) : $t("Ancora nessuna lettera.")}</p>
+      <button className="btn" onClick={() => setOpen(true)}>{n ? $t("Modifica il mio carattere") : $t("Crea il mio carattere")}</button>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Raddrizza le righe mentre scrivi")}</span><small>{$t("Quando ti fermi, la riga appena scritta si mette dritta da sola")}</small></span>
+        <input type="checkbox" className="switch" checked={auto} onChange={(e) => { setAuto(e.target.checked); setAutoAlign(e.target.checked); }} />
+      </label>
+      {open && <FontMaker onClose={() => setOpen(false)} />}
     </Card>
   );
 }

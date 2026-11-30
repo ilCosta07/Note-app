@@ -11,7 +11,7 @@ const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n:
 export const hwAvailable = () => !!hwMock || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting'));
 
 /** Group strokes into lines of writing (top to bottom), each line left to right. */
-function lines(strokes: Stroke[]) {
+export function groupLines(strokes: Stroke[]) {
   // Small "shapes" count too: a "1", a "−" or a "0" can turn into a line or a circle if the pen rests a moment.
   const all = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
   const hs0 = all.filter((s) => !s.shape).map((s) => { const b = strokeBox(s); return b[3] - b[1]; }).sort((a, b) => a - b);
@@ -39,9 +39,9 @@ export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Prom
 /** Every reading of each line of writing, best first. */
 export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
   if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
-  if (hwMock) return [[hwMock(strokes.length)]];
+  if (hwMock) return groupLines(strokes).map((l) => [hwMock(l.length)]);
   const out: string[][] = [];
-  for (const line of lines(strokes)) {
+  for (const line of groupLines(strokes)) {
     let t = 0;
     const data = line.map((s) => { const a: number[] = []; for (let i = 0; i < s.pts.length; i += 3) { a.push(s.pts[i], s.pts[i + 1], t); t += 8; } t += 120; return a; });
     const bs = line.map(strokeBox);
