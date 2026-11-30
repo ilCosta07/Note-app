@@ -1,6 +1,6 @@
 # Note 1.6 — novità (in preparazione, non ancora pubblicata)
 
-- **Calcolatrice matematica** (barra strumenti → Calcolatrice, oppure menu ⋯ della nota):
+- **Calcolatrice matematica** (barra strumenti → Calcolatrice nelle note a mano, menu ⋯ nelle note di testo):
   - gratuita, senza limiti di calcoli, funziona **senza internet**: il motore di calcolo (SymPy) gira sul dispositivo;
   - risultati **esatti** (frazioni, radici, π), con il valore approssimato accanto quando serve;
   - mentre scrivi mostra "Ho capito:" con la formula com'è stata letta, così vedi subito un errore di battitura;
@@ -16,5 +16,15 @@
 - **Grafici di funzioni**: con "Grafico" scrivi una o più funzioni (separate da `;`) e le metti nella nota su un piano cartesiano. Le curve si spezzano correttamente dove la funzione salta (es. 1/x). Dal pannello del grafico puoi aggiungere o togliere funzioni, e quando cambi gli assi le curve si ridisegnano.
 - Le formule si leggono sempre da sinistra a destra, anche in arabo, ebraico, persiano e urdu.
 - L'app diventa più grande di circa 13 MB (il motore di calcolo); la prima apertura della calcolatrice richiede qualche secondo, poi i calcoli sono quasi immediati.
+- **Risolvi mentre scrivi** (Android): quando smetti di scrivere un calcolo o un'equazione, sopra la riga compare un piccolo pulsante **Risolvi**. Toccalo e il risultato è già pronto. Non blocca la scrittura: se continui a scrivere sparisce, e le parole normali non lo fanno comparire. Si spegne in Impostazioni → Penna e scrittura. Funziona anche selezionando un esercizio col lazo → Risolvi.
+- **Intelligenza artificiale sul dispositivo** (Android, Impostazioni → Intelligenza artificiale): si scarica una volta sola **Gemma 4 E2B** di Google (circa 2,6 GB, licenza Apache 2.0, gratuita), di default solo con il Wi-Fi. Poi funziona **senza internet** e senza inviare nulla:
+  - legge gli esercizi scritti a mano (anche sopra un PDF);
+  - imposta i **problemi a parole** ("un treno parte alle 8…");
+  - **Spiega i passaggi** del risultato, nella lingua dell'app.
+  I calcoli li fa sempre il motore di calcolo, quindi il risultato resta esatto anche se l'IA sbaglia una spiegazione. Servono almeno 6 GB di RAM; altrimenti la calcolatrice funziona lo stesso, senza IA. Sul PC per ora non c'è.
+- **Nuova schermata "Nuova nota"**: un'unica schermata con due schede, **A mano** (formati disegnati in scala, fogli e **modelli di pagina** mostrati interi, **Agenda dell'anno**) e **Testo** (nota vuota o modelli: spesa, diario, riunione, settimana, appunti). Niente più doppioni tra "da modello" e "a mano".
+- **Primo avvio**: si sceglie subito la **lingua** (il tutorial è già nella lingua scelta), poi come scrivi (penna o dito), cosa farai di più (appunti, PDF, disegno: prepara i portapenne adatti) e il foglio della Nota rapida. Si può saltare.
+- **Meno voci inutili**: le impostazioni mostrano solo ciò che il dispositivo può usare (niente S Pen o IA sul PC, niente gesti con le dita senza touch); sul telefono la barra strumenti parte più corta.
+- Tutti i testi nuovi sono tradotti nelle 54 lingue.
 
-In arrivo: lettura della scrittura a mano (Gemma sul dispositivo) e spiegazioni passo passo più complete.
+In arrivo: il trascrittore.

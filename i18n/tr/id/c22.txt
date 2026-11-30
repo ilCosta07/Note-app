@@ -1,0 +1,63 @@
+0	Membaca soal tulisan tangan (ketuk Selesaikan di samping hitungan, atau pilih dengan laso), menyusun soal cerita, dan menjelaskan langkah-langkahnya. Perhitungan selalu dilakukan oleh mesin hitung, jadi hasilnya pasti tepat. Berjalan di perangkat: tanpa internet, tanpa biaya, tidak ada yang dikirim.
+1	Kecerdasan buatan di perangkat
+2	Untuk saat ini tersedia di aplikasi Android.
+3	Perangkat ini tidak punya cukup memori untuk AI (perlu minimal 6 GB RAM). Kalkulator tetap berfungsi.
+4	Gemma siap dan berfungsi tanpa internet.
+5	memakai GPU
+6	memakai prosesor
+7	Hapus Gemma dari perangkat ini? Kamu bisa mengunduhnya lagi kapan saja.
+8	Hapus (mengosongkan {0} GB)
+9	menunggu jaringan (atau Wi-Fi)
+10	Kamu boleh menutup aplikasi: unduhan tetap berjalan dan terlihat di notifikasi.
+11	Memeriksa file yang diunduh… (sekitar satu menit)
+12	Unduhan gagal atau file rusak: coba lagi.
+13	Unduh hanya lewat Wi-Fi
+14	Kecerdasan buatan untuk catatan
+15	Unduh Gemma ({0} GB)
+16	Gemma 4 E2B dari Google, lisensi Apache 2.0. Diunduh sekali saja; setelah itu bisa kamu hapus kapan saja.
+17	Selesaikan soal
+18	Selesaikan
+19	Soal tidak bisa dibaca: tulis di bawah.
+20	AI tidak merespons. Coba lagi.
+21	Soal tidak bisa disusun: coba tulis dengan cara lain.
+22	Soal yang dipilih
+23	Membaca soal…
+24	Baca lagi
+25	Aku sudah menyalin yang kamu tulis: periksa di bawah.
+26	AI sedang diunduh: setelah siap, AI bisa membaca soalnya.
+27	Untuk membaca tulisan tangan perlu AI di perangkat: unduh di Pengaturan → Kecerdasan buatan.
+28	Membaca tulisan tangan berfungsi di aplikasi Android. Sementara itu kamu bisa menulis soal di bawah.
+29	Soal cerita
+30	Contoh: kereta berangkat pukul 8 dengan 90 km/jam, kereta lain pukul 9 dengan 120 km/jam: kapan tersusul?
+31	Menyusun soal…
+32	Susun soal
+33	Jelaskan langkah-langkah
+34	Menulis penjelasan…
+35	Agenda tahunan
+36	Tahun
+37	Pilih bahasamu
+38	Kamu bisa mengubahnya kapan saja lewat tombol pertama bilah alat.
+39	Catatan dan belajar
+40	Pena beberapa warna, pensil, stabilo
+41	Memberi anotasi PDF dan presentasi
+42	Spidol, stabilo, selotip untuk menyembunyikan jawaban
+43	Menggambar
+44	Pensil, kuas, pena kaligrafi, spidol
+45	Apa yang paling sering akan kamu lakukan?
+46	Aku siapkan kotak pena untuk setiap pilihan. Kamu bisa memilih lebih dari satu.
+47	Kertas Catatan cepat
+48	Catatan cepat (tombol +) langsung terbuka dengan kertas ini. Untuk catatan lain kamu memilih setiap kali.
+49	Halaman A4
+50	Mulai
+51	Pena atau jari, tombol S Pen, laso, hitungan, catatan cepat, tanda tangan
+52	Laso, catatan cepat, tanda tangan
+53	Kecerdasan buatan
+54	Membaca soal tulisan tangan dan menjelaskan langkahnya, di perangkat
+55	Tawarkan penyelesaian hitungan
+56	Siap
+57	Saat kamu berhenti menulis hitungan atau persamaan, tombol kecil Selesaikan muncul di sampingnya. Tidak mengganggu: hilang begitu kamu menulis lagi.
+58	Gambar
+59	Selesaikan sambil menulis (Android)
+60	Saat kamu berhenti menulis hitungan atau persamaan, tombol kecil Selesaikan muncul di atasnya: ketuk dan hasilnya siap. Jika terus menulis, tombol itu hilang. Kamu juga bisa memilih soal dengan laso lalu mengetuk Selesaikan. Matikan di Pengaturan → Pena dan tulisan.
+61	Kecerdasan buatan (Android)
+62	Di Pengaturan → Kecerdasan buatan kamu mengunduh Gemma sekali saja: membaca soal tulisan tangan dan soal cerita serta menjelaskan langkahnya, semuanya di perangkat dan tanpa internet.

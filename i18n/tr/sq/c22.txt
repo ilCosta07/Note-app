@@ -1,0 +1,63 @@
+0	Lexon ushtrimet e shkruara me dorë (prek Zgjidh pranë llogaritjes ose zgjidhe me lazon), shtron problemat me fjalë dhe shpjegon hapat. Llogaritjet i bën gjithmonë motori i llogaritjes, prandaj rezultati është i saktë. Punon në pajisje: pa internet, pa kosto, nuk dërgohet asgjë.
+1	Inteligjenca artificiale në pajisje
+2	Për momentin është e disponueshme në aplikacionin Android.
+3	Kjo pajisje nuk ka memorie të mjaftueshme për IA-në (duhen të paktën 6 GB RAM). Makina llogaritëse funksionon gjithsesi.
+4	Gemma është gati dhe punon pa internet.
+5	përdor GPU-në
+6	përdor procesorin
+7	Ta fshij Gemma nga kjo pajisje? Mund ta shkarkosh sërish kur të duash.
+8	Fshi (liron {0} GB)
+9	në pritje të rrjetit (ose Wi-Fi)
+10	Mund ta mbyllësh aplikacionin: shkarkimi vazhdon dhe e sheh te njoftimet.
+11	Po kontrolloj skedarin e shkarkuar… (rreth një minutë)
+12	Shkarkimi dështoi ose skedari ishte i dëmtuar: provo sërish.
+13	Shkarko vetëm me Wi-Fi
+14	Inteligjencë artificiale për shënimet
+15	Shkarko Gemma ({0} GB)
+16	Gemma 4 E2B nga Google, licencë Apache 2.0. Shkarkohet vetëm një herë; pastaj mund ta fshish kur të duash.
+17	Zgjidh ushtrimin
+18	Zgjidh
+19	Nuk e lexova dot ushtrimin: shkruaje më poshtë.
+20	IA nuk u përgjigj. Provo sërish.
+21	Nuk e shtrova dot problemin: provo ta shkruash ndryshe.
+22	Ushtrimi i zgjedhur
+23	Po lexoj ushtrimin…
+24	Lexo sërish
+25	E shkrova atë që shkrove: kontrolloje më poshtë.
+26	IA po shkarkohet: kur të jetë gati, do të mund ta lexojë ushtrimin.
+27	Për të lexuar shkrimin me dorë duhet IA në pajisje: shkarkoje te Cilësimet → Inteligjenca artificiale.
+28	Leximi i shkrimit me dorë funksionon në aplikacionin Android. Ndërkohë mund ta shkruash ushtrimin më poshtë.
+29	Problemë me fjalë
+30	Për shembull: një tren niset në 8 me 90 km/h, një tjetër në 9 me 120 km/h: kur e arrin?
+31	Po shtroj problemin…
+32	Shtro problemin
+33	Shpjego hapat
+34	Po shkruaj shpjegimin…
+35	Axhenda e vitit
+36	Viti
+37	Zgjidh gjuhën
+38	Mund ta ndryshosh kur të duash me butonin e parë të shiritit të mjeteve.
+39	Shënime dhe studim
+40	Stilolapsa me disa ngjyra, laps, theksues
+41	Shënime në PDF dhe prezantime
+42	Markera, theksues, shirit për të fshehur përgjigjet
+43	Vizatim
+44	Laps, penel, pendë kaligrafike, markera
+45	Çfarë do të bësh më shumë?
+46	Përgatis një kuti lapsash për çdo zgjedhje. Mund të zgjedhësh më shumë se një.
+47	Fleta e Shënimit të shpejtë
+48	Shënimi i shpejtë (butoni +) hapet menjëherë me këtë fletë. Për shënimet e tjera zgjedh çdo herë.
+49	Faqe A4
+50	Fillo
+51	Lapsi ose gishti, butoni i S Pen, lazo, llogaritje, shënim i shpejtë, nënshkrim
+52	Lazo, shënim i shpejtë, nënshkrim
+53	Inteligjenca artificiale
+54	Lexon ushtrime të shkruara me dorë dhe shpjegon hapat, në pajisje
+55	Propozo zgjidhjen e llogaritjeve
+56	Gati
+57	Kur ndalon së shkruari një llogaritje ose ekuacion, pranë saj shfaqet një buton i vogël Zgjidh. Nuk të ndërpret: zhduket sapo nis të shkruash sërish.
+58	Vizatim
+59	Zgjidh ndërsa shkruan (Android)
+60	Kur ndalon së shkruari një llogaritje ose ekuacion, sipër saj shfaqet një buton i vogël Zgjidh: preke dhe rezultati është gati. Nëse vazhdon të shkruash, zhduket. Mund edhe të zgjedhësh një ushtrim me lazon dhe të prekësh Zgjidh. Çaktivizohet te Cilësimet → Lapsi dhe shkrimi.
+61	Inteligjenca artificiale (Android)
+62	Te Cilësimet → Inteligjenca artificiale e shkarkon Gemma vetëm një herë: lexon ushtrime të shkruara me dorë dhe probleme me fjalë dhe shpjegon hapat, gjithçka në pajisje dhe pa internet.

@@ -1,0 +1,63 @@
+0	El yazısıyla yazılmış alıştırmaları okur (hesabın yanındaki Çöz’e dokun ya da kementle seç), sözel problemleri kurar ve adımları açıklar. Hesapları her zaman hesap motoru yapar, bu yüzden sonuç kesindir. Cihazda çalışır: internet yok, ücret yok, hiçbir şey gönderilmez.
+1	Cihazda yapay zekâ
+2	Şimdilik Android uygulamasında var.
+3	Bu cihazda yapay zekâ için yeterli bellek yok (en az 6 GB RAM gerekir). Hesap makinesi yine de çalışır.
+4	Gemma hazır ve internetsiz çalışıyor.
+5	GPU kullanıyor
+6	işlemciyi kullanıyor
+7	Gemma bu cihazdan silinsin mi? İstediğin zaman yeniden indirebilirsin.
+8	Sil ({0} GB boşaltır)
+9	ağ (veya Wi-Fi) bekleniyor
+10	Uygulamayı kapatabilirsin: indirme sürer ve bildirimlerde görünür.
+11	İndirilen dosya kontrol ediliyor… (yaklaşık bir dakika)
+12	İndirme başarısız oldu ya da dosya bozuktu: tekrar dene.
+13	Yalnızca Wi-Fi ile indir
+14	Notlar için yapay zekâ
+15	Gemma’yı indir ({0} GB)
+16	Google’ın Gemma 4 E2B modeli, Apache 2.0 lisansı. Yalnızca bir kez indirilir; sonra istediğin zaman silebilirsin.
+17	Alıştırmayı çöz
+18	Çöz
+19	Alıştırmayı okuyamadım: aşağıya yaz.
+20	Yapay zekâ yanıt vermedi. Tekrar dene.
+21	Problemi kuramadım: başka bir şekilde yazmayı dene.
+22	Seçilen alıştırma
+23	Alıştırma okunuyor…
+24	Yeniden oku
+25	Yazdığını aktardım: aşağıda kontrol et.
+26	Yapay zekâ indiriliyor: hazır olunca alıştırmayı okuyabilecek.
+27	El yazısını okumak için cihazdaki yapay zekâ gerekir: Ayarlar → Yapay zekâ bölümünden indir.
+28	El yazısını okuma Android uygulamasında çalışır. Bu arada alıştırmayı aşağıya yazabilirsin.
+29	Sözel problem
+30	Örneğin: bir tren saat 8’de 90 km/sa hızla, diğeri 9’da 120 km/sa hızla çıkıyor: ne zaman yetişir?
+31	Problem kuruluyor…
+32	Problemi kur
+33	Adımları açıkla
+34	Açıklama yazılıyor…
+35	Yıllık ajanda
+36	Yıl
+37	Dilini seç
+38	İstediğin zaman araç çubuğunun ilk düğmesinden değiştirebilirsin.
+39	Notlar ve ders çalışma
+40	Birkaç renkte kalem, kurşun kalem, fosforlu kalem
+41	PDF ve sunumlara not alma
+42	Keçeli kalemler, fosforlu kalemler, cevapları gizlemek için bant
+43	Çizim
+44	Kurşun kalem, fırça, kaligrafi kalemi, keçeli kalemler
+45	En çok ne yapacaksın?
+46	Her seçim için bir kalem kutusu hazırlıyorum. Birden fazla seçebilirsin.
+47	Hızlı notun sayfası
+48	Hızlı not (+ düğmesi) hemen bu sayfayla açılır. Diğer notlarda her seferinde seçersin.
+49	A4 sayfalar
+50	Başla
+51	Kalem ya da parmak, S Pen düğmesi, kement, hesaplar, hızlı not, imza
+52	Kement, hızlı not, imza
+53	Yapay zekâ
+54	El yazısı alıştırmaları okur ve adımları açıklar, cihazda
+55	Hesapları çözmeyi öner
+56	Hazır
+57	Bir hesabı ya da denklemi yazmayı bıraktığında yanında küçük bir Çöz düğmesi belirir. Seni bölmez: yeniden yazmaya başladığında kaybolur.
+58	Çizim
+59	Yazarken çöz (Android)
+60	Bir hesabı ya da denklemi yazmayı bıraktığında üstünde küçük bir Çöz düğmesi belirir: dokun, sonuç hazır. Yazmaya devam edersen kaybolur. Bir alıştırmayı kementle seçip Çöz’e de dokunabilirsin. Ayarlar → Kalem ve yazı bölümünden kapatılır.
+61	Yapay zekâ (Android)
+62	Ayarlar → Yapay zekâ bölümünden Gemma’yı bir kez indirirsin: el yazısı alıştırmaları ve sözel problemleri okur, adımları açıklar; hepsi cihazda ve internetsiz.

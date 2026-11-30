@@ -1,0 +1,63 @@
+0	Léann sé cleachtaí lámhscríofa (tapáil Réitigh in aice leis an áireamh, nó roghnaigh é leis an lasú), socraíonn sé fadhbanna focal agus míníonn sé na céimeanna. Is é an t-inneall ríomha a dhéanann na háirimh i gcónaí, mar sin tá an toradh beacht. Ritheann sé ar an ngléas: gan idirlíon, gan chostas, ní sheoltar aon rud.
+1	Intleacht shaorga ar an ngléas
+2	Faoi láthair tá sí ar fáil san aip Android.
+3	Níl go leor cuimhne ag an ngléas seo don IS (teastaíonn 6 GB RAM ar a laghad). Oibríonn an t-áireamhán mar sin féin.
+4	Tá Gemma réidh agus oibríonn sí gan idirlíon.
+5	úsáideann sé an GPU
+6	úsáideann sé an próiseálaí
+7	Gemma a scriosadh ón ngléas seo? Is féidir leat í a íoslódáil arís am ar bith.
+8	Scrios (saorann {0} GB)
+9	ag fanacht ar an líonra (nó ar Wi-Fi)
+10	Is féidir leat an aip a dhúnadh: leanann an íoslódáil ar aghaidh agus feicfidh tú í sna fógraí.
+11	Ag seiceáil an chomhaid íoslódáilte… (thart ar nóiméad)
+12	Theip ar an íoslódáil nó bhí an comhad damáistithe: bain triail eile as.
+13	Íoslódáil ar Wi-Fi amháin
+14	Intleacht shaorga do nótaí
+15	Íoslódáil Gemma ({0} GB)
+16	Gemma 4 E2B le Google, ceadúnas Apache 2.0. Íoslódáiltear í uair amháin; ina dhiaidh sin is féidir leat í a scriosadh am ar bith.
+17	Réitigh an cleachtadh
+18	Réitigh
+19	Níorbh fhéidir liom an cleachtadh a léamh: scríobh thíos é.
+20	Níor fhreagair an IS. Bain triail eile as.
+21	Níorbh fhéidir liom an fhadhb a shocrú: bain triail as í a scríobh ar bhealach eile.
+22	Cleachtadh roghnaithe
+23	Ag léamh an chleachtaidh…
+24	Léigh arís
+25	Thras-scríobh mé an méid a scríobh tú: seiceáil thíos é.
+26	Tá an IS á híoslódáil: nuair a bheidh sí réidh, beidh sí in ann an cleachtadh a léamh.
+27	Chun lámhscríbhneoireacht a léamh teastaíonn an IS ar an ngléas: íoslódáil í i Socruithe → Intleacht shaorga.
+28	Oibríonn léamh lámhscríbhneoireachta san aip Android. Idir an dá linn is féidir leat an cleachtadh a scríobh thíos.
+29	Fadhb focal
+30	Mar shampla: fágann traein ag 8 ag 90 km/u, ceann eile ag 9 ag 120 km/u: cathain a bheireann sí uirthi?
+31	Ag socrú na faidhbe…
+32	Socraigh an fhadhb
+33	Mínigh na céimeanna
+34	Ag scríobh an mhínithe…
+35	Dialann na bliana
+36	Bliain
+37	Roghnaigh do theanga
+38	Is féidir leat é a athrú am ar bith leis an gcéad chnaipe den bharra uirlisí.
+39	Nótaí agus staidéar
+40	Pinn i roinnt dathanna, peann luaidhe, aibhsitheoir
+41	Nótaí a chur ar PDFanna agus cur i láthair
+42	Marcóirí, aibhsitheoirí, téip chun na freagraí a cheilt
+43	Líníocht
+44	Peann luaidhe, scuab, peann peannaireachta, marcóirí
+45	Cad a dhéanfaidh tú den chuid is mó?
+46	Ullmhaím cás pinn do gach rogha. Is féidir níos mó ná ceann amháin a roghnú.
+47	Leathanach an Nóta thapa
+48	Osclaíonn an Nóta tapa (cnaipe +) láithreach leis an leathanach seo. Do nótaí eile roghnaíonn tú gach uair.
+49	Leathanaigh A4
+50	Tosaigh
+51	Peann nó méar, cnaipe an S Pen, lasú, áirimh, nóta tapa, síniú
+52	Lasú, nóta tapa, síniú
+53	Intleacht shaorga
+54	Léann sé cleachtaí lámhscríofa agus míníonn sé na céimeanna, ar an ngléas
+55	Tairg áirimh a réiteach
+56	Réidh
+57	Nuair a stopann tú ag scríobh áirimh nó cothromóide, feictear cnaipe beag Réitigh in aice leis. Ní chuireann sé isteach ort: imíonn sé chomh luath agus a thosaíonn tú ag scríobh arís.
+58	Líníocht
+59	Réitigh agus tú ag scríobh (Android)
+60	Nuair a stopann tú ag scríobh áirimh nó cothromóide, feictear cnaipe beag Réitigh os a chionn: tapáil é agus tá an toradh réidh. Má leanann tú ag scríobh, imíonn sé. Is féidir leat cleachtadh a roghnú leis an lasú freisin agus Réitigh a thapáil. Múch é i Socruithe → Peann agus scríbhneoireacht.
+61	Intleacht shaorga (Android)
+62	I Socruithe → Intleacht shaorga íoslódálann tú Gemma uair amháin: léann sí cleachtaí lámhscríofa agus fadhbanna focal agus míníonn sí na céimeanna, iad uile ar an ngléas agus gan idirlíon.

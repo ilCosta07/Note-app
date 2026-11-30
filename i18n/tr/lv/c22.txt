@@ -1,0 +1,63 @@
+0	Lasa ar roku rakstītus uzdevumus (pieskaries Atrisināt blakus aprēķinam vai atlasi to ar laso), sastāda teksta uzdevumus un izskaidro soļus. Aprēķinus vienmēr veic aprēķinu dzinējs, tāpēc rezultāts ir precīzs. Darbojas ierīcē: bez interneta, bez maksas, nekas netiek nosūtīts.
+1	Mākslīgais intelekts ierīcē
+2	Pagaidām pieejams Android lietotnē.
+3	Šai ierīcei nepietiek atmiņas MI (vajag vismaz 6 GB RAM). Kalkulators tik un tā darbojas.
+4	Gemma ir gatava un darbojas bez interneta.
+5	izmanto GPU
+6	izmanto procesoru
+7	Dzēst Gemma no šīs ierīces? Vari to jebkurā laikā lejupielādēt vēlreiz.
+8	Dzēst (atbrīvo {0} GB)
+9	gaida tīklu (vai Wi-Fi)
+10	Vari aizvērt lietotni: lejupielāde turpinās, un to redzi paziņojumos.
+11	Pārbaudu lejupielādēto failu… (apmēram minūti)
+12	Lejupielāde neizdevās vai fails bija bojāts: mēģini vēlreiz.
+13	Lejupielādēt tikai ar Wi-Fi
+14	Mākslīgais intelekts piezīmēm
+15	Lejupielādēt Gemma ({0} GB)
+16	Google Gemma 4 E2B, Apache 2.0 licence. Tiek lejupielādēta tikai vienreiz; pēc tam vari to dzēst, kad vēlies.
+17	Atrisināt uzdevumu
+18	Atrisināt
+19	Neizdevās nolasīt uzdevumu: uzraksti to zemāk.
+20	MI neatbildēja. Mēģini vēlreiz.
+21	Neizdevās sastādīt uzdevumu: mēģini to uzrakstīt citādi.
+22	Atlasītais uzdevums
+23	Lasu uzdevumu…
+24	Lasīt vēlreiz
+25	Pārrakstīju to, ko uzrakstīji: pārbaudi zemāk.
+26	MI tiek lejupielādēts: kad tas būs gatavs, varēs nolasīt uzdevumu.
+27	Rokraksta lasīšanai vajag MI ierīcē: lejupielādē to sadaļā Iestatījumi → Mākslīgais intelekts.
+28	Rokraksta lasīšana darbojas Android lietotnē. Pa to laiku vari uzrakstīt uzdevumu zemāk.
+29	Teksta uzdevums
+30	Piemēram: vilciens atiet 8:00 ar 90 km/h, cits 9:00 ar 120 km/h: kad tas panāk pirmo?
+31	Sastādu uzdevumu…
+32	Sastādīt uzdevumu
+33	Izskaidrot soļus
+34	Rakstu skaidrojumu…
+35	Gada plānotājs
+36	Gads
+37	Izvēlies valodu
+38	To vari mainīt jebkurā laikā ar rīkjoslas pirmo pogu.
+39	Piezīmes un mācības
+40	Pildspalvas vairākās krāsās, zīmulis, marķieris
+41	PDF un prezentāciju anotēšana
+42	Flomāsteri, marķieri, lente atbilžu paslēpšanai
+43	Zīmēšana
+44	Zīmulis, ota, kaligrāfijas spalva, flomāsteri
+45	Ko tu darīsi visvairāk?
+46	Katrai izvēlei sagatavoju penāli. Vari izvēlēties vairākus.
+47	Ātrās piezīmes lapa
+48	Ātrā piezīme (poga +) uzreiz atveras ar šo lapu. Citām piezīmēm izvēlies katru reizi.
+49	A4 lapas
+50	Sākt
+51	Pildspalva vai pirksts, S Pen poga, laso, aprēķini, ātrā piezīme, paraksts
+52	Laso, ātrā piezīme, paraksts
+53	Mākslīgais intelekts
+54	Lasa ar roku rakstītus uzdevumus un izskaidro soļus, ierīcē
+55	Piedāvāt atrisināt aprēķinus
+56	Gatavs
+57	Kad pārstāj rakstīt aprēķinu vai vienādojumu, blakus parādās maza poga Atrisināt. Tā netraucē: pazūd, tiklīdz atkal sāc rakstīt.
+58	Zīmējums
+59	Risināt rakstot (Android)
+60	Kad pārstāj rakstīt aprēķinu vai vienādojumu, virs tā parādās maza poga Atrisināt: pieskaries tai, un rezultāts ir gatavs. Ja raksti tālāk, tā pazūd. Uzdevumu vari arī atlasīt ar laso un pieskarties Atrisināt. Izslēdz sadaļā Iestatījumi → Pildspalva un rakstīšana.
+61	Mākslīgais intelekts (Android)
+62	Sadaļā Iestatījumi → Mākslīgais intelekts vienreiz lejupielādē Gemma: tā lasa ar roku rakstītus un teksta uzdevumus un izskaidro soļus, viss ierīcē un bez interneta.

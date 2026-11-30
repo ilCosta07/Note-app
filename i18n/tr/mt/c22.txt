@@ -1,0 +1,63 @@
+0	Jaqra eżerċizzji miktuba bl-idejn (agħfas Solvi ħdejn il-kalkolu, jew agħżlu bil-lazz), iwaqqaf problemi bil-kliem u jispjega l-passi. Il-kalkoli dejjem jagħmilhom il-magna tal-kalkolu, għalhekk ir-riżultat huwa eżatt. Jaħdem fuq l-apparat: bla internet, bla spejjeż, xejn ma jintbagħat.
+1	Intelliġenza artifiċjali fuq l-apparat
+2	Għalissa disponibbli fl-app tal-Android.
+3	Dan l-apparat m’għandux biżżejjed memorja għall-IA (iridu mill-inqas 6 GB RAM). Il-kalkulatur jaħdem xorta.
+4	Gemma lesta u taħdem mingħajr internet.
+5	tuża l-GPU
+6	tuża l-proċessur
+7	Tħassar lil Gemma minn dan l-apparat? Tista’ tniżżilha mill-ġdid meta trid.
+8	Ħassar (jillibera {0} GB)
+9	qed jistenna n-netwerk (jew il-Wi-Fi)
+10	Tista’ tagħlaq l-app: it-tniżżil ikompli u tarah fin-notifiki.
+11	Qed niċċekkja l-fajl imniżżel… (madwar minuta)
+12	It-tniżżil ma rnexxiex jew il-fajl kien bil-ħsara: erġa’ pprova.
+13	Niżżel bil-Wi-Fi biss
+14	Intelliġenza artifiċjali għan-noti
+15	Niżżel lil Gemma ({0} GB)
+16	Gemma 4 E2B ta’ Google, liċenzja Apache 2.0. Tinżel darba biss; wara tista’ tħassarha meta trid.
+17	Solvi l-eżerċizzju
+18	Solvi
+19	Ma stajtx naqra l-eżerċizzju: iktbu hawn taħt.
+20	L-IA ma wieġbitx. Erġa’ pprova.
+21	Ma stajtx inwaqqaf il-problema: ipprova iktibha mod ieħor.
+22	Eżerċizzju magħżul
+23	Qed naqra l-eżerċizzju…
+24	Aqra mill-ġdid
+25	Ktibt dak li ktibt int: iċċekkjah hawn taħt.
+26	L-IA qed tinżel: meta tkun lesta, tkun tista’ taqra l-eżerċizzju.
+27	Biex taqra l-kitba bl-idejn trid l-IA fuq l-apparat: niżżilha f’Issettjar → Intelliġenza artifiċjali.
+28	Il-qari tal-kitba bl-idejn jaħdem fl-app tal-Android. Sadanittant tista’ tikteb l-eżerċizzju hawn taħt.
+29	Problema bil-kliem
+30	Pereżempju: ferrovija titlaq fit-8 b’90 km/h, oħra fid-9 b’120 km/h: meta tilħaqha?
+31	Qed inwaqqaf il-problema…
+32	Waqqaf il-problema
+33	Spjega l-passi
+34	Qed nikteb l-ispjegazzjoni…
+35	Aġenda tas-sena
+36	Sena
+37	Agħżel il-lingwa
+38	Tista’ tbiddilha meta trid bl-ewwel buttuna tal-bar tal-għodod.
+39	Noti u studju
+40	Pinen b’diversi kuluri, lapes, highlighter
+41	Annotazzjoni ta’ PDF u preżentazzjonijiet
+42	Markers, highlighters, tejp biex taħbi t-tweġibiet
+43	Tpinġija
+44	Lapes, pinzell, pinna tal-kalligrafija, markers
+45	X’se tagħmel l-aktar?
+46	Nipprepara kaxxa tal-pinen għal kull għażla. Tista’ tagħżel aktar minn waħda.
+47	Il-folja tan-Nota mgħaġġla
+48	In-Nota mgħaġġla (buttuna +) tinfetaħ mill-ewwel b’din il-folja. Għan-noti l-oħra tagħżel kull darba.
+49	Paġni A4
+50	Ibda
+51	Pinna jew saba’, buttuna tal-S Pen, lazz, kalkoli, nota mgħaġġla, firma
+52	Lazz, nota mgħaġġla, firma
+53	Intelliġenza artifiċjali
+54	Jaqra eżerċizzji miktuba bl-idejn u jispjega l-passi, fuq l-apparat
+55	Ipproponi li ssolvi l-kalkoli
+56	Lest
+57	Meta tieqaf tikteb kalkolu jew ekwazzjoni, tidher buttuna żgħira Solvi ħdejha. Ma tfixklekx: tisparixxi hekk kif terġa’ tibda tikteb.
+58	Tpinġija
+59	Solvi waqt li tikteb (Android)
+60	Meta tieqaf tikteb kalkolu jew ekwazzjoni, tidher buttuna żgħira Solvi fuqha: agħfasha u r-riżultat lest. Jekk tkompli tikteb, tisparixxi. Tista’ wkoll tagħżel eżerċizzju bil-lazz u tagħfas Solvi. Titfiha f’Issettjar → Pinna u kitba.
+61	Intelliġenza artifiċjali (Android)
+62	F’Issettjar → Intelliġenza artifiċjali tniżżel lil Gemma darba biss: taqra eżerċizzji miktuba bl-idejn u problemi bil-kliem u tispjega l-passi, kollox fuq l-apparat u mingħajr internet.

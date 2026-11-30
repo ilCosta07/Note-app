@@ -1,0 +1,63 @@
+0	Loeb käsitsi kirjutatud ülesandeid (puuduta arvutuse kõrval nuppu Lahenda või vali see lassoga), koostab tekstülesandeid ja selgitab samme. Arvutused teeb alati arvutusmootor, seega on tulemus täpne. Töötab seadmes: ilma internetita, tasuta, midagi ei saadeta.
+1	Tehisintellekt seadmes
+2	Praegu saadaval Androidi rakenduses.
+3	Selles seadmes pole tehisintellekti jaoks piisavalt mälu (vaja on vähemalt 6 GB RAM-i). Kalkulaator töötab ikkagi.
+4	Gemma on valmis ja töötab ilma internetita.
+5	kasutab GPU-d
+6	kasutab protsessorit
+7	Kas kustutada Gemma sellest seadmest? Saad selle igal ajal uuesti alla laadida.
+8	Kustuta (vabastab {0} GB)
+9	ootab võrku (või WiFi-t)
+10	Võid rakenduse sulgeda: allalaadimine jätkub ja näed seda teavitustes.
+11	Kontrollin allalaaditud faili… (umbes minut)
+12	Allalaadimine ebaõnnestus või fail oli vigane: proovi uuesti.
+13	Laadi alla ainult WiFi kaudu
+14	Tehisintellekt märkmete jaoks
+15	Laadi alla Gemma ({0} GB)
+16	Google’i Gemma 4 E2B, Apache 2.0 litsents. Laaditakse alla ainult üks kord; hiljem saad selle igal ajal kustutada.
+17	Lahenda ülesanne
+18	Lahenda
+19	Ülesannet ei õnnestunud lugeda: kirjuta see allpool.
+20	Tehisintellekt ei vastanud. Proovi uuesti.
+21	Ülesannet ei õnnestunud koostada: proovi seda teisiti kirjutada.
+22	Valitud ülesanne
+23	Loen ülesannet…
+24	Loe uuesti
+25	Kirjutasin ümber, mida kirjutasid: kontrolli allpool.
+26	Tehisintellekti laaditakse alla: kui see on valmis, saab see ülesande läbi lugeda.
+27	Käekirja lugemiseks on vaja seadmes olevat tehisintellekti: laadi see alla jaotisest Seaded → Tehisintellekt.
+28	Käekirja lugemine töötab Androidi rakenduses. Vahepeal saad ülesande allpool kirja panna.
+29	Tekstülesanne
+30	Näiteks: rong väljub kell 8 kiirusega 90 km/h, teine kell 9 kiirusega 120 km/h: millal see järele jõuab?
+31	Koostan ülesannet…
+32	Koosta ülesanne
+33	Selgita samme
+34	Kirjutan selgitust…
+35	Aasta päevik
+36	Aasta
+37	Vali keel
+38	Saad seda igal ajal muuta tööriistariba esimese nupuga.
+39	Märkmed ja õppimine
+40	Mitmevärvilised pliiatsid, harilik pliiats, marker
+41	PDF-ide ja esitluste märkimine
+42	Viltpliiatsid, markerid, teip vastuste peitmiseks
+43	Joonistamine
+44	Pliiats, pintsel, kalligraafiasulg, viltpliiatsid
+45	Mida sa kõige rohkem teed?
+46	Valmistan iga valiku jaoks pinali. Võid valida mitu.
+47	Kiirmärkme leht
+48	Kiirmärge (nupp +) avaneb kohe selle lehega. Teiste märkmete puhul valid iga kord.
+49	A4-leheküljed
+50	Alusta
+51	Pliiats või sõrm, S Peni nupp, lasso, arvutused, kiirmärge, allkiri
+52	Lasso, kiirmärge, allkiri
+53	Tehisintellekt
+54	Loeb käsitsi kirjutatud ülesandeid ja selgitab samme, seadmes
+55	Paku arvutuste lahendamist
+56	Valmis
+57	Kui lõpetad arvutuse või võrrandi kirjutamise, ilmub selle kõrvale väike nupp Lahenda. See ei sega: kaob kohe, kui jälle kirjutama hakkad.
+58	Joonistus
+59	Lahenda kirjutamise ajal (Android)
+60	Kui lõpetad arvutuse või võrrandi kirjutamise, ilmub selle kohale väike nupp Lahenda: puuduta seda ja tulemus on valmis. Kui kirjutad edasi, see kaob. Võid ka ülesande lassoga valida ja puudutada nuppu Lahenda. Lülita välja jaotises Seaded → Pliiats ja kirjutamine.
+61	Tehisintellekt (Android)
+62	Jaotises Seaded → Tehisintellekt laadid Gemma alla üks kord: see loeb käsitsi kirjutatud ja tekstülesandeid ning selgitab samme, kõik seadmes ja ilma internetita.

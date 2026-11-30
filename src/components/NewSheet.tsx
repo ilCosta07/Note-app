@@ -157,10 +157,10 @@ export default function NewSheet({ onClose, onCreate, onCreateNote }: {
             <label className="mp-opt ns-year"><span>{$t("Anno")}</span>
               <input type="number" min={1901} max={2199} value={agenda} onChange={(e) => { const y = parseInt(e.target.value); if (y > 1900 && y < 2200) setAgenda(y); }} /></label>
           )}
-          <button className={details ? 'set-sub theme-more-btn ns-more open' : 'set-sub theme-more-btn ns-more'} aria-expanded={details} onClick={() => setDetails(!details)}>
+          {!agenda && <button className={details ? 'set-sub theme-more-btn ns-more open' : 'set-sub theme-more-btn ns-more'} aria-expanded={details} onClick={() => setDetails(!details)}>
             <SlidersHorizontal size={16} /> {$t("Personalizza righe, quadretti e colori")}
-          </button>
-          {details && <div className="ns-details"><PaperEditor value={paper} onChange={pick} compact /></div>}
+          </button>}
+          {details && !agenda && <div className="ns-details"><PaperEditor value={paper} onChange={pick} compact /></div>}
         </section>
 
         {!agenda && <label className="opt ns-remember">

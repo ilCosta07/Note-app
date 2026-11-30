@@ -1,0 +1,63 @@
+0	Skaito ranka parašytas užduotis (paliesk Išspręsti šalia skaičiavimo arba pažymėk jį lasu), sudaro tekstinius uždavinius ir paaiškina žingsnius. Skaičiavimus visada atlieka skaičiavimo variklis, todėl rezultatas tikslus. Veikia įrenginyje: be interneto, nemokamai, niekas nesiunčiama.
+1	Dirbtinis intelektas įrenginyje
+2	Kol kas pasiekiamas Android programėlėje.
+3	Šiame įrenginyje nepakanka atminties DI (reikia bent 6 GB RAM). Skaičiuotuvas vis tiek veikia.
+4	Gemma paruošta ir veikia be interneto.
+5	naudoja GPU
+6	naudoja procesorių
+7	Ištrinti Gemma iš šio įrenginio? Galėsi bet kada atsisiųsti iš naujo.
+8	Ištrinti (atlaisvina {0} GB)
+9	laukiama tinklo (arba „Wi-Fi“)
+10	Gali uždaryti programėlę: atsisiuntimas tęsiasi, jį matysi pranešimuose.
+11	Tikrinu atsisiųstą failą… (apie minutę)
+12	Atsisiųsti nepavyko arba failas buvo sugadintas: bandyk dar kartą.
+13	Atsisiųsti tik per „Wi-Fi“
+14	Dirbtinis intelektas užrašams
+15	Atsisiųsti Gemma ({0} GB)
+16	„Google“ Gemma 4 E2B, „Apache 2.0“ licencija. Atsisiunčiama tik kartą; vėliau gali ją ištrinti kada nori.
+17	Išspręsti užduotį
+18	Išspręsti
+19	Nepavyko perskaityti užduoties: parašyk ją žemiau.
+20	DI neatsakė. Bandyk dar kartą.
+21	Nepavyko sudaryti uždavinio: pabandyk jį parašyti kitaip.
+22	Pažymėta užduotis
+23	Skaitau užduotį…
+24	Skaityti iš naujo
+25	Perrašiau, ką parašei: patikrink žemiau.
+26	DI atsisiunčiamas: kai bus paruoštas, galės perskaityti užduotį.
+27	Ranka rašyto teksto skaitymui reikia DI įrenginyje: atsisiųsk jį skiltyje Nustatymai → Dirbtinis intelektas.
+28	Ranka rašyto teksto skaitymas veikia Android programėlėje. Tuo tarpu užduotį gali parašyti žemiau.
+29	Tekstinis uždavinys
+30	Pavyzdžiui: traukinys išvyksta 8 val. 90 km/h greičiu, kitas 9 val. 120 km/h greičiu: kada jis pasivys?
+31	Sudarau uždavinį…
+32	Sudaryti uždavinį
+33	Paaiškinti žingsnius
+34	Rašau paaiškinimą…
+35	Metų planuoklis
+36	Metai
+37	Pasirink kalbą
+38	Bet kada gali pakeisti pirmuoju įrankių juostos mygtuku.
+39	Užrašai ir mokslai
+40	Kelių spalvų rašikliai, pieštukas, žymeklis
+41	PDF ir pateikčių komentavimas
+42	Flomasteriai, žymekliai, juosta atsakymams paslėpti
+43	Piešimas
+44	Pieštukas, teptukas, kaligrafinė plunksna, flomasteriai
+45	Ką darysi dažniausiai?
+46	Kiekvienam pasirinkimui paruošiu penalą. Gali pasirinkti kelis.
+47	Greito užrašo lapas
+48	Greitas užrašas (mygtukas +) iš karto atsidaro su šiuo lapu. Kitiems užrašams renkiesi kaskart.
+49	A4 puslapiai
+50	Pradėti
+51	Rašiklis ar pirštas, S Pen mygtukas, lasas, skaičiavimai, greitas užrašas, parašas
+52	Lasas, greitas užrašas, parašas
+53	Dirbtinis intelektas
+54	Skaito ranka parašytas užduotis ir paaiškina žingsnius, įrenginyje
+55	Siūlyti išspręsti skaičiavimus
+56	Paruošta
+57	Kai baigi rašyti skaičiavimą ar lygtį, šalia atsiranda mažas mygtukas Išspręsti. Jis netrukdo: dingsta, kai tik vėl pradedi rašyti.
+58	Piešinys
+59	Spręsti rašant (Android)
+60	Kai baigi rašyti skaičiavimą ar lygtį, virš jo atsiranda mažas mygtukas Išspręsti: paliesk jį ir rezultatas paruoštas. Jei rašai toliau, jis dingsta. Taip pat gali pažymėti užduotį lasu ir paliesti Išspręsti. Išjungiama skiltyje Nustatymai → Rašiklis ir rašymas.
+61	Dirbtinis intelektas (Android)
+62	Skiltyje Nustatymai → Dirbtinis intelektas vieną kartą atsisiunti Gemma: ji skaito ranka parašytas ir tekstines užduotis bei paaiškina žingsnius, viskas įrenginyje ir be interneto.
