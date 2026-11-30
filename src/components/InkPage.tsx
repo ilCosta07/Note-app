@@ -32,7 +32,9 @@ import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
-import { hasFont } from '../handfont';
+import { hasFont, missingChars, writeText } from '../handfont';
+import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
+import { MARK_SIZE } from '../marks';
 import { onClock, play, recNow, seekTo } from '../recorder';
 
 interface Props {
@@ -424,6 +426,51 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => clearTimeout(tableTimer.current), []);
   const [tableEdit, setTableEdit] = useState<PageItem | null>(null);
+  // ---- words written in a hurry: suggestions as marks next to them ----
+  const wordCheck = async (strokes: Stroke[], quiet = false) => {
+    if (!hwAvailable()) return 0;
+    let ask: ((sentence: string, options: string[]) => Promise<string>) | undefined;
+    try {
+      const g = await import('../gemma');
+      if (await g.gemmaReady()) ask = (sentence, options) => g.askGemma({ system: 'Sei un correttore di appunti scritti a mano. Rispondi con una sola parola.', prompt: wordPrompt(sentence, options), maxTokens: 12, temperature: 0 });
+    } catch { /* no AI */ }
+    // Test builds: a fake AI.
+    const fake = import.meta.env.MODE === 'test' ? (globalThis as { __wordAsk?: typeof ask }).__wordAsk : undefined;
+    if (fake) ask = fake;
+    const found = await checkWords(strokes.filter((s) => !s.shape), noteTranscripts(), ask);
+    const pg = props.current.page;
+    // One mark per word (a word already marked is not marked again).
+    const have = new Set((pg.items ?? []).filter((i) => i.word).map((i) => i.word!.box.join(',')));
+    const items: PageItem[] = found.filter((f) => !have.has(f.box.join(','))).map((f) => ({
+      id: uid(), type: 'mark', mark: 'word', x: f.box[2] + 2, y: f.box[1] - MARK_SIZE * 0.7, w: MARK_SIZE, h: MARK_SIZE,
+      text: $t("Forse: {0}", [f.suggested]), word: f,
+    }));
+    if (items.length) onChange({ ...pg, items: [...(pg.items ?? []), ...items] }, pg.strokes);
+    if (!quiet) toast(items.length ? $t("Parole da controllare: {0} (tocca il segno accanto)", [items.length]) : $t("Nessuna parola dubbia."));
+    return items.length;
+  };
+  /** The word rewritten correctly in "Il mio carattere", in place of the hasty one. */
+  const fixWord = (it: PageItem) => {
+    const w = it.word; if (!w) return;
+    const pg = props.current.page;
+    const [x0, y0, x1, y1] = w.box, pad = 2;
+    const inBox = pg.strokes.filter((s) => { const b = strokeBox(s); return b[0] >= x0 - pad && b[1] >= y0 - pad && b[2] <= x1 + pad && b[3] <= y1 + pad; });
+    if (!inBox.length) return;
+    const pen = inBox.find((s) => !s.shape) ?? inBox[0];
+    const { pts: _p, shape: _s, ...penProps } = pen;
+    const bs = inBox.map(strokeBox), hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
+    const xh = Math.max(4, hs[hs.length >> 1] * 0.75), base = bs.map((b) => b[3]).sort((a, b) => a - b)[bs.length >> 1];
+    const neat = writeText(w.suggested, x0, base, xh, penProps);
+    if (!neat) return;
+    const gone = new Set(inBox);
+    onChange({ ...pg, strokes: [...pg.strokes.filter((s) => !gone.has(s)), ...neat], items: (pg.items ?? []).filter((i) => i.id !== it.id) }, pg.strokes);
+  };
+  useEffect(() => {
+    const f = () => { void wordCheck(props.current.page.strokes, true); };
+    addEventListener('word-check-all', f);
+    return () => removeEventListener('word-check-all', f);
+  }, []);
+
   // ---- reminder marks: dragged and opened from the mark itself ----
   const [markOpen, setMarkOpen] = useState<string | null>(null);
   useEffect(() => {
@@ -469,9 +516,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }, 2200);
   };
   useEffect(() => () => clearTimeout(alignTimer.current), []);
+  const wordTimer = useRef(0);
   const noteStroke = (st: Stroke) => {
     recentAt.current.set(st, performance.now());
     autoStraighten(st);
+    // "Segnala le parole poco chiare": a few seconds after you stop, the line just written is checked.
+    clearTimeout(wordTimer.current);
+    if (getWordCheck() && hwAvailable()) wordTimer.current = window.setTimeout(() => {
+      if (active.current) return;
+      const now = performance.now(), b = strokeBox(st), h = Math.max(8, b[3] - b[1]);
+      const line = props.current.page.strokes.filter((s) => { const t = recentAt.current.get(s); if (t === undefined || now - t > 60000) return false; const q = strokeBox(s); return q[1] < b[3] + h * 0.8 && q[3] > b[1] - h * 0.8; });
+      if (line.length >= 3) void wordCheck(line, true);
+    }, 4000);
     checkTable();
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
@@ -1091,7 +1147,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
       {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
-        <MarkPopover item={it} scale={scale} pageW={cssW} onChange={(p) => updateMark(it.id, p)} onDelete={() => { updateMark(it.id, null); setMarkOpen(null); }} onClose={() => setMarkOpen(null)} />
+        <MarkPopover item={it} scale={scale} pageW={cssW} onChange={(p) => updateMark(it.id, p)} onDelete={() => { updateMark(it.id, null); setMarkOpen(null); }} onClose={() => setMarkOpen(null)}
+          onFix={it.word && !missingChars(it.word.suggested.replace(/\s+/g, '')).length ? () => { fixWord(it); setMarkOpen(null); } : null} />
       ) : null; })()}
       {tableEdit && (
         <TableEditor item={tableEdit} onClose={() => setTableEdit(null)}
@@ -1161,6 +1218,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             if (hwAvailable()) { try { texts = (await recognizeLines(sel.strokes)).map((c) => c[0] ?? ''); } catch { /* without */ } }
             replaceSel(alignWriting(sel.strokes, texts), sel.items, true);
           } : undefined}
+          onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
             if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Penna e scrittura → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
             toast($t("Riscrivo in bella…"));

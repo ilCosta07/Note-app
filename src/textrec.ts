@@ -39,7 +39,7 @@ export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Prom
 /** Every reading of each line of writing, best first. */
 export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
   if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
-  if (hwMock) return groupLines(strokes).map((l) => [hwMock(l.length)]);
+  if (hwMock) return groupLines(strokes).map((l) => hwMock(l.length).split('||'));
   const out: string[][] = [];
   for (const line of groupLines(strokes)) {
     let t = 0;

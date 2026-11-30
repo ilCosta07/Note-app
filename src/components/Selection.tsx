@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlignLeft, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -39,13 +39,15 @@ interface SelProps {
   onAlign?: () => void;
   /** Rewrite neatly in "Il mio carattere". */
   onNeat?: () => void;
+  /** Check the hastily written words. */
+  onWords?: () => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
@@ -136,6 +138,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onAlign && <button onClick={onAlign} title={$t("Allinea la scrittura")} aria-label={$t("Allinea la scrittura")}><AlignLeft size={17} /></button>}
+          {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}

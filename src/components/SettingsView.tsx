@@ -38,6 +38,7 @@ import TranscribeSettings from './TranscribeSettings';
 import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
+import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
 // live in the Android app; "pen or finger" means nothing without a touch screen.
@@ -417,13 +418,24 @@ function AlphabetsCard() {
   );
 }
 
+function WordCheckToggle() {
+  const [on, setOn] = useState(getWordCheck);
+  return (
+    <label className="opt">
+      <span className="opt-l"><span>{$t("Segnala le parole poco chiare")}</span><small>{$t("Quando ti fermi, le parole scritte di fretta vengono controllate: accanto compare un segno con la parola probabile (dalla registrazione, se c’è, o dall’IA). Si può fare anche dopo, dal lazo o dal menu della nota.")}</small></span>
+      <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setWordCheck(e.target.checked); }} />
+    </label>
+  );
+}
+
 function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
   const [spot, setSpot] = useState(getMathSpot);
   const [tbl, setTbl] = useState(getTableSpot);
   if (st.state === 'off') return (
-    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}</Card>
+    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}      <WordCheckToggle />
+      </Card>
   );
   return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>

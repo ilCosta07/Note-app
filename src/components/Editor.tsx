@@ -1,6 +1,7 @@
 import MarksList from './MarksList';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
+import { setNoteTranscripts } from '../wordcheck';
 import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, type Segment } from '../transcribe';
 import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
@@ -11,7 +12,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -432,6 +433,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const currentInk = curRaw && normInk(curRaw);
   const curPage = curPageInfo.page;
   const recs: Recording[] = inkBlocks.flatMap((b) => b.audio ?? []);
+  // What was said in this note's recordings: the word check uses it to suggest the word written in a hurry.
+  setNoteTranscripts(Object.fromEntries(recs.filter((r) => r.transcript?.length).map((r) => [r.id, r.transcript!])));
   const addRec = (r: Recording) => update((n) => {
     const first = n.blocks.find((b) => b.type === 'ink');
     if (!first) return {};
@@ -515,6 +518,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
             {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
             {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}

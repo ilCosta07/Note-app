@@ -3,14 +3,16 @@
 import { $t } from './i18n';
 import type { Note, PageItem } from './db';
 
-export type MarkKind = 'todo' | 'important' | 'question' | 'missing';
+export type MarkKind = 'todo' | 'important' | 'question' | 'missing' | 'word';
 export const MARK_KINDS: { id: MarkKind; label: string; color: string }[] = [
   { id: 'todo', label: $t("Da completare"), color: '#f57c00' },
   { id: 'important', label: $t("Importante"), color: '#e53935' },
   { id: 'question', label: $t("Domanda"), color: '#1e88e5' },
   { id: 'missing', label: $t("Manca qualcosa"), color: '#8e24aa' },
 ];
-export const markInfo = (k?: string) => MARK_KINDS.find((m) => m.id === k) ?? MARK_KINDS[0];
+/** Marks the app adds by itself: a word to check (not offered when making a mark). */
+export const WORD_MARK = { id: 'word' as MarkKind, label: $t("Parola da controllare"), color: '#00897b' };
+export const markInfo = (k?: string) => (k === 'word' ? WORD_MARK : MARK_KINDS.find((m) => m.id === k) ?? MARK_KINDS[0]);
 /** Size of a mark on the page (page units): it is drawn the same size on screen at every zoom. */
 export const MARK_SIZE = 28;
 

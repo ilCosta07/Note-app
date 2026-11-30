@@ -20,7 +20,9 @@ export interface PageItem {
   id: string;
   type: 'sticky' | 'image' | 'sticker' | 'link' | 'plane' | 'table' | 'mark';
   /** Reminder marks: what kind, and whether it was dealt with (the text is in `text`). */
-  mark?: 'todo' | 'important' | 'question' | 'missing';
+  mark?: 'todo' | 'important' | 'question' | 'missing' | 'word';
+  /** A word written in a hurry: what was read, the word probably meant, where it is, how it was found. */
+  word?: { written: string; suggested: string; box: [number, number, number, number]; source: 'audio' | 'ia' };
   done?: boolean;
   /** Table on a handwritten page: rows of cells (the first row can be the header). */
   rows?: string[][];
