@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HandwritingPlugin.class);
         registerPlugin(GemmaPlugin.class);
         registerPlugin(ShareInPlugin.class);
+        registerPlugin(WhisperPlugin.class);
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
     }
