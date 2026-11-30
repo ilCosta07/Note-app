@@ -503,7 +503,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             }}><Globe size={16} /> {$t("Pagina web")}</button>
           </div>
         )}
-        <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale())}</p>
+        <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}

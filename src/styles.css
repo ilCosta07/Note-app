@@ -999,7 +999,6 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .crash-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 .more-cards { grid-column: 1 / -1; height: 1px; }
 .theme-more { margin-top: 2px; }
-.theme-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 10px 0; margin: 0; }
-.theme-more > summary::-webkit-details-marker { display: none; }
-.theme-more > summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -3px; transition: transform .15s; }
-.theme-more[open] > summary::after { transform: rotate(-135deg); margin-top: 3px; }
+.theme-more-btn { border: 0; background: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 10px 0; margin: 0; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.theme-more-btn::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -3px; transition: transform .15s; }
+.theme-more.open .theme-more-btn::after { transform: rotate(-135deg); margin-top: 3px; }

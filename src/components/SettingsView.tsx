@@ -149,6 +149,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
 function ThemeCard() {
   const [theme, setT] = useState<Theme>(getTheme());
   const pick = (id: Theme) => { setTheme(id); setT(id); };
+  const [more, setMore] = useState(() => theme === 'custom' || THEMES.some((x) => x.group === 'colori' && x.id === theme));
   const sample = (c: ThemeColors, auto = false) => (
     <span className="theme-sample" style={{ background: auto ? 'linear-gradient(135deg, #f4f4f5 50%, #121212 50%)' : c.bg }}>
       {!auto && <span style={{ background: c.surface }}><i style={{ background: c.accent }} /><b style={{ background: c.icon }} /></span>}
@@ -173,8 +174,9 @@ function ThemeCard() {
         // Coloured themes stay folded until asked for (open if one of them is in use), so the card is not a wall of swatches.
         return g === 'neutri'
           ? <div key={g}><p className="set-sub">{$t("Neutri")}</p>{grid}</div>
-          : <details key={g} className="theme-more" open={THEMES.some((x) => x.group === 'colori' && x.id === theme) || theme === 'custom'}>
-              <summary className="set-sub">{$t("Colorati")}</summary>{grid}</details>;
+          : <div key={g} className={more ? 'theme-more open' : 'theme-more'}>
+              <button type="button" className="set-sub theme-more-btn" aria-expanded={more} onClick={() => setMore(!more)}>{$t("Colorati")}</button>
+              {more && grid}</div>;
       })}
       {theme === 'custom' && <CustomTheme />}
     </Card>
