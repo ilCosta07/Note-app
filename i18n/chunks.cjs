@@ -1,7 +1,8 @@
 // Splits the texts into numbered blocks (i18n/chunks/cNN.json) and builds the language files from the translations.
 //   node i18n/chunks.cjs split   → new keys (not in any block yet) go into new blocks
 //   node i18n/chunks.cjs show N  → prints block N as "index<TAB>text" (newlines shown as ⏎)
-//   node i18n/chunks.cjs build   → src/lang/<code>.json from i18n/tr/<code>/cNN.txt ("index<TAB>translation")
+//   node i18n/chunks.cjs build   → src/lang/<code>.json from i18n/tr/<code>/cNN.txt ("index<TAB>translation");
+//                                  run node i18n/keys.cjs first, so the order matches the texts in the code
 //   node i18n/chunks.cjs status  → which blocks each language has
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, 'chunks'), TR = path.join(__dirname, 'tr');
@@ -21,6 +22,9 @@ if (cmd === 'split') {
   b.keys.forEach((k, i) => console.log(`${i}\t${k.replace(/\n/g, '⏎')}`));
 } else if (cmd === 'build') {
   const bs = blocks();
+  // Texts used by the app now (node i18n/keys.cjs); the language files follow this order.
+  const ORDER = JSON.parse(fs.readFileSync(path.join(__dirname, 'keys.json'), 'utf8')).map((x) => x.k);
+  fs.writeFileSync(path.join(__dirname, '..', 'src', 'lang-keys.json'), JSON.stringify(ORDER));
   for (const code of fs.readdirSync(TR)) {
     const out = {}; let n = 0, bad = [];
     for (const b of bs) {
@@ -35,7 +39,8 @@ if (cmd === 'split') {
         out[key] = key.match(/^\s*/)[0] + m[2].replace(/⏎/g, '\n').trim() + key.match(/\s*$/)[0]; n++;
       }
     }
-    fs.writeFileSync(path.join(__dirname, '..', 'src', 'lang', `${code}.json`), JSON.stringify(out));
+    // Compact file: only the translations, in the order of src/lang-keys.json (the Italian texts are stored once there).
+    fs.writeFileSync(path.join(__dirname, '..', 'src', 'lang', `${code}.json`), JSON.stringify(ORDER.map((k) => out[k] ?? 0)));
     console.log(code, n, bad.length ? 'BAD ' + bad.slice(0, 5).join(' | ') : '');
   }
 } else if (cmd === 'status') {

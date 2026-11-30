@@ -62,7 +62,8 @@ export const LANGS: Lang[] = [
 ];
 
 // Each language file is its own small piece of the app, loaded only when that language is chosen.
-const PACKS = import.meta.glob<{ default: Record<string, string> }>('./lang/*.json');
+// A language file is a list of translations in the order of lang-keys.json (the Italian texts, stored once); 0 = not translated.
+const PACKS = import.meta.glob<{ default: (string | 0)[] }>('./lang/*.json');
 
 let dict: Record<string, string> | null = null;
 let current = 'it';
@@ -118,7 +119,12 @@ export async function initLang() {
   const code = pref === 'auto' ? deviceLang() : pref;
   current = 'it';
   if (code !== 'it' && hasPack(code)) {
-    try { dict = (await PACKS[`./lang/${code}.json`]()).default; current = code; } catch { dict = null; }
+    try {
+      const [pack, keys] = await Promise.all([PACKS[`./lang/${code}.json`](), import('./lang-keys.json')]);
+      const d: Record<string, string> = {};
+      keys.default.forEach((k: string, i: number) => { const v = pack.default[i]; if (v) d[k] = v; });
+      dict = d; current = code;
+    } catch { dict = null; }
   }
   const el = document.documentElement;
   el.lang = current;
