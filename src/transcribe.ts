@@ -5,6 +5,7 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { useEffect, useState } from 'react';
 import { $t } from './i18n';
+import { keepAlive } from './keepalive';
 
 export interface Segment { t0: number; t1: number; text: string }
 export interface ModelInfo { id: string; size: number; state: 'none' | 'downloading' | 'ready' | 'broken'; bytes: number }
@@ -123,7 +124,13 @@ export interface Job { recId: string; noteId: string; phase: 'upload' | 'decode'
 let current: Job | null = null;
 const queue: { recId: string; noteId: string; blob: Blob; prompt: string }[] = [];
 const subs = new Set<() => void>();
-const tell = () => subs.forEach((f) => f());
+let lastNotice = '';
+const tell = () => {
+  subs.forEach((f) => f());
+  // Android: the notification keeps the transcription going with the screen off.
+  const t = current && current.phase !== 'done' && current.phase !== 'error' ? $t("Trascrizione: {0}%", [Math.round(current.p * 100)]) + (queue.length ? ` (+${queue.length})` : '') : null;
+  if (t !== lastNotice) { lastNotice = t ?? ''; keepAlive('stt', t); }
+};
 export function useTranscribeJob(recId?: string) {
   const [, setN] = useState(0);
   useEffect(() => { const f = () => setN((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);

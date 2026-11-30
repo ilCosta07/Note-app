@@ -3,6 +3,8 @@
 // tapping the writing later jumps the audio there, and while the audio plays the writing can appear
 // moment by moment (what was not written yet stays faded).
 import { useEffect, useState } from 'react';
+import { askNotify, keepAlive, onNotifyAction } from './keepalive';
+import { $t } from './i18n';
 
 export interface Recording {
   id: string;
@@ -52,8 +54,13 @@ export const recElapsed = () => rec.state === 'idle' ? 0 : (rec.state === 'pause
 
 const pickMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? '';
 
+let starting = false;
 export async function startRecording(noteId: string) {
-  if (rec.state !== 'idle') return;
+  if (rec.state !== 'idle' || starting) return;
+  starting = true;
+  try { await begin(noteId); } finally { starting = false; }
+}
+async function begin(noteId: string) {
   stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
   mime = pickMime();
   media = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
@@ -67,15 +74,21 @@ export async function startRecording(noteId: string) {
   rec.startedAt = performance.now();
   rec.pausedTotal = 0;
   draftTimer = window.setInterval(() => void saveDraft(), 20000);
+  await askNotify();
+  showNotice();
+  noticeTimer = window.setInterval(showNotice, 15000);
   tell();
 }
+// The notification (Android) that keeps the recording going with the screen off.
+let noticeTimer = 0;
+const showNotice = () => keepAlive('rec', rec.state === 'idle' ? null : $t("{0} registrati", [fmtTime(recElapsed())]), rec.state === 'paused');
 export function pauseRecording() {
   if (rec.state !== 'recording' || !media) return;
-  media.pause(); rec.state = 'paused'; rec.pausedAt = performance.now(); tell();
+  media.pause(); rec.state = 'paused'; rec.pausedAt = performance.now(); showNotice(); tell();
 }
 export function resumeRecording() {
   if (rec.state !== 'paused' || !media) return;
-  media.resume(); rec.pausedTotal += performance.now() - rec.pausedAt; rec.state = 'recording'; tell();
+  media.resume(); rec.pausedTotal += performance.now() - rec.pausedAt; rec.state = 'recording'; showNotice(); tell();
 }
 /** Stops and stores the audio; returns the recording to attach to the note. */
 export async function stopRecording(): Promise<Recording | null> {
@@ -94,9 +107,34 @@ export async function stopRecording(): Promise<Recording | null> {
   clearDraft();
   media = null; stream = null; chunks = [];
   rec.state = 'idle'; rec.id = ''; rec.noteId = '';
+  clearInterval(noticeTimer);
+  keepAlive('rec', null);
   tell();
   return r;
 }
+
+/**
+ * Stops and puts the recording in its note: the open note takes it ('rec-saved', handled = true),
+ * otherwise it is saved straight into the note (e.g. stopped from the notification).
+ */
+export async function stopAndSave(): Promise<Recording | null> {
+  const noteId = rec.noteId;
+  const r = await stopRecording();
+  if (!r) return null;
+  const detail = { noteId, r, handled: false };
+  dispatchEvent(new CustomEvent('rec-saved', { detail }));
+  if (!detail.handled) {
+    const { db, openNote, saveNote } = await import('./db');
+    const n = await db.notes.get(noteId);
+    if (n) {
+      const o = await openNote(n);
+      const first = o.blocks.find((b) => b.type === 'ink');
+      if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); }
+    }
+  }
+  return r;
+}
+onNotifyAction((a) => { if (a === 'pause') pauseRecording(); else if (a === 'resume') resumeRecording(); else void stopAndSave(); });
 
 // ---- safety copy while recording (the app may be closed, the battery may run out) ----
 let draftTimer = 0;

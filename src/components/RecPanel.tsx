@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
-import { fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopRecording, useRecorder, type Recording } from '../recorder';
+import { fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
 import { notify, confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
 
-export function RecBar({ onSaved }: { onSaved: (r: Recording) => void }) {
+export function RecBar() {
   const r = useRecorder();
   const [, tick] = useState(0);
   useEffect(() => {
@@ -27,7 +27,7 @@ export function RecBar({ onSaved }: { onSaved: (r: Recording) => void }) {
       {r.state === 'recording'
         ? <button className="icon" onClick={pauseRecording} aria-label={$t("Pausa")} title={$t("Pausa")}><Pause size={18} /></button>
         : <button className="icon" onClick={resumeRecording} aria-label={$t("Riprendi")} title={$t("Riprendi")}><Mic size={18} /></button>}
-      <button className="icon" onClick={async () => { const x = await stopRecording(); if (x) onSaved(x); }} aria-label={$t("Ferma e salva")} title={$t("Ferma e salva")}><Square size={16} /></button>
+      <button className="icon" onClick={() => void stopAndSave()} aria-label={$t("Ferma e salva")} title={$t("Ferma e salva")}><Square size={16} /></button>
     </div>
   );
 }
@@ -35,6 +35,7 @@ export function RecBar({ onSaved }: { onSaved: (r: Recording) => void }) {
 /** Starts recording for this note when the toolbar asks ('rec-start'). */
 export function useRecStart(noteId: string) {
   useEffect(() => {
+    if (!noteId) return;
     const f = async () => {
       if (rec.state !== 'idle') return;
       try { await startRecording(noteId); }

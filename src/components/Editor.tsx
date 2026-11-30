@@ -1,5 +1,5 @@
 import MarksList from './MarksList';
-import { Player, RecBar, useRecStart } from './RecPanel';
+import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, type Segment } from '../transcribe';
 import { addFile, getFile } from '../files';
@@ -57,7 +57,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const curPageInfo = useCurrentPage(inkId);
   const [player, setPlayer] = useState(false);
   const recoveredRef = useRef(false);
-  useRecStart(id);
+  useRecStart(side ? '' : id); // the tool bar (and its microphone) belongs to the main pane
   // While the audio plays, the page follows the writing.
   useEffect(() => {
     const f = (e: Event) => {
@@ -78,6 +78,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     };
     addEventListener('transcript', f);
     return () => removeEventListener('transcript', f);
+  }, [id]);
+  // A recording that has just ended (from the bar or from the notification) goes into this note.
+  const savedRef = useRef<(r: Recording) => void>(() => {});
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent<{ noteId: string; r: Recording; handled: boolean }>).detail;
+      if (d.noteId !== id) return;
+      d.handled = true;
+      savedRef.current(d.r);
+    };
+    addEventListener('rec-saved', f);
+    return () => removeEventListener('rec-saved', f);
   }, [id]);
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
@@ -446,6 +458,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     };
     inp.click();
   };
+  savedRef.current = (r: Recording) => { addRec(r); setPlayer(true); void autoTranscribe(r); };
   const delRec = (rid: string) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((x) => x.id === rid) ? b : { ...b, audio: b.audio.filter((x) => x.id !== rid) })) }));
   // A recording cut short by the app closing: it is put back in its note.
   if (!recoveredRef.current) {
@@ -606,7 +619,6 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
-      <RecBar onSaved={(r) => { addRec(r); setPlayer(true); void autoTranscribe(r); }} />
       {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title} onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
       {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}

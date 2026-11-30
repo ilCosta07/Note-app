@@ -40,7 +40,7 @@ import java.util.concurrent.Executors;
  */
 @CapacitorPlugin(name = "Whisper")
 public class WhisperPlugin extends Plugin {
-    static final String BASE = "https://github.com/basoxxx/registratore-ai/releases/download/models/";
+    static final String BASE = "https://github.com/ilCosta07/Note-app/releases/download/models/";
     static final String[][] MODELS = {
         // id, file, size
         { "base", "ggml-base-q8_0.bin", "81768585" },

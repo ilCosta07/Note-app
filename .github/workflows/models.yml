@@ -1,0 +1,38 @@
+name: Speech-to-text models
+
+# Puts the Whisper models (whisper.cpp format, Q8_0) in this repository's "models" release, so the app
+# downloads them from here. Same files Registratore Lezioni uses (official whisper.cpp models).
+on:
+  push:
+    branches: [dev, main]
+    paths: ['.github/workflows/models.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        run: |
+          for f in ggml-base-q8_0.bin ggml-small-q8_0.bin ggml-large-v3-turbo-q8_0.bin; do
+            curl -fL --retry 5 --retry-delay 5 -o "$f" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f" \
+              || curl -fL --retry 5 --retry-delay 5 -o "$f" "https://github.com/basoxxx/registratore-ai/releases/download/models/$f"
+          done
+          ls -l *.bin
+          # The app checks the exact size of each file.
+          test "$(stat -c %s ggml-base-q8_0.bin)" = 81768585
+          test "$(stat -c %s ggml-small-q8_0.bin)" = 264464607
+          test "$(stat -c %s ggml-large-v3-turbo-q8_0.bin)" = 874188075
+      - name: Publish in the "models" release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: models
+          name: Modelli per la trascrizione
+          body: Modelli Whisper (whisper.cpp, Q8_0) scaricati dall'app quando servono. Non è una versione dell'app.
+          prerelease: true
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          files: '*.bin'

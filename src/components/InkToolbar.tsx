@@ -312,6 +312,30 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   };
 
   const tap = (t: PenTool) => (t.id === tool.id ? openTool() : selectTool(t.id));
+  // The whole case can be dragged, also with a finger (the handle alone is too small to hit with it):
+  // a press that moves more than a few pixels moves the case; a short tap still picks the tool.
+  const pend = useRef<{ id: number; sx: number; sy: number } | null>(null);
+  const noClick = useRef(false);
+  const caseDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    pend.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
+  };
+  const caseMove = (e: React.PointerEvent) => {
+    const p = pend.current;
+    if (p && p.id === e.pointerId && !drag.current && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) {
+      try { box.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      drag.current = { dx: p.sx - flRef.current.x, dy: p.sy - flRef.current.y, sx: p.sx, sy: p.sy, moved: true };
+      noClick.current = true;
+    }
+    if (drag.current && (!p || p.id === e.pointerId)) move(e);
+  };
+  const caseUp = (e: React.PointerEvent) => {
+    if (pend.current?.id !== e.pointerId) return;
+    pend.current = null;
+    if (drag.current) { drag.current = null; saveFloat(flRef.current); }
+    // The click that follows the end of a drag must not pick a tool.
+    if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
+  };
 
   if (fl.collapsed) {
     return (
@@ -323,7 +347,9 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     );
   }
   return (
-    <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }} onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }}
+      onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
+      onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
       <button className="pc-name" onClick={openCase} title={$t("Portapenne")}>{pc.name.slice(0, 1).toUpperCase()}</button>
       {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(t)} />)}

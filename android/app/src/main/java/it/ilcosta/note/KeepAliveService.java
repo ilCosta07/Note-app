@@ -1,0 +1,87 @@
+package it.ilcosta.note;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.IBinder;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
+
+/**
+ * Keeps the app alive while it records a lesson or transcribes one, also with the screen off or
+ * another app open: Android shows a notification for as long as it works (with Pausa / Ferma for
+ * the recording). Same idea as Registratore Lezioni's CaptureService.
+ */
+public class KeepAliveService extends Service {
+    static final String CHANNEL = "work";
+    static final int ID = 4107;
+    static final String ACT_SHOW = "show", ACT_HIDE = "hide", ACT_PAUSE = "pause", ACT_RESUME = "resume", ACT_STOP = "stop";
+
+    /** What is going on: recording (with its text) and/or transcribing (with its text). */
+    static String recText = null, sttText = null;
+    static boolean recPaused = false;
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String a = intent != null ? intent.getAction() : null;
+        if (ACT_PAUSE.equals(a) || ACT_RESUME.equals(a) || ACT_STOP.equals(a)) {
+            KeepAlivePlugin.action(a); // the page pauses / stops the recording, then updates us
+            return START_NOT_STICKY;
+        }
+        if (recText == null && sttText == null) {
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+        if (recText != null && Build.VERSION.SDK_INT >= 30) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+        try {
+            ServiceCompat.startForeground(this, ID, build(), type);
+        } catch (Exception e) {
+            // Not allowed now (e.g. started from the background): nothing to keep alive.
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    private PendingIntent self(String action, int code) {
+        Intent i = new Intent(this, KeepAliveService.class).setAction(action);
+        return PendingIntent.getService(this, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private Notification build() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Registrazione e trascrizione", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            nm.createNotificationChannel(ch);
+        }
+        Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        PendingIntent pi = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        String title = recText != null ? (recPaused ? "Registrazione in pausa" : "Registrazione in corso") : "Trascrizione in corso";
+        String text = recText != null ? recText + (sttText != null ? " · " + sttText : "") : sttText;
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(pi)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE);
+        if (recText != null) {
+            b.addAction(0, recPaused ? "Riprendi" : "Pausa", self(recPaused ? ACT_RESUME : ACT_PAUSE, 2));
+            b.addAction(0, "Ferma e salva", self(ACT_STOP, 3));
+        }
+        return b.build();
+    }
+}

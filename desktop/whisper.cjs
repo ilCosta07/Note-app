@@ -8,7 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const { spawn } = require('child_process');
 
-const BASE = 'https://github.com/basoxxx/registratore-ai/releases/download/models/';
+const BASE = 'https://github.com/ilCosta07/Note-app/releases/download/models/';
 const MODELS = [
   { id: 'base', file: 'ggml-base-q8_0.bin', size: 81768585 },
   { id: 'small', file: 'ggml-small-q8_0.bin', size: 264464607 },
