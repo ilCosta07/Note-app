@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { applyHand } from './hand';
 import { $t } from './i18n';
 import App from './App';
 import { DialogHost, ToastHost } from './dialogs';
@@ -13,6 +14,7 @@ import { setPrefsChangeHandler } from './prefs';
 import './styles.css';
 
 applyTheme();
+applyHand();
 applyBlueLight();
 // Android: handwriting written before (or on another device) becomes searchable in the background.
 setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);

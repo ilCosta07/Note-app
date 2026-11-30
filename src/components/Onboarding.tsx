@@ -4,13 +4,14 @@ import { LANGS, currentLang, deviceLang, hasPack, setLangPref } from '../i18n';
 import { setTools, starterCases, type Use } from '../ink';
 import { PAPER_PRESETS, getDefaultSheet, paperStyle, setDefaultSheet, type PageFormat } from '../paper';
 import { $t } from '../i18n';
+import { setHand, type Hand as WhichHand } from '../hand';
 
 /**
  * First launch, before the tour: language (the app restarts in it), how you write, what you will
  * mostly do (it fills the pen case) and the sheet of the quick note. Skippable; all changeable later.
  */
-type Stage = 'lang' | 'write' | 'case' | 'sheet';
-const STAGES: Stage[] = ['lang', 'write', 'case', 'sheet'];
+type Stage = 'lang' | 'write' | 'hand' | 'case' | 'sheet';
+const STAGES: Stage[] = ['lang', 'write', 'hand', 'case', 'sheet'];
 const stage = (): Stage => { try { return (localStorage.getItem('onboardStage') as Stage) || 'lang'; } catch { return 'lang'; } };
 const setStage = (s: Stage) => { try { localStorage.setItem('onboardStage', s); } catch { /* ignore */ } };
 
@@ -34,7 +35,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="ob-card">
         <div className="ob-dots" aria-hidden>{STAGES.map((x, i) => <span key={x} className={i <= idx ? 'on' : ''} />)}</div>
         {s === 'lang' && <LangStep onNext={() => go('write')} />}
-        {s === 'write' && <WriteStep onNext={() => go('case')} />}
+        {s === 'write' && <WriteStep onNext={() => go('hand')} />}
+        {s === 'hand' && <HandStep onNext={() => go('case')} />}
         {s === 'case' && <CaseStep onNext={() => go('sheet')} />}
         {s === 'sheet' && <SheetStep onNext={finish} />}
         {s !== 'lang' && <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>}
@@ -88,6 +90,20 @@ function WriteStep({ onNext }: { onNext: () => void }) {
         <button className="dlg-choice" onClick={() => choose(true)}><b><Hand size={18} /> {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
       </div>
       <p className="muted small">{$t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti.")}</p>
+    </>
+  );
+}
+
+function HandStep({ onNext }: { onNext: () => void }) {
+  const choose = (h: WhichHand) => { setHand(h); onNext(); };
+  return (
+    <>
+      <h2>{$t("Con quale mano scrivi?")}</h2>
+      <div className="ob-choices">
+        <button className="dlg-choice" onClick={() => choose('right')}><b>{$t("Destra")}</b><span>{$t("Portapenne e menu a sinistra, dove arriva la mano libera")}</span></button>
+        <button className="dlg-choice" onClick={() => choose('left')}><b>{$t("Sinistra")}</b><span>{$t("Portapenne e menu a destra, così la mano che scrive non li copre")}</span></button>
+      </div>
+      <p className="muted small">{$t("Si cambia quando vuoi in Impostazioni → Penna e scrittura.")}</p>
     </>
   );
 }

@@ -3,6 +3,7 @@ import { AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyP
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, dragLocked, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
+import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
@@ -120,7 +121,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
         {turn && <span className={turn.aligned ? 'shape-label turn ok sel-turn' : 'shape-label turn sel-turn'}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       </div>
       {!t && (
-        <div ref={barRef} className="sel-bar" style={{ left: Math.max(0, L) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
+        <div ref={barRef} className={isLefty() ? 'sel-bar end' : 'sel-bar'} style={{ left: (isLefty() ? L + W : Math.max(0, L)) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>

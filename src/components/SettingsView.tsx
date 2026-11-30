@@ -29,6 +29,7 @@ import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
+import { getHand, setHand, type Hand as WhichHand } from '../hand';
 import { $t, $tx, locale } from '../i18n';
 import { Capacitor } from '@capacitor/core';
 
@@ -62,6 +63,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata', section: 'scrittura', card: 'forme' },
+  { label: $t("Mano con cui scrivi"), keys: 'mancino sinistra destra destrorso mano', section: 'scrittura', card: 'mano' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'scrittura', card: 'spot' },
@@ -141,7 +143,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<LassoCard /><ShapeHelpCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><LassoCard /><ShapeHelpCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
@@ -426,6 +428,15 @@ function HwCard() {
         <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
       </label>
+    </Card>
+  );
+}
+
+function HandCard() {
+  const [h, setH] = useState<WhichHand>(getHand);
+  return (
+    <Card id="mano" title={$t("Mano con cui scrivi")} hint={$t("Portapenne, elenco delle pagine e menu della selezione vanno dal lato della mano libera, così la mano che scrive non li copre.")}>
+      <Seg full value={h} options={[{ id: 'right', label: $t("Destra") }, { id: 'left', label: $t("Sinistra (mancino)") }]} onChange={(v) => { setH(v as WhichHand); setHand(v as WhichHand); }} />
     </Card>
   );
 }

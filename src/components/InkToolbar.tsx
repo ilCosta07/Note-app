@@ -269,8 +269,11 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   useLayoutEffect(() => { const c = clamp(fl); if (c !== fl) setFl(c); });
   useEffect(() => {
     const onResize = () => setFl((f) => clamp(f));
+    // The hand was chosen (Settings or first launch): the pen case moved to the free hand's side.
+    const onReset = () => setFl(clamp(loadFloat()));
     addEventListener('resize', onResize);
-    return () => removeEventListener('resize', onResize);
+    addEventListener('pencase-reset', onReset);
+    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); };
   }, []);
   const save = (f: Float) => { setFl(f); saveFloat(f); };
   useEffect(() => {

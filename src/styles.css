@@ -1205,3 +1205,8 @@ button.shape-label { border: 0; pointer-events: auto; cursor: pointer; font: inh
 button.shape-label:disabled { cursor: default; }
 .mp-learn .mp-steps > div.new { animation: spot-in .2s ease-out; }
 .mp-learn .mp-steps > div { padding: 6px 0; border-bottom: 1px dashed var(--border); }
+/* Left-handed: the menu of a selection ends at the selection's right edge, the page list sits on the right. */
+.sel-bar.end { transform: translateX(-100%); }
+.lefty .page-sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
+.lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-left: 0; margin-right: 160px; }
+@media (max-width: 600px) { .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-right: 0; } .lefty .page-sidebar { box-shadow: -4px 0 20px rgb(0 0 0 / 0.2); } }
