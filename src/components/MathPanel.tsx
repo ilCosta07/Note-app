@@ -1,3 +1,4 @@
+import { GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
@@ -40,7 +41,12 @@ function label(key: string) {
     nosol: $t("Nessuna soluzione"), nosolreal: $t("Nessuna soluzione reale"), kint: $t("con k numero intero (k ∈ ℤ)"),
     nolimit: $t("Il limite non esiste: da destra e da sinistra è diverso"), noinv: $t("La matrice non è invertibile (determinante 0)"),
     domain: $t("Dominio"), zeros: $t("Zeri"), yint: $t("Intersezione con l’asse y"), min: $t("Minimo"), max: $t("Massimo"), stat: $t("Punto stazionario"), rank: $t("Rango"),
-    left: $t("Porto tutto a sinistra"), disc: $t("Discriminante"), factor: $t("Scompongo"), linsys: $t("Sistema lineare"), nonlinsys: $t("Sistema non lineare"), primitive: $t("Primitiva"),
+    left: $t("Porto tutto a sinistra"), disc: $t("Calcolo il discriminante"),
+    expand: $t("Svolgo i calcoli"), lcm: $t("Moltiplico per il minimo comune multiplo dei denominatori"), move: $t("Porto le incognite a sinistra e i numeri a destra"),
+    collect: $t("Sommo i termini simili"), divide: $t("Divido entrambi i membri per il coefficiente dell’incognita"), flip: $t("Divido per un numero negativo: il verso si inverte"),
+    result: $t("Risultato"), std: $t("Scrivo l’equazione in forma normale"), coef: $t("Riconosco i coefficienti"), pure: $t("Equazione pura: isolo il quadrato"),
+    spuria: $t("Equazione spuria: raccolgo l’incognita"), noreal: $t("Nessuna soluzione reale"), formula: $t("Applico la formula risolutiva"),
+    factorzero: $t("Annullo ogni fattore"), isolate: $t("Ricavo un’incognita da un’equazione"), subst: $t("La sostituisco nell’altra equazione"), back: $t("Trovo l’altra incognita"), factor: $t("Scompongo"), linsys: $t("Sistema lineare"), nonlinsys: $t("Sistema non lineare"), primitive: $t("Primitiva"),
   };
   return m[key] ?? key;
 }
@@ -113,6 +119,9 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   const [busy, setBusy] = useState(false);
   const [keys, setKeys] = useState(false);
   const [steps, setSteps] = useState(false);
+  // Learning mode: problems with several steps show one step at a time, the result only at the end.
+  const [learn, setLearn] = useState(() => { try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
+  const [shown, setShown] = useState(0);
   const [engine, setEngine] = useState(casState());
   const input = useRef<HTMLTextAreaElement>(null);
   const out = useRef<HTMLDivElement>(null);
@@ -174,7 +183,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
 
   const run = async () => {
     if (!text.trim()) return;
-    setBusy(true); setRes(null); setSteps(false); setExplainText('');
+    setBusy(true); setRes(null); setSteps(false); setExplainText(''); setShown(1);
     const req: CasRequest = { input: text, op };
     if (opts.var.trim()) { req.var = opts.var.trim(); req.vars = opts.var.split(/[,\s]+/).filter(Boolean); }
     if (op === 'diff') req.order = Math.max(1, parseInt(opts.order) || 1);
@@ -190,6 +199,9 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   };
 
   useEffect(() => { if (autoRun.current && text.trim()) { autoRun.current = false; void run(); } }, [text, op, opts]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Simple calculations (fewer than two steps) always show the result straight away.
+  const learning = !!(learn && res?.ok && (res.steps?.length ?? 0) >= 2 && shown <= (res.steps?.length ?? 0));
 
   const put = (s: string) => {
     const el = input.current;
@@ -278,6 +290,9 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
           <button className="btn primary" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
           <button className={keys ? 'btn on' : 'btn'} onClick={() => setKeys(!keys)} aria-pressed={keys}><Keyboard size={16} /> {$t("Simboli")}</button>
           {aiReady && <button className={words !== null ? 'btn on' : 'btn'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={16} /> {$t("Problema a parole")}</button>}
+          <button className={learn ? 'btn on' : 'btn'} aria-pressed={learn} title={$t("Per i calcoli con più passaggi mostra un passaggio alla volta, il risultato solo alla fine")}
+            onClick={() => { const v = !learn; setLearn(v); setShown(1); try { localStorage.setItem('mathLearn', v ? '1' : '0'); } catch { /* ignore */ } }}>
+            <GraduationCap size={16} /> {$t("Impara passo per passo")}</button>
         </div>
         {words !== null && (
           <div className="mp-words">
@@ -291,7 +306,22 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
 
         {res && !res.ok && <p className="mp-error">{errorText(res)}</p>}
-        {res?.ok && (
+        {res?.ok && learning && (
+          <div className="mp-result mp-learn">
+            <div className="mp-steps">
+              {res.steps!.slice(0, shown).map(([k, t], i) => <div key={i} className={i === shown - 1 ? 'new' : ''}><span className="mp-label">{i + 1}. {label(k)}</span><span dangerouslySetInnerHTML={tex(t)} /></div>)}
+            </div>
+            <p className="muted small">{$t("Passaggio {0} di {1}. Prova a fare il prossimo da solo, poi controlla.", [shown, res.steps!.length])}</p>
+            <div className="row">
+              {shown < res.steps!.length
+                ? <button className="btn primary" onClick={() => setShown(shown + 1)}>{$t("Passaggio successivo")}</button>
+                : <button className="btn primary" onClick={() => setShown(res.steps!.length + 1)}>{$t("Mostra il risultato")}</button>}
+              {shown > 1 && <button className="btn" onClick={() => setShown(shown - 1)}>{$t("Indietro")}</button>}
+              <button className="text-btn" onClick={() => setShown(res.steps!.length + 1)}>{$t("Mostra tutto")}</button>
+            </div>
+          </div>
+        )}
+        {res?.ok && !learning && (
           <div className="mp-result">
             <div className="mp-out">
               {res.op !== 'plot' && <div ref={out} className="mp-cap">{(res.lines ?? []).map((l, i) => <Line key={i} s={l} num={res.nums?.[i]} />)}</div>}

@@ -1203,3 +1203,5 @@ button.shape-label { border: 0; pointer-events: auto; cursor: pointer; font: inh
 .shape-locks { display: inline-flex; gap: 2px; padding-right: 4px; margin-right: 2px; border-right: 1px solid var(--border); }
 .shape-tools { flex-wrap: wrap; justify-content: center; max-width: min(92vw, 560px); white-space: normal; }
 button.shape-label:disabled { cursor: default; }
+.mp-learn .mp-steps > div.new { animation: spot-in .2s ease-out; }
+.mp-learn .mp-steps > div { padding: 6px 0; border-bottom: 1px dashed var(--border); }

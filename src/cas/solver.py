@@ -9,7 +9,7 @@ from sympy import (
     latex, simplify, factor, expand, cancel, apart, together, trigsimp, nsimplify, diff, integrate, limit, series,
     solveset, linsolve, nonlinsolve, solve, reduce_inequalities, FiniteSet, Interval, Union, EmptySet, ConditionSet,
     ImageSet, Complement, Intersection, Reals, Complexes, N, Poly, degree, discriminant, roots, summation, dsolve, Function,
-    lambdify, sympify, Tuple, Piecewise, Rational, Float,
+    lambdify, sympify, Tuple, Piecewise, Rational, Float, Add, Mul,
 )
 from sympy.calculus.util import continuous_domain
 from sympy.parsing.sympy_parser import (
@@ -201,6 +201,139 @@ def _fallback_roots(f, var, domain):
         return None
     return FiniteSet(*[nsimplify(v, rational=False, tolerance=1e-12) if abs(v - round(v)) < 1e-12 else Float(v, 12) for v in sorted(found)])
 
+# ---- steps as they are done in a notebook (also used one at a time by the learning mode) ----
+def _clear_den(lhs, rhs, var):
+    """Both sides multiplied by the l.c.m. of the numeric denominators (if any)."""
+    from sympy import ilcm, fraction
+    dens = [1]
+    for side in (expand(lhs), expand(rhs)):
+        for t in Add.make_args(side):
+            c, _ = t.as_coeff_Mul()
+            if c.is_Rational:
+                dens.append(int(c.q))
+    m = 1
+    for d in dens:
+        m = ilcm(m, d)
+    return m
+
+def _sum_tex(*terms):
+    """A sum written in the given order, not simplified (e.g. 3x - x = 7 - 1)."""
+    out = ''
+    for t in terms:
+        if t == 0:
+            continue
+        neg = t.could_extract_minus_sign()
+        body = L(-t if neg else t)
+        out += (' - ' if neg else ' + ') + body if out else ('-' if neg else '') + body
+    return out or '0'
+
+def _teach(r, var, ineq=False):
+    lhs, rhs = r.lhs, r.rhs
+    rel = '=' if not ineq else {Lt: '<', Le: '\\le', Gt: '>', Ge: '\\ge'}[type(r)]
+    steps = []
+    try:
+        f0 = expand(lhs - rhs)
+        p = Poly(f0, var)
+        if not (p.free_symbols <= {var}):
+            return None
+        deg = p.degree()
+    except Exception:
+        return None
+    if deg < 1 or (ineq and deg != 1):
+        return None
+    m = _clear_den(lhs, rhs, var)
+    L1, R1 = expand(lhs), expand(rhs)
+    if (L1, R1) != (lhs, rhs):
+        steps.append(('expand', f'{L(L1)} {rel} {L(R1)}'))
+    if m > 1:
+        L1, R1 = expand(L1 * m), expand(R1 * m)
+        steps.append(('lcm', f'm.c.m. = {m}:\\quad {L(L1)} {rel} {L(R1)}'))
+    if deg == 1:
+        aL, aR = L1.coeff(var, 1), R1.coeff(var, 1)
+        cL, cR = L1.coeff(var, 0), R1.coeff(var, 0)
+        if aR != 0 or cL != 0:
+            steps.append(('move', f'{_sum_tex(aL * var, -aR * var)} {rel} {_sum_tex(cR, -cL)}'))
+        a, c = aL - aR, cR - cL
+        steps.append(('collect', f'{L(a * var)} {rel} {L(c)}'))
+        if a == 0:
+            return steps
+        if a != 1:
+            val = c / a
+            rel2 = rel
+            if ineq and a < 0:
+                rel2 = {'<': '>', '>': '<', '\\le': '\\ge', '\\ge': '\\le'}[rel]
+                steps.append(('flip', f'{L(var)} {rel2} \\frac{{{L(c)}}}{{{L(a)}}} = {L(simplify(val))}'))
+                return steps
+            else:
+                steps.append(('divide', f'{L(var)} {rel2} \\frac{{{L(c)}}}{{{L(a)}}}'))
+            if val != c / a or True:
+                steps.append(('result', f'{L(var)} {rel2} {L(simplify(val))}'))
+        return steps
+    f = expand(L1 - R1)
+    steps.append(('std', f'{L(f)} = 0'))
+    if deg == 2:
+        a, b, c = [simplify(k) for k in Poly(f, var).all_coeffs()]
+        steps.append(('coef', f'a = {L(a)},\\ b = {L(b)},\\ c = {L(c)}'))
+        if b == 0:
+            steps.append(('pure', f'{L(var)}^2 = {L(-c / a)}'))
+            if (-c / a).is_negative:
+                steps.append(('noreal', f'{L(var)}^2 \\ge 0'))
+            else:
+                steps.append(('result', f'{L(var)} = \\pm {L(sqrt(-c / a))}'))
+            return steps
+        if c == 0:
+            steps.append(('spuria', f'{L(var)}\\,({L(a * var + b)}) = 0'))
+            steps.append(('result', f'{L(var)} = 0 \\quad \\vee \\quad {L(var)} = {L(simplify(-b / a))}'))
+            return steps
+        D = simplify(b**2 - 4*a*c)
+        steps.append(('disc', f'\\Delta = b^2 - 4ac = ({L(b)})^2 - 4 \\cdot ({L(a)}) \\cdot ({L(c)}) = {L(D)}'))
+        if D.is_negative:
+            steps.append(('noreal', '\\Delta < 0'))
+            return steps
+        steps.append(('formula', f'{L(var)} = \\frac{{-b \\pm \\sqrt{{\\Delta}}}}{{2a}} = \\frac{{{L(-b)} \\pm {L(sqrt(D))}}}{{{L(2*a)}}}'))
+        x1, x2 = simplify((-b - sqrt(D)) / (2*a)), simplify((-b + sqrt(D)) / (2*a))
+        steps.append(('result', f'{L(var)}_1 = {L(x1)} \\quad {L(var)}_2 = {L(x2)}' if x1 != x2 else f'{L(var)}_1 = {L(var)}_2 = {L(x1)}'))
+        return steps
+    fac = factor(f)
+    if fac != f:
+        steps.append(('factor', f'{L(fac)} = 0'))
+        parts = [b for b in Mul.make_args(fac) if b.has(var)]
+        steps.append(('factorzero', ' \\quad \\vee \\quad '.join(f'{L(b.base if b.is_Pow else b)} = 0' for b in parts)))
+    return steps
+
+def _teach_system(rels, vs):
+    """Two linear equations in two unknowns, by substitution."""
+    if len(rels) != 2 or len(vs) != 2:
+        return None
+    x, y = vs
+    e1, e2 = [expand(r.lhs - r.rhs) for r in rels]
+    steps = [('linsys', '\\begin{cases}' + '\\\\'.join(f'{L(r.lhs)} = {L(r.rhs)}' for r in rels) + '\\end{cases}')]
+    # Isolate the unknown whose coefficient is simplest (±1 if there is one).
+    best = None
+    for i, e in enumerate((e1, e2)):
+        for v in (x, y):
+            c = e.coeff(v, 1)
+            if c != 0 and (best is None or abs(c) < abs(best[2])):
+                best = (i, v, c)
+    if best is None:
+        return None
+    i, v, c = best
+    other_v = y if v == x else x
+    e, o = (e1, e2) if i == 0 else (e2, e1)
+    expr_v = solve(e, v)
+    if not expr_v:
+        return None
+    ev = expr_v[0]
+    steps.append(('isolate', f'{L(v)} = {L(ev)}'))
+    sub_eq = expand(o.subs(v, ev))
+    steps.append(('subst', f'{L(sub_eq)} = 0'))
+    sv = solve(sub_eq, other_v)
+    if len(sv) != 1:
+        return steps
+    steps.append(('result', f'{L(other_v)} = {L(sv[0])}'))
+    steps.append(('back', f'{L(v)} = {L(simplify(ev.subs(other_v, sv[0])))}'))
+    return steps
+
 def op_solve(items, req):
     rels = [it if isinstance(it, Relational) else Eq(it, 0) for it in items]
     var_names = req.get('vars') or []
@@ -210,10 +343,18 @@ def op_solve(items, req):
         r = rels[0]
         var = Symbol(var_names[0]) if var_names else _var([r], None)
         f = simplify(r.lhs - r.rhs) if not r.lhs.has(Abs) else r.lhs - r.rhs
-        steps.append(('left', f'{L(f)} = 0'))
+        taught = None
+        try:
+            taught = _teach(r, var)
+        except Exception:
+            taught = None
+        if taught:
+            steps.extend(taught)
+        else:
+            steps.append(('left', f'{L(f)} = 0'))
         try:
             p = Poly(f, var)
-            if p.is_polynomial and p.degree() >= 1 and p.free_symbols <= {var}:
+            if not taught and p.is_polynomial and p.degree() >= 1 and p.free_symbols <= {var}:
                 d = p.degree()
                 if d == 2:
                     a, b, c = p.all_coeffs()
@@ -238,6 +379,11 @@ def op_solve(items, req):
         return {'kind': 'solve', 'lines': lines, 'nums': nums, 'steps': steps}
     if all(isinstance(r, (Lt, Le, Gt, Ge)) for r in rels) or any(isinstance(r, (Lt, Le, Gt, Ge)) for r in rels):
         var = Symbol(var_names[0]) if var_names else _var(rels, None)
+        if len(rels) == 1:
+            try:
+                steps.extend(_teach(rels[0], var, ineq=True) or [])
+            except Exception:
+                pass
         res = reduce_inequalities(rels, var) if len(_free(rels)) <= 1 else reduce_inequalities(rels, [var])
         sol = res.as_set() if hasattr(res, 'as_set') else res
         lines = [f'{L(var)} \\in {L(sol)}'] if sol != EmptySet else ['@nosol']
@@ -264,7 +410,13 @@ def op_solve(items, req):
     if not lines:
         lines = ['@nosol' if sols in (EmptySet,) or isinstance(sols, FiniteSet) else L(sols)]
         nums = [None]
-    steps.append(('linsys' if lin else 'nonlinsys', '\\begin{cases}' + '\\\\'.join(f'{L(r.lhs)} = {L(r.rhs)}' for r in rels) + '\\end{cases}'))
+    taught = None
+    if lin:
+        try:
+            taught = _teach_system(rels, vs)
+        except Exception:
+            taught = None
+    steps.extend(taught or [('linsys' if lin else 'nonlinsys', '\\begin{cases}' + '\\\\'.join(f'{L(r.lhs)} = {L(r.rhs)}' for r in rels) + '\\end{cases}')])
     return {'kind': 'solve', 'lines': lines, 'nums': nums, 'steps': steps}
 
 def _one(items):
