@@ -4,7 +4,8 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
 import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
-import { notePdf, pagePng, shareFile } from '../exporter';
+// PDF / image export is loaded only when the user exports (it is large).
+const exp = () => import('../exporter');
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
@@ -426,19 +427,19 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         <div className="panel">
           <button className="btn" disabled={!!exporting} onClick={async () => {
             setExporting($t("Creo il PDF…"));
-            try { flush(); await shareFile(await notePdf(note), note.title, 'pdf'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
+            try { flush(); await (await exp()).shareFile(await (await exp()).notePdf(note), note.title, 'pdf'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
           }}><FileDown size={16} /> {$t("PDF di tutta la nota")}</button>
           {currentInk && (
             <button className="btn" disabled={!!exporting} onClick={async () => {
               setExporting($t("Creo l’immagine…"));
-              try { await shareFile(await pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), $t('{0} - pagina {1}', [note.title || $t('Nota'), curPage + 1]), 'png'); setExporting(''); }
+              try { await (await exp()).shareFile(await (await exp()).pagePng(currentInk, Math.min(curPage, currentInk.pages.length - 1)), $t('{0} - pagina {1}', [note.title || $t('Nota'), curPage + 1]), 'png'); setExporting(''); }
               catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
             }}><ImageDown size={16} /> {$t("Pagina {0} come immagine", [curPage + 1])}</button>
           )}
-          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo il documento Word…")); try { flush(); const { noteDocx } = await import('../docexport'); await shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Word (.docx)")}</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo la pagina web…")); try { flush(); const { noteHtml } = await import('../docexport'); await shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Pagina web (.html)")}</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> {$t("Markdown (.md)")}</button>
-          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> {$t("Testo semplice (.txt)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo il documento Word…")); try { flush(); const { noteDocx } = await import('../docexport'); await (await exp()).shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Word (.docx)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo la pagina web…")); try { flush(); const { noteHtml } = await import('../docexport'); await (await exp()).shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Pagina web (.html)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await (await exp()).shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> {$t("Markdown (.md)")}</button>
+          <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await (await exp()).shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> {$t("Testo semplice (.txt)")}</button>
           <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> {$t("Cronologia versioni")}</button>
           <span className="muted small">{exporting || $t("PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.")}</span>
         </div>

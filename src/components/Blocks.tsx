@@ -1,33 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import hljs from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
-import c from 'highlight.js/lib/languages/c';
-import cpp from 'highlight.js/lib/languages/cpp';
-import csharp from 'highlight.js/lib/languages/csharp';
-import css from 'highlight.js/lib/languages/css';
-import go from 'highlight.js/lib/languages/go';
-import java from 'highlight.js/lib/languages/java';
-import javascript from 'highlight.js/lib/languages/javascript';
-import json from 'highlight.js/lib/languages/json';
-import kotlin from 'highlight.js/lib/languages/kotlin';
-import php from 'highlight.js/lib/languages/php';
-import python from 'highlight.js/lib/languages/python';
-import rust from 'highlight.js/lib/languages/rust';
-import sql from 'highlight.js/lib/languages/sql';
-import swift from 'highlight.js/lib/languages/swift';
-import typescript from 'highlight.js/lib/languages/typescript';
-import xml from 'highlight.js/lib/languages/xml';
-import matlab from 'highlight.js/lib/languages/matlab';
-import rlang from 'highlight.js/lib/languages/r';
-import markdown from 'highlight.js/lib/languages/markdown';
-import yaml from 'highlight.js/lib/languages/yaml';
-import latex from 'highlight.js/lib/languages/latex';
-import plaintext from 'highlight.js/lib/languages/plaintext';
-import ruby from 'highlight.js/lib/languages/ruby';
-import dart from 'highlight.js/lib/languages/dart';
-import lua from 'highlight.js/lib/languages/lua';
-import arduino from 'highlight.js/lib/languages/arduino';
-import vbnet from 'highlight.js/lib/languages/vbnet';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Copy, Minus, Plus, Search, Trash2 } from 'lucide-react';
 import type { CodeBlock, TableBlock } from '../db';
 import { confirmAsk } from '../dialogs';
@@ -35,13 +6,14 @@ import { $t } from '../i18n';
 
 /** Languages by group (id, name, grammar, words to find it by). */
 const GROUPS: { name: string; langs: [string, string, unknown, string?][] }[] = [
-  { name: $t("Scuola e scienza"), langs: [['python', $t("Python"), python, 'py'], ['matlab', $t("MATLAB / Octave"), matlab, 'octave'], ['r', 'R', rlang, 'statistica'], ['latex', 'LaTeX', latex, 'tex formule'], ['arduino', $t("Arduino"), arduino, 'ino elettronica']] },
-  { name: $t("Pagine web"), langs: [['xml', $t("HTML / XML"), xml, 'html svg'], ['css', 'CSS', css, 'stile'], ['javascript', 'JavaScript', javascript, 'js node'], ['typescript', 'TypeScript', typescript, 'ts'], ['json', 'JSON', json], ['php', 'PHP', php]] },
-  { name: $t("Programmi e app"), langs: [['c', 'C', c], ['cpp', 'C++', cpp, 'cplusplus'], ['csharp', 'C#', csharp, 'c sharp dotnet unity'], ['java', $t("Java"), java], ['kotlin', $t("Kotlin"), kotlin, 'android'], ['swift', $t("Swift"), swift, 'ios'], ['dart', $t("Dart / Flutter"), dart, 'flutter'], ['go', $t("Go"), go, 'golang'], ['rust', $t("Rust"), rust], ['vbnet', $t("Visual Basic"), vbnet, 'vb basic'], ['ruby', $t("Ruby"), ruby], ['lua', $t("Lua"), lua]] },
-  { name: $t("Dati e sistema"), langs: [['sql', 'SQL', sql, 'database query'], ['bash', $t("Terminale (Bash)"), bash, 'shell sh linux comandi'], ['yaml', 'YAML', yaml, 'yml configurazione'], ['markdown', $t("Markdown"), markdown, 'md'], ['plaintext', $t("Testo semplice"), plaintext, 'nessuno normale']] },
+  { name: $t("Scuola e scienza"), langs: [['python', $t("Python"), 0, 'py'], ['matlab', $t("MATLAB / Octave"), 0, 'octave'], ['r', 'R', 0, 'statistica'], ['latex', 'LaTeX', 0, 'tex formule'], ['arduino', $t("Arduino"), 0, 'ino elettronica']] },
+  { name: $t("Pagine web"), langs: [['xml', $t("HTML / XML"), 0, 'html svg'], ['css', 'CSS', 0, 'stile'], ['javascript', 'JavaScript', 0, 'js node'], ['typescript', 'TypeScript', 0, 'ts'], ['json', 'JSON', 0], ['php', 'PHP', 0]] },
+  { name: $t("Programmi e app"), langs: [['c', 'C', 0], ['cpp', 'C++', 0, 'cplusplus'], ['csharp', 'C#', 0, 'c sharp dotnet unity'], ['java', $t("Java"), 0], ['kotlin', $t("Kotlin"), 0, 'android'], ['swift', $t("Swift"), 0, 'ios'], ['dart', $t("Dart / Flutter"), 0, 'flutter'], ['go', $t("Go"), 0, 'golang'], ['rust', $t("Rust"), 0], ['vbnet', $t("Visual Basic"), 0, 'vb basic'], ['ruby', $t("Ruby"), 0], ['lua', $t("Lua"), 0]] },
+  { name: $t("Dati e sistema"), langs: [['sql', 'SQL', 0, 'database query'], ['bash', $t("Terminale (Bash)"), 0, 'shell sh linux comandi'], ['yaml', 'YAML', 0, 'yml configurazione'], ['markdown', $t("Markdown"), 0, 'md'], ['plaintext', $t("Testo semplice"), 0, 'nessuno normale']] },
 ];
 const LANGS = GROUPS.flatMap((g) => g.langs);
-for (const [id, , def] of LANGS) hljs.registerLanguage(id, def as Parameters<typeof hljs.registerLanguage>[1]);
+// Syntax colours (highlight.js and its grammars) are loaded the first time a code block is shown.
+let hlMod: typeof import('../hl') | null = null;
 const recentLangs = (): string[] => { try { return JSON.parse(localStorage.getItem('recentLangs') || '[]'); } catch { return []; } };
 function rememberLang(id: string) {
   try { localStorage.setItem('lastLang', id); localStorage.setItem('recentLangs', JSON.stringify([id, ...recentLangs().filter((x) => x !== id)].slice(0, 4))); } catch { /* ignore */ }
@@ -74,9 +46,11 @@ export const CODE_LANGS = LANGS.map(([id, label]) => ({ id, label }));
 /** Code with syntax colours: a transparent text box over the highlighted copy. */
 export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: CodeBlock; onChange: (b: CodeBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const ta = useRef<HTMLTextAreaElement>(null);
+  const [hl, setHl] = useState(hlMod);
+  useEffect(() => { if (!hl) void import('../hl').then((m) => { hlMod = m; setHl(m); }); }, [hl]);
   const html = useMemo(() => {
-    try { return hljs.highlight(block.code + '\n', { language: block.lang, ignoreIllegals: true }).value; } catch { return block.code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!); }
-  }, [block.code, block.lang]);
+    try { if (!hl) throw new Error('loading'); return hl.highlight(block.code + '\n', block.lang); } catch { return block.code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!); }
+  }, [block.code, block.lang, hl]);
   const [pick, setPick] = useState(false);
   // The box grows with the code (long lines wrap, so nothing is cut at the right edge).
   useLayoutEffect(() => {

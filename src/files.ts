@@ -1,11 +1,13 @@
 // Files attached to notes (imported PDFs, later images). Each file is stored once, named by the
 // SHA-256 of its content, so the same PDF imported twice takes space only once. Files are kept on
 // the device and uploaded to Supabase Storage in parts (the free plan accepts up to 50 MB per object).
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import type * as PdfjsT from 'pdfjs-dist';
 import { db } from './db';
 
-pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+// The PDF engine is big: it is loaded the first time a PDF is shown, not when the app starts.
+let pdfjsP: Promise<typeof PdfjsT> | null = null;
+export const loadPdfjs = () => (pdfjsP ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
+  .then(([m, w]) => { m.GlobalWorkerOptions.workerSrc = w.default; return m; }));
 
 const PART = 40 * 1024 * 1024;
 const BUCKET = 'files';
@@ -65,11 +67,11 @@ export async function getFile(hash: string): Promise<Blob | null> {
 }
 
 // ---- PDF documents ----
-const docs = new Map<string, Promise<pdfjs.PDFDocumentProxy | null>>();
+const docs = new Map<string, Promise<PdfjsT.PDFDocumentProxy | null>>();
 export function getPdf(hash: string) {
   let p = docs.get(hash);
   if (!p) {
-    p = getFile(hash).then(async (b) => (b ? pdfjs.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise : null)).catch(() => null);
+    p = getFile(hash).then(async (b) => (b ? (await loadPdfjs()).getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise : null)).catch(() => null);
     docs.set(hash, p);
     p.then((d) => { if (!d) docs.delete(hash); });
   }
@@ -77,7 +79,7 @@ export function getPdf(hash: string) {
 }
 
 /** Page sizes of a PDF, in points. */
-export async function pdfPageSizes(doc: pdfjs.PDFDocumentProxy) {
+export async function pdfPageSizes(doc: PdfjsT.PDFDocumentProxy) {
   const sizes: { w: number; h: number }[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const pg = await doc.getPage(i);

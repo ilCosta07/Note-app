@@ -658,8 +658,8 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .tool-grid { display: flex; flex-direction: column; gap: 4px; }
 .tool-group .panel-label { margin: 6px 0 6px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 74px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); font-size: 0.82rem; padding: 6px 4px; }
-.tile span { line-height: 1.1; text-align: center; }
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 74px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); color: var(--text); font-size: 0.82rem; padding: 6px 4px; }
+.tile span { line-height: 1.1; text-align: center; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .tile.on { border-color: var(--accent); color: var(--accent-ink, var(--accent)); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .tile:disabled { opacity: 0.35; }
 .tile-cust { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
