@@ -1,0 +1,277 @@
+package it.ilcosta.note;
+
+import android.app.ActivityManager;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Build;
+import android.util.Base64;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.ai.edge.litertlm.Backend;
+import com.google.ai.edge.litertlm.Content;
+import com.google.ai.edge.litertlm.Contents;
+import com.google.ai.edge.litertlm.Conversation;
+import com.google.ai.edge.litertlm.ConversationConfig;
+import com.google.ai.edge.litertlm.Engine;
+import com.google.ai.edge.litertlm.EngineConfig;
+import com.google.ai.edge.litertlm.Message;
+import com.google.ai.edge.litertlm.MessageCallback;
+import com.google.ai.edge.litertlm.SamplerConfig;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Gemma 4 E2B on the device (LiteRT-LM): reads handwritten exercises from a picture and explains steps.
+ * The model (about 2.6 GB) is downloaded once on request, checked against its SHA-256, and then
+ * everything runs offline. Nothing is sent anywhere.
+ */
+@CapacitorPlugin(name = "Gemma")
+public class GemmaPlugin extends Plugin {
+    // A fixed revision of the official, openly licensed (Apache 2.0) model files.
+    static final String REVISION = "2e12bfd869b2962984f97a1f2a26807316d534cc";
+    static final String FILE = "gemma-4-E2B-it.litertlm";
+    static final String URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/" + REVISION + "/" + FILE;
+    static final long SIZE = 2588147712L;
+    static final String SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c";
+
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private Engine engine;
+    private String backendUsed = "";
+    private Conversation running;
+    private volatile boolean verifying = false;
+
+    private SharedPreferences prefs() { return getContext().getSharedPreferences("gemma", Context.MODE_PRIVATE); }
+    private File modelFile() { return new File(getContext().getExternalFilesDir("models"), FILE); }
+
+    private long totalRamMb() {
+        ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        return mi.totalMem / (1024 * 1024);
+    }
+
+    private boolean supported() {
+        boolean arm64 = false;
+        for (String abi : Build.SUPPORTED_ABIS) if ("arm64-v8a".equals(abi) || "x86_64".equals(abi)) arm64 = true;
+        return arm64 && totalRamMb() >= 5500;
+    }
+
+    /** { supported, ramMb, state: none|downloading|verifying|ready|broken, bytes, total, loaded, backend } */
+    @PluginMethod
+    public void status(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("supported", supported());
+        r.put("ramMb", totalRamMb());
+        r.put("total", SIZE);
+        r.put("loaded", engine != null);
+        r.put("backend", backendUsed);
+        File f = modelFile();
+        long id = prefs().getLong("downloadId", -1);
+        String state = "none";
+        long bytes = f.exists() ? f.length() : 0;
+        if (id >= 0) {
+            DownloadManager dm = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+            try (Cursor c = dm.query(new DownloadManager.Query().setFilterById(id))) {
+                if (c != null && c.moveToFirst()) {
+                    int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    bytes = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                    if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                        prefs().edit().remove("downloadId").apply();
+                        bytes = f.length();
+                    } else if (st == DownloadManager.STATUS_FAILED) {
+                        prefs().edit().remove("downloadId").apply();
+                        r.put("error", "download " + c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON)));
+                        state = "broken";
+                    } else {
+                        state = "downloading";
+                        r.put("paused", st == DownloadManager.STATUS_PAUSED);
+                    }
+                } else prefs().edit().remove("downloadId").apply();
+            }
+        }
+        if (!"downloading".equals(state) && f.exists()) {
+            if (verifying) state = "verifying";
+            else if (prefs().getBoolean("verified", false) && f.length() == SIZE) state = "ready";
+            else if (f.length() == SIZE) { state = "verifying"; verifyAsync(); }
+            else state = "broken";
+        }
+        r.put("state", state);
+        r.put("bytes", bytes);
+        call.resolve(r);
+    }
+
+    private void verifyAsync() {
+        if (verifying) return;
+        verifying = true;
+        worker.execute(() -> {
+            boolean ok = false;
+            try (InputStream in = new FileInputStream(modelFile())) {
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                byte[] buf = new byte[1 << 20];
+                int n;
+                while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+                StringBuilder sb = new StringBuilder();
+                for (byte b : md.digest()) sb.append(String.format("%02x", b));
+                ok = SHA256.equals(sb.toString());
+            } catch (Exception ignored) { }
+            if (!ok) modelFile().delete();
+            prefs().edit().putBoolean("verified", ok).apply();
+            verifying = false;
+        });
+    }
+
+    /** Start (or resume) the download. wifiOnly: true = only on Wi-Fi / unmetered networks. */
+    @PluginMethod
+    public void download(PluginCall call) {
+        if (!supported()) { call.reject("unsupported"); return; }
+        if (prefs().getLong("downloadId", -1) >= 0) { call.resolve(); return; }
+        File f = modelFile();
+        if (f.exists() && f.length() != SIZE) f.delete();
+        if (f.exists()) { call.resolve(); return; }
+        boolean wifiOnly = Boolean.TRUE.equals(call.getBoolean("wifiOnly", true));
+        DownloadManager.Request req = new DownloadManager.Request(Uri.parse(URL))
+            .setTitle("Gemma")
+            .setDescription(call.getString("description", "AI model"))
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+            .setDestinationInExternalFilesDir(getContext(), "models", FILE)
+            .setAllowedOverMetered(!wifiOnly)
+            .setAllowedOverRoaming(false);
+        DownloadManager dm = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+        long id = dm.enqueue(req);
+        prefs().edit().putLong("downloadId", id).putBoolean("verified", false).apply();
+        call.resolve();
+    }
+
+    /** Stop a download, or remove the model from the device. */
+    @PluginMethod
+    public void remove(PluginCall call) {
+        long id = prefs().getLong("downloadId", -1);
+        if (id >= 0) ((DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE)).remove(id);
+        worker.execute(() -> {
+            closeEngine();
+            modelFile().delete();
+            prefs().edit().remove("downloadId").putBoolean("verified", false).apply();
+            call.resolve();
+        });
+    }
+
+    private void closeEngine() {
+        try { if (running != null) running.close(); } catch (Exception ignored) { }
+        running = null;
+        try { if (engine != null) engine.close(); } catch (Exception ignored) { }
+        engine = null;
+        backendUsed = "";
+    }
+
+    /** Load the model into memory (GPU when possible, otherwise CPU). Takes a few seconds. */
+    private void ensureEngine() throws Exception {
+        if (engine != null) return;
+        File f = modelFile();
+        if (!f.exists() || !prefs().getBoolean("verified", false)) throw new IllegalStateException("model missing");
+        String cache = getContext().getCacheDir().getAbsolutePath();
+        try {
+            Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.GPU(), new Backend.GPU(), null, 4096, 1, cache));
+            e.initialize();
+            engine = e;
+            backendUsed = "gpu";
+        } catch (Throwable gpuFailed) {
+            Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.CPU(), new Backend.CPU(), null, 4096, 1, cache));
+            e.initialize();
+            engine = e;
+            backendUsed = "cpu";
+        }
+    }
+
+    @PluginMethod
+    public void load(PluginCall call) {
+        worker.execute(() -> {
+            try { ensureEngine(); JSObject r = new JSObject(); r.put("backend", backendUsed); call.resolve(r); }
+            catch (Throwable t) { call.reject(String.valueOf(t.getMessage())); }
+        });
+    }
+
+    @PluginMethod
+    public void unload(PluginCall call) {
+        worker.execute(() -> { closeEngine(); call.resolve(); });
+    }
+
+    /**
+     * One answer. { id, system, prompt, image?: base64 PNG/JPEG, temperature?, maxTokens? }.
+     * Pieces of text arrive as "token" events { id, text }; the call resolves with { text } at the end.
+     */
+    @PluginMethod
+    public void generate(PluginCall call) {
+        call.setKeepAlive(true);
+        final String id = call.getString("id", "");
+        final String system = call.getString("system", "");
+        final String prompt = call.getString("prompt", "");
+        final String image = call.getString("image");
+        final double temperature = call.getDouble("temperature", 0.2);
+        final Integer maxTokens = call.getInt("maxTokens", 1024);
+        worker.execute(() -> {
+            try {
+                ensureEngine();
+                SamplerConfig sampler = new SamplerConfig(temperature <= 0.01 ? 1 : 40, 0.95, Math.max(0.0, temperature), 7);
+                ConversationConfig cfg = new ConversationConfig(
+                    system.isEmpty() ? null : Contents.Companion.of(system),
+                    new ArrayList<Message>(), new ArrayList<>(), sampler, false, null,
+                    Collections.<String, Object>emptyMap(), null, false, maxTokens, null, false, null, null);
+                Conversation conv = engine.createConversation(cfg);
+                running = conv;
+                List<Content> parts = new ArrayList<>();
+                if (image != null && !image.isEmpty()) parts.add(new Content.ImageBytes(Base64.decode(image, Base64.DEFAULT)));
+                parts.add(new Content.Text(prompt));
+                final StringBuilder all = new StringBuilder();
+                conv.sendMessageAsync(Contents.Companion.of(parts), new MessageCallback() {
+                    @Override public void onMessage(Message m) {
+                        StringBuilder piece = new StringBuilder();
+                        for (Content c : m.getContents().getContents()) if (c instanceof Content.Text) piece.append(((Content.Text) c).getText());
+                        if (piece.length() == 0) return;
+                        all.append(piece);
+                        JSObject ev = new JSObject(); ev.put("id", id); ev.put("text", piece.toString());
+                        notifyListeners("token", ev);
+                    }
+                    @Override public void onDone() {
+                        finish(conv);
+                        JSObject r = new JSObject(); r.put("text", all.toString()); r.put("backend", backendUsed);
+                        call.resolve(r); call.setKeepAlive(false);
+                        JSObject ev = new JSObject(); ev.put("id", id); ev.put("done", true); ev.put("text", all.toString());
+                        notifyListeners("done", ev);
+                    }
+                    @Override public void onError(Throwable t) {
+                        finish(conv);
+                        call.reject(String.valueOf(t.getMessage())); call.setKeepAlive(false);
+                    }
+                });
+            } catch (Throwable t) {
+                call.reject(String.valueOf(t.getMessage()));
+                call.setKeepAlive(false);
+            }
+        });
+    }
+
+    private void finish(Conversation conv) {
+        try { conv.close(); } catch (Exception ignored) { }
+        if (running == conv) running = null;
+    }
+
+    @PluginMethod
+    public void cancel(PluginCall call) {
+        Conversation c = running;
+        if (c != null) try { c.cancelProcess(); } catch (Exception ignored) { }
+        call.resolve();
+    }
+}

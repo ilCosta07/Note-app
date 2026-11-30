@@ -1,0 +1,49 @@
+// Gemma 4 E2B on the device (Android app): reads handwritten exercises and explains steps.
+// The model is downloaded once on request (about 2.6 GB); after that it works without internet.
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+
+export interface GemmaStatus {
+  supported: boolean; ramMb: number;
+  state: 'none' | 'downloading' | 'verifying' | 'ready' | 'broken';
+  bytes: number; total: number; loaded: boolean; backend: string; paused?: boolean; error?: string;
+}
+interface GemmaNative {
+  status(): Promise<GemmaStatus>;
+  download(o: { wifiOnly: boolean; description: string }): Promise<void>;
+  remove(): Promise<void>;
+  load(): Promise<{ backend: string }>;
+  unload(): Promise<void>;
+  generate(o: { id: string; system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number }): Promise<{ text: string; backend: string }>;
+  cancel(): Promise<void>;
+  addListener(ev: 'token', f: (e: { id: string; text: string }) => void): Promise<PluginListenerHandle>;
+}
+
+/** Only the Android app has Gemma for now (the PC version of the runtime cannot read pictures yet). */
+export const gemmaOnDevice = Capacitor.getPlatform() === 'android';
+const Gemma = registerPlugin<GemmaNative>('Gemma');
+
+export async function gemmaStatus(): Promise<GemmaStatus | null> {
+  if (!gemmaOnDevice) return null;
+  try { return await Gemma.status(); } catch { return null; }
+}
+export const gemmaDownload = (wifiOnly: boolean, description: string) => Gemma.download({ wifiOnly, description });
+export const gemmaRemove = () => Gemma.remove();
+export const gemmaCancel = () => Gemma.cancel().catch(() => {});
+export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';
+
+let seq = 0;
+/**
+ * One answer from Gemma. onText receives the text so far, while it is being written.
+ * image: a PNG/JPEG as base64 (no "data:" prefix).
+ */
+export async function askGemma(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }): Promise<string> {
+  const id = `g${Date.now()}-${++seq}`;
+  let acc = '';
+  const h = await Gemma.addListener('token', (e) => { if (e.id === id) { acc += e.text; o.onText?.(acc); } });
+  try {
+    const r = await Gemma.generate({ id, system: o.system, prompt: o.prompt, image: o.image, temperature: o.temperature ?? 0.2, maxTokens: o.maxTokens ?? 1024 });
+    return r.text || acc;
+  } finally {
+    void h.remove();
+  }
+}

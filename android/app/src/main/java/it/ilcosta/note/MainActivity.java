@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(HandwritingPlugin.class);
+        registerPlugin(GemmaPlugin.class);
         registerPlugin(ShareInPlugin.class);
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
