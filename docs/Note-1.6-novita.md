@@ -1,4 +1,4 @@
-# Note 1.6 — novità (in preparazione, non ancora pubblicata)
+# Note 1.6 — novità
 
 - **Calcolatrice matematica** (barra strumenti → Calcolatrice nelle note a mano, menu ⋯ nelle note di testo):
   - gratuita, senza limiti di calcoli, funziona **senza internet**: il motore di calcolo (SymPy) gira sul dispositivo;
@@ -44,5 +44,9 @@
 - **Apri con**: PDF, e-book, Word e PowerPoint si aprono direttamente con l'app (Android "Apri con"; Windows con la versione installata).
 - **Presentazioni e PDF lunghi**: niente più crash (memoria da ~2 GB a ~150 MB su 60 slide), scorrimento più fluido e senza lampeggi.
 - Le novità dopo la 1.6 iniziale sono solo in italiano: le traduzioni si fanno alla fine.
+- **Registra la lezione mentre scrivi**: microfono nella barra strumenti. Tutto quello che scrivi ricorda il momento dell'audio: tocca col dito una parola o un disegno e senti cosa si diceva in quel momento. "Ripercorri la scrittura" fa ricomparire la scrittura man mano, con il resto in trasparenza; "Segui" fa scorrere la pagina. La barra di registrazione resta visibile anche fuori dalla nota.
+- **Notifica di registrazione** (Android): la registrazione e la trascrizione continuano a schermo spento o con un'altra app aperta; dalla notifica puoi mettere in pausa o fermare e salvare.
+- **Trascrizione sul dispositivo** (Android e PC), basata su Registratore Lezioni: le registrazioni diventano testo senza internet. Il modello si scarica una volta in Impostazioni → Trascrizione (Base, Small, Large v3 Turbo). Si possono importare audio e video dal menu ⋮ → "Importa audio o video". Il testo segue l'audio: la frase che senti è evidenziata, toccandone una l'audio salta lì. Il testo si trova anche con la ricerca.
+- **Riassunto della lezione** (Android, con l'IA sul dispositivo): In breve, punti chiave, concetti, cose da fare e scaletta con i minuti; si aggiunge alla nota con un tocco.
+- **Portapenne**: si trascina da qualsiasi punto anche col dito (prima serviva la penna sulla piccola maniglia); un tocco breve sceglie sempre lo strumento.
 
-In arrivo: il trascrittore.
