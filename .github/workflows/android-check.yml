@@ -32,4 +32,6 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
       - name: APK size
-        run: ls -la android/app/build/outputs/apk/debug/
+        run: |
+          ls -la android/app/build/outputs/apk/debug/
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep '\.so$'
