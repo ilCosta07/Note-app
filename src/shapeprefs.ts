@@ -1,8 +1,8 @@
 // Helpers for drawing shapes, each one can be turned off (Settings → Penna e scrittura, or from the shape being edited).
 import { useEffect, useState } from 'react';
 
-export type ShapePref = 'magnet' | 'arcs' | 'horizon' | 'dashes' | 'scribble' | 'dot';
-const KEY: Record<ShapePref, string> = { magnet: 'shapeMagnet', arcs: 'shapeArcs', horizon: 'shapeHorizon', dashes: 'dashRecognize', scribble: 'scribbleErase', dot: 'dotFill' };
+export type ShapePref = 'magnet' | 'arcs' | 'horizon' | 'dashes' | 'scribble' | 'dot' | 'circleSelect';
+const KEY: Record<ShapePref, string> = { magnet: 'shapeMagnet', arcs: 'shapeArcs', horizon: 'shapeHorizon', dashes: 'dashRecognize', scribble: 'scribbleErase', dot: 'dotFill', circleSelect: 'circleSelect' };
 const subs = new Set<() => void>();
 
 /** All on by default. */

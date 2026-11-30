@@ -469,7 +469,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const st = getTools();
     const pdfSel = textSelOn() && !!props.current.page.bg;
     if (e.pointerType === 'pen') notePenSeen();
-    else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) { if (e.isPrimary) toggleTape(e); return; } // finger scrolls / uncovers tape
+    else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) {
+      if (e.isPrimary) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
+      return;
+    } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
     const layer = props.current.layers.find((l) => l.id === props.current.activeLayer);
     if (layer && !layer.visible) { void notify($t("Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.", [layer.name])); return; }
@@ -676,6 +679,31 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
   };
 
+  // ---- circle with the pen, tap it with a finger: what is inside gets selected (like with the lasso) ----
+  const fingerTap = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+  const circleTap = (e: React.PointerEvent) => {
+    if (!getShapePref('circleSelect')) return;
+    const { x, y } = toPage(e);
+    const pg = props.current.page, r = 10 / props.current.scale;
+    // The loop tapped: a closed stroke under the finger that goes around something.
+    const loop = [...pg.strokes].reverse().find((s) => mineLayer(s) && !s.shape && s.tool !== 'highlighter' && s.tool !== 'tape' && strokeHit(s, x, y, r) && (() => {
+      const poly: Pt[] = []; for (let i = 0; i < s.pts.length; i += 3) poly.push([s.pts[i], s.pts[i + 1]]);
+      return lassoClosed(poly, 40 / props.current.scale);
+    })());
+    if (!loop) return;
+    const poly: Pt[] = []; for (let i = 0; i < loop.pts.length; i += 3) poly.push([loop.pts[i], loop.pts[i + 1]]);
+    const partial = getLassoMode() === 'partial';
+    const strokes = pg.strokes.filter((s) => s !== loop && mineLayer(s) && strokeInLasso(s, poly, partial));
+    const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
+    if (!strokes.length && !items.length && !pg.bg) return;
+    // The circle was only a way to select: it goes away.
+    const rest = pg.strokes.filter((s) => s !== loop);
+    onChange({ ...pg, strokes: rest }, pg.strokes);
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    setShapeEdit(null);
+    setSel({ strokes, items, area: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) } });
+  };
+
   // ---- selection ----
   const mineLayer = (s: Stroke) => strokeLayer(s) === props.current.activeLayer || (props.current.activeLayer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
   const finishLasso = (poly: Pt[]) => {
@@ -787,6 +815,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
 
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const ft = fingerTap.current;
+    if (ft && ft.id === e.pointerId) {
+      fingerTap.current = null;
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) circleTap(e);
+    }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
     active.current = null;
