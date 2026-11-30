@@ -5,7 +5,7 @@ name: Check Android build (no release)
 on:
   push:
     branches: [dev]
-    paths: ['android/**', 'package.json', 'package-lock.json', '.github/workflows/android-check.yml']
+    paths: ['android/**', 'desktop/**', 'package.json', 'package-lock.json', '.github/workflows/android-check.yml']
   workflow_dispatch:
 
 jobs:
@@ -35,3 +35,25 @@ jobs:
         run: |
           ls -la android/app/build/outputs/apk/debug/
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep '\.so$'
+
+  # Speech to text on the PC: whisper.cpp built as in the release workflow, then tried on a sample.
+  windows-whisper:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build whisper.cpp
+        shell: bash
+        run: |
+          git clone -q https://github.com/ggml-org/whisper.cpp.git wsrc
+          git -C wsrc checkout -q a8d002cfd879315632a579e73f0148d06959de36
+          cmake -S wsrc -B wbuild -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DWHISPER_SDL2=OFF -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build wbuild --config Release -j 4 --target whisper-cli
+          mkdir -p desktop-bin/whisper
+          find wbuild -name whisper-cli.exe -exec cp {} desktop-bin/whisper/ \;
+          ls -la desktop-bin/whisper
+      - name: Try it on a sample
+        shell: bash
+        run: |
+          curl -sfL -o tiny.bin https://github.com/basoxxx/registratore-ai/releases/download/models/ggml-tiny-q8_0.bin
+          desktop-bin/whisper/whisper-cli.exe -m tiny.bin -f wsrc/samples/jfk.wav -l en --vad -vm android/app/src/main/assets/whisper/ggml-silero-v5.1.2.bin | tee out.txt
+          grep -qi "country" out.txt
