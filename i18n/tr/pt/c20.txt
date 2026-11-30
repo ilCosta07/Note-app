@@ -13,3 +13,4 @@
 12	Favorito
 13	Notas favoritas
 14	Toca na estrela no topo da nota. Os favoritos de todas as pastas ficam juntos em Favoritos.
+15	A página infinita não tem margens: alarga-se sozinha em todas as direções enquanto escreves.

@@ -13,3 +13,4 @@
 12	Obľúbená
 13	Obľúbené poznámky
 14	Ťukni na hviezdičku hore v poznámke. Obľúbené zo všetkých priečinkov nájdeš spolu v Obľúbených.
+15	Nekonečná strana nemá okraje: pri písaní sa sama rozširuje do všetkých strán.

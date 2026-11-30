@@ -1,6 +1,7 @@
 import RichText from './RichText';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
 import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
@@ -9,7 +10,7 @@ const exp = () => import('../exporter');
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
-import { currentCase, getTools, onSPen, selectTool, spenSwitch } from '../ink';
+import { currentCase, getTools, onSPen, selectTool, shiftItems, shiftStrokes, spenSwitch } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
@@ -36,17 +37,6 @@ export interface EditorPaneProps {
   onSplit?: (id: string) => void;
 }
 
-/** The element that scrolls the pages vertically (null = the window). */
-function scrollerOf(el: HTMLElement): HTMLElement | null {
-  // With free scrolling the pages scroll by themselves in every direction.
-  const free = getComputedStyle(el).overflowY;
-  if ((free === 'auto' || free === 'scroll') && document.querySelector('.free-scroll') && el.scrollHeight > el.clientHeight + 1) return el;
-  for (let e: HTMLElement | null = el.parentElement; e; e = e.parentElement) {
-    const oy = getComputedStyle(e).overflowY;
-    if ((oy === 'auto' || oy === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e;
-  }
-  return (document.scrollingElement as HTMLElement | null) ?? null;
-}
 
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
@@ -343,9 +333,13 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const addBlock = (b: Block) => { setJustAdded(b.id); update({ blocks: [...note.blocks, b] }); };
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
-  const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }) => {
+  const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }, shift?: { pageId: string; dx: number; dy: number }) => {
     update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
-    if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); }
+    // The infinite canvas grew to the left or upwards: what undo / redo would bring back moves with it.
+    const mv = (e: UndoEntry): UndoEntry => (shift && e.blockId === b.id && e.pageId === shift.pageId
+      ? { ...e, strokes: shiftStrokes(e.strokes, shift.dx, shift.dy), items: shiftItems(e.items, shift.dx, shift.dy) } : e);
+    if (shift) { setUndo((s) => s.map(mv)); setRedo((s) => s.map(mv)); }
+    if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); } // u is already in the new place
   };
   const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
     const e = from[from.length - 1];

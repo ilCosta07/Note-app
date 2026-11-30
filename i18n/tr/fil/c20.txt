@@ -13,3 +13,4 @@
 12	Paborito
 13	Mga paboritong tala
 14	I-tap ang bituin sa itaas ng tala. Magkakasama sa Mga paborito ang mga paborito mula sa lahat ng folder.
+15	Walang gilid ang walang katapusang pahina: kusa itong lumalaki sa lahat ng direksyon habang sumusulat ka.

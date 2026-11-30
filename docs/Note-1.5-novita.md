@@ -1,6 +1,7 @@
 # Note 1.5 — novità (in preparazione, non ancora pubblicata)
 
 - **Note preferite**: tocca la stella in alto nella nota. Le preferite di tutte le cartelle si ritrovano insieme in "Preferite" (barra laterale su tablet e PC, filtro in alto anche sul telefono); sulle schede compare una stellina. "Fissa in alto" resta per tenere una nota in cima alla sua lista.
+- **Pagina infinita senza bordi**: è una tela che occupa tutta la larghezza, senza margini né ombra. Quando scrivi vicino a un lato (sopra, sotto, a destra o a sinistra) si allarga da sola da quella parte, e ciò che hai scritto resta fermo sotto la penna. Annulla continua a funzionare. In PDF e immagine viene esportata solo la parte scritta.
 - **Doppio tocco più affidabile**: mentre scrivi con la penna, appoggiare e sollevare la mano non cambia più strumento.
   - I tocchi vengono ignorati per un secondo dopo l'uso della penna (o mentre la penna è vicina allo schermo).
   - I tocchi col palmo (appoggio largo) non contano.

@@ -13,3 +13,4 @@
 12	Eftirlæti
 13	Eftirlætisminnispunktar
 14	Ýttu á stjörnuna efst í minnispunktinum. Eftirlæti úr öllum möppum eru saman undir Eftirlæti.
+15	Óendanleg síða hefur enga kanta: hún stækkar sjálf í allar áttir á meðan þú skrifar.

@@ -13,3 +13,4 @@
 12	Gogokoa
 13	Ohar gogokoak
 14	Sakatu oharraren goiko izarra. Karpeta guztietako gogokoak Gogokoak atalean daude bilduta.
+15	Orri amaigabeak ez du ertzik: idatzi ahala bera bakarrik zabaltzen da norabide guztietan.

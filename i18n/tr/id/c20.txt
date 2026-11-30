@@ -13,3 +13,4 @@
 12	Favorit
 13	Catatan favorit
 14	Ketuk bintang di bagian atas catatan. Favorit dari semua folder terkumpul di Favorit.
+15	Halaman tanpa batas tidak punya tepi: halaman melebar sendiri ke segala arah saat kamu menulis.

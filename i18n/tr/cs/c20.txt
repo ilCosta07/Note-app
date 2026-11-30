@@ -13,3 +13,4 @@
 12	Oblíbená
 13	Oblíbené poznámky
 14	Klepni na hvězdičku nahoře v poznámce. Oblíbené ze všech složek najdeš pohromadě v Oblíbených.
+15	Nekonečná stránka nemá okraje: při psaní se sama rozšiřuje do všech stran.

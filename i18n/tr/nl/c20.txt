@@ -13,3 +13,4 @@
 12	Favoriet
 13	Favoriete notities
 14	Tik op de ster bovenaan de notitie. Favorieten uit alle mappen staan samen onder Favorieten.
+15	De oneindige pagina heeft geen randen: hij groeit vanzelf in elke richting terwijl je schrijft.

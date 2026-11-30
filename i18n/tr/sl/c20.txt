@@ -13,3 +13,4 @@
 12	Priljubljena
 13	Priljubljeni zapiski
 14	Tapni zvezdico na vrhu zapiska. Priljubljene iz vseh map so zbrane skupaj v Priljubljenih.
+15	Neskončna stran nima robov: med pisanjem se sama širi v vse smeri.

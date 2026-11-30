@@ -13,3 +13,4 @@
 12	Favorita
 13	Notas favoritas
 14	Toca a estrela de arriba na nota. As favoritas de todos os cartafoles atópanse xuntas en Favoritas.
+15	A páxina infinita non ten bordos: amplíase soa en todas as direccións mentres escribes.

@@ -13,3 +13,4 @@
 12	Favorita
 13	Noti favoriti
 14	Agħfas l-istilla fuq nett tan-nota. Il-favoriti mill-folders kollha jinġabru flimkien f’Favoriti.
+15	Il-paġna bla tmiem m’għandhiex truf: tikber waħedha f’kull direzzjoni waqt li tikteb.

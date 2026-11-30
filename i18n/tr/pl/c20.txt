@@ -13,3 +13,4 @@
 12	Ulubiona
 13	Ulubione notatki
 14	Stuknij gwiazdkę u góry notatki. Ulubione ze wszystkich folderów znajdziesz razem w Ulubionych.
+15	Nieskończona strona nie ma krawędzi: sama powiększa się we wszystkie strony, gdy piszesz.

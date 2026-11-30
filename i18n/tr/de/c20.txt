@@ -13,3 +13,4 @@
 12	Favorit
 13	Lieblingsnotizen
 14	Tippe oben in der Notiz auf den Stern. Die Favoriten aus allen Ordnern findest du gesammelt unter Favoriten.
+15	Die unendliche Seite hat keine Ränder: Sie wächst beim Schreiben von selbst in jede Richtung.

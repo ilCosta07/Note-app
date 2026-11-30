@@ -13,3 +13,4 @@
 12	Izlasē
 13	Izlases piezīmes
 14	Pieskaries zvaigznītei piezīmes augšā. Izlases piezīmes no visām mapēm ir kopā sadaļā Izlase.
+15	Bezgalīgajai lapai nav malu: rakstot tā pati paplašinās visos virzienos.

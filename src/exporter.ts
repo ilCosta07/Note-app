@@ -5,7 +5,7 @@ import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, t
 import { stickerSrc } from './stickers';
 import { normInk, type InkBlock, type InkPage, type Note, type PageItem } from './db';
 import { getFile, renderPdfRegion } from './files';
-import { drawAll, layersFor, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
+import { contentBox, drawAll, layersFor, shiftItems, shiftStrokes, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, isTemplate, pageSize, pageSvg, paperIsDark, templateFor, type PaperSpec } from './paper';
 import type { AgendaTpl } from './agenda';
 import { richParas, type Para, type Run } from './richmodel';
@@ -335,7 +335,8 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
       flow.end(); // handwritten pages start on their own page, at their real size
       const blk = normInk(b as InkBlock);
       const { w, h } = pageSize(blk.format, blk.landscape, blk.custom);
-      for (const p of blk.pages) {
+      for (const p0 of blk.pages) {
+        const p = blk.format === 'infinite' ? cropInfinite(p0) : p0;
         const hu = blk.format === 'infinite' ? inkHeight(p) : p.h ?? h;
         const baseW = (p.w ?? w) * PT_PER_UNIT, baseH = hu * PT_PER_UNIT;
         // Extra space added to the page makes the exported page bigger too.
@@ -356,6 +357,14 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   return doc.save();
 }
 
+/** The infinite canvas is exported cut to what is written on it (plus a margin), not with its empty space. */
+function cropInfinite(p: InkPage): InkPage {
+  const b = contentBox(p);
+  if (!b) return { ...p, height: pageSize('A4').h };
+  const m = 60, dx = m - b.x0, dy = m - b.y0;
+  return { ...p, strokes: shiftStrokes(p.strokes, dx, dy), items: shiftItems(p.items, dx, dy), w: Math.max(pageSize('A4').w, b.x1 - b.x0 + 2 * m), height: b.y1 - b.y0 + 2 * m };
+}
+
 /** The infinite page is exported only down to the last line written (plus a margin). */
 function inkHeight(p: InkPage) {
   let maxY = 0;
@@ -366,7 +375,7 @@ function inkHeight(p: InkPage) {
 /** One handwritten page as a PNG image, `px` pixels wide. */
 export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): Promise<Blob> {
   const blk = normInk(blkRaw);
-  const p = blk.pages[pageIndex];
+  const p = blk.format === 'infinite' ? cropInfinite(blk.pages[pageIndex]) : blk.pages[pageIndex];
   const { w: bw, h } = pageSize(blk.format, blk.landscape, blk.custom);
   const w = p.w ?? bw;
   const hu = blk.format === 'infinite' ? inkHeight(p) : p.h ?? h;

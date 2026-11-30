@@ -1752,7 +1752,7 @@
   "f": "components/NewSheet.tsx"
  },
  {
-  "k": "La pagina infinita si allunga da sola mentre scrivi.",
+  "k": "La pagina infinita non ha bordi: si allarga da sola in ogni direzione mentre scrivi.",
   "f": "components/NewSheet.tsx"
  },
  {

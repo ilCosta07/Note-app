@@ -1073,3 +1073,7 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .fav-mark { position: absolute; top: 8px; right: 8px; color: #e6a118; }
 .fav-mark + .pin-mark { right: 28px; }
 .icon.star-on { color: #e6a118; }
+
+/* Infinite canvas: no page edges, it spans the whole note */
+.ink-block.infinite .page-wrap { margin: 0; }
+.ink-block.infinite .page-wrap .ink-sheet { box-shadow: none; border-radius: 0; }

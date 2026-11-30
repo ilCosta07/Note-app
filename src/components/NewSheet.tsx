@@ -101,7 +101,7 @@ export default function NewSheet({ onClose, onCreate }: {
               <button className={landscape ? 'on' : ''} onClick={() => setLandscape(true)}><RectangleHorizontal size={18} /> {$t("Orizzontale")}</button>
             </div>
           )}
-          <p className="muted small">{infinite ? $t("La pagina infinita si allunga da sola mentre scrivi.") : $t("Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.")}</p>
+          <p className="muted small">{infinite ? $t("La pagina infinita non ha bordi: si allarga da sola in ogni direzione mentre scrivi.") : $t("Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.")}</p>
         </section>
 
         <section className="ns-sec">

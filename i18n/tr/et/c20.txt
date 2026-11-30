@@ -13,3 +13,4 @@
 12	Lemmik
 13	Lemmikmärkmed
 14	Puuduta märkme ülaosas tärni. Kõigi kaustade lemmikud on koos jaotises Lemmikud.
+15	Lõputul lehel pole servi: see laieneb kirjutades ise igas suunas.

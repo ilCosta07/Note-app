@@ -118,7 +118,7 @@ export function SheetEditor({ paper, format, landscape, custom, onChange }: {
         </div>
       )}
       {format === 'infinite'
-        ? <p className="muted small">{$t("La pagina infinita si allunga da sola mentre scrivi.")}</p>
+        ? <p className="muted small">{$t("La pagina infinita non ha bordi: si allarga da sola in ogni direzione mentre scrivi.")}</p>
         : <p className="muted small">{$t("Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.")}</p>}
       <PaperEditor value={paper} onChange={(p) => onChange(p, format, landscape, custom)} />
     </div>

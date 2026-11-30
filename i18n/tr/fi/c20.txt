@@ -13,3 +13,4 @@
 12	Suosikki
 13	Suosikkimuistiinpanot
 14	Napauta tähteä muistiinpanon yläreunassa. Kaikkien kansioiden suosikit löytyvät yhdessä kohdasta Suosikit.
+15	Loputtomalla sivulla ei ole reunoja: se laajenee itsestään joka suuntaan kirjoittaessasi.

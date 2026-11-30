@@ -13,3 +13,4 @@
 12	Favourite
 13	Favourite notes
 14	Tap the star at the top of the note. Favourites from every folder are gathered under Favourites.
+15	The infinite page has no edges: it grows by itself in every direction as you write.

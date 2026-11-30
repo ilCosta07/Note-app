@@ -13,3 +13,4 @@
 12	Yêu thích
 13	Ghi chú yêu thích
 14	Chạm vào ngôi sao ở đầu ghi chú. Mục yêu thích từ mọi thư mục được gom lại trong Yêu thích.
+15	Trang vô hạn không có mép: trang tự mở rộng theo mọi hướng khi bạn viết.

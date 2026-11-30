@@ -13,3 +13,4 @@
 12	E preferuar
 13	Shënimet e preferuara
 14	Prek yllin në krye të shënimit. Të preferuarat nga të gjitha dosjet mblidhen bashkë te Të preferuarat.
+15	Faqja e pafundme nuk ka skaje: zgjerohet vetë në çdo drejtim ndërsa shkruan.

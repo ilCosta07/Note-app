@@ -13,3 +13,4 @@
 12	Favorita
 13	Notas favoritas
 14	Toca la estrella arriba en la nota. Las favoritas de todas las carpetas se juntan en Favoritas.
+15	La página infinita no tiene bordes: se amplía sola en todas las direcciones mientras escribes.

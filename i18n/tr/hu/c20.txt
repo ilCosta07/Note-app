@@ -13,3 +13,4 @@
 12	Kedvenc
 13	Kedvenc jegyzetek
 14	Koppints a csillagra a jegyzet tetején. Az összes mappa kedvenceit együtt találod a Kedvencek között.
+15	A végtelen oldalnak nincs széle: írás közben magától nő minden irányba.

@@ -13,3 +13,4 @@
 12	Preferida
 13	Notes preferides
 14	Toca l’estrella de dalt de la nota. Les preferides de totes les carpetes es troben juntes a Preferides.
+15	La pàgina infinita no té vores: s’amplia sola en totes direccions mentre escrius.

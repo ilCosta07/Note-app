@@ -13,3 +13,4 @@
 12	Favoritt
 13	Favorittnotater
 14	Trykk på stjernen øverst i notatet. Favoritter fra alle mapper samles under Favoritter.
+15	Den uendelige siden har ingen kanter: den utvider seg selv i alle retninger mens du skriver.

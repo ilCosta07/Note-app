@@ -13,3 +13,4 @@
 12	Kegemaran
 13	Nota kegemaran
 14	Ketik bintang di bahagian atas nota. Kegemaran daripada semua folder terkumpul dalam Kegemaran.
+15	Halaman tanpa had tiada tepi: ia membesar sendiri ke semua arah semasa kamu menulis.

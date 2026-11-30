@@ -13,3 +13,4 @@
 12	Mėgstamas
 13	Mėgstami užrašai
 14	Bakstelėk žvaigždutę užrašo viršuje. Mėgstami iš visų aplankų surenkami kartu skiltyje Mėgstami.
+15	Begalinis puslapis neturi kraštų: rašant jis pats plečiasi į visas puses.

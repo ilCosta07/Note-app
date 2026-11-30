@@ -13,3 +13,4 @@
 12	Favori
 13	Favori notlar
 14	Notun üstündeki yıldıza dokun. Tüm klasörlerdeki favoriler Favoriler’de bir arada.
+15	Sonsuz sayfanın kenarı yok: sen yazdıkça kendiliğinden her yöne büyür.

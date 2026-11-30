@@ -13,3 +13,4 @@
 12	Favorită
 13	Notițe favorite
 14	Atinge steaua din partea de sus a notiței. Favoritele din toate dosarele se adună în Favorite.
+15	Pagina infinită nu are margini: se extinde singură în toate direcțiile în timp ce scrii.

@@ -427,3 +427,21 @@ export function spenSwitch(down: boolean, onUndo: () => void) {
   if (cur.kind === action && spenPrev && pc.tools.some((x) => x.id === spenPrev)) { setTools({ toolId: spenPrev }); spenPrev = null; }
   else if (target && cur.kind !== action) { spenPrev = cur.id; setTools({ toolId: target.id }); }
 }
+
+// ---- infinite canvas: moving everything when it grows to the left or upwards ----
+export function shiftStrokes(strokes: Stroke[], dx: number, dy: number): Stroke[] {
+  if (!dx && !dy) return strokes;
+  return strokes.map((s) => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)) }));
+}
+export function shiftItems<T extends { x: number; y: number }>(items: T[] | undefined, dx: number, dy: number): T[] | undefined {
+  if (!items || (!dx && !dy)) return items;
+  return items.map((it) => ({ ...it, x: it.x + dx, y: it.y + dy }));
+}
+
+/** Where the writing and the objects of a page are (page units), or null if it is empty. */
+export function contentBox(p: { strokes: Stroke[]; items?: { x: number; y: number; w: number; h: number }[] }) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of p.strokes) { const b = strokeBox(s); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
+  for (const it of p.items ?? []) { x0 = Math.min(x0, it.x); y0 = Math.min(y0, it.y); x1 = Math.max(x1, it.x + it.w); y1 = Math.max(y1, it.y + it.h); }
+  return x0 === Infinity ? null : { x0, y0, x1, y1 };
+}

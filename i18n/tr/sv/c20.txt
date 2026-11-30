@@ -13,3 +13,4 @@
 12	Favorit
 13	Favoritanteckningar
 14	Tryck på stjärnan högst upp i anteckningen. Favoriter från alla mappar samlas under Favoriter.
+15	Den oändliga sidan har inga kanter: den växer av sig själv åt alla håll medan du skriver.

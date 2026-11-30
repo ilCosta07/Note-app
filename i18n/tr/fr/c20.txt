@@ -13,3 +13,4 @@
 12	Favorite
 13	Notes favorites
 14	Touche l’étoile en haut de la note. Les favorites de tous les dossiers sont réunies dans Favorites.
+15	La page infinie n’a pas de bords : elle s’agrandit toute seule dans toutes les directions pendant que tu écris.

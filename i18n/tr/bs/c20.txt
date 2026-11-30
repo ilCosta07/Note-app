@@ -13,3 +13,4 @@
 12	Omiljena
 13	Omiljene bilješke
 14	Dodirni zvjezdicu na vrhu bilješke. Omiljene iz svih mapa nalaze se zajedno u „Omiljene“.
+15	Beskonačna stranica nema rubove: sama se širi u svim smjerovima dok pišeš.
