@@ -15,9 +15,19 @@ export default function InkThumb({ note }: { note: Note }) {
   }
 
   const [scale, setScale] = useState(0);
+  // Drawn only once it scrolls near the screen: hundreds of previews do not slow the list down.
+  const [near, setNear] = useState(false);
   useEffect(() => {
     const c = ref.current;
-    if (!c || !found) return;
+    if (!c || near) return;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '600px' });
+    io.observe(c);
+    return () => io.disconnect();
+  }, [near, !!found]);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c || !found || !near) return;
     let maxY = 0;
     for (const s of found.page.strokes) for (let i = 1; i < s.pts.length; i += 3) maxY = Math.max(maxY, s.pts[i]);
     const h = Math.min(Math.max(maxY + 20, 100), 900);
@@ -30,7 +40,7 @@ export default function InkThumb({ note }: { note: Note }) {
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     drawAll(ctx, found.page.strokes, autoInk(found.paper));
-  }, [found?.page]);
+  }, [found?.page, near]);
 
   // The preview keeps the sheet's own colour, like the sheet itself.
   return found ? <canvas ref={ref} className="ink-thumb" style={scale ? { ...paperStyle(found.paper, scale), backgroundColor: found.paper.bg } : { background: found.paper.bg }} /> : null;

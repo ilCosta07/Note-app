@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
@@ -86,6 +86,19 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned)
       || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', locale()) : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
+
+  // Cards appear in batches as you scroll, so hundreds of notes open quickly.
+  const goRef = useRef(go); goRef.current = go;
+  const openCard = useCallback((id: string) => goRef.current({ name: 'edit', id, secure }), [secure]);
+  const [shown, setShown] = useState(60);
+  const more = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = more.current;
+    if (!el) return;
+    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) setShown((v) => v + 60); }, { rootMargin: '800px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, notes.length > shown]);
 
   const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template' | 'custom'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
@@ -244,7 +257,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
           <p className="empty">{trash ? $t("Il cestino è vuoto.") : q || tag ? $t("Nessuna nota trovata.") : secure ? $t("La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.") : $t("Nessuna nota. Tocca + per crearne una.")}</p>
         )}
-        {notes.map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} /></CardGuard>)}
+        {notes.slice(0, shown).map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} /></CardGuard>)}
+        {notes.length > shown && <div ref={more} className="more-cards" aria-hidden />}
       </main>
       </div>
       </div>
@@ -309,7 +323,9 @@ class CardGuard extends Component<{ children: ReactNode }, { bad: boolean }> {
   render() { return this.state.bad ? <article className="card"><h3>?</h3></article> : this.props.children; }
 }
 
-function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () => void }) {
+// Memoised: typing in the search box or opening a menu does not redraw every card.
+const Card = memo(function Card({ note, trash, onOpen: open }: { note: Note; trash: boolean; onOpen: (id: string) => void }) {
+  const onOpen = () => open(note.id);
   const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
   const done = checklists.filter((i) => i.done).length;
   const preview = noteText(note).split('\n').map((l) => l.trim()).filter(Boolean).join('\n').slice(0, 220);
@@ -332,7 +348,7 @@ function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () 
       </footer>
     </article>
   );
-}
+});
 
 const fmtDate = (t: number) => {
   const d = new Date(t), now = new Date();

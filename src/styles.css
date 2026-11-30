@@ -997,3 +997,4 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 /* 1.4: screen shown instead of a blank page if something breaks */
 .crash { max-width: 480px; margin: 18vh auto 0; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
 .crash-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.more-cards { grid-column: 1 / -1; height: 1px; }
