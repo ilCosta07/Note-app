@@ -1,0 +1,18 @@
+0	Piš sem…
+1	Karty, nabídky, lišty
+2	Tlačítka, výběry, přepínače
+3	Potřebuješ klíč „publishable“ (začíná sb_publishable_), ne tajný.
+4	Kopie stránky není v tomto zařízení k dispozici.
+5	Připnutí, barva, přesun
+6	vlastní barva
+7	Vysoký kontrast
+8	Noční modrá
+9	Velmi silná
+10	Klíčová slova
+11	Den: ________________
+12	Týden od ______ do ______
+13	Fakta (co jsem slyšel / četl)
+14	Datum ____ / ____
+15	Tabule / přednáška
+16	Dlouhá přestávka
+17	Pozastavit

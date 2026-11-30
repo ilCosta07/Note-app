@@ -116,7 +116,7 @@
 123	Dodaj v zapisek kot besedilo
 125	 · nato: {0} {1} min
 126	Nadaljuj
-127	Premor
+127	Odmor
 128	Naslednji korak
 129	Ustavim časovnik?
 130	Ustavi

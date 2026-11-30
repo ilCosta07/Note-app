@@ -1,0 +1,18 @@
+0	Scrie aici…
+1	Carduri, meniuri, bare
+2	Butoane, selecții, comutatoare
+3	Trebuie cheia „publishable” (începe cu sb_publishable_), nu cea secretă.
+4	Copia paginii nu este disponibilă pe acest dispozitiv.
+5	Fixare, colorare, mutare
+6	culoare personalizată
+7	Contrast ridicat
+8	Albastru de noapte
+9	Foarte puternică
+10	Cuvinte-cheie
+11	Ziua: ________________
+12	Săptămâna ______ – ______
+13	Fapte (ce am auzit / citit)
+14	Data ____ / ____
+15	Tablă / curs
+16	Pauză lungă
+17	Pune pe pauză

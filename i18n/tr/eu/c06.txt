@@ -116,7 +116,7 @@
 123	Gehitu oharrari testu gisa
 125	 · gero: {0} {1} min
 126	Jarraitu
-127	Pausatu
+127	Atsedena
 128	Hurrengo urratsa
 129	Tenporizadorea gelditu?
 130	Gelditu

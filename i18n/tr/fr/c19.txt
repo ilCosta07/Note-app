@@ -1,0 +1,18 @@
+0	Écrivez ici…
+1	Cartes, menus, barres
+2	Boutons, sélections, interrupteurs
+3	Il faut la clé « publishable » (elle commence par sb_publishable_), pas la clé secrète.
+4	La copie de la page n’est pas disponible sur cet appareil.
+5	Épingler, colorer, déplacer
+6	couleur personnalisée
+7	Contraste élevé
+8	Bleu nuit
+9	Très forte
+10	Mots-clés
+11	Jour : ________________
+12	Semaine du ______ au ______
+13	Faits (ce que j’ai entendu / lu)
+14	Date ____ / ____
+15	Tableau / cours
+16	Longue pause
+17	Mettre en pause

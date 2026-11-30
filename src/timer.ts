@@ -9,8 +9,8 @@ export interface Sequence { id: string; name: string; steps: Step[]; repeat: num
 const S = (label: string, min: number): Step => ({ label, min, kind: 'study' });
 const B = (label: string, min: number): Step => ({ label, min, kind: 'break' });
 export const PRESETS: Sequence[] = [
-  { id: 'pomodoro', name: $t("Pomodoro"), preset: true, repeat: 1, steps: [S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B('Pausa lunga', 15)] },
-  { id: 'pomodoro-extra', name: $t("Pomodoro extra"), preset: true, repeat: 1, steps: [...Array.from({ length: 6 }, () => [S('Studio', 25), B('Pausa', 5)]).flat().slice(0, -1), B('Pausa lunga', 30)] },
+  { id: 'pomodoro', name: $t("Pomodoro"), preset: true, repeat: 1, steps: [S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa"), 5), S($t("Studio"), 25), B($t("Pausa lunga"), 15)] },
+  { id: 'pomodoro-extra', name: $t("Pomodoro extra"), preset: true, repeat: 1, steps: [...Array.from({ length: 6 }, () => [S($t("Studio"), 25), B($t("Pausa"), 5)]).flat().slice(0, -1), B($t("Pausa lunga"), 30)] },
   { id: 'focus', name: $t("Concentrazione (50/10)"), preset: true, repeat: 3, steps: [S($t("Studio"), 50), B($t("Pausa"), 10)] },
   { id: 'deep', name: $t("Lavoro profondo (90/20)"), preset: true, repeat: 2, steps: [S($t("Studio"), 90), B($t("Pausa"), 20)] },
 ];

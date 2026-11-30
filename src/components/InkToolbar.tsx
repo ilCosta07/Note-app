@@ -340,13 +340,13 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
         ))}
         <button className="text-btn" onClick={() => setEditing(!editing)}>{editing ? $t("Fatto") : $t("Modifica")}</button>
       </div>
-      <div className="ink-row">
+      {editing && <div className="ink-row">
         <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} placeholder={String(pct)} value={fav} aria-label={$t("Nuovo preferito in percentuale")}
           onChange={(e) => setFav(e.target.value)} />
         <span>%</span>
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
           <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
-      </div>
+      </div>}
       <label className="check-opt">
         <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
         {$t("Blocca lo zoom (con due dita la pagina scorre invece di zoomare)")}</label>

@@ -116,7 +116,7 @@
 123	Add to the note as text
 125	 · then: {0} {1} min
 126	Resume
-127	Pause
+127	Break
 128	Next step
 129	Stop the timer?
 130	Stop

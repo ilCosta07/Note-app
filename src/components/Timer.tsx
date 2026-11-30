@@ -20,7 +20,7 @@ export function TimerWidget() {
         <div className="tw-more" onClick={(e) => e.stopPropagation()}>
           <span className="muted small">{r.seq.name} {$t("· passo {0} di {1}", [r.i + 1, steps.length])}{nx ? $t(" · poi: {0} {1} min", [nx.label, nx.min]) : ''}</span>
           <div className="row">
-            {r.pausedLeft ? <button className="icon small" onClick={resume} aria-label={$t("Riprendi")}><Play size={16} /></button> : <button className="icon small" onClick={pause} aria-label={$t("Pausa")}><Pause size={16} /></button>}
+            {r.pausedLeft ? <button className="icon small" onClick={resume} aria-label={$t("Riprendi")}><Play size={16} /></button> : <button className="icon small" onClick={pause} aria-label={$t("Metti in pausa")}><Pause size={16} /></button>}
             <button className="icon small" onClick={next} aria-label={$t("Passo successivo")}><SkipForward size={16} /></button>
             <button className="icon small" onClick={async () => (await confirmAsk($t("Fermare il timer?"), { ok: $t("Ferma") })) && stop()} aria-label={$t("Ferma")}><Square size={16} /></button>
           </div>

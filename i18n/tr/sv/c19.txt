@@ -1,0 +1,18 @@
+0	Skriv här…
+1	Kort, menyer, fält
+2	Knappar, markeringar, reglage
+3	Du behöver nyckeln ”publishable” (börjar med sb_publishable_), inte den hemliga.
+4	Kopian av sidan finns inte på den här enheten.
+5	Fästa, färglägga, flytta
+6	egen färg
+7	Hög kontrast
+8	Nattblå
+9	Mycket stark
+10	Nyckelord
+11	Dag: ________________
+12	Vecka från ______ till ______
+13	Fakta (vad jag hört / läst)
+14	Datum ____ / ____
+15	Tavla / föreläsning
+16	Lång paus
+17	Pausa

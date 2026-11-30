@@ -116,7 +116,7 @@
 123	Thêm vào ghi chú dưới dạng văn bản
 125	 · tiếp theo: {0} {1} phút
 126	Tiếp tục
-127	Tạm dừng
+127	Nghỉ
 128	Bước tiếp theo
 129	Dừng hẹn giờ?
 130	Dừng

@@ -97,7 +97,7 @@ export function paperLabel(s: PaperSpec) {
   const k = PAPER_KINDS.find((x) => x.id === s.kind)!;
   const sp = k.spacings.length > 1 ? ` ${String(s.spacing).replace('.', decSep())} mm` : '';
   const bg = PAPER_BGS.find((b) => b.color === s.bg);
-  return k.label + sp + (bg ? (s.bg === '#ffffff' ? '' : `, ${bg.label.toLowerCase()}`) : ', colore personalizzato');
+  return k.label + sp + (bg ? (s.bg === '#ffffff' ? '' : `, ${bg.label.toLowerCase()}`) : `, ${$t("colore personalizzato")}`);
 }
 
 // ---- default sheet for new handwritten notes (per device) ----

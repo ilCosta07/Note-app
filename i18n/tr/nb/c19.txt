@@ -1,0 +1,18 @@
+0	Skriv her…
+1	Kort, menyer, linjer
+2	Knapper, markeringer, brytere
+3	Du trenger «publishable»-nøkkelen (den begynner med sb_publishable_), ikke den hemmelige.
+4	Kopien av siden er ikke tilgjengelig på denne enheten.
+5	Feste, fargelegge, flytte
+6	egen farge
+7	Høy kontrast
+8	Nattblå
+9	Veldig sterk
+10	Nøkkelord
+11	Dag: ________________
+12	Uke fra ______ til ______
+13	Fakta (det jeg har hørt / lest)
+14	Dato ____ / ____
+15	Tavle / forelesning
+16	Lang pause
+17	Sett på pause

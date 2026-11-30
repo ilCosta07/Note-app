@@ -1,0 +1,18 @@
+0	Skrifaðu hér…
+1	Spjöld, valmyndir, stikur
+2	Hnappar, val, rofar
+3	Þú þarft „publishable“-lykilinn (hann byrjar á sb_publishable_), ekki leynilykilinn.
+4	Afrit af síðunni er ekki tiltækt í þessu tæki.
+5	Festa, lita, færa
+6	eigin litur
+7	Mikil birtuskil
+8	Næturblár
+9	Mjög mikið
+10	Lykilorð
+11	Dagur: ________________
+12	Vika frá ______ til ______
+13	Staðreyndir (það sem ég heyrði / las)
+14	Dags. ____ / ____
+15	Tafla / fyrirlestur
+16	Langt hlé
+17	Gera hlé

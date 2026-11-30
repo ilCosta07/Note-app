@@ -116,7 +116,7 @@
 123	Pridať do poznámky ako text
 125	 · potom: {0} {1} min
 126	Pokračovať
-127	Pozastaviť
+127	Prestávka
 128	Ďalší krok
 129	Zastaviť časovač?
 130	Zastaviť

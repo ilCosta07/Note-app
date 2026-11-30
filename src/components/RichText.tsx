@@ -81,7 +81,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
         </div>
       )}
       <div ref={el} className="text-block rich-text" contentEditable suppressContentEditableWarning role="textbox" aria-multiline
-        data-placeholder="Scrivi qui…" style={{ fontFamily: fontCss(font), fontSize: size }}
+        data-placeholder={$t("Scrivi qui…")} style={{ fontFamily: fontCss(font), fontSize: size }}
         onFocus={() => setFocus(true)}
         onBlur={(e) => { if (!(e.relatedTarget as Element | null)?.closest?.('.fmt-bar')) setFocus(false); save(); }}
         onInput={save}

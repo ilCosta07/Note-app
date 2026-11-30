@@ -1,0 +1,18 @@
+0	Scríobh anseo…
+1	Cártaí, roghchláir, barraí
+2	Cnaipí, roghnúcháin, lasca
+3	Tá an eochair “publishable” ag teastáil (tosaíonn sí le sb_publishable_), ní an eochair rúnda.
+4	Níl cóip den leathanach ar fáil ar an ngléas seo.
+5	Pinnáil, dathú, bogadh
+6	dath saincheaptha
+7	Codarsnacht ard
+8	Gorm na hoíche
+9	An-láidir
+10	Eochairfhocail
+11	Lá: ________________
+12	Seachtain ó ______ go ______
+13	Fíricí (an méid a chuala / a léigh mé)
+14	Dáta ____ / ____
+15	Clár / léacht
+16	Sos fada
+17	Cuir ar sos

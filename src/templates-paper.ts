@@ -16,7 +16,7 @@ export function templateSvg(kind: TemplateKind, w: number, h: number, line: stri
       const top = 28, cue = Math.min(65, w * 0.3), sum = h - Math.min(55, h * 0.2);
       b += L(m, top, w - m, top, strong, 0.5) + L(cue, top, cue, sum, strong, 0.5) + L(m, sum, w - m, sum, strong, 0.5);
       for (let y = top + 8; y < sum; y += 8) b += L(cue + 2, y, w - m, y);
-      b += T(m, top - 4, $t("Argomento")) + T(m, top + 6, 'Parole chiave') + T(m, sum + 6, $t("Riassunto"));
+      b += T(m, top - 4, $t("Argomento")) + T(m, top + 6, $t("Parole chiave")) + T(m, sum + 6, $t("Riassunto"));
       break;
     }
     case 'todo': {
@@ -44,7 +44,7 @@ export function templateSvg(kind: TemplateKind, w: number, h: number, line: stri
     }
     case 'daily': {
       const top = 30, split = w * 0.62;
-      b += T(m, 18, 'Giorno: ________________', 5) + L(m, 24, w - m, 24, strong, 0.5);
+      b += T(m, 18, $t("Giorno: ________________"), 5) + L(m, 24, w - m, 24, strong, 0.5);
       const hours = 16, rh = (h - top - m) / hours;
       for (let i = 0; i <= hours; i++) { b += L(m, top + i * rh, split - 4, top + i * rh); if (i < hours) b += T(m, top + i * rh + 5, `${6 + i}:00`, 3); }
       b += R(split, top, w - m - split, (h - top - m) * 0.4, strong, 0.4, 2) + T(split + 3, top + 6, $t("Priorità"));
@@ -53,7 +53,7 @@ export function templateSvg(kind: TemplateKind, w: number, h: number, line: stri
     }
     case 'weekly': {
       const top = 26, gap = 4, cw = (w - 2 * m - gap) / 2, rows = 4, rh = (h - top - m - gap * (rows - 1)) / rows;
-      b += T(m, 18, 'Settimana dal ______ al ______', 5);
+      b += T(m, 18, $t("Settimana dal ______ al ______"), 5);
       const labels = [...DAYS, $t("Note")];
       labels.forEach((d, i) => { const c = i % 2, r = Math.floor(i / 2); const x = m + c * (cw + gap), y = top + r * (rh + gap); b += R(x, y, cw, rh, strong, 0.4, 2) + T(x + 3, y + 6, d); });
       break;
@@ -65,7 +65,7 @@ export function templateSvg(kind: TemplateKind, w: number, h: number, line: stri
       b += T(m, top - 4, $t("Argomento"), 3.4) + T(w - m - 48, top - 4, $t("Data"), 3.4) + L(m, top, w - m, top, strong, 0.5);
       b += R(m, top + 3, w - 2 * m, q - top - 3, strong, 0.4, 2) + T(m + 3, top + 9, $t("Domanda chiave / problema da risolvere"), 3.2);
       const head = q + 9;
-      b += T(m + 1, head - 2, 'Fatti (cosa ho sentito / letto)', 3.2) + T(c1 + 3, head - 2, $t("Interpretazione"), 3.2) + T(c2 + 3, head - 2, $t("Azioni"), 3.2);
+      b += T(m + 1, head - 2, $t("Fatti (cosa ho sentito / letto)"), 3.2) + T(c1 + 3, head - 2, $t("Interpretazione"), 3.2) + T(c2 + 3, head - 2, $t("Azioni"), 3.2);
       b += L(m, head + 1, w - m, head + 1, strong, 0.5) + L(c1, q + 2, c1, bottom, strong, 0.5) + L(c2, q + 2, c2, bottom, strong, 0.5);
       for (let y = head + 1 + sp; y < bottom - 2; y += sp) b += L(m, y, w - m, y);
       b += R(m, bottom + 3, w - 2 * m, h - m - bottom - 3, strong, 0.5, 2) + T(m + 3, bottom + 9, $t("Conclusione (in una frase)"), 3.2);
@@ -75,8 +75,8 @@ export function templateSvg(kind: TemplateKind, w: number, h: number, line: stri
       // University of Tokyo style: ruled lines with dots at equal steps (to keep letters, columns and drawings
       // aligned); left half for what is on the board, right half for your own explanations.
       const top = 22, sp = 7, mid = w / 2;
-      b += T(m, 9, 'Data ____ / ____', 3.2) + T(m + 50, 9, $t("Argomento"), 3.2) + L(m, 12, w - m, 12, strong, 0.4);
-      b += T(m + 1, top - 3, 'Lavagna / lezione', 2.8) + T(mid + 3, top - 3, $t("Le mie spiegazioni"), 2.8);
+      b += T(m, 9, $t("Data ____ / ____"), 3.2) + T(m + 50, 9, $t("Argomento"), 3.2) + L(m, 12, w - m, 12, strong, 0.4);
+      b += T(m + 1, top - 3, $t("Lavagna / lezione"), 2.8) + T(mid + 3, top - 3, $t("Le mie spiegazioni"), 2.8);
       b += L(mid, top - 7, mid, h - m, strong, 0.35);
       for (let y = top; y < h - m; y += sp) {
         b += L(m, y, w - m, y, line, 0.25);

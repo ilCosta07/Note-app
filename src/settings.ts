@@ -26,16 +26,16 @@ export const THEMES: ThemeDef[] = [
   T('white', $t("Bianco"), 'neutri', false, '#ffffff', '#f6f6f7', '#111111', '#111111', '#111111'),
   T('graphite', $t("Grafite"), 'neutri', true, '#1b1b1b', '#262626', '#ececec', '#e0e0e0'),
   T('black', $t("Nero"), 'neutri', true, '#000000', '#111111', '#f2f2f2', '#ffffff'),
-  T('contrast', 'Alto contrasto', 'neutri', false, '#ffffff', '#ffffff', '#000000', '#0040c0', '#000000'),
+  T('contrast', $t("Alto contrasto"), 'neutri', false, '#ffffff', '#ffffff', '#000000', '#0040c0', '#000000'),
   T('blue', $t("Blu"), 'colori', false, '#f7f7f8', '#ffffff', '#1c1d21', '#1f6feb', '#3d4250'),
-  T('bluedark', 'Blu scuro', 'colori', true, '#141518', '#1d1f23', '#e8e9ec', '#5b9bff', '#b9c3d6'),
+  T('bluedark', $t("Blu scuro"), 'colori', true, '#141518', '#1d1f23', '#e8e9ec', '#5b9bff', '#b9c3d6'),
   T('paper', $t("Carta"), 'colori', false, '#f3ecdd', '#fbf6ea', '#3b2f23', '#9a5b2e'),
   T('green', $t("Verde"), 'colori', false, '#eef5ef', '#ffffff', '#1d2b22', '#2f8f5b'),
   T('mint', $t("Menta"), 'colori', false, '#e9f7f3', '#ffffff', '#14302a', '#139a7c'),
   T('lavender', $t("Lavanda"), 'colori', false, '#f3f0fa', '#ffffff', '#26203a', '#7b5cc7'),
   T('rose', $t("Rosa"), 'colori', false, '#fbf0f3', '#ffffff', '#3a1f28', '#c2416b'),
   T('sunset', $t("Tramonto"), 'colori', false, '#fdf1e7', '#ffffff', '#3a2416', '#e0662d'),
-  T('night', 'Notte blu', 'colori', true, '#0f1730', '#17213f', '#e8ecf8', '#f2c14e'),
+  T('night', $t("Notte blu"), 'colori', true, '#0f1730', '#17213f', '#e8ecf8', '#f2c14e'),
   T('ocean', $t("Oceano"), 'colori', true, '#0b2027', '#123039', '#e3f2f5', '#3cc6d6'),
   T('forest', $t("Bosco"), 'colori', true, '#121c16', '#1a271f', '#e4efe7', '#7ccf8e'),
   T('sand', $t("Sabbia"), 'colori', true, '#2a241d', '#332c23', '#f1e6d6', '#e0a85c'),
@@ -97,7 +97,7 @@ if (typeof window !== 'undefined') matchMedia('(prefers-color-scheme: dark)').ad
 
 // ---- blue-light filter ----
 export interface BlueLight { level: number; evening: boolean }
-export const BLUE_LEVELS = [$t("Spento"), $t("Leggero"), $t("Medio"), $t("Forte"), 'Molto forte'];
+export const BLUE_LEVELS = [$t("Spento"), $t("Leggero"), $t("Medio"), $t("Forte"), $t("Molto forte")];
 export const getBlueLight = (): BlueLight => { try { return { level: 0, evening: false, ...JSON.parse(get('blueLight') || '{}') }; } catch { return { level: 0, evening: false }; } };
 export const setBlueLight = (b: BlueLight) => { set('blueLight', JSON.stringify(b)); applyBlueLight(); };
 let blueTimer = 0;

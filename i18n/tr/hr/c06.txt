@@ -116,7 +116,7 @@
 123	Dodaj u bilješku kao tekst
 125	 · zatim: {0} {1} min
 126	Nastavi
-127	Pauza
+127	Stanka
 128	Sljedeći korak
 129	Zaustaviti mjerač vremena?
 130	Zaustavi

@@ -1,0 +1,18 @@
+0	Shkruaj këtu…
+1	Kartela, menu, shirita
+2	Butona, përzgjedhje, çelësa
+3	Duhet çelësi “publishable” (fillon me sb_publishable_), jo ai sekret.
+4	Kopja e faqes nuk është e disponueshme në këtë pajisje.
+5	Fiksim, ngjyrosje, zhvendosje
+6	ngjyrë e personalizuar
+7	Kontrast i lartë
+8	Blu nate
+9	Shumë i fortë
+10	Fjalë kyçe
+11	Dita: ________________
+12	Java nga ______ deri ______
+13	Fakte (çfarë dëgjova / lexova)
+14	Data ____ / ____
+15	Dërrasë / leksion
+16	Pushim i gjatë
+17	Ndalo përkohësisht

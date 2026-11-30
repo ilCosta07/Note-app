@@ -1,0 +1,18 @@
+0	Piši sem…
+1	Kartice, meniji, vrstice
+2	Gumbi, izbire, stikala
+3	Potrebuješ ključ »publishable« (začne se s sb_publishable_), ne skrivnega.
+4	Kopija strani v tej napravi ni na voljo.
+5	Pripenjanje, barvanje, premikanje
+6	barva po meri
+7	Visok kontrast
+8	Nočno modra
+9	Zelo močno
+10	Ključne besede
+11	Dan: ________________
+12	Teden od ______ do ______
+13	Dejstva (kaj sem slišal / prebral)
+14	Datum ____ / ____
+15	Tabla / predavanje
+16	Dolg odmor
+17	Začasno ustavi

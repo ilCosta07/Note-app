@@ -1,0 +1,18 @@
+0	Kirjoita tähän…
+1	Kortit, valikot, palkit
+2	Painikkeet, valinnat, kytkimet
+3	Tarvitset ”publishable”-avaimen (alkaa sb_publishable_), et salaista avainta.
+4	Sivun kopio ei ole saatavilla tällä laitteella.
+5	Kiinnittäminen, värittäminen, siirtäminen
+6	oma väri
+7	Suuri kontrasti
+8	Yönsininen
+9	Hyvin voimakas
+10	Avainsanat
+11	Päivä: ________________
+12	Viikko ______ – ______
+13	Faktat (mitä kuulin / luin)
+14	Pvm ____ / ____
+15	Taulu / luento
+16	Pitkä tauko
+17	Keskeytä

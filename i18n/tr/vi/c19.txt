@@ -1,0 +1,18 @@
+0	Viết ở đây…
+1	Thẻ, menu, thanh
+2	Nút, vùng chọn, công tắc
+3	Cần khóa “publishable” (bắt đầu bằng sb_publishable_), không phải khóa bí mật.
+4	Bản sao của trang không có trên thiết bị này.
+5	Ghim, tô màu, di chuyển
+6	màu tùy chỉnh
+7	Tương phản cao
+8	Xanh đêm
+9	Rất mạnh
+10	Từ khóa
+11	Ngày: ________________
+12	Tuần từ ______ đến ______
+13	Sự kiện (điều đã nghe / đọc)
+14	Ngày ____ / ____
+15	Bảng / bài giảng
+16	Nghỉ dài
+17	Tạm dừng

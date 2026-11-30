@@ -156,9 +156,8 @@ function ThemeCard() {
   );
   return (
     <Card id="tema" title={$t("Tema")} hint={$t("Il colore dei fogli non cambia con il tema.")}>
-      {(['neutri', 'colori'] as const).map((g) => (
-        <div key={g}>
-          <p className="set-sub">{g === 'neutri' ? $t("Neutri") : $t("Colorati")}</p>
+      {(['neutri', 'colori'] as const).map((g) => {
+        const grid = (
           <div className="themes">
             {THEMES.filter((x) => x.group === g).map((x) => (
               <button key={x.id} className={theme === x.id ? 'theme on' : 'theme'} onClick={() => pick(x.id)} aria-pressed={theme === x.id}>
@@ -170,8 +169,13 @@ function ThemeCard() {
                 {sample(getCustomTheme())}{$t("Il tuo tema")}</button>
             )}
           </div>
-        </div>
-      ))}
+        );
+        // Coloured themes stay folded until asked for (open if one of them is in use), so the card is not a wall of swatches.
+        return g === 'neutri'
+          ? <div key={g}><p className="set-sub">{$t("Neutri")}</p>{grid}</div>
+          : <details key={g} className="theme-more" open={THEMES.some((x) => x.group === 'colori' && x.id === theme) || theme === 'custom'}>
+              <summary className="set-sub">{$t("Colorati")}</summary>{grid}</details>;
+      })}
       {theme === 'custom' && <CustomTheme />}
     </Card>
   );
@@ -179,9 +183,9 @@ function ThemeCard() {
 
 const GROUPS: { k: keyof Omit<ThemeColors, 'dark'>; label: string; hint: string }[] = [
   { k: 'bg', label: $t("Sfondo"), hint: $t("Dietro a elenchi e note") },
-  { k: 'surface', label: $t("Pannelli"), hint: 'Schede, menu, barre' },
+  { k: 'surface', label: $t("Pannelli"), hint: $t("Schede, menu, barre") },
   { k: 'text', label: $t("Testo"), hint: $t("Scritte") },
-  { k: 'accent', label: $t("Pulsanti"), hint: 'Pulsanti, selezioni, interruttori' },
+  { k: 'accent', label: $t("Pulsanti"), hint: $t("Pulsanti, selezioni, interruttori") },
   { k: 'icon', label: $t("Icone"), hint: $t("Icone dei pulsanti") },
 ];
 /** Your own theme: one colour per group of elements, by colour picker or hex code. */
@@ -519,7 +523,7 @@ function ServerSetup() {
     if (s) {
       const u = s.url.trim().replace(/\/+$/, ''), k = s.key.trim();
       if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)) { setMsg($t("L’indirizzo deve essere come https://xxxx.supabase.co")); return; }
-      if (!/^(sb_publishable_|eyJ)/.test(k)) { setMsg('Serve la chiave “publishable” (inizia con sb_publishable_), non quella segreta.'); return; }
+      if (!/^(sb_publishable_|eyJ)/.test(k)) { setMsg($t("Serve la chiave “publishable” (inizia con sb_publishable_), non quella segreta.")); return; }
       if (!(await confirmAsk($t("Usare questo server? L’app si riavvia. Dopo l’accesso, le note già su questo dispositivo vengono caricate lì."), { ok: $t("Usa") }))) return;
       setCustomServer({ url: u, key: k });
     } else {

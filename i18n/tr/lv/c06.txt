@@ -116,7 +116,7 @@
 123	Pievienot piezīmei kā tekstu
 125	 · pēc tam: {0} {1} min
 126	Turpināt
-127	Pauze
+127	Pārtraukums
 128	Nākamais solis
 129	Apturēt taimeri?
 130	Apturēt

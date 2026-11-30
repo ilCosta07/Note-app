@@ -1,0 +1,18 @@
+0	Sumulat dito…
+1	Mga card, menu, bar
+2	Mga button, pagpili, switch
+3	Kailangan ang “publishable” key (nagsisimula sa sb_publishable_), hindi ang lihim na key.
+4	Hindi available sa device na ito ang kopya ng page.
+5	Pag-pin, pagkulay, paglipat
+6	sariling kulay
+7	Mataas na contrast
+8	Asul ng gabi
+9	Napakalakas
+10	Mga keyword
+11	Araw: ________________
+12	Linggo mula ______ hanggang ______
+13	Mga katotohanan (narinig / nabasa ko)
+14	Petsa ____ / ____
+15	Pisara / lektyur
+16	Mahabang pahinga
+17	I-pause

@@ -1,0 +1,18 @@
+0	Idatzi hemen…
+1	Txartelak, menuak, barrak
+2	Botoiak, hautapenak, etengailuak
+3	«publishable» gakoa behar da (sb_publishable_ hasten da), ez sekretua.
+4	Orriaren kopia ez dago erabilgarri gailu honetan.
+5	Finkatu, koloreztatu, mugitu
+6	kolore pertsonalizatua
+7	Kontraste handia
+8	Gau-urdina
+9	Oso indartsua
+10	Gako-hitzak
+11	Eguna: ________________
+12	Astea: ______ – ______
+13	Gertaerak (entzun / irakurri dudana)
+14	Data ____ / ____
+15	Arbela / eskola
+16	Atseden luzea
+17	Pausatu

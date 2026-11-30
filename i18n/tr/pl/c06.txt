@@ -116,7 +116,7 @@
 123	Dodaj do notatki jako tekst
 125	 · potem: {0} {1} min
 126	Wznów
-127	Pauza
+127	Przerwa
 128	Następny krok
 129	Zatrzymać minutnik?
 130	Zatrzymaj

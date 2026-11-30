@@ -116,7 +116,7 @@
 123	Pridėti prie užrašo kaip tekstą
 125	 · paskui: {0} {1} min.
 126	Tęsti
-127	Pristabdyti
+127	Pertrauka
 128	Kitas žingsnis
 129	Sustabdyti laikmatį?
 130	Sustabdyti

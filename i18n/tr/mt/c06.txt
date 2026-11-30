@@ -116,7 +116,7 @@
 123	Żid man-nota bħala test
 125	 · imbagħad: {0} {1} min
 126	Kompli
-127	Waqfa
+127	Mistrieħ
 128	Il-pass li jmiss
 129	Twaqqaf it-tajmer?
 130	Waqqaf

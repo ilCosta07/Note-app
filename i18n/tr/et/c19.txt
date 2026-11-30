@@ -1,0 +1,18 @@
+0	Kirjuta siia…
+1	Kaardid, menüüd, ribad
+2	Nupud, valikud, lülitid
+3	Vaja on võtit „publishable“ (algab sb_publishable_), mitte salajast.
+4	Lehe koopia pole selles seadmes saadaval.
+5	Kinnitamine, värvimine, teisaldamine
+6	oma värv
+7	Kõrge kontrastsus
+8	Öösinine
+9	Väga tugev
+10	Märksõnad
+11	Päev: ________________
+12	Nädal ______ – ______
+13	Faktid (mida kuulsin / lugesin)
+14	Kuupäev ____ / ____
+15	Tahvel / loeng
+16	Pikk paus
+17	Peata

@@ -116,7 +116,7 @@
 123	Tambahkan ke catatan sebagai teks
 125	 · lalu: {0} {1} mnt
 126	Lanjutkan
-127	Jeda
+127	Istirahat
 128	Langkah berikutnya
 129	Hentikan timer?
 130	Hentikan

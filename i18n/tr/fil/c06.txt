@@ -116,7 +116,7 @@
 123	Idagdag sa tala bilang teksto
 125	 · susunod: {0} {1} min
 126	Ituloy
-127	I-pause
+127	Pahinga
 128	Susunod na hakbang
 129	Ihinto ang timer?
 130	Ihinto

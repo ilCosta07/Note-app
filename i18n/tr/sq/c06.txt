@@ -116,7 +116,7 @@
 123	Shto në shënim si tekst
 125	 · pastaj: {0} {1} min
 126	Vazhdo
-127	Pauzë
+127	Pushim
 128	Hapi tjetër
 129	Të ndalet kohëmatësi?
 130	Ndalo

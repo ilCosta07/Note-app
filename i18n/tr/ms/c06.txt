@@ -116,7 +116,7 @@
 123	Tambah pada nota sebagai teks
 125	 · kemudian: {0} {1} min
 126	Sambung
-127	Jeda
+127	Rehat
 128	Langkah seterusnya
 129	Hentikan pemasa?
 130	Hentikan

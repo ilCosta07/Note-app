@@ -78,7 +78,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
   const [big, setBig] = useState(false);
   const [busy, setBusy] = useState('');
   const frame = useRef<HTMLIFrameElement>(null);
-  useEffect(() => { getFile(block.file).then((b) => b?.text()).then((t) => setHtml(t ?? '<p>Copia della pagina non disponibile su questo dispositivo.</p>')); }, [block.file]);
+  useEffect(() => { getFile(block.file).then((b) => b?.text()).then((t) => setHtml(t ?? `<p>${$t("Copia della pagina non disponibile su questo dispositivo.")}</p>`)); }, [block.file]);
 
   /** Turn the saved page into handwriting pages (one picture per page) to write on. */
   const toPages = async () => {

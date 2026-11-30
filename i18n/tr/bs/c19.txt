@@ -1,0 +1,18 @@
+0	Piši ovdje…
+1	Kartice, meniji, trake
+2	Dugmad, odabiri, prekidači
+3	Treba ti ključ „publishable“ (počinje sa sb_publishable_), ne tajni.
+4	Kopija stranice nije dostupna na ovom uređaju.
+5	Kačenje, bojenje, premještanje
+6	prilagođena boja
+7	Visoki kontrast
+8	Noćno plava
+9	Vrlo jako
+10	Ključne riječi
+11	Dan: ________________
+12	Sedmica od ______ do ______
+13	Činjenice (šta sam čuo / pročitao)
+14	Datum ____ / ____
+15	Tabla / predavanje
+16	Duga pauza
+17	Pauziraj

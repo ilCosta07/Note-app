@@ -116,7 +116,7 @@
 123	Nota metin olarak ekle
 125	 · sonra: {0} {1} dk
 126	Devam et
-127	Duraklat
+127	Mola
 128	Sonraki adım
 129	Zamanlayıcı durdurulsun mu?
 130	Durdur

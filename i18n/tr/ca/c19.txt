@@ -1,0 +1,18 @@
+0	Escriu aquí…
+1	Targetes, menús, barres
+2	Botons, seleccions, interruptors
+3	Cal la clau «publishable» (comença per sb_publishable_), no la secreta.
+4	La còpia de la pàgina no està disponible en aquest dispositiu.
+5	Fixar, acolorir, moure
+6	color personalitzat
+7	Contrast alt
+8	Blau nit
+9	Molt forta
+10	Paraules clau
+11	Dia: ________________
+12	Setmana del ______ al ______
+13	Fets (el que he sentit / llegit)
+14	Data ____ / ____
+15	Pissarra / classe
+16	Pausa llarga
+17	Posa en pausa

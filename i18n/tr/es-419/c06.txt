@@ -116,7 +116,7 @@
 123	Agregar a la nota como texto
 125	 · después: {0} {1} min
 126	Reanudar
-127	Pausa
+127	Descanso
 128	Paso siguiente
 129	¿Detener el temporizador?
 130	Detener

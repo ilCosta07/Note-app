@@ -116,7 +116,7 @@
 123	Adicionar à nota como texto
 125	 · depois: {0} {1} min
 126	Retomar
-127	Pausar
+127	Pausa
 128	Próxima etapa
 129	Parar o timer?
 130	Parar
