@@ -1284,3 +1284,7 @@ button.shape-label:disabled { cursor: default; }
 .grid.as-list .card { grid-template-areas: 'title thumb' 'foot thumb'; }
 .grid.as-list .card .np { grid-area: thumb; width: 64px; height: 80px; margin: 0; }
 .grid.as-list .card .np-text span { font-size: 0.4rem; }
+.extra-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.extra-row .chip { display: inline-flex; align-items: center; gap: 4px; }
+.pencase .pc-temp { display: contents; }
+.pencase .pc-temp .pen-btn { outline: 2px dashed var(--muted); outline-offset: -2px; border-radius: 10px; }

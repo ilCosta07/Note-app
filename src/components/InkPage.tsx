@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { zoomGate } from '../zoom';
 import type { InkPage as InkPageT } from '../db';
 import {
-  currentCase, currentTool, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
+  currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
@@ -612,7 +612,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     let eraser: PenTool | undefined = tool.kind === 'eraser' ? tool : undefined;
     if (sideButton && pc.spen === 'eraser') {
       erase = true;
-      eraser = pc.tools.find((x) => x.kind === 'eraser');
+      eraser = toolOfKind('eraser');
     } else if (sideButton && (pc.spen === 'undo' || pc.spen === 'previous')) {
       runSPenAction(pc.spen, onUndo);
       return;
@@ -727,7 +727,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // started becomes an eraser stroke (when the pen case uses the button as eraser).
     if (a.mode === 'draw' && e.pointerType === 'pen' && (isSPenDown() || (!hasNativeSPen() && (e.buttons & 2))) && !a.shaped && (a.stroke?.pts.length ?? 0) < 60) {
       const pc = currentCase(getTools());
-      const eraser = pc.tools.find((x) => x.kind === 'eraser');
+      const eraser = toolOfKind('eraser');
       if (pc.spen === 'eraser') {
         a.mode = 'erase'; a.stroke = undefined; clearInterval(a.hold);
         a.eraserR = (eraser ? toolUnits(eraser, props.current.scale) : 5 / (210 / 800)) / 2;

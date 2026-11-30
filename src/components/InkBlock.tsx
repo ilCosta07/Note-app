@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, type PageItem } from '../db';
-import { MM_PER_UNIT, currentCase, getTools, layersFor, selectTool, contentBox, shiftItems, shiftStrokes, type Stroke } from '../ink';
+import { MM_PER_UNIT, currentCase, getTools, hasTool, layersFor, selectTool, contentBox, shiftItems, shiftStrokes, type Stroke } from '../ink';
 import { scrollerOf } from '../scroll';
 import { setRuler } from '../ruler';
 import { pageSize, paperStyle } from '../paper';
@@ -187,6 +187,6 @@ export function runSPenAction(action: string, onUndo: () => void) {
   if (action === 'undo') onUndo();
   else if (action === 'previous') {
     const st = getTools();
-    if (st.prevToolId && currentCase(st).tools.some((x) => x.id === st.prevToolId)) selectTool(st.prevToolId);
+    if (st.prevToolId && hasTool(st.prevToolId, st)) selectTool(st.prevToolId);
   }
 }

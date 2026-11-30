@@ -17,7 +17,7 @@ const exp = () => import('../exporter');
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
-import { currentCase, getTools, onSPen, selectTool, shiftItems, shiftStrokes, spenSwitch } from '../ink';
+import { currentCase, currentTool, getTools, onSPen, selectTool, shiftItems, shiftStrokes, spenSwitch, toolOfKind } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
 import Ruler from './Ruler';
@@ -419,8 +419,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     else if (a === 'redo') swapStrokes(redo, setUndo, setRedo);
     else if (a === 'previous') runSPenAction('previous', () => {});
     else if (a === 'eraser') {
-      const cur = pc.tools.find((t) => t.id === st.toolId);
-      const er = pc.tools.find((t) => t.kind === 'eraser');
+      const cur = currentTool(st);
+      const er = toolOfKind('eraser', st);
       if (cur?.kind === 'eraser') { if (st.prevToolId) selectTool(st.prevToolId); } else if (er) selectTool(er.id);
     } else if (a === 'reading') document.documentElement.classList.toggle('reading');
     else if (a === 'toolbar') dispatchEvent(new Event('toolbar-toggle'));

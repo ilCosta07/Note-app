@@ -159,6 +159,10 @@ export interface ToolState {
   fingerDraws: boolean;
   /** Stroke stabilisation, 0 (off) to 10 (strong). */
   stabilize?: number;
+  /** Eraser, lasso and Shapes: one each for all pen cases, picked from the tool bar. */
+  shared?: PenTool[];
+  /** A tool picked "al volo" from the tool bar, used without adding it to the pen case. */
+  extra?: PenTool | null;
 }
 
 const rid = () => Math.random().toString(36).slice(2, 10);
@@ -168,14 +172,18 @@ export function defaultCases(): PenCase[] {
   return [
     {
       id: rid(), name: $t("Appunti"), spen: 'eraser',
-      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
+      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5)],
     },
     {
       id: rid(), name: $t("Presentazioni"), spen: 'undo',
-      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
+      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5)],
     },
   ];
 }
+
+/** Kinds shared by all pen cases (in the tool bar, not in the pen case). */
+export const SHARED_KINDS: Kind[] = ['eraser', 'lasso', 'shapes'];
+export const sharedDefaults = (): PenTool[] => [{ ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }];
 
 /** Pen cases prepared at first launch for what the person will mostly do (the first one is selected). */
 export type Use = 'notes' | 'pdf' | 'draw';
@@ -183,7 +191,7 @@ export function starterCases(uses: Use[]): PenCase[] {
   const [notes, pdf] = defaultCases();
   const draw: PenCase = {
     id: rid(), name: $t("Disegno"), spen: 'eraser',
-    tools: [t('pencil', '#424242', 0.5), t('fountain', 'ink', 0.6), t('brush', '#1e88e5', 3), t('calligraphy', 'ink', 1.5), t('marker', '#e53935', 1.5), t('marker', '#43a047', 1.5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
+    tools: [t('pencil', '#424242', 0.5), t('fountain', 'ink', 0.6), t('brush', '#1e88e5', 3), t('calligraphy', 'ink', 1.5), t('marker', '#e53935', 1.5), t('marker', '#43a047', 1.5)],
   };
   const map: Record<Use, PenCase> = { notes, pdf, draw };
   return uses.map((u) => map[u]);
@@ -192,27 +200,41 @@ export function starterCases(uses: Use[]): PenCase[] {
 const load = (): ToolState => {
   try {
     const s = JSON.parse(localStorage.getItem('penCases') || 'null') as ToolState | null;
-    if (s?.cases?.length) {
-      // Pen cases made before the lasso existed get one.
-      for (const c of s.cases) if (!c.tools.some((x) => x.kind === 'lasso')) c.tools.push({ id: rid(), kind: 'lasso', color: '', mm: 1, pressure: false });
-      // 1.6: the Shapes tool joins every pen case once (it can be removed like any tool).
-      if (!localStorage.getItem('shapes16')) {
-        for (const c of s.cases) if (!c.tools.some((x) => x.kind === 'shapes')) c.tools.push({ id: rid(), kind: 'shapes', color: 'ink', mm: 0.4, pressure: false, shape: 'rect' });
-        localStorage.setItem('shapes16', '1');
-      }
-      return s;
-    }
+    if (s?.cases?.length) return migrateShared(s);
   } catch { /* ignore */ }
   const cases = defaultCases();
-  return { cases, caseId: cases[0].id, toolId: cases[0].tools[0].id, prevToolId: null, recentColors: [], fingerDraws: true };
+  return { cases, caseId: cases[0].id, toolId: cases[0].tools[0].id, prevToolId: null, recentColors: [], fingerDraws: true, shared: sharedDefaults(), extra: null };
 };
+/**
+ * 1.7: eraser, lasso and Shapes leave the pen cases and become one each, in the tool bar.
+ * Their settings are taken from the first pen case that had them; the selected tool stays selected.
+ */
+export function migrateShared(s: ToolState): ToolState {
+  if (s.shared?.length === SHARED_KINDS.length && !s.cases.some((c) => c.tools.some((x) => SHARED_KINDS.includes(x.kind)))) return s;
+  const shared: PenTool[] = [...(s.shared ?? [])];
+  for (const k of SHARED_KINDS) {
+    if (shared.some((x) => x.kind === k)) continue;
+    const found = s.cases.flatMap((c) => c.tools).find((x) => x.kind === k);
+    shared.push(found ?? sharedDefaults().find((x) => x.kind === k)!);
+  }
+  let toolId = s.toolId;
+  const sel = s.cases.flatMap((c) => c.tools).find((x) => x.id === s.toolId);
+  if (sel && SHARED_KINDS.includes(sel.kind)) toolId = shared.find((x) => x.kind === sel.kind)!.id;
+  const cases = s.cases.map((c) => {
+    const left = c.tools.filter((x) => !SHARED_KINDS.includes(x.kind));
+    return { ...c, tools: left.length ? left : [t('pen', 'ink', 0.4)] };
+  });
+  return { ...s, cases, shared, toolId, extra: s.extra ?? null };
+}
 let tools = load();
+// Keep what load() put right (e.g. eraser, lasso and Shapes moved out of the pen cases).
+try { localStorage.setItem('penCases', JSON.stringify(tools)); } catch { /* ignore */ }
 const subs = new Set<() => void>();
 export const getTools = () => tools;
 export function setTools(patch: Partial<ToolState>, fromSync = false) {
   tools = { ...tools, ...patch };
   // Pen cases and recent colours follow the account; the selected tool stays per device.
-  if (!fromSync && (patch.cases || patch.recentColors)) markPrefsChanged();
+  if (!fromSync && (patch.cases || patch.recentColors || patch.shared)) markPrefsChanged();
   try { localStorage.setItem('penCases', JSON.stringify(tools)); } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
@@ -222,14 +244,35 @@ export function useTools() {
   return tools;
 }
 export const currentCase = (s = tools) => s.cases.find((c) => c.id === s.caseId) ?? s.cases[0];
-export const currentTool = (s = tools) => { const c = currentCase(s); return c.tools.find((x) => x.id === s.toolId) ?? c.tools[0]; };
+/** Every tool that can be selected now: the pen case's, the shared ones, the one picked "al volo". */
+export const allTools = (s = tools) => [...currentCase(s).tools, ...(s.shared ?? []), ...(s.extra ? [s.extra] : [])];
+export const hasTool = (id: string | null | undefined, s = tools) => !!id && allTools(s).some((x) => x.id === id);
+/** The tool of a kind: from the pen case first, then the shared ones. */
+export const toolOfKind = (k: Kind, s = tools) => allTools(s).find((x) => x.kind === k);
+export const currentTool = (s = tools) => allTools(s).find((x) => x.id === s.toolId) ?? currentCase(s).tools[0];
+export const isShared = (id: string, s = tools) => !!s.shared?.some((x) => x.id === id);
 export function selectTool(id: string) {
   if (id !== tools.toolId) setTools({ toolId: id, prevToolId: tools.toolId });
 }
 export function updateCase(c: PenCase) { setTools({ cases: tools.cases.map((x) => (x.id === c.id ? c : x)) }); }
 export function updateTool(tool: PenTool) {
+  if (tools.shared?.some((x) => x.id === tool.id)) { setTools({ shared: tools.shared.map((x) => (x.id === tool.id ? tool : x)) }); return; }
+  if (tools.extra?.id === tool.id) { setTools({ extra: tool }); return; }
   const c = currentCase();
   updateCase({ ...c, tools: c.tools.map((x) => (x.id === tool.id ? tool : x)) });
+}
+/** A tool for this moment only: it is not added to the pen case (it can be added later). */
+export function pickExtra(kind: Kind) {
+  const nt = t(kind, kind === 'highlighter' ? '#ffeb3b' : kind === 'tape' ? '#f9a825' : 'ink', kind === 'highlighter' || kind === 'tape' ? 5 : kind === 'marker' ? 1 : kind === 'brush' ? 3 : 0.4);
+  setTools({ extra: nt, toolId: nt.id, prevToolId: tools.toolId });
+  return nt;
+}
+/** The tool picked "al volo" goes into the pen case. */
+export function keepExtra() {
+  const x = tools.extra;
+  if (!x) return;
+  const c = currentCase();
+  setTools({ cases: tools.cases.map((y) => (y.id === c.id ? { ...c, tools: [...c.tools, x] } : y)), extra: null });
 }
 export function addTool(kind: Kind = 'pen') {
   const c = currentCase();
@@ -530,10 +573,10 @@ export function spenSwitch(down: boolean, onUndo: () => void) {
   if (action === 'undo' || action === 'previous') {
     if (!down) return;
     if (action === 'undo') onUndo();
-    else if (tools.prevToolId && pc.tools.some((x) => x.id === tools.prevToolId)) selectTool(tools.prevToolId);
+    else if (tools.prevToolId && hasTool(tools.prevToolId)) selectTool(tools.prevToolId);
     return;
   }
-  const target = pc.tools.find((x) => x.kind === action);
+  const target = toolOfKind(action);
   const cur = currentTool();
   if (mode === 'hold') {
     if (down) {
@@ -543,12 +586,12 @@ export function spenSwitch(down: boolean, onUndo: () => void) {
     } else if (spenPrev) {
       const back = spenPrev;
       spenPrev = null;
-      if (pc.tools.some((x) => x.id === back)) setTools({ toolId: back });
+      if (hasTool(back)) setTools({ toolId: back });
     }
     return;
   }
   if (!down) return;
-  if (cur.kind === action && spenPrev && pc.tools.some((x) => x.id === spenPrev)) { setTools({ toolId: spenPrev }); spenPrev = null; }
+  if (cur.kind === action && spenPrev && hasTool(spenPrev)) { setTools({ toolId: spenPrev }); spenPrev = null; }
   else if (target && cur.kind !== action) { spenPrev = cur.id; setTools({ toolId: target.id }); }
 }
 

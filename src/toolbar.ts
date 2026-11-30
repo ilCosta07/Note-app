@@ -15,6 +15,12 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
     { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },
   ] },
+  { name: $t("Strumenti"), tools: [
+    { id: 'eraser', label: $t("Gomma"), short: $t("Gomma"), group: '' },
+    { id: 'lasso', label: $t("Lazo"), short: $t("Lazo"), group: '' },
+    { id: 'shapes', label: $t("Forme"), short: $t("Forme"), group: '' },
+    { id: 'pick', label: $t("Strumento al volo"), short: $t("Al volo"), group: '' },
+  ] },
   { name: $t("Pagine"), tools: [
     { id: 'pages', label: $t("Pagine (barra laterale)"), short: $t("Pagine"), group: '' },
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), short: $t("Griglia"), group: '' },
@@ -52,8 +58,8 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 // On a phone the bar is narrow: the page list and links wait in "Altro" there.
 const phone = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
 export const DEFAULT_BAR = phone
-  ? ['finger', 'undo', 'redo', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search']
-  : ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'];
+  ? ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search']
+  : ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {
@@ -72,6 +78,14 @@ function load(): BarPrefs {
       if (!localStorage.getItem('bar13')) {
         if (!items.includes('textsel')) { const i = items.indexOf('search'); items = i >= 0 ? [...items.slice(0, i), 'textsel', ...items.slice(i)] : [...items, 'textsel']; }
         localStorage.setItem('bar13', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
+      // 1.7: eraser, lasso, Shapes and the tool "al volo" move from the pen cases to the bar.
+      if (!localStorage.getItem('bar17')) {
+        const add = ['eraser', 'lasso', 'shapes', 'pick'].filter((x) => !items.includes(x));
+        const i = items.indexOf('redo') >= 0 ? items.indexOf('redo') + 1 : items.indexOf('undo') + 1;
+        items = [...items.slice(0, i), ...add, ...items.slice(i)];
+        localStorage.setItem('bar17', '1');
         localStorage.setItem('toolbarItems', JSON.stringify(items));
       }
     }

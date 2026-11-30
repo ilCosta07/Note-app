@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { db, type Note } from './db';
 import { setRemote, uploadPending } from './files';
-import { getTools, setTools, type PenCase } from './ink';
+import { getTools, hasTool, migrateShared, setTools, type PenCase, type PenTool } from './ink';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from './paper';
 import { markPrefsSynced, prefsDirty, prefsUpdatedAt } from './prefs';
 import { getZoomPrefs, setZoomPrefs, type ZoomPrefs } from './zoom';
@@ -13,14 +13,17 @@ import { getCustomSeqs, setCustomSeqs, type Sequence } from './timer';
 import { getSignature, setSignature, type Signature } from './signature';
 
 /** Preferences are stored as one extra row in the notes table, whose id is the user's id. */
-interface PrefsData { kind: 'prefs'; cases: PenCase[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs; secure?: SecureConfig | null; orgs?: { folders: Folder[]; tags: Record<string, TagMeta> }; timers?: Sequence[]; signature?: Signature | null }
+interface PrefsData { kind: 'prefs'; cases: PenCase[]; shared?: PenTool[]; recentColors: string[]; sheet: SheetDefaults; zoom: ZoomPrefs; secure?: SecureConfig | null; orgs?: { folders: Folder[]; tags: Record<string, TagMeta> }; timers?: Sequence[]; signature?: Signature | null }
 
 function applyPrefs(d: PrefsData, updatedAt: number) {
   if (updatedAt <= prefsUpdatedAt() && !(prefsUpdatedAt() === 0)) return;
   if (d.cases?.length) {
     const t = getTools();
-    const pc = d.cases.find((c) => c.id === t.caseId) ?? d.cases[0];
-    setTools({ cases: d.cases, recentColors: d.recentColors ?? t.recentColors, caseId: pc.id, toolId: pc.tools.some((x) => x.id === t.toolId) ? t.toolId : pc.tools[0].id }, true);
+    // Pen cases saved by an older version still hold eraser, lasso and Shapes: they become shared.
+    const m = migrateShared({ ...t, cases: d.cases, shared: d.shared ?? t.shared });
+    const pc = m.cases.find((c) => c.id === t.caseId) ?? m.cases[0];
+    const next = { ...m, caseId: pc.id };
+    setTools({ cases: m.cases, shared: m.shared, recentColors: d.recentColors ?? t.recentColors, caseId: pc.id, toolId: hasTool(t.toolId, next) ? t.toolId : pc.tools[0].id }, true);
   }
   if (d.sheet) setDefaultSheet(d.sheet, true);
   if (d.zoom) setZoomPrefs(d.zoom, true);
@@ -115,7 +118,7 @@ async function push() {
   if (prefsDirty()) {
     const at = prefsUpdatedAt();
     const t = getTools();
-    const data: PrefsData = { kind: 'prefs', cases: t.cases, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs(), secure: getSecureConfig(), orgs: getOrgs(), timers: getCustomSeqs(), signature: getSignature() };
+    const data: PrefsData = { kind: 'prefs', cases: t.cases, shared: t.shared, recentColors: t.recentColors, sheet: getDefaultSheet(), zoom: getZoomPrefs(), secure: getSecureConfig(), orgs: getOrgs(), timers: getCustomSeqs(), signature: getSignature() };
     const { error } = await supabase.from('notes').upsert({ id: session!.user.id, user_id: session!.user.id, data, updated_at: at });
     if (error) throw error;
     markPrefsSynced(at, prefsUpdatedAt() !== at);
