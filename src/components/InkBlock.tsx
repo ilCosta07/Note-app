@@ -4,7 +4,7 @@ import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, typ
 import { MM_PER_UNIT, currentCase, getTools, layersFor, selectTool, contentBox, shiftItems, shiftStrokes, type Stroke } from '../ink';
 import { scrollerOf } from '../scroll';
 import { setRuler } from '../ruler';
-import { pageSize } from '../paper';
+import { pageSize, paperStyle } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
@@ -85,6 +85,39 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     if (m.dx) pages.scrollLeft += m.dx * scaleRef.current;
     if (m.dy) { const sc = scrollerOf(pages); if (sc) sc.scrollTop += m.dy * scaleRef.current; else window.scrollBy(0, m.dy * scaleRef.current); }
   }, [block]);
+  // Only pages near the screen are really built (their canvases, PDF pictures and images take tens of MB each);
+  // the others are empty sheets of the same size, so scrolling and page numbers stay exactly the same.
+  // Built pages are kept a little longer than they are needed, so going back and forth does not rebuild them.
+  const [near, setNear] = useState<Set<string>>(() => new Set(block.pages.slice(0, 3).map((p) => p.id)));
+  useEffect(() => {
+    const host = wrap.current;
+    if (!host || !scale) return;
+    const vh = innerHeight, vw = innerWidth;
+    const want = new Set<string>(), keep = new Set<string>();
+    const check = () => {
+      want.clear(); keep.clear();
+      host.querySelectorAll<HTMLElement>('.page-wrap').forEach((el) => {
+        const r = el.getBoundingClientRect(), id = el.dataset.pageId!;
+        if (r.bottom > -vh * 1.2 && r.top < vh * 2.2 && r.right > -vw && r.left < vw * 2) want.add(id);
+        if (r.bottom > -vh * 3 && r.top < vh * 4) keep.add(id);
+      });
+      setNear((cur) => {
+        let changed = false;
+        const next = new Set<string>();
+        for (const id of cur) if (keep.has(id)) next.add(id); else changed = true;
+        for (const id of want) if (!next.has(id)) { next.add(id); changed = true; }
+        return changed ? next : cur;
+      });
+    };
+    let raf = 0;
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); };
+    check();
+    addEventListener('scroll', onScroll, { capture: true, passive: true });
+    addEventListener('resize', onScroll);
+    addEventListener('ink-relayout', onScroll);
+    return () => { removeEventListener('scroll', onScroll, { capture: true }); removeEventListener('resize', onScroll); removeEventListener('ink-relayout', onScroll); cancelAnimationFrame(raf); };
+  }, [scale, block.pages.length]);
+
   // Measuring tools follow the zoom, so their centimetres always match the sheet.
   useEffect(() => { if (scale > 0) setRuler({ pxPerMm: scale / MM_PER_UNIT }); }, [scale]);
 
@@ -128,11 +161,13 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
         <div className="ink-pages-inner" style={infinite ? undefined : { paddingLeft: bleed.l, paddingRight: bleed.r }}>
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
-              <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
+              {!near.has(p.id) ? (
+                <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
+              ) : <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}
-                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} />
+                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} />}
             </div>
           ))}
         </div>

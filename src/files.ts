@@ -103,7 +103,15 @@ export async function renderPdfRegionNow(hash: string, pageNo: number, canvas: H
   await page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] }).promise;
 }
 
-export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number) {
+/** Free what pdf.js keeps for a page (decoded images, drawing lists) once the page is off screen. */
+export function releasePdfPage(hash: string, pageNo: number) {
+  const p = docs.get(hash);
+  if (!p) return;
+  void p.then((doc) => doc?.getPage(pageNo)).then((pg) => pg?.cleanup()).catch(() => {});
+}
+
+/** onDone runs only when the drawing finished (not when it was cancelled). */
+export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number, onDone?: () => void) {
   let task: { cancel: () => void; promise: Promise<void> } | null = null;
   let cancelled = false;
   (async () => {
@@ -118,7 +126,7 @@ export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvas
     ctx.fillStyle = '#fff';
     ctx.fillRect(-x0 * dpr, -y0 * dpr, vp.width, vp.height); // white only where the PDF page is
     task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
-    try { await task.promise; } catch { /* cancelled */ }
+    try { await task.promise; if (!cancelled) onDone?.(); } catch { /* cancelled */ }
   })();
   return () => { cancelled = true; task?.cancel(); };
 }

@@ -72,5 +72,5 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     );
   }
   const src = it.type === 'sticker' ? stickerSrc(it.sticker) : url;
-  return src ? <img className="item" style={style} src={src} alt="" draggable={false} /> : <div className="item loading" style={style} />;
+  return src ? <img className="item" style={style} src={src} alt="" draggable={false} decoding="async" /> : <div className="item loading" style={style} />;
 }

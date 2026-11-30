@@ -25,7 +25,7 @@ import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from 
 import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
-import { renderPdfRegion } from '../files';
+import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
 import { $t } from '../i18n';
 
@@ -56,6 +56,8 @@ type Active = {
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
 const BUFFER = 200;
+/** Pages up to this many device pixels are drawn whole (≈ an A4 page filling a tablet screen, at full sharpness). */
+const WHOLE_PAGE_PX = 9e6;
 
 /**
  * One handwritten page. Only the part of the page that is on screen (plus a margin) is drawn,
@@ -127,26 +129,65 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return { x0: reg.x0 / s, y0: reg.y0 / s, x1: reg.x1 / s, y1: reg.y1 / s };
   };
 
-  /** The PDF page under the writing (imported PDFs), drawn sharp for the same region as the ink. */
-  const renderBg = () => {
+  /**
+   * The PDF page under the writing (imported PDFs), drawn sharp for the same region as the ink.
+   * It is drawn on a hidden canvas first and shown only when complete: the old picture stays until then
+   * (with the blurry copy of the whole page under it), so pages never flash white while scrolling.
+   * While scrolling fast it waits until the page slows down, instead of starting and dropping drawings.
+   */
+  const bgTimer = useRef(0);
+  const renderBg = (now = false) => {
+    clearTimeout(bgTimer.current);
+    if (now) drawBg(); else bgTimer.current = window.setTimeout(drawBg, 70);
+  };
+  const drawBg = () => {
     const reg = region.current, c = pdf.current, bg = props.current.page.bg;
     cancelPdf.current?.();
     if (!reg || !c || !bg) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr)), h = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
-    c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
-    cancelPdf.current = renderPdfRegion(bg.file, bg.page, c, (props.current.bgWidth ?? props.current.width) * props.current.scale, reg.x0, reg.y0, dpr);
+    const at = { ...reg };
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const stop = renderPdfRegion(bg.file, bg.page, off, (props.current.bgWidth ?? props.current.width) * props.current.scale, at.x0, at.y0, dpr, () => {
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const ctx = c.getContext('2d')!;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(off, 0, 0);
+      c.style.left = `${at.x0}px`; c.style.top = `${at.y0}px`;
+      c.style.width = `${at.x1 - at.x0}px`; c.style.height = `${at.y1 - at.y0}px`;
+      c.style.visibility = '';
+      off.width = 0; off.height = 0;
+    });
+    cancelPdf.current = () => { stop(); off.width = 0; off.height = 0; };
   };
+  /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
+  const freeCanvases = (all = false) => {
+    for (const c of [base.current, live.current, pdf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    liveUsed.current = false;
+    if (pdf.current) pdf.current.style.visibility = 'hidden';
+  };
+  useEffect(() => () => {
+    clearTimeout(bgTimer.current);
+    cancelPdf.current?.();
+    freeCanvases(true);
+    const bg = props.current.page.bg;
+    if (bg) releasePdfPage(bg.file, bg.page);
+  }, []);
 
   const render = (strokes = props.current.page.strokes) => {
     const reg = region.current;
     if (!reg || !base.current) return;
+    // A page with nothing written on it (most slides) needs no ink canvas at all.
+    if (!strokes.length) { if (base.current.width > 0) { base.current.width = 0; base.current.height = 0; base.current.style.width = '0px'; } return; }
     const ctx = place(base.current, reg);
     drawAll(ctx, strokes, props.current.auto, props.current.layers, view());
   };
-  const clearLive = () => { if (region.current && live.current) place(live.current, region.current); };
+  // The canvas for the line being drawn is as big as the screen: it is made only on the page you write on
+  // (first touch), not on every page that scrolls by.
+  const liveUsed = useRef(false);
+  const clearLive = () => { if (region.current && live.current && liveUsed.current) place(live.current, region.current); };
 
   // ---- low-resolution copy of the whole page, under the sharp region ----
   // Shown where the sharp drawing does not reach (while zooming out or scrolling fast), so the
@@ -191,7 +232,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   useEffect(() => () => { clearTimeout(lo.current.timer); lo.current.cancel?.(); }, []);
   /** The copy is hidden where the sharp drawing is (no doubled, darker lines). */
   const clipLo = () => {
-    const w = loWrap.current, reg = region.current;
+    // Only the blurry ink is hidden (it would double the lines); the blurry PDF stays under the sharp one,
+    // which is opaque, so it shows wherever the sharp picture is not ready yet.
+    const w = loInk.current, reg = region.current;
     if (!w) return;
     const W = props.current.width * props.current.scale, H = props.current.height * props.current.scale;
     w.style.clipPath = reg ? `path(evenodd, 'M0 0H${W}V${H}H0Z M${reg.x0} ${reg.y0}V${reg.y1}H${reg.x1}V${reg.y0}Z')` : '';
@@ -202,10 +245,38 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     checkLo();
     if (!sheet.current || active.current || zoomGate.busy) return;
     const v = visible();
-    const empty = v.x1 <= v.x0 || v.y1 <= v.y0;
+    const sr0 = sheet.current.getBoundingClientRect();
+    const dpr0 = Math.min(2, window.devicePixelRatio || 1);
+    const wholeOk = sr0.width * sr0.height * dpr0 * dpr0 <= WHOLE_PAGE_PX;
+    // A page drawn whole is prepared a little before it scrolls in (half a screen), so it never pops in;
+    // it is let go once it is a screen away.
+    const empty = wholeOk
+      ? (region.current
+        ? sr0.bottom < -innerHeight || sr0.top > 2 * innerHeight || sr0.right < -innerWidth || sr0.left > 2 * innerWidth
+        : sr0.bottom < -0.5 * innerHeight || sr0.top > 1.5 * innerHeight || sr0.right < 0 || sr0.left > innerWidth)
+      : v.x1 <= v.x0 || v.y1 <= v.y0;
     const reg = region.current;
     if (empty) {
-      if (reg) { region.current = null; for (const c of [base.current, live.current]) if (c) { c.width = 1; c.height = 1; c.style.width = '0px'; } clipLo(); }
+      if (reg) {
+        region.current = null;
+        clearTimeout(bgTimer.current); cancelPdf.current?.();
+        freeCanvases();
+        clipLo();
+        const bg = props.current.page.bg;
+        if (bg) releasePdfPage(bg.file, bg.page);
+      }
+      return;
+    }
+    // Whole page at once when it is not too big (the usual case at "fit to width"): drawn once, then scrolling
+    // only moves it — no redrawing every few centimetres, which was what made pages and PDFs stutter.
+    const sr = sr0;
+    if (wholeOk) {
+      if (!force && reg && reg.x0 === 0 && reg.y0 === 0 && reg.x1 === sr.width && reg.y1 === sr.height) return;
+      region.current = { x0: 0, y0: 0, x1: sr.width, y1: sr.height };
+      render();
+      renderBg(!reg);
+      clearLive();
+      clipLo();
       return;
     }
     if (!force && reg && v.x0 >= reg.x0 && v.y0 >= reg.y0 && v.x1 <= reg.x1 && v.y1 <= reg.y1) return;
@@ -404,6 +475,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (layer && !layer.visible) { void notify($t("Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.", [layer.name])); return; }
     onActivate();
     if (!region.current) update(true);
+    liveUsed.current = true; // a pen (or drawing finger) is on this page: it needs the drawing canvas
     if (pdfSel) { startTextSel(e); return; }
     const tool: PenTool = currentTool(st);
     const pc = currentCase(st);
