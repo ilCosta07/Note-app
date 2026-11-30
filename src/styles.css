@@ -1270,3 +1270,17 @@ button.shape-label:disabled { cursor: default; }
 .stt-model .stt-pick small { display: block; opacity: 0.7; }
 .stt-words { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .rec-player .rp-sum pre { white-space: pre-wrap; font: inherit; margin: 0 0 6px; }
+
+/* ---- home cards: all the same size, preview + title + tags ---- */
+.grid:not(.as-list) .card { display: flex; flex-direction: column; height: 250px; max-height: none; padding: 8px 8px 10px; }
+.card .np { flex: none; height: 160px; border-radius: 9px; overflow: hidden; background: var(--bg); border: 1px solid var(--border); margin-bottom: 8px; }
+.card .np img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.card .np-text { background: #fff; color: #333; padding: 8px 10px; box-sizing: border-box; }
+.card .np-text span { display: block; font-size: 0.66rem; line-height: 1.35; white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
+.card h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.grid:not(.as-list) .card footer { margin-top: auto; padding: 0 4px; flex-wrap: nowrap; overflow: hidden; }
+.card footer .tag { white-space: nowrap; flex: none; }
+.card .fav-mark, .card .pin-mark { z-index: 1; background: var(--surface); border-radius: 50%; padding: 3px; display: grid; place-items: center; }
+.grid.as-list .card { grid-template-areas: 'title thumb' 'foot thumb'; }
+.grid.as-list .card .np { grid-area: thumb; width: 64px; height: 80px; margin: 0; }
+.grid.as-list .card .np-text span { font-size: 0.4rem; }

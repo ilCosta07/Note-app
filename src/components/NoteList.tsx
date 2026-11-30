@@ -8,7 +8,7 @@ import { SecureSettings } from './SecureView';
 import { Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
-import InkThumb from './InkThumb';
+import NotePreview from './NotePreview';
 import { useSync } from '../sync';
 import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
@@ -303,17 +303,12 @@ const Card = memo(function Card({ note, trash, onOpen: open }: { note: Note; tra
   const onOpen = () => open(note.id);
   const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
   const done = checklists.filter((i) => i.done).length;
-  const preview = noteText(note).split('\n').map((l) => l.trim()).filter(Boolean).join('\n').slice(0, 220);
-  const ink = note.blocks[0]?.type === 'ink';
   return (
     <article className={`card c-${note.color}`} onClick={onOpen}>
       {note.fav && <span className="fav-mark" title={$t("Preferita")}><Star size={14} fill="currentColor" /></span>}
       {note.pinned && <span className="pin-mark" title={$t("Fissata")}><Pin size={14} fill="currentColor" /></span>}
-      {note.title && <h2>{note.title}</h2>}
-      {ink && <InkThumb note={note} />}
-      {preview && <p className={ink ? 'short' : undefined}>{preview}</p>}
-      {!ink && <InkThumb note={note} />}
-      {!note.title && !preview && !hasInk(note) && <p className="muted">{$t("Nota vuota")}</p>}
+      <NotePreview note={note} />
+      <h2>{note.title || <span className="muted">{$t("Senza titolo")}</span>}</h2>
       <footer>
         <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {openMarks(note) > 0 && <span className="mark-badge" title={$t("Promemoria da completare")}><ListTodo size={12} /> {openMarks(note)}</span>}
