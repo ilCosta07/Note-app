@@ -47,7 +47,7 @@ export function snapDrag(id: ShapeId, a: Pt, b: Pt): Pt {
   return b;
 }
 
-type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled' };
+type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled'; headK?: number; quad?: 1 | 2 | 4; waves?: number };
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Points along straight segments (dense enough to stay straight), as x, y, pressure triples. */
@@ -69,9 +69,9 @@ function arc(cx: number, cy: number, rx: number, ry: number, t0: number, t1: num
   return v;
 }
 /** An arrow head at b, coming from a. */
-function head(a: Pt, b: Pt, size: number): Pt[] {
+function head(a: Pt, b: Pt, size: number, k = 1): Pt[] {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const L = Math.max(size * 5, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3));
+  const L = Math.max(size * 3, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3)) * k;
   return [[b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], b, [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)]];
 }
 const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot = -Math.PI / 2): Pt[] =>
@@ -79,9 +79,17 @@ const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot 
 
 /** The strokes for a shape dragged from a to b. */
 export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
+  const parts = makeParts(id, a, b, base);
+  if (parts.length < 2) return parts;
+  // Several pieces (axes, solids, filled arrow heads): one drawing, erased and selected together.
+  const group = Math.random().toString(36).slice(2, 10);
+  return parts.map((x) => ({ ...x, group }));
+}
+function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
   const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const { head: _head, ...plain } = base;
+  const { head: _head, headK: _hk, quad: _q, waves: _w, ...plain } = base;
+  const hk = base.headK ?? 1;
   const st = (sh: Shape, pts: number[], extra: Partial<Stroke> = {}): Stroke => ({ ...plain, pressure: false, shape: sh, pts, ...extra });
   // Figures start upright (rot 0): turning them later shows how far they are from the page's horizontal.
   const poly = (v: Pt[], lock?: Shape['lock'], k?: number): Stroke => { const c = [...v, v[0]]; return st({ kind: 'polygon', v: c, rot: 0, ...(lock ? { lock, k } : {}) }, along(c)); };
@@ -91,10 +99,12 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const path = (v: Pt[]): Stroke => st({ kind: 'path', v: [] }, along(v), { fill: undefined });
   switch (id) {
     case 'line': return [st({ kind: 'line', v: [a, b] }, along([a, b]), { fill: undefined })];
-    case 'arrow': { const hb = head(a, b, base.size); return filled ? [path([a, b]), solidHead(hb)] : [path([a, b, hb[0], b, hb[2]])]; }
+    // Open heads: a line with heads, adjustable like any line (ends, bend points, head size).
+    case 'arrow': { if (!filled) { const sh: Shape = { kind: 'line', v: [a, b], arrow: 1, headK: hk }; return [st(sh, shapePoints(sh), { fill: undefined })]; } const hb = head(a, b, base.size, hk); return [path([a, b]), solidHead(hb)]; }
     case 'darrow': {
-      const hb = head(a, b, base.size), ha = head(b, a, base.size);
-      return filled ? [path([a, b]), solidHead(hb), solidHead(ha)] : [path([ha[0], a, ha[2], a, b, hb[0], b, hb[2]])];
+      if (!filled) { const sh: Shape = { kind: 'line', v: [a, b], arrow: 2, headK: hk }; return [st(sh, shapePoints(sh), { fill: undefined })]; }
+      const hb = head(a, b, base.size, hk), ha = head(b, a, base.size, hk);
+      return [path([a, b]), solidHead(hb), solidHead(ha)];
     }
     case 'rect': return [poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], Math.abs(w - h) < 0.5 ? 'square' : 'rect', 0)];
     case 'ellipse': { const sh: Shape = { kind: 'ellipse', v: [[x0, y0], [x1, y1]] }; return [st(sh, along(arc(cx, cy, w / 2, h / 2, 0, Math.PI * 2, 72)))]; }
@@ -140,16 +150,18 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       return [path([A, B, C, T, A]), path([B, T]), { ...path([A, D, C]), dash: true }, { ...path([D, T]), dash: true }];
     }
     case 'axes': {
-      // x and y axes through the middle, with arrows and small ticks.
-      const X0: Pt = [x0, cy], X1: Pt = [x1, cy], Y0: Pt = [cx, y1], Y1: Pt = [cx, y0];
-      const hx = head(X0, X1, base.size), hy = head(Y0, Y1, base.size);
+      // Axes with arrows and small ticks: all four quadrants, the upper two, or only the first.
+      const q = base.quad ?? 4;
+      const ox = q === 1 ? x0 : cx, oy = q === 4 ? cy : y1;
+      const X0: Pt = [q === 1 ? x0 : x0, oy], X1: Pt = [x1, oy], Y0: Pt = [ox, q === 4 ? y1 : y1], Y1: Pt = [ox, y0];
+      const hx = head(X0, X1, base.size, hk), hy = head(Y0, Y1, base.size, hk);
       const out = [path([X0, X1, hx[0], X1, hx[2]]), path([Y0, Y1, hy[0], Y1, hy[2]])];
       const step = Math.max(10, Math.min(w, h) / 10), t = Math.max(2, base.size * 2);
       const ticks: Pt[][] = [];
-      for (let x = cx + step; x < x1 - step * 0.8; x += step) ticks.push([[x, cy - t], [x, cy + t]]);
-      for (let x = cx - step; x > x0 + step * 0.2; x -= step) ticks.push([[x, cy - t], [x, cy + t]]);
-      for (let y = cy - step; y > y0 + step * 0.8; y -= step) ticks.push([[cx - t, y], [cx + t, y]]);
-      for (let y = cy + step; y < y1 - step * 0.2; y += step) ticks.push([[cx - t, y], [cx + t, y]]);
+      for (let x = ox + step; x < x1 - step * 0.8; x += step) ticks.push([[x, oy - t], [x, oy + t]]);
+      for (let x = ox - step; x > x0 + step * 0.2; x -= step) ticks.push([[x, oy - t], [x, oy + t]]);
+      for (let y = oy - step; y > y0 + step * 0.8; y -= step) ticks.push([[ox - t, y], [ox + t, y]]);
+      for (let y = oy + step; y < y1 - step * 0.2; y += step) ticks.push([[ox - t, y], [ox + t, y]]);
       return [...out, ...ticks.map((v) => ({ ...path(v), size: base.size * 0.7 }))];
     }
     case 'parabola': {
@@ -161,7 +173,8 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
     }
     case 'wave': {
       const v: Pt[] = [];
-      for (let i = 0; i <= 96; i++) { const u = i / 96; v.push([x0 + u * w, cy - (Math.sin(u * Math.PI * 4) * h) / 2]); }
+      const n = Math.max(0.5, base.waves ?? 2), steps = Math.max(48, Math.round(48 * n));
+      for (let i = 0; i <= steps; i++) { const u = i / steps; v.push([x0 + u * w, cy - (Math.sin(u * Math.PI * 2 * n) * h) / 2]); }
       return [path(v)];
     }
   }
@@ -209,75 +222,64 @@ const center = (s: Stroke): Pt => {
 };
 
 /**
- * A new dash (or dot) continues the row when it has the same pen, lies on the same line and follows the previous
- * one at a gap like the others. Returns the row (3 or more) as one straight dashed or dotted line with the same
- * rhythm, or null.
+ * A new dash or dot continues the row when it has the same pen, lies on the same line and follows the previous
+ * mark at a gap like the others. A row of 3 or more becomes one straight line: dashed, dotted, or dash-dot when
+ * dashes and dots alternate. The rhythm is fixed by the first marks (later ones only make the line longer, the
+ * last dash may come out shorter); dots and line are as thick as the pen.
  */
 export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke | null {
   const fresh = () => { chain.strokes = [d]; chain.merged = null; chain.pat = undefined; chain.last = now; return null; };
   const dot = isDot(d);
   if (!dot && !isDash(d)) { chain.strokes = []; chain.merged = null; chain.pat = undefined; return null; }
   const first = chain.strokes[0], prev = chain.strokes[chain.strokes.length - 1];
-  if (!first || now - chain.last > (chain.merged ? 60000 : 4000) || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01 || isDot(first) !== dot) return fresh();
+  if (!first || now - chain.last > (chain.merged ? 60000 : 4000) || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01) return fresh();
+  // Each mark as a piece of the line: a dash from start to end, a dot as a single point.
+  const seg = (s: Stroke) => (isDot(s) ? { a: center(s), b: center(s), dot: true } : { ...chord(s), dot: false });
   const tol = Math.max(3, d.size * 3);
-  if (dot) {
-    // Dots: the line goes through their centres; spacing like the others.
-    const cs = chain.strokes.map(center), c = center(d), last = cs[cs.length - 1];
-    const step = Math.hypot(c[0] - last[0], c[1] - last[1]);
-    if (step < Math.max(2, d.size * 1.5) || step > Math.max(40, d.size * 14)) return fresh();
-    if (cs.length >= 2) {
-      const A = cs[0], B = last, L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L;
-      const off = Math.abs((c[0] - A[0]) * uy - (c[1] - A[1]) * ux), along = (c[0] - A[0]) * ux + (c[1] - A[1]) * uy;
-      const avg = L / (cs.length - 1);
-      if (off > tol || along < L + avg * 0.4 || along > L + avg * 2.5) return fresh();
-    }
-    chain.strokes.push(d); chain.last = now;
-    if (chain.strokes.length < 3) return null;
-    const all = chain.strokes.map(center), A = all[0], Z0 = all[all.length - 1];
-    const L0 = Math.hypot(Z0[0] - A[0], Z0[1] - A[1]);
-    // The spacing is fixed by the first dots; later dots only make the row longer.
-    chain.pat ??= [0.001, Math.round((L0 / (all.length - 1)) * 100) / 100];
-    const gap = chain.pat[1];
-    // The row ends on the last whole step reached (the dots stay evenly spaced).
-    const steps = Math.max(1, Math.round(L0 / gap)), L = steps * gap;
-    const Z: Pt = [A[0] + ((Z0[0] - A[0]) / (L0 || 1)) * L, A[1] + ((Z0[1] - A[1]) / (L0 || 1)) * L];
-    const pts: number[] = [];
-    for (let i = 0; i <= 8; i++) pts.push(Math.round((A[0] + ((Z[0] - A[0]) * i) / 8) * 100) / 100, Math.round((A[1] + ((Z[1] - A[1]) * i) / 8) * 100) / 100, 0.5);
-    const { pts: _p, ...rest } = first;
-    // The dots keep their real size: as thick as the marks were wide (at least the pen's size).
-    const marks = chain.strokes.map((s) => { let x0 = Infinity, x1 = -Infinity; for (let i = 0; i < s.pts.length; i += 3) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); } return x1 - x0; });
-    const size = Math.max(first.size, marks.reduce((x, y) => x + y, 0) / marks.length + first.size * 0.5);
-    return { ...rest, size: Math.round(size * 100) / 100, pressure: false, pts, shape: { kind: 'line', v: [A, Z] }, dash: 'dot', dashPat: [0.001, Math.round(gap * 100) / 100] };
-  }
-  // Line through the row so far (or through the first dash), in the drawing direction.
-  const A = chord(first).a, B = chain.strokes.length > 1 ? chord(prev).b : chord(first).b;
+  const m = seg(d), p = seg(prev), f = seg(first);
+  // Direction of the row: through the marks so far (or from the only mark towards the new one).
+  let A: Pt = f.a, B: Pt = chain.strokes.length > 1 ? p.b : f.dot ? m.a : f.b;
+  if (chain.strokes.length === 1 && f.dot) A = f.a;
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
   if (L < 1) return fresh();
   const ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L;
-  const { a, b } = chord(d);
-  const off = (p: Pt) => Math.abs((p[0] - A[0]) * uy - (p[1] - A[1]) * ux);
-  const along = (p: Pt) => (p[0] - A[0]) * ux + (p[1] - A[1]) * uy;
-  const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const sameDir = ((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) / dl > Math.cos((14 * Math.PI) / 180);
-  const gap = along(a) - along(chord(prev).b);
-  const lens = chain.strokes.map((s) => { const c = chord(s); return Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]); });
-  const avg = lens.reduce((x, y) => x + y, 0) / lens.length;
-  if (!sameDir || off(a) > tol || off(b) > tol || gap < 0.5 || gap > Math.max(avg, dl) * 3) return fresh();
+  const off = (q: Pt) => Math.abs((q[0] - A[0]) * uy - (q[1] - A[1]) * ux);
+  const along = (q: Pt) => (q[0] - A[0]) * ux + (q[1] - A[1]) * uy;
+  if (!m.dot) {
+    const dl = Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1]);
+    // A dash may be drawn either way: put it in the row's direction.
+    const dir = ((m.b[0] - m.a[0]) * ux + (m.b[1] - m.a[1]) * uy) / dl;
+    if (Math.abs(dir) < Math.cos((14 * Math.PI) / 180)) return fresh();
+    if (dir < 0) { const t = m.a; m.a = m.b; m.b = t; }
+  }
+  const gap = along(m.a) - along(p.b);
+  const lens = chain.strokes.map(seg).map((x) => Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]));
+  const unit = Math.max(Math.max(...lens, Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1])), d.size * 4, 6);
+  if (off(m.a) > tol || off(m.b) > tol || gap < 0.5 || gap > Math.max(unit * 3, 40)) return fresh();
   chain.strokes.push(d); chain.last = now;
   if (chain.strokes.length < 3) return null;
-  // The tidy line: from the first dash's start to the last dash's end, average dash and gap.
-  const all = chain.strokes.map(chord);
-  const ls = all.map((c) => Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]));
-  const gaps = all.slice(1).map((c, i) => Math.max(0.5, along(c.a) - along(all[i].b)));
-  // Dash and gap are fixed by the first dashes; later ones only make the line longer (the last dash may be shorter).
-  chain.pat ??= [Math.round((ls.reduce((x, y) => x + y, 0) / ls.length) * 100) / 100, Math.round((gaps.reduce((x, y) => x + y, 0) / gaps.length) * 100) / 100];
-  const [dash, gp] = chain.pat;
-  const end = along(all[all.length - 1].b);
-  const P: Pt = [A[0], A[1]], Q: Pt = [A[0] + ux * end, A[1] + uy * end];
+  const all = chain.strokes.map(seg);
+  // Keep each mark's direction along the row.
+  for (const x of all) if (!x.dot && along(x.b) < along(x.a)) { const t = x.a; x.a = x.b; x.b = t; }
+  const dots = all.filter((x) => x.dot).length;
+  const kind: 'dot' | 'dash' | 'dashdot' = dots === all.length ? 'dot' : dots === 0 ? 'dash' : 'dashdot';
+  // A mixed row must alternate (no two dashes or dots side by side once both appear).
+  if (kind === 'dashdot' && all.some((x, i) => i > 0 && x.dot === all[i - 1].dot)) { chain.strokes = [d]; chain.merged = null; chain.pat = undefined; return null; }
+  const gaps = all.slice(1).map((x, i) => Math.max(0.5, along(x.a) - along(all[i].b)));
+  const avg = (v: number[]) => v.reduce((x, y) => x + y, 0) / Math.max(1, v.length);
+  const dashLens = all.filter((x) => !x.dot).map((x) => Math.hypot(x.b[0] - x.a[0], x.b[1] - x.a[1]));
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  if (!chain.pat) {
+    if (kind === 'dot') chain.pat = [0.001, r2(avg(gaps))];
+    else if (kind === 'dash') chain.pat = [r2(avg(dashLens)), r2(avg(gaps))];
+    else chain.pat = [r2(avg(dashLens)), r2(avg(gaps)), 0.001, r2(avg(gaps))];
+  }
+  const start = all[0].a, endAlong = along(all[all.length - 1].b);
+  const P: Pt = [start[0], start[1]], Q: Pt = [A[0] + ux * endAlong, A[1] + uy * endAlong];
   const pts: number[] = [];
-  for (let i = 0; i <= 8; i++) pts.push(Math.round((P[0] + ((Q[0] - P[0]) * i) / 8) * 100) / 100, Math.round((P[1] + ((Q[1] - P[1]) * i) / 8) * 100) / 100, 0.5);
+  for (let i = 0; i <= 8; i++) pts.push(r2(P[0] + ((Q[0] - P[0]) * i) / 8), r2(P[1] + ((Q[1] - P[1]) * i) / 8), 0.5);
   const { pts: _p, ...rest } = first;
-  return { ...rest, pressure: false, pts, shape: { kind: 'line', v: [P, Q] }, dashPat: [Math.round(dash * 100) / 100, Math.round(gp * 100) / 100] };
+  return { ...rest, pressure: false, pts, shape: { kind: 'line', v: [P, Q] }, cap: 'round', ...(kind === 'dot' ? { dash: 'dot' as const } : kind === 'dashdot' ? { dash: 'dashdot' as const } : {}), dashPat: chain.pat };
 }
 
 // ---- gestures with the pen ----

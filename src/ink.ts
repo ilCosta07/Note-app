@@ -25,6 +25,8 @@ export interface Stroke {
   layer?: string;
   /** For recognised shapes: the geometry, so corners and angles can be edited later. */
   shape?: import('./geometry').Shape;
+  /** Strokes of one drawing (e.g. cartesian axes): erased and selected together. */
+  group?: string;
   /** 0–1, missing = the tool's normal look. */
   opacity?: number;
   /** Highlighter tip: 'flat' (chisel, straight ends, the default) or 'round'. */
@@ -114,10 +116,17 @@ export interface PenTool {
   cap?: 'flat' | 'round';
   /** Shapes tool: which shape, filled or not, line type, arrow heads. */
   shape?: import('./shapes').ShapeId;
-  fill?: boolean;
+  /** Filling of closed shapes: light (true) or solid. */
+  fill?: boolean | 'solid';
   /** Line type, for shapes and for every pen. */
   dash?: LineType;
   head?: 'open' | 'filled';
+  /** Arrow heads: size (1 = normal). */
+  headK?: number;
+  /** Cartesian axes: how many quadrants. */
+  quad?: 1 | 2 | 4;
+  /** Sine wave: how many waves. */
+  waves?: number;
 }
 
 let tiltSeen = (() => { try { return localStorage.getItem('tiltSeen') === '1'; } catch { return false; } })();

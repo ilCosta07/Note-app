@@ -685,12 +685,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const mine = (s: Stroke) => strokeLayer(s) === layer || (layer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
     let changed = false;
     let left: Stroke[];
+    // A drawing made of several pieces (axes, solids…) goes away whole, with either eraser.
+    const groups = new Set(a.strokes.filter((s) => s.group && mine(s) && strokeHit(s, x, y, r)).map((s) => s.group!));
     if (a.eraseMode === 'stroke') {
-      left = a.strokes.filter((s) => !mine(s) || !strokeHit(s, x, y, r));
+      left = a.strokes.filter((s) => !mine(s) || (!strokeHit(s, x, y, r) && !(s.group && groups.has(s.group))));
       changed = left.length !== a.strokes.length;
     } else {
       left = [];
       for (const s of a.strokes) {
+        if (s.group && groups.has(s.group)) { changed = true; continue; }
         const pieces = mine(s) ? eraseArea(s, x, y, r) : null;
         if (pieces) { changed = true; left.push(...pieces); a.split = a.split ?? new Map(); a.split.set(s, pieces); } else left.push(s);
       }
@@ -778,10 +781,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     const base: Stroke = {
       tool: 'pen', color: tool.color, size: Math.round(toolUnits(tool, props.current.scale) * 1000) / 1000, pressure: false, pts: [],
-      ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: true } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
+      ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: tool.fill } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
       ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
     };
-    return makeShape(id, poly[0], b, { ...base, head: tool.head });
+    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves });
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
@@ -831,7 +834,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!loop) return;
     const poly: Pt[] = []; for (let i = 0; i < loop.pts.length; i += 3) poly.push([loop.pts[i], loop.pts[i + 1]]);
     const partial = getLassoMode() === 'partial';
-    const strokes = pg.strokes.filter((s) => s !== loop && mineLayer(s) && strokeInLasso(s, poly, partial));
+    const strokes = withGroups(pg.strokes.filter((s) => s !== loop && mineLayer(s) && strokeInLasso(s, poly, partial)));
     const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
     if (!strokes.length && !items.length && !pg.bg) return;
     // The circle was only a way to select: it goes away.
@@ -843,6 +846,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
 
   // ---- selection ----
+  /** A drawing made of several pieces is selected whole. */
+  const withGroups = (strokes: Stroke[]) => {
+    const g = new Set(strokes.filter((s) => s.group).map((s) => s.group!));
+    if (!g.size) return strokes;
+    const sel = new Set(strokes);
+    return props.current.page.strokes.filter((s) => sel.has(s) || (s.group && g.has(s.group)));
+  };
   const mineLayer = (s: Stroke) => strokeLayer(s) === props.current.activeLayer || (props.current.activeLayer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
   const finishLasso = (poly: Pt[]) => {
     const pg = props.current.page;
@@ -872,13 +882,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (bx1 < area.x0 - r || bx0 > area.x1 + r || by1 < area.y0 - r || by0 > area.y1 + r) return false;
         return pts.some(([x, y]) => x >= bx0 - r && x <= bx1 + r && y >= by0 - r && y <= by1 + r && strokeHit(s, x, y, r));
       });
+      const grouped = withGroups(strokes); strokes.splice(0, strokes.length, ...grouped);
       const items = (pg.items ?? []).filter((it) => pts.some(([x, y]) => x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h));
       if (strokes.length || items.length) setSel({ strokes, items, area: boxOf(strokes, items.map((it) => ({ x0: it.x, y0: it.y, x1: it.x + it.w, y1: it.y + it.h }))) ?? area });
       else toast($t("Passa sopra a ciò che vuoi selezionare, o fai un giro attorno"));
       return;
     }
     const partial = getLassoMode() === 'partial';
-    const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly, partial));
+    const strokes = withGroups(pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly, partial)));
     const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
     // On an imported PDF an empty area can be selected too, to read its text.
     if (strokes.length || items.length || pg.bg) setSel({ strokes, items, area });

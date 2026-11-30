@@ -150,6 +150,8 @@ export interface Shape {
   k?: number;
   /** A line with a head at its end (1) or at both ends (2). */
   arrow?: 1 | 2;
+  /** Size of the arrow heads (1 = normal). */
+  headK?: number;
 }
 export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square';
 
@@ -292,6 +294,17 @@ export function shapePoints(sh: Shape): number[] {
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2;
     const co = Math.cos(sh.rot ?? 0), si = Math.sin(sh.rot ?? 0);
     for (let i = 0; i <= 72; i++) { const t = (i / 72) * Math.PI * 2, ex = rx * Math.cos(t), ey = ry * Math.sin(t); add(cx + ex * co - ey * si, cy + ex * si + ey * co); }
+  } else if (sh.kind === 'line' && (sh.v.length > 2 || sh.arrow)) {
+    // A line through bend points (a smooth curve), with its arrow heads.
+    const c = sh.v.length > 2 ? spline(sh.v) : sh.v;
+    if (sh.arrow === 2) heads(c[1], c[0], sh, add, true);
+    for (let i = 0; i < c.length - 1; i++) {
+      const [ax, ay] = c[i], [bx, by] = c[i + 1];
+      const n = sh.v.length > 2 ? 1 : 8;
+      for (let k = 0; k < n; k++) add(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n);
+    }
+    add(c[c.length - 1][0], c[c.length - 1][1]);
+    if (sh.arrow) heads(c[c.length - 2], c[c.length - 1], sh, add, false);
   } else {
     // Straight sides: extra points on each side keep the line straight after smoothing.
     for (let i = 0; i < sh.v.length - 1; i++) {
@@ -300,17 +313,33 @@ export function shapePoints(sh: Shape): number[] {
     }
     const last = sh.v[sh.v.length - 1];
     add(last[0], last[1]);
-    if (sh.kind === 'line' && sh.arrow) {
-      // The head: from the tip back along each barb (and the other end too for a double arrow).
-      const barbs = (a: Pt, b: Pt) => {
-        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.max(8, Math.min(26, dist(a, b) * 0.3));
-        const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
-        for (const q of [h1, b, h2]) add(q[0], q[1]);
-      };
-      barbs(sh.v[0], sh.v[1]);
-      if (sh.arrow === 2) { add(sh.v[1][0], sh.v[1][1]); for (let k = 7; k >= 0; k--) add(sh.v[0][0] + ((sh.v[1][0] - sh.v[0][0]) * k) / 8, sh.v[0][1] + ((sh.v[1][1] - sh.v[0][1]) * k) / 8); barbs(sh.v[1], sh.v[0]); }
+  }
+  return out;
+}
+
+/** Arrow head at b, coming from a: tip → barb, back to the tip, → the other barb (then back to the tip). */
+function heads(a: Pt, b: Pt, sh: Shape, add: (x: number, y: number) => void, atStart: boolean) {
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
+  const L = Math.max(5, Math.min(26, Math.max(8, len * 0.3))) * (sh.headK ?? 1);
+  const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
+  const seq = atStart ? [h1, b, h2, b] : [b, h1, b, h2];
+  for (const q of seq) add(q[0], q[1]);
+}
+/** A smooth curve through the points (Catmull-Rom). */
+export function spline(v: Pt[], per = 14): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < v.length - 1; i++) {
+    const p0 = v[Math.max(0, i - 1)], p1 = v[i], p2 = v[i + 1], p3 = v[Math.min(v.length - 1, i + 2)];
+    for (let k = 0; k < per; k++) {
+      const t = k / per, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+      ]);
     }
   }
+  out.push(v[v.length - 1]);
   return out;
 }
 

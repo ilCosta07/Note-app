@@ -539,16 +539,36 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
           </div>
         </div>
       ))}
-      {closed && (
-        <label className="opt"><span className="opt-l"><span>{$t("Riempita")}</span></span>
-          <input type="checkbox" className="switch" checked={!!tool.fill} onChange={(e) => set({ fill: e.target.checked })} /></label>
-      )}
+      {closed && <>
+        <p className="set-sub">{$t("Riempimento")}</p>
+        <div className="seg full">
+          <button className={!tool.fill ? 'on' : ''} onClick={() => set({ fill: false })}>{$t("Nessuno")}</button>
+          <button className={tool.fill === true ? 'on' : ''} onClick={() => set({ fill: true })}>{$t("Leggero")}</button>
+          <button className={tool.fill === 'solid' ? 'on' : ''} onClick={() => set({ fill: 'solid' })}>{$t("Pieno")}</button>
+        </div>
+      </>}
+      {cur === 'axes' && <>
+        <p className="set-sub">{$t("Quadranti")}</p>
+        <div className="seg full">
+          {([1, 2, 4] as const).map((q) => <button key={q} className={(tool.quad ?? 4) === q ? 'on' : ''} onClick={() => set({ quad: q })}>{q === 1 ? $t("1 (solo positivi)") : q === 2 ? $t("2 (sopra)") : $t("4 (tutti)")}</button>)}
+        </div>
+      </>}
+      {cur === 'wave' && <>
+        <p className="set-sub">{$t("Onde: {0}", [String(tool.waves ?? 2).replace('.', ',')])}</p>
+        <input type="range" min={0.5} max={8} step={0.5} value={tool.waves ?? 2} onChange={(e) => set({ waves: Number(e.target.value) })} aria-label={$t("Numero di onde")} />
+      </>}
       <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />
       {(cur === 'arrow' || cur === 'darrow') && <>
         <p className="set-sub">{$t("Punta della freccia")}</p>
         <div className="seg full">
           <button className={tool.head !== 'filled' ? 'on' : ''} onClick={() => set({ head: 'open' })}>{$t("Aperta")}</button>
           <button className={tool.head === 'filled' ? 'on' : ''} onClick={() => set({ head: 'filled' })}>{$t("Piena")}</button>
+        </div>
+      </>}
+      {(cur === 'arrow' || cur === 'darrow' || cur === 'axes') && <>
+        <p className="set-sub">{$t("Grandezza della punta")}</p>
+        <div className="seg full">
+          {[[0.5, $t("Piccola")], [0.75, $t("Media")], [1, $t("Grande")]].map(([k, l]) => <button key={String(k)} className={(tool.headK ?? 0.75) === k ? 'on' : ''} onClick={() => set({ headK: k as number })}>{l}</button>)}
         </div>
       </>}
     </div>

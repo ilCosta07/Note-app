@@ -462,6 +462,7 @@ function ShapeHelpCard() {
       {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
       {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}
       {row('circleSelect', $t("Cerchia e tocca per selezionare"), $t("Fai un giro con la penna attorno a qualcosa, poi tocca il cerchio con il dito: diventa una selezione come col lazo"))}
+      {row('measures', $t("Misure di lati e angoli"), $t("Mostra lunghezze e ampiezze sulla forma che stai modificando (si accende anche dalla forma)"))}
       {row('arrows', $t("Riconosci le frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
       {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
     </Card>
