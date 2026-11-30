@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { apply, boxOf, dragLocked, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
+import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
 import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
@@ -220,12 +220,14 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
     } else {
       let a = Math.atan2(p[1] - d.c[1], p[0] - d.c[0]) - d.a0;
       let n = rotateShape(d.base, a, d.c);
-      const off = offHorizon(shapeOrientation(n));
+      // Any side (not only the longest) snaps to the page's horizontal or vertical.
+      const off = alignOff(n);
       const aligned = horizon && Math.abs(off) < (3 * Math.PI) / 180;
       if (aligned) { a -= off; n = rotateShape(d.base, a, d.c); }
-      let deg = ((shapeOrientation(n) * 180) / Math.PI) % 180;
-      if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
-      setTurn({ deg: aligned ? Math.round(deg / 90) * 90 : deg, aligned: aligned || Math.abs(offHorizon(shapeOrientation(n))) < 0.002 });
+      // The angle shown is how much the shape has turned since the handle was taken.
+      let deg = (a * 180) / Math.PI % 360;
+      if (deg > 180) deg -= 360; if (deg <= -180) deg += 360;
+      setTurn({ deg, aligned: aligned || Math.abs(alignOff(n)) < 0.002 });
       setSh(n); onPreview(withShape(n));
     }
   };
@@ -304,8 +306,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
           </span>
         )}
         <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
-        <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando si aggancia all’orizzontale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
+        <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando, un lato qualsiasi si aggancia all’orizzontale o alla verticale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
         {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}
+        <button onClick={() => { const n = flipShape(sh, 'h'); setSh(n); onCommit(withShape(n)); }} title={$t("Specchia da sinistra a destra")} aria-label={$t("Specchia da sinistra a destra")}><FlipHorizontal2 size={14} /></button>
+        <button onClick={() => { const n = flipShape(sh, 'v'); setSh(n); onCommit(withShape(n)); }} title={$t("Specchia dall’alto in basso")} aria-label={$t("Specchia dall’alto in basso")}><FlipVertical2 size={14} /></button>
         <button className="done" onClick={onClose}>{$t("Fine")}</button>
       </div>
     </div>

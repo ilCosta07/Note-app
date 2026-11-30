@@ -55,7 +55,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number;
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number;
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -460,8 +460,23 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!g.box || now - g.last > 60000 || !near) { g.strokes = []; g.box = null; }
     g.strokes.push(st); g.last = now;
     g.box = g.box ? { x0: Math.min(g.box.x0, sb.x0), y0: Math.min(g.box.y0, sb.y0), x1: Math.max(g.box.x1, sb.x1), y1: Math.max(g.box.y1, sb.y1) } : sb;
+    scheduleSpot();
+  };
+  /** Only what is still on the page counts: erased strokes leave the line being written. */
+  const liveBurst = () => {
+    const g = burst.current;
+    const on = new Set(props.current.page.strokes);
+    g.strokes = g.strokes.filter((x) => on.has(x));
+    if (!g.strokes.length) { g.box = null; return g; }
+    const bs = g.strokes.map(strokeBox);
+    g.box = { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) };
+    return g;
+  };
+  const scheduleSpot = () => {
+    const g = burst.current;
     clearTimeout(g.timer);
     g.timer = window.setTimeout(async () => {
+      liveBurst();
       const strokes = [...g.strokes], box = g.box;
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
@@ -474,13 +489,31 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       } catch { /* recognition unavailable: nothing to show */ }
     }, 1500);
   };
+  /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */
+  const afterErase = (pieces: Map<Stroke, Stroke[]>) => {
+    const g = burst.current;
+    for (const [from, to] of pieces) {
+      const t = recentAt.current.get(from);
+      if (t !== undefined) to.forEach((x) => recentAt.current.set(x, t));
+      const i = g.strokes.indexOf(from);
+      if (i >= 0) g.strokes.splice(i, 1, ...to);
+    }
+    setSpot(null);
+    if (g.strokes.length && hwAvailable() && getMathSpot()) scheduleSpot();
+  };
   useEffect(() => () => { clearTimeout(burst.current.timer); clearTimeout(spotTimer.current); }, []);
   const solveSpot = async () => {
     const sp = spot;
     if (!sp) return;
     setSpot(null);
-    const image = await capture(sp.strokes, sp.box);
-    dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: sp.text } }));
+    // Only what is still on the page (something may have been erased meanwhile).
+    const on = new Set(props.current.page.strokes);
+    const strokes = sp.strokes.filter((x) => on.has(x));
+    if (!strokes.length) return;
+    const bs = strokes.map(strokeBox);
+    const image = await capture(strokes, { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) });
+    const text = strokes.length === sp.strokes.length ? sp.text : await recognizeStrokes(strokes).catch(() => sp.text);
+    dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
   };
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
@@ -567,6 +600,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     onActivate();
     if (!region.current) update(true);
     liveUsed.current = true; // a pen (or drawing finger) is on this page: it needs the drawing canvas
+    // Writing, erasing or starting a new loop outside the selection ends it (inside, the selection box takes the touch).
+    if (sel) setSel(null);
     if (pdfSel) { startTextSel(e); return; }
     const tool: PenTool = currentTool(st);
     const pc = currentCase(st);
@@ -617,7 +652,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const edge = rulerEdge(e.clientX, e.clientY);
       if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
       setRuler({ pxPerMm: sc / (210 / 800) });
-      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
       // Draw and hold the pen still: the line becomes a neat shape.
       if (!edge && tool.kind !== 'highlighter' && tool.kind !== 'tape') a.hold = window.setInterval(() => {
@@ -657,7 +692,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       left = [];
       for (const s of a.strokes) {
         const pieces = mine(s) ? eraseArea(s, x, y, r) : null;
-        if (pieces) { changed = true; left.push(...pieces); } else left.push(s);
+        if (pieces) { changed = true; left.push(...pieces); a.split = a.split ?? new Map(); a.split.set(s, pieces); } else left.push(s);
       }
     }
     if (changed) { a.strokes = left; render(left); }
@@ -918,11 +953,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => removeEventListener('ink-insert', onIns);
   }, []);
 
+  /** The figure or line under a point (of the layer being written on), to adjust it again. */
+  const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const ft = fingerTap.current;
     if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) circleTap(e); }
+      // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -933,6 +971,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.mode === 'text') { setTsel((t) => (t ? { ...t, done: true } : t)); return; }
     if (a.mode === 'shape') {
       clearLive();
+      const [[sx0, sy0], [sx1, sy1]] = a.poly!;
+      if (Math.hypot(sx1 - sx0, sy1 - sy0) < 6 / props.current.scale) {
+        const hit = shapeAt(sx0, sy0);
+        if (hit) { setShapeEdit(hit); return; } // tapping a figure opens it again instead of adding one
+      }
       const add = shapeStrokes(a.poly!, true);
       const pg0 = props.current.page;
       if (add.length) {
@@ -946,6 +989,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     clearLive();
     const pg = props.current.page;
+    // A short tap with the pen on a figure or line: it can be adjusted again (no dot is left).
+    if (a.mode === 'draw' && !a.shaped && a.stroke) {
+      const p = a.stroke.pts;
+      let ext = 0; for (let i = 3; i < p.length; i += 3) ext = Math.max(ext, Math.hypot(p[i] - p[0], p[i + 1] - p[1]));
+      if (ext < 4 / props.current.scale && performance.now() - (a.t0 ?? 0) < 400) {
+        const hit = shapeAt(p[0], p[1]);
+        if (hit) { render(); setShapeEdit(hit); return; }
+      }
+    }
     if (a.mode === 'draw') {
       // With stabilisation the line lags behind the pen: finish it exactly where the pen lifted.
       const { x, y } = toPage(e);
@@ -953,7 +1005,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!a.shaped && !a.edge && (getTools().stabilize ?? 0) > 0 && Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > 0.5) p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, p[p.length - 1]);
     }
     if (a.mode === 'erase') {
-      if (a.strokes !== a.before) onChange({ ...pg, strokes: a.strokes }, a.before);
+      if (a.strokes !== a.before) { onChange({ ...pg, strokes: a.strokes }, a.before); afterErase(a.split ?? new Map()); }
       return;
     }
     let maxY = 0;
@@ -963,7 +1015,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.mode === 'draw' && !a.shaped && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') {
       if (getShapePref('scribble') && isScribble(a.stroke!)) {
         const gone = new Set(scribbled(a.stroke!, pg.strokes.filter(mineLayer)));
-        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; return; }
+        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); return; }
       }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);

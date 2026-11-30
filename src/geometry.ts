@@ -103,6 +103,26 @@ export function offHorizon(a: number) {
   return r > q / 2 ? r - q : r;
 }
 
+/** Signed distance (radians) of the side closest to the page's horizontal or vertical: every side counts. */
+export function alignOff(sh: Shape): number {
+  if (sh.kind === 'ellipse') return offHorizon(sh.rot ?? 0);
+  let best = offHorizon(shapeOrientation(sh));
+  for (let i = 0; i < sh.v.length - 1; i++) {
+    const [ax, ay] = sh.v[i], [bx, by] = sh.v[i + 1];
+    if (Math.hypot(bx - ax, by - ay) < 1e-6) continue;
+    const o = offHorizon(Math.atan2(by - ay, bx - ax));
+    if (Math.abs(o) < Math.abs(best)) best = o;
+  }
+  return best;
+}
+/** The shape mirrored left-right ('h') or upside-down ('v') around its centre. */
+export function flipShape(sh: Shape, axis: 'h' | 'v'): Shape {
+  const [cx, cy] = shapeCenter(sh);
+  const rot = sh.rot === undefined ? undefined : axis === 'h' ? Math.PI - sh.rot : -sh.rot;
+  if (sh.kind === 'ellipse') return { ...sh, rot: sh.rot === undefined ? undefined : -sh.rot };
+  return { ...sh, rot, v: sh.v.map(([x, y]) => (axis === 'h' ? [2 * cx - x, y] : [x, 2 * cy - y]) as Pt) };
+}
+
 // ---- shape recognition ----
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function segDist(p: Pt, a: Pt, b: Pt) {
