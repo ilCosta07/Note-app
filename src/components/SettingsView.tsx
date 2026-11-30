@@ -27,6 +27,7 @@ import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
+import { getMathSpot, setMathSpot } from '../mathspot';
 import { $t, $tx, locale } from '../i18n';
 
 const SECTIONS = [
@@ -397,12 +398,13 @@ function AlphabetsCard() {
 function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
+  const [spot, setSpot] = useState(getMathSpot);
   if (st.state === 'off') return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}</Card>
   );
   return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
-      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : `Pronto${st.done ? $t(' · {0} note lette', [st.done]) : ''}`}</p>
+      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : $t("Pronto") + (st.done ? $t(' · {0} note lette', [st.done]) : '')}</p>
       <Opt label={$t("Prova il riconoscimento")}>
         <button className="btn" onClick={async () => { setTest($t("Provo… (la prima volta scarica il riconoscitore)")); try { const t = await testHw(); setTest(t ? $t("Funziona: ho letto “{0}”", [t]) : $t("Il riconoscitore risponde, ma non ha letto niente")); } catch (e) { setTest($t("Non funziona: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Prova")}</button>
       </Opt>
@@ -410,6 +412,10 @@ function HwCard() {
       <Opt label={$t("Rileggi tutte le note scritte a mano")}>
         <button className="btn" onClick={() => { void rereadAllHw(); setTest($t("Rileggo tutte le note in sottofondo: puoi continuare a usare l’app.")); }}>{$t("Rileggi")}</button>
       </Opt>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
+        <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
+      </label>
     </Card>
   );
 }

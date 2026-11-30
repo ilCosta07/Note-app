@@ -6,7 +6,9 @@ import { getPdf } from './files';
 import { $t, currentLang } from './i18n';
 
 const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string }): Promise<{ text: string }> }>('Handwriting');
-export const hwAvailable = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting');
+// Only in test builds (vite --mode test): a fake recogniser, so the browser tests can exercise what depends on it.
+const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n: number) => string }).__hwMock : undefined;
+export const hwAvailable = () => !!hwMock || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting'));
 
 /** Group strokes into lines of writing (top to bottom), each line left to right. */
 function lines(strokes: Stroke[]) {
@@ -29,6 +31,7 @@ function lines(strokes: Stroke[]) {
 const hwLang = () => ({ 'zh-Hans': 'zh-Hani-CN', 'zh-Hant': 'zh-Hani-TW', 'es-419': 'es', 'pt-BR': 'pt-BR', fil: 'fil' } as Record<string, string>)[currentLang()] ?? currentLang().split('-')[0];
 export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Promise<string> {
   if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
+  if (hwMock) return hwMock(strokes.length);
   const out: string[] = [];
   for (const line of lines(strokes)) {
     let t = 0;

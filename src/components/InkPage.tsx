@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { zoomGate } from '../zoom';
 import type { InkPage as InkPageT } from '../db';
 import {
-  currentCase, currentTool, drawAll, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
+  currentCase, currentTool, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
@@ -10,6 +10,8 @@ import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { getMathSpot, looksLikeMath } from '../mathspot';
+import { Calculator } from 'lucide-react';
 import { textSelOn, useTextSel } from '../textsel';
 import TextMarkBar, { type MarkKind } from './TextMarkBar';
 import { getFile } from '../files';
@@ -268,6 +270,62 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
+
+  /** A picture of part of the page (writing + PDF under it), dark ink on white: what Gemma reads. */
+  const capture = async (strokes: Stroke[], b: { x0: number; y0: number; x1: number; y1: number }) => {
+    const pad = 16, x0 = b.x0 - pad, y0 = b.y0 - pad, w = b.x1 - b.x0 + 2 * pad, h = b.y1 - b.y0 + 2 * pad;
+    const k = Math.min(3, 1024 / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    const pg = props.current.page;
+    if (pg.bg) {
+      const { renderPdfRegionNow } = await import('../files');
+      await renderPdfRegionNow(pg.bg.file, pg.bg.page, c, (props.current.bgWidth ?? props.current.width) * k, x0 * k, y0 * k, 1).catch(() => {});
+    }
+    ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+    drawAll(ctx, strokes, '#111111', props.current.layers);
+    return c.toDataURL('image/png').split(',')[1];
+  };
+
+  // ---- spotting calculations while writing (Android: handwriting is recognised on the device) ----
+  // The strokes of the line being written are grouped; when the pen rests, the group is read and,
+  // if it looks like math, a small "Solve" button appears beside it. Writing again hides it.
+  const burst = useRef<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number } | null; last: number; timer: number }>({ strokes: [], box: null, last: 0, timer: 0 });
+  const [spot, setSpot] = useState<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number }; text: string } | null>(null);
+  const spotTimer = useRef(0);
+  const noteStroke = (st: Stroke) => {
+    if (!hwAvailable() || !getMathSpot()) return;
+    const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
+    const g = burst.current, now = performance.now();
+    // Same line: overlaps it vertically and starts close to it (a long pause on the same line is fine).
+    const near = g.box && sb.x0 < g.box.x1 + 200 && sb.x1 > g.box.x0 - 200 && sb.y0 < g.box.y1 + 8 && sb.y1 > g.box.y0 - 8;
+    if (!g.box || now - g.last > 60000 || !near) { g.strokes = []; g.box = null; }
+    g.strokes.push(st); g.last = now;
+    g.box = g.box ? { x0: Math.min(g.box.x0, sb.x0), y0: Math.min(g.box.y0, sb.y0), x1: Math.max(g.box.x1, sb.x1), y1: Math.max(g.box.y1, sb.y1) } : sb;
+    clearTimeout(g.timer);
+    g.timer = window.setTimeout(async () => {
+      const strokes = [...g.strokes], box = g.box;
+      if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
+      try {
+        const text = await recognizeStrokes(strokes);
+        if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
+        if (!looksLikeMath(text)) return;
+        setSpot({ strokes, box, text });
+        clearTimeout(spotTimer.current);
+        spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
+      } catch { /* recognition unavailable: nothing to show */ }
+    }, 1500);
+  };
+  useEffect(() => () => { clearTimeout(burst.current.timer); clearTimeout(spotTimer.current); }, []);
+  const solveSpot = async () => {
+    const sp = spot;
+    if (!sp) return;
+    setSpot(null);
+    const image = await capture(sp.strokes, sp.box);
+    dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: sp.text } }));
+  };
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
   const laserLoop = () => {
@@ -330,6 +388,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
+    if (spot) setSpot(null);
+    clearTimeout(burst.current.timer);
     byTouch.current = e.pointerType === 'touch';
     const st = getTools();
     const pdfSel = textSelOn() && !!props.current.page.bg;
@@ -622,6 +682,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     let maxY = 0;
     for (let i = 1; i < a.stroke!.pts.length; i += 3) maxY = Math.max(maxY, a.stroke!.pts[i]);
     onChange({ ...pg, strokes: [...pg.strokes, a.stroke!] }, pg.strokes, maxY);
+    if (a.mode === 'draw' && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') noteStroke(a.stroke!);
   };
 
   return (
@@ -635,6 +696,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
+      {spot && (
+        <button className="math-spot" style={{ left: Math.max(0, Math.min(spot.box.x1 * scale - 60, cssW - 120)), top: spot.box.y0 * scale > 46 ? spot.box.y0 * scale - 42 : spot.box.y1 * scale + 8 }}
+          onPointerDown={(e) => e.stopPropagation()} onClick={() => void solveSpot()} title={$t("Risolvi l’esercizio")}>
+          <Calculator size={16} /> {$t("Risolvi")}
+        </button>
+      )}
       {tsel && (
         <div className="tsel-layer" aria-hidden>
           {selRects(tsel.words, tsel.a, tsel.b).map((r, i) => <i key={i} style={{ left: r.x0 * scale, top: r.y0 * scale, width: (r.x1 - r.x0) * scale, height: (r.y1 - r.y0) * scale }} />)}
@@ -678,24 +745,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
           onSolve={async () => {
-            // A picture of the exercise (writing + PDF under it), dark ink on white, for Gemma to read.
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;
-            const pad = 16, x0 = b.x0 - pad, y0 = b.y0 - pad, w = b.x1 - b.x0 + 2 * pad, h = b.y1 - b.y0 + 2 * pad;
-            const k = Math.min(3, 1024 / Math.max(w, h));
-            const c = document.createElement('canvas');
-            c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
-            const ctx = c.getContext('2d')!;
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-            const pg = props.current.page;
-            if (pg.bg) {
-              const { renderPdfRegionNow } = await import('../files');
-              await renderPdfRegionNow(pg.bg.file, pg.bg.page, c, (props.current.bgWidth ?? props.current.width) * k, x0 * k, y0 * k, 1).catch(() => {});
-              ctx.setTransform(1, 0, 0, 1, 0, 0);
-            }
-            ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
-            drawAll(ctx, sel.strokes, '#111111', props.current.layers);
-            const image = c.toDataURL('image/png').split(',')[1];
+            const image = await capture(sel.strokes, b);
             setSel(null);
             dispatchEvent(new CustomEvent('open-calc', { detail: { image } }));
           }}

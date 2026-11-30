@@ -124,7 +124,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // Calculator: opened from the bar or from the note menu; results and graphs go on the page on screen.
   const [calc, setCalc] = useState(false);
   const [calcImage, setCalcImage] = useState<string | undefined>();
-  useEffect(() => { const f = (e: Event) => { setCalcImage((e as CustomEvent).detail?.image); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  const [calcText, setCalcText] = useState('');
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
   const { page: calcPage } = useCurrentPage(sheet?.id);
   const calcInsert = sheet ? (item: PageItem) => {
     const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
@@ -175,7 +176,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel onClose={() => { setCalc(false); setCalcImage(undefined); }} onInsert={calcInsert} image={calcImage} /></Suspense>}
+      {calc && <Suspense fallback={null}><MathPanel onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); }} onInsert={calcInsert} image={calcImage} initial={calcText} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (

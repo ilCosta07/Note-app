@@ -138,7 +138,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   const readImage = async () => {
     if (!image) return;
     setReading(true); setAiErr('');
-    try { const r = await readExercise(image); if (r) apply(r); else setAiErr($t("Non sono riuscito a leggere l’esercizio: scrivilo qui sotto.")); }
+    try { const r = await readExercise(image); if (r) { autoRun.current = true; apply(r); } else setAiErr($t("Non sono riuscito a leggere l’esercizio: scrivilo qui sotto.")); }
     catch { setAiErr($t("L’IA non ha risposto. Riprova.")); }
     setReading(false);
   };
@@ -150,6 +150,12 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
     setReading(false);
   };
   const started = useRef(false);
+  // An exercise that arrives already read (from the page) is solved right away: one tap, not two.
+  const autoRun = useRef(false);
+  useEffect(() => {
+    if (!initial || !image || started.current) return;
+    if (!gemmaOnDevice || (ai && !aiReady)) { started.current = true; void run(); }
+  }, [ai]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (image && aiReady && !started.current) { started.current = true; void readImage(); } }, [image, aiReady]); // eslint-disable-line react-hooks/exhaustive-deps
   const explainSteps = async () => {
     if (!res?.ok || !lastReq.current) return;
@@ -182,6 +188,8 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
     setRes(await cas(req));
     setBusy(false);
   };
+
+  useEffect(() => { if (autoRun.current && text.trim()) { autoRun.current = false; void run(); } }, [text, op, opts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const put = (s: string) => {
     const el = input.current;
@@ -229,6 +237,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             <div className="mp-photo-side">
               {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
                 : aiReady ? <button className="btn" onClick={() => void readImage()}><Sparkles size={16} /> {$t("Leggi di nuovo")}</button>
+                : initial ? <p className="muted small">{$t("Ho trascritto quello che hai scritto: controllalo qui sotto.")}</p>
                 : <p className="muted small">{gemmaOnDevice
                   ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale."))
                   : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
