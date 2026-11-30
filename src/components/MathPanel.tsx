@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { Calculator, Copy, ImagePlus, Keyboard, LineChart, X } from 'lucide-react';
+import { Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
+import { explain, readExercise, readWordProblem, type ReadResult } from '../cas/ai';
+import { gemmaCancel, gemmaOnDevice, gemmaStatus, type GemmaStatus } from '../gemma';
 import { cas, casState, onCasState, warmCas, type CasRequest, type CasResult } from '../cas';
 import { FN_COLORS, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '../plane';
 import type { PageItem } from '../db';
@@ -60,6 +62,18 @@ function errorText(r: CasResult) {
 const tex = (s: string, display = true) => ({ __html: katex.renderToString(s, { throwOnError: false, displayMode: display, output: 'html' }) });
 const fmtNum = (s: string) => s.replace(/(\d)\.(\d)/g, `$1${decSep()}$2`);
 
+/** Gemma's explanation: paragraphs, numbered steps, **bold**, and formulas between $…$ / $$…$$ (also \(…\), \[…\]). */
+function md(t: string) {
+  const parts: string[] = [];
+  const keep = (html: string) => { parts.push(html); return `\u0000${parts.length - 1}\u0000`; };
+  let s = t.replace(/\\\[([\s\S]+?)\\\]/g, (_, m) => '$$' + m + '$$').replace(/\\\((.+?)\\\)/g, (_, m) => '$' + m + '$');
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep(katex.renderToString(m, { throwOnError: false, displayMode: true })))
+    .replace(/\$([^$\n]+?)\$/g, (_, m) => keep(katex.renderToString(m, { throwOnError: false })));
+  s = s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#+\s*/gm, '');
+  s = s.split(/\n{2,}|\n(?=\s*\d+[.)]\s)/).filter((p) => p.trim()).map((p) => `<p>${p.trim().replace(/\n/g, '<br>')}</p>`).join('');
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => parts[+i]);
+}
+
 function Line({ s, num }: { s: string; num?: string | null }) {
   if (s.startsWith('@')) {
     const [key, body] = s.slice(1).split('|');
@@ -90,7 +104,7 @@ export function planeFromPlot(r: CasResult, x1 = 10): PlaneSpec {
  * The calculator: write an exercise, see how it was understood, pick what to do, get an exact result.
  * Everything runs on the device (SymPy in a worker): free, offline, no limits.
  */
-export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string }) {
+export default function MathPanel({ onClose, onInsert, initial = '', image }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string }) {
   const [text, setText] = useState(initial);
   const [op, setOp] = useState<Op>('auto');
   const [opts, setOpts] = useState({ var: '', order: '1', a: '', b: '', point: '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
@@ -104,6 +118,47 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
   const out = useRef<HTMLDivElement>(null);
   useEffect(() => { warmCas(); return onCasState(setEngine); }, []);
 
+  // Gemma (Android app, after the download): reads the exercise in a picture or in words, explains the steps.
+  const [ai, setAi] = useState<GemmaStatus | null>(null);
+  const aiReady = ai?.state === 'ready';
+  const [reading, setReading] = useState(false);
+  const [aiErr, setAiErr] = useState('');
+  const [exText, setExText] = useState<string | undefined>();
+  const [setup, setSetup] = useState('');
+  const [words, setWords] = useState<string | null>(null);
+  const [explainText, setExplainText] = useState('');
+  const [explaining, setExplaining] = useState(false);
+  const lastReq = useRef<CasRequest | null>(null);
+  useEffect(() => { if (gemmaOnDevice) void gemmaStatus().then(setAi); }, []);
+  const apply = (r: ReadResult) => {
+    setOp(r.op); setText(r.input); setRes(null); setExplainText('');
+    setOpts((o) => ({ ...o, var: r.var ?? '', a: r.a ?? '', b: r.b ?? '', point: r.point ?? o.point, order: r.order ? String(r.order) : o.order, what: r.what ?? o.what }));
+    setExText(r.text); setSetup(r.setup ?? '');
+  };
+  const readImage = async () => {
+    if (!image) return;
+    setReading(true); setAiErr('');
+    try { const r = await readExercise(image); if (r) apply(r); else setAiErr($t("Non sono riuscito a leggere l’esercizio: scrivilo qui sotto.")); }
+    catch { setAiErr($t("L’IA non ha risposto. Riprova.")); }
+    setReading(false);
+  };
+  const readWords = async () => {
+    if (!words?.trim()) return;
+    setReading(true); setAiErr('');
+    try { const r = await readWordProblem(words); if (r) apply(r); else setAiErr($t("Non sono riuscito a impostare il problema: prova a scriverlo in un altro modo.")); }
+    catch { setAiErr($t("L’IA non ha risposto. Riprova.")); }
+    setReading(false);
+  };
+  const started = useRef(false);
+  useEffect(() => { if (image && aiReady && !started.current) { started.current = true; void readImage(); } }, [image, aiReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  const explainSteps = async () => {
+    if (!res?.ok || !lastReq.current) return;
+    setExplaining(true); setExplainText('');
+    try { await explain(lastReq.current, res, exText, setExplainText); }
+    catch { setExplainText((t) => t + '\n\n' + $t("L’IA non ha risposto. Riprova.")); }
+    setExplaining(false);
+  };
+
   // "I understood": the input as the engine reads it, a moment after typing stops.
   useEffect(() => {
     if (!text.trim() || op === 'balance') { setPreview(null); return; }
@@ -113,7 +168,7 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
 
   const run = async () => {
     if (!text.trim()) return;
-    setBusy(true); setRes(null); setSteps(false);
+    setBusy(true); setRes(null); setSteps(false); setExplainText('');
     const req: CasRequest = { input: text, op };
     if (opts.var.trim()) { req.var = opts.var.trim(); req.vars = opts.var.split(/[,\s]+/).filter(Boolean); }
     if (op === 'diff') req.order = Math.max(1, parseInt(opts.order) || 1);
@@ -123,6 +178,7 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
     if (op === 'matrix') req.what = opts.what;
     if (op === 'auto') req.complex = opts.complex;
     if (op === 'plot') { req.x0 = -10; req.x1 = 10; }
+    lastReq.current = req;
     setRes(await cas(req));
     setBusy(false);
   };
@@ -167,6 +223,20 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
         <div className="sheet-handle" />
         <div className="panel-head"><b><Calculator size={17} /> {$t("Calcolatrice")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
 
+        {image && (
+          <div className="mp-photo">
+            <img src={`data:image/png;base64,${image}`} alt={$t("Esercizio selezionato")} />
+            <div className="mp-photo-side">
+              {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
+                : aiReady ? <button className="btn" onClick={() => void readImage()}><Sparkles size={16} /> {$t("Leggi di nuovo")}</button>
+                : <p className="muted small">{gemmaOnDevice
+                  ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale."))
+                  : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
+            </div>
+          </div>
+        )}
+        {aiErr && <p className="mp-error">{aiErr}</p>}
+
         <div className="mp-ops" role="group" aria-label={$t("Operazione")}>
           {OPS.map((o) => <button key={o.id} className={op === o.id ? 'chip on' : 'chip'} onClick={() => { setOp(o.id); setRes(null); }}>{o.label()}</button>)}
         </div>
@@ -194,10 +264,19 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
           <div className="mp-preview"><span className="mp-label">{$t("Ho capito:")}</span>{preview.tex.map((t, i) => <span key={i} dangerouslySetInnerHTML={tex(t, false)} />)}</div>
         ) : text.trim() && preview && !preview.ok ? <p className="mp-preview bad">{errorText(preview)}</p> : null}
 
+        {setup && <p className="mp-setup">{setup}</p>}
         <div className="row mp-actions">
-          <button className="btn primary" disabled={!text.trim() || busy} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
+          <button className="btn primary" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
           <button className={keys ? 'btn on' : 'btn'} onClick={() => setKeys(!keys)} aria-pressed={keys}><Keyboard size={16} /> {$t("Simboli")}</button>
+          {aiReady && <button className={words !== null ? 'btn on' : 'btn'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={16} /> {$t("Problema a parole")}</button>}
         </div>
+        {words !== null && (
+          <div className="mp-words">
+            <textarea className="mp-input" rows={3} value={words} onChange={(e) => setWords(e.target.value)}
+              placeholder={$t("Per esempio: un treno parte alle 8 a 90 km/h, un altro alle 9 a 120 km/h: quando lo raggiunge?")} />
+            <button className="btn" disabled={!words.trim() || reading} onClick={() => void readWords()}><Sparkles size={16} /> {reading ? $t("Imposto il problema…") : $t("Imposta il problema")}</button>
+          </div>
+        )}
         {keys && <div className="mp-keys" dir="ltr">{KEYS.map(([l, v]) => <button key={l} onClick={() => put(v)}>{l}</button>)}</div>}
 
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
@@ -214,6 +293,13 @@ export default function MathPanel({ onClose, onInsert, initial = '' }: { onClose
                 <button className={steps ? 'set-sub theme-more-btn ns-more open' : 'set-sub theme-more-btn ns-more'} onClick={() => setSteps(!steps)} aria-expanded={steps}>{$t("Passaggi")}</button>
                 {steps && <div className="mp-steps">{res.steps!.map(([k, t], i) => <div key={i}><span className="mp-label">{label(k)}</span><span dangerouslySetInnerHTML={tex(t)} /></div>)}</div>}
               </>
+            )}
+            {aiReady && res.op !== 'plot' && (
+              <div className="mp-explain-box">
+                {!explainText && !explaining && <button className="btn" onClick={() => void explainSteps()}><Sparkles size={16} /> {$t("Spiega i passaggi")}</button>}
+                {(explainText || explaining) && <div className="mp-explain" dangerouslySetInnerHTML={{ __html: md(explainText) || `<p class="muted">${$t("Scrivo la spiegazione…")}</p>` }} />}
+                {explaining && <button className="btn" onClick={() => void gemmaCancel()}><Square size={14} /> {$t("Ferma")}</button>}
+              </div>
             )}
             <div className="row">
               {onInsert && plane && <button className="btn" onClick={insertPlot}><LineChart size={16} /> {$t("Metti il grafico nella nota")}</button>}

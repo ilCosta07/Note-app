@@ -1123,3 +1123,18 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .katex, .mp-input { direction: ltr; unicode-bidi: isolate; }
 .mp-params .seg.mini { flex-wrap: wrap; height: auto; max-width: 100%; }
 .mp-params .seg.mini button { flex: 1 1 auto; }
+
+.mp-photo { display: flex; gap: 12px; align-items: center; padding: 8px; border: 1px dashed var(--border); border-radius: 12px; }
+.mp-photo img { max-width: 45%; max-height: 120px; object-fit: contain; background: #fff; border-radius: 6px; }
+.mp-photo-side { flex: 1; min-width: 0; }
+.mp-setup { margin: 0; font-size: 0.9rem; color: var(--muted); font-style: italic; }
+.mp-words { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.mp-words .mp-input { font-family: inherit; }
+.mp-explain-box { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.mp-explain-box .btn { display: inline-flex; align-items: center; gap: 6px; }
+.mp-explain { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); line-height: 1.5; overflow-x: auto; width: 100%; box-sizing: border-box; }
+.mp-explain p { margin: 0 0 8px; }
+.mp-explain .katex-display { margin: 0.3em 0; }
+.ai-bar { height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
+.ai-bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.4s; }
+.ai-ok { margin: 0; font-weight: 600; }

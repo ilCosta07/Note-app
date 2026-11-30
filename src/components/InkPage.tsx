@@ -677,6 +677,28 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
+          onSolve={async () => {
+            // A picture of the exercise (writing + PDF under it), dark ink on white, for Gemma to read.
+            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            if (!b) return;
+            const pad = 16, x0 = b.x0 - pad, y0 = b.y0 - pad, w = b.x1 - b.x0 + 2 * pad, h = b.y1 - b.y0 + 2 * pad;
+            const k = Math.min(3, 1024 / Math.max(w, h));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+            const ctx = c.getContext('2d')!;
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+            const pg = props.current.page;
+            if (pg.bg) {
+              const { renderPdfRegionNow } = await import('../files');
+              await renderPdfRegionNow(pg.bg.file, pg.bg.page, c, (props.current.bgWidth ?? props.current.width) * k, x0 * k, y0 * k, 1).catch(() => {});
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+            }
+            ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+            drawAll(ctx, sel.strokes, '#111111', props.current.layers);
+            const image = c.toDataURL('image/png').split(',')[1];
+            setSel(null);
+            dispatchEvent(new CustomEvent('open-calc', { detail: { image } }));
+          }}
           onEditText={async (it) => { const t = await ask($t("Testo del post-it"), it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
           onClose={() => setSel(null)} />
       )}

@@ -93,6 +93,16 @@ export async function pdfPageSizes(doc: PdfjsT.PDFDocumentProxy) {
  * Draw part of a PDF page into a canvas: the page is shown `cssW` CSS pixels wide, and the canvas
  * covers the region starting at (x0, y0) of it. Returns a function that cancels the drawing.
  */
+/** Like renderPdfRegion, but waits until the picture is drawn (for one-off captures). */
+export async function renderPdfRegionNow(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number) {
+  const doc = await getPdf(hash);
+  if (!doc) return;
+  const page = await doc.getPage(pageNo);
+  const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
+  const ctx = canvas.getContext('2d')!;
+  await page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] }).promise;
+}
+
 export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number) {
   let task: { cancel: () => void; promise: Promise<void> } | null = null;
   let cancelled = false;

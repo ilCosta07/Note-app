@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Calculator, ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
 import type { Stroke } from '../ink';
@@ -30,13 +30,15 @@ interface SelProps {
   onLink?: (excerpt: boolean) => void;
   /** Read the text of the selection (handwriting, PDF or picture). */
   onText?: () => void;
+  /** Solve the exercise in the selection (opens the calculator, which reads it with Gemma). */
+  onSolve?: () => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
@@ -108,6 +110,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
           {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title={$t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
+          {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
           <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>

@@ -123,7 +123,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   };
   // Calculator: opened from the bar or from the note menu; results and graphs go on the page on screen.
   const [calc, setCalc] = useState(false);
-  useEffect(() => { const f = () => setCalc(true); addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  const [calcImage, setCalcImage] = useState<string | undefined>();
+  useEffect(() => { const f = (e: Event) => { setCalcImage((e as CustomEvent).detail?.image); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
   const { page: calcPage } = useCurrentPage(sheet?.id);
   const calcInsert = sheet ? (item: PageItem) => {
     const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
@@ -146,7 +147,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: $t("Inserisci"), icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
-    { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => setCalc(true), on: calc, show: true },
+    { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
     { id: 'ruler', label: $t("Righello"), icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
     { id: 'square', label: $t("Squadra"), icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
     { id: 'protractor', label: $t("Goniometro"), icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
@@ -174,7 +175,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} onInsert={calcInsert} /></Suspense>}
+      {calc && <Suspense fallback={null}><MathPanel onClose={() => { setCalc(false); setCalcImage(undefined); }} onInsert={calcInsert} image={calcImage} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
