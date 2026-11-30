@@ -420,7 +420,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
-            <button onClick={() => { setPanel('none'); if (currentInk && !side) dispatchEvent(new Event('open-calc')); else setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>
+            {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
+            {!(currentInk && !side) && <button onClick={() => { setPanel('none'); setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>}
             <button className="danger" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
           </div>
         </div>

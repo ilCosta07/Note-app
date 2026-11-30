@@ -21,7 +21,7 @@ export default function AiCard() {
     return () => clearInterval(t);
   }, [st?.state]);
 
-  const hint = $t("Legge gli esercizi scritti a mano (selezionali col lazo e tocca Risolvi), imposta i problemi a parole e spiega i passaggi. I calcoli li fa sempre il motore di calcolo, quindi il risultato è esatto. Funziona sul dispositivo: niente internet, niente costi, nulla viene inviato.");
+  const hint = $t("Legge gli esercizi scritti a mano (tocca Risolvi accanto al calcolo, o selezionalo col lazo), imposta i problemi a parole e spiega i passaggi. I calcoli li fa sempre il motore di calcolo, quindi il risultato è esatto. Funziona sul dispositivo: niente internet, niente costi, nulla viene inviato.");
   if (!gemmaOnDevice) {
     return <Card id="ia" title={$t("Intelligenza artificiale sul dispositivo")} hint={hint}><p className="muted small">{$t("Per ora è disponibile nell’app Android.")}</p></Card>;
   }

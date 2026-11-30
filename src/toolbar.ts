@@ -48,7 +48,11 @@ export const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 
 /** A short bar to start with; everything else is one tap away in "Altro". */
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'calc', 'link', 'textsel', 'search'];
+// On a phone the bar is narrow: the page list and links wait in "Altro" there.
+const phone = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
+export const DEFAULT_BAR = phone
+  ? ['finger', 'undo', 'redo', 'zoom', 'insert', 'calc', 'textsel', 'search']
+  : ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'calc', 'link', 'textsel', 'search'];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {

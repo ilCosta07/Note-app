@@ -1,0 +1,63 @@
+0	Lê os exercícios escritos à mão (toca em Resolver junto ao cálculo ou seleciona-o com o laço), monta os problemas em palavras e explica os passos. Os cálculos são sempre feitos pelo motor de cálculo, por isso o resultado é exato. Funciona no dispositivo: sem internet, sem custos, nada é enviado.
+1	Inteligência artificial no dispositivo
+2	Por agora está disponível na app Android.
+3	Este dispositivo não tem memória suficiente para a IA (são precisos pelo menos 6 GB de RAM). A calculadora funciona na mesma.
+4	A Gemma está pronta e funciona sem internet.
+5	usa a GPU
+6	usa o processador
+7	Eliminar a Gemma deste dispositivo? Podes descarregá-la de novo quando quiseres.
+8	Eliminar (liberta {0} GB)
+9	à espera da rede (ou do Wi-Fi)
+10	Podes fechar a app: a transferência continua e vês nas notificações.
+11	A verificar o ficheiro descarregado… (cerca de um minuto)
+12	A transferência falhou ou o ficheiro estava danificado: tenta de novo.
+13	Descarregar só com Wi-Fi
+14	Inteligência artificial para as notas
+15	Descarregar a Gemma ({0} GB)
+16	Gemma 4 E2B da Google, licença Apache 2.0. Descarrega-se uma só vez; depois podes eliminá-la quando quiseres.
+17	Resolver o exercício
+18	Resolver
+19	Não consegui ler o exercício: escreve-o abaixo.
+20	A IA não respondeu. Tenta de novo.
+21	Não consegui montar o problema: tenta escrevê-lo de outra forma.
+22	Exercício selecionado
+23	A ler o exercício…
+24	Ler de novo
+25	Transcrevi o que escreveste: verifica abaixo.
+26	A IA está a ser descarregada: quando estiver pronta, poderás pedir-lhe que leia o exercício.
+27	Para ler a escrita à mão é preciso a IA no dispositivo: descarrega-a em Definições → Inteligência artificial.
+28	A leitura da escrita à mão funciona na app Android. Entretanto podes escrever o exercício abaixo.
+29	Problema em palavras
+30	Por exemplo: um comboio parte às 8 a 90 km/h, outro às 9 a 120 km/h: quando o alcança?
+31	A montar o problema…
+32	Montar o problema
+33	Explicar os passos
+34	A escrever a explicação…
+35	Agenda do ano
+36	Ano
+37	Escolhe o teu idioma
+38	Podes mudá-lo quando quiseres com o primeiro botão da barra de ferramentas.
+39	Apontamentos e estudo
+40	Canetas de várias cores, lápis, marcador
+41	Anotar PDF e apresentações
+42	Marcadores, marcadores fluorescentes, fita para esconder as respostas
+43	Desenhar
+44	Lápis, pincel, caneta caligráfica, marcadores
+45	O que vais fazer mais?
+46	Preparo um estojo para cada escolha. Podes escolher mais do que uma.
+47	A folha da Nota rápida
+48	A Nota rápida (botão +) abre logo com esta folha. Para as outras notas escolhes de cada vez.
+49	Páginas A4
+50	Começar
+51	Caneta ou dedo, botão da S Pen, laço, cálculos, nota rápida, assinatura
+52	Laço, nota rápida, assinatura
+53	Inteligência artificial
+54	Lê exercícios escritos à mão e explica os passos, no dispositivo
+55	Propor resolver os cálculos
+56	Pronto
+57	Quando paras de escrever um cálculo ou uma equação, aparece ao lado um pequeno botão Resolver. Não te interrompe: desaparece assim que voltas a escrever.
+58	Desenho
+59	Resolver enquanto escreves (Android)
+60	Quando paras de escrever um cálculo ou uma equação, aparece por cima um pequeno botão Resolver: toca nele e o resultado está pronto. Se continuares a escrever, desaparece. Também podes selecionar um exercício com o laço e tocar em Resolver. Desliga-se em Definições → Caneta e escrita.
+61	Inteligência artificial (Android)
+62	Em Definições → Inteligência artificial descarregas a Gemma uma só vez: lê exercícios escritos à mão e problemas em palavras e explica os passos, tudo no dispositivo e sem internet.

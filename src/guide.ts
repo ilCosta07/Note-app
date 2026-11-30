@@ -17,6 +17,8 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Etichette"), d: $t("Nella nota: menu ⋯ → Etichette, poi scrivi un’etichetta. In elenco le etichette diventano filtri; con l’icona tavolozza dai loro colore e icona.") },
     { t: $t("Ricerca"), d: $t("Cerca nel titolo, nel testo, nelle etichette, nel testo dei PDF e (su Android) nella scrittura a mano.") },
     { t: $t("Calcolatrice"), d: $t("Dalla barra strumenti o dal menu ⋯ della nota: scrivi l’esercizio, scegli cosa fare (risolvere, derivare, integrare, limiti, studio di funzione, grafici, matrici, reazioni chimiche) e ottieni il risultato esatto. Funziona senza internet; risultato e grafico vanno nella nota con un tocco.") },
+    { t: $t("Risolvi mentre scrivi (Android)"), d: $t("Quando smetti di scrivere un calcolo o un’equazione, sopra compare un piccolo pulsante Risolvi: toccalo e il risultato è pronto. Se continui a scrivere sparisce. Puoi anche selezionare un esercizio col lazo e toccare Risolvi. Si spegne in Impostazioni → Penna e scrittura.") },
+    { t: $t("Intelligenza artificiale (Android)"), d: $t("In Impostazioni → Intelligenza artificiale scarichi Gemma una volta sola: legge esercizi scritti a mano e problemi a parole e spiega i passaggi, tutto sul dispositivo e senza internet.") },
     { t: $t("Note preferite"), d: $t("Tocca la stella in alto nella nota. Le preferite di tutte le cartelle si ritrovano insieme in Preferite.") },
     { t: $t("Fissare, colorare, spostare"), d: $t("Nella nota, menu ⋯ in alto a destra: Fissa in alto, Colore, Etichette, Sposta in cartella, Privacy, Cronologia versioni e Sposta nel cestino.") },
     { t: $t("Cestino"), d: $t("Le note eliminate restano nel cestino finché non lo svuoti; da lì le ripristini.") },

@@ -1,0 +1,63 @@
+0	Läser handskrivna uppgifter (tryck på Lös bredvid uträkningen eller markera den med lassot), ställer upp textuppgifter och förklarar stegen. Själva räknandet görs alltid av räknemotorn, så resultatet är exakt. Körs på enheten: inget internet, inga kostnader, inget skickas.
+1	Artificiell intelligens på enheten
+2	Tills vidare tillgänglig i Android-appen.
+3	Den här enheten har inte tillräckligt med minne för AI:n (minst 6 GB RAM behövs). Miniräknaren fungerar ändå.
+4	Gemma är redo och fungerar utan internet.
+5	använder GPU:n
+6	använder processorn
+7	Ta bort Gemma från den här enheten? Du kan ladda ner den igen när du vill.
+8	Ta bort (frigör {0} GB)
+9	väntar på nätverk (eller wifi)
+10	Du kan stänga appen: nedladdningen fortsätter och syns i aviseringarna.
+11	Kontrollerar den nedladdade filen … (ungefär en minut)
+12	Nedladdningen misslyckades eller filen var skadad: försök igen.
+13	Ladda ner bara via wifi
+14	Artificiell intelligens för anteckningar
+15	Ladda ner Gemma ({0} GB)
+16	Gemma 4 E2B från Google, Apache 2.0-licens. Den laddas ner bara en gång; sedan kan du ta bort den när du vill.
+17	Lös uppgiften
+18	Lös
+19	Jag kunde inte läsa uppgiften: skriv den nedan.
+20	AI:n svarade inte. Försök igen.
+21	Jag kunde inte ställa upp problemet: försök skriva det på ett annat sätt.
+22	Markerad uppgift
+23	Läser uppgiften …
+24	Läs igen
+25	Jag har skrivit av det du skrev: kontrollera det nedan.
+26	AI:n laddas ner: när den är klar kan den läsa uppgiften.
+27	För att läsa handskrift behövs AI:n på enheten: ladda ner den under Inställningar → Artificiell intelligens.
+28	Läsning av handskrift fungerar i Android-appen. Under tiden kan du skriva uppgiften nedan.
+29	Textuppgift
+30	Till exempel: ett tåg går kl. 8 i 90 km/h, ett annat kl. 9 i 120 km/h: när hinner det ikapp?
+31	Ställer upp problemet …
+32	Ställ upp problemet
+33	Förklara stegen
+34	Skriver förklaringen …
+35	Årskalender
+36	År
+37	Välj språk
+38	Du kan ändra det när du vill med den första knappen i verktygsfältet.
+39	Anteckningar och studier
+40	Pennor i flera färger, blyertspenna, överstrykningspenna
+41	Kommentera PDF:er och presentationer
+42	Tuschpennor, överstrykningspennor, tejp för att dölja svaren
+43	Rita
+44	Blyertspenna, pensel, kalligrafipenna, tuschpennor
+45	Vad kommer du mest att göra?
+46	Jag ordnar ett pennskrin för varje val. Du kan välja flera.
+47	Arket för snabbanteckning
+48	Snabbanteckningen (knappen +) öppnas direkt med det här arket. För andra anteckningar väljer du varje gång.
+49	A4-sidor
+50	Börja
+51	Penna eller finger, S Pen-knapp, lasso, uträkningar, snabbanteckning, signatur
+52	Lasso, snabbanteckning, signatur
+53	Artificiell intelligens
+54	Läser handskrivna uppgifter och förklarar stegen, på enheten
+55	Föreslå att lösa uträkningar
+56	Klar
+57	När du slutar skriva en uträkning eller en ekvation dyker en liten Lös-knapp upp bredvid. Den stör inte: den försvinner så fort du skriver vidare.
+58	Teckning
+59	Lös medan du skriver (Android)
+60	När du slutar skriva en uträkning eller en ekvation dyker en liten Lös-knapp upp ovanför: tryck på den så är resultatet klart. Skriver du vidare försvinner den. Du kan också markera en uppgift med lassot och trycka på Lös. Stängs av under Inställningar → Penna och skrivande.
+61	Artificiell intelligens (Android)
+62	Under Inställningar → Artificiell intelligens laddar du ner Gemma en gång: den läser handskrivna uppgifter och textuppgifter och förklarar stegen, allt på enheten och utan internet.

@@ -1,0 +1,63 @@
+0	Leest handgeschreven opgaven (tik op Oplossen naast de berekening, of selecteer hem met de lasso), zet redactiesommen op en legt de stappen uit. Het rekenen doet altijd de rekenmotor, dus het resultaat is exact. Werkt op het apparaat: geen internet, geen kosten, er wordt niets verstuurd.
+1	Kunstmatige intelligentie op het apparaat
+2	Voorlopig beschikbaar in de Android-app.
+3	Dit apparaat heeft niet genoeg geheugen voor de AI (minstens 6 GB RAM nodig). De rekenmachine werkt toch.
+4	Gemma is klaar en werkt zonder internet.
+5	gebruikt de GPU
+6	gebruikt de processor
+7	Gemma van dit apparaat verwijderen? Je kunt haar altijd opnieuw downloaden.
+8	Verwijderen (maakt {0} GB vrij)
+9	wacht op het netwerk (of wifi)
+10	Je kunt de app sluiten: de download gaat door en je ziet hem in de meldingen.
+11	Gedownload bestand controleren… (ongeveer een minuut)
+12	De download is mislukt of het bestand was beschadigd: probeer het opnieuw.
+13	Alleen via wifi downloaden
+14	Kunstmatige intelligentie voor notities
+15	Gemma downloaden ({0} GB)
+16	Gemma 4 E2B van Google, Apache 2.0-licentie. Wordt maar één keer gedownload; daarna kun je haar verwijderen wanneer je wilt.
+17	Opgave oplossen
+18	Oplossen
+19	Ik kon de opgave niet lezen: schrijf hem hieronder.
+20	De AI reageerde niet. Probeer het opnieuw.
+21	Ik kon het probleem niet opzetten: probeer het anders te schrijven.
+22	Geselecteerde opgave
+23	Opgave lezen…
+24	Opnieuw lezen
+25	Ik heb overgenomen wat je schreef: controleer het hieronder.
+26	De AI wordt gedownload: als ze klaar is, kan ze de opgave lezen.
+27	Voor het lezen van handschrift is de AI op het apparaat nodig: download haar in Instellingen → Kunstmatige intelligentie.
+28	Handschrift lezen werkt in de Android-app. Intussen kun je de opgave hieronder typen.
+29	Redactiesom
+30	Bijvoorbeeld: een trein vertrekt om 8 uur met 90 km/u, een andere om 9 uur met 120 km/u: wanneer haalt hij hem in?
+31	Probleem opzetten…
+32	Probleem opzetten
+33	Stappen uitleggen
+34	Uitleg schrijven…
+35	Jaaragenda
+36	Jaar
+37	Kies je taal
+38	Je kunt dit altijd wijzigen met de eerste knop van de werkbalk.
+39	Aantekeningen en studie
+40	Pennen in meerdere kleuren, potlood, markeerstift
+41	PDF’s en presentaties annoteren
+42	Stiften, markeerstiften, tape om antwoorden te verbergen
+43	Tekenen
+44	Potlood, penseel, kalligrafiepen, stiften
+45	Wat ga je vooral doen?
+46	Ik maak voor elke keuze een etui. Je kunt er meer dan één kiezen.
+47	Het vel van de snelle notitie
+48	De snelle notitie (knop +) opent meteen met dit vel. Voor andere notities kies je elke keer.
+49	A4-pagina’s
+50	Beginnen
+51	Pen of vinger, S Pen-knop, lasso, berekeningen, snelle notitie, handtekening
+52	Lasso, snelle notitie, handtekening
+53	Kunstmatige intelligentie
+54	Leest handgeschreven opgaven en legt de stappen uit, op het apparaat
+55	Voorstellen om berekeningen op te lossen
+56	Klaar
+57	Als je stopt met het schrijven van een berekening of vergelijking, verschijnt ernaast een kleine knop Oplossen. Hij stoort niet: hij verdwijnt zodra je verder schrijft.
+58	Tekening
+59	Oplossen tijdens het schrijven (Android)
+60	Als je stopt met het schrijven van een berekening of vergelijking, verschijnt erboven een kleine knop Oplossen: tik erop en het resultaat is klaar. Schrijf je verder, dan verdwijnt hij. Je kunt ook een opgave met de lasso selecteren en op Oplossen tikken. Uitzetten in Instellingen → Pen en schrijven.
+61	Kunstmatige intelligentie (Android)
+62	In Instellingen → Kunstmatige intelligentie download je Gemma één keer: ze leest handgeschreven opgaven en redactiesommen en legt de stappen uit, alles op het apparaat en zonder internet.

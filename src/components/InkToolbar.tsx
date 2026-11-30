@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
@@ -618,12 +619,15 @@ function CaseEditor({ pc }: { pc: PenCase }) {
           {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>{$t("Elimina")}</button>}
         </div>
       </div>
+      {/* The S Pen key exists only on Android tablets and phones. */}
+      {Capacitor.getPlatform() === 'android' && <>
       <Opt label={$t("Tasto della S Pen")} hint={$t("In “{0}”", [pc.name])}>
         <select className="select" value={pc.spen} onChange={(e) => updateCase({ ...pc, spen: e.target.value as PenCase['spen'] })}>
           {SPEN_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
         </select>
       </Opt>
       {pc.spen !== 'undo' && pc.spen !== 'previous' && pc.spen !== 'none' && <SPenModeSeg />}
+      </>}
       <div>
         <p className="set-sub">{$t("Tratto più morbido (stabilizzazione)")}</p>
         <Seg full value={STAB.reduce((b, x) => (Math.abs(x.id - stab) < Math.abs(b.id - stab) ? x : b)).id} options={STAB} onChange={(v) => setTools({ stabilize: v })} />

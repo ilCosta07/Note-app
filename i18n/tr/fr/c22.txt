@@ -1,0 +1,63 @@
+0	Lit les exercices écrits à la main (touche Résoudre à côté du calcul, ou sélectionne-le avec le lasso), pose les problèmes en mots et explique les étapes. Les calculs sont toujours faits par le moteur de calcul, donc le résultat est exact. Tout se passe sur l’appareil : pas d’internet, pas de frais, rien n’est envoyé.
+1	Intelligence artificielle sur l’appareil
+2	Pour l’instant, disponible dans l’app Android.
+3	Cet appareil n’a pas assez de mémoire pour l’IA (il faut au moins 6 Go de RAM). La calculatrice fonctionne quand même.
+4	Gemma est prête et fonctionne sans internet.
+5	utilise le GPU
+6	utilise le processeur
+7	Supprimer Gemma de cet appareil ? Tu pourras la télécharger à nouveau quand tu veux.
+8	Supprimer (libère {0} Go)
+9	en attente du réseau (ou du Wi-Fi)
+10	Tu peux fermer l’app : le téléchargement continue et tu le vois dans les notifications.
+11	Vérification du fichier téléchargé… (environ une minute)
+12	Le téléchargement a échoué ou le fichier était endommagé : réessaie.
+13	Télécharger uniquement en Wi-Fi
+14	Intelligence artificielle pour les notes
+15	Télécharger Gemma ({0} Go)
+16	Gemma 4 E2B de Google, licence Apache 2.0. Elle se télécharge une seule fois ; ensuite tu peux la supprimer quand tu veux.
+17	Résoudre l’exercice
+18	Résoudre
+19	Je n’ai pas pu lire l’exercice : écris-le ci-dessous.
+20	L’IA n’a pas répondu. Réessaie.
+21	Je n’ai pas pu poser le problème : essaie de l’écrire autrement.
+22	Exercice sélectionné
+23	Je lis l’exercice…
+24	Relire
+25	J’ai retranscrit ce que tu as écrit : vérifie ci-dessous.
+26	L’IA est en cours de téléchargement : quand elle sera prête, elle pourra lire l’exercice.
+27	Pour lire l’écriture manuscrite, il faut l’IA sur l’appareil : télécharge-la dans Réglages → Intelligence artificielle.
+28	La lecture de l’écriture manuscrite fonctionne dans l’app Android. En attendant, tu peux écrire l’exercice ci-dessous.
+29	Problème en mots
+30	Par exemple : un train part à 8 h à 90 km/h, un autre à 9 h à 120 km/h : quand le rattrape-t-il ?
+31	Je pose le problème…
+32	Poser le problème
+33	Expliquer les étapes
+34	J’écris l’explication…
+35	Agenda de l’année
+36	Année
+37	Choisis ta langue
+38	Tu peux le changer quand tu veux avec le premier bouton de la barre d’outils.
+39	Notes et études
+40	Stylos de plusieurs couleurs, crayon, surligneur
+41	Annoter des PDF et des présentations
+42	Feutres, surligneurs, ruban pour cacher les réponses
+43	Dessiner
+44	Crayon, pinceau, plume calligraphique, feutres
+45	Que feras-tu le plus ?
+46	Je prépare une trousse pour chaque choix. Tu peux en choisir plusieurs.
+47	La feuille de la Note rapide
+48	La Note rapide (bouton +) s’ouvre tout de suite avec cette feuille. Pour les autres notes, tu choisis à chaque fois.
+49	Pages A4
+50	Commencer
+51	Stylet ou doigt, bouton du S Pen, lasso, calculs, note rapide, signature
+52	Lasso, note rapide, signature
+53	Intelligence artificielle
+54	Lit les exercices écrits à la main et explique les étapes, sur l’appareil
+55	Proposer de résoudre les calculs
+56	Prêt
+57	Quand tu arrêtes d’écrire un calcul ou une équation, un petit bouton Résoudre apparaît à côté. Il ne te dérange pas : il disparaît dès que tu recommences à écrire.
+58	Dessin
+59	Résoudre en écrivant (Android)
+60	Quand tu arrêtes d’écrire un calcul ou une équation, un petit bouton Résoudre apparaît au-dessus : touche-le et le résultat est prêt. Si tu continues à écrire, il disparaît. Tu peux aussi sélectionner un exercice avec le lasso et toucher Résoudre. Il se désactive dans Réglages → Stylet et écriture.
+61	Intelligence artificielle (Android)
+62	Dans Réglages → Intelligence artificielle, tu télécharges Gemma une seule fois : elle lit les exercices écrits à la main et les problèmes en mots et explique les étapes, tout sur l’appareil et sans internet.

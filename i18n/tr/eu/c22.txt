@@ -1,0 +1,63 @@
+0	Eskuz idatzitako ariketak irakurtzen ditu (sakatu Ebatzi kalkuluaren ondoan, edo hautatu lazoarekin), hitzezko problemak planteatzen ditu eta urratsak azaltzen ditu. Kalkuluak beti kalkulu-motorrak egiten ditu, beraz emaitza zehatza da. Gailuan dabil: internetik gabe, kosturik gabe, ez da ezer bidaltzen.
+1	Adimen artifiziala gailuan
+2	Oraingoz Android aplikazioan dago erabilgarri.
+3	Gailu honek ez du nahikoa memoria AArentzat (gutxienez 6 GB RAM behar dira). Kalkulagailuak hala ere funtzionatzen du.
+4	Gemma prest dago eta internetik gabe dabil.
+5	GPUa erabiltzen du
+6	prozesadorea erabiltzen du
+7	Gemma gailu honetatik ezabatu? Nahi duzunean deskarga dezakezu berriro.
+8	Ezabatu ({0} GB askatzen ditu)
+9	sarearen (edo wifiaren) zain
+10	Aplikazioa itxi dezakezu: deskargak aurrera jarraitzen du eta jakinarazpenetan ikusiko duzu.
+11	Deskargatutako fitxategia egiaztatzen… (minutu bat inguru)
+12	Deskargak huts egin du edo fitxategia hondatuta zegoen: saiatu berriro.
+13	Deskargatu wifiarekin bakarrik
+14	Adimen artifiziala oharretarako
+15	Deskargatu Gemma ({0} GB)
+16	Googleren Gemma 4 E2B, Apache 2.0 lizentzia. Behin bakarrik deskargatzen da; gero nahi duzunean ezaba dezakezu.
+17	Ebatzi ariketa
+18	Ebatzi
+19	Ezin izan dut ariketa irakurri: idatzi behean.
+20	AAk ez du erantzun. Saiatu berriro.
+21	Ezin izan dut problema planteatu: saiatu beste modu batera idazten.
+22	Hautatutako ariketa
+23	Ariketa irakurtzen…
+24	Irakurri berriro
+25	Idatzi duzuna transkribatu dut: egiaztatu behean.
+26	AA deskargatzen ari da: prest dagoenean ariketa irakurrarazi ahal izango diozu.
+27	Eskuzko idazkera irakurtzeko gailuko AA behar da: deskargatu Ezarpenak → Adimen artifiziala atalean.
+28	Eskuzko idazkera irakurtzea Android aplikazioan dabil. Bitartean, ariketa behean idatz dezakezu.
+29	Hitzezko problema
+30	Adibidez: tren bat 8etan irteten da 90 km/h-ko abiaduran, beste bat 9etan 120 km/h-ko abiaduran: noiz harrapatzen du?
+31	Problema planteatzen…
+32	Planteatu problema
+33	Azaldu urratsak
+34	Azalpena idazten…
+35	Urteko agenda
+36	Urtea
+37	Aukeratu hizkuntza
+38	Nahi duzunean alda dezakezu tresna-barrako lehen botoiarekin.
+39	Apunteak eta ikasketa
+40	Hainbat koloretako boligrafoak, arkatza, markatzailea
+41	PDFak eta aurkezpenak oharrez betetzea
+42	Errotuladoreak, markatzaileak, erantzunak ezkutatzeko zinta
+43	Marraztu
+44	Arkatza, pintzela, kaligrafia-luma, errotuladoreak
+45	Zer egingo duzu batez ere?
+46	Aukera bakoitzerako estutxe bat prestatzen dut. Bat baino gehiago aukera ditzakezu.
+47	Ohar azkarraren orria
+48	Ohar azkarra (+ botoia) berehala irekitzen da orri honekin. Beste oharretan aldi bakoitzean aukeratzen duzu.
+49	A4 orriak
+50	Hasi
+51	Arkatza edo hatza, S Pen botoia, lazoa, kalkuluak, ohar azkarra, sinadura
+52	Lazoa, ohar azkarra, sinadura
+53	Adimen artifiziala
+54	Eskuz idatzitako ariketak irakurri eta urratsak azaltzen ditu, gailuan
+55	Kalkuluak ebaztea proposatu
+56	Prest
+57	Kalkulu edo ekuazio bat idazteari uzten diozunean, Ebatzi botoi txiki bat agertzen da ondoan. Ez zaitu eteten: berriro idazten hasi bezain laster desagertzen da.
+58	Marrazkia
+59	Ebatzi idatzi bitartean (Android)
+60	Kalkulu edo ekuazio bat idazteari uzten diozunean, Ebatzi botoi txiki bat agertzen da gainean: sakatu eta emaitza prest dago. Idazten jarraitzen baduzu, desagertu egiten da. Ariketa bat lazoarekin hautatu eta Ebatzi sakatu ere egin dezakezu. Ezarpenak → Arkatza eta idazketa atalean desaktibatzen da.
+61	Adimen artifiziala (Android)
+62	Ezarpenak → Adimen artifiziala atalean Gemma behin bakarrik deskargatzen duzu: eskuz idatzitako ariketak eta hitzezko problemak irakurtzen ditu eta urratsak azaltzen ditu, dena gailuan eta internetik gabe.

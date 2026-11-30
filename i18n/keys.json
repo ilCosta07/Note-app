@@ -148,6 +148,82 @@
   "f": "boot.tsx"
  },
  {
+  "k": "Legge gli esercizi scritti a mano (tocca Risolvi accanto al calcolo, o selezionalo col lazo), imposta i problemi a parole e spiega i passaggi. I calcoli li fa sempre il motore di calcolo, quindi il risultato è esatto. Funziona sul dispositivo: niente internet, niente costi, nulla viene inviato.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Intelligenza artificiale sul dispositivo",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Per ora è disponibile nell’app Android.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Questo dispositivo non ha abbastanza memoria per l’IA (servono almeno 6 GB di RAM). La calcolatrice funziona lo stesso.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Gemma è pronta e funziona senza internet.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "usa la GPU",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "usa il processore",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Eliminare Gemma da questo dispositivo? Potrai scaricarla di nuovo quando vuoi.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Elimina",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Elimina (libera {0} GB)",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "in attesa della rete (o del Wi-Fi)",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Puoi chiudere l’app: il download continua e lo vedi nelle notifiche.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Annulla",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Controllo il file scaricato… (un minuto circa)",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Il download non è riuscito o il file era danneggiato: riprova.",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Scarica solo con il Wi-Fi",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Intelligenza artificiale per le note",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Scarica Gemma ({0} GB)",
+  "f": "components/AiCard.tsx"
+ },
+ {
+  "k": "Gemma 4 E2B di Google, licenza Apache 2.0. Si scarica una volta sola; poi puoi eliminarla quando vuoi.",
+  "f": "components/AiCard.tsx"
+ },
+ {
   "k": "Scuola e scienza",
   "f": "components/Blocks.tsx"
  },
@@ -249,10 +325,6 @@
  },
  {
   "k": "Eliminare il blocco di codice?",
-  "f": "components/Blocks.tsx"
- },
- {
-  "k": "Elimina",
   "f": "components/Blocks.tsx"
  },
  {
@@ -800,6 +872,14 @@
   "f": "components/InkPage.tsx"
  },
  {
+  "k": "Risolvi l’esercizio",
+  "f": "components/InkPage.tsx"
+ },
+ {
+  "k": "Risolvi",
+  "f": "components/InkPage.tsx"
+ },
+ {
   "k": "Testo copiato",
   "f": "components/InkPage.tsx"
  },
@@ -893,10 +973,6 @@
  },
  {
   "k": "Firma",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "Annulla",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -1908,6 +1984,46 @@
   "f": "components/MathPanel.tsx"
  },
  {
+  "k": "Non sono riuscito a leggere l’esercizio: scrivilo qui sotto.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "L’IA non ha risposto. Riprova.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Non sono riuscito a impostare il problema: prova a scriverlo in un altro modo.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Esercizio selezionato",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Leggo l’esercizio…",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Leggi di nuovo",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Ho trascritto quello che hai scritto: controllalo qui sotto.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
   "k": "Operazione",
   "f": "components/MathPanel.tsx"
  },
@@ -1992,11 +2108,39 @@
   "f": "components/MathPanel.tsx"
  },
  {
+  "k": "Problema a parole",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Per esempio: un treno parte alle 8 a 90 km/h, un altro alle 9 a 120 km/h: quando lo raggiunge?",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Imposto il problema…",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Imposta il problema",
+  "f": "components/MathPanel.tsx"
+ },
+ {
   "k": "Avvio del motore di calcolo… (solo la prima volta, qualche secondo)",
   "f": "components/MathPanel.tsx"
  },
  {
   "k": "Passaggi",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Spiega i passaggi",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scrivo la spiegazione…",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Ferma",
   "f": "components/MathPanel.tsx"
  },
  {
@@ -2012,11 +2156,23 @@
   "f": "components/MathPanel.tsx"
  },
  {
-  "k": "Nuova nota a mano",
+  "k": "Nuova nota",
   "f": "components/NewSheet.tsx"
  },
  {
   "k": "Crea nota",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Nota vuota",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Testo, tabelle, codice e link",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Anno, mesi e settimane collegati",
   "f": "components/NewSheet.tsx"
  },
  {
@@ -2053,6 +2209,14 @@
  },
  {
   "k": "Modelli di pagina",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Agenda dell’anno",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Anno",
   "f": "components/NewSheet.tsx"
  },
  {
@@ -2240,55 +2404,11 @@
   "f": "components/NoteList.tsx"
  },
  {
-  "k": "Nuova nota",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Scegli formato e foglio",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Di testo",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Testo, tabelle, codice e link",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Da modello",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Lista della spesa, diario, lezione…",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Anno dell'agenda",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Agenda",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Anno, mesi e settimane collegati",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Scegli un modello",
-  "f": "components/NoteList.tsx"
- },
- {
   "k": "Preferita",
   "f": "components/NoteList.tsx"
  },
  {
   "k": "Fissata",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Nota vuota",
   "f": "components/NoteList.tsx"
  },
  {
@@ -2306,6 +2426,74 @@
  {
   "k": "Errore di sincronizzazione",
   "f": "components/NoteList.tsx"
+ },
+ {
+  "k": "Salta",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Scegli la lingua",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Il dito scorre la pagina, il palmo non lascia segni",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti.",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Appunti e studio",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Penne di più colori, matita, evidenziatore",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Annotare PDF e presentazioni",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Pennarelli, evidenziatori, nastro per nascondere le risposte",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Disegnare",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Matita, pennello, calligrafica, pennarelli",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Cosa farai soprattutto?",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Preparo un portapenne per ogni scelta. Puoi sceglierne più di una.",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Il foglio della Nota rapida",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "La Nota rapida (pulsante +) si apre subito con questo foglio. Per le altre note scegli ogni volta.",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Pagine A4",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Pagina infinita",
+  "f": "components/Onboarding.tsx"
+ },
+ {
+  "k": "Inizia",
+  "f": "components/Onboarding.tsx"
  },
  {
   "k": "È l'unica pagina: per eliminarla elimina il foglio.",
@@ -2764,7 +2952,11 @@
   "f": "components/SettingsView.tsx"
  },
  {
-  "k": "Penna o dito, tasto S Pen, lazo, nota rapida, firma",
+  "k": "Penna o dito, tasto S Pen, lazo, calcoli, nota rapida, firma",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Lazo, nota rapida, firma",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -2773,6 +2965,14 @@
  },
  {
   "k": "Quali strumenti mostrare e dove",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Intelligenza artificiale",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -2849,6 +3049,10 @@
  },
  {
   "k": "Riconoscimento della scrittura a mano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Proponi di risolvere i calcoli",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -3184,6 +3388,10 @@
   "f": "components/SettingsView.tsx"
  },
  {
+  "k": "Pronto",
+  "f": "components/SettingsView.tsx"
+ },
+ {
   "k": " · {0} note lette",
   "f": "components/SettingsView.tsx"
  },
@@ -3221,6 +3429,10 @@
  },
  {
   "k": "Rileggi",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -3680,10 +3892,6 @@
   "f": "components/Timer.tsx"
  },
  {
-  "k": "Ferma",
-  "f": "components/Timer.tsx"
- },
- {
   "k": "Timer personalizzato",
   "f": "components/Timer.tsx"
  },
@@ -3893,14 +4101,6 @@
  },
  {
   "k": "{0} di {1}",
-  "f": "components/Tutorial.tsx"
- },
- {
-  "k": "Il dito scorre la pagina, il palmo non lascia segni",
-  "f": "components/Tutorial.tsx"
- },
- {
-  "k": "Salta",
   "f": "components/Tutorial.tsx"
  },
  {
@@ -4161,6 +4361,22 @@
  },
  {
   "k": "Dalla barra strumenti o dal menu ⋯ della nota: scrivi l’esercizio, scegli cosa fare (risolvere, derivare, integrare, limiti, studio di funzione, grafici, matrici, reazioni chimiche) e ottieni il risultato esatto. Funziona senza internet; risultato e grafico vanno nella nota con un tocco.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Risolvi mentre scrivi (Android)",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Quando smetti di scrivere un calcolo o un’equazione, sopra compare un piccolo pulsante Risolvi: toccalo e il risultato è pronto. Se continui a scrivere sparisce. Puoi anche selezionare un esercizio col lazo e toccare Risolvi. Si spegne in Impostazioni → Penna e scrittura.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Intelligenza artificiale (Android)",
+  "f": "guide.ts"
+ },
+ {
+  "k": "In Impostazioni → Intelligenza artificiale scarichi Gemma una volta sola: legge esercizi scritti a mano e problemi a parole e spiega i passaggi, tutto sul dispositivo e senza internet.",
   "f": "guide.ts"
  },
  {
@@ -4496,6 +4712,10 @@
   "f": "ink.ts"
  },
  {
+  "k": "Disegno",
+  "f": "ink.ts"
+ },
+ {
   "k": "Pagina {0} di {1}…",
   "f": "officeimport.ts"
  },
@@ -4669,10 +4889,6 @@
  },
  {
   "k": "colore personalizzato",
-  "f": "paper.ts"
- },
- {
-  "k": "Pagina infinita",
   "f": "paper.ts"
  },
  {
@@ -5084,19 +5300,11 @@
   "f": "templates.ts"
  },
  {
-  "k": "Analisi — {0}",
-  "f": "templates.ts"
- },
- {
-  "k": "Quaderno Università di Tokyo",
+  "k": "Appunti di lezione",
   "f": "templates.ts"
  },
  {
   "k": "Lezione — {0}",
-  "f": "templates.ts"
- },
- {
-  "k": "Appunti di lezione",
   "f": "templates.ts"
  },
  {

@@ -29,10 +29,17 @@ import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { $t, $tx, locale } from '../i18n';
+import { Capacitor } from '@capacitor/core';
+
+// What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
+// live in the Android app; "pen or finger" means nothing without a touch screen.
+const isAndroid = Capacitor.getPlatform() === 'android';
+const hasTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
+const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : ['spen', 'hw', 'spot', 'ia'].includes(card) ? isAndroid : true);
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
-  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: $t("Penna o dito, tasto S Pen, lazo, nota rapida, firma"), icon: <PenLine size={20} /> },
+  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, lazo, calcoli, nota rapida, firma") : $t("Lazo, nota rapida, firma"), icon: <PenLine size={20} /> },
   { id: 'toolbar', group: 'Personalizza', label: $t("Barra strumenti"), hint: $t("Quali strumenti mostrare e dove"), icon: <SlidersHorizontal size={20} /> },
   { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
@@ -55,6 +62,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
+  { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'scrittura', card: 'spot' },
   { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto', section: 'toolbar', card: 'toolbar' },
@@ -86,7 +94,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
     return () => clearTimeout(t);
   }, [focus]);
   const t = q.trim().toLowerCase();
-  const found = useMemo(() => (t ? INDEX.filter((x) => (x.label + ' ' + x.keys).toLowerCase().includes(t)) : []), [t]);
+  const found = useMemo(() => (t ? INDEX.filter((x) => useful(x.card) && (x.label + ' ' + x.keys).toLowerCase().includes(t)) : []), [t]);
 
   return (
     <div className="screen">
@@ -117,7 +125,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
               ([['Personalizza', $t("Personalizza")], ['I tuoi dati', $t("I tuoi dati")], ['Aiuto', $t("Aiuto")]] as const).map(([g, label]) => (
                 <nav key={g} className="set-menu">
                   <p className="set-group">{label}</p>
-                  {SECTIONS.filter((x) => x.group === g && (x.id !== 'sicurezza' || true)).map((x) => (
+                  {SECTIONS.filter((x) => x.group === g && useful(x.id)).map((x) => (
                     <button key={x.id} className="set-row" onClick={() => go({ name: 'settings', section: x.id })}>
                       <span className="set-ic">{x.icon}</span>
                       <span className="set-txt"><b>{x.label}</b><small>{x.id === 'sicurezza' && secureCfg && !secureCfg.access.visible ? $t("Blocco dell’app") : x.hint}</small></span>
@@ -131,7 +139,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <><PenFingerCard /><SPenCard /><LassoCard /><HwCard /><QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<LassoCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
