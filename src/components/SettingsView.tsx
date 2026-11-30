@@ -437,7 +437,9 @@ function ShapeHelpCard() {
       {row('magnet', $t("Calamita sugli spigoli"), $t("Trascinando uno spigolo vicino a un altro, si attaccano"))}
       {row('horizon', $t("Aggancio all’orizzonte"), $t("Ruotando, la forma si ferma in orizzontale o in verticale e te lo segnala"))}
       {row('arcs', $t("Archi degli angoli"), $t("Mostra l’arco e l’ampiezza di ogni angolo"))}
-      {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini fatti a mano diventa una linea tratteggiata precisa"))}
+      {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
+      {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}
+      {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
     </Card>
   );
 }

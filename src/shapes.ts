@@ -191,15 +191,54 @@ export function isDash(s: Stroke): boolean {
   }
   return true;
 }
+/** A tiny mark (a tap or a very short touch): a dot of a dotted row. */
+export function isDot(s: Stroke): boolean {
+  if (s.shape || s.dash || s.dashPat || s.tool === 'highlighter' || s.tool === 'tape') return false;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < s.pts.length; i += 3) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); y0 = Math.min(y0, s.pts[i + 1]); y1 = Math.max(y1, s.pts[i + 1]); }
+  return Math.hypot(x1 - x0, y1 - y0) < Math.max(3, s.size * 2.5);
+}
+const center = (s: Stroke): Pt => {
+  let x = 0, y = 0; const n = s.pts.length / 3;
+  for (let i = 0; i < s.pts.length; i += 3) { x += s.pts[i]; y += s.pts[i + 1]; }
+  return [x / n, y / n];
+};
+
 /**
- * A new dash continues the row when it has the same pen, lies on the same line and follows the previous one at
- * a gap like the others. Returns the row (3 or more dashes) as one straight line with the same rhythm, or null.
+ * A new dash (or dot) continues the row when it has the same pen, lies on the same line and follows the previous
+ * one at a gap like the others. Returns the row (3 or more) as one straight dashed or dotted line with the same
+ * rhythm, or null.
  */
 export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke | null {
   const fresh = () => { chain.strokes = [d]; chain.merged = null; chain.last = now; return null; };
-  if (!isDash(d)) { chain.strokes = []; chain.merged = null; return null; }
+  const dot = isDot(d);
+  if (!dot && !isDash(d)) { chain.strokes = []; chain.merged = null; return null; }
   const first = chain.strokes[0], prev = chain.strokes[chain.strokes.length - 1];
-  if (!first || now - chain.last > 4000 || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01) return fresh();
+  if (!first || now - chain.last > 4000 || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01 || isDot(first) !== dot) return fresh();
+  const tol = Math.max(3, d.size * 3);
+  if (dot) {
+    // Dots: the line goes through their centres; spacing like the others.
+    const cs = chain.strokes.map(center), c = center(d), last = cs[cs.length - 1];
+    const step = Math.hypot(c[0] - last[0], c[1] - last[1]);
+    if (step < Math.max(2, d.size * 1.5) || step > Math.max(40, d.size * 14)) return fresh();
+    if (cs.length >= 2) {
+      const A = cs[0], B = last, L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L;
+      const off = Math.abs((c[0] - A[0]) * uy - (c[1] - A[1]) * ux), along = (c[0] - A[0]) * ux + (c[1] - A[1]) * uy;
+      const avg = L / (cs.length - 1);
+      if (off > tol || along < L + avg * 0.4 || along > L + avg * 2.5) return fresh();
+    }
+    chain.strokes.push(d); chain.last = now;
+    if (chain.strokes.length < 3) return null;
+    const all = chain.strokes.map(center), A = all[0], Z = all[all.length - 1];
+    const L = Math.hypot(Z[0] - A[0], Z[1] - A[1]), gap = L / (all.length - 1);
+    const pts: number[] = [];
+    for (let i = 0; i <= 8; i++) pts.push(Math.round((A[0] + ((Z[0] - A[0]) * i) / 8) * 100) / 100, Math.round((A[1] + ((Z[1] - A[1]) * i) / 8) * 100) / 100, 0.5);
+    const { pts: _p, ...rest } = first;
+    // The dots keep their real size: as thick as the marks were wide (at least the pen's size).
+    const marks = chain.strokes.map((s) => { let x0 = Infinity, x1 = -Infinity; for (let i = 0; i < s.pts.length; i += 3) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); } return x1 - x0; });
+    const size = Math.max(first.size, marks.reduce((x, y) => x + y, 0) / marks.length + first.size * 0.5);
+    return { ...rest, size: Math.round(size * 100) / 100, pressure: false, pts, shape: { kind: 'line', v: [A, Z] }, dash: 'dot', dashPat: [0.001, Math.round(gap * 100) / 100] };
+  }
   // Line through the row so far (or through the first dash), in the drawing direction.
   const A = chord(first).a, B = chain.strokes.length > 1 ? chord(prev).b : chord(first).b;
   const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
@@ -208,7 +247,6 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
   const { a, b } = chord(d);
   const off = (p: Pt) => Math.abs((p[0] - A[0]) * uy - (p[1] - A[1]) * ux);
   const along = (p: Pt) => (p[0] - A[0]) * ux + (p[1] - A[1]) * uy;
-  const tol = Math.max(3, d.size * 3);
   const dl = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const sameDir = ((b[0] - a[0]) * ux + (b[1] - a[1]) * uy) / dl > Math.cos((14 * Math.PI) / 180);
   const gap = along(a) - along(chord(prev).b);
@@ -228,4 +266,66 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
   for (let i = 0; i <= 8; i++) pts.push(Math.round((P[0] + ((Q[0] - P[0]) * i) / 8) * 100) / 100, Math.round((P[1] + ((Q[1] - P[1]) * i) / 8) * 100) / 100, 0.5);
   const { pts: _p, ...rest } = first;
   return { ...rest, pressure: false, pts, shape: { kind: 'line', v: [P, Q] }, dashPat: [Math.round(dash * 100) / 100, Math.round(gp * 100) / 100] };
+}
+
+// ---- gestures with the pen ----
+/** Back-and-forth zig-zag over something: a scribble that erases. */
+export function isScribble(s: Stroke): boolean {
+  const p = s.pts, n = p.length / 3;
+  if (n < 12 || s.shape || s.tool === 'highlighter' || s.tool === 'tape') return false;
+  let len = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, rev = 0, pdx = 0, pdy = 0;
+  for (let i = 0; i < n; i++) {
+    const x = p[i * 3], y = p[i * 3 + 1];
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    if (i) {
+      const dx = x - p[i * 3 - 3], dy = y - p[i * 3 - 2], l = Math.hypot(dx, dy);
+      if (l < 0.5) continue;
+      len += l;
+      // A sharp turn back (more than ~130°) is one zig of the zig-zag.
+      if (pdx || pdy) { const c = (dx * pdx + dy * pdy) / (l * Math.hypot(pdx, pdy)); if (c < -0.64) rev++; }
+      pdx = dx; pdy = dy;
+    }
+  }
+  const span = Math.max(x1 - x0, y1 - y0);
+  return rev >= 4 && span > 6 && len > span * 3;
+}
+/** Strokes a scribble goes over (most of their points inside its area): what it erases. */
+export function scribbled(s: Stroke, others: Stroke[]): Stroke[] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < s.pts.length; i += 3) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); y0 = Math.min(y0, s.pts[i + 1]); y1 = Math.max(y1, s.pts[i + 1]); }
+  const m = s.size * 2;
+  return others.filter((o) => {
+    if (o === s) return false;
+    let inside = 0; const n = o.pts.length / 3;
+    for (let i = 0; i < o.pts.length; i += 3) if (o.pts[i] >= x0 - m && o.pts[i] <= x1 + m && o.pts[i + 1] >= y0 - m && o.pts[i + 1] <= y1 + m) inside++;
+    return inside / n >= 0.6;
+  });
+}
+/** Going round and round on one spot: a filled dot as big as the circles (it can be resized afterwards). */
+export function asDot(s: Stroke, others: Stroke[]): Stroke | null {
+  const p = s.pts, n = p.length / 3;
+  if (n < 10 || s.shape || s.tool === 'highlighter' || s.tool === 'tape') return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, turnSum = 0, pa: number | null = null;
+  for (let i = 0; i < n; i++) {
+    const x = p[i * 3], y = p[i * 3 + 1];
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    if (i) {
+      const dx = x - p[i * 3 - 3], dy = y - p[i * 3 - 2];
+      if (Math.hypot(dx, dy) < 0.4) continue;
+      const a = Math.atan2(dy, dx);
+      if (pa !== null) { let d = a - pa; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; turnSum += d; }
+      pa = a;
+    }
+  }
+  const w = x1 - x0, h = y1 - y0, dia = Math.max(w, h);
+  // At least two whole turns, roughly round, at most ~12 mm across, and not around something already written
+  // (going twice round a word to underline it must stay a circle).
+  if (Math.abs(turnSum) < 4 * Math.PI || dia > 46 || Math.min(w, h) < dia * 0.55) return null;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = dia / 2 + s.size / 2;
+  if (others.some((o) => o !== s && o.pts.some((_, i) => i % 3 === 0 && Math.hypot(o.pts[i] - cx, o.pts[i + 1] - cy) < r * 0.8))) return null;
+  const sh: Shape = { kind: 'ellipse', v: [[cx - r, cy - r], [cx + r, cy + r]] };
+  const pts: number[] = [];
+  for (let i = 0; i <= 48; i++) { const t = (i / 48) * Math.PI * 2; pts.push(Math.round((cx + r * Math.cos(t)) * 100) / 100, Math.round((cy + r * Math.sin(t)) * 100) / 100, 0.5); }
+  const { pts: _p, ...rest } = s;
+  return { ...rest, pressure: false, size: Math.min(s.size, r * 0.5), shape: sh, pts, fill: 'solid' };
 }

@@ -11,7 +11,7 @@ import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, 
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
-import { extendDashes, makeShape, snapDrag, type DashChain } from '../shapes';
+import { asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
 import { Calculator } from 'lucide-react';
 import { textSelOn, useTextSel } from '../textsel';
@@ -821,7 +821,19 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     let maxY = 0;
     for (let i = 1; i < a.stroke!.pts.length; i += 3) maxY = Math.max(maxY, a.stroke!.pts[i]);
-    // A row of short dashes along a line becomes one neat dashed line (can be turned off in Settings).
+    // Gestures with the pen (each can be turned off in Settings → Penna e scrittura → Forme e linee):
+    // a zig-zag scribble over writing erases it; going round and round on one spot makes a filled dot.
+    if (a.mode === 'draw' && !a.shaped && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') {
+      if (getShapePref('scribble') && isScribble(a.stroke!)) {
+        const gone = new Set(scribbled(a.stroke!, pg.strokes.filter(mineLayer)));
+        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; return; }
+      }
+      if (getShapePref('dot')) {
+        const dot = asDot(a.stroke!, pg.strokes);
+        if (dot) { onChange({ ...pg, strokes: [...pg.strokes, dot] }, pg.strokes, maxY); dashChain.current.strokes = []; return; }
+      }
+    }
+    // A row of short dashes (or dots) along a line becomes one neat dashed (or dotted) line.
     const ch = dashChain.current;
     if (a.mode === 'draw' && !a.shaped && getShapePref('dashes')) {
       const stillThere = ch.merged ? pg.strokes.includes(ch.merged) : ch.strokes.every((s) => pg.strokes.includes(s));
