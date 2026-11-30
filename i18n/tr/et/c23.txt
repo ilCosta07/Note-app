@@ -1,0 +1,73 @@
+0	Liigu üle selle, mida tahad valida, või tõmba selle ümber ring
+1	Sobita ekraaniga
+2	Kujundid
+3	Pidev
+4	Lühikesed kriipsud
+5	Pikad kriipsud
+6	Kriips-punkt
+7	Joone tüüp
+8	Vali kujund ja lohista see lehele. Ruudu või ringi lähedal muutub see täiuslikuks; jooned joonduvad iga 15° järel.
+9	Täidetud
+10	Noole ots
+11	Lahtine
+12	Täidetud
+13	Järgib survet
+14	Tugevam surve teeb joone tumedamaks
+15	Ots
+16	Sirge
+17	Ümar
+18	Joondatud · {0}°
+19	Suurendamisel kasvab ka joone paksus
+20	Suurendamisel jääb joone paksus samaks
+21	Paksus kasvab koos suurusega
+22	Paksus jääb samaks
+23	Suurenda ka paksust
+24	Külje pikkus mm-des
+25	Nurga suurus kraadides
+26	Sisesta täpne suurus
+27	Sisesta täpne pikkus
+28	Tipud kinnituvad lähedalasuvate külge
+29	Magnet
+30	Pööramisel kinnitub lehe horisontaali külge
+31	Horisont
+32	Nurgakaared
+33	Kaared
+34	Pliiats või sõrm, S Peni nupp, lasso, kujundid, arvutused, kiirmärge, allkiri
+35	Lasso, kujundid, kiirmärge, allkiri
+36	Kujundid ja jooned
+37	Abivahendid täpsete kujundite joonistamiseks. Igaüht saab sisse ja välja lülitada ka muudetavast kujundist.
+38	Magnet tippudel
+39	Kui viid tipu teise lähedale, liituvad need
+40	Kinnitumine horisondi külge
+41	Pööramisel peatub kujund horisontaalselt või vertikaalselt ja annab sellest märku
+42	Näitab iga nurga kaart ja suurust
+43	Tunne ära katkendjooned
+44	Käsitsi joonistatud kriipsude rida muutub täpseks katkendjooneks
+45	Pastakas (peaaegu ühtlane laius), täitesulepea (kiirel kirjutamisel peenem, otstest aheneb), kalligraafiasulg, pintsel, viltpliiats (pehme serv), harilik pliiats (grafiidi tera, vajutades tumedam), marker (sirge või ümar ots), teip (katab ja paljastab puudutusega), laserkursor, lasso, kujundid ja kustutuskumm. Iga pliiats võib survet järgida või mitte ning omada pidevat joont, lühikesi või pikki kriipse, punkte või kriips-punkti.
+46	Tööriist Kujundid pinalis: vali joon, nool, kujund, keha või graafik ja lohista see lehele või puuduta üks kord, et panna see valmis kujul. Kohe pärast seda saad tippe liigutada, seda pöörata (see kinnitub lehe horisontaali külge ja annab märku), näha nurki kaartega ja pikkusi ning puudutada mõõtu, et sisestada täpne väärtus. Täide, joone tüüp ja nooleotsad on tööriista valikutes.
+47	Käsitsi katkendjooned
+48	Joonista kolm või rohkem kriipsu järjest piki joont: neist saab täpne katkendjoon sinu kriipsude pikkusega. Lülita välja: Seaded → Pliiats ja kirjutamine → Kujundid ja jooned.
+49	Tõmba ring joonte ja objektide ümber, et need valida; ringi sulgemata valitakse see, millest üle lähed. Ring haarab ka selle, mida puudutad vaid osaliselt (muuda: Seaded → Pliiats ja kirjutamine). Seejärel saad liigutada, suurust muuta (joone paksust suurendades või mitte), pöörata (kinnitub horisontaali külge), värvi muuta, kopeerida, dubleerida, kustutada, teksti lugeda või linkida.
+50	Kahe sõrmega: suum jääb sõrmede vahele keskele ja järgib neid; suumimise ajal jääb kiri nähtavaks ja muutub uuesti teravaks, kui sõrmed tõstad. Riba protsendist: 10%-st 1600%-ni, Sobita laiusega, Sobita ekraaniga (kogu leht), lemmikud ja suumilukk.
+51	Jooned ja nooled
+52	Kujundid
+53	Kehad
+54	Graafikud
+55	Joon
+56	Kahesuunaline nool
+57	Ristkülik
+58	Ring ja ellips
+59	Kolmnurk
+60	Täisnurkne kolmnurk
+61	Romb
+62	Rööpkülik
+63	Trapets
+64	Viisnurk
+65	Kuusnurk
+66	Kuup
+67	Silinder
+68	Koonus
+69	Püramiid
+70	Koordinaatteljed
+71	Parabool
+72	Sinusoid

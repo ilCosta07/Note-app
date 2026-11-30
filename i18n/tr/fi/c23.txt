@@ -1,0 +1,73 @@
+0	Kulje sen yli, minkä haluat valita, tai piirrä silmukka sen ympärille
+1	Sovita näyttöön
+2	Muodot
+3	Yhtenäinen
+4	Lyhyet viivat
+5	Pitkät viivat
+6	Viiva-piste
+7	Viivatyyppi
+8	Valitse muoto ja vedä se sivulle. Lähellä neliötä tai ympyrää siitä tulee täydellinen; viivat kohdistuvat 15° välein.
+9	Täytetty
+10	Nuolenkärki
+11	Avoin
+12	Täytetty
+13	Seuraa painetta
+14	Kovempi painallus tummentaa viivaa
+15	Kärki
+16	Suora
+17	Pyöristetty
+18	Kohdistettu · {0}°
+19	Suurennettaessa myös viivan paksuus kasvaa
+20	Suurennettaessa viivan paksuus pysyy samana
+21	Paksuus kasvaa koon mukana
+22	Paksuus pysyy samana
+23	Suurenna myös paksuutta
+24	Sivun pituus millimetreinä
+25	Kulman suuruus asteina
+26	Kirjoita tarkka suuruus
+27	Kirjoita tarkka pituus
+28	Kulmat tarttuvat lähellä oleviin kulmiin
+29	Magneetti
+30	Kierrettäessä se tarttuu sivun vaakasuoraan
+31	Horisontti
+32	Kulmakaaret
+33	Kaaret
+34	Kynä tai sormi, S Pen -painike, lasso, muodot, laskut, pikamuistiinpano, allekirjoitus
+35	Lasso, muodot, pikamuistiinpano, allekirjoitus
+36	Muodot ja viivat
+37	Apuja tarkkojen muotojen piirtämiseen. Jokaisen voi kytkeä päälle ja pois myös muokattavasta muodosta.
+38	Magneetti kulmissa
+39	Kun vedät kulman toisen lähelle, ne liittyvät yhteen
+40	Tartu horisonttiin
+41	Kierrettäessä muoto pysähtyy vaaka- tai pystyasentoon ja kertoo siitä
+42	Näyttää jokaisen kulman kaaren ja suuruuden
+43	Tunnista katkoviivat
+44	Rivi käsin piirrettyjä viivoja muuttuu tarkaksi katkoviivaksi
+45	Kuulakärkikynä (lähes tasainen leveys), täytekynä (ohuempi nopeasti kirjoittaessa, kapenee päistä), kalligrafiakynä, sivellin, tussi (pehmeä reuna), lyijykynä (grafiitin rakeisuus, tummempi painaessa), korostuskynä (suora tai pyöristetty kärki), teippi (peittää ja paljastaa napautuksella), laserosoitin, lasso, muodot ja pyyhekumi. Jokainen kynä voi seurata painetta tai ei, ja sillä voi olla yhtenäinen viiva, lyhyet tai pitkät viivat, pisteet tai viiva-piste.
+46	Muodot-työkalu penaalissa: valitse viiva, nuoli, kuvio, kappale tai kuvaaja ja vedä se sivulle, tai napauta kerran asettaaksesi sen valmiina. Heti sen jälkeen voit siirtää kulmia, kiertää sitä (se tarttuu sivun vaakasuoraan ja kertoo siitä), nähdä kulmat kaarineen ja pituudet sekä napauttaa mittaa kirjoittaaksesi tarkan arvon. Täyttö, viivatyyppi ja nuolenkärjet löytyvät työkalun asetuksista.
+47	Käsin piirretyt katkoviivat
+48	Piirrä kolme tai useampi viiva peräkkäin linjaa pitkin: niistä tulee tarkka katkoviiva, jonka viivat ovat yhtä pitkiä kuin omasi. Voit poistaa tämän käytöstä kohdassa Asetukset → Kynä ja kirjoitus → Muodot ja viivat.
+49	Piirrä silmukka viivojen ja kohteiden ympärille valitaksesi ne; jos et sulje silmukkaa, valitaan se, minkä yli kuljet. Silmukka ottaa mukaan myös sen, mihin kosket vain osittain (muutettavissa kohdassa Asetukset → Kynä ja kirjoitus). Sen jälkeen voit siirtää, muuttaa kokoa (suurentaen viivan paksuutta tai ei), kiertää (tarttuu vaakasuoraan), vaihtaa värin, kopioida, monistaa, poistaa, lukea tekstin tai linkittää.
+50	Kahdella sormella: zoomaus pysyy keskitettynä sormien väliin ja seuraa niitä, jos liikutat niitä; zoomatessa kirjoitus pysyy näkyvissä ja terävöityy heti, kun nostat sormet. Palkin prosenttiluvusta: 10 %:sta 1600 %:iin, Sovita leveyteen, Sovita näyttöön (koko sivu), suosikit ja zoomauksen lukitus.
+51	Viivat ja nuolet
+52	Kuviot
+53	Kappaleet
+54	Kuvaajat
+55	Viiva
+56	Kaksoisnuoli
+57	Suorakulmio
+58	Ympyrä ja ellipsi
+59	Kolmio
+60	Suorakulmainen kolmio
+61	Neljäkäs
+62	Suunnikas
+63	Puolisuunnikas
+64	Viisikulmio
+65	Kuusikulmio
+66	Kuutio
+67	Lieriö
+68	Kartio
+69	Pyramidi
+70	Koordinaattiakselit
+71	Paraabeli
+72	Siniaalto

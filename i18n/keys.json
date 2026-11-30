@@ -868,7 +868,7 @@
   "f": "components/InkPage.tsx"
  },
  {
-  "k": "Chiudi il giro del lazo per selezionare",
+  "k": "Passa sopra a ciò che vuoi selezionare, o fai un giro attorno",
   "f": "components/InkPage.tsx"
  },
  {
@@ -1108,6 +1108,10 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": "Adatta allo schermo",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Preferiti",
   "f": "components/InkToolbar.tsx"
  },
@@ -1256,6 +1260,54 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": "Forme",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Continua",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Trattini corti",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Trattini lunghi",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Puntini",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Tratto e punto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Tipo di tratto",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Riempita",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Punta della freccia",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Aperta",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Piena",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Automatico",
   "f": "components/InkToolbar.tsx"
  },
@@ -1292,6 +1344,30 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": "Segue la pressione",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Premendo di più il tratto diventa più scuro",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Premendo di più la linea si allarga",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Punta",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Dritta",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Arrotondata",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Opacità:",
   "f": "components/InkToolbar.tsx"
  },
@@ -1309,14 +1385,6 @@
  },
  {
   "k": "In mm sul foglio: cresce con lo zoom",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "Pressione della penna",
-  "f": "components/InkToolbar.tsx"
- },
- {
-  "k": "Premendo di più la linea si allarga",
   "f": "components/InkToolbar.tsx"
  },
  {
@@ -2904,11 +2972,35 @@
   "f": "components/SecureView.tsx"
  },
  {
+  "k": "Allineata · {0}°",
+  "f": "components/Selection.tsx"
+ },
+ {
   "k": "Copia",
   "f": "components/Selection.tsx"
  },
  {
   "k": "Taglia",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Ingrandendo cresce anche lo spessore del tratto",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Ingrandendo lo spessore del tratto resta uguale",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Lo spessore cresce con la dimensione",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Lo spessore resta uguale",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Ingrandisci anche lo spessore",
   "f": "components/Selection.tsx"
  },
  {
@@ -2940,6 +3032,46 @@
   "f": "components/Selection.tsx"
  },
  {
+  "k": "Lunghezza del lato in mm",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Ampiezza dell’angolo in gradi",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Scrivi l’ampiezza esatta",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Scrivi la lunghezza esatta",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Gli spigoli si agganciano a quelli vicini",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Calamita",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Ruotando si aggancia all’orizzontale della pagina",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Orizzonte",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Archi degli angoli",
+  "f": "components/Selection.tsx"
+ },
+ {
+  "k": "Archi",
+  "f": "components/Selection.tsx"
+ },
+ {
   "k": "Aspetto",
   "f": "components/SettingsView.tsx"
  },
@@ -2952,11 +3084,11 @@
   "f": "components/SettingsView.tsx"
  },
  {
-  "k": "Penna o dito, tasto S Pen, lazo, calcoli, nota rapida, firma",
+  "k": "Penna o dito, tasto S Pen, lazo, forme, calcoli, nota rapida, firma",
   "f": "components/SettingsView.tsx"
  },
  {
-  "k": "Lazo, nota rapida, firma",
+  "k": "Lazo, forme, nota rapida, firma",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -3041,6 +3173,10 @@
  },
  {
   "k": "Penna o dito",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Forme e linee",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -3433,6 +3569,38 @@
  },
  {
   "k": "Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Aiuti per disegnare forme precise. Ognuno si accende e si spegne anche dalla forma che stai modificando.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Calamita sugli spigoli",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Trascinando uno spigolo vicino a un altro, si attaccano",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Aggancio all’orizzonte",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Ruotando, la forma si ferma in orizzontale o in verticale e te lo segnala",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Mostra l’arco e l’ampiezza di ogni angolo",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Riconosci le linee a trattini",
+  "f": "components/SettingsView.tsx"
+ },
+ {
+  "k": "Una fila di trattini fatti a mano diventa una linea tratteggiata precisa",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -4432,7 +4600,7 @@
   "f": "guide.ts"
  },
  {
-  "k": "Penna a sfera, stilografica, calligrafica, pennello, pennarello, matita, evidenziatore, nastro (copre e si scopre con un tocco), puntatore laser, lazo e gomma.",
+  "k": "Penna a sfera (larghezza quasi costante), stilografica (più fine se scrivi veloce, si assottiglia alle estremità), calligrafica, pennello, pennarello (bordo morbido), matita (grana di grafite, più scura se premi), evidenziatore (punta dritta o arrotondata), nastro (copre e si scopre con un tocco), puntatore laser, lazo, forme e gomma. Ogni penna può seguire la pressione o no, e avere un tratto continuo, a trattini corti o lunghi, a puntini o tratto e punto.",
   "f": "guide.ts"
  },
  {
@@ -4452,7 +4620,19 @@
   "f": "guide.ts"
  },
  {
-  "k": "Disegna un giro attorno a tratti e oggetti: la selezione parte quando chiudi il giro (o quasi). Prende anche ciò che tocchi solo in parte (si può cambiare in Impostazioni → Penna e scrittura). Poi puoi spostare, ridimensionare, ruotare, cambiare colore, copiare, duplicare, eliminare, leggere il testo o collegare.",
+  "k": "Strumento Forme nel portapenne: scegli linea, freccia, figura, solido o grafico e trascinala sulla pagina, oppure tocca una volta per metterla già pronta. Subito dopo puoi spostarne gli spigoli, ruotarla (si aggancia all’orizzontale della pagina e lo segnala), vedere angoli con i loro archi e lunghezze, e toccare una misura per scrivere il valore esatto. Riempimento, tipo di linea e punta delle frecce sono nelle opzioni dello strumento.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Linee a trattini a mano",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Disegna tre o più trattini in fila lungo una linea: diventano una linea tratteggiata precisa, con la stessa lunghezza dei tuoi trattini. Si può spegnere in Impostazioni → Penna e scrittura → Forme e linee.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Disegna un giro attorno a tratti e oggetti per selezionarli; senza chiudere il giro, seleziona ciò su cui passi. Il giro prende anche ciò che tocchi solo in parte (si può cambiare in Impostazioni → Penna e scrittura). Poi puoi spostare, ridimensionare (con o senza ingrandire lo spessore del tratto), ruotare (si aggancia all’orizzontale), cambiare colore, copiare, duplicare, eliminare, leggere il testo o collegare.",
   "f": "guide.ts"
  },
  {
@@ -4496,7 +4676,7 @@
   "f": "guide.ts"
  },
  {
-  "k": "Con due dita: lo zoom resta centrato tra le dita e le segue se le sposti; mentre zoomi la scrittura resta visibile e torna nitida appena alzi le dita. Dalla percentuale nella barra: dal 10% al 1600%, preferiti e blocco dello zoom.",
+  "k": "Con due dita: lo zoom resta centrato tra le dita e le segue se le sposti; mentre zoomi la scrittura resta visibile e torna nitida appena alzi le dita. Dalla percentuale nella barra: dal 10% al 1600%, Adatta alla larghezza, Adatta allo schermo (la pagina intera), preferiti e blocco dello zoom.",
   "f": "guide.ts"
  },
  {
@@ -4769,10 +4949,6 @@
  },
  {
   "k": "Bianco",
-  "f": "paper.ts"
- },
- {
-  "k": "Puntini",
   "f": "paper.ts"
  },
  {
@@ -5144,8 +5320,100 @@
   "f": "settings.ts"
  },
  {
+  "k": "Linee e frecce",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Figure",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Solidi",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Grafici",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Linea",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Freccia",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Freccia doppia",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Rettangolo",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Cerchio ed ellisse",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Triangolo",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Triangolo rettangolo",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Rombo",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Parallelogramma",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Trapezio",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Pentagono",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Esagono",
+  "f": "shapes.ts"
+ },
+ {
   "k": "Stella",
-  "f": "stickers.ts"
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Cubo",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Cilindro",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Cono",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Piramide",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Assi cartesiani",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Parabola",
+  "f": "shapes.ts"
+ },
+ {
+  "k": "Sinusoide",
+  "f": "shapes.ts"
  },
  {
   "k": "Cuore",
@@ -5173,10 +5441,6 @@
  },
  {
   "k": "Bandierina",
-  "f": "stickers.ts"
- },
- {
-  "k": "Freccia",
   "f": "stickers.ts"
  },
  {

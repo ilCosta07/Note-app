@@ -1,4 +1,4 @@
-import { Lasso, Bandage, Brush, Crosshair, Eraser, Feather, Highlighter, Paintbrush, Pen, Pencil, PenTool, type LucideProps } from 'lucide-react';
+import { Shapes, Lasso, Bandage, Brush, Crosshair, Eraser, Feather, Highlighter, Paintbrush, Pen, Pencil, PenTool, type LucideProps } from 'lucide-react';
 import type { Kind } from '../ink';
 import { $t } from '../i18n';
 
@@ -14,6 +14,7 @@ const MAP: Record<Kind, React.ComponentType<LucideProps>> = {
   laser: Crosshair,
   lasso: Lasso,
   eraser: Eraser,
+  shapes: Shapes,
 };
 
 export function KindIcon({ kind, ...props }: { kind: Kind } & LucideProps) {
@@ -46,6 +47,7 @@ export function PenArt({ kind, color, ink, left }: { kind: Kind; color: string; 
     case 'laser': return svg(<>{barrel('#3a3d44', 14)}<circle cx={12} cy={8} r={4.5} fill="#ff2b2b" opacity={0.35} /><circle cx={12} cy={8} r={2.2} fill="#ff2b2b" /><rect x={9} y={24} width={6} height={4} rx={1} fill="#ff2b2b" /></>);
     case 'eraser': return svg(<><rect x={4} y={8} width={16} height={26} rx={4} fill="#f4a7b4" stroke={edge} /><rect x={3.5} y={30} width={17} height={30} rx={2} fill={body} stroke={edge} /><path d="M3.5 38 H20.5" stroke={edge} /></>);
     case 'lasso': return <span className="pen-art icon-art"><Lasso size={22} strokeWidth={1.75} /></span>;
+    case 'shapes': return <span className="pen-art icon-art" style={{ color: c }}><Shapes size={22} strokeWidth={1.75} /></span>;
   }
 }
 

@@ -1,0 +1,73 @@
+0	Przejedź po tym, co chcesz zaznaczyć, albo zakreśl to pętlą
+1	Dopasuj do ekranu
+2	Kształty
+3	Ciągła
+4	Krótkie kreski
+5	Długie kreski
+6	Kreska-kropka
+7	Rodzaj linii
+8	Wybierz kształt i przeciągnij go na stronie. Blisko kwadratu lub koła staje się idealny; linie wyrównują się co 15°.
+9	Wypełniony
+10	Grot strzałki
+11	Otwarty
+12	Pełny
+13	Reaguje na nacisk
+14	Mocniejszy nacisk przyciemnia linię
+15	Końcówka
+16	Prosta
+17	Zaokrąglona
+18	Wyrównano · {0}°
+19	Przy powiększaniu rośnie też grubość linii
+20	Przy powiększaniu grubość linii się nie zmienia
+21	Grubość rośnie razem z rozmiarem
+22	Grubość się nie zmienia
+23	Powiększ też grubość
+24	Długość boku w mm
+25	Miara kąta w stopniach
+26	Wpisz dokładną miarę
+27	Wpisz dokładną długość
+28	Wierzchołki przyczepiają się do pobliskich
+29	Magnes
+30	Przy obracaniu przyczepia się do poziomu strony
+31	Horyzont
+32	Łuki kątów
+33	Łuki
+34	Pióro lub palec, przycisk S Pen, lasso, kształty, obliczenia, szybka notatka, podpis
+35	Lasso, kształty, szybka notatka, podpis
+36	Kształty i linie
+37	Pomoce do rysowania dokładnych kształtów. Każdą można też włączyć i wyłączyć z kształtu, który edytujesz.
+38	Magnes na wierzchołkach
+39	Gdy przysuniesz wierzchołek do innego, łączą się
+40	Przyczepianie do horyzontu
+41	Przy obracaniu kształt zatrzymuje się poziomo lub pionowo i daje znać
+42	Pokazuje łuk i miarę każdego kąta
+43	Rozpoznawaj linie przerywane
+44	Rząd kresek narysowanych ręcznie zmienia się w dokładną linię przerywaną
+45	Długopis (prawie stała szerokość), pióro wieczne (cieńsze przy szybkim pisaniu, zwęża się na końcach), pióro kaligraficzne, pędzel, flamaster (miękka krawędź), ołówek (ziarno grafitu, ciemniejszy przy nacisku), zakreślacz (prosta lub zaokrąglona końcówka), taśma (zakrywa i odkrywa dotknięciem), wskaźnik laserowy, lasso, kształty i gumka. Każde pióro może reagować na nacisk lub nie i mieć linię ciągłą, krótkie lub długie kreski, kropki albo kreskę-kropkę.
+46	Narzędzie Kształty w piórniku: wybierz linię, strzałkę, figurę, bryłę lub wykres i przeciągnij na stronie albo dotknij raz, by wstawić gotowy. Zaraz potem możesz przesuwać wierzchołki, obracać go (przyczepia się do poziomu strony i daje znać), widzieć kąty z łukami i długości, a dotykając miary wpisać dokładną wartość. Wypełnienie, rodzaj linii i groty strzałek są w opcjach narzędzia.
+47	Linie przerywane odręcznie
+48	Narysuj trzy lub więcej kresek z rzędu wzdłuż linii: staną się dokładną linią przerywaną o długości twoich kresek. Wyłączysz to w Ustawienia → Pióro i pisanie → Kształty i linie.
+49	Zakreśl pętlą linie i obiekty, by je zaznaczyć; bez zamykania pętli zaznacza się to, po czym przejedziesz. Pętla obejmuje też to, czego dotkniesz tylko częściowo (zmienisz w Ustawienia → Pióro i pisanie). Potem możesz przesuwać, zmieniać rozmiar (z powiększeniem grubości linii lub bez), obracać (przyczepia się do poziomu), zmieniać kolor, kopiować, duplikować, usuwać, czytać tekst lub łączyć.
+50	Dwoma palcami: powiększenie pozostaje wyśrodkowane między palcami i podąża za nimi; podczas powiększania pismo jest widoczne i znów robi się ostre, gdy tylko podniesiesz palce. Z procentu na pasku: od 10% do 1600%, Dopasuj do szerokości, Dopasuj do ekranu (cała strona), ulubione i blokada powiększenia.
+51	Linie i strzałki
+52	Figury
+53	Bryły
+54	Wykresy
+55	Linia
+56	Strzałka podwójna
+57	Prostokąt
+58	Okrąg i elipsa
+59	Trójkąt
+60	Trójkąt prostokątny
+61	Romb
+62	Równoległobok
+63	Trapez
+64	Pięciokąt
+65	Sześciokąt
+66	Sześcian
+67	Walec
+68	Stożek
+69	Ostrosłup
+70	Osie układu współrzędnych
+71	Parabola
+72	Sinusoida

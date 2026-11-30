@@ -49,7 +49,7 @@ export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer,
             const t = currentTool();
             if (t.kind === 'eraser' || t.kind === 'lasso' || t.kind === 'laser') return;
             const [x, y] = toPage(e);
-            live.current = { tool: t.kind as DrawKind, color: t.color, size: toolUnits(t, scale), pressure: t.pressure, pts: [x, y, e.pressure || 0.5], ...(layer !== 'base' ? { layer } : {}) };
+            live.current = { tool: t.kind as DrawKind, color: t.color, size: toolUnits(t, scale), pressure: t.pressure, ...(t.kind === 'highlighter' && t.cap === 'round' ? { cap: 'round' as const } : {}), ...(t.dash && t.kind !== 'tape' ? { dash: t.dash } : {}), pts: [x, y, e.pressure || 0.5], ...(layer !== 'base' ? { layer } : {}) };
             draw();
           }}
           onPointerMove={(e) => { if (!live.current) return; for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) { const r = cv.current!.getBoundingClientRect(); live.current.pts.push(m.x + (ev.clientX - r.left) / k, m.y + (ev.clientY - r.top) / k, ev.pressure || 0.5); } draw(); }}

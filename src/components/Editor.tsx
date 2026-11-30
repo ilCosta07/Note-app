@@ -168,6 +168,20 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     }
     setZoom(nz);
   };
+  /** The whole page on screen (height and width), centred: for reading a page or a PDF slide at a glance. */
+  const fitPage = () => {
+    const pages = document.querySelector<HTMLElement>('.ink-pages');
+    if (!pages) return;
+    const wrap = pageAtY(pages, innerHeight / 2);
+    const sheet = wrap.querySelector<HTMLElement>('.ink-sheet') ?? wrap;
+    const r = sheet.getBoundingClientRect(), pr = pages.getBoundingClientRect();
+    const top = Math.max(0, pr.top), bottom = Math.min(innerHeight, pr.bottom);
+    const k = Math.min((bottom - top - 24) / r.height, (pr.width - 16) / r.width);
+    if (!(k > 0)) return;
+    zoomAt(zoomRef.current * k, innerWidth / 2, r.top + r.height / 2);
+    // Once the pages have their new size, bring the page to the middle of the screen.
+    setTimeout(() => sheet.scrollIntoView({ block: 'center', inline: 'center' }), 60);
+  };
   // Runs after the pages got their new size, before the screen is painted: put the anchored point
   // back under the fingers, drop the temporary enlargement, then let the pages draw once.
   useLayoutEffect(() => {
@@ -528,7 +542,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           onSheet={(paper, format, landscape, custom) => setInk(currentInk.pages.some((pg) => pg.bg) || format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
           onBlock={(b) => setInk(b)}
           sidebar={sidebar} onSidebar={toggleSidebar}
-          zoom={zoom} onZoom={(z) => zoomAt(z)}
+          zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}

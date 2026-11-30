@@ -1,0 +1,73 @@
+0	Seçmek istediğinin üzerinden geç ya da etrafına bir halka çiz
+1	Ekrana sığdır
+2	Şekiller
+3	Düz
+4	Kısa çizgiler
+5	Uzun çizgiler
+6	Çizgi-nokta
+7	Çizgi türü
+8	Şekli seç ve sayfada sürükle. Kareye ya da daireye yakınsa kusursuz olur; çizgiler her 15°'de hizalanır.
+9	Dolgulu
+10	Ok ucu
+11	Açık
+12	Dolu
+13	Basınca göre değişir
+14	Daha sert bastırmak çizgiyi koyulaştırır
+15	Uç
+16	Düz
+17	Yuvarlak
+18	Hizalandı · {0}°
+19	Büyütürken çizgi kalınlığı da artar
+20	Büyütürken çizgi kalınlığı aynı kalır
+21	Kalınlık boyutla birlikte artar
+22	Kalınlık aynı kalır
+23	Kalınlığı da büyüt
+24	Kenar uzunluğu (mm)
+25	Açı ölçüsü (derece)
+26	Tam ölçüyü yaz
+27	Tam uzunluğu yaz
+28	Köşeler yakındaki köşelere tutunur
+29	Mıknatıs
+30	Döndürürken sayfanın yatayına tutunur
+31	Ufuk
+32	Açı yayları
+33	Yaylar
+34	Kalem ya da parmak, S Pen düğmesi, kement, şekiller, hesaplar, hızlı not, imza
+35	Kement, şekiller, hızlı not, imza
+36	Şekiller ve çizgiler
+37	Kusursuz şekiller çizmek için yardımcılar. Her biri düzenlediğin şeklin üzerinden de açılıp kapatılabilir.
+38	Köşelerde mıknatıs
+39	Bir köşeyi diğerine yaklaştırınca birleşirler
+40	Ufka tutunma
+41	Döndürürken şekil yatay ya da dikeyde durur ve bunu gösterir
+42	Her açının yayını ve ölçüsünü gösterir
+43	Kesik çizgileri tanı
+44	Elle çizilmiş kısa çizgilerden oluşan bir sıra kusursuz bir kesik çizgiye dönüşür
+45	Tükenmez kalem (neredeyse sabit genişlik), dolma kalem (hızlı yazınca incelir, uçlarda sivrilir), kaligrafi kalemi, fırça, keçeli kalem (yumuşak kenar), kurşun kalem (grafit dokusu, bastırınca koyulaşır), fosforlu kalem (düz ya da yuvarlak uç), bant (bir dokunuşla örter ve açar), lazer işaretçi, kement, şekiller ve silgi. Her kalem basınca göre değişebilir ya da değişmeyebilir; düz çizgi, kısa ya da uzun çizgiler, noktalar veya çizgi-nokta olabilir.
+46	Kalem kutusundaki Şekiller aracı: çizgi, ok, şekil, cisim ya da grafik seç ve sayfada sürükle ya da hazır yerleştirmek için bir kez dokun. Hemen ardından köşelerini taşıyabilir, döndürebilir (sayfanın yatayına tutunur ve gösterir), açıları yaylarıyla ve uzunlukları görebilir, tam değeri yazmak için bir ölçüye dokunabilirsin. Dolgu, çizgi türü ve ok uçları aracın seçeneklerindedir.
+47	Elle kesik çizgiler
+48	Bir çizgi boyunca art arda üç ya da daha fazla kısa çizgi çiz: senin çizgilerinin uzunluğunda kusursuz bir kesik çizgiye dönüşürler. Ayarlar → Kalem ve yazı → Şekiller ve çizgiler bölümünden kapatılabilir.
+49	Seçmek için çizgilerin ve nesnelerin etrafına bir halka çiz; halkayı kapatmazsan üzerinden geçtiğin şeyler seçilir. Halka yalnızca kısmen dokunduğun şeyleri de alır (Ayarlar → Kalem ve yazı bölümünden değiştirilir). Ardından taşıyabilir, boyutlandırabilir (çizgi kalınlığını büyüterek ya da büyütmeden), döndürebilir (yataya tutunur), rengini değiştirebilir, kopyalayabilir, çoğaltabilir, silebilir, metni okuyabilir ya da bağlantı kurabilirsin.
+50	İki parmakla: yakınlaştırma parmakların arasında ortalı kalır ve onları izler; yakınlaştırırken yazı görünür kalır ve parmaklarını kaldırır kaldırmaz yeniden netleşir. Çubuktaki yüzdeden: %10'dan %1600'e, Genişliğe sığdır, Ekrana sığdır (tüm sayfa), favoriler ve yakınlaştırma kilidi.
+51	Çizgiler ve oklar
+52	Şekiller
+53	Cisimler
+54	Grafikler
+55	Çizgi
+56	Çift yönlü ok
+57	Dikdörtgen
+58	Daire ve elips
+59	Üçgen
+60	Dik üçgen
+61	Eşkenar dörtgen
+62	Paralelkenar
+63	Yamuk
+64	Beşgen
+65	Altıgen
+66	Küp
+67	Silindir
+68	Koni
+69	Piramit
+70	Kartezyen eksenler
+71	Parabol
+72	Sinüs eğrisi

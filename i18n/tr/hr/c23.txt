@@ -1,0 +1,73 @@
+0	Prijeđi preko onoga što želiš odabrati, ili to zaokruži
+1	Prilagodi zaslonu
+2	Oblici
+3	Puna
+4	Kratke crtice
+5	Duge crtice
+6	Crtica-točka
+7	Vrsta crte
+8	Odaberi oblik i razvuci ga na stranici. Blizu kvadrata ili kruga postaje savršen; crte se poravnavaju svakih 15°.
+9	Ispunjen
+10	Vrh strelice
+11	Otvoren
+12	Pun
+13	Prati pritisak
+14	Jači pritisak zatamnjuje crtu
+15	Vrh
+16	Ravan
+17	Zaobljen
+18	Poravnato · {0}°
+19	Pri povećanju raste i debljina crte
+20	Pri povećanju debljina crte ostaje ista
+21	Debljina raste s veličinom
+22	Debljina ostaje ista
+23	Povećaj i debljinu
+24	Duljina stranice u mm
+25	Veličina kuta u stupnjevima
+26	Upiši točnu veličinu
+27	Upiši točnu duljinu
+28	Vrhovi se prihvaćaju za obližnje
+29	Magnet
+30	Pri okretanju se prihvaća za vodoravnu os stranice
+31	Horizont
+32	Lukovi kutova
+33	Lukovi
+34	Olovka ili prst, gumb S Pena, laso, oblici, računi, brza bilješka, potpis
+35	Laso, oblici, brza bilješka, potpis
+36	Oblici i crte
+37	Pomagala za crtanje preciznih oblika. Svako se uključuje i isključuje i iz oblika koji uređuješ.
+38	Magnet na vrhovima
+39	Ako približiš vrh drugome, spajaju se
+40	Prihvaćanje za horizont
+41	Pri okretanju oblik se zaustavlja vodoravno ili okomito i javlja ti to
+42	Prikazuje luk i veličinu svakog kuta
+43	Prepoznaj isprekidane crte
+44	Niz ručno nacrtanih crtica postaje precizna isprekidana crta
+45	Kemijska olovka (gotovo ista širina), nalivpero (tanje pri brzom pisanju, sužava se na krajevima), kaligrafsko pero, kist, flomaster (mekan rub), olovka (zrnatost grafita, tamnija pri pritisku), marker (ravan ili zaobljen vrh), traka (pokriva i otkriva dodirom), laserski pokazivač, laso, oblici i gumica. Svaka olovka može pratiti pritisak ili ne i imati punu crtu, kratke ili duge crtice, točkice ili crticu-točku.
+46	Alat Oblici u pernici: odaberi crtu, strelicu, lik, tijelo ili graf i razvuci ga na stranici, ili dodirni jednom da ga postaviš gotovog. Odmah zatim možeš pomicati vrhove, okretati ga (prihvaća se za vodoravnu os stranice i javlja to), vidjeti kutove s lukovima i duljine te dodirnuti mjeru da upišeš točnu vrijednost. Ispuna, vrsta crte i vrhovi strelica su u opcijama alata.
+47	Isprekidane crte rukom
+48	Nacrtaj tri ili više crtica zaredom duž crte: postaju precizna isprekidana crta s duljinom tvojih crtica. Isključuje se u Postavke → Olovka i pisanje → Oblici i crte.
+49	Zaokruži poteze i objekte da ih odabereš; bez zatvaranja kruga odabire se ono preko čega prijeđeš. Krug hvata i ono što samo djelomično dodirneš (mijenja se u Postavke → Olovka i pisanje). Zatim možeš pomicati, mijenjati veličinu (s povećanjem debljine crte ili bez), okretati (prihvaća se za vodoravnu os), mijenjati boju, kopirati, duplicirati, brisati, čitati tekst ili povezivati.
+50	S dva prsta: zumiranje ostaje centrirano između prstiju i prati ih ako ih pomičeš; dok zumiraš, pisanje ostaje vidljivo i ponovno se izoštri čim podigneš prste. Iz postotka na traci: od 10% do 1600%, Prilagodi širini, Prilagodi zaslonu (cijela stranica), omiljeni i zaključavanje zuma.
+51	Crte i strelice
+52	Likovi
+53	Tijela
+54	Grafovi
+55	Crta
+56	Dvostruka strelica
+57	Pravokutnik
+58	Krug i elipsa
+59	Trokut
+60	Pravokutni trokut
+61	Romb
+62	Paralelogram
+63	Trapez
+64	Peterokut
+65	Šesterokut
+66	Kocka
+67	Valjak
+68	Stožac
+69	Piramida
+70	Kartezijeve osi
+71	Parabola
+72	Sinusoida

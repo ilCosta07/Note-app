@@ -1,0 +1,73 @@
+0	Pārvelc pāri tam, ko vēlies atlasīt, vai apvelc tam apli
+1	Pielāgot ekrānam
+2	Formas
+3	Nepārtraukta
+4	Īsas svītriņas
+5	Garas svītriņas
+6	Svītra-punkts
+7	Līnijas veids
+8	Izvēlies formu un velc to lapā. Tuvu kvadrātam vai aplim tā kļūst perfekta; līnijas izlīdzinās ik pēc 15°.
+9	Aizpildīta
+10	Bultas uzgalis
+11	Atvērts
+12	Pilns
+13	Seko spiedienam
+14	Stiprāks spiediens padara līniju tumšāku
+15	Uzgalis
+16	Taisns
+17	Noapaļots
+18	Izlīdzināts · {0}°
+19	Palielinot pieaug arī līnijas biezums
+20	Palielinot līnijas biezums paliek tāds pats
+21	Biezums pieaug līdz ar izmēru
+22	Biezums paliek tāds pats
+23	Palielināt arī biezumu
+24	Malas garums mm
+25	Leņķa lielums grādos
+26	Ievadīt precīzu lielumu
+27	Ievadīt precīzu garumu
+28	Virsotnes pielīp tuvajām
+29	Magnēts
+30	Griežot tā pielīp lapas horizontālei
+31	Horizonts
+32	Leņķu loki
+33	Loki
+34	Pildspalva vai pirksts, S Pen poga, laso, formas, aprēķini, ātrā piezīme, paraksts
+35	Laso, formas, ātrā piezīme, paraksts
+36	Formas un līnijas
+37	Palīgi precīzu formu zīmēšanai. Katru var ieslēgt un izslēgt arī no formas, ko rediģē.
+38	Magnēts virsotnēs
+39	Pievelkot virsotni pie citas, tās savienojas
+40	Pielipšana horizontam
+41	Griežot forma apstājas horizontāli vai vertikāli un parāda to
+42	Rāda katra leņķa loku un lielumu
+43	Atpazīt raustītas līnijas
+44	Ar roku zīmētu svītriņu rinda kļūst par precīzu raustītu līniju
+45	Lodīšu pildspalva (gandrīz vienāds platums), tintes pildspalva (smalkāka, rakstot ātri, galos sašaurinās), kaligrāfijas spalva, ota, flomāsters (mīkla mala), zīmulis (grafīta graudainums, tumšāks, spiežot), marķieris (taisns vai noapaļots uzgalis), lente (pārklāj un atklāj ar pieskārienu), lāzera rādītājs, laso, formas un dzēšgumija. Katra pildspalva var sekot spiedienam vai nē, un tai var būt nepārtraukta līnija, īsas vai garas svītriņas, punkti vai svītra-punkts.
+46	Rīks Formas penālī: izvēlies līniju, bultu, figūru, ķermeni vai grafiku un velc to lapā, vai pieskaries vienreiz, lai to ieliktu gatavu. Uzreiz pēc tam vari pārvietot virsotnes, to pagriezt (tā pielīp lapas horizontālei un to parāda), redzēt leņķus ar lokiem un garumus, un pieskarties mēram, lai ievadītu precīzu vērtību. Aizpildījums, līnijas veids un bultu uzgaļi ir rīka opcijās.
+47	Ar roku zīmētas raustītas līnijas
+48	Uzzīmē trīs vai vairāk svītriņas pēc kārtas gar līniju: tās kļūst par precīzu raustītu līniju ar tavu svītriņu garumu. Izslēdz sadaļā Iestatījumi → Pildspalva un rakstīšana → Formas un līnijas.
+49	Apvelc apli ap vilkumiem un objektiem, lai tos atlasītu; neaizverot apli, tiek atlasīts tas, kam pārvelc pāri. Aplis paņem arī to, kam pieskaries tikai daļēji (maina sadaļā Iestatījumi → Pildspalva un rakstīšana). Pēc tam vari pārvietot, mainīt izmēru (palielinot līnijas biezumu vai nē), pagriezt (pielīp horizontālei), mainīt krāsu, kopēt, dublēt, dzēst, lasīt tekstu vai saistīt.
+50	Ar diviem pirkstiem: tālummaiņa paliek centrā starp pirkstiem un seko tiem; tālummaiņas laikā raksts paliek redzams un atkal kļūst ass, tiklīdz pacel pirkstus. No procentiem joslā: no 10% līdz 1600%, Pielāgot platumam, Pielāgot ekrānam (visa lapa), izlase un tālummaiņas bloķēšana.
+51	Līnijas un bultas
+52	Figūras
+53	Ķermeņi
+54	Grafiki
+55	Līnija
+56	Dubultbulta
+57	Taisnstūris
+58	Riņķis un elipse
+59	Trijstūris
+60	Taisnleņķa trijstūris
+61	Rombs
+62	Paralelograms
+63	Trapece
+64	Piecstūris
+65	Sešstūris
+66	Kubs
+67	Cilindrs
+68	Konuss
+69	Piramīda
+70	Dekarta asis
+71	Parabola
+72	Sinusoīda

@@ -11,6 +11,8 @@ import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, 
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
+import { extendDashes, makeShape, snapDrag, type DashChain } from '../shapes';
+import { getShapePref } from '../shapeprefs';
 import { Calculator } from 'lucide-react';
 import { textSelOn, useTextSel } from '../textsel';
 import TextMarkBar, { type MarkKind } from './TextMarkBar';
@@ -48,7 +50,7 @@ interface Props {
 }
 
 type Active = {
-    id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
+    id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
     trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number;
 };
 
@@ -268,6 +270,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
+  const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
 
@@ -389,6 +392,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     if (spot) setSpot(null);
+    if (shapeEdit) setShapeEdit(null); // writing elsewhere puts the shape's handles away
     clearTimeout(burst.current.timer);
     byTouch.current = e.pointerType === 'touch';
     const st = getTools();
@@ -432,12 +436,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       active.current = { id: e.pointerId, mode: 'lasso', eraserR, eraseMode, strokes, before: strokes, poly: [[x, y]] };
       return;
     }
+    if (tool.kind === 'shapes' && !erase) {
+      // Shapes: drag from one corner to the other (or from start to end for lines and arrows).
+      setSel(null); setShapeEdit(null);
+      active.current = { id: e.pointerId, mode: 'shape', eraserR, eraseMode, strokes, before: strokes, poly: [[x, y], [x, y]] };
+      return;
+    }
     if (erase) {
       active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes };
       eraseAt(x, y);
     } else {
       const stroke: Stroke = {
-        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}),
+        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.kind === 'highlighter' && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
         pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
       };
       // Near the ruler, the line follows its edge.
@@ -536,6 +546,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (a.edge) { const [sx, sy] = snapToEdge(a.edge, ev.clientX, ev.clientY); const r = sheet.current!.getBoundingClientRect(); x = (sx - r.left) / props.current.scale; y = (sy - r.top) / props.current.scale; }
       if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
       if (a.mode === 'lasso') { a.poly!.push([x, y]); continue; }
+      if (a.mode === 'shape') { a.poly![1] = [x, y]; continue; }
       if (a.mode === 'erase') eraseAt(x, y);
       else {
         const p = a.stroke!.pts;
@@ -549,10 +560,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     if (a.mode === 'draw') drawLive();
     if (a.mode === 'lasso') drawLasso(a.poly!);
+    if (a.mode === 'shape' && region.current && live.current) {
+      const ctx = place(live.current, region.current);
+      for (const s of shapeStrokes(a.poly!)) drawStroke(ctx, s, props.current.auto);
+    }
+  };
+  /** The strokes of the shape being dragged, with the shape tool's colour, size and options. */
+  const shapeStrokes = (poly: Pt[], tap = false): Stroke[] => {
+    const tool = currentTool(getTools());
+    const id = tool.shape ?? 'rect';
+    const b = snapDrag(id, poly[0], poly[1]);
+    if (Math.hypot(b[0] - poly[0][0], b[1] - poly[0][1]) < 4 / props.current.scale) {
+      if (!tap) return [];
+      // A tap (no drag): a ready-made shape, 4 cm wide, centred where you tapped.
+      const h = (40 * 800) / 210 / 2, [x, y] = poly[0];
+      const flat = id === 'line' || id === 'arrow' || id === 'darrow';
+      poly = [[x - h, flat ? y : y - h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)], [x + h, flat ? y : y + h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)]];
+      return shapeStrokes(poly);
+    }
+    const base: Stroke = {
+      tool: 'pen', color: tool.color, size: Math.round(toolUnits(tool, props.current.scale) * 1000) / 1000, pressure: false, pts: [],
+      ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: true } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
+      ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
+    };
+    return makeShape(id, poly[0], b, { ...base, head: tool.head });
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
-  /** The loop being drawn: just a line until it is closed, then the area appears. */
+  /** The loop being drawn: the area it will select shows as soon as it encloses something (closed or not). */
   const drawLasso = (poly: Pt[]) => {
     if (!region.current || !live.current) return;
     const ctx = place(live.current, region.current);
@@ -563,7 +598,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (closed) { ctx.closePath(); ctx.fillStyle = 'rgba(31,111,235,0.10)'; ctx.fill(); }
     ctx.stroke();
     if (!closed) {
-      // Where to come back to.
+      // Where to come back to (to select by area); without closing, what the line touches is selected.
       ctx.setLineDash([]); ctx.fillStyle = 'rgba(31,111,235,0.25)';
       ctx.beginPath(); ctx.arc(poly[0][0], poly[0][1], 7 / sc, 0, Math.PI * 2); ctx.fill();
     }
@@ -577,16 +612,36 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (len < 12 / props.current.scale) {
       // A tap: edit the shape under it, if any.
       const [x, y] = poly[0];
-      const hit = [...pg.strokes].reverse().find((s) => s.shape && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
+      const hit = [...pg.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
       if (hit) setShapeEdit(hit);
       return;
     }
-    if (!lassoClosed(poly, 40 / props.current.scale)) { toast($t("Chiudi il giro del lazo per selezionare")); return; }
+    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
+    const area = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    if (!lassoClosed(poly, 40 / props.current.scale)) {
+      // An open line: selects what it passed over (strokes it touched, objects it crossed).
+      const r = 6 / props.current.scale;
+      const pts: Pt[] = [];
+      for (let i = 0; i < poly.length; i++) {
+        pts.push(poly[i]);
+        const q = poly[i + 1];
+        if (q) { const d = Math.hypot(q[0] - poly[i][0], q[1] - poly[i][1]), n = Math.floor(d / r); for (let k = 1; k < n; k++) pts.push([poly[i][0] + ((q[0] - poly[i][0]) * k) / n, poly[i][1] + ((q[1] - poly[i][1]) * k) / n]); }
+      }
+      // Cheap box tests first: on full pages only strokes near the line are checked point by point.
+      const strokes = pg.strokes.filter((s) => {
+        if (!mineLayer(s)) return false;
+        const [bx0, by0, bx1, by1] = strokeBox(s);
+        if (bx1 < area.x0 - r || bx0 > area.x1 + r || by1 < area.y0 - r || by0 > area.y1 + r) return false;
+        return pts.some(([x, y]) => x >= bx0 - r && x <= bx1 + r && y >= by0 - r && y <= by1 + r && strokeHit(s, x, y, r));
+      });
+      const items = (pg.items ?? []).filter((it) => pts.some(([x, y]) => x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h));
+      if (strokes.length || items.length) setSel({ strokes, items, area: boxOf(strokes, items.map((it) => ({ x0: it.x, y0: it.y, x1: it.x + it.w, y1: it.y + it.h }))) ?? area });
+      else toast($t("Passa sopra a ciò che vuoi selezionare, o fai un giro attorno"));
+      return;
+    }
     const partial = getLassoMode() === 'partial';
     const strokes = pg.strokes.filter((s) => mineLayer(s) && strokeInLasso(s, poly, partial));
     const items = (pg.items ?? []).filter((i) => rectInLasso(i.x, i.y, i.w, i.h, poly, partial));
-    const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
-    const area = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
     // On an imported PDF an empty area can be selected too, to read its text.
     if (strokes.length || items.length || pg.bg) setSel({ strokes, items, area });
   };
@@ -667,6 +722,19 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
     if (a.mode === 'text') { setTsel((t) => (t ? { ...t, done: true } : t)); return; }
+    if (a.mode === 'shape') {
+      clearLive();
+      const add = shapeStrokes(a.poly!, true);
+      const pg0 = props.current.page;
+      if (add.length) {
+        let maxY = 0;
+        for (const s of add) for (let i = 1; i < s.pts.length; i += 3) maxY = Math.max(maxY, s.pts[i]);
+        onChange({ ...pg0, strokes: [...pg0.strokes, ...add] }, pg0.strokes, maxY);
+        // A simple figure is ready to adjust: corners, angles and turning handle appear at once.
+        if (add.length === 1 && add[0].shape && add[0].shape.kind !== 'path') setShapeEdit(add[0]);
+      }
+      return;
+    }
     clearLive();
     const pg = props.current.page;
     if (a.mode === 'draw') {
@@ -681,7 +749,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     let maxY = 0;
     for (let i = 1; i < a.stroke!.pts.length; i += 3) maxY = Math.max(maxY, a.stroke!.pts[i]);
+    // A row of short dashes along a line becomes one neat dashed line (can be turned off in Settings).
+    const ch = dashChain.current;
+    if (a.mode === 'draw' && !a.shaped && getShapePref('dashes')) {
+      const stillThere = ch.merged ? pg.strokes.includes(ch.merged) : ch.strokes.every((s) => pg.strokes.includes(s));
+      if (!stillThere) { ch.strokes = []; ch.merged = null; }
+      const tidy = extendDashes(ch, a.stroke!, performance.now());
+      if (tidy) {
+        const drop = new Set<Stroke>([...ch.strokes, ...(ch.merged ? [ch.merged] : [])]);
+        ch.merged = tidy;
+        onChange({ ...pg, strokes: [...pg.strokes.filter((s) => !drop.has(s)), tidy] }, pg.strokes, maxY);
+        return;
+      }
+    } else { ch.strokes = []; ch.merged = null; }
     onChange({ ...pg, strokes: [...pg.strokes, a.stroke!] }, pg.strokes, maxY);
+    if (a.shaped && a.stroke!.shape) setShapeEdit(a.stroke!);
     if (a.mode === 'draw' && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') noteStroke(a.stroke!);
   };
 
@@ -765,6 +847,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       )}
       {shapeEdit && (
         <ShapeEditor scale={scale} stroke={shapeEdit}
+          snapPts={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path' && s.shape.kind !== 'ellipse').flatMap((s) => s.shape!.v)}
           onPreview={(n) => render(props.current.page.strokes.map((s) => (s === shapeEdit ? n : s)))}
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
           onClose={() => setShapeEdit(null)} />

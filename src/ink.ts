@@ -7,8 +7,8 @@ import { $t, decSep } from './i18n';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
-export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'lasso' | 'eraser';
-export type DrawKind = Exclude<Kind, 'eraser' | 'laser' | 'lasso'>;
+export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'lasso' | 'eraser' | 'shapes';
+export type DrawKind = Exclude<Kind, 'eraser' | 'laser' | 'lasso' | 'shapes'>;
 
 export interface Stroke {
   tool: DrawKind;
@@ -26,6 +26,25 @@ export interface Stroke {
   shape?: import('./geometry').Shape;
   /** 0–1, missing = the tool's normal look. */
   opacity?: number;
+  /** Highlighter tip: 'flat' (chisel, straight ends, the default) or 'round'. */
+  cap?: 'flat' | 'round';
+  /** Shapes: filled with a light tint of the colour (true) or solid ('solid', e.g. arrow heads). Closed shapes only. */
+  fill?: boolean | 'solid';
+  /** Line type: short dashes (true), long dashes, dots, dash-dot. Missing = continuous. */
+  dash?: LineType;
+  /** Exact dash and gap lengths (page units), e.g. from a row of hand-drawn dashes tidied up. */
+  dashPat?: number[];
+}
+export type LineType = boolean | 'long' | 'dot' | 'dashdot';
+/** Dash pattern for a line of width w. */
+export function dashPattern(s: Pick<Stroke, 'dash' | 'dashPat'>, w: number): number[] | null {
+  if (s.dashPat) return s.dashPat;
+  if (!s.dash) return null;
+  const u = Math.max(w, 1);
+  if (s.dash === 'dot') return [0.001, u * 2.2];
+  if (s.dash === 'long') return [u * 9, u * 3.5];
+  if (s.dash === 'dashdot') return [u * 7, u * 2.8, 0.001, u * 2.8];
+  return [Math.max(u * 3, 3), Math.max(u * 2.1, 2.2)];
 }
 
 export interface Layer {
@@ -51,6 +70,7 @@ export const KINDS: { id: Kind; label: string }[] = [
   { id: 'laser', label: $t("Puntatore laser") },
   { id: 'lasso', label: $t("Lazo (seleziona)") },
   { id: 'eraser', label: $t("Gomma") },
+  { id: 'shapes', label: $t("Forme") },
 ];
 export const kindInfo = (k: Kind) => KINDS.find((x) => x.id === k)!;
 
@@ -86,6 +106,14 @@ export interface PenTool {
   tilt?: boolean;
   /** 0.1–1: lighter, see-through ink. */
   opacity?: number;
+  /** Highlighter tip: straight (chisel) or rounded ends. */
+  cap?: 'flat' | 'round';
+  /** Shapes tool: which shape, filled or not, line type, arrow heads. */
+  shape?: import('./shapes').ShapeId;
+  fill?: boolean;
+  /** Line type, for shapes and for every pen. */
+  dash?: LineType;
+  head?: 'open' | 'filled';
 }
 
 let tiltSeen = (() => { try { return localStorage.getItem('tiltSeen') === '1'; } catch { return false; } })();
@@ -136,11 +164,11 @@ export function defaultCases(): PenCase[] {
   return [
     {
       id: rid(), name: $t("Appunti"), spen: 'eraser',
-      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1)],
+      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
     },
     {
       id: rid(), name: $t("Presentazioni"), spen: 'undo',
-      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }, t('lasso', '', 1)],
+      tools: [t('marker', '#e53935', 1), t('marker', '#1e88e5', 1), t('highlighter', '#ffeb3b', 6), t('highlighter', '#8bc34a', 6), t('tape', '#f9a825', 5), { ...t('eraser', '', 10), eraseMode: 'stroke' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
     },
   ];
 }
@@ -151,7 +179,7 @@ export function starterCases(uses: Use[]): PenCase[] {
   const [notes, pdf] = defaultCases();
   const draw: PenCase = {
     id: rid(), name: $t("Disegno"), spen: 'eraser',
-    tools: [t('pencil', '#424242', 0.5), t('fountain', 'ink', 0.6), t('brush', '#1e88e5', 3), t('calligraphy', 'ink', 1.5), t('marker', '#e53935', 1.5), t('marker', '#43a047', 1.5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1)],
+    tools: [t('pencil', '#424242', 0.5), t('fountain', 'ink', 0.6), t('brush', '#1e88e5', 3), t('calligraphy', 'ink', 1.5), t('marker', '#e53935', 1.5), t('marker', '#43a047', 1.5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1), { ...t('shapes', 'ink', 0.4), shape: 'rect' }],
   };
   const map: Record<Use, PenCase> = { notes, pdf, draw };
   return uses.map((u) => map[u]);
@@ -163,6 +191,11 @@ const load = (): ToolState => {
     if (s?.cases?.length) {
       // Pen cases made before the lasso existed get one.
       for (const c of s.cases) if (!c.tools.some((x) => x.kind === 'lasso')) c.tools.push({ id: rid(), kind: 'lasso', color: '', mm: 1, pressure: false });
+      // 1.6: the Shapes tool joins every pen case once (it can be removed like any tool).
+      if (!localStorage.getItem('shapes16')) {
+        for (const c of s.cases) if (!c.tools.some((x) => x.kind === 'shapes')) c.tools.push({ id: rid(), kind: 'shapes', color: 'ink', mm: 0.4, pressure: false, shape: 'rect' });
+        localStorage.setItem('shapes16', '1');
+      }
       return s;
     }
   } catch { /* ignore */ }
@@ -241,17 +274,25 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   if (!n) return;
   const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool);
   ctx.save();
-  ctx.lineCap = s.tool === 'highlighter' || s.tool === 'tape' ? 'butt' : 'round';
+  ctx.lineCap = s.tool === 'tape' || (s.tool === 'highlighter' && s.cap !== 'round') ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
-  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : s.tool === 'pencil' ? 0.8 : 1) * layerAlpha * (s.opacity ?? 1);
+  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : 1) * layerAlpha * (s.opacity ?? 1);
+  // Pencil: graphite grain instead of flat ink, darker where you press harder.
+  if (s.tool === 'pencil') {
+    ctx.strokeStyle = ctx.fillStyle = graphite(inkColor(s.color));
+    ctx.globalAlpha *= usePressure ? 0.5 + 0.5 * Math.min(1, avgPressure(p) * 1.4) : 0.85;
+  }
   if (s.tool === 'tape' && revealedTapes.has(s)) ctx.globalAlpha = 0.18 * layerAlpha;
 
   if (n === 1) {
     ctx.beginPath();
     ctx.arc(p[0], p[1], width(s, p[2], usePressure) / 2, 0, Math.PI * 2);
     ctx.fill();
-  } else if ((usePressure && s.tool !== 'pencil') || s.tool === 'calligraphy') {
+  } else if (((usePressure && s.tool !== 'pencil') || s.tool === 'calligraphy') && !s.dash && !s.dashPat) {
+    // Without a pressure-sensitive pen (finger, mouse) the fountain pen and the brush follow the speed instead:
+    // a quick line is thinner, a slow one fuller, and both taper at the ends like real ink.
+    const pr = effectivePressure(s);
     // Variable width: one short curve per segment, width from pen pressure (and, for the calligraphy nib, direction).
     // Pieces with (almost) the same width are joined in one path: far fewer drawing calls,
     // which keeps zooming and scrolling smooth on pages full of writing.
@@ -261,7 +302,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
       const x = p[i * 3], y = p[i * 3 + 1];
       const nx = i < n - 1 ? (x + p[i * 3 + 3]) / 2 : x;
       const ny = i < n - 1 ? (y + p[i * 3 + 4]) / 2 : y;
-      const w = width(s, (p[i * 3 - 1] + p[i * 3 + 2]) / 2, usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
+      const w = width(s, (pr[i - 1] + pr[i]) / 2, usePressure) * nib(s, p[i * 3 - 3], p[i * 3 - 2], x, y);
       if (curW < 0 || Math.abs(w - curW) > Math.max(0.04, curW * 0.06)) {
         if (curW >= 0) ctx.stroke();
         curW = w;
@@ -286,6 +327,18 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     }
     ctx.lineTo(p[(n - 1) * 3], p[(n - 1) * 3 + 1]);
     if (s.shape?.kind === 'polygon') ctx.lineJoin = 'miter';
+    if (s.fill && (s.shape?.kind === 'polygon' || s.shape?.kind === 'ellipse')) {
+      const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (s.fill === 'solid' ? 1 : 0.22); ctx.fill(); ctx.globalAlpha = a0;
+    }
+    // Dashed lines are one path, so the dashes keep their rhythm along the whole stroke.
+    const pat = dashPattern(s, ctx.lineWidth);
+    if (pat) { ctx.setLineDash(pat); if (s.dash === 'dot' || s.dash === 'dashdot') ctx.lineCap = 'round'; }
+    if (s.tool === 'marker') {
+      // Felt tip: the ink bleeds a little into the paper, so the edge is soft.
+      const w0 = ctx.lineWidth, a0 = ctx.globalAlpha;
+      ctx.lineWidth = w0 * 1.18; ctx.globalAlpha = a0 * 0.35; ctx.stroke();
+      ctx.lineWidth = w0; ctx.globalAlpha = a0;
+    }
     ctx.stroke();
     if (s.tool === 'tape' && revealedTapes.has(s)) {
       ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke();
@@ -299,7 +352,60 @@ export function width(s: Stroke, pressure: number, usePressure: boolean) {
   if (!usePressure) return s.size;
   if (s.tool === 'fountain') return s.size * (0.25 + 1.5 * pressure);
   if (s.tool === 'brush') return s.size * (0.12 + 2 * pressure * pressure);
+  if (s.tool === 'pencil') return s.size * (0.8 + 0.4 * pressure);
+  // Ballpoint: the ball rolls at almost the same width, pressure changes it only a little.
+  if (s.tool === 'pen') return s.size * (0.75 + 0.5 * pressure);
   return s.size * (0.5 + pressure);
+}
+
+/** Pressure along the stroke: the pen's own, or for fountain pen and brush without one, made from speed and ends. */
+// Keyed by stroke and length: the stroke being drawn grows, so its cached values must follow.
+const pressCache = new WeakMap<Stroke, { n: number; r: number[] }>();
+function effectivePressure(s: Stroke): number[] {
+  const p = s.pts, n = p.length / 3;
+  const c = pressCache.get(s);
+  if (c && c.n === n) return c.r;
+  const r: number[] = new Array(n);
+  let flat = true;
+  for (let i = 0; i < n; i++) { r[i] = p[i * 3 + 2]; if (i && Math.abs(r[i] - r[0]) > 0.02) flat = false; }
+  if (flat && n > 2 && (s.tool === 'fountain' || s.tool === 'brush')) {
+    let v = 0.5;
+    for (let i = 0; i < n; i++) {
+      const d = i ? Math.hypot(p[i * 3] - p[i * 3 - 3], p[i * 3 + 1] - p[i * 3 - 2]) : 0;
+      const target = Math.max(0.2, Math.min(0.85, 0.85 - d / (s.size * 8)));
+      v = i ? v * 0.75 + target * 0.25 : target; // smoothed, no sudden jumps
+      r[i] = v;
+    }
+    // Taper the first and last few points, as ink does when the nib lands and lifts.
+    const t = Math.min(5, Math.floor(n / 3));
+    for (let i = 0; i < t; i++) { const f = 0.45 + 0.55 * (i / t); r[i] *= f; r[n - 1 - i] *= f; }
+  }
+  pressCache.set(s, { n, r });
+  return r;
+}
+
+/** A small repeating tile of graphite grain in the given colour (cached per colour). */
+const grains = new Map<string, CanvasPattern | string>();
+function graphite(color: string): CanvasPattern | string {
+  let g = grains.get(color);
+  if (g) return g;
+  g = color;
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 48;
+    const x = c.getContext('2d')!;
+    x.fillStyle = color;
+    x.globalAlpha = 0.55; x.fillRect(0, 0, 48, 48);
+    // Deterministic speckles: the same grain every time the page is drawn.
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 900; i++) { x.globalAlpha = 0.25 + rnd() * 0.75; x.fillRect(rnd() * 48, rnd() * 48, 0.8 + rnd() * 0.9, 0.8 + rnd() * 0.9); }
+    x.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 260; i++) { x.globalAlpha = 0.4 + rnd() * 0.6; x.fillRect(rnd() * 48, rnd() * 48, 0.9, 0.9); }
+    g = x.createPattern(c, 'repeat') ?? color;
+  } catch { /* no canvas (tests): plain colour */ }
+  grains.set(color, g);
+  return g;
 }
 /** Calligraphy nib held at 45°: thin along the nib, full width across it. */
 export function nib(s: Stroke, x0: number, y0: number, x1: number, y1: number) {

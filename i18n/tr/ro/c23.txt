@@ -1,0 +1,73 @@
+0	Treci peste ce vrei să selectezi sau încercuiește
+1	Potrivește pe ecran
+2	Forme
+3	Continuă
+4	Liniuțe scurte
+5	Liniuțe lungi
+6	Linie-punct
+7	Tip de linie
+8	Alege forma și trage-o pe pagină. Aproape de un pătrat sau un cerc devine perfectă; liniile se aliniază la fiecare 15°.
+9	Umplută
+10	Vârful săgeții
+11	Deschis
+12	Plin
+13	Urmează apăsarea
+14	Apăsarea mai puternică întunecă linia
+15	Vârf
+16	Drept
+17	Rotunjit
+18	Aliniat · {0}°
+19	La mărire crește și grosimea liniei
+20	La mărire grosimea liniei rămâne aceeași
+21	Grosimea crește cu dimensiunea
+22	Grosimea rămâne aceeași
+23	Mărește și grosimea
+24	Lungimea laturii în mm
+25	Mărimea unghiului în grade
+26	Scrie mărimea exactă
+27	Scrie lungimea exactă
+28	Colțurile se prind de cele apropiate
+29	Magnet
+30	La rotire se prinde de orizontala paginii
+31	Orizont
+32	Arcele unghiurilor
+33	Arce
+34	Stilou sau deget, butonul S Pen, lasou, forme, calcule, notiță rapidă, semnătură
+35	Lasou, forme, notiță rapidă, semnătură
+36	Forme și linii
+37	Ajutoare pentru a desena forme precise. Fiecare se pornește și se oprește și din forma pe care o editezi.
+38	Magnet pe colțuri
+39	Dacă apropii un colț de altul, se unesc
+40	Prindere de orizont
+41	La rotire, forma se oprește pe orizontală sau verticală și îți arată
+42	Arată arcul și mărimea fiecărui unghi
+43	Recunoaște liniile întrerupte
+44	Un șir de liniuțe desenate de mână devine o linie întreruptă precisă
+45	Pix (lățime aproape constantă), stilou (mai subțire când scrii repede, se subțiază la capete), peniță caligrafică, pensulă, carioca (margine moale), creion (granulație de grafit, mai închis când apeși), marker (vârf drept sau rotunjit), bandă (acoperă și descoperă cu o atingere), indicator laser, lasou, forme și radieră. Fiecare stilou poate urma apăsarea sau nu și poate avea linie continuă, liniuțe scurte sau lungi, puncte sau linie-punct.
+46	Instrumentul Forme din penar: alege linie, săgeată, figură, corp sau grafic și trage-o pe pagină, sau atinge o dată pentru a o pune gata făcută. Imediat după poți muta colțurile, o poți roti (se prinde de orizontala paginii și îți arată), vezi unghiurile cu arcele și lungimile și atingi o măsură ca să scrii valoarea exactă. Umplerea, tipul de linie și vârfurile săgeților sunt în opțiunile instrumentului.
+47	Linii întrerupte de mână
+48	Desenează trei sau mai multe liniuțe la rând de-a lungul unei linii: devin o linie întreruptă precisă, cu lungimea liniuțelor tale. Se oprește din Setări → Stilou și scris → Forme și linii.
+49	Încercuiește linii și obiecte pentru a le selecta; fără să închizi cercul, se selectează ce traversezi. Cercul prinde și ce atingi doar parțial (se schimbă din Setări → Stilou și scris). Apoi poți muta, redimensiona (cu sau fără mărirea grosimii liniei), roti (se prinde de orizontală), schimba culoarea, copia, duplica, șterge, citi textul sau lega.
+50	Cu două degete: zoomul rămâne centrat între degete și le urmează dacă le miști; în timpul zoomului scrisul rămâne vizibil și redevine clar imediat ce ridici degetele. Din procentul din bară: de la 10% la 1600%, Potrivește la lățime, Potrivește pe ecran (pagina întreagă), favorite și blocarea zoomului.
+51	Linii și săgeți
+52	Figuri
+53	Corpuri
+54	Grafice
+55	Linie
+56	Săgeată dublă
+57	Dreptunghi
+58	Cerc și elipsă
+59	Triunghi
+60	Triunghi dreptunghic
+61	Romb
+62	Paralelogram
+63	Trapez
+64	Pentagon
+65	Hexagon
+66	Cub
+67	Cilindru
+68	Con
+69	Piramidă
+70	Axe carteziene
+71	Parabolă
+72	Sinusoidă

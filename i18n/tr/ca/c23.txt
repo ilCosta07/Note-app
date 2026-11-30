@@ -1,0 +1,73 @@
+0	Passa per sobre el que vols seleccionar, o fes-hi un cercle al voltant
+1	Ajusta a la pantalla
+2	Formes
+3	Continu
+4	Guions curts
+5	Guions llargs
+6	Ratlla i punt
+7	Tipus de traç
+8	Tria la forma i arrossega-la a la pàgina. A prop d’un quadrat o d’un cercle es fa perfecta; les línies s’alineen cada 15°.
+9	Plena
+10	Punta de la fletxa
+11	Oberta
+12	Plena
+13	Segueix la pressió
+14	Prémer més enfosqueix el traç
+15	Punta
+16	Recta
+17	Arrodonida
+18	Alineada · {0}°
+19	En ampliar, també creix el gruix del traç
+20	En ampliar, el gruix del traç no canvia
+21	El gruix creix amb la mida
+22	El gruix no canvia
+23	Amplia també el gruix
+24	Longitud del costat en mm
+25	Amplitud de l’angle en graus
+26	Escriu l’amplitud exacta
+27	Escriu la longitud exacta
+28	Els vèrtexs s’enganxen als propers
+29	Imant
+30	En girar s’enganxa a l’horitzontal de la pàgina
+31	Horitzó
+32	Arcs dels angles
+33	Arcs
+34	Llapis o dit, botó del S Pen, llaç, formes, càlculs, nota ràpida, signatura
+35	Llaç, formes, nota ràpida, signatura
+36	Formes i línies
+37	Ajudes per dibuixar formes precises. Cadascuna s’activa i es desactiva també des de la forma que edites.
+38	Imant als vèrtexs
+39	En acostar un vèrtex a un altre, s’uneixen
+40	Enganxa a l’horitzó
+41	En girar, la forma s’atura en horitzontal o vertical i t’ho indica
+42	Mostra l’arc i l’amplitud de cada angle
+43	Reconeix les línies discontínues
+44	Una filera de guions fets a mà es converteix en una línia discontínua precisa
+45	Bolígraf (amplada gairebé constant), ploma estilogràfica (més fina si escrius ràpid, s’afina als extrems), ploma cal·ligràfica, pinzell, retolador (vora suau), llapis (gra de grafit, més fosc si prems), retolador fluorescent (punta recta o arrodonida), cinta (tapa i destapa amb un toc), punter làser, llaç, formes i goma. Cada llapis pot seguir la pressió o no, i tenir traç continu, guions curts o llargs, punts o ratlla i punt.
+46	Eina Formes a l’estoig: tria línia, fletxa, figura, sòlid o gràfic i arrossega-la a la pàgina, o toca un cop per posar-la ja feta. Just després en pots moure els vèrtexs, girar-la (s’enganxa a l’horitzontal de la pàgina i t’ho indica), veure els angles amb els arcs i les longituds, i tocar una mesura per escriure el valor exacte. Emplenament, tipus de traç i punta de les fletxes són a les opcions de l’eina.
+47	Línies discontínues a mà
+48	Dibuixa tres o més guions seguits al llarg d’una línia: es converteixen en una línia discontínua precisa, amb la mateixa llargada que els teus guions. Es desactiva a Configuració → Llapis i escriptura → Formes i línies.
+49	Fes un cercle al voltant de traços i objectes per seleccionar-los; sense tancar el cercle, selecciona allò per on passes. El cercle també agafa el que toques només en part (es canvia a Configuració → Llapis i escriptura). Després pots moure, canviar la mida (ampliant o no el gruix del traç), girar (s’enganxa a l’horitzontal), canviar el color, copiar, duplicar, eliminar, llegir el text o enllaçar.
+50	Amb dos dits: el zoom queda centrat entre els dits i els segueix si els mous; mentre fas zoom l’escriptura continua visible i torna a ser nítida tan bon punt aixeques els dits. Des del percentatge de la barra: del 10% al 1600%, Ajusta a l’amplada, Ajusta a la pantalla (la pàgina sencera), preferits i bloqueig del zoom.
+51	Línies i fletxes
+52	Figures
+53	Sòlids
+54	Gràfics
+55	Línia
+56	Fletxa doble
+57	Rectangle
+58	Cercle i el·lipse
+59	Triangle
+60	Triangle rectangle
+61	Rombe
+62	Paral·lelogram
+63	Trapezi
+64	Pentàgon
+65	Hexàgon
+66	Cub
+67	Cilindre
+68	Con
+69	Piràmide
+70	Eixos cartesians
+71	Paràbola
+72	Sinusoide

@@ -1,0 +1,73 @@
+0	Menj végig azon, amit ki akarsz jelölni, vagy rajzolj köré hurkot
+1	Képernyőhöz igazítás
+2	Alakzatok
+3	Folytonos
+4	Rövid szaggatott
+5	Hosszú szaggatott
+6	Pont-vonal
+7	Vonaltípus
+8	Válaszd ki az alakzatot, és húzd ki az oldalon. Négyzethez vagy körhöz közel tökéletes lesz; a vonalak 15°-onként igazodnak.
+9	Kitöltött
+10	Nyílhegy
+11	Nyitott
+12	Teli
+13	Követi a nyomást
+14	Erősebb nyomás sötétebb vonalat ad
+15	Hegy
+16	Egyenes
+17	Lekerekített
+18	Igazítva · {0}°
+19	Nagyításkor a vonalvastagság is nő
+20	Nagyításkor a vonalvastagság nem változik
+21	A vastagság a mérettel nő
+22	A vastagság nem változik
+23	A vastagság is nőjön
+24	Az oldal hossza mm-ben
+25	A szög nagysága fokban
+26	Pontos nagyság megadása
+27	Pontos hossz megadása
+28	A csúcsok a közeli csúcsokhoz tapadnak
+29	Mágnes
+30	Forgatáskor az oldal vízszinteséhez tapad
+31	Horizont
+32	Szögívek
+33	Ívek
+34	Toll vagy ujj, S Pen gomb, lasszó, alakzatok, számítások, gyors jegyzet, aláírás
+35	Lasszó, alakzatok, gyors jegyzet, aláírás
+36	Alakzatok és vonalak
+37	Segítségek pontos alakzatok rajzolásához. Mindegyik a szerkesztett alakzatból is ki- és bekapcsolható.
+38	Mágnes a csúcsokon
+39	Ha egy csúcsot egy másikhoz húzol, összekapcsolódnak
+40	Tapadás a horizonthoz
+41	Forgatáskor az alakzat vízszintesen vagy függőlegesen megáll, és jelzi
+42	Megmutatja minden szög ívét és nagyságát
+43	Szaggatott vonalak felismerése
+44	Kézzel rajzolt vonalkák sora pontos szaggatott vonallá válik
+45	Golyóstoll (szinte állandó szélesség), töltőtoll (gyors írásnál vékonyabb, a végein elvékonyodik), kalligráfiatoll, ecset, filc (puha szél), ceruza (grafitszemcse, nyomásra sötétebb), szövegkiemelő (egyenes vagy lekerekített hegy), szalag (egy érintéssel takar és felfed), lézermutató, lasszó, alakzatok és radír. Minden toll követheti a nyomást vagy sem, és lehet folytonos, rövid vagy hosszú szaggatott, pontozott vagy pont-vonalas.
+46	Alakzatok eszköz a tolltartóban: válassz vonalat, nyilat, síkidomot, testet vagy grafikont, és húzd ki az oldalon, vagy koppints egyszer, hogy készen tedd le. Közvetlenül utána mozgathatod a csúcsait, elforgathatod (az oldal vízszinteséhez tapad és jelzi), láthatod a szögeket ívekkel és a hosszakat, és egy méretre koppintva megadhatod a pontos értéket. A kitöltés, a vonaltípus és a nyílhegyek az eszköz beállításaiban vannak.
+47	Kézzel rajzolt szaggatott vonalak
+48	Rajzolj legalább három vonalkát egymás után egy vonal mentén: pontos szaggatott vonallá válnak, a vonalkáid hosszával. Kikapcsolható itt: Beállítások → Toll és írás → Alakzatok és vonalak.
+49	Rajzolj hurkot vonások és objektumok köré a kijelöléshez; a hurok bezárása nélkül azt jelöli ki, amin végigmész. A hurok azt is megfogja, amit csak részben érintesz (módosítható: Beállítások → Toll és írás). Utána mozgathatod, átméretezheted (a vonalvastagság növelésével vagy anélkül), forgathatod (a vízszinteshez tapad), átszínezheted, másolhatod, kettőzheted, törölheted, elolvashatod a szöveget vagy összekapcsolhatod.
+50	Két ujjal: a nagyítás az ujjaid között marad középen és követi őket; nagyítás közben az írás látható marad, és újra éles lesz, amint felemeled az ujjaidat. A sáv százalékértékéből: 10%-tól 1600%-ig, Szélességhez igazítás, Képernyőhöz igazítás (az egész oldal), kedvencek és nagyítászár.
+51	Vonalak és nyilak
+52	Síkidomok
+53	Testek
+54	Grafikonok
+55	Vonal
+56	Kettős nyíl
+57	Téglalap
+58	Kör és ellipszis
+59	Háromszög
+60	Derékszögű háromszög
+61	Rombusz
+62	Paralelogramma
+63	Trapéz
+64	Ötszög
+65	Hatszög
+66	Kocka
+67	Henger
+68	Kúp
+69	Gúla
+70	Koordinátatengelyek
+71	Parabola
+72	Szinuszgörbe

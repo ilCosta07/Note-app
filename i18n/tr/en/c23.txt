@@ -1,0 +1,73 @@
+0	Go over what you want to select, or draw a loop around it
+1	Fit to screen
+2	Shapes
+3	Solid
+4	Short dashes
+5	Long dashes
+6	Dash and dot
+7	Line type
+8	Choose the shape and drag it on the page. Close to a square or circle it becomes perfect; lines align every 15°.
+9	Filled
+10	Arrow head
+11	Open
+12	Filled
+13	Follows pressure
+14	Pressing harder makes the line darker
+15	Tip
+16	Straight
+17	Rounded
+18	Aligned · {0}°
+19	When enlarging, the line thickness grows too
+20	When enlarging, the line thickness stays the same
+21	Thickness grows with the size
+22	Thickness stays the same
+23	Enlarge the thickness too
+24	Side length in mm
+25	Angle size in degrees
+26	Type the exact size
+27	Type the exact length
+28	Corners snap to nearby ones
+29	Magnet
+30	When turning it snaps to the page’s horizontal
+31	Horizon
+32	Angle arcs
+33	Arcs
+34	Pen or finger, S Pen button, lasso, shapes, calculations, quick note, signature
+35	Lasso, shapes, quick note, signature
+36	Shapes and lines
+37	Helpers for drawing precise shapes. Each one can also be turned on and off from the shape you are editing.
+38	Magnet on corners
+39	Dragging a corner near another one, they join
+40	Snap to the horizon
+41	When turning, the shape stops at horizontal or vertical and tells you
+42	Shows the arc and size of every angle
+43	Recognise dashed lines
+44	A row of hand-drawn dashes becomes a precise dashed line
+45	Ballpoint pen (almost constant width), fountain pen (finer when you write fast, tapering at the ends), calligraphy pen, brush, marker (soft edge), pencil (graphite grain, darker when you press), highlighter (straight or rounded tip), tape (covers and uncovers with a tap), laser pointer, lasso, shapes and eraser. Every pen can follow pressure or not, and have a solid line, short or long dashes, dots or dash and dot.
+46	Shapes tool in the pen case: choose a line, arrow, figure, solid or graph and drag it on the page, or tap once to place it ready-made. Right after, you can move its corners, turn it (it snaps to the page’s horizontal and tells you), see angles with their arcs and lengths, and tap a measurement to type the exact value. Fill, line type and arrow heads are in the tool’s options.
+47	Hand-drawn dashed lines
+48	Draw three or more dashes in a row along a line: they become a precise dashed line, with the same length as your dashes. It can be turned off in Settings → Pen and writing → Shapes and lines.
+49	Draw a loop around strokes and objects to select them; without closing the loop, it selects what you go over. The loop also takes what you touch only partly (can be changed in Settings → Pen and writing). Then you can move, resize (with or without enlarging the line thickness), rotate (it snaps to the horizontal), change colour, copy, duplicate, delete, read the text or link.
+50	With two fingers: the zoom stays centred between your fingers and follows them if you move them; while zooming the writing stays visible and becomes sharp again as soon as you lift your fingers. From the percentage in the bar: from 10% to 1600%, Fit to width, Fit to screen (the whole page), favourites and zoom lock.
+51	Lines and arrows
+52	Figures
+53	Solids
+54	Graphs
+55	Line
+56	Double arrow
+57	Rectangle
+58	Circle and ellipse
+59	Triangle
+60	Right triangle
+61	Rhombus
+62	Parallelogram
+63	Trapezoid
+64	Pentagon
+65	Hexagon
+66	Cube
+67	Cylinder
+68	Cone
+69	Pyramid
+70	Cartesian axes
+71	Parabola
+72	Sine wave

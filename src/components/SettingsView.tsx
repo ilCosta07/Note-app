@@ -28,6 +28,7 @@ import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
+import { useShapePref, type ShapePref } from '../shapeprefs';
 import { $t, $tx, locale } from '../i18n';
 import { Capacitor } from '@capacitor/core';
 
@@ -39,7 +40,7 @@ const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
-  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, lazo, calcoli, nota rapida, firma") : $t("Lazo, nota rapida, firma"), icon: <PenLine size={20} /> },
+  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, lazo, forme, calcoli, nota rapida, firma") : $t("Lazo, forme, nota rapida, firma"), icon: <PenLine size={20} /> },
   { id: 'toolbar', group: 'Personalizza', label: $t("Barra strumenti"), hint: $t("Quali strumenti mostrare e dove"), icon: <SlidersHorizontal size={20} /> },
   { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
@@ -60,6 +61,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
+  { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata', section: 'scrittura', card: 'forme' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'scrittura', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'scrittura', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'scrittura', card: 'spot' },
@@ -139,7 +141,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<LassoCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<LassoCard /><ShapeHelpCard />{useful('hw') && <HwCard />}<QuickNoteCard /><SignatureCard /></>}
         {section === 'toolbar' && <div id="set-toolbar"><ToolbarSettings /></div>}
         {section === 'gesti' && <GestureSection />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
@@ -425,6 +427,27 @@ function HwCard() {
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
       </label>
     </Card>
+  );
+}
+
+function ShapeHelpCard() {
+  const row = (p: ShapePref, title: string, hint: string) => <ShapeToggle key={p} p={p} title={title} hint={hint} />;
+  return (
+    <Card id="forme" title={$t("Forme e linee")} hint={$t("Aiuti per disegnare forme precise. Ognuno si accende e si spegne anche dalla forma che stai modificando.")}>
+      {row('magnet', $t("Calamita sugli spigoli"), $t("Trascinando uno spigolo vicino a un altro, si attaccano"))}
+      {row('horizon', $t("Aggancio all’orizzonte"), $t("Ruotando, la forma si ferma in orizzontale o in verticale e te lo segnala"))}
+      {row('arcs', $t("Archi degli angoli"), $t("Mostra l’arco e l’ampiezza di ogni angolo"))}
+      {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini fatti a mano diventa una linea tratteggiata precisa"))}
+    </Card>
+  );
+}
+function ShapeToggle({ p, title, hint }: { p: ShapePref; title: string; hint: string }) {
+  const [on, setOn] = useShapePref(p);
+  return (
+    <label className="opt">
+      <span className="opt-l"><span>{title}</span><small>{hint}</small></span>
+      <input type="checkbox" className="switch" checked={on} onChange={(e) => setOn(e.target.checked)} />
+    </label>
   );
 }
 

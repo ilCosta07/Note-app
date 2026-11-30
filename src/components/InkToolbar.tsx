@@ -1,3 +1,5 @@
+import type { LineType } from '../ink';
+import { SHAPE_GROUPS, shapeIconPath, shapeLabel, type ShapeId } from '../shapes';
 import { Capacitor } from '@capacitor/core';
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
@@ -46,6 +48,8 @@ interface Props {
   onSidebar: () => void;
   zoom: number;
   onZoom: (z: number) => void;
+  /** Fit the whole page on screen. */
+  onFitPage?: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -70,7 +74,7 @@ const loadBar = () => { try { return localStorage.getItem('toolbarHidden') === '
  * Handwriting controls: a fixed tool bar under the note header (undo, zoom, layers, pages, sheet),
  * a floating pen case with the pens, and option panels that open as a sheet from the bottom.
  */
-export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
+export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
   const st = useTools();
   const pc = currentCase(st);
   const tool = currentTool(st);
@@ -206,7 +210,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
-            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} />}
+            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} onFitPage={onFitPage} infinite={sheet?.format === 'infinite'} />}
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const c = currentCase(); const t = c.tools.find((x) => x.kind === k); if (t) selectTool(t.id); else addTool(k); }} />}
@@ -330,7 +334,7 @@ function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; on
   );
 }
 
-function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void }) {
+function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; infinite?: boolean }) {
   const zp = useZoomPrefs();
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
@@ -345,7 +349,10 @@ function ZoomPanel({ zoom, onZoom }: { zoom: number; onZoom: (z: number) => void
           onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
         <span>%</span>
         <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
+      </div>
+      <div className="ink-row wrap">
         <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>{$t("Adatta alla larghezza")}</button>
+        {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Adatta allo schermo")}</button>}
       </div>
       <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
@@ -438,11 +445,70 @@ const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#f
 const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
   { name: $t("Per scrivere"), kinds: ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush'] },
   { name: $t("Per evidenziare"), kinds: ['highlighter', 'tape'] },
-  { name: $t("Altro"), kinds: ['eraser', 'lasso', 'laser'] },
+  { name: $t("Altro"), kinds: ['eraser', 'lasso', 'shapes', 'laser'] },
 ];
-const SHORT: Record<Kind, string> = { pen: $t("Sfera"), fountain: $t("Stilografica"), calligraphy: $t("Calligrafica"), brush: $t("Pennello"), marker: $t("Pennarello"), pencil: $t("Matita"), highlighter: $t("Evidenziatore"), tape: $t("Nastro"), laser: $t("Laser"), lasso: $t("Lazo"), eraser: $t("Gomma") };
+const SHORT: Record<Kind, string> = { pen: $t("Sfera"), fountain: $t("Stilografica"), calligraphy: $t("Calligrafica"), brush: $t("Pennello"), marker: $t("Pennarello"), pencil: $t("Matita"), highlighter: $t("Evidenziatore"), tape: $t("Nastro"), laser: $t("Laser"), lasso: $t("Lazo"), eraser: $t("Gomma"), shapes: $t("Forme") };
 const QUICK_MM = [0.25, 0.4, 0.7, 1.2, 2];
 const QUICK_MM_WIDE = [3, 5, 8, 12, 20];
+
+/** Line type for pens and shapes, each choice drawn as a small sample. */
+function LineTypePicker({ value, onChange }: { value: LineType | undefined; onChange: (v: LineType) => void }) {
+  const opts: { v: LineType; label: string; dash: string }[] = [
+    { v: false, label: $t("Continua"), dash: '' },
+    { v: true, label: $t("Trattini corti"), dash: '4 3' },
+    { v: 'long', label: $t("Trattini lunghi"), dash: '11 4' },
+    { v: 'dot', label: $t("Puntini"), dash: '0.1 4' },
+    { v: 'dashdot', label: $t("Tratto e punto"), dash: '9 3.5 0.1 3.5' },
+  ];
+  const cur = value ?? false;
+  return (
+    <div>
+      <p className="set-sub">{$t("Tipo di tratto")}</p>
+      <div className="line-types">
+        {opts.map((o) => (
+          <button key={String(o.v)} className={cur === o.v ? 'on' : ''} aria-pressed={cur === o.v} onClick={() => onChange(o.v)} title={o.label} aria-label={o.label}>
+            <svg width={44} height={10} aria-hidden><line x1={3} x2={41} y1={5} y2={5} stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeDasharray={o.dash} /></svg>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
+function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
+  const cur: ShapeId = tool.shape ?? 'rect';
+  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave'].includes(cur);
+  return (
+    <div className="shape-picker">
+      <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>
+      {SHAPE_GROUPS.map((g) => (
+        <div key={g.name}>
+          <p className="set-sub">{g.name}</p>
+          <div className="shape-row">
+            {g.ids.map((id) => (
+              <button key={id} className={cur === id ? 'shape-btn on' : 'shape-btn'} onClick={() => set({ shape: id })} title={shapeLabel(id)} aria-label={shapeLabel(id)} aria-pressed={cur === id}>
+                <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden><path d={shapeIconPath(id)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" /></svg>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {closed && (
+        <label className="opt"><span className="opt-l"><span>{$t("Riempita")}</span></span>
+          <input type="checkbox" className="switch" checked={!!tool.fill} onChange={(e) => set({ fill: e.target.checked })} /></label>
+      )}
+      <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />
+      {(cur === 'arrow' || cur === 'darrow') && <>
+        <p className="set-sub">{$t("Punta della freccia")}</p>
+        <div className="seg full">
+          <button className={tool.head !== 'filled' ? 'on' : ''} onClick={() => set({ head: 'open' })}>{$t("Aperta")}</button>
+          <button className={tool.head === 'filled' ? 'on' : ''} onClick={() => set({ head: 'filled' })}>{$t("Piena")}</button>
+        </div>
+      </>}
+    </div>
+  );
+}
 
 /** What a line drawn with this tool looks like (colour, thickness, pressure). */
 function StrokePreview({ tool }: { tool: PenTool }) {
@@ -459,7 +525,7 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
     const pts: number[] = [];
     for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(12 + t * (W - 24), H / 2 + Math.sin(t * Math.PI * 2) * H * 0.22, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
-    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, opacity: tool.opacity, pts }, getComputedStyle(document.body).color);
+    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.body).color);
   });
   return <canvas ref={cv} className="stroke-preview" aria-hidden />;
 }
@@ -482,7 +548,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   );
   return (
     <div className="opts">
-      {!noInk && <StrokePreview tool={tool} />}
+      {!noInk && tool.kind !== 'shapes' && <StrokePreview tool={tool} />}
       {KIND_GROUPS.map((g) => (
         <div key={g.name}>
           <p className="set-sub">{g.name}</p>
@@ -497,6 +563,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         </div>
       ))}
 
+      {tool.kind === 'shapes' && <ShapePicker tool={tool} set={set} />}
       {isEraser && (
         <div>
           <p className="set-sub">{$t("Cosa cancella")}</p>
@@ -544,6 +611,24 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         </div>
       )}
 
+      {!noInk && tool.kind !== 'shapes' && tool.kind !== 'tape' && <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />}
+      {/* Pressure: in view, not hidden among the extra options. */}
+      {hasPressure && (
+        <label className="opt">
+          <span className="opt-l"><span>{$t("Segue la pressione")}</span><small>{tool.kind === 'pencil' ? $t("Premendo di più il tratto diventa più scuro") : $t("Premendo di più la linea si allarga")}</small></span>
+          <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
+        </label>
+      )}
+      {tool.kind === 'highlighter' && (
+        <div>
+          <p className="set-sub">{$t("Punta")}</p>
+          <div className="seg full">
+            <button className={tool.cap !== 'round' ? 'on' : ''} onClick={() => set({ cap: 'flat' })}>{$t("Dritta")}</button>
+            <button className={tool.cap === 'round' ? 'on' : ''} onClick={() => set({ cap: 'round' })}>{$t("Arrotondata")}</button>
+          </div>
+        </div>
+      )}
+
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <More>
           {!isEraser && tool.kind !== 'tape' && (
@@ -556,12 +641,6 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
             <span className="opt-l"><span>{$t("Spessore uguale a ogni zoom")}</span><small>{screen ? $t("In pixel sullo schermo") : $t("In mm sul foglio: cresce con lo zoom")}</small></span>
             <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
           </label>
-          {hasPressure && (
-            <label className="opt">
-              <span className="opt-l"><span>{$t("Pressione della penna")}</span><small>{$t("Premendo di più la linea si allarga")}</small></span>
-              <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
-            </label>
-          )}
           {hasPressure && (
             <label className="opt">
               <span className="opt-l"><span>{$t("Inclinazione della penna")}</span><small>{tiltSupported() ? $t("Penna inclinata = tratto più largo") : $t("Non ancora rilevata su questo dispositivo")}</small></span>

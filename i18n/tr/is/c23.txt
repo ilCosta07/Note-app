@@ -1,0 +1,73 @@
+0	Farðu yfir það sem þú vilt velja, eða dragðu hring utan um það
+1	Laga að skjá
+2	Form
+3	Heil
+4	Stuttar strikur
+5	Langar strikur
+6	Strik og punktur
+7	Línugerð
+8	Veldu formið og dragðu það á síðuna. Nálægt ferningi eða hring verður það fullkomið; línur stillast á 15° fresti.
+9	Fyllt
+10	Örvaroddur
+11	Opinn
+12	Fylltur
+13	Fylgir þrýstingi
+14	Meiri þrýstingur dekkir línuna
+15	Oddur
+16	Beinn
+17	Ávalur
+18	Í línu · {0}°
+19	Við stækkun eykst einnig línuþykktin
+20	Við stækkun helst línuþykktin óbreytt
+21	Þykktin vex með stærðinni
+22	Þykktin helst óbreytt
+23	Stækka einnig þykktina
+24	Lengd hliðar í mm
+25	Stærð horns í gráðum
+26	Sláðu inn nákvæma stærð
+27	Sláðu inn nákvæma lengd
+28	Horn festast við horn í nágrenninu
+29	Segull
+30	Við snúning festist það við lárétta línu síðunnar
+31	Sjóndeildarhringur
+32	Hornabogar
+33	Bogar
+34	Penni eða fingur, S Pen-hnappur, snara, form, útreikningar, fljótlegur minnispunktur, undirskrift
+35	Snara, form, fljótlegur minnispunktur, undirskrift
+36	Form og línur
+37	Hjálp til að teikna nákvæm form. Hægt er að kveikja og slökkva á hverri og einni líka frá forminu sem þú breytir.
+38	Segull á hornum
+39	Ef þú dregur horn nálægt öðru festast þau saman
+40	Festa við sjóndeildarhring
+41	Við snúning stöðvast formið lárétt eða lóðrétt og lætur þig vita
+42	Sýnir boga og stærð hvers horns
+43	Þekkja strikalínur
+44	Röð handteiknaðra strika verður að nákvæmri strikalínu
+45	Kúlupenni (nánast jöfn breidd), lindarpenni (fínni þegar þú skrifar hratt, mjókkar til endanna), skrautskriftarpenni, pensill, tússpenni (mjúk brún), blýantur (grafítkorn, dekkri þegar þú þrýstir), áherslupenni (beinn eða ávalur oddur), límband (hylur og afhjúpar með snertingu), leysibendill, snara, form og strokleður. Hver penni getur fylgt þrýstingi eða ekki og haft heila línu, stuttar eða langar strikur, punkta eða strik og punkt.
+46	Formtól í pennaveskinu: veldu línu, ör, mynd, rúmform eða graf og dragðu á síðuna, eða snertu einu sinni til að setja það tilbúið. Strax á eftir geturðu fært hornin, snúið því (það festist við lárétta línu síðunnar og lætur vita), séð horn með bogum og lengdir og snert mál til að slá inn nákvæmt gildi. Fylling, línugerð og örvaroddar eru í valkostum tólsins.
+47	Strikalínur í höndunum
+48	Teiknaðu þrjár eða fleiri strikur í röð eftir línu: þær verða að nákvæmri strikalínu með sömu lengd og strikurnar þínar. Hægt að slökkva í Stillingar → Penni og skrift → Form og línur.
+49	Dragðu hring utan um strik og hluti til að velja þá; án þess að loka hringnum velurðu það sem þú ferð yfir. Hringurinn tekur líka það sem þú snertir aðeins að hluta (hægt að breyta í Stillingar → Penni og skrift). Síðan geturðu fært, breytt stærð (með eða án þess að stækka línuþykktina), snúið (festist við lárétt), breytt lit, afritað, tvítekið, eytt, lesið textann eða tengt.
+50	Með tveimur fingrum: aðdrátturinn helst miðjaður milli fingranna og fylgir þeim ef þú færir þá; á meðan aðdrætti stendur sést skriftin og verður skörp aftur um leið og þú lyftir fingrunum. Frá prósentunni á stikunni: frá 10% upp í 1600%, Laga að breidd, Laga að skjá (öll síðan), eftirlæti og aðdráttarlás.
+51	Línur og örvar
+52	Myndir
+53	Rúmform
+54	Gröf
+55	Lína
+56	Tvíátta ör
+57	Rétthyrningur
+58	Hringur og sporbaugur
+59	Þríhyrningur
+60	Rétthyrndur þríhyrningur
+61	Tígull
+62	Samsíðungur
+63	Trapisa
+64	Fimmhyrningur
+65	Sexhyrningur
+66	Teningur
+67	Sívalningur
+68	Keila
+69	Píramídi
+70	Hnitaásar
+71	Fleygbogi
+72	Sínusbylgja

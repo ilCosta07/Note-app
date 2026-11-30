@@ -1,0 +1,73 @@
+0	Přejeď přes to, co chceš vybrat, nebo to obtáhni smyčkou
+1	Přizpůsobit obrazovce
+2	Tvary
+3	Plná
+4	Krátké čárky
+5	Dlouhé čárky
+6	Čerchovaná
+7	Typ čáry
+8	Vyber tvar a táhni ho po stránce. Blízko čtverce nebo kruhu se stane dokonalým; čáry se zarovnávají po 15°.
+9	Vyplněný
+10	Hrot šipky
+11	Otevřený
+12	Plný
+13	Reaguje na přítlak
+14	Silnější přítlak čáru ztmaví
+15	Hrot
+16	Rovný
+17	Zaoblený
+18	Zarovnáno · {0}°
+19	Při zvětšení roste i tloušťka čáry
+20	Při zvětšení zůstává tloušťka čáry stejná
+21	Tloušťka roste s velikostí
+22	Tloušťka zůstává stejná
+23	Zvětšit i tloušťku
+24	Délka strany v mm
+25	Velikost úhlu ve stupních
+26	Zadat přesnou velikost
+27	Zadat přesnou délku
+28	Vrcholy se přichytí k blízkým vrcholům
+29	Magnet
+30	Při otáčení se přichytí k vodorovné ose stránky
+31	Horizont
+32	Oblouky úhlů
+33	Oblouky
+34	Pero nebo prst, tlačítko S Pen, laso, tvary, výpočty, rychlá poznámka, podpis
+35	Laso, tvary, rychlá poznámka, podpis
+36	Tvary a čáry
+37	Pomůcky pro kreslení přesných tvarů. Každou lze zapnout a vypnout i z tvaru, který upravuješ.
+38	Magnet na vrcholech
+39	Když přitáhneš vrchol k jinému, spojí se
+40	Přichycení k horizontu
+41	Při otáčení se tvar zastaví vodorovně nebo svisle a dá ti vědět
+42	Zobrazí oblouk a velikost každého úhlu
+43	Rozpoznávat čárkované čáry
+44	Řada ručně nakreslených čárek se změní v přesnou čárkovanou čáru
+45	Kuličkové pero (téměř stejná šířka), plnicí pero (tenčí při rychlém psaní, na koncích se zužuje), kaligrafické pero, štětec, fix (měkký okraj), tužka (zrnitost grafitu, tmavší při přítlaku), zvýrazňovač (rovný nebo zaoblený hrot), páska (zakryje a odkryje klepnutím), laserové ukazovátko, laso, tvary a guma. Každé pero může reagovat na přítlak nebo ne a mít plnou čáru, krátké nebo dlouhé čárky, tečky nebo čerchovanou čáru.
+46	Nástroj Tvary v penálu: vyber čáru, šipku, obrazec, těleso nebo graf a táhni ho po stránce, nebo klepni jednou a vlož ho hotový. Hned potom můžeš posouvat vrcholy, otáčet ho (přichytí se k vodorovné ose stránky a dá vědět), vidět úhly s oblouky a délky a klepnutím na rozměr zadat přesnou hodnotu. Výplň, typ čáry a hroty šipek najdeš v možnostech nástroje.
+47	Čárkované čáry od ruky
+48	Nakresli tři nebo více čárek za sebou podél čáry: změní se v přesnou čárkovanou čáru se stejnou délkou čárek jako tvoje. Vypneš v Nastavení → Pero a psaní → Tvary a čáry.
+49	Obtáhni tahy a objekty smyčkou a vyber je; bez uzavření smyčky se vybere to, přes co přejedeš. Smyčka bere i to, čeho se dotkneš jen zčásti (lze změnit v Nastavení → Pero a psaní). Potom můžeš přesouvat, měnit velikost (se zvětšením tloušťky čáry nebo bez), otáčet (přichytí se k vodorovné), měnit barvu, kopírovat, duplikovat, mazat, číst text nebo propojit.
+50	Dvěma prsty: přiblížení zůstává vystředěné mezi prsty a sleduje je; během přibližování zůstává písmo viditelné a znovu zostří, jakmile zvedneš prsty. Z procent na liště: od 10 % do 1600 %, Přizpůsobit šířce, Přizpůsobit obrazovce (celá stránka), oblíbené a zámek přiblížení.
+51	Čáry a šipky
+52	Obrazce
+53	Tělesa
+54	Grafy
+55	Čára
+56	Dvojitá šipka
+57	Obdélník
+58	Kruh a elipsa
+59	Trojúhelník
+60	Pravoúhlý trojúhelník
+61	Kosočtverec
+62	Rovnoběžník
+63	Lichoběžník
+64	Pětiúhelník
+65	Šestiúhelník
+66	Krychle
+67	Válec
+68	Kužel
+69	Jehlan
+70	Kartézské osy
+71	Parabola
+72	Sinusoida

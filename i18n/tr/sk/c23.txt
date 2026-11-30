@@ -1,0 +1,73 @@
+0	Prejdi cez to, čo chceš vybrať, alebo to obtiahni slučkou
+1	Prispôsobiť obrazovke
+2	Tvary
+3	Plná
+4	Krátke čiarky
+5	Dlhé čiarky
+6	Bodkočiarkovaná
+7	Typ čiary
+8	Vyber tvar a potiahni ho po stránke. Blízko štvorca alebo kruhu sa stane dokonalým; čiary sa zarovnávajú po 15°.
+9	Vyplnený
+10	Hrot šípky
+11	Otvorený
+12	Plný
+13	Reaguje na prítlak
+14	Silnejší prítlak čiaru stmaví
+15	Hrot
+16	Rovný
+17	Zaoblený
+18	Zarovnané · {0}°
+19	Pri zväčšení rastie aj hrúbka čiary
+20	Pri zväčšení zostáva hrúbka čiary rovnaká
+21	Hrúbka rastie s veľkosťou
+22	Hrúbka zostáva rovnaká
+23	Zväčšiť aj hrúbku
+24	Dĺžka strany v mm
+25	Veľkosť uhla v stupňoch
+26	Zadať presnú veľkosť
+27	Zadať presnú dĺžku
+28	Vrcholy sa prichytia k blízkym vrcholom
+29	Magnet
+30	Pri otáčaní sa prichytí k vodorovnej osi stránky
+31	Horizont
+32	Oblúky uhlov
+33	Oblúky
+34	Pero alebo prst, tlačidlo S Pen, laso, tvary, výpočty, rýchla poznámka, podpis
+35	Laso, tvary, rýchla poznámka, podpis
+36	Tvary a čiary
+37	Pomôcky na kreslenie presných tvarov. Každú môžeš zapnúť a vypnúť aj z tvaru, ktorý upravuješ.
+38	Magnet na vrcholoch
+39	Keď pritiahneš vrchol k inému, spoja sa
+40	Prichytenie k horizontu
+41	Pri otáčaní sa tvar zastaví vodorovne alebo zvisle a dá ti vedieť
+42	Zobrazí oblúk a veľkosť každého uhla
+43	Rozpoznávať čiarkované čiary
+44	Rad ručne nakreslených čiarok sa zmení na presnú čiarkovanú čiaru
+45	Guľôčkové pero (takmer rovnaká šírka), plniace pero (tenšie pri rýchlom písaní, na koncoch sa zužuje), kaligrafické pero, štetec, fixka (mäkký okraj), ceruzka (zrnitosť grafitu, tmavšia pri prítlaku), zvýrazňovač (rovný alebo zaoblený hrot), páska (zakryje a odkryje ťuknutím), laserové ukazovadlo, laso, tvary a guma. Každé pero môže reagovať na prítlak alebo nie a mať plnú čiaru, krátke alebo dlhé čiarky, bodky alebo bodkočiarku.
+46	Nástroj Tvary v peračníku: vyber čiaru, šípku, útvar, teleso alebo graf a potiahni ho po stránke, alebo ťukni raz a vlož ho hotový. Hneď potom môžeš posúvať vrcholy, otáčať ho (prichytí sa k vodorovnej osi stránky a dá vedieť), vidieť uhly s oblúkmi a dĺžky a ťuknutím na rozmer zadať presnú hodnotu. Výplň, typ čiary a hroty šípok nájdeš v možnostiach nástroja.
+47	Čiarkované čiary od ruky
+48	Nakresli tri alebo viac čiarok za sebou pozdĺž čiary: zmenia sa na presnú čiarkovanú čiaru s rovnakou dĺžkou čiarok ako tvoje. Vypneš v Nastavenia → Pero a písanie → Tvary a čiary.
+49	Obtiahni ťahy a objekty slučkou a vyber ich; bez uzavretia slučky sa vyberie to, cez čo prejdeš. Slučka berie aj to, čoho sa dotkneš len čiastočne (dá sa zmeniť v Nastavenia → Pero a písanie). Potom môžeš presúvať, meniť veľkosť (so zväčšením hrúbky čiary alebo bez), otáčať (prichytí sa k vodorovnej), meniť farbu, kopírovať, duplikovať, mazať, čítať text alebo prepojiť.
+50	Dvoma prstami: priblíženie zostáva vystredené medzi prstami a sleduje ich; počas približovania zostáva písmo viditeľné a znova zaostrí, len čo zdvihneš prsty. Z percent na lište: od 10 % do 1600 %, Prispôsobiť šírke, Prispôsobiť obrazovke (celá stránka), obľúbené a zámok priblíženia.
+51	Čiary a šípky
+52	Útvary
+53	Telesá
+54	Grafy
+55	Čiara
+56	Dvojitá šípka
+57	Obdĺžnik
+58	Kruh a elipsa
+59	Trojuholník
+60	Pravouhlý trojuholník
+61	Kosoštvorec
+62	Rovnobežník
+63	Lichobežník
+64	Päťuholník
+65	Šesťuholník
+66	Kocka
+67	Valec
+68	Kužeľ
+69	Ihlan
+70	Karteziánske osi
+71	Parabola
+72	Sínusoida

@@ -1,0 +1,73 @@
+0	Fahre über das, was du auswählen willst, oder ziehe einen Kreis darum
+1	An Bildschirm anpassen
+2	Formen
+3	Durchgezogen
+4	Kurze Striche
+5	Lange Striche
+6	Strich-Punkt
+7	Linienart
+8	Wähle die Form und ziehe sie auf die Seite. Nahe am Quadrat oder Kreis wird sie perfekt; Linien rasten alle 15° ein.
+9	Gefüllt
+10	Pfeilspitze
+11	Offen
+12	Gefüllt
+13	Folgt dem Druck
+14	Stärkerer Druck macht die Linie dunkler
+15	Spitze
+16	Gerade
+17	Abgerundet
+18	Ausgerichtet · {0}°
+19	Beim Vergrößern wächst auch die Linienstärke
+20	Beim Vergrößern bleibt die Linienstärke gleich
+21	Die Stärke wächst mit der Größe
+22	Die Stärke bleibt gleich
+23	Auch die Stärke vergrößern
+24	Seitenlänge in mm
+25	Winkelgröße in Grad
+26	Genaue Größe eingeben
+27	Genaue Länge eingeben
+28	Ecken rasten an nahe Ecken ein
+29	Magnet
+30	Beim Drehen rastet sie an der Waagerechten der Seite ein
+31	Horizont
+32	Winkelbögen
+33	Bögen
+34	Stift oder Finger, S-Pen-Taste, Lasso, Formen, Rechnungen, schnelle Notiz, Unterschrift
+35	Lasso, Formen, schnelle Notiz, Unterschrift
+36	Formen und Linien
+37	Hilfen zum Zeichnen genauer Formen. Jede lässt sich auch an der Form, die du bearbeitest, ein- und ausschalten.
+38	Magnet an den Ecken
+39	Ziehst du eine Ecke nahe an eine andere, verbinden sie sich
+40	An den Horizont einrasten
+41	Beim Drehen hält die Form waagerecht oder senkrecht an und zeigt es dir
+42	Zeigt Bogen und Größe jedes Winkels
+43	Gestrichelte Linien erkennen
+44	Eine Reihe von Hand gezeichneter Striche wird zu einer genauen gestrichelten Linie
+45	Kugelschreiber (fast gleichbleibende Breite), Füller (feiner bei schnellem Schreiben, an den Enden spitz zulaufend), Kalligrafiestift, Pinsel, Filzstift (weicher Rand), Bleistift (Graphitkörnung, dunkler bei Druck), Textmarker (gerade oder abgerundete Spitze), Klebeband (deckt ab und auf mit einem Tippen), Laserpointer, Lasso, Formen und Radiergummi. Jeder Stift kann dem Druck folgen oder nicht und eine durchgezogene Linie, kurze oder lange Striche, Punkte oder Strich-Punkt haben.
+46	Werkzeug Formen im Federmäppchen: Wähle Linie, Pfeil, Figur, Körper oder Graph und ziehe es auf die Seite, oder tippe einmal, um es fertig zu platzieren. Gleich danach kannst du die Ecken verschieben, es drehen (es rastet an der Waagerechten ein und zeigt es an), Winkel mit Bögen und Längen sehen und auf ein Maß tippen, um den genauen Wert einzugeben. Füllung, Linienart und Pfeilspitzen findest du in den Optionen des Werkzeugs.
+47	Gestrichelte Linien von Hand
+48	Zeichne drei oder mehr Striche in einer Reihe entlang einer Linie: Sie werden zu einer genauen gestrichelten Linie mit der Länge deiner Striche. Ausschaltbar unter Einstellungen → Stift und Schreiben → Formen und Linien.
+49	Ziehe einen Kreis um Striche und Objekte, um sie auszuwählen; ohne den Kreis zu schließen, wird ausgewählt, worüber du fährst. Der Kreis erfasst auch, was du nur teilweise berührst (änderbar unter Einstellungen → Stift und Schreiben). Dann kannst du verschieben, die Größe ändern (mit oder ohne die Linienstärke zu vergrößern), drehen (rastet an der Waagerechten ein), die Farbe ändern, kopieren, duplizieren, löschen, den Text lesen oder verknüpfen.
+50	Mit zwei Fingern: Der Zoom bleibt zwischen den Fingern zentriert und folgt ihnen, wenn du sie bewegst; beim Zoomen bleibt die Schrift sichtbar und wird wieder scharf, sobald du die Finger hebst. Über die Prozentzahl in der Leiste: von 10 % bis 1600 %, An Breite anpassen, An Bildschirm anpassen (die ganze Seite), Favoriten und Zoomsperre.
+51	Linien und Pfeile
+52	Figuren
+53	Körper
+54	Graphen
+55	Linie
+56	Doppelpfeil
+57	Rechteck
+58	Kreis und Ellipse
+59	Dreieck
+60	Rechtwinkliges Dreieck
+61	Raute
+62	Parallelogramm
+63	Trapez
+64	Fünfeck
+65	Sechseck
+66	Würfel
+67	Zylinder
+68	Kegel
+69	Pyramide
+70	Koordinatenachsen
+71	Parabel
+72	Sinuskurve

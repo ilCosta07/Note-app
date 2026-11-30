@@ -1,0 +1,73 @@
+0	Pasa por encima de lo que quieres seleccionar, o dibuja un círculo alrededor
+1	Ajustar a la pantalla
+2	Formas
+3	Continuo
+4	Guiones cortos
+5	Guiones largos
+6	Raya y punto
+7	Tipo de trazo
+8	Elige la forma y arrástrala en la página. Cerca de un cuadrado o un círculo se vuelve perfecta; las líneas se alinean cada 15°.
+9	Rellena
+10	Punta de la flecha
+11	Abierta
+12	Llena
+13	Sigue la presión
+14	Presionar más oscurece el trazo
+15	Punta
+16	Recta
+17	Redondeada
+18	Alineada · {0}°
+19	Al ampliar, también crece el grosor del trazo
+20	Al ampliar, el grosor del trazo no cambia
+21	El grosor crece con el tamaño
+22	El grosor no cambia
+23	Ampliar también el grosor
+24	Longitud del lado en mm
+25	Amplitud del ángulo en grados
+26	Escribir la amplitud exacta
+27	Escribir la longitud exacta
+28	Los vértices se enganchan a los cercanos
+29	Imán
+30	Al girar se engancha a la horizontal de la página
+31	Horizonte
+32	Arcos de los ángulos
+33	Arcos
+34	Lápiz o dedo, botón del S Pen, lazo, formas, cálculos, nota rápida, firma
+35	Lazo, formas, nota rápida, firma
+36	Formas y líneas
+37	Ayudas para dibujar formas precisas. Cada una se activa y desactiva también desde la forma que estás editando.
+38	Imán en los vértices
+39	Al acercar un vértice a otro, se unen
+40	Enganchar al horizonte
+41	Al girar, la forma se detiene en horizontal o vertical y te lo indica
+42	Muestra el arco y la amplitud de cada ángulo
+43	Reconocer líneas discontinuas
+44	Una fila de guiones hechos a mano se convierte en una línea discontinua precisa
+45	Bolígrafo (ancho casi constante), pluma estilográfica (más fina si escribes rápido, se afina en los extremos), pluma caligráfica, pincel, rotulador (borde suave), lápiz (grano de grafito, más oscuro si presionas), resaltador (punta recta o redondeada), cinta (tapa y destapa con un toque), puntero láser, lazo, formas y goma. Cada lápiz puede seguir la presión o no, y tener trazo continuo, guiones cortos o largos, puntos o raya y punto.
+46	Herramienta Formas en el estuche: elige línea, flecha, figura, sólido o gráfico y arrástrala en la página, o toca una vez para colocarla ya hecha. Justo después puedes mover sus vértices, girarla (se engancha a la horizontal de la página y te lo indica), ver los ángulos con sus arcos y las longitudes, y tocar una medida para escribir el valor exacto. Relleno, tipo de trazo y punta de las flechas están en las opciones de la herramienta.
+47	Líneas discontinuas a mano
+48	Dibuja tres o más guiones seguidos a lo largo de una línea: se convierten en una línea discontinua precisa, con la misma longitud que tus guiones. Se desactiva en Ajustes → Lápiz y escritura → Formas y líneas.
+49	Dibuja un círculo alrededor de trazos y objetos para seleccionarlos; sin cerrar el círculo, selecciona aquello por lo que pasas. El círculo también toma lo que tocas solo en parte (se cambia en Ajustes → Lápiz y escritura). Después puedes mover, cambiar el tamaño (ampliando o no el grosor del trazo), girar (se engancha a la horizontal), cambiar el color, copiar, duplicar, eliminar, leer el texto o vincular.
+50	Con dos dedos: el zoom queda centrado entre los dedos y los sigue si los mueves; mientras haces zoom la escritura sigue visible y vuelve a ser nítida en cuanto levantas los dedos. Desde el porcentaje de la barra: del 10 % al 1600 %, Ajustar al ancho, Ajustar a la pantalla (la página entera), favoritos y bloqueo del zoom.
+51	Líneas y flechas
+52	Figuras
+53	Sólidos
+54	Gráficos
+55	Línea
+56	Flecha doble
+57	Rectángulo
+58	Círculo y elipse
+59	Triángulo
+60	Triángulo rectángulo
+61	Rombo
+62	Paralelogramo
+63	Trapecio
+64	Pentágono
+65	Hexágono
+66	Cubo
+67	Cilindro
+68	Cono
+69	Pirámide
+70	Ejes cartesianos
+71	Parábola
+72	Sinusoide

@@ -1,0 +1,73 @@
+0	Vẽ qua những gì bạn muốn chọn, hoặc khoanh vòng quanh
+1	Vừa màn hình
+2	Hình
+3	Liền
+4	Gạch ngắn
+5	Gạch dài
+6	Gạch chấm
+7	Kiểu nét
+8	Chọn hình và kéo trên trang. Gần hình vuông hoặc hình tròn thì hình trở nên hoàn hảo; các đường thẳng căn theo mỗi 15°.
+9	Tô màu
+10	Đầu mũi tên
+11	Hở
+12	Đặc
+13	Theo lực nhấn
+14	Nhấn mạnh hơn làm nét đậm hơn
+15	Đầu bút
+16	Thẳng
+17	Bo tròn
+18	Đã căn · {0}°
+19	Khi phóng to, độ dày nét cũng tăng
+20	Khi phóng to, độ dày nét giữ nguyên
+21	Độ dày tăng theo kích thước
+22	Độ dày giữ nguyên
+23	Phóng to cả độ dày
+24	Độ dài cạnh (mm)
+25	Số đo góc (độ)
+26	Nhập số đo chính xác
+27	Nhập độ dài chính xác
+28	Các đỉnh dính vào đỉnh ở gần
+29	Nam châm
+30	Khi xoay sẽ dính vào đường ngang của trang
+31	Đường chân trời
+32	Cung góc
+33	Cung
+34	Bút hoặc ngón tay, nút S Pen, lasso, hình, phép tính, ghi chú nhanh, chữ ký
+35	Lasso, hình, ghi chú nhanh, chữ ký
+36	Hình và đường
+37	Công cụ hỗ trợ vẽ hình chính xác. Mỗi công cụ cũng có thể bật tắt ngay từ hình bạn đang sửa.
+38	Nam châm ở đỉnh
+39	Kéo một đỉnh lại gần đỉnh khác, chúng sẽ nối vào nhau
+40	Dính vào đường chân trời
+41	Khi xoay, hình dừng ở vị trí ngang hoặc dọc và báo cho bạn
+42	Hiển thị cung và số đo của mỗi góc
+43	Nhận diện đường nét đứt
+44	Một dãy gạch vẽ tay trở thành đường nét đứt chính xác
+45	Bút bi (độ rộng gần như cố định), bút máy (mảnh hơn khi viết nhanh, thon ở hai đầu), bút thư pháp, cọ, bút lông (viền mềm), bút chì (hạt chì than, đậm hơn khi nhấn), bút dạ quang (đầu thẳng hoặc bo tròn), băng dính (che và mở bằng một chạm), con trỏ laser, lasso, hình và tẩy. Mỗi cây bút có thể theo lực nhấn hoặc không, và có nét liền, gạch ngắn hoặc dài, chấm hoặc gạch chấm.
+46	Công cụ Hình trong hộp bút: chọn đường, mũi tên, hình phẳng, hình khối hoặc đồ thị rồi kéo trên trang, hoặc chạm một lần để đặt sẵn. Ngay sau đó bạn có thể di chuyển các đỉnh, xoay hình (dính vào đường ngang của trang và báo cho bạn), xem các góc kèm cung và độ dài, và chạm vào số đo để nhập giá trị chính xác. Tô màu, kiểu nét và đầu mũi tên nằm trong tùy chọn của công cụ.
+47	Đường nét đứt vẽ tay
+48	Vẽ ba gạch trở lên liên tiếp dọc một đường: chúng trở thành đường nét đứt chính xác, dài bằng các gạch của bạn. Có thể tắt trong Cài đặt → Bút và viết → Hình và đường.
+49	Khoanh vòng quanh nét và đối tượng để chọn; không khép vòng thì sẽ chọn những gì bạn vẽ qua. Vòng chọn cũng lấy cả những gì bạn chỉ chạm một phần (đổi trong Cài đặt → Bút và viết). Sau đó bạn có thể di chuyển, đổi kích thước (có hoặc không tăng độ dày nét), xoay (dính vào đường ngang), đổi màu, sao chép, nhân đôi, xóa, đọc chữ hoặc liên kết.
+50	Bằng hai ngón tay: thu phóng luôn ở giữa hai ngón và đi theo chúng; khi thu phóng chữ vẫn hiển thị và sắc nét trở lại ngay khi bạn nhấc tay. Từ phần trăm trên thanh: từ 10% đến 1600%, Vừa chiều rộng, Vừa màn hình (cả trang), mục yêu thích và khóa thu phóng.
+51	Đường và mũi tên
+52	Hình phẳng
+53	Hình khối
+54	Đồ thị
+55	Đường thẳng
+56	Mũi tên hai chiều
+57	Hình chữ nhật
+58	Hình tròn và elip
+59	Tam giác
+60	Tam giác vuông
+61	Hình thoi
+62	Hình bình hành
+63	Hình thang
+64	Ngũ giác
+65	Lục giác
+66	Hình lập phương
+67	Hình trụ
+68	Hình nón
+69	Hình chóp
+70	Trục tọa độ
+71	Parabol
+72	Đường hình sin

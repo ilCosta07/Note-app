@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Calculator, ScanText, Copy, CopyPlus, Link2, Palette, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { apply, boxOf, identity, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
+import { apply, boxOf, identity, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
+import { useShapePref } from '../shapeprefs';
+import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 
@@ -44,6 +46,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   const [colors, setColors] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
+  // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
+  const [scaleWidth, setScaleWidth] = useState(() => { try { return localStorage.getItem('selScaleWidth') !== '0'; } catch { return true; } });
+  const [horizon] = useShapePref('horizon');
+  const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   // Keep the action bar inside the screen (on a phone the selection can be near the right edge).
   const barRef = useRef<HTMLDivElement>(null);
   const [nudge, setNudge] = useState(0);
@@ -75,22 +81,32 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const t = identity(cx, cy);
     if (d.mode === 'move') { t.dx = px - sx; t.dy = py - sy; }
     else if (d.mode === 'scale') t.k = Math.max(0.05, Math.hypot(px - cx, py - cy) / Math.max(1, Math.hypot(sx - cx, sy - cy)));
-    else t.a = Math.atan2(py - cy, px - cx) - Math.atan2(sy - cy, sx - cx);
+    else {
+      t.a = Math.atan2(py - cy, px - cx) - Math.atan2(sy - cy, sx - cx);
+      // How far from the page's horizontal: a single shape by its own sides, anything else from where it started.
+      const one = strokes.length === 1 && !items.length && strokes[0].shape && strokes[0].shape.kind !== 'path' ? strokes[0].shape : null;
+      const base = one ? shapeOrientation(one) : 0;
+      const off = offHorizon(base + t.a);
+      const aligned = horizon && Math.abs(off) < (3 * Math.PI) / 180;
+      if (aligned) t.a -= off;
+      let deg = (((base + t.a) * 180) / Math.PI) % 180; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
+      setTurn({ deg: aligned ? Math.round(deg / 90) * 90 : deg, aligned });
+    }
     d.t = t;
     setLive(t);
-    onPreview(strokes.map((s) => transformStroke(s, t)), items.map((i) => transformItem(i, t)));
+    onPreview(strokes.map((s) => transformStroke(s, t, !scaleWidth)), items.map((i) => transformItem(i, t)));
   };
   const end = (e: React.PointerEvent) => {
     const d = drag.current;
     drag.current = null;
-    setLive(null);
+    setLive(null); setTurn(null);
     if (!d) return;
     e.stopPropagation();
-    onCommit(strokes.map((s) => transformStroke(s, d.t)), items.map((i) => transformItem(i, d.t)), true);
+    onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
   };
 
   const t = live;
-  const shown = t ? boxOf(strokes.map((s) => transformStroke(s, t)), items.map((i) => transformItem(i, t)).map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box : box;
+  const shown = t ? boxOf(strokes.map((s) => transformStroke(s, t, !scaleWidth)), items.map((i) => transformItem(i, t)).map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box : box;
   const L = (shown.x0 - pad) * scale, T = (shown.y0 - pad) * scale, W = (shown.x1 - shown.x0 + 2 * pad) * scale, H = (shown.y1 - shown.y0 + 2 * pad) * scale;
   const copy = () => { clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i })); };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
@@ -101,6 +117,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
         onPointerDown={start('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
         <span className="sel-handle scale" onPointerDown={start('scale')} onPointerMove={move} onPointerUp={end} title={$t("Ridimensiona")} />
         <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title={$t("Ruota")}><RotateCw size={12} /></span>
+        {turn && <span className={turn.aligned ? 'shape-label turn ok sel-turn' : 'shape-label turn sel-turn'}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       </div>
       {!t && (
         <div ref={barRef} className="sel-bar" style={{ left: Math.max(0, L) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
@@ -108,6 +125,9 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
+          {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
+            onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
+            title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")} aria-label={$t("Ingrandisci anche lo spessore")}><Baseline size={17} /></button>}
           {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title={$t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
@@ -132,51 +152,149 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   );
 }
 
-/** Handles on the corners of a recognised shape, with angles and side lengths. */
-export function ShapeEditor({ scale, stroke, onPreview, onCommit, onClose }: {
-  scale: number; stroke: Stroke; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
+/** Handles on the corners of a shape: drag a corner (it snaps to nearby corners if the magnet is on), turn it with
+ * the top handle (it locks to the page's horizontal and says so), see angles with their arcs and side lengths,
+ * and tap a length or an angle to type the exact value. */
+export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, onClose }: {
+  scale: number; stroke: Stroke; snapPts?: Pt[]; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
 }) {
   const [sh, setSh] = useState<Shape>(stroke.shape!);
   useEffect(() => setSh(stroke.shape!), [stroke]);
-  const drag = useRef<number | null>(null);
+  const [magnet, setMagnet] = useShapePref('magnet');
+  const [arcs, setArcs] = useShapePref('arcs');
+  const [horizon, setHorizon] = useShapePref('horizon');
+  const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | null>(null);
+  const [snapped, setSnapped] = useState<Pt | null>(null);
+  const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
+  const isEllipse = sh.kind === 'ellipse';
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
-  const handles = closed ? sh.v.slice(0, -1) : sh.v;
+  const ell = () => { const [[x0, y0], [x1, y1]] = sh.v; return { c: [(x0 + x1) / 2, (y0 + y1) / 2] as Pt, rx: Math.abs(x1 - x0) / 2, ry: Math.abs(y1 - y0) / 2, r: sh.rot ?? 0 }; };
+  const turnPt = (p: Pt, c: Pt, a: number): Pt => [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
+  // Ellipse: two opposite corners of its (turned) box; other shapes: their corners.
+  const handles: Pt[] = isEllipse ? (() => { const e = ell(); return [turnPt([e.c[0] - e.rx, e.c[1] - e.ry], e.c, e.r), turnPt([e.c[0] + e.rx, e.c[1] + e.ry], e.c, e.r)]; })() : closed ? sh.v.slice(0, -1) : sh.v;
   const withShape = (n: Shape): Stroke => ({ ...stroke, shape: n, pts: shapePoints(n) });
-  const setVertex = (i: number, p: Pt) => {
+  const center = shapeCenter(sh);
+  const setVertex = (i: number, p: Pt): Shape => {
+    if (isEllipse) {
+      // The opposite corner stays where it is; the box is measured along the ellipse's own axes.
+      const o = handles[1 - i], r = sh.rot ?? 0;
+      const c: Pt = [(o[0] + p[0]) / 2, (o[1] + p[1]) / 2];
+      const d = turnPt(p, o, -r);
+      const rx = Math.abs(d[0] - o[0]) / 2, ry = Math.abs(d[1] - o[1]) / 2;
+      return { ...sh, v: [[c[0] - rx, c[1] - ry], [c[0] + rx, c[1] + ry]] };
+    }
     const v = sh.v.map((q) => [...q] as Pt);
     v[i] = p;
     if (closed && i === 0) v[v.length - 1] = p;
     return { ...sh, v };
   };
   const mm = (u: number) => (u * 210) / 800;
+  const unit = (mmv: number) => (mmv * 800) / 210;
   const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
+  const pageXY = (e: React.PointerEvent): Pt => { const r = (e.currentTarget as HTMLElement).closest('.ink-sheet')!.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    let p = pageXY(e);
+    if (d.kind === 'vertex') {
+      // Magnet: the corner jumps onto a corner nearby (of this or another shape).
+      let hit: Pt | null = null;
+      if (magnet) {
+        const own = handles.filter((_, j) => j !== d.i);
+        let best = 12 / scale;
+        for (const q of [...snapPts, ...own]) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < best) { best = dd; hit = q; } }
+        if (hit) p = [hit[0], hit[1]];
+      }
+      setSnapped(hit);
+      const n = setVertex(d.i, p);
+      setSh(n); onPreview(withShape(n));
+    } else {
+      let a = Math.atan2(p[1] - d.c[1], p[0] - d.c[0]) - d.a0;
+      let n = rotateShape(d.base, a, d.c);
+      const off = offHorizon(shapeOrientation(n));
+      const aligned = horizon && Math.abs(off) < (3 * Math.PI) / 180;
+      if (aligned) { a -= off; n = rotateShape(d.base, a, d.c); }
+      let deg = ((shapeOrientation(n) * 180) / Math.PI) % 180;
+      if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
+      setTurn({ deg: aligned ? Math.round(deg / 90) * 90 : deg, aligned: aligned || Math.abs(offHorizon(shapeOrientation(n))) < 0.002 });
+      setSh(n); onPreview(withShape(n));
+    }
+  };
+  const onUp = () => { if (drag.current) onCommit(withShape(sh)); drag.current = null; setSnapped(null); setTurn(null); };
+
+  // Exact values typed in: a side's length (the far corner moves along the side) or an angle (the next corner turns).
+  const setLength = async (i: number) => {
+    const p = sh.v[i], q = sh.v[i + 1];
+    const cur = mm(Math.hypot(q[0] - p[0], q[1] - p[1]));
+    const v = await ask($t("Lunghezza del lato in mm"), cur.toFixed(1).replace('.', decSep()), { numeric: true });
+    const want = parseFloat((v ?? '').replace(',', '.'));
+    if (!(want > 0)) return;
+    const k = unit(want) / Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const n = setVertex(i + 1 === sh.v.length - 1 && closed ? 0 : i + 1, [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
+    setSh(n); onCommit(withShape(n));
+  };
+  const setAngle = async (i: number) => {
+    const n0 = sh.v.length - 1;
+    const c = sh.v[i], prev = sh.v[(i - 1 + n0) % n0], nextI = (i + 1) % n0, next = sh.v[nextI];
+    const v = await ask($t("Ampiezza dell’angolo in gradi"), vertexAngle(sh.v, i).toFixed(0), { numeric: true });
+    const want = parseFloat((v ?? '').replace(',', '.'));
+    if (!(want > 0 && want < 360)) return;
+    const a1 = Math.atan2(prev[1] - c[1], prev[0] - c[0]), a2 = Math.atan2(next[1] - c[1], next[0] - c[0]);
+    let dlt = a2 - a1; while (dlt > Math.PI) dlt -= 2 * Math.PI; while (dlt < -Math.PI) dlt += 2 * Math.PI;
+    const na = a1 + Math.sign(dlt || 1) * (want * Math.PI) / 180, len = Math.hypot(next[0] - c[0], next[1] - c[1]);
+    const n = setVertex(nextI, [c[0] + len * Math.cos(na), c[1] + len * Math.sin(na)]);
+    setSh(n); onCommit(withShape(n));
+  };
+
+  const xs = handles.map((p) => p[0]), ys = handles.map((p) => p[1]);
+  const top = Math.min(...ys), bottom = Math.max(...ys), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const rotPos: Pt = [mid, top - 34 / scale];
+  const S = (p: Pt) => `${p[0] * scale} ${p[1] * scale}`;
+  // Arc (or the small square of a right angle) inside each corner of a closed figure.
+  const arcPath = (i: number) => {
+    const n0 = sh.v.length - 1, c = sh.v[i], p = sh.v[(i - 1 + n0) % n0], q = sh.v[(i + 1) % n0];
+    const a1 = Math.atan2(p[1] - c[1], p[0] - c[0]);
+    let dlt = Math.atan2(q[1] - c[1], q[0] - c[0]) - a1; while (dlt > Math.PI) dlt -= 2 * Math.PI; while (dlt < -Math.PI) dlt += 2 * Math.PI;
+    const r = 16 / scale, ang = vertexAngle(sh.v, i);
+    const at = (a: number, rr = r): Pt => [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)];
+    if (Math.abs(ang - 90) < 0.5) { const s1 = at(a1, r * 0.8), s3 = at(a1 + dlt, r * 0.8), s2: Pt = [s1[0] + s3[0] - c[0], s1[1] + s3[1] - c[1]]; return `M${S(s1)} L${S(s2)} L${S(s3)}`; }
+    return `M${S(at(a1))} A${r * scale} ${r * scale} 0 0 ${dlt > 0 ? 1 : 0} ${S(at(a1 + dlt))}`;
+  };
 
   return (
     <div className="shape-edit" onPointerDown={(e) => e.stopPropagation()}>
+      <svg className="shape-guides" aria-hidden>
+        {arcs && closed && handles.map((_, i) => <path key={i} d={arcPath(i)} />)}
+        {turn?.aligned && <line className="horizon" x1={0} x2="100%" y1={center[1] * scale} y2={center[1] * scale} />}
+        {snapped && <circle className="snap" cx={snapped[0] * scale} cy={snapped[1] * scale} r={12} />}
+      </svg>
       {handles.map(([x, y], i) => (
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
-          onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = i; }}
-          onPointerMove={(e) => {
-            if (drag.current !== i) return;
-            const r = (e.currentTarget as HTMLElement).closest('.ink-sheet')!.getBoundingClientRect();
-            const n = setVertex(i, [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]);
-            setSh(n); onPreview(withShape(n));
-          }}
-          onPointerUp={() => { drag.current = null; onCommit(withShape(sh)); }} />
+          onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { kind: 'vertex', i }; }}
+          onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       ))}
-      {closed && handles.map((p, i) => (
-        <span key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }}>{vertexAngle(sh.v, i).toFixed(0)}°</span>
+      <span className="shape-handle rotate" style={{ left: rotPos[0] * scale, top: rotPos[1] * scale }} title={$t("Ruota")}
+        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; }}
+        onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
+      {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
+      {closed && !turn && handles.map((p, i) => (
+        <button key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }} onClick={() => void setAngle(i)} title={$t("Scrivi l’ampiezza esatta")}>{vertexAngle(sh.v, i).toFixed(0)}°</button>
       ))}
-      {sh.kind !== 'ellipse' && sh.v.slice(0, -1).map((p, i) => {
+      {sh.kind === 'line' && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
+      {!isEllipse && sh.v.slice(0, -1).map((p, i) => {
         const q = sh.v[i + 1];
-        return <span key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</span>;
+        return <button key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }} onClick={() => void setLength(i)} title={$t("Scrivi la lunghezza esatta")}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</button>;
       })}
-      {sh.kind === 'ellipse' && (
-        <span className="shape-label len" style={{ left: ((sh.v[0][0] + sh.v[1][0]) / 2) * scale, top: ((sh.v[0][1] + sh.v[1][1]) / 2) * scale }}>
-          {label(mm(Math.abs(sh.v[1][0] - sh.v[0][0])))} × {label(mm(Math.abs(sh.v[1][1] - sh.v[0][1])))}
-        </span>
-      )}
-      <button className="shape-done" style={{ left: handles[0][0] * scale, top: handles[0][1] * scale + 18 }} onClick={onClose}>{$t("Fine")}</button>
+      {isEllipse && (() => { const e = ell(); return (
+        <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
+      ); })()}
+      <div className="shape-tools" style={{ left: mid * scale, top: bottom * scale + 22 }}>
+        <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
+        <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando si aggancia all’orizzontale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
+        {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}
+        <button className="done" onClick={onClose}>{$t("Fine")}</button>
+      </div>
     </div>
   );
 }

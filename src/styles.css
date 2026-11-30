@@ -1179,3 +1179,24 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 /* Suggestion beside a calculation just written: small, never over the writing, gone when you write again. */
 .math-spot { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid var(--border); background: var(--surface, #fff); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.14); animation: spot-in .18s ease-out; cursor: pointer; white-space: nowrap; }
 @keyframes spot-in { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+
+/* Shapes tool: a grid of small drawings of each shape. */
+.shape-picker .shape-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.shape-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--border); background: var(--surface, transparent); color: var(--text); cursor: pointer; }
+.shape-btn.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); background: var(--chip, rgba(0,0,0,.05)); }
+.shape-guides { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.shape-guides path { fill: none; stroke: #1f6feb; stroke-width: 1.5; }
+.shape-guides .horizon { stroke: #2e7d32; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.shape-guides .snap { fill: rgb(31 111 235 / 0.15); stroke: #1f6feb; stroke-width: 1.5; }
+.shape-handle.rotate { display: grid; place-items: center; color: #1f6feb; cursor: alias; }
+button.shape-label { border: 0; pointer-events: auto; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
+.shape-label.turn.ok { background: #2e7d32; }
+.shape-tools { position: absolute; transform: translateX(-50%); display: flex; gap: 4px; pointer-events: auto; background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 12px; padding: 3px; box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); white-space: nowrap; }
+.shape-tools button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: var(--muted); border-radius: 9px; padding: 5px 8px; font: inherit; font-size: 12px; cursor: pointer; }
+.shape-tools button.on { color: #1f6feb; background: rgb(31 111 235 / 0.1); }
+.shape-tools button.done { background: #1f6feb; color: #fff; font-weight: 600; }
+.sel-bar button.on { color: #1f6feb; }
+.sel-turn { position: absolute; left: 50%; top: -52px; }
+.line-types { display: flex; flex-wrap: wrap; gap: 6px; }
+.line-types button { height: 34px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.line-types button.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }

@@ -1,0 +1,73 @@
+0	Pojdi čez tisto, kar želiš izbrati, ali to obkroži
+1	Prilagodi zaslonu
+2	Oblike
+3	Polna
+4	Kratke črtice
+5	Dolge črtice
+6	Črta-pika
+7	Vrsta črte
+8	Izberi obliko in jo povleci po strani. Blizu kvadrata ali kroga postane popolna; črte se poravnajo na vsakih 15°.
+9	Zapolnjena
+10	Konica puščice
+11	Odprta
+12	Polna
+13	Sledi pritisku
+14	Močnejši pritisk potemni črto
+15	Konica
+16	Ravna
+17	Zaobljena
+18	Poravnano · {0}°
+19	Pri povečanju se poveča tudi debelina črte
+20	Pri povečanju debelina črte ostane enaka
+21	Debelina raste z velikostjo
+22	Debelina ostane enaka
+23	Povečaj tudi debelino
+24	Dolžina stranice v mm
+25	Velikost kota v stopinjah
+26	Vpiši točno velikost
+27	Vpiši točno dolžino
+28	Oglišča se pripnejo na bližnja
+29	Magnet
+30	Pri vrtenju se pripne na vodoravnico strani
+31	Obzorje
+32	Loki kotov
+33	Loki
+34	Pisalo ali prst, gumb S Pen, laso, oblike, računi, hitri zapisek, podpis
+35	Laso, oblike, hitri zapisek, podpis
+36	Oblike in črte
+37	Pomočniki za risanje natančnih oblik. Vsakega lahko vklopiš in izklopiš tudi iz oblike, ki jo urejaš.
+38	Magnet na ogliščih
+39	Če približaš oglišče drugemu, se združita
+40	Pripenjanje na obzorje
+41	Pri vrtenju se oblika ustavi vodoravno ali navpično in ti to pokaže
+42	Prikaže lok in velikost vsakega kota
+43	Prepoznaj črtkane črte
+44	Niz ročno narisanih črtic postane natančna črtkana črta
+45	Kemični svinčnik (skoraj enaka širina), nalivno pero (tanjše pri hitrem pisanju, na koncih se zoži), kaligrafsko pero, čopič, flomaster (mehak rob), svinčnik (zrnatost grafita, temnejši pri pritisku), označevalnik (ravna ali zaobljena konica), trak (prekrije in odkrije z dotikom), laserski kazalnik, laso, oblike in radirka. Vsako pisalo lahko sledi pritisku ali ne in ima polno črto, kratke ali dolge črtice, pike ali črto-piko.
+46	Orodje Oblike v peresnici: izberi črto, puščico, lik, telo ali graf in ga povleci po strani, ali tapni enkrat, da ga postaviš že pripravljenega. Takoj zatem lahko premikaš oglišča, ga vrtiš (pripne se na vodoravnico strani in to pokaže), vidiš kote z loki in dolžine ter tapneš mero, da vpišeš točno vrednost. Polnilo, vrsta črte in konice puščic so v možnostih orodja.
+47	Črtkane črte na roko
+48	Nariši tri ali več črtic zaporedoma vzdolž črte: postanejo natančna črtkana črta z dolžino tvojih črtic. Izklopiš v Nastavitve → Pisalo in pisanje → Oblike in črte.
+49	Obkroži poteze in predmete, da jih izbereš; brez zaprtja kroga se izbere tisto, čez kar greš. Krog zajame tudi tisto, česar se dotakneš le delno (spremeniš v Nastavitve → Pisalo in pisanje). Nato lahko premikaš, spreminjaš velikost (s povečanjem debeline črte ali brez), vrtiš (pripne se na vodoravnico), spreminjaš barvo, kopiraš, podvojiš, brišeš, bereš besedilo ali povezuješ.
+50	Z dvema prstoma: povečava ostane na sredini med prstoma in jima sledi; med povečevanjem pisava ostane vidna in se znova izostri, ko dvigneš prste. Iz odstotka v vrstici: od 10 % do 1600 %, Prilagodi širini, Prilagodi zaslonu (cela stran), priljubljene in zaklep povečave.
+51	Črte in puščice
+52	Liki
+53	Telesa
+54	Grafi
+55	Črta
+56	Dvojna puščica
+57	Pravokotnik
+58	Krog in elipsa
+59	Trikotnik
+60	Pravokotni trikotnik
+61	Romb
+62	Paralelogram
+63	Trapez
+64	Petkotnik
+65	Šestkotnik
+66	Kocka
+67	Valj
+68	Stožec
+69	Piramida
+70	Kartezične osi
+71	Parabola
+72	Sinusoida
