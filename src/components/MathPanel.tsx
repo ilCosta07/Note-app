@@ -2,13 +2,17 @@ import { GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Delete, PenLine, Type, Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
 import { explain, readExercise, readWordProblem, type ReadResult } from '../cas/ai';
 import { gemmaCancel, gemmaOnDevice, gemmaStatus, type GemmaStatus } from '../gemma';
 import { cas, casState, onCasState, warmCas, type CasRequest, type CasResult } from '../cas';
 import { FN_COLORS, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '../plane';
 import type { PageItem } from '../db';
 import { $t, decSep } from '../i18n';
+import { ask } from '../dialogs';
+import { hwAvailable, recognizeStrokes } from '../textrec';
+import type { Stroke } from '../ink';
+import { drawAll } from '../ink';
 
 type Op = CasRequest['op'];
 const OPS: { id: Op; label: () => string }[] = [
@@ -29,11 +33,18 @@ const EXAMPLES: Partial<Record<Op, string>> = {
   auto: 'x^2 - 5x + 6 = 0', simplify: '(x^2 - 1)/(x - 1)', factor: 'x^3 - 8', expand: '(a + b)^3', diff: 'x^2 sin(x)', integrate: 'x e^x',
   limit: 'sin(x)/x', study: 'x^3 - 3x', series: 'e^x', plot: 'x^2; sin(x)', matrix: '[[1, 2], [3, 4]]', balance: 'H2 + O2 -> H2O',
 };
-const KEYS: [string, string][] = [
-  ['x', 'x'], ['y', 'y'], ['^', '^'], ['√', 'sqrt('], ['(', '('], [')', ')'], ['/', '/'], ['·', '*'],
-  ['π', 'pi'], ['e', 'e'], ['=', '='], ['<', '<'], ['>', '>'], ['≤', '<='], ['≥', '>='], ['|x|', '|'],
-  ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['log₁₀', 'log10('], ['∞', 'oo'], [';', '; '], ['[ ]', '['],
+const FN_KEYS: [string, string][] = [
+  ['x', 'x'], ['y', 'y'], ['(', '('], [')', ')'], ['x²', '^2'], ['^', '^'], ['√', 'sqrt('], ['π', 'pi'], ['e', 'e'], ['|x|', '|'],
+  ['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['ln', 'ln('], ['log', 'log10('], ['<', '<'], ['>', '>'], ['≤', '<='], ['≥', '>='], ['∞', 'oo'],
+  [';', '; '], ['[ ]', '['], ['a', 'a'], ['b', 'b'], ['!', '!'],
 ];
+const NUM_KEYS: [string, string][] = [
+  ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '/'], ['⌫', '@back'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['×', '*'], ['C', '@clear'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['−', '-'], ['←', '@left'],
+  ['0', '0'], ['.', '.'], ['=', '='], ['+', '+'], ['→', '@right'],
+];
+const KEY_NAMES: Record<string, string> = { '⌫': $t("Cancella"), C: $t("Cancella tutto"), '←': $t("Cursore a sinistra"), '→': $t("Cursore a destra") };
 
 /** Labels of the lines the engine marks with "@key". */
 function label(key: string) {
@@ -117,7 +128,12 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   const [preview, setPreview] = useState<CasResult | null>(null);
   const [res, setRes] = useState<CasResult | null>(null);
   const [busy, setBusy] = useState(false);
-  const [keys, setKeys] = useState(false);
+  // How to write: math keys (default on touch screens), by hand (Android) or the device keyboard.
+  const [pad, setPad] = useState<'keys' | 'hand' | 'text'>(() => {
+    try { const v = localStorage.getItem('mathPad') as 'keys' | 'hand' | 'text' | null; if (v && (v !== 'hand' || hwAvailable())) return v; } catch { /* ignore */ }
+    return navigator.maxTouchPoints > 0 ? 'keys' : 'text';
+  });
+  const choosePad = (v: 'keys' | 'hand' | 'text') => { setPad(v); try { localStorage.setItem('mathPad', v); } catch { /* ignore */ } if (v === 'text') requestAnimationFrame(() => input.current?.focus()); };
   const [steps, setSteps] = useState(false);
   // Learning mode: problems with several steps show one step at a time, the result only at the end.
   const [learn, setLearn] = useState(() => { try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
@@ -210,9 +226,22 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
     const close = s.endsWith('(') ? ')' : s === '[' ? ']' : s === '|' ? '|' : '';
     const nt = text.slice(0, a) + s + text.slice(a, b) + close + text.slice(b);
     setText(nt);
-    requestAnimationFrame(() => { el.focus(); const p = a + s.length + (b - a); el.setSelectionRange(p, p); });
+    requestAnimationFrame(() => { if (pad === 'text') el.focus(); const p = a + s.length + (b - a); el.setSelectionRange(p, p); });
   };
 
+  // Keys that move the cursor or delete, without the device keyboard popping up.
+  const ctl = (k: string) => {
+    const el = input.current;
+    const a = el?.selectionStart ?? text.length, b = el?.selectionEnd ?? text.length;
+    let nt = text, p = a;
+    if (k === '@clear') { nt = ''; p = 0; setRes(null); }
+    else if (k === '@back') { if (a !== b) { nt = text.slice(0, a) + text.slice(b); p = a; } else if (a > 0) { nt = text.slice(0, a - 1) + text.slice(a); p = a - 1; } }
+    else if (k === '@left') p = Math.max(0, a - 1);
+    else if (k === '@right') p = Math.min(text.length, b + 1);
+    setText(nt);
+    requestAnimationFrame(() => { if (!el) return; el.setSelectionRange(p, p); });
+  };
+  const askVar = (cur: string) => ask($t("Rispetto a quale lettera risolvere? (vuoto = da sola)"), cur);
   const plane = useMemo(() => (res?.ok && res.op === 'plot' ? planeFromPlot(res) : null), [res]);
   const insertResult = async () => {
     if (!onInsert || !out.current) return;
@@ -243,31 +272,44 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
         <div className="sheet-handle" />
         <div className="panel-head"><b><Calculator size={17} /> {$t("Calcolatrice")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
 
-        {image && (
-          <div className="mp-photo">
-            <img src={`data:image/png;base64,${image}`} alt={$t("Esercizio selezionato")} />
-            <div className="mp-photo-side">
-              {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
-                : aiReady ? <button className="btn" onClick={() => void readImage()}><Sparkles size={16} /> {$t("Leggi di nuovo")}</button>
-                : initial ? <p className="muted small">{$t("Ho trascritto quello che hai scritto: controllalo qui sotto.")}</p>
-                : <p className="muted small">{gemmaOnDevice
-                  ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale."))
-                  : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
-            </div>
+        <div className="mp-display">
+          {image && <img className="mp-thumb" src={`data:image/png;base64,${image}`} alt={$t("Esercizio selezionato")} />}
+          <div className="mp-shown" aria-live="polite">
+            {preview?.ok && preview.tex?.length ? preview.tex.map((t, i) => <span key={i} dangerouslySetInnerHTML={tex(t, false)} />)
+              : text.trim() && preview && !preview.ok ? <span className="bad">{errorText(preview)}</span>
+              : <span className="mp-ph">{$t("Per esempio: {0}", [EXAMPLES[op] ?? ''])}</span>}
+          </div>
+          <textarea ref={input} dir="ltr" className="mp-input" rows={1} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+            inputMode={pad === 'text' ? 'text' : 'none'} aria-label={$t("Calcolo")}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void run(); } }} />
+        </div>
+        {image && (reading || aiReady || !initial) && (
+          <div className="mp-photo-side">
+            {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
+              : aiReady ? <button className="chip" onClick={() => void readImage()}><Sparkles size={14} /> {$t("Leggi di nuovo")}</button>
+              : <p className="muted small">{gemmaOnDevice
+                ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale."))
+                : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
           </div>
         )}
         {aiErr && <p className="mp-error">{aiErr}</p>}
 
-        <div className="mp-ops" role="group" aria-label={$t("Operazione")}>
-          {OPS.map((o) => <button key={o.id} className={op === o.id ? 'chip on' : 'chip'} onClick={() => { setOp(o.id); setRes(null); }}>{o.label()}</button>)}
+        <div className="mp-bar">
+          <label className="mp-opsel"><span>{$t("Cosa fare")}</span>
+            <select value={op} onChange={(e) => { setOp(e.target.value as Op); setRes(null); }}>
+              {OPS.map((o) => <option key={o.id} value={o.id}>{o.label()}</option>)}
+            </select>
+          </label>
+          <span className="seg mini mp-pads" role="group" aria-label={$t("Come scrivere")}>
+            <button className={pad === 'keys' ? 'on' : ''} onClick={() => choosePad('keys')} title={$t("Tastiera matematica")}><Keyboard size={15} /> {$t("Tasti")}</button>
+            {hwAvailable() && <button className={pad === 'hand' ? 'on' : ''} onClick={() => choosePad('hand')} title={$t("Scrivi a mano")}><PenLine size={15} /> {$t("A mano")}</button>}
+            <button className={pad === 'text' ? 'on' : ''} onClick={() => choosePad('text')} title={$t("Tastiera del dispositivo")}><Type size={15} /> {$t("Testo")}</button>
+          </span>
         </div>
 
-        <textarea ref={input} dir="ltr" className="mp-input" rows={2} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-          placeholder={$t("Per esempio: {0}", [EXAMPLES[op] ?? ''])} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void run(); } }} />
-
         <div className="mp-params">
-          {(op === 'diff' || op === 'integrate' || op === 'limit' || op === 'series' || op === 'study' || op === 'auto') && field('var', $t("Variabile"), 54, 'x')}
+          {(op === 'diff' || op === 'integrate' || op === 'limit' || op === 'series' || op === 'study') && field('var', $t("Variabile"), 54, 'x')}
           {op === 'diff' && field('order', $t("Ordine"), 44)}
           {op === 'series' && field('order', $t("Termini"), 44)}
           {op === 'integrate' && <>{field('a', $t("Da"), 64, $t("(facoltativo)"))}{field('b', $t("A"), 64)}</>}
@@ -278,21 +320,30 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
           {op === 'matrix' && (
             <span className="seg mini">{[['det', $t("Determinante")], ['inv', $t("Inversa")], ['rref', $t("Riduzione a scala")], ['eig', $t("Autovalori")]].map(([k, l]) => <button key={k} className={opts.what === k ? 'on' : ''} onClick={() => setOpts({ ...opts, what: k })}>{l}</button>)}</span>
           )}
-          {op === 'auto' && <label className="mp-opt check"><input type="checkbox" checked={opts.complex} onChange={(e) => setOpts({ ...opts, complex: e.target.checked })} /> {$t("Soluzioni complesse")}</label>}
         </div>
 
-        {preview?.ok && preview.tex?.length ? (
-          <div className="mp-preview"><span className="mp-label">{$t("Ho capito:")}</span>{preview.tex.map((t, i) => <span key={i} dangerouslySetInnerHTML={tex(t, false)} />)}</div>
-        ) : text.trim() && preview && !preview.ok ? <p className="mp-preview bad">{errorText(preview)}</p> : null}
+        {pad === 'keys' && (
+          <div className="mp-pad" dir="ltr">
+            <div className="mp-fn">{FN_KEYS.map(([l, v]) => <button key={l} onClick={() => put(v)}>{l}</button>)}</div>
+            <div className="mp-num">
+              {NUM_KEYS.map(([l, v]) => (
+                <button key={l} className={'+-×÷='.includes(l) && l.length === 1 ? 'op' : v.startsWith('@') ? 'ctl' : ''} aria-label={KEY_NAMES[l] ?? l}
+                  onClick={() => (v.startsWith('@') ? ctl(v) : put(v))}>{l === '⌫' ? <Delete size={18} /> : l === '←' ? <ChevronLeft size={18} /> : l === '→' ? <ChevronRight size={18} /> : l}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {pad === 'hand' && <HandPad onText={(t) => setText(t)} />}
 
         {setup && <p className="mp-setup">{setup}</p>}
-        <div className="row mp-actions">
-          <button className="btn primary" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
-          <button className={keys ? 'btn on' : 'btn'} onClick={() => setKeys(!keys)} aria-pressed={keys}><Keyboard size={16} /> {$t("Simboli")}</button>
-          {aiReady && <button className={words !== null ? 'btn on' : 'btn'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={16} /> {$t("Problema a parole")}</button>}
-          <button className={learn ? 'btn on' : 'btn'} aria-pressed={learn} title={$t("Per i calcoli con più passaggi mostra un passaggio alla volta, il risultato solo alla fine")}
+        <button className="btn primary mp-go" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
+        <div className="mp-toggles">
+          <button className={learn ? 'chip on' : 'chip'} aria-pressed={learn} title={$t("Per i calcoli con più passaggi mostra un passaggio alla volta, il risultato solo alla fine")}
             onClick={() => { const v = !learn; setLearn(v); setShown(1); try { localStorage.setItem('mathLearn', v ? '1' : '0'); } catch { /* ignore */ } }}>
-            <GraduationCap size={16} /> {$t("Impara passo per passo")}</button>
+            <GraduationCap size={14} /> {$t("Impara passo per passo")}</button>
+          {op === 'auto' && <button className={opts.complex ? 'chip on' : 'chip'} aria-pressed={opts.complex} onClick={() => setOpts({ ...opts, complex: !opts.complex })}>{$t("Soluzioni complesse")}</button>}
+          {op === 'auto' && <button className={opts.var ? 'chip on' : 'chip'} onClick={async () => { const v = await askVar(opts.var); if (v !== null) setOpts({ ...opts, var: v.trim() }); }}>{opts.var ? $t("Incognita: {0}", [opts.var]) : $t("Incognita")}</button>}
+          {aiReady && <button className={words !== null ? 'chip on' : 'chip'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={14} /> {$t("Problema a parole")}</button>}
         </div>
         {words !== null && (
           <div className="mp-words">
@@ -301,7 +352,6 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             <button className="btn" disabled={!words.trim() || reading} onClick={() => void readWords()}><Sparkles size={16} /> {reading ? $t("Imposto il problema…") : $t("Imposta il problema")}</button>
           </div>
         )}
-        {keys && <div className="mp-keys" dir="ltr">{KEYS.map(([l, v]) => <button key={l} onClick={() => put(v)}>{l}</button>)}</div>}
 
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
 
@@ -359,4 +409,44 @@ export async function resamplePlane(p: PlaneSpec): Promise<PlaneSpec | null> {
   const r = await cas({ input: p.fns.map((f) => f.expr).join('; '), op: 'plot', x0, x1, n: 480 });
   if (!r.ok || !r.curves) return null;
   return { ...p, fns: p.fns.map((f, i) => ({ ...f, segs: r.curves![i]?.segs ?? f.segs })) };
+}
+
+/** Write the calculation by hand: it is read a moment after you stop (Android, handwriting recognition). */
+function HandPad({ onText }: { onText: (t: string) => void }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  const strokes = useRef<Stroke[]>([]);
+  const cur = useRef<Stroke | null>(null);
+  const timer = useRef(0);
+  const [busy, setBusy] = useState(false);
+  const [empty, setEmpty] = useState(true);
+  const redraw = () => {
+    const c = cv.current; if (!c) return;
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    const ctx = c.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawAll(ctx, cur.current ? [...strokes.current, cur.current] : strokes.current, '#1c1d21');
+  };
+  useEffect(() => { redraw(); return () => clearTimeout(timer.current); }, []);
+  const pt = (e: React.PointerEvent): [number, number, number] => { const r = cv.current!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pressure || 0.5]; };
+  const read = async () => {
+    if (!strokes.current.length) return;
+    setBusy(true);
+    try { const t = await recognizeStrokes(strokes.current); if (t.trim()) onText(t.trim()); } catch { /* not available */ }
+    setBusy(false);
+  };
+  return (
+    <div className="mp-hand">
+      <canvas ref={cv} className="mp-hand-cv" style={{ touchAction: 'none' }}
+        onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); clearTimeout(timer.current); cur.current = { tool: 'pen', color: '#1c1d21', size: 2.4, pressure: e.pointerType === 'pen', pts: pt(e) }; redraw(); }}
+        onPointerMove={(e) => { if (!cur.current) return; cur.current.pts.push(...pt(e)); redraw(); }}
+        onPointerUp={() => { if (!cur.current) return; strokes.current.push(cur.current); cur.current = null; setEmpty(false); redraw(); clearTimeout(timer.current); timer.current = window.setTimeout(() => void read(), 900); }} />
+      <div className="mp-hand-bar">
+        <span className="muted small">{busy ? $t("Leggo…") : empty ? $t("Scrivi qui il calcolo con la penna o col dito") : $t("Lo leggo appena ti fermi")}</span>
+        <button className="chip" onClick={() => { strokes.current.pop(); setEmpty(!strokes.current.length); redraw(); void read(); }} disabled={empty}>{$t("Annulla tratto")}</button>
+        <button className="chip" onClick={() => { strokes.current = []; setEmpty(true); redraw(); onText(''); }} disabled={empty}>{$t("Cancella")}</button>
+      </div>
+    </div>
+  );
 }

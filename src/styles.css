@@ -1288,3 +1288,36 @@ button.shape-label:disabled { cursor: default; }
 .extra-row .chip { display: inline-flex; align-items: center; gap: 4px; }
 .pencase .pc-temp { display: contents; }
 .pencase .pc-temp .pen-btn { outline: 2px dashed var(--muted); outline-offset: -2px; border-radius: 10px; }
+
+/* ---- calculator, 1.7: a display, a compact "what to do", three ways of writing ---- */
+.math-panel { display: flex; flex-direction: column; gap: 10px; }
+.mp-display { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 6px; border-radius: 16px; background: color-mix(in srgb, var(--text) 5%, var(--surface)); border: 1px solid var(--border); position: relative; }
+.mp-display .mp-thumb { position: absolute; top: 8px; right: 8px; max-width: 30%; max-height: 52px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid var(--border); }
+.mp-shown { min-height: 2.6em; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 1.3rem; overflow-x: auto; padding-right: 32%; }
+.mp-display:not(:has(.mp-thumb)) .mp-shown { padding-right: 0; }
+.mp-shown .mp-ph { color: var(--muted); font-size: 0.95rem; }
+.mp-shown .bad { color: var(--danger, #c62828); font-size: 0.9rem; }
+.mp-display .mp-input { border: 0; background: transparent; padding: 2px 0; font-size: 0.95rem; color: var(--muted); resize: none; border-top: 1px dashed var(--border); border-radius: 0; }
+.mp-display .mp-input:focus { color: var(--text); }
+.mp-photo-side { margin-top: -4px; }
+.mp-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mp-opsel { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.mp-opsel select { height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; font-weight: 600; }
+.mp-pads button { display: inline-flex; align-items: center; gap: 4px; }
+.mp-pad { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 640px) { .mp-pad { grid-template-columns: 1.1fr 1fr; } }
+.mp-fn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; align-content: start; }
+.mp-num { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.mp-pad button { height: 42px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--text) 6%, var(--surface)); color: var(--text); font-size: 1rem; padding: 0; min-width: 0; display: grid; place-items: center; }
+.mp-fn button { font-size: 0.9rem; height: 36px; background: color-mix(in srgb, var(--text) 3%, var(--surface)); border: 1px solid var(--border); }
+.mp-num button { font-size: 1.15rem; font-weight: 500; }
+.mp-num button.op { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); font-weight: 700; }
+.mp-num button.ctl { background: color-mix(in srgb, var(--text) 10%, var(--surface)); }
+.mp-pad button:active { filter: brightness(0.9); }
+.mp-go { width: 100%; height: 46px; font-size: 1.05rem; }
+.mp-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-toggles .chip { display: inline-flex; align-items: center; gap: 4px; }
+.mp-hand { display: flex; flex-direction: column; gap: 6px; }
+.mp-hand-cv { width: 100%; height: 150px; border-radius: 12px; border: 1px dashed var(--border); background: #fff; display: block; }
+.mp-hand-bar { display: flex; align-items: center; gap: 6px; }
+.mp-hand-bar .muted { margin-right: auto; }
