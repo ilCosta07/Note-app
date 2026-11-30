@@ -18,7 +18,9 @@ export interface InkPage {
 }
 export interface PageItem {
   id: string;
-  type: 'sticky' | 'image' | 'sticker' | 'link' | 'plane';
+  type: 'sticky' | 'image' | 'sticker' | 'link' | 'plane' | 'table';
+  /** Table on a handwritten page: rows of cells (the first row can be the header). */
+  rows?: string[][];
   x: number; y: number; w: number; h: number; rot?: number;
   text?: string; color?: string;   // sticky notes
   file?: string;                   // images (file id)

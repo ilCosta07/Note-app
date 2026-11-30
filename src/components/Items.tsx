@@ -64,6 +64,14 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     if (it.linkStyle === 'short') return <div className="item link-short" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><a href={it.url ?? '#'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); open(e); }}>{it.text}</a></div>;
     return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? $t("Collegamento")} url={it.url} target={it.target} /></div>;
   }
+  if (it.type === 'table' && it.rows) {
+    // Text grows with the page zoom, like handwriting.
+    return (
+      <div className="item table-item" style={{ ...style, fontSize: 14 * scale }}>
+        <table><tbody>{it.rows.map((r, i) => <tr key={i}>{r.map((c, j) => i === 0 ? <th key={j}>{c}</th> : <td key={j}>{c}</td>)}</tr>)}</tbody></table>
+      </div>
+    );
+  }
   if (it.type === 'sticky') {
     return (
       <div className="item sticky" style={{ ...style, background: it.color ?? STICKY_COLORS[0], fontSize: 13 * scale }}>

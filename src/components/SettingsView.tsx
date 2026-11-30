@@ -28,6 +28,7 @@ import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
+import { getTableSpot, setTableSpot } from '../tablespot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
 import { getHand, setHand, type Hand as WhichHand } from '../hand';
 import { $t, $tx, locale } from '../i18n';
@@ -411,6 +412,7 @@ function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
   const [spot, setSpot] = useState(getMathSpot);
+  const [tbl, setTbl] = useState(getTableSpot);
   if (st.state === 'off') return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}</Card>
   );
@@ -424,6 +426,10 @@ function HwCard() {
       <Opt label={$t("Rileggi tutte le note scritte a mano")}>
         <button className="btn" onClick={() => { void rereadAllHw(); setTest($t("Rileggo tutte le note in sottofondo: puoi continuare a usare l’app.")); }}>{$t("Rileggi")}</button>
       </Opt>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Proponi le tabelle")}</span><small>{$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")}</small></span>
+        <input type="checkbox" className="switch" checked={tbl} onChange={(e) => { setTbl(e.target.checked); setTableSpot(e.target.checked); }} />
+      </label>
       <label className="opt">
         <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />

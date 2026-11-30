@@ -1210,3 +1210,14 @@ button.shape-label:disabled { cursor: default; }
 .lefty .page-sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
 .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-left: 0; margin-right: 160px; }
 @media (max-width: 600px) { .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-right: 0; } .lefty .page-sidebar { box-shadow: -4px 0 20px rgb(0 0 0 / 0.2); } }
+.table-item { overflow: hidden; }
+.table-item table { width: 100%; height: 100%; border-collapse: collapse; color: #1c1d21; background: #fff; table-layout: fixed; }
+.table-item th, .table-item td { border: 1px solid #555; padding: 0.15em 0.4em; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.table-item th { background: #f0f1f4; font-weight: 600; }
+.table-spot { position: absolute; z-index: 5; border: 2px dashed var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, transparent); pointer-events: none; }
+.table-chip { padding: 0; gap: 0; }
+.table-chip button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: inherit; font: inherit; padding: 0 12px; height: 100%; cursor: pointer; }
+.table-chip button + button { padding: 0 10px; border-left: 1px solid var(--border); color: var(--muted); }
+.te-grid { display: grid; gap: 4px; max-height: 50vh; overflow: auto; margin-bottom: 8px; }
+.te-grid input { min-width: 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: inherit; text-align: center; }
+.te-grid input.head { font-weight: 600; background: color-mix(in srgb, var(--text) 6%, var(--surface)); }

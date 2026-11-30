@@ -1,3 +1,4 @@
+import { tableSvgUrl } from './tablespot';
 // Export a note as PDF (real page sizes, vector ink) or a page as PNG, then share / save it.
 import { planeDataUrl } from './plane';
 import { Capacitor } from '@capacitor/core';
@@ -295,6 +296,7 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
     let src = '';
     if (it.type === 'sticker') src = stickerSrc(it.sticker);
     else if (it.type === 'plane' && it.plane) src = planeDataUrl(it);
+    else if (it.type === 'table' && it.rows) src = tableSvgUrl(it);
     else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
     if (!src) continue;
     const png = await pngOf(src, Math.min(1600, w * 3), Math.min(1600, h * 3));
@@ -422,6 +424,7 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
       let src = '';
       if (it.type === 'sticker') src = stickerSrc(it.sticker);
       else if (it.type === 'plane' && it.plane) src = planeDataUrl(it);
+      else if (it.type === 'table' && it.rows) src = tableSvgUrl(it);
       else if (it.file) { const b = await getFile(it.file); if (b) src = URL.createObjectURL(b); }
       if (src) { const img = new Image(); img.src = src; try { await img.decode(); ctx.drawImage(img, 0, 0, it.w, it.h); } catch { /* skip */ } }
     }

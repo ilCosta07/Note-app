@@ -129,7 +129,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
             onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
             title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")} aria-label={$t("Ingrandisci anche lo spessore")}><Baseline size={17} /></button>}
-          {items.length === 1 && items[0].type === 'sticky' && <button onClick={() => onEditText(items[0])} title={$t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
+          {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}

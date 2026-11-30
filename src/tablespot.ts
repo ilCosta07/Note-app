@@ -1,0 +1,90 @@
+// Spotting a table written by hand: values in rows and columns (e.g. an x | y table for the points of a
+// function). The writing is grouped into rows and columns by where it is on the page; each cell is then read
+// by the handwriting recogniser. The app only suggests: "Trasforma in tabella" appears, nothing changes by itself.
+import { strokeBox, type Stroke } from './ink';
+
+export const getTableSpot = () => { try { return localStorage.getItem('tableSpot') !== '0'; } catch { return true; } };
+export const setTableSpot = (on: boolean) => { try { localStorage.setItem('tableSpot', on ? '1' : '0'); } catch { /* ignore */ } };
+
+export interface TableGuess {
+  /** cells[row][col] = strokes written in that cell (may be empty). */
+  cells: Stroke[][][];
+  /** Ruled lines drawn around/between the cells: they go away with the writing. */
+  lines: Stroke[];
+  box: { x0: number; y0: number; x1: number; y1: number };
+}
+
+const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+
+/** Rows and columns in a group of strokes, or null if they do not look like a table (at least 3 rows × 2 columns). */
+export function guessTable(strokes: Stroke[]): TableGuess | null {
+  const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape' && (!s.shape || s.shape.kind === 'line'));
+  if (ink.length < 6) return null;
+  const boxes = ink.map((s) => ({ s, b: strokeBox(s) }));
+  const hs = boxes.map(({ b }) => b[3] - b[1]);
+  const ch = Math.max(4, median(hs)); // typical letter height
+  // Long straight strokes are the table's ruled lines, not content.
+  const lines = boxes.filter(({ s, b }) => s.shape?.kind === 'line' || (b[2] - b[0] > ch * 5 && b[3] - b[1] < ch * 1.2) || (b[3] - b[1] > ch * 5 && b[2] - b[0] < ch * 1.2)).map((x) => x.s);
+  const content = boxes.filter(({ s }) => !lines.includes(s));
+  if (content.length < 6) return null;
+  // Rows: strokes whose vertical centres are close.
+  content.sort((a, b) => (a.b[1] + a.b[3]) / 2 - (b.b[1] + b.b[3]) / 2);
+  const rows: { y: number; items: typeof content }[] = [];
+  for (const c of content) {
+    const cy = (c.b[1] + c.b[3]) / 2;
+    const r = rows.find((row) => Math.abs(row.y - cy) < ch * 0.7);
+    if (r) { r.items.push(c); r.y = (r.y * (r.items.length - 1) + cy) / r.items.length; } else rows.push({ y: cy, items: [c] });
+  }
+  rows.sort((a, b) => a.y - b.y);
+  if (rows.length < 3) return null;
+  // Cells in a row: groups separated by a wide horizontal gap.
+  const cellsOf = (items: typeof content) => {
+    const sorted = [...items].sort((a, b) => a.b[0] - b.b[0]);
+    const out: { x0: number; x1: number; s: Stroke[] }[] = [];
+    for (const it of sorted) {
+      const last = out[out.length - 1];
+      if (last && it.b[0] - last.x1 < ch * 1.4) { last.x1 = Math.max(last.x1, it.b[2]); last.s.push(it.s); } else out.push({ x0: it.b[0], x1: it.b[2], s: [it.s] });
+    }
+    return out;
+  };
+  const rowCells = rows.map((r) => cellsOf(r.items));
+  // The number of columns most rows have; at least 2, and most rows must agree.
+  const counts = new Map<number, number>();
+  rowCells.forEach((c) => counts.set(c.length, (counts.get(c.length) ?? 0) + 1));
+  const [cols, howMany] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (cols < 2 || cols > 8 || howMany < Math.max(3, Math.ceil(rows.length * 0.7))) return null;
+  // Columns must line up: each column's cells overlap horizontally from row to row.
+  const ref = rowCells.filter((c) => c.length === cols);
+  const colSpan = Array.from({ length: cols }, (_, j) => ({ x0: Math.min(...ref.map((c) => c[j].x0)), x1: Math.max(...ref.map((c) => c[j].x1)) }));
+  for (let j = 1; j < cols; j++) if (colSpan[j].x0 <= colSpan[j - 1].x1) return null;
+  const cells: Stroke[][][] = rowCells.map((rc) => {
+    const row: Stroke[][] = Array.from({ length: cols }, () => []);
+    for (const c of rc) {
+      const mid = (c.x0 + c.x1) / 2;
+      let j = colSpan.findIndex((s) => mid >= s.x0 - ch && mid <= s.x1 + ch);
+      if (j < 0) j = colSpan.reduce((best, s, k) => (Math.abs((s.x0 + s.x1) / 2 - mid) < Math.abs((colSpan[best].x0 + colSpan[best].x1) / 2 - mid) ? k : best), 0);
+      row[j].push(...c.s);
+    }
+    return row;
+  });
+  const all = [...content.map((c) => c.b), ...lines.map((s) => strokeBox(s))];
+  const box = { x0: Math.min(...all.map((b) => b[0])), y0: Math.min(...all.map((b) => b[1])), x1: Math.max(...all.map((b) => b[2])), y1: Math.max(...all.map((b) => b[3])) };
+  return { cells, lines, box };
+}
+
+/** The table as an SVG picture (for PDF, Word and image export), drawn like on the page. */
+export function tableSvgUrl(it: { w: number; h: number; rows?: string[][] }) {
+  const rows = it.rows ?? [];
+  const cols = Math.max(1, ...rows.map((r) => r.length));
+  const W = it.w, H = it.h, cw = W / cols, rh = H / Math.max(1, rows.length);
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const fs = Math.min(14, rh * 0.6);
+  let body = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff" stroke="#555"/>`;
+  if (rows.length) body += `<rect x="0" y="0" width="${W}" height="${rh}" fill="#f0f1f4" stroke="#555"/>`;
+  for (let j = 1; j < cols; j++) body += `<line x1="${j * cw}" y1="0" x2="${j * cw}" y2="${H}" stroke="#555"/>`;
+  for (let i = 1; i < rows.length; i++) body += `<line x1="0" y1="${i * rh}" x2="${W}" y2="${i * rh}" stroke="#555"/>`;
+  rows.forEach((r, i) => r.forEach((c, j) => {
+    body += `<text x="${j * cw + cw / 2}" y="${i * rh + rh / 2}" font-family="system-ui, sans-serif" font-size="${fs}" font-weight="${i ? 400 : 600}" text-anchor="middle" dominant-baseline="central" fill="#1c1d21">${esc(c)}</text>`;
+  }));
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`);
+}

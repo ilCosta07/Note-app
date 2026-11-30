@@ -13,7 +13,9 @@ import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selTex
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { Calculator } from 'lucide-react';
+import { Calculator, Table2, X } from 'lucide-react';
+import { getTableSpot, guessTable } from '../tablespot';
+import TableEditor from './TableEditor';
 import { textSelOn, useTextSel } from '../textsel';
 import TextMarkBar, { type MarkKind } from './TextMarkBar';
 import { getFile } from '../files';
@@ -369,7 +371,47 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const burst = useRef<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number } | null; last: number; timer: number }>({ strokes: [], box: null, last: 0, timer: 0 });
   const [spot, setSpot] = useState<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number }; text: string } | null>(null);
   const spotTimer = useRef(0);
+  // ---- a table written by hand: rows and columns of values → "Trasforma in tabella" ----
+  const recentAt = useRef(new WeakMap<Stroke, number>());
+  const tableTimer = useRef(0);
+  const [tableSpot, setTableSpotState] = useState<{ box: { x0: number; y0: number; x1: number; y1: number }; rows: string[][]; remove: Stroke[] } | null>(null);
+  const checkTable = () => {
+    clearTimeout(tableTimer.current);
+    if (!hwAvailable() || !getTableSpot()) return;
+    tableTimer.current = window.setTimeout(async () => {
+      if (active.current) return;
+      const pg = props.current.page, now = performance.now();
+      // What was written in the last two minutes (a table takes a while to fill in).
+      const recent = pg.strokes.filter((s) => { const t = recentAt.current.get(s); return t !== undefined && now - t < 120000; });
+      const g = guessTable(recent);
+      if (!g) return;
+      try {
+        const rows: string[][] = [];
+        for (const r of g.cells) {
+          const row: string[] = [];
+          for (const c of r) row.push(c.length ? (await recognizeStrokes(c)).replace(/\s+/g, ' ').trim() : '');
+          rows.push(row);
+        }
+        if (active.current || props.current.page.strokes.length !== pg.strokes.length) return; // writing went on
+        setSpot(null);
+        setTableSpotState({ box: g.box, rows, remove: [...g.cells.flat(2), ...g.lines] });
+      } catch { /* recognition unavailable */ }
+    }, 2500);
+  };
+  useEffect(() => () => clearTimeout(tableTimer.current), []);
+  const [tableEdit, setTableEdit] = useState<PageItem | null>(null);
+  const makeTable = () => {
+    const t = tableSpot;
+    if (!t) return;
+    setTableSpotState(null);
+    const pg = props.current.page, gone = new Set(t.remove);
+    const item: PageItem = { id: uid(), type: 'table', x: t.box.x0, y: t.box.y0, w: Math.max(60, t.box.x1 - t.box.x0), h: Math.max(30, t.box.y1 - t.box.y0), rows: t.rows };
+    onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)), items: [...(pg.items ?? []), item] }, pg.strokes);
+  };
+
   const noteStroke = (st: Stroke) => {
+    recentAt.current.set(st, performance.now());
+    checkTable();
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
     const g = burst.current, now = performance.now();
@@ -463,6 +505,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     if (spot) setSpot(null);
+    if (tableSpot) setTableSpotState(null);
     if (shapeEdit) setShapeEdit(null); // writing elsewhere puts the shape's handles away
     clearTimeout(burst.current.timer);
     byTouch.current = e.pointerType === 'touch';
@@ -895,6 +938,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas ref={live} className="ink-canvas live" />
+      {tableEdit && (
+        <TableEditor item={tableEdit} onClose={() => setTableEdit(null)}
+          onSave={(it) => { const pg = props.current.page; onChange({ ...pg, items: (pg.items ?? []).map((x) => (x.id === it.id ? it : x)) }, pg.strokes); setSel(null); }}
+          onGraph={(pl) => { const pg = props.current.page; onChange({ ...pg, items: [...(pg.items ?? []), pl] }, pg.strokes); }} />
+      )}
+      {tableSpot && (
+        <>
+          <div className="table-spot" style={{ left: tableSpot.box.x0 * scale - 6, top: tableSpot.box.y0 * scale - 6, width: (tableSpot.box.x1 - tableSpot.box.x0) * scale + 12, height: (tableSpot.box.y1 - tableSpot.box.y0) * scale + 12 }} />
+          <span className="math-spot table-chip" style={{ left: Math.max(0, tableSpot.box.x0 * scale), top: Math.max(0, tableSpot.box.y0 * scale - 44) }} onPointerDown={(e) => e.stopPropagation()}>
+            <button onClick={makeTable}><Table2 size={16} /> {$t("Trasforma in tabella")}</button>
+            <button onClick={() => setTableSpotState(null)} aria-label={$t("No, grazie")}><X size={15} /></button>
+          </span>
+        </>
+      )}
       {spot && (
         <button className="math-spot" style={{ left: Math.max(0, Math.min(spot.box.x1 * scale - 60, cssW - 120)), top: spot.box.y0 * scale > 46 ? spot.box.y0 * scale - 42 : spot.box.y1 * scale + 8 }}
           onPointerDown={(e) => e.stopPropagation()} onClick={() => void solveSpot()} title={$t("Risolvi l’esercizio")}>
@@ -950,7 +1007,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             setSel(null);
             dispatchEvent(new CustomEvent('open-calc', { detail: { image } }));
           }}
-          onEditText={async (it) => { const t = await ask($t("Testo del post-it"), it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true); }}
+          onEditText={async (it) => {
+            if (it.type === 'table') { setTableEdit(it); return; }
+            const t = await ask($t("Testo del post-it"), it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true);
+          }}
           onClose={() => setSel(null)} />
       )}
       {mag.on && mag.pageId === page.id && (

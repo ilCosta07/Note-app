@@ -35,5 +35,14 @@
 - **Lazo**: senza chiudere il giro seleziona ciò su cui passi; nella selezione un pulsante sceglie se, ingrandendo, cresce anche lo spessore del tratto; ruotando si aggancia all'orizzontale.
 - **Zoom → Adatta allo schermo**: la pagina intera visibile, oltre ad "Adatta alla larghezza".
 - Tutti i testi nuovi sono tradotti nelle 54 lingue.
+- **Cerchia e tocca**: un giro con la penna attorno a qualcosa, poi un tocco col dito sul cerchio → diventa una selezione come col lazo (il cerchio sparisce).
+- **Figure bloccate**: triangolo rettangolo, isoscele o equilatero; rettangolo o quadrato. Spostando gli spigoli la figura resta di quel tipo.
+- **Calcolatrice, "Impara passo per passo"**: passaggi veri da quaderno (primo grado, secondo grado con Δ e formula, pure e spurie, grado superiore, disequazioni, sistemi per sostituzione), mostrati uno alla volta; i calcoli semplici danno subito il risultato.
+- **Gesti con la penna**: scarabocchio per cancellare; giri su un punto per un puntino pieno; file di puntini fatti a mano → linea a puntini precisa.
+- **Tabelle dalla scrittura** (Android): valori scritti in righe e colonne vengono evidenziati con la proposta "Trasforma in tabella"; la tabella si modifica e può diventare un grafico.
+- **Mancini**: scelta della mano al primo avvio e in Impostazioni; portapenne, elenco delle pagine e menu della selezione dal lato della mano libera.
+- **Apri con**: PDF, e-book, Word e PowerPoint si aprono direttamente con l'app (Android "Apri con"; Windows con la versione installata).
+- **Presentazioni e PDF lunghi**: niente più crash (memoria da ~2 GB a ~150 MB su 60 slide), scorrimento più fluido e senza lampeggi.
+- Le novità dopo la 1.6 iniziale sono solo in italiano: le traduzioni si fanno alla fine.
 
 In arrivo: il trascrittore.
