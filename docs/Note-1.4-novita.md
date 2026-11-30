@@ -2,7 +2,7 @@
 
 - **L'app in 54 lingue**: tutte le lingue europee, le principali asiatiche e mediorientali, spagnolo e portoghese delle Americhe.
   - Si sceglie in Impostazioni → Aspetto → Lingua dell'app. Con "Automatica" usa la lingua del dispositivo.
-  - Ogni lingua è un piccolo file a parte (20–40 KB), caricato solo quando la scegli. Le note restano come le hai scritte.
+  - Ogni lingua è un piccolo file a parte (15–20 KB da scaricare), caricato solo quando la scegli. Le note restano come le hai scritte.
   - Arabo, persiano, urdu ed ebraico si leggono da destra a sinistra: testi, allineamenti e frecce si girano.
   - Date, ore e numeri decimali (0,40 mm / 0.40 mm) seguono la lingua scelta.
 - **Telefono più comodo**:

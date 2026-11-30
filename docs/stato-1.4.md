@@ -27,9 +27,14 @@ Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvi
 - Trovate e tradotte in 54 lingue 18 scritte rimaste in italiano (temi Alto contrasto/Notte blu, filtro Molto forte,
   testi nei modelli di pagina, Pausa lunga, segnaposto "Scrivi qui…", messaggi server). Pausa (riposo) separata da Metti in pausa.
 - Comodità: pannello Zoom più semplice, temi colorati a comparsa, data di modifica senza secondi.
-- Scansione finale lingue: cartella temporanea `final` (copia congelata dell'app sulla porta 4175).
+- Scansione finale lingue completata: 54 lingue × telefono/tablet/PC (165 combinazioni) → 0 testi fuori dai tasti,
+  0 sovrapposizioni, 0 errori. Ricontrollate sulla build aggiornata fr, cs, ru, pt, be (correzioni del "tu").
+- Ripetuti dopo l'ultima build: full.cjs e func14.cjs tutti OK, nessun errore.
 
 ## Registro interruzioni
 - 2026-11-30 01:30: scansione isall2 fermata di proposito (la build cambiava durante la scansione e falsava i risultati);
   rifatta da capo su copia congelata come `final`.
 - 2026-11-30: riavvio del processo e limite di utilizzo raggiunto, ripreso dal punto 1.
+- 2026-11-30 ~03:00: il controllo in attesa della scansione si è fermato per il tempo massimo dei comandi in background;
+  riavviato, la scansione stessa non si è interrotta.
+- 2026-11-30 ~03:10: primo ricontrollo fr/cs/ru/pt/be lanciato con argomento sbagliato (file invece di cartella); rilanciato correttamente.

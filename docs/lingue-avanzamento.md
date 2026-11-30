@@ -11,3 +11,8 @@ Ordine di lavoro
 2. Controlli automatici (segnaposto {0}, alfabeto giusto, parole italiane rimaste, lunghezze).
 3. Test approfonditi di ogni funzione in più lingue (anche da destra a sinistra), schermate su tablet, telefono e PC.
 4. Elenco delle novità della 1.4; non pubblicare senza l'ok dell'utente.
+
+Stato (30/11/2026)
+- Fatti i punti 1–3: 54 lingue complete (1268 testi), `node i18n/check.cjs` → 0 problemi, scansione schermate 165/165 senza problemi.
+- Pacchetti: 15–20 KB compressi ciascuno, caricati solo se scelti.
+- Punto 4: novità in docs/Note-1.4-novita.md. In attesa di "pubblica".
