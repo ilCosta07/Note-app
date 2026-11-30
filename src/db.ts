@@ -113,6 +113,19 @@ class NotesDB extends Dexie {
     this.version(1).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags' });
     this.version(2).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded' });
     this.version(3).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded', versions: '++id, noteId, at' });
+    // A damaged note (from an old backup, a sync error…) must never stop the app: missing fields get safe values when read.
+    this.notes.hook('reading', (n) => {
+      if (!n || typeof n !== 'object') return n;
+      const t = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+      n.updatedAt = t(n.updatedAt, t(n.createdAt, 0));
+      n.createdAt = t(n.createdAt, n.updatedAt);
+      if (!Array.isArray(n.blocks)) n.blocks = [];
+      if (!Array.isArray(n.tags)) n.tags = [];
+      if (typeof n.title !== 'string') n.title = String(n.title ?? '');
+      if (!n.color) n.color = 'none' as NoteColor;
+      if (n.deletedAt === undefined) n.deletedAt = null;
+      return n;
+    });
   }
 }
 

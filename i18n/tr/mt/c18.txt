@@ -1,0 +1,4 @@
+0	Xi ħaġa ma ħadmitx
+1	In-noti tiegħek huma sikuri. Ipprova erġa’ lura jew erġa’ ibda l-app.
+2	Lura
+3	Erġa’ ibda

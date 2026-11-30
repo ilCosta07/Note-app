@@ -1,0 +1,4 @@
+0	Coś poszło nie tak
+1	Twoje notatki są bezpieczne. Spróbuj wrócić lub uruchomić aplikację ponownie.
+2	Wróć
+3	Uruchom ponownie

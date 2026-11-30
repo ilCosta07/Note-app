@@ -994,3 +994,6 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .topbar-on.bar-bottom .editor .page { padding-bottom: 180px; }
 /* 1.4: in right-to-left languages, arrows and chevrons that mean "back / forward / open" point the other way. */
 [dir="rtl"] .lucide-arrow-left, [dir="rtl"] .lucide-arrow-right, [dir="rtl"] .lucide-chevron-right, [dir="rtl"] .lucide-chevron-left { transform: scaleX(-1); }
+/* 1.4: screen shown instead of a blank page if something breaks */
+.crash { max-width: 480px; margin: 18vh auto 0; padding: 24px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.crash-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }

@@ -1,0 +1,4 @@
+0	May nangyaring mali
+1	Ligtas ang iyong mga tala. Subukang bumalik o i-restart ang app.
+2	Bumalik
+3	I-restart

@@ -1,0 +1,4 @@
+0	Something went wrong
+1	Your notes are safe. Try going back or restarting the app.
+2	Go back
+3	Restart

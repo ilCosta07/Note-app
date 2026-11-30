@@ -1,0 +1,4 @@
+0	Er ging iets mis
+1	Je notities zijn veilig. Ga terug of start de app opnieuw.
+2	Terug
+3	Opnieuw starten

@@ -1,0 +1,4 @@
+0	Kaut kas nogāja greizi
+1	Tavas piezīmes ir drošībā. Mēģini atgriezties vai restartēt lietotni.
+2	Atpakaļ
+3	Restartēt

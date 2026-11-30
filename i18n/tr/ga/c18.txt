@@ -1,0 +1,4 @@
+0	Chuaigh rud éigin mícheart
+1	Tá do nótaí slán. Bain triail as dul siar nó an aip a atosú.
+2	Téigh siar
+3	Atosaigh

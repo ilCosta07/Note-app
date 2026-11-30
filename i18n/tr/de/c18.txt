@@ -1,0 +1,4 @@
+0	Etwas hat nicht funktioniert
+1	Deine Notizen sind sicher. Geh zurück oder starte die App neu.
+2	Zurück
+3	Neu starten

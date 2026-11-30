@@ -1,0 +1,4 @@
+0	Kažkas nepavyko
+1	Tavo užrašai saugūs. Pabandyk grįžti atgal arba iš naujo paleisti programėlę.
+2	Grįžti atgal
+3	Paleisti iš naujo

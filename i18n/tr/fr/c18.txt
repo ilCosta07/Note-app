@@ -1,0 +1,4 @@
+0	Quelque chose n’a pas fonctionné
+1	Tes notes sont en sécurité. Essaie de revenir en arrière ou de redémarrer l’app.
+2	Revenir en arrière
+3	Redémarrer

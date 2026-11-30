@@ -1,4 +1,6 @@
+import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { $t } from './i18n';
 import App from './App';
 import { DialogHost, ToastHost } from './dialogs';
 import Tutorial from './components/Tutorial';
@@ -17,6 +19,26 @@ setPrefsChangeHandler(scheduleSync);
 startSync();
 // Automatic local backup (if turned on in Settings).
 import('./backup').then(({ backupIfDue }) => { backupIfDue(); setInterval(backupIfDue, 3_600_000); });
+/** If a screen breaks, show a way out instead of a blank page (the notes are safe in the database). */
+class Guard extends Component<{ children: ReactNode }, { err: string | null }> {
+  state = { err: null as string | null };
+  static getDerivedStateFromError(e: unknown) { return { err: e instanceof Error ? e.message : String(e) }; }
+  render() {
+    if (!this.state.err) return this.props.children;
+    return (
+      <div className="crash">
+        <h2>{$t("Qualcosa non ha funzionato")}</h2>
+        <p className="muted">{$t("Le tue note sono al sicuro. Prova a tornare indietro o a riavviare l’app.")}</p>
+        <p className="muted small">{this.state.err}</p>
+        <div className="crash-btns">
+          <button className="btn" onClick={() => { this.setState({ err: null }); history.back(); }}>{$t("Torna indietro")}</button>
+          <button className="btn primary" onClick={() => location.reload()}>{$t("Riavvia")}</button>
+        </div>
+      </div>
+    );
+  }
+}
+
 createRoot(document.getElementById('root')!).render(
-  <><App /><DialogHost /><ToastHost /><Tutorial /></>,
+  <><Guard><App /></Guard><DialogHost /><ToastHost /><Tutorial /></>,
 );

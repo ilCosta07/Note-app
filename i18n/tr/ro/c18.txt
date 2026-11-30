@@ -1,0 +1,4 @@
+0	Ceva nu a funcționat
+1	Notițele tale sunt în siguranță. Încearcă să revii sau să repornești aplicația.
+2	Înapoi
+3	Repornește

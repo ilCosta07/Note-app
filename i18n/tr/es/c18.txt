@@ -1,0 +1,4 @@
+0	Algo no ha funcionado
+1	Tus notas están a salvo. Prueba a volver atrás o a reiniciar la app.
+2	Volver atrás
+3	Reiniciar

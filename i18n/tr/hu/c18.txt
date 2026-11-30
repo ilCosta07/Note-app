@@ -1,0 +1,4 @@
+0	Valami nem sikerült
+1	A jegyzeteid biztonságban vannak. Próbálj visszalépni vagy újraindítani az alkalmazást.
+2	Vissza
+3	Újraindítás

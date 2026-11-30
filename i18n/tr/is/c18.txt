@@ -1,0 +1,4 @@
+0	Eitthvað fór úrskeiðis
+1	Glósurnar þínar eru öruggar. Prófaðu að fara til baka eða endurræsa forritið.
+2	Fara til baka
+3	Endurræsa

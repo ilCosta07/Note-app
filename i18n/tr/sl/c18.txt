@@ -1,0 +1,4 @@
+0	Nekaj je šlo narobe
+1	Tvoji zapiski so varni. Poskusi se vrniti ali znova zagnati aplikacijo.
+2	Nazaj
+3	Znova zaženi

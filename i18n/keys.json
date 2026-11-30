@@ -132,6 +132,22 @@
   "f": "backup.ts"
  },
  {
+  "k": "Qualcosa non ha funzionato",
+  "f": "boot.tsx"
+ },
+ {
+  "k": "Le tue note sono al sicuro. Prova a tornare indietro o a riavviare l’app.",
+  "f": "boot.tsx"
+ },
+ {
+  "k": "Torna indietro",
+  "f": "boot.tsx"
+ },
+ {
+  "k": "Riavvia",
+  "f": "boot.tsx"
+ },
+ {
   "k": "Scuola e scienza",
   "f": "components/Blocks.tsx"
  },

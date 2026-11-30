@@ -1,0 +1,4 @@
+0	Alguna cosa no ha funcionat
+1	Les teves notes estan a salvo. Prova de tornar enrere o de reiniciar l’app.
+2	Torna enrere
+3	Reinicia

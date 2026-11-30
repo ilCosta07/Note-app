@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
@@ -244,7 +244,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
           <p className="empty">{trash ? $t("Il cestino è vuoto.") : q || tag ? $t("Nessuna nota trovata.") : secure ? $t("La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.") : $t("Nessuna nota. Tocca + per crearne una.")}</p>
         )}
-        {notes.map((n) => <Card key={n.id} note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} />)}
+        {notes.map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={() => go({ name: 'edit', id: n.id, secure })} /></CardGuard>)}
       </main>
       </div>
       </div>
@@ -300,6 +300,13 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       )}
     </div>
   );
+}
+
+/** A damaged note shows as an empty card instead of breaking the whole list. */
+class CardGuard extends Component<{ children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  render() { return this.state.bad ? <article className="card"><h3>?</h3></article> : this.props.children; }
 }
 
 function Card({ note, trash, onOpen }: { note: Note; trash: boolean; onOpen: () => void }) {

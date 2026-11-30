@@ -1,0 +1,4 @@
+0	Terjadi kesalahan
+1	Catatan Anda aman. Coba kembali atau mulai ulang aplikasi.
+2	Kembali
+3	Mulai ulang
