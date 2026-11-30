@@ -4,6 +4,8 @@ import { $t } from './i18n';
 import App from './App';
 import { DialogHost, ToastHost } from './dialogs';
 import Tutorial from './components/Tutorial';
+import Onboarding, { needsOnboarding } from './components/Onboarding';
+import { useState } from 'react';
 import { applyBlueLight, applyTheme } from './settings';
 import { setLocalChangeHandler } from './db';
 import { scheduleSync, startSync } from './sync';
@@ -39,6 +41,12 @@ class Guard extends Component<{ children: ReactNode }, { err: string | null }> {
   }
 }
 
+/** First launch: language, pen or finger, pen case, quick-note sheet; then the tour. */
+function FirstRun() {
+  const [show, setShow] = useState(needsOnboarding);
+  return show ? <Onboarding onDone={() => setShow(false)} /> : null;
+}
+
 createRoot(document.getElementById('root')!).render(
-  <><Guard><App /></Guard><DialogHost /><ToastHost /><Tutorial /></>,
+  <><Guard><App /></Guard><DialogHost /><ToastHost /><Tutorial /><FirstRun /></>,
 );

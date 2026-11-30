@@ -1153,3 +1153,25 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .ns-agenda-pv small { color: #777; }
 .ns-year input { width: 90px; }
 @media (max-width: 760px) { .ns-agenda-pv { width: 100px; height: 130px; } .ns-agenda-pv svg { width: 26px; height: 26px; } }
+
+/* First launch */
+.onboard { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: grid; place-items: center; padding: 16px; box-sizing: border-box; overflow-y: auto; }
+.ob-card { width: min(480px, 100%); display: flex; flex-direction: column; gap: 14px; position: relative; padding: 12px 0 24px; }
+.ob-card h2 { margin: 6px 0 0; font-size: 1.4rem; }
+.ob-dots { display: flex; gap: 6px; justify-content: center; }
+.ob-dots span { width: 28px; height: 4px; border-radius: 2px; background: var(--border); }
+.ob-dots span.on { background: var(--accent); }
+.ob-search { display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 44px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--muted); }
+.ob-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--text); font: inherit; }
+.ob-langs { display: flex; flex-direction: column; max-height: min(52vh, 460px); overflow-y: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.ob-langs button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font-size: 1.05rem; text-align: start; }
+.ob-langs button:last-child { border-bottom: 0; }
+.ob-langs button.on { background: color-mix(in srgb, var(--accent) 10%, transparent); font-weight: 600; }
+.ob-choices { display: flex; flex-direction: column; gap: 10px; }
+.ob-choices .dlg-choice.on { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent); }
+.ob-choices .dlg-choice b { display: inline-flex; align-items: center; gap: 8px; }
+.ob-papers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ob-format { align-self: center; }
+.ob-next { align-self: stretch; min-height: 48px; font-size: 1.05rem; }
+.ob-skip { align-self: center; }
+@media (max-width: 420px) { .ob-papers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

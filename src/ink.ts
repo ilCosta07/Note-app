@@ -145,6 +145,18 @@ export function defaultCases(): PenCase[] {
   ];
 }
 
+/** Pen cases prepared at first launch for what the person will mostly do (the first one is selected). */
+export type Use = 'notes' | 'pdf' | 'draw';
+export function starterCases(uses: Use[]): PenCase[] {
+  const [notes, pdf] = defaultCases();
+  const draw: PenCase = {
+    id: rid(), name: $t("Disegno"), spen: 'eraser',
+    tools: [t('pencil', '#424242', 0.5), t('fountain', 'ink', 0.6), t('brush', '#1e88e5', 3), t('calligraphy', 'ink', 1.5), t('marker', '#e53935', 1.5), t('marker', '#43a047', 1.5), { ...t('eraser', '', 5), eraseMode: 'area' }, t('lasso', '', 1)],
+  };
+  const map: Record<Use, PenCase> = { notes, pdf, draw };
+  return uses.map((u) => map[u]);
+}
+
 const load = (): ToolState => {
   try {
     const s = JSON.parse(localStorage.getItem('penCases') || 'null') as ToolState | null;

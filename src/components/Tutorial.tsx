@@ -38,7 +38,8 @@ export default function Tutorial() {
   useEffect(() => {
     const start = (steps: Step[], key: string) => { setI(0); setTour({ steps, key }); };
     const list = () => start(LIST_TOUR, 'tourList');
-    const note = () => start(NOTE_TOUR, 'tourNote');
+    // The pen-or-finger question is skipped when it was already answered (first-run screens).
+    const note = () => start(NOTE_TOUR.filter((st) => !st.finger || !localStorage.getItem('fingerChosen')), 'tourNote');
     const again = () => { try { localStorage.removeItem('tourNote'); } catch { /* ignore */ } list(); };
     addEventListener('tour-list', list); addEventListener('tour-note', note); addEventListener('start-tutorial', again);
     return () => { removeEventListener('tour-list', list); removeEventListener('tour-note', note); removeEventListener('start-tutorial', again); };
@@ -98,7 +99,11 @@ export default function Tutorial() {
 
 /** Start the right part of the tour the first time, once the screen it talks about is shown. */
 export function maybeTour(key: 'tourList' | 'tourNote') {
-  try { if (localStorage.getItem(key)) return false; } catch { return false; }
+  try {
+    if (localStorage.getItem(key)) return false;
+    // A fresh install starts with the first-run screens, which start the tour at the end.
+    if (key === 'tourList' && !localStorage.getItem('onboarded')) return false;
+  } catch { return false; }
   setTimeout(() => dispatchEvent(new Event(key === 'tourList' ? 'tour-list' : 'tour-note')), 700);
   return true;
 }
