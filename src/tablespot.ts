@@ -40,6 +40,21 @@ export function guessTable(strokes: Stroke[]): TableGuess | null {
   }
   rows.sort((a, b) => a.y - b.y);
   if (rows.length < 3) return null;
+  // Writing far above or below (a much bigger gap than between the rows) is not part of the table:
+  // keep the largest group of rows that follow each other closely.
+  if (rows.length > 3) {
+    const gaps = rows.slice(1).map((r, i) => r.y - rows[i].y);
+    const typical = median(gaps);
+    const groups: (typeof rows)[] = [[rows[0]]];
+    rows.slice(1).forEach((r, i) => { if (gaps[i] > Math.max(typical * 2.2, ch * 3)) groups.push([r]); else groups[groups.length - 1].push(r); });
+    if (groups.length > 1) {
+      const best = groups.reduce((a, b) => (b.length > a.length ? b : a));
+      rows.splice(0, rows.length, ...best);
+      const keep = new Set(best.flatMap((r) => r.items.map((x) => x.s)));
+      content.splice(0, content.length, ...content.filter((c) => keep.has(c.s)));
+      if (rows.length < 3) return null;
+    }
+  }
   // Cells in a row: groups separated by a wide horizontal gap.
   const cellsOf = (items: typeof content) => {
     const sorted = [...items].sort((a, b) => a.b[0] - b.b[0]);
