@@ -9,9 +9,9 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, ocr, pdfText, pdfWords, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { hwAvailable, ocr, pdfText, pdfWords, recognizeMath, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
-import { asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
+import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
 import { Calculator, Table2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
@@ -404,7 +404,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (active.current) return;
       const pg = props.current.page, now = performance.now();
       // What was written in the last two minutes (a table takes a while to fill in).
-      const recent = pg.strokes.filter((s) => { const t = recentAt.current.get(s); return t !== undefined && now - t < 120000; });
+      const recent = pg.strokes.filter((s) => { const t = recentAt.current.get(s); return t !== undefined && now - t < 600000; });
       const g = guessTable(recent);
       if (!g) return;
       try {
@@ -480,7 +480,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const strokes = [...g.strokes], box = g.box;
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        const text = await recognizeStrokes(strokes);
+        const text = await recognizeMath(strokes);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         if (!looksLikeMath(text)) return;
         setSpot({ strokes, box, text });
@@ -512,7 +512,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!strokes.length) return;
     const bs = strokes.map(strokeBox);
     const image = await capture(strokes, { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) });
-    const text = strokes.length === sp.strokes.length ? sp.text : await recognizeStrokes(strokes).catch(() => sp.text);
+    const text = strokes.length === sp.strokes.length ? sp.text : await recognizeMath(strokes).catch(() => sp.text);
     dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
   };
   const laser = useRef<number[][]>([]);
@@ -995,7 +995,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       let ext = 0; for (let i = 3; i < p.length; i += 3) ext = Math.max(ext, Math.hypot(p[i] - p[0], p[i + 1] - p[1]));
       if (ext < 4 / props.current.scale && performance.now() - (a.t0 ?? 0) < 400) {
         const hit = shapeAt(p[0], p[1]);
-        if (hit) { render(); setShapeEdit(hit); return; }
+        // (Not the dotted line being drawn: a tap next to it is its next dot.)
+        if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
       }
     }
     if (a.mode === 'draw') {
@@ -1017,6 +1018,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const gone = new Set(scribbled(a.stroke!, pg.strokes.filter(mineLayer)));
         if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); return; }
       }
+      if (getShapePref('arrows')) {
+        const ah = arrowHead(a.stroke!, pg.strokes.filter(mineLayer));
+        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; return; }
+      }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);
         if (dot) { onChange({ ...pg, strokes: [...pg.strokes, dot] }, pg.strokes, maxY); dashChain.current.strokes = []; return; }
@@ -1032,6 +1037,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const drop = new Set<Stroke>([...ch.strokes, ...(ch.merged ? [ch.merged] : [])]);
         ch.merged = tidy;
         onChange({ ...pg, strokes: [...pg.strokes.filter((s) => !drop.has(s)), tidy] }, pg.strokes, maxY);
+        // Ready to move or adjust (writing on hides the handles; going on along the line makes it longer).
+        setShapeEdit(tidy);
         return;
       }
     } else { ch.strokes = []; ch.merged = null; }
@@ -1120,8 +1127,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;
             const image = await capture(sel.strokes, b);
+            // The writing is also read as a calculation (Android), so it works without the AI too.
+            const text = sel.strokes.length && hwAvailable() ? await recognizeMath(sel.strokes).catch(() => '') : '';
             setSel(null);
-            dispatchEvent(new CustomEvent('open-calc', { detail: { image } }));
+            dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
           }}
           onEditText={async (it) => {
             if (it.type === 'table') { setTableEdit(it); return; }

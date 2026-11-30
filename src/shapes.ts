@@ -2,7 +2,7 @@
 // Every shape becomes ordinary ink strokes, so it can be erased, selected with the lasso, moved,
 // recoloured and resized like anything written by hand. Simple shapes (line, polygons, ellipse)
 // keep their geometry, so a tap with the lasso still edits their corners.
-import type { Pt, Shape } from './geometry';
+import { recognize, shapePoints, simplify, type Pt, type Shape } from './geometry';
 import type { Stroke } from './ink';
 import { $t } from './i18n';
 
@@ -176,7 +176,11 @@ export function shapeIconPath(id: ShapeId): string {
 export const isBoxed = (id: ShapeId) => BOXED.has(id);
 
 // ---- rows of hand-drawn dashes become one tidy dashed line ----
-export interface DashChain { strokes: Stroke[]; merged: Stroke | null; last: number }
+export interface DashChain {
+  strokes: Stroke[]; merged: Stroke | null; last: number;
+  /** The rhythm, fixed when the line is first made (dash and gap, or the gap between dots). */
+  pat?: number[];
+}
 
 const chord = (s: Stroke) => { const p = s.pts, n = p.length; return { a: [p[0], p[1]] as Pt, b: [p[n - 3], p[n - 2]] as Pt }; };
 /** A short, straight stroke: a dash. */
@@ -210,11 +214,11 @@ const center = (s: Stroke): Pt => {
  * rhythm, or null.
  */
 export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke | null {
-  const fresh = () => { chain.strokes = [d]; chain.merged = null; chain.last = now; return null; };
+  const fresh = () => { chain.strokes = [d]; chain.merged = null; chain.pat = undefined; chain.last = now; return null; };
   const dot = isDot(d);
-  if (!dot && !isDash(d)) { chain.strokes = []; chain.merged = null; return null; }
+  if (!dot && !isDash(d)) { chain.strokes = []; chain.merged = null; chain.pat = undefined; return null; }
   const first = chain.strokes[0], prev = chain.strokes[chain.strokes.length - 1];
-  if (!first || now - chain.last > 4000 || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01 || isDot(first) !== dot) return fresh();
+  if (!first || now - chain.last > (chain.merged ? 60000 : 4000) || first.tool !== d.tool || first.color !== d.color || Math.abs(first.size - d.size) > 0.01 || isDot(first) !== dot) return fresh();
   const tol = Math.max(3, d.size * 3);
   if (dot) {
     // Dots: the line goes through their centres; spacing like the others.
@@ -229,8 +233,14 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
     }
     chain.strokes.push(d); chain.last = now;
     if (chain.strokes.length < 3) return null;
-    const all = chain.strokes.map(center), A = all[0], Z = all[all.length - 1];
-    const L = Math.hypot(Z[0] - A[0], Z[1] - A[1]), gap = L / (all.length - 1);
+    const all = chain.strokes.map(center), A = all[0], Z0 = all[all.length - 1];
+    const L0 = Math.hypot(Z0[0] - A[0], Z0[1] - A[1]);
+    // The spacing is fixed by the first dots; later dots only make the row longer.
+    chain.pat ??= [0.001, Math.round((L0 / (all.length - 1)) * 100) / 100];
+    const gap = chain.pat[1];
+    // The row ends on the last whole step reached (the dots stay evenly spaced).
+    const steps = Math.max(1, Math.round(L0 / gap)), L = steps * gap;
+    const Z: Pt = [A[0] + ((Z0[0] - A[0]) / (L0 || 1)) * L, A[1] + ((Z0[1] - A[1]) / (L0 || 1)) * L];
     const pts: number[] = [];
     for (let i = 0; i <= 8; i++) pts.push(Math.round((A[0] + ((Z[0] - A[0]) * i) / 8) * 100) / 100, Math.round((A[1] + ((Z[1] - A[1]) * i) / 8) * 100) / 100, 0.5);
     const { pts: _p, ...rest } = first;
@@ -259,7 +269,9 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
   const all = chain.strokes.map(chord);
   const ls = all.map((c) => Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]));
   const gaps = all.slice(1).map((c, i) => Math.max(0.5, along(c.a) - along(all[i].b)));
-  const dash = ls.reduce((x, y) => x + y, 0) / ls.length, gp = gaps.reduce((x, y) => x + y, 0) / gaps.length;
+  // Dash and gap are fixed by the first dashes; later ones only make the line longer (the last dash may be shorter).
+  chain.pat ??= [Math.round((ls.reduce((x, y) => x + y, 0) / ls.length) * 100) / 100, Math.round((gaps.reduce((x, y) => x + y, 0) / gaps.length) * 100) / 100];
+  const [dash, gp] = chain.pat;
   const end = along(all[all.length - 1].b);
   const P: Pt = [A[0], A[1]], Q: Pt = [A[0] + ux * end, A[1] + uy * end];
   const pts: number[] = [];
@@ -328,4 +340,44 @@ export function asDot(s: Stroke, others: Stroke[]): Stroke | null {
   for (let i = 0; i <= 48; i++) { const t = (i / 48) * Math.PI * 2; pts.push(Math.round((cx + r * Math.cos(t)) * 100) / 100, Math.round((cy + r * Math.sin(t)) * 100) / 100, 0.5); }
   const { pts: _p, ...rest } = s;
   return { ...rest, pressure: false, size: Math.min(s.size, r * 0.5), shape: sh, pts, fill: 'solid' };
+}
+
+/**
+ * The head of an arrow drawn as a separate stroke: a small "V" (or "<") whose point touches the end of a
+ * straight line just drawn. The line becomes an arrow (editable like any line); the V goes away.
+ */
+export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: Stroke } | null {
+  const pts: Pt[] = [];
+  for (let i = 0; i < v.pts.length; i += 3) pts.push([v.pts[i], v.pts[i + 1]]);
+  if (pts.length < 3) return null;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  if (size < 4 || size > 90) return null;
+  const sv = simplify(pts, size * 0.12);
+  if (sv.length !== 3) return null;
+  const [p, apex, q] = sv;
+  const d = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const a1 = Math.atan2(p[1] - apex[1], p[0] - apex[0]), a2 = Math.atan2(q[1] - apex[1], q[0] - apex[0]);
+  let open = Math.abs(a1 - a2); if (open > Math.PI) open = 2 * Math.PI - open;
+  if (open < (25 * Math.PI) / 180 || open > (130 * Math.PI) / 180) return null;
+  // The line: one of the last few strokes, straight, with an end at the V's point.
+  for (const s of others.slice(-4).reverse()) {
+    if (s.tool === 'highlighter' || s.tool === 'tape') continue;
+    let sh: Shape | null = s.shape && s.shape.kind === 'line' && !s.shape.arrow ? s.shape : null;
+    if (!sh && !s.shape) { const r = recognize(s.pts); if (r?.kind === 'line') sh = r; }
+    if (!sh) continue;
+    const [a, b] = sh.v, L = d(a, b);
+    if (L < size * 1.2) continue;
+    const reach = Math.max(10, size * 0.6);
+    const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
+    if (tipEnd < 0) continue;
+    const tip = tipEnd ? b : a, tail = tipEnd ? a : b;
+    // Both barbs point back along the line.
+    const ux = (tip[0] - tail[0]) / L, uy = (tip[1] - tail[1]) / L;
+    const back = (r: Pt) => ((r[0] - apex[0]) * ux + (r[1] - apex[1]) * uy) / Math.max(1e-6, d(r, apex)) < -0.2;
+    if (!back(p) || !back(q)) continue;
+    const shape: Shape = { kind: 'line', v: [tail, tip], arrow: 1 };
+    return { line: s, arrow: { ...s, shape, pts: shapePoints(shape), pressure: false } };
+  }
+  return null;
 }

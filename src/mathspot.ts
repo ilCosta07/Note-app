@@ -22,5 +22,5 @@ export function looksLikeMath(raw: string): boolean {
     return ops >= 1 && !!l && (r !== undefined) && /[0-9a-z)]/i.test(l);
   }
   // No equal sign: an operation between numbers (3+4·2), a derivative or integral, a limit.
-  return (ops >= 2 && /\d/.test(t)) || /∫|d\/d|lim/i.test(t);
+  return (ops >= 2 && /\d/.test(t)) || /\d\)?[+\-*/^:]\(?\d/.test(t) || /∫|d\/d|lim/i.test(t);
 }

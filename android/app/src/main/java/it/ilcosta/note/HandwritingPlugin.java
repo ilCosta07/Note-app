@@ -14,6 +14,9 @@ import com.google.mlkit.vision.digitalink.DigitalInkRecognitionModelIdentifier;
 import com.google.mlkit.vision.digitalink.DigitalInkRecognizer;
 import com.google.mlkit.vision.digitalink.DigitalInkRecognizerOptions;
 import com.google.mlkit.vision.digitalink.Ink;
+import com.google.mlkit.vision.digitalink.RecognitionCandidate;
+import com.google.mlkit.vision.digitalink.RecognitionContext;
+import com.google.mlkit.vision.digitalink.WritingArea;
 import org.json.JSONArray;
 
 /**
@@ -60,10 +63,18 @@ public class HandwritingPlugin extends Plugin {
                     for (int k = 0; k + 2 < s.length(); k += 3) sb.addPoint(Ink.Point.create((float) s.getDouble(k), (float) s.getDouble(k + 1), (long) s.getDouble(k + 2)));
                     ink.addStroke(sb.build());
                 }
-                rec.recognize(ink.build())
+                // The size of the written area helps tell "o" from "0", "-" from "_", "x" from "×".
+                double w = call.getDouble("w", 0.0), h = call.getDouble("h", 0.0);
+                RecognitionContext.Builder cb = RecognitionContext.builder().setPreContext(call.getString("pre", ""));
+                if (w > 0 && h > 0) cb.setWritingArea(new WritingArea((float) w, (float) h));
+                rec.recognize(ink.build(), cb.build())
                     .addOnSuccessListener(res -> {
                         JSObject r = new JSObject();
                         r.put("text", res.getCandidates().isEmpty() ? "" : res.getCandidates().get(0).getText());
+                        // Every reading, best first: a calculation picks the first one that is valid maths.
+                        JSArray all = new JSArray();
+                        for (RecognitionCandidate c : res.getCandidates()) all.put(c.getText());
+                        r.put("candidates", all);
                         call.resolve(r);
                     })
                     .addOnFailureListener(e -> call.reject(e.getMessage()));

@@ -5,14 +5,18 @@ import { strokeBox } from './ink';
 import { getPdf } from './files';
 import { $t, currentLang } from './i18n';
 
-const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string }): Promise<{ text: string }> }>('Handwriting');
+const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string; w?: number; h?: number; pre?: string }): Promise<{ text: string; candidates?: string[] }> }>('Handwriting');
 // Only in test builds (vite --mode test): a fake recogniser, so the browser tests can exercise what depends on it.
 const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n: number) => string }).__hwMock : undefined;
 export const hwAvailable = () => !!hwMock || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting'));
 
 /** Group strokes into lines of writing (top to bottom), each line left to right. */
 function lines(strokes: Stroke[]) {
-  const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape' && !s.shape);
+  // Small "shapes" count too: a "1", a "−" or a "0" can turn into a line or a circle if the pen rests a moment.
+  const all = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
+  const hs0 = all.filter((s) => !s.shape).map((s) => { const b = strokeBox(s); return b[3] - b[1]; }).sort((a, b) => a - b);
+  const typical = Math.max(12, hs0[Math.floor(hs0.length / 2)] ?? 20);
+  const ink = all.filter((s) => { if (!s.shape) return true; const b = strokeBox(s); return Math.max(b[2] - b[0], b[3] - b[1]) < typical * 3; });
   const boxes = ink.map((s) => ({ s, b: strokeBox(s) }));
   const hs = boxes.map(({ b }) => b[3] - b[1]).sort((a, b) => a - b);
   const lineH = Math.max(12, hs[Math.floor(hs.length / 2)] ?? 20);
@@ -30,16 +34,63 @@ function lines(strokes: Stroke[]) {
 /** The handwriting language follows the app's language (ML Kit names a few scripts its own way). */
 const hwLang = () => ({ 'zh-Hans': 'zh-Hani-CN', 'zh-Hant': 'zh-Hani-TW', 'es-419': 'es', 'pt-BR': 'pt-BR', fil: 'fil' } as Record<string, string>)[currentLang()] ?? currentLang().split('-')[0];
 export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Promise<string> {
+  return (await recognizeLines(strokes, lang)).map((c) => c[0] ?? '').filter(Boolean).join('\n');
+}
+/** Every reading of each line of writing, best first. */
+export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
   if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
-  if (hwMock) return hwMock(strokes.length);
-  const out: string[] = [];
+  if (hwMock) return [[hwMock(strokes.length)]];
+  const out: string[][] = [];
   for (const line of lines(strokes)) {
     let t = 0;
     const data = line.map((s) => { const a: number[] = []; for (let i = 0; i < s.pts.length; i += 3) { a.push(s.pts[i], s.pts[i + 1], t); t += 8; } t += 120; return a; });
-    const r = await Handwriting.recognize({ strokes: data, lang });
-    if (r.text) out.push(r.text);
+    const bs = line.map(strokeBox);
+    const w = Math.max(...bs.map((b) => b[2])) - Math.min(...bs.map((b) => b[0])), h = Math.max(...bs.map((b) => b[3])) - Math.min(...bs.map((b) => b[1]));
+    const r = await Handwriting.recognize({ strokes: data, lang, w: Math.max(w, h * 2), h: h * 1.6 });
+    const c = (r.candidates?.length ? r.candidates : [r.text]).filter(Boolean);
+    if (c.length) out.push(c);
   }
-  return out.join('\n');
+  return out;
+}
+
+/**
+ * Handwriting → a calculation the engine can read: every line's readings are turned into maths
+ * (× : ÷ − ² , …) and the first one that is a valid calculation is taken.
+ */
+export async function recognizeMath(strokes: Stroke[], lang = hwLang()): Promise<string> {
+  const ls = await recognizeLines(strokes, lang);
+  const pick = (cands: string[]) => {
+    const norm = cands.map(mathText);
+    return norm.find((t) => validMath(t)) ?? norm[0] ?? '';
+  };
+  return ls.map(pick).filter(Boolean).join('; ');
+}
+
+/** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */
+export function mathText(raw: string): string {
+  let t = raw.trim()
+    .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
+    .replace(/(\d)\s*:\s*(?=[\d(])/g, '$1/')
+    .replace(/(?<=\d)[oO](?=\d)/g, '0').replace(/(?<=\d)[lI|](?=\d)/g, '1')
+    .replace(/(\d),(\d)/g, '$1.$2');
+  // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
+  const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
+  if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
+  t = t.replace(/X/g, 'x');
+  if (question) t = t.replace(/=\s*\??\s*$/, '');
+  return t.replace(/\s+/g, ' ').trim();
+}
+/** Brackets that close, no two signs in a row (except a minus), something on both sides of "=". */
+export function validMath(t: string): boolean {
+  if (!t || !/\d|x/.test(t)) return false;
+  let depth = 0;
+  for (const ch of t) { if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth < 0) return false; } }
+  if (depth !== 0) return false;
+  if (/[+*/^.]\s*[+*/^=.)]|[=(]\s*[+*/^)]|^\s*[*/^=]|[+\-*/^=(]\s*$/.test(t)) return false;
+  if (/[^0-9a-z+\-*/^=<>().,;\s!|\[\]]/i.test(t)) return false;
+  const letters = t.replace(/sqrt|pi|sin|cos|tan|log|ln|oo/g, '').replace(/[^a-z]/gi, '');
+  return letters.length <= 3;
 }
 
 /** Exact text of an imported PDF page; only what is inside `box` (page units) when given. */

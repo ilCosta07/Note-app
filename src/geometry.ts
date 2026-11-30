@@ -131,7 +131,7 @@ function segDist(p: Pt, a: Pt, b: Pt) {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 /** Ramer–Douglas–Peucker simplification. */
-function simplify(pts: Pt[], eps: number): Pt[] {
+export function simplify(pts: Pt[], eps: number): Pt[] {
   if (pts.length < 3) return pts;
   let idx = 0, max = 0;
   for (let i = 1; i < pts.length - 1; i++) { const d = segDist(pts[i], pts[0], pts[pts.length - 1]); if (d > max) { max = d; idx = i; } }
@@ -148,6 +148,8 @@ export interface Shape {
   /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square'. */
   lock?: ShapeLock;
   k?: number;
+  /** A line with a head at its end (1) or at both ends (2). */
+  arrow?: 1 | 2;
 }
 export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square';
 
@@ -250,6 +252,8 @@ export function recognize(raw: number[]): Shape | null {
   const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
   const diag = Math.hypot(bx1 - bx0, by1 - by0);
   if (!closed) {
+    const arrow = arrowOf(pts, diag);
+    if (arrow) return arrow;
     const s = simplify(pts, diag * 0.06);
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
@@ -296,8 +300,46 @@ export function shapePoints(sh: Shape): number[] {
     }
     const last = sh.v[sh.v.length - 1];
     add(last[0], last[1]);
+    if (sh.kind === 'line' && sh.arrow) {
+      // The head: from the tip back along each barb (and the other end too for a double arrow).
+      const barbs = (a: Pt, b: Pt) => {
+        const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = Math.max(8, Math.min(26, dist(a, b) * 0.3));
+        const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
+        for (const q of [h1, b, h2]) add(q[0], q[1]);
+      };
+      barbs(sh.v[0], sh.v[1]);
+      if (sh.arrow === 2) { add(sh.v[1][0], sh.v[1][1]); for (let k = 7; k >= 0; k--) add(sh.v[0][0] + ((sh.v[1][0] - sh.v[0][0]) * k) / 8, sh.v[0][1] + ((sh.v[1][1] - sh.v[0][1]) * k) / 8); barbs(sh.v[1], sh.v[0]); }
+    }
   }
   return out;
+}
+
+/**
+ * An arrow drawn in one go: a long shaft, then the two barbs of the head at one end (pointing back along the
+ * shaft, one on each side). Returns the arrow as a line with a head, or null.
+ */
+function arrowOf(pts: Pt[], diag: number): Shape | null {
+  const s = simplify(pts, diag * 0.05);
+  if (s.length < 4 || s.length > 8) return null;
+  let k = 0, best = 0;
+  for (let i = 0; i < s.length - 1; i++) { const d = dist(s[i], s[i + 1]); if (d > best) { best = d; k = i; } }
+  if (best < diag * 0.55) return null;
+  const isHead = (tail: Pt, tip: Pt, others: Pt[]) => {
+    const L = dist(tail, tip), ux = (tip[0] - tail[0]) / L, uy = (tip[1] - tail[1]) / L;
+    let left = false, right = false;
+    for (const p of others) {
+      const vx = p[0] - tip[0], vy = p[1] - tip[1], d = Math.hypot(vx, vy);
+      if (d < Math.max(2, L * 0.04)) continue; // back at the tip
+      if (d > L * 0.55) return false;
+      const along = (vx * ux + vy * uy) / d, cross = ux * vy - uy * vx;
+      if (along > -0.25 || along < -0.99) return false; // a barb points back, at an angle
+      if (cross > 0) left = true; else right = true;
+    }
+    return left && right;
+  };
+  if (k === 0 && isHead(s[0], s[1], s.slice(2))) return { kind: 'line', v: [s[0], s[1]], arrow: 1 };
+  if (k === s.length - 2 && isHead(s[s.length - 1], s[s.length - 2], s.slice(0, -2))) return { kind: 'line', v: [s[s.length - 1], s[s.length - 2]], arrow: 1 };
+  return null;
 }
 
 /** Interior angle (degrees) at vertex i of a closed polygon (v[0] repeated at the end). */

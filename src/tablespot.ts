@@ -24,7 +24,10 @@ export function guessTable(strokes: Stroke[]): TableGuess | null {
   const hs = boxes.map(({ b }) => b[3] - b[1]);
   const ch = Math.max(4, median(hs)); // typical letter height
   // Long straight strokes are the table's ruled lines, not content.
-  const lines = boxes.filter(({ s, b }) => s.shape?.kind === 'line' || (b[2] - b[0] > ch * 5 && b[3] - b[1] < ch * 1.2) || (b[3] - b[1] > ch * 5 && b[2] - b[0] < ch * 1.2)).map((x) => x.s);
+  // Ruled lines, a box drawn round the table, a grid: anything much bigger than a letter is structure, not content.
+  const lines = boxes.filter(({ s, b }) => s.shape?.kind === 'line' || Math.max(b[2] - b[0], b[3] - b[1]) > ch * 4).map((x) => x.s);
+  // Vertical lines (and the sides of a box) separate the columns, even when the values are close together.
+  const vx = boxes.filter(({ s, b }) => lines.includes(s) && b[3] - b[1] > (b[2] - b[0]) * 2).map(({ b }) => (b[0] + b[2]) / 2);
   const content = boxes.filter(({ s }) => !lines.includes(s));
   if (content.length < 6) return null;
   // Rows: strokes whose vertical centres are close.
@@ -43,7 +46,8 @@ export function guessTable(strokes: Stroke[]): TableGuess | null {
     const out: { x0: number; x1: number; s: Stroke[] }[] = [];
     for (const it of sorted) {
       const last = out[out.length - 1];
-      if (last && it.b[0] - last.x1 < ch * 1.4) { last.x1 = Math.max(last.x1, it.b[2]); last.s.push(it.s); } else out.push({ x0: it.b[0], x1: it.b[2], s: [it.s] });
+      const ruled = last && vx.some((x) => x > last.x1 - ch * 0.2 && x < it.b[0] + ch * 0.2);
+      if (last && !ruled && it.b[0] - last.x1 < ch * 1.4) { last.x1 = Math.max(last.x1, it.b[2]); last.s.push(it.s); } else out.push({ x0: it.b[0], x1: it.b[2], s: [it.s] });
     }
     return out;
   };

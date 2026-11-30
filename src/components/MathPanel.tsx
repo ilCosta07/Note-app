@@ -10,7 +10,7 @@ import { FN_COLORS, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '.
 import type { PageItem } from '../db';
 import { $t, decSep } from '../i18n';
 import { ask } from '../dialogs';
-import { hwAvailable, recognizeStrokes } from '../textrec';
+import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
 
@@ -433,7 +433,7 @@ function HandPad({ onText }: { onText: (t: string) => void }) {
   const read = async () => {
     if (!strokes.current.length) return;
     setBusy(true);
-    try { const t = await recognizeStrokes(strokes.current); if (t.trim()) onText(t.trim()); } catch { /* not available */ }
+    try { const t = await recognizeMath(strokes.current); if (t.trim()) onText(t.trim()); } catch { /* not available */ }
     setBusy(false);
   };
   return (
