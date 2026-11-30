@@ -1,0 +1,9 @@
+0	Nota ġdida bl-idejn
+1	Inqas formati
+2	Aktar formati
+3	Mudelli tal-paġni
+4	Personalizza l-linji, il-kwadri u l-kuluri
+5	Uża wkoll għan-nota mgħaġġla
+6	In-nota mgħaġġla se tuża dan il-format u din il-folja
+7	Aħbi l-password
+8	Uri l-password

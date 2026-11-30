@@ -1,0 +1,9 @@
+0	Nowa notatka odręczna
+1	Mniej formatów
+2	Więcej formatów
+3	Szablony stron
+4	Dostosuj linie, kratkę i kolory
+5	Używaj też dla szybkiej notatki
+6	Szybka notatka użyje tego formatu i tej kartki
+7	Ukryj hasło
+8	Pokaż hasło

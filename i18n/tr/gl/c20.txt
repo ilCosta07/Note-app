@@ -1,0 +1,9 @@
+0	Nova nota a man
+1	Menos formatos
+2	Máis formatos
+3	Modelos de páxina
+4	Personaliza raias, cadrados e cores
+5	Usar tamén para a nota rápida
+6	A nota rápida usará este formato e esta folla
+7	Ocultar contrasinal
+8	Mostrar contrasinal

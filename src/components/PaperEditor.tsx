@@ -98,7 +98,7 @@ export function SheetEditor({ paper, format, landscape, custom, onChange }: {
         {PAGE_FORMATS.map((f) => (
           <button key={f.id} className={format === f.id ? 'chip on' : 'chip'}
             onClick={() => onChange(paper, f.id, f.id === 'slide169' || f.id === 'slide43' ? false : landscape, f.id === 'custom' ? cust() : undefined)}>
-            {f.label}{f.id !== 'infinite' && f.id !== 'custom' && <small className="muted"> {fmt(f.w)}×{fmt(f.h)}</small>}
+            {f.label}{f.id !== 'infinite' && f.id !== 'custom' && <small className="muted" dir="ltr"> {fmt(f.w)}×{fmt(f.h)}</small>}
           </button>
         ))}
       </div>

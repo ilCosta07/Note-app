@@ -1,0 +1,9 @@
+0	Neue handschriftliche Notiz
+1	Weniger Formate
+2	Weitere Formate
+3	Seitenvorlagen
+4	Linien, Karos und Farben anpassen
+5	Auch für die schnelle Notiz verwenden
+6	Die schnelle Notiz verwendet dieses Format und dieses Blatt
+7	Passwort ausblenden
+8	Passwort einblenden

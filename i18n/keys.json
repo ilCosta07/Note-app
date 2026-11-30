@@ -1716,6 +1716,62 @@
   "f": "components/Magnifier.tsx"
  },
  {
+  "k": "Nuova nota a mano",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Crea nota",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Formato pagina",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Meno formati",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Altri formati",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Larghezza in mm",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Altezza in mm",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "La pagina infinita si allunga da sola mentre scrivi.",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Foglio",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Modelli di pagina",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Personalizza righe, quadretti e colori",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "Usa anche per la Nota rapida",
+  "f": "components/NewSheet.tsx"
+ },
+ {
+  "k": "La Nota rapida userà questo formato e questo foglio",
+  "f": "components/NewSheet.tsx"
+ },
+ {
   "k": "Nome della sottocartella (o sezione)",
   "f": "components/NoteList.tsx"
  },
@@ -1920,18 +1976,6 @@
   "f": "components/NoteList.tsx"
  },
  {
-  "k": "Scegli il foglio",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Personalizza…",
-  "f": "components/NoteList.tsx"
- },
- {
-  "k": "Crea nota",
-  "f": "components/NoteList.tsx"
- },
- {
   "k": "Scegli un modello",
   "f": "components/NoteList.tsx"
  },
@@ -2084,27 +2128,7 @@
   "f": "components/PaperEditor.tsx"
  },
  {
-  "k": "Formato pagina",
-  "f": "components/PaperEditor.tsx"
- },
- {
-  "k": "Larghezza in mm",
-  "f": "components/PaperEditor.tsx"
- },
- {
-  "k": "Altezza in mm",
-  "f": "components/PaperEditor.tsx"
- },
- {
   "k": "Applica",
-  "f": "components/PaperEditor.tsx"
- },
- {
-  "k": "La pagina infinita si allunga da sola mentre scrivi.",
-  "f": "components/PaperEditor.tsx"
- },
- {
-  "k": "Quando scrivi nell'ultimo quarto dell'ultima pagina, ne viene aggiunta una nuova sotto.",
   "f": "components/PaperEditor.tsx"
  },
  {
@@ -2588,15 +2612,15 @@
   "f": "components/SettingsView.tsx"
  },
  {
+  "k": "Il tuo tema",
+  "f": "components/SettingsView.tsx"
+ },
+ {
   "k": "Neutri",
   "f": "components/SettingsView.tsx"
  },
  {
   "k": "Colorati",
-  "f": "components/SettingsView.tsx"
- },
- {
-  "k": "Il tuo tema",
   "f": "components/SettingsView.tsx"
  },
  {
@@ -3653,6 +3677,14 @@
  },
  {
   "k": "Altre opzioni",
+  "f": "components/ui.tsx"
+ },
+ {
+  "k": "Nascondi password",
+  "f": "components/ui.tsx"
+ },
+ {
+  "k": "Mostra password",
   "f": "components/ui.tsx"
  },
  {
@@ -4813,10 +4845,6 @@
  },
  {
   "k": "Penna/dito",
-  "f": "toolbar.ts"
- },
- {
-  "k": "Foglio",
   "f": "toolbar.ts"
  },
  {

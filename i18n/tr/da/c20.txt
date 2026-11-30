@@ -1,0 +1,9 @@
+0	Ny håndskrevet note
+1	Færre formater
+2	Flere formater
+3	Sideskabeloner
+4	Tilpas linjer, tern og farver
+5	Brug også til hurtig note
+6	Hurtig note bruger dette format og dette ark
+7	Skjul adgangskode
+8	Vis adgangskode

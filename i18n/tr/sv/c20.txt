@@ -1,0 +1,9 @@
+0	Ny handskriven anteckning
+1	Färre format
+2	Fler format
+3	Sidmallar
+4	Anpassa linjer, rutor och färger
+5	Använd även för snabbanteckning
+6	Snabbanteckningen använder det här formatet och det här arket
+7	Dölj lösenord
+8	Visa lösenord

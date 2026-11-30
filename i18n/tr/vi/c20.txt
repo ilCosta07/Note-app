@@ -1,0 +1,9 @@
+0	Ghi chú viết tay mới
+1	Ít khổ hơn
+2	Thêm khổ khác
+3	Mẫu trang
+4	Tùy chỉnh dòng kẻ, ô vuông và màu
+5	Dùng cả cho Ghi chú nhanh
+6	Ghi chú nhanh sẽ dùng khổ và loại giấy này
+7	Ẩn mật khẩu
+8	Hiện mật khẩu

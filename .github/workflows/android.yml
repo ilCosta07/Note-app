@@ -9,14 +9,14 @@ permissions:
   contents: write
 
 env:
-  APP_VERSION: '1.4'
+  APP_VERSION: '1.5'
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      VITE_APP_VERSION: '1.4'
+      VITE_APP_VERSION: '1.5'
       VITE_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5
@@ -49,7 +49,7 @@ jobs:
     needs: apk
     runs-on: windows-latest
     env:
-      VITE_APP_VERSION: '1.4'
+      VITE_APP_VERSION: '1.5'
       VITE_BUILD: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v5

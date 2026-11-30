@@ -1,0 +1,9 @@
+0	Nota tulisan tangan baharu
+1	Kurang format
+2	Lebih banyak format
+3	Templat halaman
+4	Sesuaikan garisan, petak dan warna
+5	Guna juga untuk Nota pantas
+6	Nota pantas akan guna format dan kertas ini
+7	Sembunyikan kata laluan
+8	Tunjukkan kata laluan

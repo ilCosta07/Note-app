@@ -1,0 +1,9 @@
+0	Eskuzko ohar berria
+1	Formatu gutxiago
+2	Formatu gehiago
+3	Orrialde-txantiloiak
+4	Pertsonalizatu marrak, laukiak eta koloreak
+5	Erabili ohar azkarrerako ere
+6	Ohar azkarrak formatu hau eta orri hau erabiliko ditu
+7	Ezkutatu pasahitza
+8	Erakutsi pasahitza

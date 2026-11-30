@@ -1,0 +1,9 @@
+0	Uus käsitsi märge
+1	Vähem vorminguid
+2	Rohkem vorminguid
+3	Lehekülje mallid
+4	Kohanda jooni, ruute ja värve
+5	Kasuta ka kiirmärkme jaoks
+6	Kiirmärge kasutab seda vormingut ja seda lehte
+7	Peida parool
+8	Näita parooli

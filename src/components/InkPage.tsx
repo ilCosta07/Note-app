@@ -314,8 +314,23 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return currentTool().tilt ? Math.min(1, p * (1 + 1.2 * tiltAmount(e))) : p;
   };
 
+  const byTouch = useRef(false);
+  // A second finger means a pinch: what the first finger started is dropped, not saved (no stray dot, no save).
+  useEffect(() => {
+    const cancel = () => {
+      const a = active.current;
+      if (!a || !byTouch.current) return;
+      active.current = null;
+      if (a.hold) clearInterval(a.hold);
+      clearLive();
+      render();
+    };
+    addEventListener('ink-pinch', cancel);
+    return () => removeEventListener('ink-pinch', cancel);
+  }, []);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
+    byTouch.current = e.pointerType === 'touch';
     const st = getTools();
     const pdfSel = textSelOn() && !!props.current.page.bg;
     if (e.pointerType === 'pen') notePenSeen();

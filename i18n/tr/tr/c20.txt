@@ -1,0 +1,9 @@
+0	Yeni el yazısı not
+1	Daha az biçim
+2	Diğer biçimler
+3	Sayfa şablonları
+4	Çizgileri, kareleri ve renkleri özelleştir
+5	Hızlı not için de kullan
+6	Hızlı not bu biçimi ve bu kâğıdı kullanacak
+7	Şifreyi gizle
+8	Şifreyi göster

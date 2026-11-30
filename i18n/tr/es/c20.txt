@@ -1,0 +1,9 @@
+0	Nueva nota a mano
+1	Menos formatos
+2	Más formatos
+3	Plantillas de página
+4	Personaliza rayas, cuadros y colores
+5	Usar también para la nota rápida
+6	La nota rápida usará este formato y esta hoja
+7	Ocultar contraseña
+8	Mostrar contraseña

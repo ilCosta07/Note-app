@@ -24,7 +24,7 @@ import { getQuoteOn, setQuoteOn } from '../quotes';
 import { useSignature, setSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
-import { Card, More, Opt, Seg } from './ui';
+import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { $t, $tx, locale } from '../i18n';
 
@@ -584,7 +584,7 @@ function Account() {
     <Card id="account" title={$t("Accedi")} hint={$t("Con lo stesso account su telefono, tablet e computer hai le stesse note ovunque. Le note già presenti qui vengono caricate.")}>
       <form className="login" onSubmit={(e) => { e.preventDefault(); run(() => signIn(mail, pw)); }}>
         <input type="email" autoComplete="email" placeholder={$t("Email")} value={mail} onChange={(e) => setMail(e.target.value)} required />
-        <input type="password" autoComplete="current-password" placeholder={$t("Password (almeno 6 caratteri)")} value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
+        <PasswordField autoComplete="current-password" placeholder={$t("Password (almeno 6 caratteri)")} value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
         <div className="row">
           <button className="btn primary" disabled={busy} type="submit">{$t("Accedi")}</button>
           <button className="btn" disabled={busy} type="button" onClick={() => run(async () => {

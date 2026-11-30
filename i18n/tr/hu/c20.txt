@@ -1,0 +1,9 @@
+0	Új kézírásos jegyzet
+1	Kevesebb formátum
+2	További formátumok
+3	Oldalsablonok
+4	Vonalak, kockák és színek testreszabása
+5	Gyors jegyzethez is ezt használd
+6	A gyors jegyzet ezt a formátumot és ezt a lapot használja
+7	Jelszó elrejtése
+8	Jelszó megjelenítése

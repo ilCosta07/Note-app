@@ -1,0 +1,9 @@
+0	Naujas ranka rašytas užrašas
+1	Mažiau formatų
+2	Daugiau formatų
+3	Puslapių šablonai
+4	Tinkink linijas, langelius ir spalvas
+5	Naudoti ir greitam užrašui
+6	Greitas užrašas naudos šį formatą ir šį lapą
+7	Slėpti slaptažodį
+8	Rodyti slaptažodį

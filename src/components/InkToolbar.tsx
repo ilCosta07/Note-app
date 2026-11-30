@@ -272,7 +272,10 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     const d = drag.current;
     if (!d) return;
     if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6) d.moved = true;
-    if (d.moved) setFl((f) => clamp({ ...f, x: e.clientX - d.dx, y: e.clientY - d.dy }));
+    // A finger or pen leaving the screen can report positions outside it: keep the case at the edge it reached
+    // (negative values mean "default place", so they must never come from a drag).
+    const cx = Math.min(Math.max(e.clientX, 0), innerWidth), cy = Math.min(Math.max(e.clientY, 0), innerHeight);
+    if (d.moved) setFl((f) => clamp({ ...f, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
   };
   const up = (tapOpens: boolean) => () => {
     const d = drag.current;

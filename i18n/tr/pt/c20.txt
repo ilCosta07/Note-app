@@ -1,0 +1,9 @@
+0	Nova nota manuscrita
+1	Menos formatos
+2	Mais formatos
+3	Modelos de página
+4	Personaliza linhas, quadrados e cores
+5	Usar também na nota rápida
+6	A nota rápida vai usar este formato e esta folha
+7	Ocultar palavra-passe
+8	Mostrar palavra-passe

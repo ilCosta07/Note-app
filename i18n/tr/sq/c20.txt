@@ -1,0 +1,9 @@
+0	Shënim i ri me dorë
+1	Më pak formate
+2	Më shumë formate
+3	Modele faqesh
+4	Personalizo vijat, katrorët dhe ngjyrat
+5	Përdore edhe për shënimin e shpejtë
+6	Shënimi i shpejtë do të përdorë këtë format dhe këtë fletë
+7	Fshih fjalëkalimin
+8	Shfaq fjalëkalimin

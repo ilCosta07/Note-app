@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { $t } from '../i18n';
 
 // ---- building blocks: every setting looks the same ----
@@ -42,3 +42,17 @@ export function More({ label = $t("Altre opzioni"), children }: { label?: string
   );
 }
 
+
+/** A password box with the eye button to show or hide what was typed. */
+export function PasswordField({ className, wrapClass, ...rest }: React.InputHTMLAttributes<HTMLInputElement> & { wrapClass?: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <span className={'pw-field' + (wrapClass ? ' ' + wrapClass : '')}>
+      <input {...rest} className={className} type={show ? 'text' : 'password'} />
+      <button type="button" className="pw-eye" onClick={() => setShow(!show)} aria-pressed={show}
+        aria-label={show ? $t("Nascondi password") : $t("Mostra password")} title={show ? $t("Nascondi password") : $t("Mostra password")}>
+        {show ? <EyeOff size={20} /> : <Eye size={20} />}
+      </button>
+    </span>
+  );
+}

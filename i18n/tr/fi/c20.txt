@@ -1,0 +1,9 @@
+0	Uusi käsinkirjoitettu muistiinpano
+1	Vähemmän muotoja
+2	Lisää muotoja
+3	Sivumallit
+4	Mukauta viivat, ruudut ja värit
+5	Käytä myös pikamuistiinpanoon
+6	Pikamuistiinpano käyttää tätä muotoa ja tätä paperia
+7	Piilota salasana
+8	Näytä salasana

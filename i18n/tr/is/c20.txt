@@ -1,0 +1,9 @@
+0	Nýr handskrifaður minnispunktur
+1	Færri snið
+2	Fleiri snið
+3	Síðusniðmát
+4	Sérsníddu línur, rúður og liti
+5	Nota líka fyrir fljótlegan minnispunkt
+6	Fljótlegur minnispunktur notar þetta snið og þessa örk
+7	Fela lykilorð
+8	Sýna lykilorð

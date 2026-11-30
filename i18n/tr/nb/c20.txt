@@ -1,0 +1,9 @@
+0	Nytt håndskrevet notat
+1	Færre formater
+2	Flere formater
+3	Sidemaler
+4	Tilpass linjer, ruter og farger
+5	Bruk også for hurtignotat
+6	Hurtignotatet bruker dette formatet og dette arket
+7	Skjul passord
+8	Vis passord

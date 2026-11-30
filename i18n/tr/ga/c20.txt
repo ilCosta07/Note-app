@@ -1,0 +1,9 @@
+0	Nóta nua lámhscríofa
+1	Níos lú formáidí
+2	Tuilleadh formáidí
+3	Teimpléid leathanaigh
+4	Saincheap línte, cearnóga agus dathanna
+5	Úsáid don nóta tapa freisin
+6	Úsáidfidh an nóta tapa an fhormáid agus an leathán seo
+7	Folaigh an pasfhocal
+8	Taispeáin an pasfhocal

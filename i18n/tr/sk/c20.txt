@@ -1,0 +1,9 @@
+0	Nová ručne písaná poznámka
+1	Menej formátov
+2	Ďalšie formáty
+3	Šablóny strán
+4	Prispôsob linky, štvorčeky a farby
+5	Použiť aj pre rýchlu poznámku
+6	Rýchla poznámka použije tento formát a tento list
+7	Skryť heslo
+8	Zobraziť heslo

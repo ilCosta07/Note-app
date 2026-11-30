@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Delete } from 'lucide-react';
 import type { SecretKind } from '../secure';
 import { $t } from '../i18n';
+import { PasswordField } from './ui';
 
 /** Enter a PIN (keypad), a password, or a pattern (3×3 dots). Calls onDone with the secret. */
 export default function SecretInput({ kind, onDone, error, busy }: { kind: SecretKind; onDone: (s: string) => void; error?: string; busy?: boolean }) {
@@ -31,7 +32,7 @@ function Password({ onDone, error, busy }: { onDone: (s: string) => void; error?
   const [pw, setPw] = useState('');
   return (
     <form className="secret" onSubmit={(e) => { e.preventDefault(); if (pw.length >= 4) { onDone(pw); setPw(''); } }}>
-      <input className="secret-pw" type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder={$t("Password")} autoComplete="off" />
+      <PasswordField wrapClass="secret-pw-wrap" className="secret-pw" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} placeholder={$t("Password")} autoComplete="off" />
       {error && <p className="secret-error">{error}</p>}
       <button className="btn primary" disabled={pw.length < 4 || busy}>{$t("OK")}</button>
     </form>

@@ -197,32 +197,44 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    let start = 0, max = 0, moved = false, sx = 0, sy = 0, lastTap = 0;
+    let start = 0, max = 0, moved = false, sx = 0, sy = 0, lastTap = 0, lx = 0, ly = 0, palm = false, lastPen = -1e9;
+    // Palm rejection: while writing, the hand rests on the screen and lifts again. Those touches are
+    // ignored when the pen was used or hovering in the last second, or when the contact is large (a palm).
+    const onPen = (e: PointerEvent) => { if (e.pointerType === 'pen') lastPen = performance.now(); };
+    const big = (t: Touch) => Math.max(t.radiusX || 0, t.radiusY || 0) > 22;
     const onStart = (e: TouchEvent) => {
       if (!(e.target as Element).closest?.('.ink-pages')) return;
-      if (e.touches.length === 1 || !start) { start = performance.now(); max = 0; moved = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+      if (e.touches.length === 1 || !start) { start = performance.now(); max = 0; moved = false; palm = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
       max = Math.max(max, e.touches.length);
+      for (const t of Array.from(e.touches)) if (big(t)) palm = true;
     };
-    const onMove = (e: TouchEvent) => { if (start && Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true; };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true;
+      for (const t of Array.from(e.touches)) if (big(t)) palm = true;
+    };
     const onEnd = (e: TouchEvent) => {
       if (!start || e.touches.length > 0) return;
-      const quick = performance.now() - start < 300 && !moved;
+      const now = performance.now();
+      const quick = now - start < 250 && !moved && !palm && now - lastPen > 1000;
       const n = max;
       start = 0;
-      if (!quick) return;
+      if (!quick) { lastTap = 0; return; }
       const g = getGestures();
       if (n === 2) gestureRun.current(g.two);
       else if (n === 3) gestureRun.current(g.three);
       else if (n === 1 && !getTools().fingerDraws) {
-        // Double tap with one finger (only when the finger does not draw).
-        const now = performance.now();
-        if (now - lastTap < 320) { lastTap = 0; gestureRun.current(g.double); } else lastTap = now;
+        // Double tap with one finger (only when the finger does not draw): two short taps, close in time and place.
+        if (lastTap && now - lastTap < 300 && Math.hypot(sx - lx, sy - ly) < 40) { lastTap = 0; gestureRun.current(g.double); }
+        else { lastTap = now; lx = sx; ly = sy; }
       }
     };
+    addEventListener('pointerdown', onPen, true);
+    addEventListener('pointermove', onPen, true);
     el.addEventListener('touchstart', onStart, { passive: true });
     el.addEventListener('touchmove', onMove, { passive: true });
     el.addEventListener('touchend', onEnd);
-    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); };
+    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); removeEventListener('pointerdown', onPen, true); removeEventListener('pointermove', onPen, true); };
   }, [hasNoteG]);
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
   const [grid, setGrid] = useState(false);
@@ -269,6 +281,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       g = { d: dist(e.touches), z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
         sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top };
       zoomGate.busy = true;
+      dispatchEvent(new Event('ink-pinch'));
       inner.style.transformOrigin = '0 0';
       // Only while the fingers move: keeping this on all the time made huge zoomed pages run out of graphics memory.
       inner.style.willChange = 'transform';

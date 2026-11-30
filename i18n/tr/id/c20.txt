@@ -1,0 +1,9 @@
+0	Catatan tulisan tangan baru
+1	Lebih sedikit format
+2	Format lainnya
+3	Templat halaman
+4	Sesuaikan garis, kotak, dan warna
+5	Gunakan juga untuk Catatan cepat
+6	Catatan cepat akan memakai format dan kertas ini
+7	Sembunyikan kata sandi
+8	Tampilkan kata sandi

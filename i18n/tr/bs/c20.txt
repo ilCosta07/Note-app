@@ -1,0 +1,9 @@
+0	Nova bilješka rukom
+1	Manje formata
+2	Više formata
+3	Šabloni stranica
+4	Prilagodi linije, kvadratiće i boje
+5	Koristi i za brzu bilješku
+6	Brza bilješka će koristiti ovaj format i ovaj list
+7	Sakrij lozinku
+8	Prikaži lozinku

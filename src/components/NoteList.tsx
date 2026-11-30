@@ -1,11 +1,11 @@
+import NewSheet from './NewSheet';
 import { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, SlidersHorizontal, Trash2 } from 'lucide-react';
-import { getDefaultSheet, PAGE_FORMATS, PAPER_PRESETS, paperLabel, paperStyle, type PaperSpec } from '../paper';
-import { SheetEditor } from './PaperEditor';
+import { Home, LayoutGrid, List, Type, Zap, Timer as TimerIcon, CalendarDays, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, LayoutTemplate, ListChecks, Lock, PenLine, Pin, Plus, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
 import { TEMPLATES } from '../templates';
 import InkThumb from './InkThumb';
@@ -100,7 +100,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     return () => io.disconnect();
   }, [shown, notes.length > shown]);
 
-  const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template' | 'custom'>('closed');
+  const [menu, setMenu] = useState<'closed' | 'main' | 'new' | 'paper' | 'template'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
   const newFolder = async () => {
     setMenu('closed');
@@ -108,7 +108,6 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     if (!name) return;
     saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
   };
-  const [custom, setCustom] = useState(getDefaultSheet());
 
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
     setMenu('closed');
@@ -150,7 +149,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
 
   return (
     <div className="screen">
-      <header className="bar">
+      <header className="bar list-bar">
         {secure && !trash ? (
           <>
             <button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
@@ -263,7 +262,10 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       </div>
       </div>
 
-      {!trash && menu !== 'closed' && (
+      {menu === 'paper' && (
+        <NewSheet onClose={() => setMenu('new')} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
+      )}
+      {!trash && menu !== 'closed' && menu !== 'paper' && (
         <div className="fab-backdrop" onClick={() => setMenu('closed')}>
           <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
             {menu === 'main' && (
@@ -282,21 +284,6 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => setMenu('template')}><LayoutTemplate size={20} /><span className="mi">{$t("Da modello")}<small>{$t("Lista della spesa, diario, lezione…")}</small></span></button>
                 <button onClick={async () => { const y = Number(await ask($t("Anno dell'agenda"), String(new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0)), { numeric: true })); if (y > 1900 && y < 2200) create('text', undefined, createAgenda(y)); }}><CalendarDays size={20} /><span className="mi">{$t("Agenda")}<small>{$t("Anno, mesi e settimane collegati")}</small></span></button>
               </>
-            )}
-            {menu === 'paper' && (
-              <>
-                <p className="menu-title">{$t("Scegli il foglio")}</p>
-                {PAPER_PRESETS.map((p) => (
-                  <button key={p.label} onClick={() => create('ink', p.spec)}><span className="paper-sample" style={paperStyle(p.spec, 0.2)} /><span className="mi">{p.label}</span></button>
-                ))}
-                <button onClick={() => setMenu('custom')}><SlidersHorizontal size={20} /><span className="mi">{$t("Personalizza…")}</span></button>
-              </>
-            )}
-            {menu === 'custom' && (
-              <div className="custom-paper">
-                <SheetEditor paper={custom.paper} format={custom.format} landscape={custom.landscape} custom={custom.custom} onChange={(paper, format, landscape, c) => setCustom({ paper, format, landscape, custom: c })} />
-                <button className="btn primary" onClick={() => create('text', undefined, { ...newNote(), blocks: [newInkBlock(custom.paper, custom.format, custom.landscape, custom.custom)] })}>{$t("Crea nota")}</button>
-              </div>
             )}
             {menu === 'template' && (
               <>
@@ -361,5 +348,5 @@ const SYNC_LABEL = { off: '', syncing: $t("Sincronizzazione…"), ok: $t("Sincro
 function sheetLabel() {
   const d = getDefaultSheet();
   const f = PAGE_FORMATS.find((x) => x.id === d.format)!;
-  return `${f.id === 'custom' && d.custom ? `${d.custom.w}×${d.custom.h} mm` : f.label}${d.landscape ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`;
+  return `${f.id === 'custom' && d.custom ? `${d.custom.w}×${d.custom.h} mm` : f.label}${d.landscape ? ` · ${$t("Orizzontale")}` : ''} · ${paperLabel(d.paper)}`;
 }

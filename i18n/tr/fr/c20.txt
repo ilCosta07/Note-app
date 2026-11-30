@@ -1,0 +1,9 @@
+0	Nouvelle note manuscrite
+1	Moins de formats
+2	Plus de formats
+3	Modèles de page
+4	Personnalise lignes, carreaux et couleurs
+5	Utiliser aussi pour la note rapide
+6	La note rapide utilisera ce format et cette feuille
+7	Masquer le mot de passe
+8	Afficher le mot de passe

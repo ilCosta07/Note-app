@@ -1,0 +1,9 @@
+0	Nota nova a mà
+1	Menys formats
+2	Més formats
+3	Plantilles de pàgina
+4	Personalitza les ratlles, els quadres i els colors
+5	Fes-ho servir també per a la nota ràpida
+6	La nota ràpida farà servir aquest format i aquest full
+7	Amaga la contrasenya
+8	Mostra la contrasenya

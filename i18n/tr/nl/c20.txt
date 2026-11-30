@@ -1,0 +1,9 @@
+0	Nieuwe handgeschreven notitie
+1	Minder formaten
+2	Meer formaten
+3	Paginasjablonen
+4	Lijnen, ruitjes en kleuren aanpassen
+5	Ook gebruiken voor snelle notitie
+6	De snelle notitie gebruikt dit formaat en dit vel
+7	Wachtwoord verbergen
+8	Wachtwoord tonen

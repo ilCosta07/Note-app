@@ -1,0 +1,9 @@
+0	Notiță nouă de mână
+1	Mai puține formate
+2	Mai multe formate
+3	Șabloane de pagină
+4	Personalizează liniile, pătrățelele și culorile
+5	Folosește și pentru notița rapidă
+6	Notița rapidă va folosi acest format și această foaie
+7	Ascunde parola
+8	Arată parola

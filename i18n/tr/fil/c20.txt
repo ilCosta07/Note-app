@@ -1,0 +1,9 @@
+0	Bagong sulat-kamay na tala
+1	Mas kaunting format
+2	Iba pang format
+3	Mga template ng page
+4	I-customize ang mga guhit, kuwadrado at kulay
+5	Gamitin din para sa Mabilis na tala
+6	Gagamitin ng Mabilis na tala ang format at papel na ito
+7	Itago ang password
+8	Ipakita ang password
