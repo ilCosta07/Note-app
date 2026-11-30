@@ -1,0 +1,132 @@
+// Recording a lesson inside a note, with the writing synced to the audio.
+// While recording, every stroke written gets the moment it started (ms from the start of the recording):
+// tapping the writing later jumps the audio there, and while the audio plays the writing can appear
+// moment by moment (what was not written yet stays faded).
+import { useEffect, useState } from 'react';
+
+export interface Recording {
+  id: string;
+  /** Audio file in the note's files (hash). */
+  file: string;
+  mime: string;
+  /** When it was recorded (epoch ms) and how long it is (ms). */
+  start: number;
+  dur: number;
+  title?: string;
+}
+
+type Listener = () => void;
+const subs = new Set<Listener>();
+const tell = () => subs.forEach((f) => f());
+export function useRecorder() {
+  const [, set] = useState(0);
+  useEffect(() => { const f = () => set((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
+  return rec;
+}
+
+// ---- recording ----
+export const rec = {
+  id: '' as string,
+  state: 'idle' as 'idle' | 'recording' | 'paused',
+  startedAt: 0,
+  pausedAt: 0,
+  pausedTotal: 0,
+  /** Note the recording belongs to. */
+  noteId: '' as string,
+};
+let media: MediaRecorder | null = null;
+let stream: MediaStream | null = null;
+let chunks: Blob[] = [];
+let mime = '';
+
+/** Where we are in the recording now (ms), or null when not recording (paused counts as not recording). */
+export function recNow(): { rec: string; t: number } | null {
+  if (rec.state !== 'recording') return null;
+  return { rec: rec.id, t: Math.round(performance.now() - rec.startedAt - rec.pausedTotal) };
+}
+export const recElapsed = () => rec.state === 'idle' ? 0 : (rec.state === 'paused' ? rec.pausedAt : performance.now()) - rec.startedAt - rec.pausedTotal;
+
+const pickMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? '';
+
+export async function startRecording(noteId: string) {
+  if (rec.state !== 'idle') return;
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+  mime = pickMime();
+  media = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+  chunks = [];
+  media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  // A piece every few seconds: if the app is closed in the middle, what was recorded is not lost (see saveDraft).
+  media.start(4000);
+  rec.id = Math.random().toString(36).slice(2, 10);
+  rec.noteId = noteId;
+  rec.state = 'recording';
+  rec.startedAt = performance.now();
+  rec.pausedTotal = 0;
+  draftTimer = window.setInterval(() => void saveDraft(), 20000);
+  tell();
+}
+export function pauseRecording() {
+  if (rec.state !== 'recording' || !media) return;
+  media.pause(); rec.state = 'paused'; rec.pausedAt = performance.now(); tell();
+}
+export function resumeRecording() {
+  if (rec.state !== 'paused' || !media) return;
+  media.resume(); rec.pausedTotal += performance.now() - rec.pausedAt; rec.state = 'recording'; tell();
+}
+/** Stops and stores the audio; returns the recording to attach to the note. */
+export async function stopRecording(): Promise<Recording | null> {
+  if (rec.state === 'idle' || !media) return null;
+  const dur = recElapsed();
+  const m = media;
+  const done = new Promise<void>((res) => { m.onstop = () => res(); });
+  m.stop();
+  await done;
+  stream?.getTracks().forEach((t) => t.stop());
+  clearInterval(draftTimer);
+  const blob = new Blob(chunks, { type: mime || chunks[0]?.type || 'audio/webm' });
+  const { addFile } = await import('./files');
+  const file = await addFile(blob, blob.type);
+  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur) };
+  clearDraft();
+  media = null; stream = null; chunks = [];
+  rec.state = 'idle'; rec.id = ''; rec.noteId = '';
+  tell();
+  return r;
+}
+
+// ---- safety copy while recording (the app may be closed, the battery may run out) ----
+let draftTimer = 0;
+const DRAFT = 'recDraft';
+async function saveDraft() {
+  if (rec.state === 'idle' || !chunks.length) return;
+  try {
+    const { addFile } = await import('./files');
+    const blob = new Blob(chunks, { type: mime || 'audio/webm' });
+    const file = await addFile(blob, blob.type);
+    localStorage.setItem(DRAFT, JSON.stringify({ id: rec.id, note: rec.noteId, file, mime: blob.type, start: Date.now() - recElapsed(), dur: Math.round(recElapsed()) }));
+  } catch { /* best effort */ }
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT); } catch { /* ignore */ } }
+/** A recording interrupted by the app closing, to be added back to its note. */
+export function takeDraft(): (Recording & { note: string }) | null {
+  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d && rec.state === 'idle') { clearDraft(); return d; } } catch { /* ignore */ }
+  return null;
+}
+
+// ---- playback: the clock the pages follow ----
+export const play = {
+  rec: '' as string,
+  t: 0,
+  playing: false,
+  /** Fade what was not written yet at this moment. */
+  replay: false,
+  /** Scroll to what was being written. */
+  follow: true,
+};
+const clockSubs = new Set<Listener>();
+export const onClock = (f: Listener) => { clockSubs.add(f); return () => { clockSubs.delete(f); }; };
+export function setClock(p: Partial<typeof play>) { Object.assign(play, p); clockSubs.forEach((f) => f()); }
+/** Ask the player to jump to a moment of a recording (from the writing). */
+export const seekTo = (recId: string, t: number) => dispatchEvent(new CustomEvent('rec-seek', { detail: { rec: recId, t } }));
+
+export const fmtTime = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(x).padStart(2, '0')}`; };

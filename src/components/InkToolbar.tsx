@@ -1,3 +1,5 @@
+import { Mic } from 'lucide-react';
+import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
 import { SHAPE_GROUPS, shapeIconPath, shapeLabel, type ShapeId } from '../shapes';
@@ -77,6 +79,7 @@ const loadBar = () => { try { return localStorage.getItem('toolbarHidden') === '
  */
 export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
   const st = useTools();
+  const recState = useRecorder();
   const pc = currentCase(st);
   const tool = currentTool(st);
   // First handwritten note on this device: ask how the user writes (can be changed any time from the pen case).
@@ -154,6 +157,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: $t("Inserisci"), icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={19} />, on: recState.state !== 'idle', show: !!sheet,
+      run: () => { if (recState.state === 'idle') dispatchEvent(new Event('rec-start')); } },
     { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
     { id: 'ruler', label: $t("Righello"), icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
     { id: 'square', label: $t("Squadra"), icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },

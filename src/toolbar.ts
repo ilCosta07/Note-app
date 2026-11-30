@@ -24,6 +24,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
   ] },
   { name: $t("Inserisci"), tools: [
     { id: 'insert', label: $t("Inserisci"), short: $t("Inserisci"), group: '' },
+    { id: 'record', label: $t("Registra audio"), short: $t("Registra"), group: '' },
     { id: 'link', label: $t("Link"), short: $t("Link"), group: '' },
     { id: 'plane', label: $t("Piano cartesiano"), short: $t("Grafico"), group: '' },
     { id: 'signature', label: $t("Firma"), short: $t("Firma"), group: '' },
@@ -51,8 +52,8 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 // On a phone the bar is narrow: the page list and links wait in "Altro" there.
 const phone = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
 export const DEFAULT_BAR = phone
-  ? ['finger', 'undo', 'redo', 'zoom', 'insert', 'calc', 'textsel', 'search']
-  : ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'calc', 'link', 'textsel', 'search'];
+  ? ['finger', 'undo', 'redo', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search']
+  : ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {

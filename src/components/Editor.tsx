@@ -1,4 +1,6 @@
 import MarksList from './MarksList';
+import { Player, RecBar, useRecStart } from './RecPanel';
+import { takeDraft, type Recording } from '../recorder';
 import { openMarks } from '../marks';
 import RichText from './RichText';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -7,7 +9,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { AudioLines, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -51,6 +53,19 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
   const curPageInfo = useCurrentPage(inkId);
+  const [player, setPlayer] = useState(false);
+  const recoveredRef = useRef(false);
+  useRecStart(id);
+  // While the audio plays, the page follows the writing.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const el = mainRef.current; if (!el) return;
+      const sc = scrollerOf(el), dy = (e as CustomEvent<{ dy: number }>).detail.dy;
+      if (sc) sc.scrollBy({ top: dy, behavior: 'smooth' }); else window.scrollBy({ top: dy, behavior: 'smooth' });
+    };
+    addEventListener('rec-follow', f);
+    return () => removeEventListener('rec-follow', f);
+  }, []);
   const [activeInk, setActiveInk] = useState<string | null>(null);
   const [undo, setUndo] = useState<UndoEntry[]>([]);
   const [redo, setRedo] = useState<UndoEntry[]>([]);
@@ -391,6 +406,23 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const curRaw = inkBlocks.find((b) => b.id === activeInk) ?? inkBlocks[0];
   const currentInk = curRaw && normInk(curRaw);
   const curPage = curPageInfo.page;
+  const recs: Recording[] = inkBlocks.flatMap((b) => b.audio ?? []);
+  const addRec = (r: Recording) => update((n) => {
+    const first = n.blocks.find((b) => b.type === 'ink');
+    if (!first) return {};
+    return { blocks: n.blocks.map((b) => (b.id !== first.id || b.type !== 'ink' ? b : { ...b, audio: [...(b.audio ?? []).filter((x) => x.id !== r.id), r] })) };
+  });
+  const delRec = (rid: string) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((x) => x.id === rid) ? b : { ...b, audio: b.audio.filter((x) => x.id !== rid) })) }));
+  // A recording cut short by the app closing: it is put back in its note.
+  if (!recoveredRef.current) {
+    recoveredRef.current = true;
+    const d = takeDraft();
+    if (d) {
+      const { note: nid, ...r } = d;
+      if (nid === note.id) queueMicrotask(() => addRec(r));
+      else db.notes.get(nid).then(async (n) => { if (!n) return; const o = await openNote(n); const first = o.blocks.find((b) => b.type === 'ink'); if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); } });
+    }
+  }
 
   const toTrash = async () => {
     flush();
@@ -436,6 +468,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
             {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
             {!(currentInk && !side) && <button onClick={() => { setPanel('none'); setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>}
@@ -538,6 +571,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
+      <RecBar onSaved={(r) => { addRec(r); setPlayer(true); }} />
+      {player && recs.length > 0 && <Player recs={recs} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
       {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}

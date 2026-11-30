@@ -42,6 +42,8 @@ export type InkBlock = {
   id: string; type: 'ink'; paper: PaperSpec; format: PageFormat; landscape?: boolean; pages: InkPage[];
   /** Size in mm for the 'custom' format. */ custom?: { w: number; h: number };
   layers?: Layer[]; activeLayer?: string;
+  /** Audio recorded in the note; strokes written meanwhile point to it (Stroke.rec / Stroke.t). */
+  audio?: import('./recorder').Recording[];
   /** Older notes: a single sheet. */ strokes?: Stroke[]; height?: number;
 };
 

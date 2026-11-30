@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
 import { $t, decSep } from './i18n';
+import { play } from './recorder';
 
 /** All ink is stored in "page units": the page is always PAGE_W wide, whatever the screen,
  *  so strokes line up identically on phone, tablet and computer. */
@@ -34,6 +35,9 @@ export interface Stroke {
   dash?: LineType;
   /** Exact dash and gap lengths (page units), e.g. from a row of hand-drawn dashes tidied up. */
   dashPat?: number[];
+  /** Written while recording: which recording, and when (ms from its start). */
+  rec?: string;
+  t?: number;
 }
 export type LineType = boolean | 'long' | 'dot' | 'dashdot';
 /** Dash pattern for a line of width w. */
@@ -278,6 +282,8 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
   ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : 1) * layerAlpha * (s.opacity ?? 1);
+  // Replaying a recording: what was not written yet at this moment stays faded.
+  if (play.replay && play.rec && s.rec === play.rec && (s.t ?? 0) > play.t) ctx.globalAlpha *= 0.12;
   // Pencil: graphite grain instead of flat ink, darker where you press harder.
   if (s.tool === 'pencil') {
     ctx.strokeStyle = ctx.fillStyle = graphite(inkColor(s.color));

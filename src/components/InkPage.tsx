@@ -31,6 +31,7 @@ import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
 import { $t } from '../i18n';
+import { onClock, play, recNow, seekTo } from '../recorder';
 
 interface Props {
   page: InkPageT;
@@ -297,6 +298,26 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
 
   const layersKey = JSON.stringify(layers);
   useLayoutEffect(() => { update(true); }, [page.strokes, width, height, scale, auto, layersKey]);
+  // Playing a recording: redraw only when what is "already written" changes, and follow the writing.
+  useEffect(() => {
+    let last = '';
+    let followed: Stroke | null = null;
+    return onClock(() => {
+      const strokes = props.current.page.strokes;
+      if (!strokes.some((s) => s.rec)) { if (last) { last = ''; render(); } return; }
+      let n = 0, cur: Stroke | null = null;
+      for (const s of strokes) if (s.rec === play.rec && (s.t ?? 0) <= play.t) { n++; if (!cur || (s.t ?? 0) > (cur.t ?? 0)) cur = s; }
+      const key = play.replay && play.rec ? `${play.rec}:${n}` : '';
+      if (key !== last) { last = key; render(); }
+      // Follow: what is being written now stays in view.
+      if (play.follow && play.playing && cur && cur !== followed && sheet.current) {
+        followed = cur;
+        const b = strokeBox(cur), sc = props.current.scale, r = sheet.current.getBoundingClientRect();
+        const y = r.top + ((b[1] + b[3]) / 2) * sc;
+        if (y < 80 || y > innerHeight - 80) dispatchEvent(new CustomEvent('rec-follow', { detail: { dy: y - innerHeight / 2 } }));
+      }
+    });
+  }, []);
   useEffect(() => {
     let raf = 0;
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
@@ -531,6 +552,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const st = getTools();
     const pdfSel = textSelOn() && !!props.current.page.bg;
     if (e.pointerType === 'pen') notePenSeen();
+    else if (e.pointerType === 'touch' && e.isPrimary && st.fingerDraws && play.rec && onRecorded(e)) {
+      // Player open and the finger lands on recorded writing: a tap there jumps the audio, it does not draw.
+      fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+      return;
+    }
     else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) {
       if (e.isPrimary) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
       return;
@@ -585,7 +611,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     } else {
       const stroke: Stroke = {
         tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.kind === 'highlighter' && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
-        pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
+        pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
       };
       // Near the ruler, the line follows its edge.
       const edge = rulerEdge(e.clientX, e.clientY);
@@ -718,7 +744,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const base: Stroke = {
       tool: 'pen', color: tool.color, size: Math.round(toolUnits(tool, props.current.scale) * 1000) / 1000, pressure: false, pts: [],
       ...(tool.opacity && tool.opacity < 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: true } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
-      ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}),
+      ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
     };
     return makeShape(id, poly[0], b, { ...base, head: tool.head });
   };
@@ -739,6 +765,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ctx.setLineDash([]); ctx.fillStyle = 'rgba(31,111,235,0.25)';
       ctx.beginPath(); ctx.arc(poly[0][0], poly[0][1], 7 / sc, 0, Math.PI * 2); ctx.fill();
     }
+  };
+
+  // ---- tap the writing done while recording (with the player open): the audio jumps to that moment ----
+  const recordedAt = (e: React.PointerEvent) => {
+    const { x, y } = toPage(e);
+    const r = 12 / props.current.scale;
+    return [...props.current.page.strokes].reverse().find((s) => s.rec === play.rec && strokeHit(s, x, y, r));
+  };
+  const onRecorded = (e: React.PointerEvent) => !!recordedAt(e);
+  const audioTap = (e: React.PointerEvent) => {
+    if (!play.rec) return false;
+    const hit = recordedAt(e);
+    if (!hit) return false;
+    seekTo(hit.rec!, Math.max(0, (hit.t ?? 0) - 1500));
+    return true;
   };
 
   // ---- circle with the pen, tap it with a finger: what is inside gets selected (like with the lasso) ----
@@ -881,7 +922,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const ft = fingerTap.current;
     if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) circleTap(e);
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) circleTap(e); }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
