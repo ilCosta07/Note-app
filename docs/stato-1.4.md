@@ -14,5 +14,16 @@ Promemoria per riprendere se il lavoro si interrompe (limite di utilizzo, riavvi
 3. Controllo finale lingue: tutto tradotto, pacchetti leggeri, nessun testo che esce dai tasti.
 4. Aggiornare docs/lingue-avanzamento.md e scrivere il changelog 1.4. Non pubblicare senza "pubblica".
 
+## Fatto durante i test (30/11)
+- Telefono: barra strumenti dentro lo schermo; pannello Pagine sopra la nota; spazio in fondo alle note per il portapenne.
+- Testi che vanno a capo invece di essere tagliati (caratteri, penne, riquadri strumenti, barra laterale, suggerimenti).
+- GRAVE corretto: impostazioni vuote nelle lingue diverse dall'italiano.
+- Lingue da destra a sinistra: allineamento del testo e frecce corretti.
+- Numeri decimali col separatore della lingua.
+- Pacchetti lingua compatti (5,2 → 3,0 MB); avvio più leggero (PDF, esportazione, colori codice a richiesta).
+- Robustezza: note danneggiate non bloccano l'app; schermata di recupero.
+- Suite funzionali: full.cjs (56 OK) e func14.cjs (42 OK) nella cartella temporanea di lavoro.
+- In corso: scansione completa 54 lingue × telefono/tablet/PC (isall2).
+
 ## Registro interruzioni
 - 2026-11-30: riavvio del processo e limite di utilizzo raggiunto, ripreso dal punto 1.
