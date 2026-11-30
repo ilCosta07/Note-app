@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { apply, boxOf, identity, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type Xf } from '../geometry';
+import { apply, boxOf, dragLocked, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
 import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
@@ -183,11 +183,18 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
       const rx = Math.abs(d[0] - o[0]) / 2, ry = Math.abs(d[1] - o[1]) / 2;
       return { ...sh, v: [[c[0] - rx, c[1] - ry], [c[0] + rx, c[1] + ry]] };
     }
+    if (closed && sh.lock) return dragLocked(sh, i, p);
     const v = sh.v.map((q) => [...q] as Pt);
     v[i] = p;
     if (closed && i === 0) v[v.length - 1] = p;
     return { ...sh, v };
   };
+  // Kind of figure kept while dragging corners: triangles and quadrilaterals.
+  const nCorners = closed ? sh.v.length - 1 : 0;
+  const locks: { id: ShapeLock | undefined; label: string }[] = nCorners === 3
+    ? [{ id: undefined, label: $t("Libero") }, { id: 'right', label: $t("Rettangolo") }, { id: 'iso', label: $t("Isoscele") }, { id: 'equi', label: $t("Equilatero") }]
+    : nCorners === 4 ? [{ id: undefined, label: $t("Libero") }, { id: 'rect', label: $t("Rettangolo") }, { id: 'square', label: $t("Quadrato") }] : [];
+  const setLock = (l: ShapeLock | undefined) => { const n = lockShape(sh, l); setSh(n); onCommit(withShape(n)); };
   const mm = (u: number) => (u * 210) / 800;
   const unit = (mmv: number) => (mmv * 800) / 210;
   const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
@@ -279,7 +286,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
       {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       {closed && !turn && handles.map((p, i) => (
-        <button key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }} onClick={() => void setAngle(i)} title={$t("Scrivi l’ampiezza esatta")}>{vertexAngle(sh.v, i).toFixed(0)}°</button>
+        <button key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }} disabled={!!sh.lock} onClick={() => void setAngle(i)} title={sh.lock ? '' : $t("Scrivi l’ampiezza esatta")}>{vertexAngle(sh.v, i).toFixed(0)}°</button>
       ))}
       {sh.kind === 'line' && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
       {!isEllipse && sh.v.slice(0, -1).map((p, i) => {
@@ -290,6 +297,11 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
       ); })()}
       <div className="shape-tools" style={{ left: mid * scale, top: bottom * scale + 22 }}>
+        {locks.length > 0 && (
+          <span className="shape-locks" role="group" aria-label={$t("Tipo di figura")}>
+            {locks.map((l) => <button key={l.label} className={sh.lock === l.id ? 'on' : ''} aria-pressed={sh.lock === l.id} onClick={() => setLock(l.id)}>{l.label}</button>)}
+          </span>
+        )}
         <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
         <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando si aggancia all’orizzontale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
         {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}

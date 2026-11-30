@@ -1200,3 +1200,6 @@ button.shape-label { border: 0; pointer-events: auto; cursor: pointer; font: inh
 .line-types { display: flex; flex-wrap: wrap; gap: 6px; }
 .line-types button { height: 34px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; }
 .line-types button.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.shape-locks { display: inline-flex; gap: 2px; padding-right: 4px; margin-right: 2px; border-right: 1px solid var(--border); }
+.shape-tools { flex-wrap: wrap; justify-content: center; max-width: min(92vw, 560px); white-space: normal; }
+button.shape-label:disabled { cursor: default; }

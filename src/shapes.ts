@@ -84,7 +84,7 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const { head: _head, ...plain } = base;
   const st = (sh: Shape, pts: number[], extra: Partial<Stroke> = {}): Stroke => ({ ...plain, pressure: false, shape: sh, pts, ...extra });
   // Figures start upright (rot 0): turning them later shows how far they are from the page's horizontal.
-  const poly = (v: Pt[]): Stroke => { const c = [...v, v[0]]; return st({ kind: 'polygon', v: c, rot: 0 }, along(c)); };
+  const poly = (v: Pt[], lock?: Shape['lock'], k?: number): Stroke => { const c = [...v, v[0]]; return st({ kind: 'polygon', v: c, rot: 0, ...(lock ? { lock, k } : {}) }, along(c)); };
   // A filled arrow head: a small solid triangle of its own.
   const solidHead = (h: Pt[]): Stroke => st({ kind: 'path', v: [] }, along([h[0], h[1], h[2], h[0]]), { fill: 'solid', dash: undefined, shape: { kind: 'polygon', v: [h[0], h[1], h[2], h[0]] } });
   const filled = base.head === 'filled';
@@ -96,10 +96,10 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       const hb = head(a, b, base.size), ha = head(b, a, base.size);
       return filled ? [path([a, b]), solidHead(hb), solidHead(ha)] : [path([ha[0], a, ha[2], a, b, hb[0], b, hb[2]])];
     }
-    case 'rect': return [poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])];
+    case 'rect': return [poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], Math.abs(w - h) < 0.5 ? 'square' : 'rect', 0)];
     case 'ellipse': { const sh: Shape = { kind: 'ellipse', v: [[x0, y0], [x1, y1]] }; return [st(sh, along(arc(cx, cy, w / 2, h / 2, 0, Math.PI * 2, 72)))]; }
-    case 'triangle': return [poly([[cx, y0], [x1, y1], [x0, y1]])];
-    case 'rtriangle': return [poly([[x0, y0], [x1, y1], [x0, y1]])];
+    case 'triangle': return [poly([[cx, y0], [x1, y1], [x0, y1]], 'iso', 0)];
+    case 'rtriangle': return [poly([[x0, y0], [x1, y1], [x0, y1]], 'right', 2)];
     case 'rhombus': return [poly([[cx, y0], [x1, cy], [cx, y1], [x0, cy]])];
     case 'parallelogram': { const d = w * 0.25; return [poly([[x0 + d, y0], [x1, y0], [x1 - d, y1], [x0, y1]])]; }
     case 'trapezoid': { const d = w * 0.22; return [poly([[x0 + d, y0], [x1 - d, y0], [x1, y1], [x0, y1]])]; }

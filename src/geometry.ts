@@ -125,6 +125,92 @@ export interface Shape {
   kind: ShapeKind; v: Pt[];
   /** Turn from the shape's natural position, in radians. Ellipses keep v unturned around their centre and are drawn turned by rot. */
   rot?: number;
+  /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square'. */
+  lock?: ShapeLock;
+  k?: number;
+}
+export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square';
+
+// ---- locked shapes: the corners move, the kind of figure stays ----
+const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
+const add2 = (a: Pt, b: Pt): Pt => [a[0] + b[0], a[1] + b[1]];
+const mul = (a: Pt, k: number): Pt => [a[0] * k, a[1] * k];
+const len2 = (a: Pt) => Math.hypot(a[0], a[1]);
+const turn = (a: Pt, t: number): Pt => [a[0] * Math.cos(t) - a[1] * Math.sin(t), a[0] * Math.sin(t) + a[1] * Math.cos(t)];
+const cross = (a: Pt, b: Pt) => a[0] * b[1] - a[1] * b[0];
+const corners = (sh: Shape) => sh.v.slice(0, -1).map((p) => [p[0], p[1]] as Pt);
+const close = (c: Pt[]): Pt[] => [...c, c[0]];
+
+/** Which corner is the special one when a lock is chosen: the right angle, or the apex of the most equal sides. */
+function pickCorner(c: Pt[], lock: ShapeLock): number {
+  if (lock === 'right') {
+    let best = 0, d = Infinity;
+    c.forEach((_, i) => { const a = sub(c[(i + 2) % 3], c[i]), b = sub(c[(i + 1) % 3], c[i]); const x = Math.abs(Math.abs(Math.atan2(cross(a, b), a[0] * b[0] + a[1] * b[1])) - Math.PI / 2); if (x < d) { d = x; best = i; } });
+    return best;
+  }
+  let best = 0, d = Infinity;
+  c.forEach((_, i) => { const x = Math.abs(len2(sub(c[(i + 1) % 3], c[i])) - len2(sub(c[(i + 2) % 3], c[i]))); if (x < d) { d = x; best = i; } });
+  return best;
+}
+
+/** The figure made exactly of its kind (right, isosceles, equilateral, rectangle, square), changing as little as possible. */
+export function lockShape(sh: Shape, lock: ShapeLock | undefined): Shape {
+  if (!lock || sh.kind !== 'polygon') return { ...sh, lock: undefined, k: undefined };
+  const c = corners(sh);
+  if (c.length === 3 && (lock === 'right' || lock === 'iso' || lock === 'equi')) {
+    const k = lock === 'equi' ? 0 : pickCorner(c, lock);
+    return dragLocked({ ...sh, lock, k }, (k + 1) % 3, c[(k + 1) % 3]);
+  }
+  if (c.length === 4 && (lock === 'rect' || lock === 'square')) return dragLocked({ ...sh, lock, k: 0 }, 2, c[2]);
+  return sh;
+}
+
+/** Corner i dragged to p, keeping the shape's lock. */
+export function dragLocked(sh: Shape, i: number, p: Pt): Shape {
+  const c = corners(sh), n = c.length, k = sh.k ?? 0;
+  if (n === 3 && sh.lock === 'equi') {
+    // The corner before stays; the dragged one follows the pen; the third makes all sides equal (same side as before).
+    const a = c[(i + 2) % 3], s0 = Math.sign(cross(sub(c[i], a), sub(c[(i + 1) % 3], a))) || 1;
+    c[i] = p; c[(i + 1) % 3] = add2(a, turn(sub(p, a), s0 * Math.PI / 3));
+  } else if (n === 3 && sh.lock === 'iso') {
+    const b1 = (k + 1) % 3, b2 = (k + 2) % 3;
+    const mid = (q: Pt[]) => mul(add2(q[b1], q[b2]), 0.5);
+    const m0 = mid(c), base0 = sub(c[b2], c[b1]), nrm0: Pt = [-base0[1] / (len2(base0) || 1), base0[0] / (len2(base0) || 1)];
+    const h = (c[k][0] - m0[0]) * nrm0[0] + (c[k][1] - m0[1]) * nrm0[1];
+    if (i === k) {
+      // The apex slides along the axis of the base.
+      const t = (p[0] - m0[0]) * nrm0[0] + (p[1] - m0[1]) * nrm0[1];
+      c[k] = add2(m0, mul(nrm0, t));
+    } else {
+      c[i] = p;
+      const m = mid(c), base = sub(c[b2], c[b1]), L = len2(base) || 1;
+      c[k] = add2(m, mul([-base[1] / L, base[0] / L], h));
+    }
+  } else if (n === 3 && sh.lock === 'right') {
+    const r = k;
+    if (i === r) { const d = sub(p, c[r]); for (let j = 0; j < 3; j++) c[j] = add2(c[j], d); }
+    else {
+      // One leg follows the pen; the other turns with it and keeps its length, so the corner stays at 90°.
+      const o = i === (r + 1) % 3 ? (r + 2) % 3 : (r + 1) % 3;
+      const legO = len2(sub(c[o], c[r])), s0 = Math.sign(cross(sub(c[i], c[r]), sub(c[o], c[r]))) || 1;
+      c[i] = p;
+      const u = sub(p, c[r]), L = len2(u) || 1;
+      c[o] = add2(c[r], mul(turn(mul(u, 1 / L), s0 * Math.PI / 2), legO));
+    }
+  } else if (n === 4 && (sh.lock === 'rect' || sh.lock === 'square')) {
+    // The opposite corner stays; the sides keep the figure's direction.
+    const o = c[(i + 2) % 4], t = Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]);
+    let d = turn(sub(p, o), -t);
+    if (sh.lock === 'square') { const m = Math.max(Math.abs(d[0]), Math.abs(d[1])); d = [Math.sign(d[0] || 1) * m, Math.sign(d[1] || 1) * m]; }
+    const cand: Pt[] = [add2(o, turn([d[0], 0], t)), add2(o, turn([0, d[1]], t))];
+    const pi = add2(o, turn(d, t));
+    const next = (i + 1) % 4, prev = (i + 3) % 4;
+    const swap = len2(sub(cand[0], c[next])) + len2(sub(cand[1], c[prev])) > len2(sub(cand[1], c[next])) + len2(sub(cand[0], c[prev]));
+    c[i] = pi; c[next] = swap ? cand[1] : cand[0]; c[prev] = swap ? cand[0] : cand[1];
+  } else {
+    c[i] = p;
+  }
+  return { ...sh, v: close(c) };
 }
 
 /** Recognise a hand-drawn line, triangle, rectangle/quadrilateral, polygon or ellipse. */
