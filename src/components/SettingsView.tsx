@@ -29,7 +29,7 @@ import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type
 import { $t, $tx, locale } from '../i18n';
 
 const SECTIONS = [
-  { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
+  { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
   { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: $t("Penna o dito, tasto S Pen, lazo, nota rapida, firma"), icon: <PenLine size={20} /> },
   { id: 'toolbar', group: 'Personalizza', label: $t("Barra strumenti"), hint: $t("Quali strumenti mostrare e dove"), icon: <SlidersHorizontal size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
