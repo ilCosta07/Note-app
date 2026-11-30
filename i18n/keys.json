@@ -3444,6 +3444,10 @@
   "f": "components/SettingsView.tsx"
  },
  {
+  "k": "Se il link apre una pagina che non si carica, va bene lo stesso: l’account è già confermato.",
+  "f": "components/SettingsView.tsx"
+ },
+ {
   "k": "Crea account",
   "f": "components/SettingsView.tsx"
  },

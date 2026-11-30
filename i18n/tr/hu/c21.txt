@@ -68,3 +68,4 @@
 67	Beszúrás a jegyzetbe
 68	Másolás (LaTeX)
 69	Az eszköztárról vagy a jegyzet ⋯ menüjéből: írd be a feladatot, válaszd ki, mit tegyen (megoldás, deriválás, integrálás, határértékek, függvényvizsgálat, grafikonok, mátrixok, kémiai reakciók), és megkapod a pontos eredményt. Internet nélkül is működik; az eredmény és a grafikon egy koppintással a jegyzetbe kerül.
+70	Ha a link olyan oldalt nyit meg, amely nem töltődik be, nem baj: a fiók már meg van erősítve.

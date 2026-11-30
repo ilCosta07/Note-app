@@ -68,3 +68,4 @@
 67	Vložiť do poznámky
 68	Kopírovať (LaTeX)
 69	Z panela nástrojov alebo z ponuky ⋯ poznámky: napíš príklad, vyber, čo urobiť (vyriešiť, derivovať, integrovať, limity, priebeh funkcie, grafy, matice, chemické reakcie), a získaj presný výsledok. Funguje bez internetu; výsledok aj graf vložíš do poznámky jedným ťuknutím.
+70	Ak odkaz otvorí stránku, ktorá sa nenačíta, nevadí to: účet je už potvrdený.

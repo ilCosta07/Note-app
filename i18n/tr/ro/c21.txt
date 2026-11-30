@@ -68,3 +68,4 @@
 67	Inserează în notiță
 68	Copiază (LaTeX)
 69	Din bara de instrumente sau din meniul ⋯ al notiței: scrie exercițiul, alege ce să faci (rezolvare, derivare, integrare, limite, studiul funcției, grafice, matrice, reacții chimice) și obține rezultatul exact. Funcționează fără internet; rezultatul și graficul ajung în notiță cu o atingere.
+70	Dacă linkul deschide o pagină care nu se încarcă, nu e nicio problemă: contul este deja confirmat.

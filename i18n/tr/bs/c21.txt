@@ -68,3 +68,4 @@
 67	Umetni u bilješku
 68	Kopiraj (LaTeX)
 69	Iz trake alata ili menija ⋯ bilješke: napiši zadatak, odaberi šta uraditi (riješiti, derivirati, integrisati, limesi, ispitivanje funkcije, grafovi, matrice, hemijske reakcije) i dobij tačan rezultat. Radi bez interneta; rezultat i graf jednim dodirom idu u bilješku.
+70	Ako link otvori stranicu koja se ne učitava, nema veze: račun je već potvrđen.

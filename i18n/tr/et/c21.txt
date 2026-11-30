@@ -68,3 +68,4 @@
 67	Lisa märkmesse
 68	Kopeeri (LaTeX)
 69	Tööriistaribalt või märkme ⋯-menüüst: kirjuta ülesanne, vali, mida teha (lahendada, tuletada, integreerida, piirväärtused, funktsiooni uurimine, graafikud, maatriksid, keemilised reaktsioonid), ja saa täpne tulemus. Töötab ilma internetita; tulemus ja graafik lähevad märkmesse ühe puudutusega.
+70	Kui link avab lehe, mis ei laadi, pole hullu: konto on juba kinnitatud.

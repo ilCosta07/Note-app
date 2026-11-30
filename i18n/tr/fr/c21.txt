@@ -68,3 +68,4 @@
 67	Insérer dans la note
 68	Copier (LaTeX)
 69	Depuis la barre d’outils ou le menu ⋯ de la note : écris l’exercice, choisis quoi faire (résoudre, dériver, intégrer, limites, étude de fonction, graphiques, matrices, réactions chimiques) et obtiens le résultat exact. Fonctionne sans internet ; le résultat et le graphique vont dans la note d’un simple toucher.
+70	Si le lien ouvre une page qui ne se charge pas, ce n’est pas grave : le compte est déjà confirmé.

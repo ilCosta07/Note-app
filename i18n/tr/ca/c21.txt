@@ -68,3 +68,4 @@
 67	Insereix a la nota
 68	Copia (LaTeX)
 69	Des de la barra d’eines o el menú ⋯ de la nota: escriu l’exercici, tria què vols fer (resoldre, derivar, integrar, límits, estudi de funció, gràfics, matrius, reaccions químiques) i obtén el resultat exacte. Funciona sense internet; el resultat i el gràfic van a la nota amb un toc.
+70	Si l’enllaç obre una pàgina que no es carrega, no passa res: el compte ja està confirmat.

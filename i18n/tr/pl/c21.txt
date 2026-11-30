@@ -68,3 +68,4 @@
 67	Wstaw do notatki
 68	Kopiuj (LaTeX)
 69	Z paska narzędzi lub menu ⋯ notatki: wpisz zadanie, wybierz, co zrobić (rozwiązać, różniczkować, całkować, granice, badanie funkcji, wykresy, macierze, reakcje chemiczne), i otrzymaj dokładny wynik. Działa bez internetu; wynik i wykres trafiają do notatki jednym dotknięciem.
+70	Jeśli link otworzy stronę, która się nie ładuje, nic nie szkodzi: konto jest już potwierdzone.

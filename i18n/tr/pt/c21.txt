@@ -68,3 +68,4 @@
 67	Inserir na nota
 68	Copiar (LaTeX)
 69	Na barra de ferramentas ou no menu ⋯ da nota: escreve o exercício, escolhe o que fazer (resolver, derivar, integrar, limites, estudo da função, gráficos, matrizes, reações químicas) e obtém o resultado exato. Funciona sem internet; o resultado e o gráfico vão para a nota com um toque.
+70	Se a ligação abrir uma página que não carrega, não faz mal: a conta já está confirmada.

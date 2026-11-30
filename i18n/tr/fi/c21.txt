@@ -68,3 +68,4 @@
 67	Lisää muistiinpanoon
 68	Kopioi (LaTeX)
 69	Työkalupalkista tai muistiinpanon ⋯-valikosta: kirjoita tehtävä, valitse mitä tehdään (ratkaise, derivoi, integroi, raja-arvot, funktion tutkiminen, kuvaajat, matriisit, kemialliset reaktiot) ja saat tarkan tuloksen. Toimii ilman internetiä; tulos ja kuvaaja siirtyvät muistiinpanoon yhdellä napautuksella.
+70	Jos linkki avaa sivun, joka ei lataudu, se ei haittaa: tili on jo vahvistettu.

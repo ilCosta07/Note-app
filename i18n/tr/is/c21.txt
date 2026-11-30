@@ -68,3 +68,4 @@
 67	Setja inn í minnispunktinn
 68	Afrita (LaTeX)
 69	Úr verkfærastikunni eða ⋯-valmynd minnispunktsins: skrifaðu dæmið, veldu hvað á að gera (leysa, diffra, heilda, markgildi, rannsókn falls, gröf, fylki, efnahvörf) og fáðu nákvæma niðurstöðu. Virkar án nets; niðurstaðan og grafið fara í minnispunktinn með einni snertingu.
+70	Ef tengillinn opnar síðu sem hleðst ekki skiptir það engu: aðgangurinn er þegar staðfestur.

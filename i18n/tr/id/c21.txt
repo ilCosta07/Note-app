@@ -68,3 +68,4 @@
 67	Sisipkan ke catatan
 68	Salin (LaTeX)
 69	Dari bilah alat atau menu ⋯ catatan: tulis soalnya, pilih yang ingin dilakukan (selesaikan, turunkan, integralkan, limit, analisis fungsi, grafik, matriks, reaksi kimia), dan dapatkan hasil yang tepat. Berfungsi tanpa internet; hasil dan grafik masuk ke catatan dengan sekali ketuk.
+70	Jika tautan membuka halaman yang tidak termuat, tidak apa-apa: akun sudah dikonfirmasi.

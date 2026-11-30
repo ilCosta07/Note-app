@@ -68,3 +68,4 @@
 67	Infoga i anteckningen
 68	Kopiera (LaTeX)
 69	Från verktygsfältet eller anteckningens ⋯-meny: skriv uppgiften, välj vad som ska göras (lösa, derivera, integrera, gränsvärden, funktionsundersökning, grafer, matriser, kemiska reaktioner) och få det exakta resultatet. Fungerar utan internet; resultat och graf hamnar i anteckningen med ett tryck.
+70	Om länken öppnar en sida som inte laddas gör det inget: kontot är redan bekräftat.

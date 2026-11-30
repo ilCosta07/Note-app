@@ -68,3 +68,4 @@
 67	Sisipkan dalam nota
 68	Salin (LaTeX)
 69	Dari bar alat atau menu ⋯ nota: tulis soalan, pilih apa yang hendak dibuat (selesaikan, terbitkan, kamirkan, had, kajian fungsi, graf, matriks, tindak balas kimia) dan dapatkan hasil yang tepat. Berfungsi tanpa internet; hasil dan graf masuk ke nota dengan satu ketikan.
+70	Jika pautan membuka halaman yang tidak dimuatkan, tidak mengapa: akaun sudah disahkan.

@@ -68,3 +68,4 @@
 67	Vstavi v zapisek
 68	Kopiraj (LaTeX)
 69	Iz orodne vrstice ali menija ⋯ zapiska: napiši nalogo, izberi, kaj narediti (rešiti, odvajati, integrirati, limite, analiza funkcije, grafi, matrike, kemijske reakcije), in dobi natančen rezultat. Deluje brez interneta; rezultat in graf z enim dotikom vstaviš v zapisek.
+70	Če povezava odpre stran, ki se ne naloži, ni težav: račun je že potrjen.

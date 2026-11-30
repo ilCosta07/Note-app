@@ -68,3 +68,4 @@
 67	Ilagay sa tala
 68	Kopyahin (LaTeX)
 69	Mula sa toolbar o sa ⋯ menu ng tala: isulat ang ehersisyo, piliin ang gagawin (lutasin, i-derivative, i-integrate, limit, pag-aaral ng function, graph, matrix, kemikal na reaksyon) at kunin ang eksaktong resulta. Gumagana kahit walang internet; napupunta sa tala ang resulta at ang graph sa isang tap.
+70	Kung magbukas ang link ng page na hindi naglo-load, ayos lang: kumpirmado na ang account.

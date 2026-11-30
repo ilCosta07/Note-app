@@ -68,3 +68,4 @@
 67	Nota ekle
 68	Kopyala (LaTeX)
 69	Araç çubuğundan veya notun ⋯ menüsünden: alıştırmayı yaz, ne yapılacağını seç (çözme, türev, integral, limit, fonksiyon incelemesi, grafik, matris, kimyasal tepkime) ve kesin sonucu al. İnternetsiz çalışır; sonuç ve grafik tek dokunuşla nota eklenir.
+70	Bağlantı yüklenmeyen bir sayfa açarsa sorun değil: hesap zaten onaylandı.

@@ -68,3 +68,4 @@
 67	Chèn vào ghi chú
 68	Sao chép (LaTeX)
 69	Từ thanh công cụ hoặc menu ⋯ của ghi chú: viết bài tập, chọn việc cần làm (giải, đạo hàm, tích phân, giới hạn, khảo sát hàm số, đồ thị, ma trận, phản ứng hóa học) và nhận kết quả chính xác. Hoạt động không cần internet; kết quả và đồ thị vào ghi chú chỉ với một lần chạm.
+70	Nếu liên kết mở ra một trang không tải được thì cũng không sao: tài khoản đã được xác nhận.

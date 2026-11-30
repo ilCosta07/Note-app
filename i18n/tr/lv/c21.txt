@@ -68,3 +68,4 @@
 67	Ievietot piezīmē
 68	Kopēt (LaTeX)
 69	No rīkjoslas vai piezīmes ⋯ izvēlnes: uzraksti uzdevumu, izvēlies, ko darīt (atrisināt, atvasināt, integrēt, robežas, funkcijas pētīšana, grafiki, matricas, ķīmiskās reakcijas), un saņem precīzu rezultātu. Darbojas bez interneta; rezultāts un grafiks nonāk piezīmē ar vienu pieskārienu.
+70	Ja saite atver lapu, kas neielādējas, nekas: konts jau ir apstiprināts.

@@ -68,3 +68,4 @@
 67	In de notitie invoegen
 68	Kopiëren (LaTeX)
 69	Via de werkbalk of het ⋯-menu van de notitie: schrijf de opgave, kies wat je wilt doen (oplossen, differentiëren, integreren, limieten, functieonderzoek, grafieken, matrices, chemische reacties) en krijg het exacte resultaat. Werkt zonder internet; resultaat en grafiek gaan met één tik in de notitie.
+70	Als de link een pagina opent die niet laadt, is dat geen probleem: het account is al bevestigd.

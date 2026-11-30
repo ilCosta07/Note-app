@@ -68,3 +68,4 @@
 67	Insert into the note
 68	Copy (LaTeX)
 69	From the toolbar or the note’s ⋯ menu: write the exercise, choose what to do (solve, differentiate, integrate, limits, function analysis, graphs, matrices, chemical reactions) and get the exact result. Works offline; the result and the graph go into the note with one tap.
+70	If the link opens a page that doesn’t load, that’s fine: the account is already confirmed.

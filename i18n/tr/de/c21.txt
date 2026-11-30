@@ -68,3 +68,4 @@
 67	In die Notiz einfügen
 68	Kopieren (LaTeX)
 69	Über die Werkzeugleiste oder das ⋯-Menü der Notiz: Schreib die Aufgabe, wähl, was zu tun ist (lösen, ableiten, integrieren, Grenzwerte, Kurvendiskussion, Graphen, Matrizen, chemische Reaktionen), und erhalte das exakte Ergebnis. Funktioniert ohne Internet; Ergebnis und Graph kommen mit einem Tippen in die Notiz.
+70	Wenn der Link eine Seite öffnet, die nicht lädt, ist das kein Problem: Das Konto ist bereits bestätigt.

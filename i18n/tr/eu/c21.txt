@@ -68,3 +68,4 @@
 67	Txertatu oharrean
 68	Kopiatu (LaTeX)
 69	Tresna-barratik edo oharraren ⋯ menutik: idatzi ariketa, aukeratu zer egin (ebatzi, deribatu, integratu, limiteak, funtzioaren azterketa, grafikoak, matrizeak, erreakzio kimikoak) eta lortu emaitza zehatza. Internetik gabe dabil; emaitza eta grafikoa ukitu batez doaz oharrera.
+70	Estekak kargatzen ez den orri bat irekitzen badu, ez da ezer gertatzen: kontua baieztatuta dago jada.

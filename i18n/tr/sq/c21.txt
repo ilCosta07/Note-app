@@ -68,3 +68,4 @@
 67	Fute në shënim
 68	Kopjo (LaTeX)
 69	Nga shiriti i veglave ose menyja ⋯ e shënimit: shkruaj ushtrimin, zgjidh çfarë të bësh (zgjidhje, derivim, integrim, limite, studim funksioni, grafikë, matrica, reaksione kimike) dhe merr rezultatin e saktë. Punon pa internet; rezultati dhe grafiku shkojnë në shënim me një prekje.
+70	Nëse lidhja hap një faqe që nuk ngarkohet, s’ka gjë: llogaria është konfirmuar tashmë.

@@ -590,7 +590,7 @@ function Account() {
           <button className="btn" disabled={busy} type="button" onClick={() => run(async () => {
             if (!mail || pw.length < 6) throw new Error($t("Inserisci email e una password di almeno 6 caratteri."));
             const ok = await signUp(mail, pw);
-            if (!ok) setMsg($t("Account creato. Conferma l'indirizzo dal link che ti è arrivato via email, poi torna qui e tocca Accedi."));
+            if (!ok) setMsg($t("Account creato. Conferma l'indirizzo dal link che ti è arrivato via email, poi torna qui e tocca Accedi.") + ' ' + $t("Se il link apre una pagina che non si carica, va bene lo stesso: l’account è già confermato."));
           })}>{$t("Crea account")}</button>
         </div>
       </form>

@@ -68,3 +68,4 @@
 67	Cuir isteach sa nóta
 68	Cóipeáil (LaTeX)
 69	Ón mbarra uirlisí nó ó roghchlár ⋯ an nóta: scríobh an cleachtadh, roghnaigh cad atá le déanamh (réiteach, díorthú, suimeáil, teorainneacha, staidéar feidhme, graif, maitrísí, imoibrithe ceimiceacha) agus faigh an toradh cruinn. Oibríonn sé gan idirlíon; téann an toradh agus an graf isteach sa nóta le haon tapáil amháin.
+70	Má osclaíonn an nasc leathanach nach lódálann, ní miste: tá an cuntas deimhnithe cheana.

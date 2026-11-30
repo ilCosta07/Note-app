@@ -68,3 +68,4 @@
 67	Indsæt i noten
 68	Kopiér (LaTeX)
 69	Fra værktøjslinjen eller notens ⋯-menu: skriv opgaven, vælg hvad der skal ske (løse, differentiere, integrere, grænseværdier, funktionsundersøgelse, grafer, matricer, kemiske reaktioner), og få det eksakte resultat. Virker uden internet; resultat og graf kommer ind i noten med ét tryk.
+70	Hvis linket åbner en side, der ikke indlæses, gør det ikke noget: kontoen er allerede bekræftet.

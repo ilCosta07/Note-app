@@ -68,3 +68,4 @@
 67	Įterpti į užrašą
 68	Kopijuoti (LaTeX)
 69	Iš įrankių juostos arba užrašo ⋯ meniu: parašyk užduotį, pasirink, ką daryti (spręsti, diferencijuoti, integruoti, ribos, funkcijos tyrimas, grafikai, matricos, cheminės reakcijos), ir gauk tikslų rezultatą. Veikia be interneto; rezultatas ir grafikas į užrašą patenka vienu palietimu.
+70	Jei nuoroda atveria puslapį, kuris neįsikelia, nieko tokio: paskyra jau patvirtinta.

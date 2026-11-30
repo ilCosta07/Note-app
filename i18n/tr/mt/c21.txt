@@ -68,3 +68,4 @@
 67	Daħħal fin-nota
 68	Ikkopja (LaTeX)
 69	Mill-istrixxa tal-għodod jew mill-menu ⋯ tan-nota: ikteb l-eżerċizzju, agħżel x’tagħmel (issolvi, iddifferenzja, integra, limiti, studju tal-funzjoni, graffs, matriċi, reazzjonijiet kimiċi) u ikseb ir-riżultat eżatt. Jaħdem mingħajr internet; ir-riżultat u l-graff imorru fin-nota b’tokk wieħed.
+70	Jekk il-link jiftaħ paġna li ma titgħabbiex, mhux problema: il-kont diġà kkonfermat.

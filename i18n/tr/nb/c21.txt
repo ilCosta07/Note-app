@@ -68,3 +68,4 @@
 67	Sett inn i notatet
 68	Kopier (LaTeX)
 69	Fra verktøylinjen eller notatets ⋯-meny: skriv oppgaven, velg hva som skal gjøres (løse, derivere, integrere, grenseverdier, funksjonsdrøfting, grafer, matriser, kjemiske reaksjoner), og få det eksakte svaret. Virker uten internett; svaret og grafen går inn i notatet med ett trykk.
+70	Hvis lenken åpner en side som ikke lastes inn, gjør det ingenting: kontoen er allerede bekreftet.
