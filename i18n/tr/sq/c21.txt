@@ -1,0 +1,70 @@
+0	Makinë llogaritëse
+1	Për grafikun, shkruaj një ose më shumë funksione të x, të ndara me “;”.
+2	Funksionet
+3	Hiqe funksionin
+4	Funksion i ri
+5	Vizato
+6	Llogarit
+7	Thjeshto
+8	Faktorizo
+9	Zbërthe
+10	Derivati
+11	Integrali
+12	Limiti
+13	Studimi i funksionit
+14	Seria e Taylorit
+15	Matrica
+16	Barazo reaksionin
+17	Asnjë zgjidhje
+18	Asnjë zgjidhje reale
+19	ku k është numër i plotë (k ∈ ℤ)
+20	Limiti nuk ekziston: nga e djathta dhe nga e majta është i ndryshëm
+21	Matrica nuk është e invertueshme (përcaktori 0)
+22	Bashkësia e përcaktimit
+23	Zerot
+24	Prerja me boshtin y
+25	Minimumi
+26	Maksimumi
+27	Pikë stacionare
+28	Ranku
+29	I kaloj të gjitha majtas
+30	Dallori
+31	Faktorizoj
+32	Sistem linear
+33	Sistem jolinear
+34	Primitiva
+35	Nuk e lexoj dot shprehjen: kontrollo kllapat dhe simbolet.
+36	Shkruaj një shprehje ose një ekuacion.
+37	Për këtë veprim shkruaj vetëm një shprehje, pa “=”.
+38	Nuk gjeta zgjidhje, as të saktë as numerike.
+39	Ky integral nuk ka primitivë elementare: provo një integral të caktuar (rezultat numerik).
+40	Llogaritja zgjati shumë dhe u ndërpre.
+41	Shkruaje reaksionin kështu: H2 + O2 -> H2O
+42	Shkruaje matricën kështu: [[1, 2], [3, 4]]
+43	Motori i llogaritjeve nuk u nis. Provo përsëri.
+44	Gabim në llogaritje.
+45	Veprimi
+46	Për shembull: {0}
+47	Ndryshorja
+48	Rendi
+49	Kufizat
+50	Nga
+51	(opsionale)
+52	Deri
+53	Kur x shkon në
+54	Qendra
+55	Të dyja
+56	Përcaktori
+57	E anasjellta
+58	Forma shkallë
+59	Vlerat vetjake
+60	Zgjidhje komplekse
+61	E kuptova kështu:
+62	Po llogarit…
+63	Simbole
+64	Po niset motori i llogaritjeve… (vetëm herën e parë, disa sekonda)
+65	Hapat
+66	Vendose grafikun në shënim
+67	Fute në shënim
+68	Kopjo (LaTeX)
+69	Nga shiriti i veglave ose menyja ⋯ e shënimit: shkruaj ushtrimin, zgjidh çfarë të bësh (zgjidhje, derivim, integrim, limite, studim funksioni, grafikë, matrica, reaksione kimike) dhe merr rezultatin e saktë. Punon pa internet; rezultati dhe grafiku shkojnë në shënim me një prekje.

@@ -1,0 +1,70 @@
+0	Kalkulator
+1	For grafen, skriv én eller flere funksjoner av x, adskilt med «;».
+2	Funksjoner
+3	Fjern funksjonen
+4	Ny funksjon
+5	Tegn
+6	Regn ut
+7	Forenkle
+8	Faktoriser
+9	Multipliser ut
+10	Derivert
+11	Integral
+12	Grenseverdi
+13	Funksjonsdrøfting
+14	Taylorrekke
+15	Matrise
+16	Balanser reaksjon
+17	Ingen løsning
+18	Ingen reell løsning
+19	der k er et heltall (k ∈ ℤ)
+20	Grenseverdien finnes ikke: fra høyre og fra venstre er den forskjellig
+21	Matrisen er ikke inverterbar (determinant 0)
+22	Definisjonsmengde
+23	Nullpunkter
+24	Skjæring med y-aksen
+25	Minimum
+26	Maksimum
+27	Stasjonært punkt
+28	Rang
+29	Flytter alt til venstre
+30	Diskriminant
+31	Faktoriserer
+32	Lineært likningssystem
+33	Ikke-lineært likningssystem
+34	Antiderivert
+35	Jeg kan ikke lese uttrykket: sjekk parenteser og symboler.
+36	Skriv et uttrykk eller en likning.
+37	For denne operasjonen skriver du ett uttrykk, uten «=».
+38	Fant ingen løsning, verken eksakt eller numerisk.
+39	Dette integralet har ingen elementær antiderivert: prøv et bestemt integral (numerisk resultat).
+40	Utregningen tok for lang tid og ble stoppet.
+41	Skriv reaksjonen slik: H2 + O2 -> H2O
+42	Skriv matrisen slik: [[1, 2], [3, 4]]
+43	Regnemotoren startet ikke. Prøv igjen.
+44	Feil i utregningen.
+45	Operasjon
+46	For eksempel: {0}
+47	Variabel
+48	Orden
+49	Ledd
+50	Fra
+51	(valgfritt)
+52	Til
+53	Når x går mot
+54	Sentrum
+55	Begge
+56	Determinant
+57	Invers
+58	Radreduksjon
+59	Egenverdier
+60	Komplekse løsninger
+61	Forstått som:
+62	Regner…
+63	Symboler
+64	Starter regnemotoren… (bare første gang, noen sekunder)
+65	Utregning trinn for trinn
+66	Sett grafen inn i notatet
+67	Sett inn i notatet
+68	Kopier (LaTeX)
+69	Fra verktøylinjen eller notatets ⋯-meny: skriv oppgaven, velg hva som skal gjøres (løse, derivere, integrere, grenseverdier, funksjonsdrøfting, grafer, matriser, kjemiske reaksjoner), og få det eksakte svaret. Virker uten internett; svaret og grafen går inn i notatet med ett trykk.

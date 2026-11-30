@@ -1,0 +1,70 @@
+0	Kalkulatur
+1	Għall-graff, ikteb funzjoni waħda jew aktar ta’ x, separati b’“;”.
+2	Funzjonijiet
+3	Neħħi l-funzjoni
+4	Funzjoni ġdida
+5	Ippinġi
+6	Ikkalkula
+7	Issimplifika
+8	Iffattorizza
+9	Espandi
+10	Derivattiva
+11	Integrali
+12	Limitu
+13	Studju tal-funzjoni
+14	Serje ta’ Taylor
+15	Matriċi
+16	Ibbilanċja r-reazzjoni
+17	Ebda soluzzjoni
+18	Ebda soluzzjoni reali
+19	fejn k huwa numru sħiħ (k ∈ ℤ)
+20	Il-limitu ma jeżistix: mil-lemin u mix-xellug huwa differenti
+21	Il-matriċi mhix invertibbli (determinant 0)
+22	Dominju
+23	Żerijiet
+24	Intersezzjoni mal-assi y
+25	Minimu
+26	Massimu
+27	Punt stazzjonarju
+28	Rank
+29	Inġib kollox fuq ix-xellug
+30	Diskriminant
+31	Niffattorizza
+32	Sistema lineari
+33	Sistema mhux lineari
+34	Antiderivattiva
+35	Ma nistax naqra l-espressjoni: iċċekkja l-parentesi u s-simboli.
+36	Ikteb espressjoni jew ekwazzjoni.
+37	Għal din l-operazzjoni ikteb espressjoni waħda biss, mingħajr “=”.
+38	Ma sibt l-ebda soluzzjoni, la eżatta u lanqas numerika.
+39	Dan l-integrali m’għandux antiderivattiva elementari: ipprova integrali definit (riżultat numeriku).
+40	Il-kalkolu dam wisq u twaqqaf.
+41	Ikteb ir-reazzjoni hekk: H2 + O2 -> H2O
+42	Ikteb il-matriċi hekk: [[1, 2], [3, 4]]
+43	Il-magna tal-kalkolu ma bdietx. Erġa’ pprova.
+44	Żball fil-kalkolu.
+45	Operazzjoni
+46	Pereżempju: {0}
+47	Varjabbli
+48	Ordni
+49	Termini
+50	Minn
+51	(mhux obbligatorju)
+52	Sa
+53	Meta x jersaq lejn
+54	Ċentru
+55	It-tnejn
+56	Determinant
+57	Inversa
+58	Forma tarġa
+59	Valuri proprji
+60	Soluzzjonijiet kumplessi
+61	Fhimt hekk:
+62	Qed nikkalkula…
+63	Simboli
+64	Qed tibda l-magna tal-kalkolu… (l-ewwel darba biss, ftit sekondi)
+65	Passi
+66	Poġġi l-graff fin-nota
+67	Daħħal fin-nota
+68	Ikkopja (LaTeX)
+69	Mill-istrixxa tal-għodod jew mill-menu ⋯ tan-nota: ikteb l-eżerċizzju, agħżel x’tagħmel (issolvi, iddifferenzja, integra, limiti, studju tal-funzjoni, graffs, matriċi, reazzjonijiet kimiċi) u ikseb ir-riżultat eżatt. Jaħdem mingħajr internet; ir-riżultat u l-graff imorru fin-nota b’tokk wieħed.

@@ -1,0 +1,70 @@
+0	Skaičiuotuvas
+1	Grafikui parašyk vieną ar kelias x funkcijas, atskirtas „;“.
+2	Funkcijos
+3	Pašalinti funkciją
+4	Nauja funkcija
+5	Braižyti
+6	Apskaičiuoti
+7	Suprastinti
+8	Skaidyti dauginamaisiais
+9	Atskliausti
+10	Išvestinė
+11	Integralas
+12	Riba
+13	Funkcijos tyrimas
+14	Teiloro eilutė
+15	Matrica
+16	Išlyginti reakciją
+17	Sprendinių nėra
+18	Realiųjų sprendinių nėra
+19	kai k – sveikasis skaičius (k ∈ ℤ)
+20	Riba neegzistuoja: iš dešinės ir iš kairės ji skirtinga
+21	Matrica neapverčiama (determinantas 0)
+22	Apibrėžimo sritis
+23	Nuliai
+24	Susikirtimas su y ašimi
+25	Minimumas
+26	Maksimumas
+27	Stacionarusis taškas
+28	Rangas
+29	Viską perkeliu į kairę
+30	Diskriminantas
+31	Skaidau dauginamaisiais
+32	Tiesinė sistema
+33	Netiesinė sistema
+34	Pirmykštė funkcija
+35	Negaliu perskaityti reiškinio: patikrink skliaustus ir simbolius.
+36	Parašyk reiškinį arba lygtį.
+37	Šiam veiksmui parašyk vieną reiškinį be „=“.
+38	Sprendinio nerasta – nei tikslaus, nei skaitinio.
+39	Šis integralas neturi elementariosios pirmykštės funkcijos: pabandyk apibrėžtinį integralą (skaitinis rezultatas).
+40	Skaičiavimas truko per ilgai ir buvo nutrauktas.
+41	Parašyk reakciją taip: H2 + O2 -> H2O
+42	Parašyk matricą taip: [[1, 2], [3, 4]]
+43	Skaičiavimo variklis nepasileido. Bandyk dar kartą.
+44	Skaičiavimo klaida.
+45	Veiksmas
+46	Pavyzdžiui: {0}
+47	Kintamasis
+48	Eilė
+49	Nariai
+50	Nuo
+51	(nebūtina)
+52	Iki
+53	Kai x artėja prie
+54	Centras
+55	Abi
+56	Determinantas
+57	Atvirkštinė
+58	Laiptinis pavidalas
+59	Tikrinės reikšmės
+60	Kompleksiniai sprendiniai
+61	Supratau taip:
+62	Skaičiuoju…
+63	Simboliai
+64	Paleidžiamas skaičiavimo variklis… (tik pirmą kartą, kelios sekundės)
+65	Žingsniai
+66	Įdėti grafiką į užrašą
+67	Įterpti į užrašą
+68	Kopijuoti (LaTeX)
+69	Iš įrankių juostos arba užrašo ⋯ meniu: parašyk užduotį, pasirink, ką daryti (spręsti, diferencijuoti, integruoti, ribos, funkcijos tyrimas, grafikai, matricos, cheminės reakcijos), ir gauk tikslų rezultatą. Veikia be interneto; rezultatas ir grafikas į užrašą patenka vienu palietimu.

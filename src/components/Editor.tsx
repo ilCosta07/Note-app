@@ -1,10 +1,11 @@
 import RichText from './RichText';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+const MathPanel = lazy(() => import('./MathPanel'));
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -42,6 +43,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [calc, setCalc] = useState(false);
   const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
@@ -418,6 +420,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            <button onClick={() => { setPanel('none'); if (currentInk && !side) dispatchEvent(new Event('open-calc')); else setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>
             <button className="danger" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
           </div>
         </div>
@@ -514,6 +517,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
+      {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
       {currentInk && grid && <PageGrid block={currentInk} onChange={(b) => setInk(b)} onClose={() => setGrid(false)} />}

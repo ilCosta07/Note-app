@@ -1,0 +1,70 @@
+0	Calculadora
+1	Para o gráfico, escreva uma ou mais funções de x, separadas por “;”.
+2	Funções
+3	Remover a função
+4	Nova função
+5	Desenhar
+6	Calcular
+7	Simplificar
+8	Fatorar
+9	Desenvolver
+10	Derivada
+11	Integral
+12	Limite
+13	Estudo da função
+14	Série de Taylor
+15	Matriz
+16	Balancear reação
+17	Sem solução
+18	Sem solução real
+19	com k inteiro (k ∈ ℤ)
+20	O limite não existe: pela direita e pela esquerda é diferente
+21	A matriz não é invertível (determinante 0)
+22	Domínio
+23	Zeros
+24	Interseção com o eixo y
+25	Mínimo
+26	Máximo
+27	Ponto estacionário
+28	Posto
+29	Passo tudo para a esquerda
+30	Discriminante
+31	Fatoro
+32	Sistema linear
+33	Sistema não linear
+34	Primitiva
+35	Não consigo ler a expressão: confira os parênteses e os símbolos.
+36	Escreva uma expressão ou uma equação.
+37	Para esta operação, escreva uma só expressão, sem “=”.
+38	Não encontrei solução, nem exata nem numérica.
+39	Esta integral não tem primitiva elementar: tente uma integral definida (resultado numérico).
+40	O cálculo demorou demais e foi interrompido.
+41	Escreva a reação assim: H2 + O2 -> H2O
+42	Escreva a matriz assim: [[1, 2], [3, 4]]
+43	O mecanismo de cálculo não iniciou. Tente de novo.
+44	Erro no cálculo.
+45	Operação
+46	Por exemplo: {0}
+47	Variável
+48	Ordem
+49	Termos
+50	De
+51	(opcional)
+52	Até
+53	Quando x tende a
+54	Centro
+55	Ambos
+56	Determinante
+57	Inversa
+58	Escalonamento
+59	Autovalores
+60	Soluções complexas
+61	Entendi:
+62	Calculando…
+63	Símbolos
+64	Iniciando o mecanismo de cálculo… (só na primeira vez, alguns segundos)
+65	Passos
+66	Colocar o gráfico na nota
+67	Inserir na nota
+68	Copiar (LaTeX)
+69	Na barra de ferramentas ou no menu ⋯ da nota: escreva o exercício, escolha o que fazer (resolver, derivar, integrar, limites, estudo da função, gráficos, matrizes, reações químicas) e obtenha o resultado exato. Funciona sem internet; o resultado e o gráfico vão para a nota com um toque.

@@ -1,0 +1,70 @@
+0	Calculator
+1	Pentru grafic, scrie una sau mai multe funcții de x, separate prin „;”.
+2	Funcții
+3	Elimină funcția
+4	Funcție nouă
+5	Desenează
+6	Calculează
+7	Simplifică
+8	Descompune în factori
+9	Dezvoltă
+10	Derivată
+11	Integrală
+12	Limită
+13	Studiul funcției
+14	Serie Taylor
+15	Matrice
+16	Egalează reacția
+17	Nicio soluție
+18	Nicio soluție reală
+19	cu k număr întreg (k ∈ ℤ)
+20	Limita nu există: la dreapta și la stânga este diferită
+21	Matricea nu este inversabilă (determinant 0)
+22	Domeniu de definiție
+23	Zerouri
+24	Intersecția cu axa y
+25	Minim
+26	Maxim
+27	Punct staționar
+28	Rang
+29	Trec totul în stânga
+30	Discriminant
+31	Descompun în factori
+32	Sistem liniar
+33	Sistem neliniar
+34	Primitivă
+35	Nu pot citi expresia: verifică parantezele și simbolurile.
+36	Scrie o expresie sau o ecuație.
+37	Pentru această operație scrie o singură expresie, fără „=”.
+38	Nu am găsit nicio soluție, nici exactă, nici numerică.
+39	Această integrală nu are primitivă elementară: încearcă o integrală definită (rezultat numeric).
+40	Calculul a durat prea mult și a fost oprit.
+41	Scrie reacția așa: H2 + O2 -> H2O
+42	Scrie matricea așa: [[1, 2], [3, 4]]
+43	Motorul de calcul nu a pornit. Încearcă din nou.
+44	Eroare de calcul.
+45	Operație
+46	De exemplu: {0}
+47	Variabilă
+48	Ordin
+49	Termeni
+50	De la
+51	(opțional)
+52	Până la
+53	Când x tinde la
+54	Centru
+55	Ambele
+56	Determinant
+57	Inversa
+58	Forma eșalon
+59	Valori proprii
+60	Soluții complexe
+61	Am înțeles:
+62	Calculez…
+63	Simboluri
+64	Pornesc motorul de calcul… (doar prima dată, câteva secunde)
+65	Pași
+66	Pune graficul în notiță
+67	Inserează în notiță
+68	Copiază (LaTeX)
+69	Din bara de instrumente sau din meniul ⋯ al notiței: scrie exercițiul, alege ce să faci (rezolvare, derivare, integrare, limite, studiul funcției, grafice, matrice, reacții chimice) și obține rezultatul exact. Funcționează fără internet; rezultatul și graficul ajung în notiță cu o atingere.

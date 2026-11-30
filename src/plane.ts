@@ -15,7 +15,11 @@ export interface PlaneSpec {
   /** Join the points with a line (sorted by x). */
   line: boolean;
   color: string;
+  /** Function graphs (from the math engine): the formula and its sampled curve, broken at jumps. */
+  fns?: PlaneFn[];
 }
+export interface PlaneFn { expr: string; tex: string; color: string; segs: [number, number][][] }
+export const FN_COLORS = ['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#f4511e', '#222222'];
 export const newPlane = (quad: 1 | 2 | 4, data: boolean): PlaneSpec => ({ quad, data, xMax: 10, yMax: 10, xLabel: 'x', yLabel: 'y', pts: [], line: true, color: '#1e88e5' });
 
 /** A tidy step for grid lines (1, 2, 5 × 10ⁿ) giving about `n` divisions. */
@@ -58,6 +62,21 @@ export function planeSvg(it: PageItem) {
   out.push(`<text x="${ax - 4}" y="${ay + fs + 3}" font-size="${fs}" text-anchor="end" fill="#555">0</text>`);
   out.push(`<text x="${sx(x1) + 12}" y="${ay - 6}" font-size="${fs + 2}" text-anchor="end" font-style="italic" fill="#222">${esc(p.xLabel)}</text>`);
   out.push(`<text x="${ax + 6}" y="${sy(y1) - 6}" font-size="${fs + 2}" font-style="italic" fill="#222">${esc(p.yLabel)}</text>`);
+  // function graphs, clipped to the plotting area
+  if (p.fns?.length) {
+    const cid = 'c' + it.id.replace(/[^a-z0-9]/gi, '');
+    out.push(`<clipPath id="${cid}"><rect x="${sx(x0)}" y="${sy(y1)}" width="${sx(x1) - sx(x0)}" height="${sy(y0) - sy(y1)}"/></clipPath><g clip-path="url(#${cid})">`);
+    for (const f of p.fns) {
+      for (const seg of f.segs) {
+        if (seg.length < 2) continue;
+        // keep points a little beyond the frame so lines reach the edge; huge values would break the drawing
+        const lim = (y1 - y0) * 4;
+        const pts = seg.filter(([, y]) => y > y0 - lim && y < y1 + lim).map(([x, y]) => `${sx(x).toFixed(2)},${sy(y).toFixed(2)}`);
+        if (pts.length > 1) out.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="${f.color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`);
+      }
+    }
+    out.push('</g>');
+  }
   // data
   if (p.data && p.pts.length) {
     const pts = p.pts.filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);

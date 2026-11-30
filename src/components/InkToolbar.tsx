@@ -1,7 +1,8 @@
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+const MathPanel = lazy(() => import('./MathPanel'));
 import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
@@ -19,7 +20,7 @@ import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
-import { newPlane, niceStep, planeDataUrl } from '../plane';
+import { FN_COLORS, newPlane, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '../plane';
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKERS } from '../stickers';
@@ -27,7 +28,7 @@ import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
 import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
 import Highlights from './Highlights';
-import { ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect, PictureInPicture2, Film } from 'lucide-react';
+import { Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect, PictureInPicture2, Film } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -120,6 +121,14 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
     toast(on ? $t("Ora scrivi anche col dito") : $t("Ora il dito scorre la pagina: scrivi con la penna"));
   };
+  // Calculator: opened from the bar or from the note menu; results and graphs go on the page on screen.
+  const [calc, setCalc] = useState(false);
+  useEffect(() => { const f = () => setCalc(true); addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  const { page: calcPage } = useCurrentPage(sheet?.id);
+  const calcInsert = sheet ? (item: PageItem) => {
+    const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
+    dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, item } }));
+  } : undefined;
   const items: BarItem[] = [
     { id: 'finger', label: st.fingerDraws ? $t("Il dito scrive (tocca per scorrere col dito)") : $t("Il dito scorre (tocca per scrivere col dito)"), icon: st.fingerDraws ? <Hand size={19} /> : <PenLineIcon size={19} />, run: fingerToggle, on: st.fingerDraws, show: true },
     { id: 'search', label: $t("Cerca uno strumento"), icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
@@ -137,6 +146,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: $t("Inserisci"), icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => setCalc(true), on: calc, show: true },
     { id: 'ruler', label: $t("Righello"), icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
     { id: 'square', label: $t("Squadra"), icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
     { id: 'protractor', label: $t("Goniometro"), icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
@@ -164,6 +174,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
+      {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} onInsert={calcInsert} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
@@ -892,10 +903,50 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
       <Opt label={$t("Colore")}>
         <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />)}</span>
       </Opt>
+      <PlaneFns p={p} set={set} />
       <Opt label={$t("Fino a")} hint={$t("Valore massimo sugli assi")}>
         <span className="pt-max">x <input inputMode="decimal" defaultValue={p.xMax} onBlur={(e) => set({ xMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo x")} /> {$t("y")} <input inputMode="decimal" defaultValue={p.yMax} onBlur={(e) => set({ yMax: Math.max(0.1, Math.abs(num(e.target.value))) })} aria-label={$t("Massimo y")} /></span>
       </Opt>
       <button className="btn" onClick={fit}>{$t("Adatta gli assi ai dati")}</button>
+    </div>
+  );
+}
+
+/** Functions drawn on the plane: remove them, add one, and redraw them when the axes change. */
+function PlaneFns({ p, set }: { p: PlaneSpec; set: (np: Partial<PlaneSpec>) => void }) {
+  const [txt, setTxt] = useState('');
+  const [err, setErr] = useState('');
+  const range = `${p.quad}:${p.xMax}`;
+  const last = useRef(range);
+  useEffect(() => {
+    if (last.current === range || !p.fns?.length) { last.current = range; return; }
+    last.current = range;
+    void import('./MathPanel').then(({ resamplePlane }) => resamplePlane(p)).then((np) => { if (np) set({ fns: np.fns }); });
+  }, [range]); // eslint-disable-line react-hooks/exhaustive-deps
+  const add = async () => {
+    if (!txt.trim()) return;
+    setErr('');
+    const { cas } = await import('../cas');
+    const { x0, x1 } = planeRange(p);
+    const r = await cas({ input: txt, op: 'plot', x0, x1, n: 480 });
+    if (!r.ok || !r.curves?.length) { setErr($t("Per il grafico scrivi una o più funzioni di x, separate da “;”.")); return; }
+    const fns = [...(p.fns ?? []), ...r.curves.map((c, i) => ({ expr: c.expr, tex: c.tex, color: FN_COLORS[((p.fns?.length ?? 0) + i) % FN_COLORS.length], segs: c.segs }))];
+    set({ fns }); setTxt('');
+  };
+  return (
+    <div className="plane-fns">
+      <p className="panel-label">{$t("Funzioni")}</p>
+      {(p.fns ?? []).map((f, i) => (
+        <div key={i} className="pt-row fn-row">
+          <span className="fn-dot" style={{ background: f.color }} /><code>y = {f.expr.replace(/\*\*/g, '^').replace(/\*/g, '·')}</code>
+          <button className="icon small" onClick={() => set({ fns: p.fns!.filter((_, j) => j !== i) })} aria-label={$t("Togli la funzione")}><Trash2 size={15} /></button>
+        </div>
+      ))}
+      <div className="pt-row fn-add">
+        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="x^2 - 1" aria-label={$t("Nuova funzione")} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
+        <button className="btn" onClick={() => void add()}><Plus size={15} /> {$t("Disegna")}</button>
+      </div>
+      {err && <p className="mp-error small">{err}</p>}
     </div>
   );
 }

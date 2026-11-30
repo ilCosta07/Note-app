@@ -1,0 +1,70 @@
+0	Kalkulačka
+1	Pre graf napíš jednu alebo viac funkcií premennej x oddelených „;“.
+2	Funkcie
+3	Odobrať funkciu
+4	Nová funkcia
+5	Nakresliť
+6	Vypočítať
+7	Zjednodušiť
+8	Rozložiť na súčin
+9	Roznásobiť
+10	Derivácia
+11	Integrál
+12	Limita
+13	Priebeh funkcie
+14	Taylorov rad
+15	Matica
+16	Vyrovnať rovnicu
+17	Žiadne riešenie
+18	Žiadne reálne riešenie
+19	kde k je celé číslo (k ∈ ℤ)
+20	Limita neexistuje: sprava a zľava je rôzna
+21	Matica nie je invertovateľná (determinant 0)
+22	Definičný obor
+23	Nulové body
+24	Priesečník s osou y
+25	Minimum
+26	Maximum
+27	Stacionárny bod
+28	Hodnosť
+29	Prenesiem všetko na ľavú stranu
+30	Diskriminant
+31	Rozkladám na súčin
+32	Lineárna sústava
+33	Nelineárna sústava
+34	Primitívna funkcia
+35	Neviem prečítať výraz: skontroluj zátvorky a symboly.
+36	Napíš výraz alebo rovnicu.
+37	Pre túto operáciu napíš jediný výraz, bez „=“.
+38	Riešenie sa nenašlo, ani presné, ani numerické.
+39	Tento integrál nemá elementárnu primitívnu funkciu: skús určitý integrál (numerický výsledok).
+40	Výpočet trval príliš dlho a bol prerušený.
+41	Napíš reakciu takto: H2 + O2 -> H2O
+42	Napíš maticu takto: [[1, 2], [3, 4]]
+43	Výpočtové jadro sa nespustilo. Skús to znova.
+44	Chyba vo výpočte.
+45	Operácia
+46	Napríklad: {0}
+47	Premenná
+48	Rád
+49	Členy
+50	Od
+51	(nepovinné)
+52	Do
+53	Pre x idúce k
+54	Stred
+55	Obe
+56	Determinant
+57	Inverzná
+58	Stupňovitý tvar
+59	Vlastné čísla
+60	Komplexné riešenia
+61	Rozumiem takto:
+62	Počítam…
+63	Symboly
+64	Spúšťam výpočtové jadro… (len prvýkrát, pár sekúnd)
+65	Postup
+66	Vložiť graf do poznámky
+67	Vložiť do poznámky
+68	Kopírovať (LaTeX)
+69	Z panela nástrojov alebo z ponuky ⋯ poznámky: napíš príklad, vyber, čo urobiť (vyriešiť, derivovať, integrovať, limity, priebeh funkcie, grafy, matice, chemické reakcie), a získaj presný výsledok. Funguje bez internetu; výsledok aj graf vložíš do poznámky jedným ťuknutím.

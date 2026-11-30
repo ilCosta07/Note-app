@@ -1,0 +1,70 @@
+0	Miniräknare
+1	För grafen, skriv en eller flera funktioner av x, åtskilda med ”;”.
+2	Funktioner
+3	Ta bort funktionen
+4	Ny funktion
+5	Rita
+6	Beräkna
+7	Förenkla
+8	Faktorisera
+9	Utveckla
+10	Derivata
+11	Integral
+12	Gränsvärde
+13	Funktionsundersökning
+14	Taylorserie
+15	Matris
+16	Balansera reaktion
+17	Ingen lösning
+18	Ingen reell lösning
+19	där k är ett heltal (k ∈ ℤ)
+20	Gränsvärdet finns inte: från höger och från vänster är det olika
+21	Matrisen är inte inverterbar (determinant 0)
+22	Definitionsmängd
+23	Nollställen
+24	Skärning med y-axeln
+25	Minimum
+26	Maximum
+27	Stationär punkt
+28	Rang
+29	Flyttar allt till vänster
+30	Diskriminant
+31	Faktoriserar
+32	Linjärt ekvationssystem
+33	Icke-linjärt ekvationssystem
+34	Primitiv funktion
+35	Jag kan inte läsa uttrycket: kontrollera parenteser och symboler.
+36	Skriv ett uttryck eller en ekvation.
+37	För den här åtgärden, skriv ett enda uttryck utan ”=”.
+38	Ingen lösning hittades, varken exakt eller numerisk.
+39	Den här integralen har ingen elementär primitiv funktion: prova en bestämd integral (numeriskt resultat).
+40	Beräkningen tog för lång tid och avbröts.
+41	Skriv reaktionen så här: H2 + O2 -> H2O
+42	Skriv matrisen så här: [[1, 2], [3, 4]]
+43	Beräkningsmotorn startade inte. Försök igen.
+44	Fel i beräkningen.
+45	Åtgärd
+46	Till exempel: {0}
+47	Variabel
+48	Ordning
+49	Termer
+50	Från
+51	(valfritt)
+52	Till
+53	När x går mot
+54	Utvecklingspunkt
+55	Båda
+56	Determinant
+57	Invers
+58	Radreducering
+59	Egenvärden
+60	Komplexa lösningar
+61	Tolkat som:
+62	Beräknar…
+63	Symboler
+64	Startar beräkningsmotorn… (bara första gången, några sekunder)
+65	Steg
+66	Lägg grafen i anteckningen
+67	Infoga i anteckningen
+68	Kopiera (LaTeX)
+69	Från verktygsfältet eller anteckningens ⋯-meny: skriv uppgiften, välj vad som ska göras (lösa, derivera, integrera, gränsvärden, funktionsundersökning, grafer, matriser, kemiska reaktioner) och få det exakta resultatet. Fungerar utan internet; resultat och graf hamnar i anteckningen med ett tryck.

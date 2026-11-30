@@ -1,0 +1,70 @@
+0	Kalkulator
+1	Za graf napiši eno ali več funkcij spremenljivke x, ločenih z »;«.
+2	Funkcije
+3	Odstrani funkcijo
+4	Nova funkcija
+5	Nariši
+6	Izračunaj
+7	Poenostavi
+8	Razstavi
+9	Zmnoži
+10	Odvod
+11	Integral
+12	Limita
+13	Analiza funkcije
+14	Taylorjeva vrsta
+15	Matrika
+16	Uredi enačbo reakcije
+17	Ni rešitve
+18	Ni realne rešitve
+19	kjer je k celo število (k ∈ ℤ)
+20	Limita ne obstaja: z desne in z leve je različna
+21	Matrika ni obrnljiva (determinanta 0)
+22	Definicijsko območje
+23	Ničle
+24	Presečišče z osjo y
+25	Minimum
+26	Maksimum
+27	Stacionarna točka
+28	Rang
+29	Vse prenesem na levo
+30	Diskriminanta
+31	Razstavim
+32	Linearni sistem
+33	Nelinearni sistem
+34	Nedoločeni integral
+35	Izraza ne morem prebrati: preveri oklepaje in simbole.
+36	Napiši izraz ali enačbo.
+37	Za to operacijo napiši en sam izraz, brez »=«.
+38	Rešitve nisem našel, niti natančne niti numerične.
+39	Ta integral nima elementarne primitivne funkcije: poskusi z določenim integralom (numerični rezultat).
+40	Izračun je trajal predolgo in je bil prekinjen.
+41	Reakcijo zapiši tako: H2 + O2 -> H2O
+42	Matriko zapiši tako: [[1, 2], [3, 4]]
+43	Računski pogon se ni zagnal. Poskusi znova.
+44	Napaka pri izračunu.
+45	Operacija
+46	Na primer: {0}
+47	Spremenljivka
+48	Red
+49	Členi
+50	Od
+51	(neobvezno)
+52	Do
+53	Ko gre x proti
+54	Središče
+55	Obe
+56	Determinanta
+57	Inverzna
+58	Stopničasta oblika
+59	Lastne vrednosti
+60	Kompleksne rešitve
+61	Razumel sem:
+62	Računam…
+63	Simboli
+64	Zaganjam računski pogon… (samo prvič, nekaj sekund)
+65	Koraki
+66	Vstavi graf v zapisek
+67	Vstavi v zapisek
+68	Kopiraj (LaTeX)
+69	Iz orodne vrstice ali menija ⋯ zapiska: napiši nalogo, izberi, kaj narediti (rešiti, odvajati, integrirati, limite, analiza funkcije, grafi, matrike, kemijske reakcije), in dobi natančen rezultat. Deluje brez interneta; rezultat in graf z enim dotikom vstaviš v zapisek.

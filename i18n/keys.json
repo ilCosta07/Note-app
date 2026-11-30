@@ -352,6 +352,10 @@
   "f": "components/Editor.tsx"
  },
  {
+  "k": "Calcolatrice",
+  "f": "components/Editor.tsx"
+ },
+ {
   "k": "Sposta nel cestino",
   "f": "components/Editor.tsx"
  },
@@ -1648,6 +1652,26 @@
   "f": "components/InkToolbar.tsx"
  },
  {
+  "k": "Per il grafico scrivi una o più funzioni di x, separate da “;”.",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Funzioni",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Togli la funzione",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Nuova funzione",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
+  "k": "Disegna",
+  "f": "components/InkToolbar.tsx"
+ },
+ {
   "k": "Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.",
   "f": "components/InkToolbar.tsx"
  },
@@ -1722,6 +1746,270 @@
  {
   "k": "Chiudi lente",
   "f": "components/Magnifier.tsx"
+ },
+ {
+  "k": "Calcola",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Semplifica",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scomponi",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Sviluppa",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Derivata",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Integrale",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Limite",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Studio di funzione",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Serie di Taylor",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Grafico",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Matrice",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Bilancia reazione",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Nessuna soluzione",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Nessuna soluzione reale",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "con k numero intero (k ∈ ℤ)",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Il limite non esiste: da destra e da sinistra è diverso",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "La matrice non è invertibile (determinante 0)",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Dominio",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Zeri",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Intersezione con l’asse y",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Minimo",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Massimo",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Punto stazionario",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Rango",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Porto tutto a sinistra",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Discriminante",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scompongo",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Sistema lineare",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Sistema non lineare",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Primitiva",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Non riesco a leggere l’espressione: controlla parentesi e simboli.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scrivi un’espressione o un’equazione.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Per questa operazione scrivi una sola espressione, senza “=”.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Non ho trovato una soluzione, né esatta né numerica.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Questo integrale non ha una primitiva elementare: prova con un integrale definito (risultato numerico).",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Il calcolo era troppo lungo ed è stato interrotto.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scrivi la reazione così: H2 + O2 -> H2O",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Scrivi la matrice così: [[1, 2], [3, 4]]",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Il motore di calcolo non si è avviato. Riprova.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Errore nel calcolo.",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Operazione",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Per esempio: {0}",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Variabile",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Ordine",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Termini",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Da",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "(facoltativo)",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "A",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Per x che tende a",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Centro",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Entrambi",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Sinistra",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Destra",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Determinante",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Inversa",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Riduzione a scala",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Autovalori",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Soluzioni complesse",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Ho capito:",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Calcolo…",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Simboli",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Avvio del motore di calcolo… (solo la prima volta, qualche secondo)",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Passaggi",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Metti il grafico nella nota",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Inserisci nella nota",
+  "f": "components/MathPanel.tsx"
+ },
+ {
+  "k": "Copia (LaTeX)",
+  "f": "components/MathPanel.tsx"
  },
  {
   "k": "Nuova nota a mano",
@@ -3476,14 +3764,6 @@
   "f": "components/ToolbarSettings.tsx"
  },
  {
-  "k": "Sinistra",
-  "f": "components/ToolbarSettings.tsx"
- },
- {
-  "k": "Destra",
-  "f": "components/ToolbarSettings.tsx"
- },
- {
   "k": "Nella barra",
   "f": "components/ToolbarSettings.tsx"
  },
@@ -3873,6 +4153,10 @@
  },
  {
   "k": "Cerca nel titolo, nel testo, nelle etichette, nel testo dei PDF e (su Android) nella scrittura a mano.",
+  "f": "guide.ts"
+ },
+ {
+  "k": "Dalla barra strumenti o dal menu ⋯ della nota: scrivi l’esercizio, scegli cosa fare (risolvere, derivare, integrare, limiti, studio di funzione, grafici, matrici, reazioni chimiche) e ottieni il risultato esatto. Funziona senza internet; risultato e grafico vanno nella nota con un tocco.",
   "f": "guide.ts"
  },
  {
@@ -4873,10 +5157,6 @@
  },
  {
   "k": "Allarga",
-  "f": "toolbar.ts"
- },
- {
-  "k": "Grafico",
   "f": "toolbar.ts"
  },
  {

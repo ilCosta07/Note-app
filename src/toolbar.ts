@@ -29,6 +29,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'signature', label: $t("Firma"), short: $t("Firma"), group: '' },
   ] },
   { name: $t("Misura"), tools: [
+    { id: 'calc', label: $t("Calcolatrice"), short: $t("Calcola"), group: '' },
     { id: 'ruler', label: $t("Righello"), short: $t("Righello"), group: '' },
     { id: 'square', label: $t("Squadra"), short: $t("Squadra"), group: '' },
     { id: 'protractor', label: $t("Goniometro"), short: $t("Goniometro"), group: '' },
@@ -47,7 +48,7 @@ export const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 
 /** A short bar to start with; everything else is one tap away in "Altro". */
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'link', 'textsel', 'search'];
+export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'pages', 'insert', 'calc', 'link', 'textsel', 'search'];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {

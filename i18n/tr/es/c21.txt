@@ -1,0 +1,70 @@
+0	Calculadora
+1	Para el gráfico, escribe una o más funciones de x, separadas por «;».
+2	Funciones
+3	Quitar la función
+4	Nueva función
+5	Dibujar
+6	Calcular
+7	Simplificar
+8	Factorizar
+9	Desarrollar
+10	Derivada
+11	Integral
+12	Límite
+13	Estudio de función
+14	Serie de Taylor
+15	Matriz
+16	Ajustar reacción
+17	Sin solución
+18	Sin solución real
+19	con k entero (k ∈ ℤ)
+20	El límite no existe: por la derecha y por la izquierda es distinto
+21	La matriz no es invertible (determinante 0)
+22	Dominio
+23	Ceros
+24	Corte con el eje y
+25	Mínimo
+26	Máximo
+27	Punto estacionario
+28	Rango
+29	Paso todo a la izquierda
+30	Discriminante
+31	Factorizo
+32	Sistema lineal
+33	Sistema no lineal
+34	Primitiva
+35	No consigo leer la expresión: revisa paréntesis y símbolos.
+36	Escribe una expresión o una ecuación.
+37	Para esta operación escribe una sola expresión, sin «=».
+38	No he encontrado ninguna solución, ni exacta ni numérica.
+39	Esta integral no tiene primitiva elemental: prueba con una integral definida (resultado numérico).
+40	El cálculo era demasiado largo y se ha interrumpido.
+41	Escribe la reacción así: H2 + O2 -> H2O
+42	Escribe la matriz así: [[1, 2], [3, 4]]
+43	El motor de cálculo no se ha iniciado. Inténtalo de nuevo.
+44	Error en el cálculo.
+45	Operación
+46	Por ejemplo: {0}
+47	Variable
+48	Orden
+49	Términos
+50	Desde
+51	(opcional)
+52	Hasta
+53	Cuando x tiende a
+54	Centro
+55	Ambos
+56	Determinante
+57	Inversa
+58	Reducción escalonada
+59	Valores propios
+60	Soluciones complejas
+61	He entendido:
+62	Calculando…
+63	Símbolos
+64	Iniciando el motor de cálculo… (solo la primera vez, unos segundos)
+65	Pasos
+66	Poner el gráfico en la nota
+67	Insertar en la nota
+68	Copiar (LaTeX)
+69	Desde la barra de herramientas o el menú ⋯ de la nota: escribe el ejercicio, elige qué hacer (resolver, derivar, integrar, límites, estudio de función, gráficos, matrices, reacciones químicas) y obtén el resultado exacto. Funciona sin internet; el resultado y el gráfico van a la nota con un toque.

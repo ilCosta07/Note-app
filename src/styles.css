@@ -1077,3 +1077,49 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 /* Infinite canvas: no page edges, it spans the whole note */
 .ink-block.infinite .page-wrap { margin: 0; }
 .ink-block.infinite .page-wrap .ink-sheet { box-shadow: none; border-radius: 0; }
+
+/* Calculator */
+.math-panel { max-height: 88vh; overflow-y: auto; }
+.math-panel .panel-head b { display: inline-flex; align-items: center; gap: 8px; }
+.mp-ops { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.mp-ops .chip { flex: none; }
+.mp-input { width: 100%; box-sizing: border-box; font: 1.15rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); resize: vertical; }
+.mp-input:focus { outline: none; border-color: var(--accent); }
+.mp-params { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.mp-params:empty { display: none; }
+.mp-opt { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+.mp-opt input:not([type=checkbox]) { height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+.mp-opt.check { color: var(--text); }
+.mp-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 8%, transparent); overflow-x: auto; margin: 0; }
+.mp-preview.bad { background: color-mix(in srgb, var(--danger, #d33) 10%, transparent); color: var(--danger, #c62828); }
+.mp-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-inline-end: 6px; }
+.mp-actions .btn.on { border-color: var(--accent); }
+.mp-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.mp-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.mp-keys button { height: 42px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 1rem; padding: 0; min-width: 0; }
+.mp-keys button:active { background: color-mix(in srgb, var(--text) 10%, var(--surface)); }
+@media (max-width: 520px) { .mp-keys { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.mp-error { color: var(--danger, #c62828); margin: 0; }
+.mp-result { display: flex; flex-direction: column; gap: 8px; }
+.mp-out { padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; }
+.mp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.mp-line .katex-display { margin: 0.35em 0; }
+.mp-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+.mp-steps { display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-inline-start: 3px solid var(--border); }
+.mp-steps .katex-display { margin: 0.2em 0; text-align: start; }
+.mp-plot { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.mp-result .row .btn { display: inline-flex; align-items: center; gap: 6px; }
+.mp-cap { display: inline-block; max-width: 100%; padding: 4px 10px; box-sizing: border-box; }
+@media (min-width: 700px) { .mp-ops { flex-wrap: wrap; overflow: visible; } }
+.mp-cap .katex-display { display: inline-block; margin: 0.3em 0; overflow: visible; }
+.mp-cap .katex-display > .katex { white-space: nowrap; }
+.plane-fns { display: flex; flex-direction: column; gap: 6px; }
+.fn-row { display: flex; align-items: center; gap: 8px; }
+.fn-row code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fn-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.fn-add { display: flex; gap: 8px; }
+.fn-add input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-family: ui-monospace, Menlo, Consolas, monospace; }
+/* Formulas always read left to right, also in Arabic, Hebrew, Persian, Urdu */
+.katex, .mp-input { direction: ltr; unicode-bidi: isolate; }
+.mp-params .seg.mini { flex-wrap: wrap; height: auto; max-width: 100%; }
+.mp-params .seg.mini button { flex: 1 1 auto; }

@@ -1,0 +1,70 @@
+0	Calculatrice
+1	Pour le graphique, écris une ou plusieurs fonctions de x, séparées par « ; ».
+2	Fonctions
+3	Retirer la fonction
+4	Nouvelle fonction
+5	Tracer
+6	Calculer
+7	Simplifier
+8	Factoriser
+9	Développer
+10	Dérivée
+11	Intégrale
+12	Limite
+13	Étude de fonction
+14	Série de Taylor
+15	Matrice
+16	Équilibrer la réaction
+17	Aucune solution
+18	Aucune solution réelle
+19	avec k entier (k ∈ ℤ)
+20	La limite n’existe pas : à droite et à gauche elle est différente
+21	La matrice n’est pas inversible (déterminant 0)
+22	Domaine de définition
+23	Zéros
+24	Intersection avec l’axe des y
+25	Minimum
+26	Maximum
+27	Point stationnaire
+28	Rang
+29	Je mets tout à gauche
+30	Discriminant
+31	Je factorise
+32	Système linéaire
+33	Système non linéaire
+34	Primitive
+35	Je n’arrive pas à lire l’expression : vérifie les parenthèses et les symboles.
+36	Écris une expression ou une équation.
+37	Pour cette opération, écris une seule expression, sans « = ».
+38	Aucune solution trouvée, ni exacte ni numérique.
+39	Cette intégrale n’a pas de primitive élémentaire : essaie une intégrale définie (résultat numérique).
+40	Le calcul était trop long et a été interrompu.
+41	Écris la réaction ainsi : H2 + O2 -> H2O
+42	Écris la matrice ainsi : [[1, 2], [3, 4]]
+43	Le moteur de calcul n’a pas démarré. Réessaie.
+44	Erreur de calcul.
+45	Opération
+46	Par exemple : {0}
+47	Variable
+48	Ordre
+49	Termes
+50	De
+51	(facultatif)
+52	À
+53	Quand x tend vers
+54	Centre
+55	Les deux
+56	Déterminant
+57	Inverse
+58	Échelonnement
+59	Valeurs propres
+60	Solutions complexes
+61	J’ai compris :
+62	Calcul…
+63	Symboles
+64	Démarrage du moteur de calcul… (la première fois seulement, quelques secondes)
+65	Étapes
+66	Mettre le graphique dans la note
+67	Insérer dans la note
+68	Copier (LaTeX)
+69	Depuis la barre d’outils ou le menu ⋯ de la note : écris l’exercice, choisis quoi faire (résoudre, dériver, intégrer, limites, étude de fonction, graphiques, matrices, réactions chimiques) et obtiens le résultat exact. Fonctionne sans internet ; le résultat et le graphique vont dans la note d’un simple toucher.

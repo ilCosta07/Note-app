@@ -1,0 +1,70 @@
+0	Számológép
+1	A grafikonhoz írj be egy vagy több x-től függő függvényt „;” jellel elválasztva.
+2	Függvények
+3	Függvény eltávolítása
+4	Új függvény
+5	Rajzolás
+6	Kiszámítás
+7	Egyszerűsítés
+8	Szorzattá alakítás
+9	Kifejtés
+10	Derivált
+11	Integrál
+12	Határérték
+13	Függvényvizsgálat
+14	Taylor-sor
+15	Mátrix
+16	Reakció rendezése
+17	Nincs megoldás
+18	Nincs valós megoldás
+19	ahol k egész szám (k ∈ ℤ)
+20	A határérték nem létezik: jobbról és balról különböző
+21	A mátrix nem invertálható (determináns 0)
+22	Értelmezési tartomány
+23	Zérushelyek
+24	Metszéspont az y tengellyel
+25	Minimum
+26	Maximum
+27	Stacionárius pont
+28	Rang
+29	Mindent a bal oldalra viszek
+30	Diszkrimináns
+31	Szorzattá alakítok
+32	Lineáris egyenletrendszer
+33	Nemlineáris egyenletrendszer
+34	Primitív függvény
+35	Nem tudom elolvasni a kifejezést: ellenőrizd a zárójeleket és a jeleket.
+36	Írj be egy kifejezést vagy egyenletet.
+37	Ehhez a művelethez egyetlen kifejezést írj, „=” nélkül.
+38	Nem találtam megoldást, sem pontosat, sem közelítőt.
+39	Ennek az integrálnak nincs elemi primitív függvénye: próbálj határozott integrált (közelítő eredmény).
+40	A számítás túl sokáig tartott, ezért leállt.
+41	Így írd a reakciót: H2 + O2 -> H2O
+42	Így írd a mátrixot: [[1, 2], [3, 4]]
+43	A számítómotor nem indult el. Próbáld újra.
+44	Hiba a számításban.
+45	Művelet
+46	Például: {0}
+47	Változó
+48	Rend
+49	Tagok
+50	Ettől
+51	(nem kötelező)
+52	Eddig
+53	Ha x tart ehhez
+54	Középpont
+55	Mindkettő
+56	Determináns
+57	Inverz
+58	Lépcsős alak
+59	Sajátértékek
+60	Komplex megoldások
+61	Így értettem:
+62	Számolok…
+63	Jelek
+64	A számítómotor indul… (csak először, néhány másodperc)
+65	Lépések
+66	Grafikon a jegyzetbe
+67	Beszúrás a jegyzetbe
+68	Másolás (LaTeX)
+69	Az eszköztárról vagy a jegyzet ⋯ menüjéből: írd be a feladatot, válaszd ki, mit tegyen (megoldás, deriválás, integrálás, határértékek, függvényvizsgálat, grafikonok, mátrixok, kémiai reakciók), és megkapod a pontos eredményt. Internet nélkül is működik; az eredmény és a grafikon egy koppintással a jegyzetbe kerül.

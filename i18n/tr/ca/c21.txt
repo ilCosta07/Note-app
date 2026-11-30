@@ -1,0 +1,70 @@
+0	Calculadora
+1	Per al gràfic, escriu una o més funcions de x, separades per «;».
+2	Funcions
+3	Treu la funció
+4	Funció nova
+5	Dibuixa
+6	Calcula
+7	Simplifica
+8	Factoritza
+9	Desenvolupa
+10	Derivada
+11	Integral
+12	Límit
+13	Estudi de funció
+14	Sèrie de Taylor
+15	Matriu
+16	Ajusta la reacció
+17	Cap solució
+18	Cap solució real
+19	amb k enter (k ∈ ℤ)
+20	El límit no existeix: per la dreta i per l’esquerra és diferent
+21	La matriu no és invertible (determinant 0)
+22	Domini
+23	Zeros
+24	Intersecció amb l’eix y
+25	Mínim
+26	Màxim
+27	Punt estacionari
+28	Rang
+29	Passo tot a l’esquerra
+30	Discriminant
+31	Factoritzo
+32	Sistema lineal
+33	Sistema no lineal
+34	Primitiva
+35	No puc llegir l’expressió: revisa parèntesis i símbols.
+36	Escriu una expressió o una equació.
+37	Per a aquesta operació escriu una sola expressió, sense «=».
+38	No he trobat cap solució, ni exacta ni numèrica.
+39	Aquesta integral no té primitiva elemental: prova una integral definida (resultat numèric).
+40	El càlcul era massa llarg i s’ha aturat.
+41	Escriu la reacció així: H2 + O2 -> H2O
+42	Escriu la matriu així: [[1, 2], [3, 4]]
+43	El motor de càlcul no s’ha iniciat. Torna-ho a provar.
+44	Error en el càlcul.
+45	Operació
+46	Per exemple: {0}
+47	Variable
+48	Ordre
+49	Termes
+50	Des de
+51	(opcional)
+52	Fins a
+53	Quan x tendeix a
+54	Centre
+55	Tots dos
+56	Determinant
+57	Inversa
+58	Reducció esglaonada
+59	Valors propis
+60	Solucions complexes
+61	He entès:
+62	Calculant…
+63	Símbols
+64	Iniciant el motor de càlcul… (només la primera vegada, uns segons)
+65	Passos
+66	Posa el gràfic a la nota
+67	Insereix a la nota
+68	Copia (LaTeX)
+69	Des de la barra d’eines o el menú ⋯ de la nota: escriu l’exercici, tria què vols fer (resoldre, derivar, integrar, límits, estudi de funció, gràfics, matrius, reaccions químiques) i obtén el resultat exacte. Funciona sense internet; el resultat i el gràfic van a la nota amb un toc.

@@ -1,0 +1,70 @@
+0	Hesap makinesi
+1	Grafik için x’in bir veya daha fazla fonksiyonunu “;” ile ayırarak yaz.
+2	Fonksiyonlar
+3	Fonksiyonu kaldır
+4	Yeni fonksiyon
+5	Çiz
+6	Hesapla
+7	Sadeleştir
+8	Çarpanlara ayır
+9	Aç
+10	Türev
+11	İntegral
+12	Limit
+13	Fonksiyon incelemesi
+14	Taylor serisi
+15	Matris
+16	Tepkimeyi denkleştir
+17	Çözüm yok
+18	Gerçel çözüm yok
+19	k bir tam sayı olmak üzere (k ∈ ℤ)
+20	Limit yok: sağdan ve soldan farklı
+21	Matris tersinir değil (determinant 0)
+22	Tanım kümesi
+23	Sıfırlar
+24	y ekseniyle kesişim
+25	Minimum
+26	Maksimum
+27	Durağan nokta
+28	Rank
+29	Her şeyi sola alıyorum
+30	Diskriminant
+31	Çarpanlara ayırıyorum
+32	Doğrusal sistem
+33	Doğrusal olmayan sistem
+34	İlkel fonksiyon
+35	İfadeyi okuyamıyorum: parantezleri ve sembolleri kontrol et.
+36	Bir ifade veya denklem yaz.
+37	Bu işlem için “=” olmadan tek bir ifade yaz.
+38	Çözüm bulunamadı, ne tam ne sayısal.
+39	Bu integralin temel bir ilkel fonksiyonu yok: belirli integral dene (sayısal sonuç).
+40	Hesaplama çok uzun sürdü ve durduruldu.
+41	Tepkimeyi şöyle yaz: H2 + O2 -> H2O
+42	Matrisi şöyle yaz: [[1, 2], [3, 4]]
+43	Hesaplama motoru başlamadı. Tekrar dene.
+44	Hesaplama hatası.
+45	İşlem
+46	Örneğin: {0}
+47	Değişken
+48	Mertebe
+49	Terimler
+50	Başlangıç
+51	(isteğe bağlı)
+52	Bitiş
+53	x şuna yaklaşırken
+54	Merkez
+55	İkisi de
+56	Determinant
+57	Ters
+58	Basamak biçimi
+59	Özdeğerler
+60	Karmaşık çözümler
+61	Şöyle anladım:
+62	Hesaplanıyor…
+63	Semboller
+64	Hesaplama motoru başlatılıyor… (yalnızca ilk seferde, birkaç saniye)
+65	Adımlar
+66	Grafiği nota koy
+67	Nota ekle
+68	Kopyala (LaTeX)
+69	Araç çubuğundan veya notun ⋯ menüsünden: alıştırmayı yaz, ne yapılacağını seç (çözme, türev, integral, limit, fonksiyon incelemesi, grafik, matris, kimyasal tepkime) ve kesin sonucu al. İnternetsiz çalışır; sonuç ve grafik tek dokunuşla nota eklenir.

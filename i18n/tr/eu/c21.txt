@@ -1,0 +1,70 @@
+0	Kalkulagailua
+1	Grafikorako, idatzi x-ren funtzio bat edo gehiago, «;» bidez bereizita.
+2	Funtzioak
+3	Kendu funtzioa
+4	Funtzio berria
+5	Marraztu
+6	Kalkulatu
+7	Sinplifikatu
+8	Faktorizatu
+9	Garatu
+10	Deribatua
+11	Integrala
+12	Limitea
+13	Funtzioaren azterketa
+14	Taylorren seriea
+15	Matrizea
+16	Doitu erreakzioa
+17	Ez dago soluziorik
+18	Ez dago soluzio errealik
+19	k osoko zenbakia izanik (k ∈ ℤ)
+20	Limitea ez da existitzen: eskuinetik eta ezkerretik desberdina da
+21	Matrizea ez da alderanzgarria (determinantea 0)
+22	Eremua
+23	Zeroak
+24	y ardatzarekiko ebakidura
+25	Minimoa
+26	Maximoa
+27	Puntu geldikorra
+28	Heina
+29	Dena ezkerrera eramaten dut
+30	Diskriminatzailea
+31	Faktorizatzen dut
+32	Sistema lineala
+33	Sistema ez-lineala
+34	Jatorrizkoa
+35	Ezin dut adierazpena irakurri: begiratu parentesiak eta ikurrak.
+36	Idatzi adierazpen bat edo ekuazio bat.
+37	Eragiketa honetarako idatzi adierazpen bakarra, «=» gabe.
+38	Ez dut soluziorik aurkitu, ez zehatza ez zenbakizkoa.
+39	Integral honek ez du jatorrizko elementalik: probatu integral mugatu bat (zenbakizko emaitza).
+40	Kalkulua luzeegia zen eta eten egin da.
+41	Idatzi erreakzioa honela: H2 + O2 -> H2O
+42	Idatzi matrizea honela: [[1, 2], [3, 4]]
+43	Kalkulu-motorra ez da abiarazi. Saiatu berriro.
+44	Errorea kalkuluan.
+45	Eragiketa
+46	Adibidez: {0}
+47	Aldagaia
+48	Ordena
+49	Gaiak
+50	Nondik
+51	(aukerakoa)
+52	Nora
+53	x hona doanean
+54	Zentroa
+55	Biak
+56	Determinantea
+57	Alderantzizkoa
+58	Mailakatzea
+59	Balio propioak
+60	Soluzio konplexuak
+61	Hau ulertu dut:
+62	Kalkulatzen…
+63	Ikurrak
+64	Kalkulu-motorra abiarazten… (lehen aldian bakarrik, segundo batzuk)
+65	Urratsak
+66	Jarri grafikoa oharrean
+67	Txertatu oharrean
+68	Kopiatu (LaTeX)
+69	Tresna-barratik edo oharraren ⋯ menutik: idatzi ariketa, aukeratu zer egin (ebatzi, deribatu, integratu, limiteak, funtzioaren azterketa, grafikoak, matrizeak, erreakzio kimikoak) eta lortu emaitza zehatza. Internetik gabe dabil; emaitza eta grafikoa ukitu batez doaz oharrera.

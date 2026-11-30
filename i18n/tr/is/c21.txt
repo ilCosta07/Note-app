@@ -1,0 +1,70 @@
+0	Reiknivél
+1	Fyrir grafið skaltu skrifa eitt eða fleiri föll af x, aðskilin með „;“.
+2	Föll
+3	Fjarlægja fallið
+4	Nýtt fall
+5	Teikna
+6	Reikna
+7	Einfalda
+8	Þátta
+9	Margfalda út
+10	Afleiða
+11	Heildi
+12	Markgildi
+13	Rannsókn falls
+14	Taylor-röð
+15	Fylki
+16	Stilla efnajöfnu
+17	Engin lausn
+18	Engin rauntölulausn
+19	þar sem k er heiltala (k ∈ ℤ)
+20	Markgildið er ekki til: frá hægri og frá vinstri er það ólíkt
+21	Fylkið er ekki andhverfanlegt (ákveða 0)
+22	Skilgreiningarmengi
+23	Núllstöðvar
+24	Skurðpunktur við y-ás
+25	Lággildi
+26	Hágildi
+27	Stöðupunktur
+28	Stig
+29	Flyt allt yfir til vinstri
+30	Aðgreinir
+31	Þátta
+32	Línulegt jöfnuhneppi
+33	Ólínulegt jöfnuhneppi
+34	Stofnfall
+35	Ég get ekki lesið segðina: athugaðu sviga og tákn.
+36	Skrifaðu segð eða jöfnu.
+37	Fyrir þessa aðgerð skaltu skrifa eina segð, án „=“.
+38	Engin lausn fannst, hvorki nákvæm né töluleg.
+39	Þetta heildi hefur ekkert einfalt stofnfall: prófaðu ákveðið heildi (töluleg niðurstaða).
+40	Útreikningurinn tók of langan tíma og var stöðvaður.
+41	Skrifaðu efnajöfnuna svona: H2 + O2 -> H2O
+42	Skrifaðu fylkið svona: [[1, 2], [3, 4]]
+43	Reiknivélin fór ekki í gang. Reyndu aftur.
+44	Villa í útreikningi.
+45	Aðgerð
+46	Til dæmis: {0}
+47	Breyta
+48	Stig
+49	Liðir
+50	Frá
+51	(valfrjálst)
+52	Til
+53	Þegar x stefnir á
+54	Miðja
+55	Bæði
+56	Ákveða
+57	Andhverfa
+58	Raðhreinsun
+59	Eigingildi
+60	Tvinntölulausnir
+61	Skilið sem:
+62	Reikna…
+63	Tákn
+64	Ræsi reiknivélina… (aðeins í fyrsta sinn, nokkrar sekúndur)
+65	Skref
+66	Setja grafið í minnispunktinn
+67	Setja inn í minnispunktinn
+68	Afrita (LaTeX)
+69	Úr verkfærastikunni eða ⋯-valmynd minnispunktsins: skrifaðu dæmið, veldu hvað á að gera (leysa, diffra, heilda, markgildi, rannsókn falls, gröf, fylki, efnahvörf) og fáðu nákvæma niðurstöðu. Virkar án nets; niðurstaðan og grafið fara í minnispunktinn með einni snertingu.

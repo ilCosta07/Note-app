@@ -1,0 +1,70 @@
+0	Kalkulaator
+1	Graafiku jaoks kirjuta üks või mitu x-i funktsiooni, eraldatuna „;“-ga.
+2	Funktsioonid
+3	Eemalda funktsioon
+4	Uus funktsioon
+5	Joonista
+6	Arvuta
+7	Lihtsusta
+8	Tegurda
+9	Ava sulud
+10	Tuletis
+11	Integraal
+12	Piirväärtus
+13	Funktsiooni uurimine
+14	Taylori rida
+15	Maatriks
+16	Tasakaalusta reaktsioon
+17	Lahend puudub
+18	Reaalne lahend puudub
+19	kus k on täisarv (k ∈ ℤ)
+20	Piirväärtust pole olemas: paremalt ja vasakult on see erinev
+21	Maatriks ei ole pööratav (determinant 0)
+22	Määramispiirkond
+23	Nullkohad
+24	Lõikepunkt y-teljega
+25	Miinimum
+26	Maksimum
+27	Statsionaarne punkt
+28	Astak
+29	Viin kõik vasakule
+30	Diskriminant
+31	Tegurdan
+32	Lineaarne võrrandisüsteem
+33	Mittelineaarne võrrandisüsteem
+34	Algfunktsioon
+35	Ma ei suuda avaldist lugeda: kontrolli sulge ja sümboleid.
+36	Kirjuta avaldis või võrrand.
+37	Selle tehte jaoks kirjuta üks avaldis, ilma „=“-ta.
+38	Lahendit ei leitud, ei täpset ega arvulist.
+39	Sellel integraalil pole elementaarset algfunktsiooni: proovi määratud integraali (arvuline tulemus).
+40	Arvutus kestis liiga kaua ja katkestati.
+41	Kirjuta reaktsioon nii: H2 + O2 -> H2O
+42	Kirjuta maatriks nii: [[1, 2], [3, 4]]
+43	Arvutusmootor ei käivitunud. Proovi uuesti.
+44	Viga arvutuses.
+45	Tehe
+46	Näiteks: {0}
+47	Muutuja
+48	Järk
+49	Liikmed
+50	Alates
+51	(valikuline)
+52	Kuni
+53	Kui x läheneb
+54	Keskpunkt
+55	Mõlemad
+56	Determinant
+57	Pöördmaatriks
+58	Astmekuju
+59	Omaväärtused
+60	Kompleksarvulised lahendid
+61	Sain aru nii:
+62	Arvutan…
+63	Sümbolid
+64	Arvutusmootor käivitub… (ainult esimesel korral, mõni sekund)
+65	Sammud
+66	Pane graafik märkmesse
+67	Lisa märkmesse
+68	Kopeeri (LaTeX)
+69	Tööriistaribalt või märkme ⋯-menüüst: kirjuta ülesanne, vali, mida teha (lahendada, tuletada, integreerida, piirväärtused, funktsiooni uurimine, graafikud, maatriksid, keemilised reaktsioonid), ja saa täpne tulemus. Töötab ilma internetita; tulemus ja graafik lähevad märkmesse ühe puudutusega.

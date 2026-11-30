@@ -1,0 +1,70 @@
+0	Kalkulator
+1	Za graf napiši jednu ili više funkcija od x, odvojenih s „;”.
+2	Funkcije
+3	Ukloni funkciju
+4	Nova funkcija
+5	Nacrtaj
+6	Izračunaj
+7	Pojednostavni
+8	Rastavi na faktore
+9	Raspiši
+10	Derivacija
+11	Integral
+12	Limes
+13	Ispitivanje funkcije
+14	Taylorov red
+15	Matrica
+16	Izjednači reakciju
+17	Nema rješenja
+18	Nema realnog rješenja
+19	gdje je k cijeli broj (k ∈ ℤ)
+20	Limes ne postoji: zdesna i slijeva je različit
+21	Matrica nije invertibilna (determinanta 0)
+22	Domena
+23	Nultočke
+24	Sjecište s osi y
+25	Minimum
+26	Maksimum
+27	Stacionarna točka
+28	Rang
+29	Sve prebacujem na lijevu stranu
+30	Diskriminanta
+31	Rastavljam na faktore
+32	Linearni sustav
+33	Nelinearni sustav
+34	Primitivna funkcija
+35	Ne mogu pročitati izraz: provjeri zagrade i simbole.
+36	Napiši izraz ili jednadžbu.
+37	Za ovu operaciju napiši samo jedan izraz, bez „=”.
+38	Nisam našao rješenje, ni točno ni numeričko.
+39	Ovaj integral nema elementarnu primitivnu funkciju: pokušaj s određenim integralom (numerički rezultat).
+40	Izračun je trajao predugo i prekinut je.
+41	Napiši reakciju ovako: H2 + O2 -> H2O
+42	Napiši matricu ovako: [[1, 2], [3, 4]]
+43	Pogon za računanje nije pokrenut. Pokušaj ponovno.
+44	Pogreška u izračunu.
+45	Operacija
+46	Na primjer: {0}
+47	Varijabla
+48	Red
+49	Članovi
+50	Od
+51	(neobavezno)
+52	Do
+53	Kad x teži prema
+54	Središte
+55	Oba
+56	Determinanta
+57	Inverz
+58	Stepenasti oblik
+59	Svojstvene vrijednosti
+60	Kompleksna rješenja
+61	Razumio sam:
+62	Računam…
+63	Simboli
+64	Pokrećem pogon za računanje… (samo prvi put, nekoliko sekundi)
+65	Koraci
+66	Stavi graf u bilješku
+67	Umetni u bilješku
+68	Kopiraj (LaTeX)
+69	Iz alatne trake ili izbornika ⋯ bilješke: napiši zadatak, odaberi što napraviti (riješiti, derivirati, integrirati, limesi, ispitivanje funkcije, grafovi, matrice, kemijske reakcije) i dobij točan rezultat. Radi bez interneta; rezultat i graf jednim dodirom idu u bilješku.
