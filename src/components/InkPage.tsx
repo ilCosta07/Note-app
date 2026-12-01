@@ -917,6 +917,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       lb = liveBox.current = { stroke: st, box: [p[0], p[1], p[0], p[1]], n: 0 };
     } else {
       ctx = c.getContext('2d', { desynchronized: true })!;
+      ctx.setLineDash([]); // nothing left over from the lasso or a guide line
       const dpr = Math.min(2, window.devicePixelRatio || 1), sc = props.current.scale;
       const pad = st.size * 2 + 4, [x0, y0, x1, y1] = lb.box;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1024,6 +1025,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const ctx = place(live.current, region.current);
     const sc = props.current.scale;
     const closed = lassoClosed(poly, 40 / sc);
+    // Its dashed line must not stay set on the live canvas (the pen would then write dashed until lifted).
+    ctx.save();
     ctx.strokeStyle = '#1f6feb'; ctx.lineWidth = 1.5 / sc; ctx.setLineDash([6 / sc, 4 / sc]);
     ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     if (closed) { ctx.closePath(); ctx.fillStyle = 'rgba(31,111,235,0.10)'; ctx.fill(); }
@@ -1033,6 +1036,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ctx.setLineDash([]); ctx.fillStyle = 'rgba(31,111,235,0.25)';
       ctx.beginPath(); ctx.arc(poly[0][0], poly[0][1], 7 / sc, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.restore();
+    ctx.setLineDash([]);
   };
 
   // ---- tap the writing done while recording (with the player open): the audio jumps to that moment ----

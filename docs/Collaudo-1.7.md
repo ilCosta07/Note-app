@@ -19,6 +19,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [ ] Scorrendo sul bordo, pagine e immagini non sono fluide (ne carica una sola). Al posto del numero di pagina un cursore laterale; il numero più in basso, semitrasparente, che sparisce finito lo scorrimento.
 
 ## Penne e portapenne
+- [x] Dopo aver usato il lazo, tornando alla penna il tratto mentre si scrive è tratteggiato (torna normale staccando la penna).
 - [ ] Anteprima del tratto delle penne: a spessori grandi riempie tutta la casella e non si capisce più.
 - [ ] Opacità massima dell'evidenziatore troppo bassa (non si vede sopra altre scritte o sul PDF).
 - [ ] Spessore della penna inseribile in modo preciso (scrivendo il numero).
