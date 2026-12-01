@@ -40,7 +40,7 @@ const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-bl
 import ColorWheel from './ColorWheel';
 import { HeadSlider } from './HeadSlider';
 import { parseFn } from '../fnplot';
-import { tiltSupported, HL_ALPHA } from '../ink';
+import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
@@ -817,6 +817,10 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
             <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>{$t("Solo dove passo")}</button>
             <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>{$t("Il tratto intero")}</button>
           </div>
+          <div className="ink-row wrap clear-all">
+            <button className="chip danger" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'all' } }))}><Trash2 size={14} /> {$t("Cancella tutto")}</button>
+            <button className="chip" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'tape' } }))}><Trash2 size={14} /> {$t("Togli tutto il nastro")}</button>
+          </div>
         </div>
       )}
       {!noInk && (
@@ -872,7 +876,20 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
         </label>
       )}
-      {tool.kind === 'highlighter' && (
+      {tool.kind === 'tape' && (
+        <div>
+          <p className="set-sub">{$t("Motivo")}</p>
+          <div className="tape-pats">
+            {TAPE_PATTERNS.map((o) => (
+              <button key={o.id} className={(tool.pattern ?? 'none') === o.id ? 'tape-pat on' : 'tape-pat'} onClick={() => set({ pattern: o.id === 'none' ? undefined : o.id })} title={o.label} aria-label={o.label}>
+                <TapeSwatch color={tool.color} pattern={o.id === 'none' ? undefined : o.id} />
+                <small>{o.label}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {(tool.kind === 'highlighter' || tool.kind === 'tape') && (
         <div>
           <p className="set-sub">{$t("Punta")}</p>
           <div className="seg full">
@@ -1367,4 +1384,18 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
       <p className="set-hint">{$t("Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.")}</p>
     </div>
   );
+}
+
+/** A short piece of tape with its colour and decoration (options and pen case). */
+export function TapeSwatch({ color, pattern, w = 46, h = 16, cap }: { color: string; pattern?: TapePattern; w?: number; h?: number; cap?: 'flat' | 'round' }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const k = Math.min(3, window.devicePixelRatio || 1);
+    c.width = w * k; c.height = h * k;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    ctx.scale(k, k);
+    drawStroke(ctx, { tool: 'tape', color, size: h - 4, pressure: false, pts: [h / 2, h / 2, 0.5, w - h / 2, h / 2, 0.5], ...(pattern ? { pattern } : {}), ...(cap === 'round' ? { cap } : {}) });
+  }, [color, pattern, w, h, cap]);
+  return <canvas ref={ref} style={{ width: w, height: h }} aria-hidden />;
 }

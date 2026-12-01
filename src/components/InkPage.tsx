@@ -899,7 +899,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       eraseAt(x, y);
     } else {
       const stroke: Stroke = {
-        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...(tool.kind === 'highlighter' && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
+        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...((tool.kind === 'highlighter' || tool.kind === 'tape') && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.kind === 'tape' && tool.pattern ? { pattern: tool.pattern } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
         pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
       };
       // Near the ruler, the line follows its edge.

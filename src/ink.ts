@@ -31,8 +31,10 @@ export interface Stroke {
   group?: string;
   /** 0–1, missing = the tool's normal look. */
   opacity?: number;
-  /** Highlighter tip: 'flat' (chisel, straight ends, the default) or 'round'. */
+  /** Highlighter and tape tip: 'flat' (chisel, straight ends, the default) or 'round'. */
   cap?: 'flat' | 'round';
+  /** Tape: a small decoration repeated over it. */
+  pattern?: TapePattern;
   /** Shapes: filled with a light tint of the colour (true) or solid ('solid', e.g. arrow heads). Closed shapes only. */
   fill?: boolean | 'solid';
   /** Line type: short dashes (true), long dashes, dots, dash-dot. Missing = continuous. */
@@ -44,6 +46,11 @@ export interface Stroke {
   t?: number;
 }
 export type LineType = boolean | 'long' | 'dot' | 'dashdot';
+export type TapePattern = 'stripes' | 'dots' | 'grid' | 'zigzag' | 'hearts' | 'stars' | 'waves';
+export const TAPE_PATTERNS: { id: TapePattern | 'none'; label: string }[] = [
+  { id: 'none', label: $t("Tinta unita") }, { id: 'stripes', label: $t("Righe") }, { id: 'dots', label: $t("Pois") }, { id: 'grid', label: $t("Quadretti") },
+  { id: 'zigzag', label: $t("Zig-zag") }, { id: 'waves', label: $t("Onde") }, { id: 'hearts', label: $t("Cuori") }, { id: 'stars', label: $t("Stelle") },
+];
 /** Dash pattern for a line of width w. */
 export function dashPattern(s: Pick<Stroke, 'dash' | 'dashPat'>, w: number): number[] | null {
   if (s.dashPat) return s.dashPat;
@@ -114,8 +121,10 @@ export interface PenTool {
   tilt?: boolean;
   /** 0.1–1: lighter, see-through ink. */
   opacity?: number;
-  /** Highlighter tip: straight (chisel) or rounded ends. */
+  /** Highlighter and tape tip: straight (chisel) or rounded ends. */
   cap?: 'flat' | 'round';
+  /** Tape: decoration repeated over it. */
+  pattern?: TapePattern;
   /** Shapes tool: which shape, filled or not, line type, arrow heads. */
   shape?: import('./shapes').ShapeId;
   /** Filling of closed shapes: light (true) or solid. */
@@ -322,8 +331,47 @@ export function notePenSeen() {
   setTools({ fingerDraws: false });
 }
 
-/** Tape strokes currently uncovered (only for this session; tape is covered again on reopen). */
-export const revealedTapes = new WeakSet<Stroke>();
+/**
+ * Tape strokes currently uncovered (only for this session; tape is covered again when the app reopens). Kept by
+ * where the tape is and its colour, not by the stroke object: the page's strokes are often rebuilt (moving,
+ * straightening, scrolling far and back) and an open tape must not close by itself.
+ */
+const tapeKey = (s: Stroke) => `${s.pts[0]},${s.pts[1]},${s.pts[s.pts.length - 3]},${s.pts[s.pts.length - 2]},${s.pts.length},${s.color}`;
+const openTapes = new Set<string>();
+export const revealedTapes = {
+  has: (s: Stroke) => openTapes.has(tapeKey(s)),
+  add: (s: Stroke) => { openTapes.add(tapeKey(s)); },
+  delete: (s: Stroke) => openTapes.delete(tapeKey(s)),
+};
+
+/** A tile with the tape's colour and its decoration, repeated along the tape (cached). */
+const tileCache = new Map<string, CanvasPattern | null>();
+function tapePattern(ctx: CanvasRenderingContext2D, color: string, pat: TapePattern, size: number): CanvasPattern | null {
+  const u = Math.max(4, Math.round(size * 0.5 * 2) / 2);
+  const key = `${color}|${pat}|${u}`;
+  if (tileCache.has(key)) return tileCache.get(key)!;
+  const c = document.createElement('canvas');
+  const k = 4; // drawn at 4× so it stays sharp when zoomed in
+  c.width = c.height = u * k;
+  const g = c.getContext('2d');
+  if (!g) return null;
+  g.scale(k, k);
+  g.fillStyle = color; g.fillRect(0, 0, u, u);
+  g.fillStyle = g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = u * 0.12; g.lineCap = 'round'; g.lineJoin = 'round';
+  const h = u / 2;
+  g.beginPath();
+  if (pat === 'stripes') { g.moveTo(-1, u * 0.25 + 1); g.lineTo(u * 0.25 + 1, -1); g.moveTo(-1, u + 1); g.lineTo(u + 1, -1); g.moveTo(u * 0.75 - 1, u + 1); g.lineTo(u + 1, u * 0.75 - 1); g.lineWidth = u * 0.16; g.stroke(); }
+  else if (pat === 'dots') { g.arc(h, h, u * 0.16, 0, Math.PI * 2); g.fill(); }
+  else if (pat === 'grid') { g.lineWidth = u * 0.07; g.moveTo(h, 0); g.lineTo(h, u); g.moveTo(0, h); g.lineTo(u, h); g.stroke(); }
+  else if (pat === 'zigzag') { g.moveTo(0, h * 1.25); g.lineTo(h, h * 0.75); g.lineTo(u, h * 1.25); g.stroke(); }
+  else if (pat === 'waves') { g.moveTo(0, h); g.quadraticCurveTo(u * 0.25, h * 0.55, h, h); g.quadraticCurveTo(u * 0.75, h * 1.45, u, h); g.stroke(); }
+  else if (pat === 'hearts') { const r = u * 0.12; g.moveTo(h, h + r * 2); g.bezierCurveTo(h - r * 3, h, h - r * 1.6, h - r * 2.2, h, h - r * 0.8); g.bezierCurveTo(h + r * 1.6, h - r * 2.2, h + r * 3, h, h, h + r * 2); g.fill(); }
+  else if (pat === 'stars') { const R = u * 0.26, r = R * 0.45; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r : R; const x = h + q * Math.cos(a), y = h + q * Math.sin(a); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.closePath(); g.fill(); }
+  const p = ctx.createPattern(c, 'repeat');
+  p?.setTransform(new DOMMatrix().scale(1 / k));
+  tileCache.set(key, p);
+  return p;
+}
 
 // ---- rendering ----
 /** Colour used for 'ink' (automatic) strokes on the sheet being drawn. */
@@ -340,7 +388,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   if (!n) return;
   const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool);
   ctx.save();
-  ctx.lineCap = s.tool === 'tape' || (s.tool === 'highlighter' && s.cap !== 'round') ? 'butt' : 'round';
+  ctx.lineCap = (s.tool === 'tape' || s.tool === 'highlighter') && s.cap !== 'round' ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
   ctx.globalAlpha = Math.min(1, (s.tool === 'highlighter' ? HL_ALPHA : 1) * (s.opacity ?? 1)) * layerAlpha;
@@ -351,7 +399,9 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     ctx.strokeStyle = ctx.fillStyle = graphite(inkColor(s.color));
     ctx.globalAlpha *= usePressure ? 0.5 + 0.5 * Math.min(1, avgPressure(p) * 1.4) : 0.85;
   }
-  if (s.tool === 'tape' && revealedTapes.has(s)) ctx.globalAlpha = 0.18 * layerAlpha;
+  const tapeOpen = s.tool === 'tape' && revealedTapes.has(s);
+  if (tapeOpen) ctx.globalAlpha = 0.18 * layerAlpha;
+  else if (s.tool === 'tape' && s.pattern) { const tp = tapePattern(ctx, inkColor(s.color), s.pattern, s.size); if (tp) ctx.strokeStyle = ctx.fillStyle = tp; }
 
   if (n === 1) {
     ctx.beginPath();
@@ -409,9 +459,6 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
       ctx.lineWidth = w0; ctx.globalAlpha = a0;
     }
     ctx.stroke();
-    if (s.tool === 'tape' && revealedTapes.has(s)) {
-      ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke();
-    }
   }
   ctx.restore();
 }

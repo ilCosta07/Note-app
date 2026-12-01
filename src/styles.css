@@ -1316,7 +1316,9 @@ button.shape-label:disabled { cursor: default; }
 .extra-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
 .extra-row .chip { display: inline-flex; align-items: center; gap: 4px; }
 .pencase .pc-temp { display: contents; }
-.pencase .pc-temp .pen-btn { outline: 2px dashed var(--muted); outline-offset: -2px; border-radius: 10px; }
+/* The quick extra tool (not in the pen case): a small mark above it, no frame. */
+.pencase .pc-temp { position: relative; }
+.pencase .pc-temp::before { content: ''; position: absolute; top: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); z-index: 1; pointer-events: none; }
 
 /* ---- calculator, 1.7: a display, a compact "what to do", three ways of writing ---- */
 .math-panel { display: flex; flex-direction: column; gap: 10px; }
@@ -1675,3 +1677,12 @@ b.cz { color: var(--accent); }
 .sel-size button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; }
 .fn-input { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 1.05rem; background: var(--bg); color: var(--text); }
 .fn-input[aria-invalid=true] { border-color: #e05252; }
+
+/* Tape decorations: a grid of small tape samples. */
+.tape-pats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tape-pat { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.tape-pat small { font-size: 0.75em; opacity: 0.8; }
+.tape-pat.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+.clear-all { margin-top: 10px; }
+.chip.danger { color: #c62828; border-color: color-mix(in srgb, #c62828 40%, var(--border)); }

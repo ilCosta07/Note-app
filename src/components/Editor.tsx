@@ -34,10 +34,11 @@ import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
-import { ask, confirmAsk, notify } from '../dialogs';
+import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
 import { $t, locale } from '../i18n';
 
-type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[] };
+/** One page as it was; entries with the same group are undone together (e.g. "Cancella tutto" on many pages). */
+type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[]; group?: string };
 
 export interface EditorPaneProps {
   /** 'side' = second note shown beside the main one (no tool bar of its own). */
@@ -494,6 +495,37 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     });
   };
 
+  const noteRef = useRef(note);
+  noteRef.current = note;
+  // "Cancella tutto" (eraser options): all the writing and drawings of the note, or only its tape. One undo.
+  useEffect(() => {
+    const f = async (ev: Event) => {
+      const what = (ev as CustomEvent<{ what: 'all' | 'tape' }>).detail.what;
+      const n = noteRef.current;
+      if (!n) return;
+      const keep = (s: Stroke) => (what === 'tape' ? s.tool !== 'tape' : false);
+      let count = 0;
+      for (const b of n.blocks) if (b.type === 'ink') for (const p of normInk(b).pages) { count += p.strokes.filter((s) => !keep(s)).length; if (what === 'all') count += (p.items ?? []).length; }
+      if (!count) { notify(what === 'tape' ? $t("In questa nota non c’è nastro.") : $t("Non c’è niente da cancellare.")); return; }
+      if (!(await confirmAsk(what === 'tape' ? $t("Togliere tutto il nastro da questa nota?") : $t("Cancellare tutto quello che è scritto e disegnato in questa nota (scrittura, forme, nastro, post-it, immagini)? Il testo digitato e i PDF restano.")))) return;
+      const group = uid(), entries: UndoEntry[] = [];
+      const blocks = n.blocks.map((b) => {
+        if (b.type !== 'ink') return b;
+        const blk = normInk(b);
+        return { ...blk, pages: blk.pages.map((p) => {
+          const strokes = p.strokes.filter(keep), items = what === 'all' ? undefined : p.items;
+          if (strokes.length === p.strokes.length && items === p.items) return p;
+          entries.push({ blockId: blk.id, pageId: p.id, strokes: p.strokes, items: p.items, group });
+          return { ...p, strokes, items };
+        }) };
+      });
+      update(() => ({ blocks }));
+      setUndo((s) => [...s.slice(-99), ...entries]); setRedo([]);
+      toastUndo(what === 'tape' ? $t("Nastro tolto") : $t("Nota cancellata"), () => undoRef.current());
+    };
+    addEventListener('ink-clear', f);
+    return () => removeEventListener('ink-clear', f);
+  }, []);
   if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button></header></div>;
 
   const setBlock = (i: number, b: Block) => update({ blocks: note.blocks.map((x, j) => (j === i ? b : x)) });
@@ -513,16 +545,29 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); } // u is already in the new place
   };
   const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
-    const e = from[from.length - 1];
-    setFrom((s) => s.slice(0, -1));
-    const raw = note.blocks.find((x) => x.id === e?.blockId);
-    if (!e || !raw || raw.type !== 'ink') return;
-    const blk = normInk(raw);
-    const page = blk.pages.find((p) => p.id === e.pageId);
-    if (!page) return;
-    to((s) => [...s, { blockId: blk.id, pageId: page.id, strokes: page.strokes, items: page.items }]);
-    const nb = { ...blk, pages: blk.pages.map((p) => (p.id === page.id ? { ...p, strokes: e.strokes, items: e.items } : p)) };
-    update((n) => ({ blocks: n.blocks.map((x) => (x.id === blk.id ? nb : x)) }));
+    const last = from[from.length - 1];
+    if (!last) return;
+    // The last entry, with the others of its group.
+    let k = from.length - 1;
+    if (last.group) while (k > 0 && from[k - 1].group === last.group) k--;
+    const batch = from.slice(k);
+    setFrom((s) => s.slice(0, k));
+    const back: UndoEntry[] = [];
+    let blocks = note.blocks;
+    for (const e of batch) {
+      const raw = blocks.find((x) => x.id === e.blockId);
+      if (!raw || raw.type !== 'ink') continue;
+      const blk = normInk(raw);
+      const page = blk.pages.find((p) => p.id === e.pageId);
+      if (!page) continue;
+      back.push({ blockId: blk.id, pageId: page.id, strokes: page.strokes, items: page.items, ...(e.group ? { group: e.group } : {}) });
+      const nb = { ...blk, pages: blk.pages.map((p) => (p.id === page.id ? { ...p, strokes: e.strokes, items: e.items } : p)) };
+      blocks = blocks.map((x) => (x.id === blk.id ? nb : x));
+    }
+    if (!back.length) return;
+    to((s) => [...s, ...back]);
+    const nbs = blocks;
+    update(() => ({ blocks: nbs }));
   };
   undoRef.current = () => swapStrokes(undo, setRedo, setUndo);
   gestureRun.current = (a: GestureAction) => {
