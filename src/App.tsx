@@ -183,8 +183,13 @@ export default function App() {
       return (
         <div className="split">
           <div className="pane" style={{ width: `${split}%` }}>{main}</div>
-          <div className="split-divider" onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-            onPointerMove={(e) => { if (e.buttons) setSplit(Math.min(80, Math.max(20, (e.clientX / innerWidth) * 100))); }} />
+          <SplitDivider pos={split}
+            onDone={(x) => {
+              // Dragged to an edge: the split closes (towards the right: the note on the left stays; towards the left: the other one).
+              if (x > 85) setSideId(null);
+              else if (x < 15) { const other = sideId; setSideId(null); showTab(other); }
+              else setSplit(Math.min(80, Math.max(20, x)));
+            }} />
           <div className="pane side"><Editor key={'side-' + sideId} id={sideId} pane="side" onBack={() => setSideId(null)} /></div>
         </div>
       );
@@ -227,5 +232,20 @@ function DailyQuote() {
         <button className="btn primary" autoFocus onClick={() => setQ(null)}>{$t("Buono studio!")}</button>
       </div>
     </div>
+  );
+}
+
+/** The bar between the two notes: while it is dragged only a guide line moves (the notes are laid out once,
+ *  when it is let go); near an edge the guide says that letting go closes the split. */
+function SplitDivider({ pos, onDone }: { pos: number; onDone: (x: number) => void }) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const x = drag ?? pos, closing = drag != null && (drag > 85 || drag < 15);
+  return (
+    <>
+      <div className="split-divider" onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setDrag(pos); }}
+        onPointerMove={(e) => { if (drag != null) setDrag(Math.min(100, Math.max(0, (e.clientX / innerWidth) * 100))); }}
+        onPointerUp={() => { if (drag != null) onDone(drag); setDrag(null); }} onPointerCancel={() => setDrag(null)} />
+      {drag != null && <div className={closing ? 'split-guide closing' : 'split-guide'} style={{ left: `${x}%` }}>{closing && <span>{$t("Lascia per chiudere")}</span>}</div>}
+    </>
   );
 }
