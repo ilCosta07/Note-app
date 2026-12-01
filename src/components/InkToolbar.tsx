@@ -39,6 +39,7 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
 import { HeadSlider } from './HeadSlider';
+import { Slider } from './Slider';
 import { parseFn } from '../fnplot';
 import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -547,8 +548,8 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
             <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask($t("Nome del livello"), l.name); if (n) upd(l.id, { name: n }); }}>
               {l.name} <small className="muted">{l.pageId ? $t("solo pagina {0}", [pageNo(l.pageId)]) : $t("tutta la nota")} · {(counts.get(l.id) ?? 0) === 1 ? $t("1 tratto") : $t("{0} tratti", [counts.get(l.id) ?? 0])}</small>
             </button>
-            <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label={$t("Trasparenza")}
-              onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={$t("Opacità {0}%", [Math.round(l.opacity * 100)])} />
+            <Slider className="layer-opacity" label={$t("Opacità del livello")} unit="%" value={l.opacity} min={0} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
+              onChange={(opacity) => upd(l.id, { opacity })} />
             <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label={$t("Sposta sopra")} title={$t("Sposta sopra")}><ArrowUp size={15} /></button>
             <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label={$t("Sposta sotto")} title={$t("Sposta sotto")}><ArrowDown size={15} /></button>
             {layers.length > 1 && <button className="icon small" onClick={() => remove(l.id)} aria-label={$t("Elimina livello")} title={$t("Elimina livello")}><Trash2 size={15} /></button>}
@@ -670,7 +671,7 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
       {cur === 'fn' && <FnOptions tool={tool} set={set} />}
       {cur === 'wave' && <>
         <p className="set-sub">{$t("Onde: {0}", [String(tool.waves ?? 2).replace('.', ',')])}</p>
-        <input type="range" min={0.5} max={8} step={0.5} value={tool.waves ?? 2} onChange={(e) => set({ waves: Number(e.target.value) })} aria-label={$t("Numero di onde")} />
+        <Slider label={$t("Numero di onde")} value={tool.waves ?? 2} min={0.5} max={8} step={0.5} onChange={(waves) => set({ waves })} />
       </>}
       <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />
       {(cur === 'arrow' || cur === 'darrow') && <>
@@ -784,8 +785,9 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const opacityRow = (
             <div>
               {/* The highlighter is see-through by itself (35%): its slider shows the real opacity, up to fully covering. */}
-              <p className="set-sub">{$t("Opacità:")} <b>{Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)}%</b></p>
-              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 / hk })} aria-label={$t("Opacità")} />
+              <p className="set-sub">{$t("Opacità")}</p>
+              <Slider label={$t("Opacità")} unit="%" value={Math.min(1, (tool.opacity ?? 1) * hk)} min={0.1} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
+                onChange={(o) => set({ opacity: Math.round((o / hk) * 1000) / 1000 })} />
             </div>
   );
   const swatch = (c: string) => (
@@ -862,9 +864,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
               ))}
             </div>
           )}
-          <input className="slider" type="range" min={0} max={1000}
-            value={screen ? pxToSlider(tool.px ?? 3, isEraser) : toSlider(tool.mm, max)}
-            onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label={$t("Spessore")} />
+          {screen
+            ? <Slider noInput label={$t("Spessore")} value={tool.px ?? 3} min={pxRange(isEraser)[0]} max={pxRange(isEraser)[1]} onChange={(px) => set({ px })}
+                toPos={(v) => pxToSlider(v, isEraser) / 1000} fromPos={(q) => pxFromSlider(q * 1000, isEraser)} />
+            : <Slider noInput label={$t("Spessore")} value={tool.mm} min={MIN_MM} max={max} onChange={(mm) => set({ mm })}
+                toPos={(v) => toSlider(v, max) / 1000} fromPos={(q) => fromSlider(q * 1000, max)} />}
         </div>
       )}
 

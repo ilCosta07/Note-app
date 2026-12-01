@@ -1,3 +1,4 @@
+import { Slider } from './Slider';
 import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } from '../config';
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -206,9 +207,9 @@ function AccessCard() {
   return (
     <Card id="accesso" title={$t("Accessibilità e comodità")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
       <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
-      <input className="slider" type="range" min={85} max={160} step={5} value={a.text} onChange={(e) => setAccess({ text: +e.target.value })} aria-label={$t("Grandezza del testo")} />
+      <Slider label={$t("Grandezza del testo")} unit="%" value={a.text} min={85} max={160} step={5} onChange={() => { /* applied when let go */ }} onDone={(text) => setAccess({ text })} />
       <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
-      <input className="slider" type="range" min={85} max={150} step={5} value={a.ui} onChange={(e) => setAccess({ ui: +e.target.value })} aria-label={$t("Grandezza dell’interfaccia")} />
+      <Slider label={$t("Grandezza dell’interfaccia")} unit="%" value={a.ui} min={85} max={150} step={5} onChange={() => { /* applied when let go: the page would change size under the finger */ }} onDone={(ui) => setAccess({ ui })} />
       {sw('contrast', $t("Contrasto alto"), $t("Testi, linee e bordi più marcati con qualsiasi tema"))}
       {sw('big', $t("Pulsanti grandi"), $t("Ogni pulsante almeno 44 pixel, più facile da toccare"))}
       {sw('roomy', $t("Più spazio"), $t("Più distanza tra righe e pulsanti nei pannelli"))}

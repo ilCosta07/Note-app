@@ -31,7 +31,7 @@ Portapenne e strumenti:
 - [x] **Portapenne vicino ai bordi**: movimento meno a scatti, che si orienti già mentre lo trascini (senza doverlo lasciare).
 - [x] **Nastro**: stesse estremità dell'evidenziatore (dritte/arrotondate); niente linea tratteggiata sotto quando è aperto; NON deve dare l'avviso "fuori dal foglio" né richiudersi da solo; **motivi decorativi a scelta** ripetuti sopra; **icona nel portapenne brutta** (foto: cerchio tratteggiato con "6") e tratteggiata anche quando non è selezionato.
 - [x] **Cancella tutto** quello che è scritto sulla nota (o solo il nastro).
-- [ ] **Tutti gli slider** (dimensioni, punta della freccia…) laggano e si vedono male: sistemarli e permettere sempre di **scrivere il valore** a mano; la punta della freccia deve poter diventare più piccola.
+- [x] **Tutti gli slider** (dimensioni, punta della freccia…) laggano e si vedono male: sistemarli e permettere sempre di **scrivere il valore** a mano; la punta della freccia deve poter diventare più piccola.
 
 Forme:
 - [ ] **Spirale**: le due estremità non seguono bene la curvatura.

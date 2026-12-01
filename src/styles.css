@@ -1686,3 +1686,20 @@ b.cz { color: var(--accent); }
 
 .clear-all { margin-top: 10px; }
 .chip.danger { color: #c62828; border-color: color-mix(in srgb, #c62828 40%, var(--border)); }
+
+/* ---- one slider for the whole app: a wide touch area, a clear track and thumb, the typed value beside it ---- */
+.slider-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 460px; }
+.slider-row .slider { flex: 1; min-width: 80px; max-width: none; }
+.slider { -webkit-appearance: none; appearance: none; height: 32px; background: transparent; touch-action: none; cursor: pointer; margin: 0; }
+.slider:focus { outline: none; }
+.slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.slider::-moz-range-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); }
+.slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); }
+.slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+.num-box { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 0.9em; }
+.num-box .num { width: 58px; text-align: center; padding: 5px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; }
+.layer-opacity.slider-row { max-width: 190px; gap: 6px; }
+.layer-opacity .num-box .num { width: 44px; }
+.mag-tools .slider-row { flex: 1; }
