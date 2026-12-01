@@ -75,7 +75,8 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const over = r.right - nudge - (window.innerWidth - 8);
     const under = 8 - (r.left - nudge);
     const n = over > 0 ? -Math.min(over, Math.max(0, r.left - nudge - 8)) : under > 0 ? under : 0;
-    if (n !== nudge) setNudge(n);
+    // Whole pixels and a margin: a value that changes by a hair at each drawing would redraw forever (crash #185).
+    if (Math.abs(n - nudge) > 1) setNudge(Math.round(n));
   });
   if (!box) return null;
   const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
@@ -215,7 +216,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
     if (!el || !page) return;
     const r = el.getBoundingClientRect(), pr = page.getBoundingClientRect();
     const left = r.left - toolsNudge, right = r.right - toolsNudge;
-    setToolsNudge(left < pr.left + 4 ? pr.left + 4 - left : right > pr.right - 4 ? pr.right - 4 - right : 0);
+    // A bar wider than the page stays aligned on the left. Whole pixels and a margin, or a value that changes by a
+    // hair at each drawing would redraw forever (crash #185).
+    const n = left < pr.left + 4 || right - left > pr.width - 8 ? pr.left + 4 - left : right > pr.right - 4 ? pr.right - 4 - right : 0;
+    if (Math.abs(n - toolsNudge) > 1) setToolsNudge(Math.round(n));
   });
   const [fill, setFill] = useState(stroke.fill);
   useEffect(() => setFill(stroke.fill), [stroke]);

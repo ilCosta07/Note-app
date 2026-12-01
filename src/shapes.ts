@@ -288,7 +288,9 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
   const unit = Math.max(Math.max(...lens, Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1])), d.size * 4, 6);
   if (off(m.a) > tol || off(m.b) > tol || gap < 0.5 || gap > Math.max(unit * 3, 40)) return fresh();
   chain.strokes.push(d); chain.last = now;
-  if (chain.strokes.length < 3) return null;
+  // Three dots are an ellipsis ("...") written with the words: they stay dots, exactly where they were put.
+  // A dotted line needs at least four; dashes (or dashes and dots) three.
+  if (chain.strokes.length < (chain.strokes.every(isDot) ? 4 : 3)) return null;
   const all = chain.strokes.map(seg);
   // Keep each mark's direction along the row.
   for (const x of all) if (!x.dot && along(x.b) < along(x.a)) { const t = x.a; x.a = x.b; x.b = t; }
@@ -366,8 +368,15 @@ export function asDot(s: Stroke, others: Stroke[]): Stroke | null {
   // At least two whole turns, roughly round, at most ~12 mm across, and not around something already written
   // (going twice round a word to underline it must stay a circle).
   // A tiny one needs only a turn and a quarter (a quick "twirl" on one spot is a dot too).
-  const minTurn = dia <= 22 ? 2.5 * Math.PI : 4 * Math.PI;
-  if (Math.abs(turnSum) < minTurn || dia > 46 || Math.min(w, h) < dia * (dia <= 22 ? 0.4 : 0.55)) return null;
+  // Small letters written quickly ("e", "o", "ee", "@") also turn a lot: a dot needs two whole turns, roughly
+  // round, and each half of the movement must go round the same spot (a word moves on to the side).
+  if (Math.abs(turnSum) < 4 * Math.PI || dia > 46 || Math.min(w, h) < dia * 0.6) return null;
+  const half = (from: number, to: number) => {
+    let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+    for (let i = from; i < to; i++) { a0 = Math.min(a0, p[i * 3]); a1 = Math.max(a1, p[i * 3]); b0 = Math.min(b0, p[i * 3 + 1]); b1 = Math.max(b1, p[i * 3 + 1]); }
+    return (a1 - a0) >= w * 0.7 && (b1 - b0) >= h * 0.7;
+  };
+  if (!half(0, n >> 1) || !half(n >> 1, n)) return null;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = dia / 2 + s.size / 2;
   if (others.some((o) => o !== s && o.pts.some((_, i) => i % 3 === 0 && Math.hypot(o.pts[i] - cx, o.pts[i + 1] - cy) < r * 0.8))) return null;
   const sh: Shape = { kind: 'ellipse', v: [[cx - r, cy - r], [cx + r, cy + r]] };

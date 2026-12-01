@@ -355,7 +355,8 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
 
   if (n === 1) {
     ctx.beginPath();
-    ctx.arc(p[0], p[1], width(s, p[2], usePressure) / 2, 0, Math.PI * 2);
+    // A dot is always visible, even tapped lightly (little pressure).
+    ctx.arc(p[0], p[1], Math.max(width(s, p[2], usePressure), s.size * 0.8) / 2, 0, Math.PI * 2);
     ctx.fill();
   } else if (((usePressure && s.tool !== 'pencil') || s.tool === 'calligraphy') && !s.dash && !s.dashPat) {
     // Without a pressure-sensitive pen (finger, mouse) the fountain pen and the brush follow the speed instead:

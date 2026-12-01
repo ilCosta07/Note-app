@@ -277,7 +277,16 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!near) { if (lo.current.has) freeLo(); return; }
     if (lo.current.dirty && !lo.current.timer) lo.current.timer = window.setTimeout(() => { lo.current.timer = 0; if (!active.current) renderLo(); else lo.current.dirty = true; }, lo.current.has ? 500 : 60);
   };
-  useEffect(() => { lo.current.dirty = true; checkLo(); }, [page.strokes, layersKeyOf(layers), auto, page.bg?.file]);
+  const loStrokes = useRef(page.strokes);
+  useEffect(() => {
+    lo.current.dirty = true;
+    // Something was erased or moved away: the blurry copy is redrawn at once, or scrolling right after would show
+    // the old writing for a moment where the sharp drawing does not reach yet.
+    const now = new Set(page.strokes), removed = loStrokes.current.some((s) => !now.has(s));
+    loStrokes.current = page.strokes;
+    if (removed && lo.current.has && !active.current) { clearTimeout(lo.current.timer); lo.current.timer = 0; renderLo(); clipLo(); return; }
+    checkLo();
+  }, [page.strokes, layersKeyOf(layers), auto, page.bg?.file]);
   useEffect(() => () => { clearTimeout(lo.current.timer); lo.current.cancel?.(); }, []);
   /** The copy is hidden where the sharp drawing is (no doubled, darker lines). */
   const clipLo = () => {
@@ -903,6 +912,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
         const cur = active.current;
         if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
+        // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
+        { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+          if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * 5, 16 / props.current.scale)) return; }
         let sh: Shape | null = null;
         // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
         try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }

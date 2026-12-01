@@ -71,7 +71,11 @@ export function fromTwos(bits: string): bigint | null {
  */
 export function baseCalc(raw: string): string | null {
   const t = raw.replace(/[₀-₉]+/g, (m) => '_' + [...m].map((c) => SUB[c]).join('')).replace(/\s+/g, ' ').trim().replace(/[=?]+\s*$/, '').trim();
-  const to = /(?:→|->|in|a)\s*(bin\w*|binario|ott\w*|oct\w*|dec\w*|esa\w*|hex\w*|2|8|10|16)\s*$/i.exec(t) ?? /=\s*\?*\s*_?\(?(2|8|10|16)\)?$/.exec(t) ?? /=\s*\?+\s*_(2|8|10|16)$/.exec(t);
+  // The target must be clear: a name ("→ bin", "in esadecimale"), "in base 2", or a "?" / a subscript after the "="
+  // ("= ?₂", "= _2"). A plain "13 = 2" (or writing misread that way) is not a conversion.
+  const to = /(?:→|->|\bin\b|\ba\b)\s*(bin\w*|ott\w*|oct\w*|dec\w*|esa\w*|hex\w*)\s*$/i.exec(t)
+    ?? /(?:→|->|\bin\b|\ba\b)\s*base\s*(2|8|10|16)\s*$/i.exec(t) ?? /(?:→|->)\s*(2|8|10|16)\s*$/.exec(t)
+    ?? /=\s*\?+\s*_?\(?(2|8|10|16)\)?$/.exec(t) ?? /=\s*_\(?(2|8|10|16)\)?$/.exec(t);
   const src = (to ? t.slice(0, to.index) : t).trim();
   const n = parseBased(src);
   if (!n) return null;

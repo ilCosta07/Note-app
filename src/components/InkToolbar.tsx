@@ -296,7 +296,8 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
     const x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
     const y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
-    return x === f.x && y === f.y ? f : { ...f, x, y };
+    // Half a pixel of tolerance: a position that changes by a hair at each drawing would redraw forever.
+    return Math.abs(x - f.x) < 0.5 && Math.abs(y - f.y) < 0.5 ? f : { ...f, x, y };
   };
   useLayoutEffect(() => { const c = clamp(fl); if (c !== fl) setFl(c); });
   useEffect(() => {

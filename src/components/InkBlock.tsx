@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, type PageItem } from '../db';
 import { MM_PER_UNIT, currentCase, getTools, hasTool, layersFor, selectTool, contentBox, shiftItems, shiftStrokes, type Stroke } from '../ink';
@@ -8,6 +8,25 @@ import { pageSize, paperStyle } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+
+/**
+ * If something goes wrong inside one page (a drawing error, a loop of updates), only that page is built again a
+ * moment later: the writing is saved in the note, so nothing is lost and the app does not stop.
+ */
+class PageGuard extends Component<{ children: ReactNode }, { n: number; bad: boolean }> {
+  state = { n: 0, bad: false };
+  private fails: number[] = [];
+  static getDerivedStateFromError() { return { bad: true }; }
+  componentDidCatch(e: unknown) {
+    console.warn('page error', e);
+    const now = Date.now();
+    this.fails = [...this.fails.filter((t) => now - t < 10000), now];
+    // Three times in a few seconds: it would only fail again, so let the app's own error screen show it.
+    if (this.fails.length >= 3) throw e;
+    setTimeout(() => this.setState((s) => ({ n: s.n + 1, bad: false })), 50);
+  }
+  render() { return this.state.bad ? <div className="ink-sheet page-later" /> : <div key={this.state.n} style={{ display: 'contents' }}>{this.props.children}</div>; }
+}
 
 interface Props {
   block: InkBlockT;
@@ -170,11 +189,11 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               {!near.has(p.id) ? (
                 <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
-              ) : <InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
+              ) : <PageGuard key={p.id}><InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}
-                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} />}
+                linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} /></PageGuard>}
             </div>
           ))}
         </div>
