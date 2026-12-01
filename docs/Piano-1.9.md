@@ -64,6 +64,9 @@ Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
 - [x] 18 **Orario delle lezioni**.
 - In attesa di spiegazione: 5 titoli ed elenchi automatici, 10 gesti per lo spazio, 21 sezioni richiudibili.
 
+## Richieste del 2 dicembre notte
+- [x] Quiz e flashcard personalizzabili (quantità, formato, difficoltà, focus), su tutto l'argomento e non tutti simili, giudizio 👍/👎 domanda per domanda, domande di esempio valide solo per la serie in cui vengono caricate (verificato con le prove che non passano alle serie successive).
+
 ## Dopo la 1.9
 - Revisione dell'interfaccia insieme (coerenza grafica compresa).
 - Cartelle condivise in sola lettura (servono il server e la scelta Supabase o Oracle).

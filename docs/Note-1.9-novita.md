@@ -2,6 +2,7 @@
 
 **Studiare con l’intelligenza artificiale (tutta sul dispositivo)**
 - **Chiedi alle tue note**: una domanda, la risposta presa dai tuoi appunti, PDF e lezioni trascritte, con le citazioni [1], [2]… che aprono la nota alla pagina giusta o la registrazione al minuto giusto.
+- **Quiz e flashcard su misura** (menu ⋮ della nota e mazzo): quantità, formato (domanda/risposta, scelta multipla, vero/falso, completa la frase, misto), difficoltà, argomento; domande di esempio valide solo per quella serie; 👍/👎 su ogni domanda (👎 la sostituisce); le domande coprono tutti gli appunti e non si ripetono.
 - **Riassumi, Spiegami, Traduci** dal lazo (scrittura a mano, PDF, post-it, immagini); **Riassunto della nota** e **Quiz dalla nota** (da tenere come flashcard) dal menu ⋮.
 
 **Lezioni**

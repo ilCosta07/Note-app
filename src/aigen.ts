@@ -1,0 +1,207 @@
+// Questions written by Gemma (on the device) for flashcards and quizzes, with choices:
+// how many, which format, how hard, what to focus on, and example questions to imitate.
+//
+// - The whole material is covered: it is cut into parts and the questions are shared out among all the parts
+//   (a model given a long text tends to ask only about its beginning).
+// - No two questions alike: each request sees the questions already made, and near-duplicates are dropped.
+// - Example questions belong to ONE series only: they live in the series object (never saved), are used as
+//   examples of style and level, never as content, and a new series starts without them.
+// - Each question can be judged at once: 👎 replaces it with a new one from the same part of the material.
+import { askGemma } from './gemma';
+
+export type GenFormat = 'qa' | 'mc' | 'tf' | 'cloze' | 'mix';
+export type GenLevel = 'facile' | 'media' | 'difficile' | 'mista';
+export interface GenOptions {
+  count: number;
+  format: GenFormat;
+  level: GenLevel;
+  /** Topics to focus on (empty = everything). */
+  focus: string;
+  /** Example questions for this series only (style and level, not content). */
+  examples: string;
+}
+export interface GenItem {
+  id: string;
+  kind: 'qa' | 'mc' | 'tf' | 'cloze';
+  q: string;
+  a: string;
+  options?: string[];
+  correct?: number;
+  /** Which part of the material it comes from (to make a replacement from the same part). */
+  part: number;
+  /** The user's quick judgement. */
+  vote?: 'up' | 'down';
+}
+export const DEFAULT_GEN: GenOptions = { count: 10, format: 'mix', level: 'media', focus: '', examples: '' };
+
+const PART = 2600;
+/** The material in parts of about PART characters, cut between paragraphs or sentences. */
+export function splitMaterial(text: string): string[] {
+  const paras = text.split(/\n{2,}|\n(?=[-•*\d])/).map((p) => p.trim()).filter(Boolean);
+  const out: string[] = [];
+  let cur = '';
+  for (const p of paras) {
+    if (p.length > PART) {
+      // A very long paragraph: by sentences.
+      for (const s of p.split(/(?<=[.!?;])\s+/)) { if (cur.length + s.length > PART && cur) { out.push(cur); cur = ''; } cur += (cur ? ' ' : '') + s; }
+      continue;
+    }
+    if (cur.length + p.length > PART && cur) { out.push(cur); cur = ''; }
+    cur += (cur ? '\n' : '') + p;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const words = (s: string) => new Set(fold(s).split(/[^a-z0-9]+/).filter((w) => w.length > 3));
+/** How alike two questions are (share of words in common). */
+export function likeness(a: string, b: string): number {
+  const A = words(a), B = words(b);
+  if (!A.size || !B.size) return 0;
+  let n = 0; for (const w of A) if (B.has(w)) n++;
+  return n / Math.min(A.size, B.size);
+}
+
+/** How many questions for each part: in proportion to its length, every part at least one when there are enough. */
+export function shareOut(parts: string[], count: number, focus = ''): number[] {
+  const f = [...words(focus)];
+  // With a focus, the parts that talk about it weigh much more (the others may get none).
+  const weight = parts.map((p) => { const len = Math.max(200, p.length); if (!f.length) return len; const fp = fold(p); const hits = f.filter((w) => fp.includes(w)).length; return hits ? len * (1 + 3 * hits) : len * 0.05; });
+  const total = weight.reduce((a, b) => a + b, 0);
+  const n = parts.map(() => 0);
+  if (!f.length && count >= parts.length) { for (let i = 0; i < n.length; i++) n[i] = 1; }
+  let left = count - n.reduce((a, b) => a + b, 0);
+  // The rest by weight (largest remainders first).
+  const exact = weight.map((w) => (w / total) * left);
+  exact.forEach((x, i) => { n[i] += Math.floor(x); });
+  left = count - n.reduce((a, b) => a + b, 0);
+  exact.map((x, i) => [x - Math.floor(x), i] as const).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => n[i]++);
+  return n;
+}
+
+const FORMAT_TEXT: Record<Exclude<GenFormat, 'mix'>, string> = {
+  qa: 'domanda aperta con risposta breve (una o due frasi)',
+  mc: 'scelta multipla con 4 opzioni, una sola giusta, le sbagliate plausibili',
+  tf: 'affermazione vero/falso (metà vere e metà false), con la spiegazione in una frase',
+  cloze: 'frase da completare: una parola o espressione chiave sostituita da ___',
+};
+const LEVEL_TEXT: Record<GenLevel, string> = {
+  facile: 'facili: definizioni e fatti principali',
+  media: 'di media difficoltà: concetti, cause, relazioni',
+  difficile: 'difficili: ragionamento, confronti, applicazioni, casi',
+  mista: 'di difficoltà varia, dalle più facili alle più difficili',
+};
+/** Different angles, rotated over the parts, so the questions do not all sound the same. */
+const ANGLES = ['definizioni e significati', 'cause e conseguenze (perché)', 'confronti e differenze', 'esempi e applicazioni', 'dati, nomi, date, formule', 'passaggi di un procedimento'];
+const KINDS: Exclude<GenFormat, 'mix'>[] = ['qa', 'mc', 'tf', 'cloze'];
+
+const uidq = () => Math.random().toString(36).slice(2, 10);
+const SYSTEM = 'Prepari domande di verifica per uno studente, solo dal materiale fornito, corrette e senza inventare. Rispondi sempre e solo con JSON valido.';
+
+function prompt(part: string, n: number, o: GenOptions, kinds: Exclude<GenFormat, 'mix'>[], made: string[], angle: string, avoid?: string) {
+  const ex = o.examples.trim();
+  return [
+    `Materiale (una parte degli appunti):\n"""\n${part}\n"""`,
+    `Scrivi ${n} domande in italiano su QUESTA parte, ${LEVEL_TEXT[o.level]}.`,
+    `Formato: ${kinds.map((k) => FORMAT_TEXT[k]).join('; oppure ')}.`,
+    o.focus.trim() ? `Concentrati su: ${o.focus.trim()}.` : '',
+    `Varia il tipo di domanda; questa volta privilegia: ${angle}. Ogni domanda su un punto diverso del materiale.`,
+    made.length ? `NON ripetere né riformulare queste domande già fatte:\n${made.slice(-14).map((q) => '- ' + q).join('\n')}` : '',
+    avoid ? `Questa domanda non è piaciuta, scrivine una diversa: ${avoid}` : '',
+    // Examples: only how to ask (style, length, level), never what to ask about.
+    ex ? `Esempi di domande da imitare SOLO nello stile, nella lunghezza e nel livello (NON usarne gli argomenti, i dati o le parole: le domande devono riguardare solo il materiale sopra):\n<<<\n${ex.slice(0, 1500)}\n>>>` : '',
+    'Rispondi solo con un array JSON: [{"tipo": "qa|mc|tf|cloze", "d": "domanda", "r": "risposta", "opzioni": ["…"] (solo mc), "giusta": 0 (indice, solo mc), "vero": true|false (solo tf)}]',
+  ].filter(Boolean).join('\n\n');
+}
+
+function parseItems(t: string, part: number): GenItem[] {
+  const m = t.match(/\[[\s\S]*\]/);
+  if (!m) return [];
+  let arr: unknown[] = [];
+  try { arr = JSON.parse(m[0]); } catch { return []; }
+  const out: GenItem[] = [];
+  for (const x of arr as Record<string, unknown>[]) {
+    if (!x || typeof x.d !== 'string' || !x.d.trim()) continue;
+    const kind = (['qa', 'mc', 'tf', 'cloze'].includes(String(x.tipo)) ? x.tipo : 'qa') as GenItem['kind'];
+    const r = String(x.r ?? '').trim();
+    if (kind === 'mc') {
+      const opts = Array.isArray(x.opzioni) ? x.opzioni.map(String).filter(Boolean) : [];
+      const g = Number(x.giusta);
+      if (opts.length >= 2 && g >= 0 && g < opts.length) { out.push({ id: uidq(), kind, q: x.d.trim(), a: opts[g], options: opts, correct: g, part }); continue; }
+      if (r) out.push({ id: uidq(), kind: 'qa', q: x.d.trim(), a: r, part });
+    } else if (kind === 'tf') {
+      const v = x.vero === true || /^v(ero)?$/i.test(String(x.vero ?? ''));
+      out.push({ id: uidq(), kind, q: x.d.trim(), a: (v ? 'Vero' : 'Falso') + (r ? ' — ' + r : ''), options: ['Vero', 'Falso'], correct: v ? 0 : 1, part });
+    } else if (r) out.push({ id: uidq(), kind, q: x.d.trim(), a: r, part });
+  }
+  return out;
+}
+
+/**
+ * One series of questions. Its options (examples included) stay inside it: "Altre domande" and the
+ * replacements of the questions judged 👎 use them; a new series starts from new options.
+ */
+export class Series {
+  readonly parts: string[];
+  items: GenItem[] = [];
+  private turn = 0;
+  constructor(material: string, readonly opts: GenOptions) { this.parts = splitMaterial(material); }
+
+  private kindsFor(i: number): Exclude<GenFormat, 'mix'>[] {
+    return this.opts.format === 'mix' ? [KINDS[i % KINDS.length], KINDS[(i + 1) % KINDS.length]] : [this.opts.format];
+  }
+  private keep(got: GenItem[], want: number): GenItem[] {
+    const kept: GenItem[] = [];
+    for (const g of got) {
+      if (kept.length >= want) break;
+      if ([...this.items, ...kept].some((x) => likeness(x.q, g.q) > 0.6)) continue; // near-duplicate
+      kept.push(g);
+    }
+    return kept;
+  }
+  private async ask(part: number, n: number, avoid?: string): Promise<GenItem[]> {
+    const angle = ANGLES[(part + this.turn++) % ANGLES.length];
+    const out = await askGemma({ system: SYSTEM, prompt: prompt(this.parts[part], n, this.opts, this.kindsFor(part + this.turn), this.items.map((x) => x.q), angle, avoid), temperature: 0.55, maxTokens: 260 * n + 200 });
+    return parseItems(out, part);
+  }
+
+  /** count more questions (the first time: the number chosen), shared over all the parts. */
+  async more(count = this.opts.count, onProgress?: (done: number, total: number) => void): Promise<GenItem[]> {
+    const share = shareOut(this.parts, count, this.opts.focus);
+    const total = share.reduce((a, b) => a + b, 0);
+    const fresh: GenItem[] = [];
+    for (let i = 0; i < this.parts.length; i++) {
+      if (!share[i]) continue;
+      let got = this.keep(await this.ask(i, share[i]), share[i]);
+      // Too many duplicates: once more for the missing ones.
+      if (got.length < share[i]) got = [...got, ...this.keep((await this.ask(i, share[i] - got.length)).filter((g) => !got.some((x) => likeness(x.q, g.q) > 0.6)), share[i] - got.length)];
+      this.items.push(...got); fresh.push(...got);
+      onProgress?.(fresh.length, total);
+    }
+    return fresh;
+  }
+
+  /** A question judged 👎: replaced by a new one from the same part of the material. */
+  async replace(id: string): Promise<GenItem | null> {
+    const i = this.items.findIndex((x) => x.id === id);
+    if (i < 0) return null;
+    const old = this.items[i];
+    const got = this.keep(await this.ask(old.part, 1, old.q), 1)[0];
+    if (!got) return null;
+    this.items[i] = got;
+    return got;
+  }
+}
+
+/** A question as a flashcard (front, back). */
+export function toCard(x: GenItem): { front: string; back: string } {
+  if (x.kind === 'mc') return { front: `${x.q}\n${x.options!.map((o, i) => `${'ABCD'[i] ?? i + 1}) ${o}`).join('\n')}`, back: `${'ABCD'[x.correct!] ?? ''}) ${x.a}` };
+  if (x.kind === 'tf') return { front: `Vero o falso? ${x.q}`, back: x.a };
+  return { front: x.q, back: x.a };
+}
+/** A question for the deck's quiz (multiple choice, true/false, or open). */
+export function toQuiz(x: GenItem): { q: string; options?: string[]; correct?: number; answer?: string } {
+  if ((x.kind === 'mc' || x.kind === 'tf') && x.options) return { q: x.kind === 'tf' ? `Vero o falso? ${x.q}` : x.q, options: x.options, correct: x.correct };
+  return { q: x.q, answer: x.a };
+}

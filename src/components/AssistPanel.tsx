@@ -2,7 +2,9 @@
 //  { mode: 'riassunto' | 'spiega' | 'traduci', text, note? } — about a selection, a page or a note;
 //  { mode: 'ask' } — "Chiedi alle tue note", answered with the notes it comes from;
 //  { mode: 'quiz', note } — questions and answers from a note, kept as flashcards.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { toCard } from '../aigen';
+const GenPanel = lazy(() => import('./GenPanel'));
 import { Copy, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, X } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice } from '../gemma';
 import { db } from '../db';
@@ -22,6 +24,7 @@ export default function AssistPanel() {
   const [sources, setSources] = useState<Source[]>([]);
   const [cards, setCards] = useState<{ front: string; back: string }[]>([]);
   const runId = useRef(0);
+  const [gen, setGen] = useState<{ note: string; title: string; text: string } | null>(null);
 
   useEffect(() => {
     const f = async (e: Event) => {
@@ -32,7 +35,12 @@ export default function AssistPanel() {
       }
       setReq(d); setOut(''); setSources([]); setCards([]); setQ('');
       if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
-      if (d.mode === 'quiz') void quiz(d.note);
+      if (d.mode === 'quiz') {
+        const n = await db.notes.get(d.note);
+        const text = n ? noteText(n) : '';
+        if (text.trim().length < 80) { setReq(null); notify($t("In questa nota c’è troppo poco testo per un quiz (la scrittura a mano viene letta dopo qualche secondo; le registrazioni servono trascritte).")); return; }
+        setGen({ note: d.note, title: n?.title || $t("Nota"), text });
+      }
     };
     addEventListener('ai-assist', f);
     return () => removeEventListener('ai-assist', f);
@@ -70,6 +78,12 @@ export default function AssistPanel() {
     finally { if (runId.current === id) setBusy(false); }
   };
   const close = () => { runId.current++; setReq(null); setBusy(false); };
+  if (gen) return (
+    <Suspense fallback={null}>
+      <GenPanel title={$t("Quiz e flashcard: {0}", [gen.title])} material={gen.text} purpose="cards" onClose={() => { setGen(null); setReq(null); }}
+        onCards={(items) => void import('./Deck').then(async (m) => { await m.addCardsTo(items.map(toCard), { note: gen.note, label: gen.title }, $t("Quiz: {0}", [gen.title])); setGen(null); setReq(null); })} />
+    </Suspense>
+  );
   if (!req) return null;
   const openSource = (s: Source) => {
     dispatchEvent(new CustomEvent('open-link', { detail: { note: s.note, ...(s.page ? { page: s.page } : {}) } }));
