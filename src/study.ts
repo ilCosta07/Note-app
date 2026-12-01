@@ -13,8 +13,13 @@ export interface Sched { due: number; s: number; d: number; sd: number; reps: nu
 
 export interface Card {
   id: string;
-  /** basic: question → answer; cloze: a sentence with hidden words ({{c1::word}}), one card per number. */
-  kind: 'basic' | 'cloze';
+  /** basic: question → answer; cloze: a sentence with hidden words ({{c1::word}}), one card per number;
+   *  image: a picture with covered parts, one card per covered part. */
+  kind: 'basic' | 'cloze' | 'image';
+  /** Picture (stored file) and its covered parts, as fractions of its size; `mask` = the part this card asks. */
+  image?: string;
+  masks?: Mask[];
+  mask?: number;
   front: string;
   back: string;
   /** For cloze cards: which hidden part this card asks for. */
@@ -30,6 +35,8 @@ export interface Card {
   off?: boolean;
   created: number;
 }
+
+export interface Mask { x: number; y: number; w: number; h: number }
 
 export interface CardsBlock {
   id: string;
@@ -149,6 +156,16 @@ export function clozeCards(text: string, base: Omit<Card, 'id' | 'kind' | 'front
 /** What the card asks and what it answers, as text. */
 export const askText = (c: Card) => (c.kind === 'cloze' ? clozeFront(c.front, c.cloze ?? 1) : c.front);
 export const answerText = (c: Card) => (c.kind === 'cloze' ? clozeBack(c.front, c.cloze ?? 1) : c.back);
+/** Cards that can be asked in words (quizzes, the tutor): not the picture ones. */
+export const wordy = (c: Card) => c.kind !== 'image' && !!(c.kind === 'cloze' || c.front.trim());
+
+/** One card per covered part of a picture (keeps the review state of the parts that already existed). */
+export function imageCards(image: string, masks: Mask[], base: { front?: string; src?: CardSource }, old: Card[] = []): Card[] {
+  return masks.map((m, i) => {
+    const o = old.find((c) => c.mask === i);
+    return { ...(o ? { id: o.id, sched: o.sched, first: o.first, created: o.created } : { id: crypto.randomUUID(), created: Date.now() }), kind: 'image', front: base.front ?? '', back: '', image, masks, mask: i, src: base.src };
+  });
+}
 
 // ---- Anki and other apps: tab- or comma-separated text, one card per line ----
 export function parseCards(text: string): { front: string; back: string }[] {
@@ -180,6 +197,7 @@ export function exportCards(b: CardsBlock): string {
   const esc = (s: string) => s.replace(/\t/g, ' ').replace(/\n/g, '<br>');
   const rows = ['#separator:tab', '#html:true'];
   for (const c of b.cards) {
+    if (c.kind === 'image') continue; // pictures stay in the app
     if (c.kind === 'cloze') { if (seen.has(c.front)) continue; seen.add(c.front); rows.push(esc(c.front)); }
     else rows.push(esc(c.front) + '\t' + esc(c.back));
   }
@@ -234,7 +252,7 @@ export async function aiGrade(question: string, expected: string, given: string,
 
 /** Without the AI: multiple-choice questions from the deck itself (other answers as wrong options). */
 export function deckQuiz(b: CardsBlock, n: number): QuizQuestion[] {
-  const basic = b.cards.filter((c) => !c.off && (c.kind === 'cloze' || c.back.trim()));
+  const basic = b.cards.filter((c) => !c.off && c.kind !== 'image' && (c.kind === 'cloze' || c.back.trim()));
   const pool = [...basic].sort(() => Math.random() - 0.5).slice(0, n);
   const answers = [...new Set(basic.map((c) => (c.kind === 'cloze' ? clozeHidden(c) : c.back.trim())))];
   return pool.map((c) => {
@@ -248,4 +266,27 @@ export function deckQuiz(b: CardsBlock, n: number): QuizQuestion[] {
 function clozeHidden(c: Card) {
   for (const m of c.front.matchAll(CLOZE)) if (+m[1] === (c.cloze ?? 1)) return m[2];
   return '';
+}
+
+// ---- "Interrogami": a tutor that asks about the cards, judges the answers and answers questions ----
+export interface TutorTurn { who: 'tutor' | 'me'; text: string; card?: string; judged?: string; score?: number }
+
+/** The tutor's next message. cards: the deck (most urgent first); history: the conversation so far. */
+export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string): Promise<TutorTurn> {
+  const { askGemma } = await import('./gemma');
+  const list = cards.filter(wordy).slice(0, 30);
+  const material = list.map((c, i) => `[${i + 1}] ${askText(c).replace(/\[…\]/g, '___')} — ${answerText(c).replace(/\*\*/g, '')}`).join('\n');
+  const talk = history.slice(-8).map((t) => `${t.who === 'tutor' ? 'Tutor' : 'Student'}: ${t.text}`).join('\n') || '(nothing yet: start with the first question)';
+  const out = await askGemma({
+    system: 'You are a warm, demanding tutor. You question a student ONLY about their own study cards. Ask one question at a time, in your own words (never read the card aloud), and prefer "why" and "explain" questions. Judge answers by meaning, not wording: say briefly what was right and what was missing, then ask the next question. If the student asks something, answer only from the cards; if the cards do not cover it, say so.',
+    prompt: `Cards:\n${material}\n\nConversation:\n${talk}\n\nWrite the tutor's next message in the language "${lang}". Reply with one JSON object only: {"say": "your message", "card": number of the card your new question is about (0 if none), "judged": number of the card whose answer you just judged (0 if none), "score": 0.0 to 1.0 for that answer, or null}`,
+    temperature: 0.5, maxTokens: 500,
+  });
+  const m = out.match(/\{[\s\S]*\}/);
+  let o: { say?: unknown; card?: unknown; judged?: unknown; score?: unknown } = {};
+  try { o = JSON.parse(m?.[0] ?? '{}'); } catch { o = { say: out.trim() }; }
+  const pick = (v: unknown) => { const n = Number(v); return n >= 1 && n <= list.length ? list[n - 1].id : undefined; };
+  const score = o.score == null || o.score === '' || Number.isNaN(Number(o.score)) ? undefined : Math.max(0, Math.min(1, Number(o.score)));
+  const judged = pick(o.judged);
+  return { who: 'tutor', text: String(o.say ?? '').trim() || '…', card: pick(o.card), ...(judged && score != null ? { score, judged } : {}) };
 }

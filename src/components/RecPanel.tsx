@@ -3,7 +3,7 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
 import { fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
@@ -179,6 +179,12 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }
               <button className="icon" title={$t("Copia il testo")} aria-label={$t("Copia il testo")} onClick={() => { void navigator.clipboard?.writeText(segs.map((x) => x.text).join(' ')); }}><Copy size={16} /></button>
               {gemmaOnDevice && !live?.summary && <button className="chip" disabled={!!sum} onClick={() => void makeSummary()}><Sparkles size={15} /> {sum ? $t("Riassumo… {0}%", [Math.round(sum.p * 100)]) : $t("Riassunto")}</button>}
               {live?.summary && <button className={`chip${showSum ? ' on' : ''}`} onClick={() => setShowSum((v) => !v)}><Sparkles size={15} /> {$t("Riassunto")}</button>}
+              {showText && <button className="chip" title={$t("La frase che stai ascoltando (o quella toccata) diventa la risposta di una flashcard")} onClick={async () => {
+                const i = Math.max(0, curSeg), x = segs[i];
+                if (!x) return;
+                const { newCardFrom } = await import('./Deck');
+                newCardFrom({ kind: 'basic', back: [x.text, segs[i + 1]?.text].filter(Boolean).join(' '), src: { note: noteId, rec: cur.id, t: x.t0, label: `${cur.title || $t("Registrazione")} · ${fmtTime(x.t0)}` } });
+              }}><GraduationCap size={15} /> {$t("Flashcard")}</button>}
               <button className="icon" title={$t("Trascrivi di nuovo")} aria-label={$t("Trascrivi di nuovo")} onClick={() => void startText()}><RefreshCw size={16} /></button>
             </>
           )}

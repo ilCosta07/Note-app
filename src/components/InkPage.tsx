@@ -1278,8 +1278,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               for (const it of sel.items) if ((it.type === 'sticky' || it.type === 'link') && it.text) parts.push(it.text);
             } catch { /* the card can still be written by hand */ }
             const text = parts.filter(Boolean).join('\n').trim();
+            const area = sel.area ?? b;
+            const imagePng = area ? await capture(sel.strokes, area).catch(() => undefined) : undefined;
             const { newCardFrom } = await import('./Deck');
-            newCardFrom({ kind: 'basic', back: text, backInk: sel.strokes.map((s) => ({ ...s, pts: [...s.pts] })),
+            newCardFrom({ kind: 'basic', back: text, imagePng, backInk: sel.strokes.map((s) => ({ ...s, pts: [...s.pts] })),
               src: linkInfo ? { note: linkInfo.note, page: linkInfo.page, x: b?.x0, y: b?.y0, label: linkInfo.label } : undefined });
           }}
           onText={async () => {

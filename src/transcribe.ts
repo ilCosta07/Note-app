@@ -218,3 +218,29 @@ export function segAt(segs: Segment[], t: number) {
   while (lo <= hi) { const m = (lo + hi) >> 1; if (segs[m].t0 <= t) { best = m; lo = m + 1; } else hi = m - 1; }
   return best;
 }
+
+/**
+ * A short spoken answer (a few seconds) to text, right away: used when studying ("rispondi a voce").
+ * Waits for nothing in the queue; if a long transcription is running it says so instead of mixing them.
+ */
+export async function transcribeClip(blob: Blob): Promise<string> {
+  const mock = import.meta.env.MODE === 'test' ? (globalThis as { __sttMock?: () => string }).__sttMock : undefined;
+  if (mock) return mock();
+  if (!engine) throw new Error('no engine');
+  if (current) throw new Error('busy');
+  const id = `c${Date.now()}`;
+  const out: Segment[] = [];
+  const hs: (() => void)[] = [];
+  try {
+    if (engine === 'android') {
+      hs.push(await Native.addListener('segments', (e) => { if (e.id === id) out.push(...e.segs); }).then((h) => () => void h.remove()));
+      const name = `${id}.audio`;
+      await Native.upload({ name, data: await b64(blob), append: false });
+      await Native.transcribe({ id, name, model: getModel(), lang: getLang(), prompt: getWords() });
+    } else {
+      hs.push(desk!.onEvent((d) => { if (d.id === id && d.type === 'segments' && d.segs) out.push(...d.segs); }));
+      await desk!.transcribe({ id, wav: await toWav16k(blob), model: getModel(), lang: getLang(), prompt: getWords() });
+    }
+  } finally { hs.forEach((f) => f()); }
+  return clean(out).map((s) => s.text).join(' ').trim();
+}
