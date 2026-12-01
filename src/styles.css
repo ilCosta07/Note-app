@@ -1703,3 +1703,4 @@ b.cz { color: var(--accent); }
 .layer-opacity.slider-row { max-width: 190px; gap: 6px; }
 .layer-opacity .num-box .num { width: 44px; }
 .mag-tools .slider-row { flex: 1; }
+.shape-locks .sides-n { padding: 0 6px; font-size: 0.85em; align-self: center; white-space: nowrap; }

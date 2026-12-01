@@ -40,7 +40,7 @@ Forme:
 - [ ] Aggancio **anche a 45°**, e **aggancio tra lati** di figure diverse (non solo tra vertici).
 - [x] **Toccando dentro la figura** deve aprirsi il menu delle modifiche.
 - [x] **Misure di angoli e di lati come due opzioni separate**.
-- [ ] Figure con **più lati** riconosciute e trasformabili in **figure regolari**.
+- [x] Figure con **più lati** riconosciute e trasformabili in **figure regolari**.
 
 Pagine e note:
 - [ ] **Doppio cursore a destra** per scorrere la nota: ne deve restare uno; il **numero di pagina** deve stare proprio in basso al bordo dello schermo, centrato.

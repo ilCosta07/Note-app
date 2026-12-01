@@ -263,22 +263,48 @@ export function recognize(raw: number[], snap = true): Shape | null {
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
   const loop = [...pts.slice(0, -1), pts[0]];
-  const s = simplify(loop, diag * 0.07);
-  // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
-  let corners = s.slice(0, -1);
-  for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
-    const keep = corners.filter((c, i) => {
-      const p0 = corners[(i - 1 + corners.length) % corners.length], p1 = corners[(i + 1) % corners.length];
-      const a1 = Math.atan2(c[1] - p0[1], c[0] - p0[0]), a2 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
-      let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
-      return d > (20 * Math.PI) / 180;
-    });
-    if (keep.length === corners.length || keep.length < 3) break;
-    corners = keep;
-  }
+  const polyErrOf = (c: Pt[]) => Math.max(...pts.map((p) => Math.min(...c.map((q, i) => segDist(p, q, c[(i + 1) % c.length])))));
+  const cornersOf = (eps: number): Pt[] => {
+    // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
+    let corners = simplify(loop, eps).slice(0, -1);
+    for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
+      const keep = corners.filter((c, i) => {
+        const p0 = corners[(i - 1 + corners.length) % corners.length], p1 = corners[(i + 1) % corners.length];
+        const a1 = Math.atan2(c[1] - p0[1], c[0] - p0[0]), a2 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
+        let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
+        return d > (20 * Math.PI) / 180;
+      });
+      if (keep.length === corners.length || keep.length < 3) break;
+      corners = keep;
+    }
+    // Two "corners" very close together are one corner where the hand wobbled (or the stroke closed with a hook):
+    // they become one, in the middle.
+    for (let i = 0; corners.length > 3 && i < corners.length; ) {
+      const j = (i + 1) % corners.length;
+      if (dist(corners[i], corners[j]) < diag * 0.07) {
+        const m: Pt = [(corners[i][0] + corners[j][0]) / 2, (corners[i][1] + corners[j][1]) / 2];
+        corners = j === 0 ? [m, ...corners.slice(1, -1)] : [...corners.slice(0, i), m, ...corners.slice(j + 1)];
+      } else i++;
+    }
+    return corners;
+  };
+  // The corners from the simplified stroke; when they do not fit the drawing (a real corner skipped for a wobble
+  // half-way along a side), finer simplifications are tried and the best fit wins (fewer corners when equal).
+  let corners = cornersOf(diag * 0.07);
   // How well an ellipse in the same box fits (0 = perfectly round shape).
   const ecx = (bx0 + bx1) / 2, ecy = (by0 + by1) / 2, erx = Math.max(1, (bx1 - bx0) / 2), ery = Math.max(1, (by1 - by0) / 2);
   const ellErr = pts.reduce((m, p) => m + Math.abs(Math.hypot((p[0] - ecx) / erx, (p[1] - ecy) / ery) - 1), 0) / pts.length;
+  // Only for shapes that are not round (a wobbly circle must stay a circle).
+  if (ellErr >= 0.04 && polyErrOf(corners) > diag * 0.035) {
+    const score = (c: Pt[]) => polyErrOf(c) + c.length * diag * 0.004;
+    for (const k of [0.05, 0.035]) { const c = cornersOf(diag * k); if (c.length <= 10 && score(c) < score(corners)) corners = c; }
+  }
+  // Up to 10 corners (heptagons, octagons…): with more than 6 the sides must be clearly straight and the shape
+  // clearly not round, or a hand-drawn circle would turn into an octagon.
+  if (corners.length > 6 && corners.length <= 10) {
+    const polyErr = Math.max(...pts.map((p) => Math.min(...corners.map((c, i) => segDist(p, c, corners[(i + 1) % corners.length])))));
+    if (polyErr < diag * 0.02 && ellErr >= 0.04) return { kind: 'polygon', v: [...corners, corners[0]] };
+  }
   if (corners.length >= 3 && corners.length <= 6) {
     // Compare with an ellipse: a smooth round shape keeps far from its simplified polygon. Straight sides
     // (very close to the polygon) make a polygon even with 5–6 corners; an oval with "corners" stays an oval.
@@ -453,4 +479,22 @@ export function vertexAngle(v: Pt[], i: number) {
   let d = Math.abs(((a1 - a2) * 180) / Math.PI);
   if (d > 180) d = 360 - d;
   return d;
+}
+
+/**
+ * The regular polygon with as many sides as this closed one, in the same place and of about the same size: centre
+ * at the middle of the corners, corners at their average distance, the first corner where it was.
+ */
+export function regularize(sh: Shape, sides?: number): Shape | null {
+  const v = sh.v;
+  if (sh.kind !== 'polygon' || v.length < 4 || v[0][0] !== v[v.length - 1][0] || v[0][1] !== v[v.length - 1][1]) return null;
+  const c = v.slice(0, -1), m = c.length, n = Math.max(3, Math.min(24, sides ?? m));
+  const cx = c.reduce((a, p) => a + p[0], 0) / m, cy = c.reduce((a, p) => a + p[1], 0) / m;
+  const r = c.reduce((a, p) => a + Math.hypot(p[0] - cx, p[1] - cy), 0) / m;
+  // Keep the turning direction of the drawing.
+  let area = 0; for (let i = 0; i < m; i++) { const p = c[i], q = c[(i + 1) % m]; area += p[0] * q[1] - q[0] * p[1]; }
+  const dir = area >= 0 ? 1 : -1, a0 = Math.atan2(c[0][1] - cy, c[0][0] - cx);
+  const out: Pt[] = Array.from({ length: n }, (_, i) => [Math.round((cx + r * Math.cos(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100, Math.round((cy + r * Math.sin(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100] as Pt);
+  const { lock: _l, k: _k, ...rest } = sh;
+  return { ...rest, v: [...out, out[0]] };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
+import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
 import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
@@ -392,6 +392,14 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         {sh.kind === 'line' && sh.arrow && (
           <span className="shape-head">
             <HeadSlider value={sh.headK ?? 1} onChange={(k) => setSh({ ...sh, headK: k })} onDone={() => onCommit(withShape(sh))} />
+          </span>
+        )}
+        {closed && (
+          <span className="shape-locks" role="group" aria-label={$t("Figura regolare")}>
+            <button onClick={() => { const n = regularize(sh); if (n) { setSh(n); onCommit(withShape(n)); } }} title={$t("Tutti i lati e gli angoli uguali ({0} lati)", [handles.length])}>{$t("Regolare")}</button>
+            <button disabled={handles.length <= 3} onClick={() => { const n = regularize(sh, handles.length - 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in meno")} title={$t("Figura regolare con un lato in meno")}>−</button>
+            <span className="sides-n" aria-live="polite">{$t("{0} lati", [handles.length])}</span>
+            <button disabled={handles.length >= 12} onClick={() => { const n = regularize(sh, handles.length + 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in più")} title={$t("Figura regolare con un lato in più")}>+</button>
           </span>
         )}
         {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}
