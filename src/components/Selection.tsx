@@ -8,6 +8,10 @@ import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
+import { KindIcon } from './icons';
+import { KINDS, type DrawKind, type Kind } from '../ink';
+const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
+const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
 
 // Clipboard shared by every page and note.
@@ -140,7 +144,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
+          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
           {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
           <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
           <button onClick={() => resizeBy(1.2)} title={$t("Ingrandisci")} aria-label={$t("Ingrandisci la selezione")}><Plus size={17} /></button>
@@ -164,9 +168,25 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
             </div>
           )}
           {colors && (
-            <div className="sel-colors">
-              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
-                onClick={() => { onCommit(strokes.map((s) => ({ ...s, color: c })), items, true); setColors(false); }} />)}
+            <div className="sel-colors sel-pen">
+              {/* Like Samsung Notes: the selected writing can change colour, kind of pen and thickness. */}
+              <div className="sw-row">
+                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
+                  onClick={() => onCommit(strokes.map((s) => ({ ...s, color: c })), items, true)} />)}
+              </div>
+              <div className="sel-kinds">
+                {SEL_KINDS.map((k) => (
+                  <button key={k} title={kindLabel(k)} aria-label={kindLabel(k)} className={strokes.every((s) => s.tool === k) ? 'on' : ''}
+                    onClick={() => onCommit(strokes.map((s) => (s.tool === 'tape' ? s : { ...s, tool: k, pressure: k === 'highlighter' ? false : s.pressure, ...(k === 'highlighter' && s.tool !== 'highlighter' ? { size: Math.max(s.size, 6) } : {}) })), items, true)}>
+                    <KindIcon kind={k} size={17} />
+                  </button>
+                ))}
+              </div>
+              <div className="sel-size">
+                <span>{$t("Spessore")}</span>
+                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.max(0.2, Math.round(s.size * 0.8 * 100) / 100) })), items, true)} aria-label={$t("Più sottile")} title={$t("Più sottile")}><Minus size={15} /></button>
+                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.round(s.size * 1.25 * 100) / 100 })), items, true)} aria-label={$t("Più spesso")} title={$t("Più spesso")}><Plus size={15} /></button>
+              </div>
             </div>
           )}
         </div>

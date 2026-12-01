@@ -1657,3 +1657,9 @@ b.cz { color: var(--accent); }
 .hit-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px 8px; }
 .hit { border: 0; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink, var(--accent)); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 0.75rem; cursor: pointer; }
 .rec-live .live-tail { opacity: 0.7; font-style: italic; }
+.sel-pen { display: flex; flex-direction: column; gap: 8px; }
+.sel-kinds { display: flex; gap: 4px; flex-wrap: wrap; }
+.sel-kinds button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid transparent; background: var(--bg); color: var(--text); display: grid; place-items: center; }
+.sel-kinds button.on { border-color: var(--accent); }
+.sel-size { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+.sel-size button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; }
