@@ -58,3 +58,7 @@ export function tip(id: string, text: string) {
   setTimeout(() => toast($t("Lo sapevi? {0}", [text]), { label: $t("Non mostrare più"), run: () => setAccess({ tips: false }) }), 600);
 }
 export const resetTips = () => { try { localStorage.removeItem('tipsSeen'); } catch { /* ignore */ } };
+
+/** "Recenti" at the top of the home page. */
+export const getRecentsOn = () => { try { return localStorage.getItem('recentsOn') !== '0'; } catch { return true; } };
+export const setRecentsOn = (on: boolean) => { try { localStorage.setItem('recentsOn', on ? '1' : '0'); } catch { /* ignore */ } };

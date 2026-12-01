@@ -44,7 +44,7 @@ import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
 import { getOffClean, setOffClean } from '../offsheet';
-import { setAccess, useAccess } from '../access';
+import { getRecentsOn, setAccess, setRecentsOn, useAccess } from '../access';
 import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
@@ -195,6 +195,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
 
 function AccessCard() {
   const a = useAccess();
+  const [recents, setRec] = useState(getRecentsOn);
   const pct = (v: number) => `${v}%`;
   const sw = (k: 'contrast' | 'big' | 'roomy' | 'haptics' | 'tips', title: string, hint: string) => (
     <label className="opt">
@@ -215,6 +216,10 @@ function AccessCard() {
       <Seg full value={a.panel} options={[{ id: 'bottom', label: $t("Pannello in basso") }, { id: 'side', label: $t("Di lato, vicino alla mano libera") }]} onChange={(v) => setAccess({ panel: v as 'bottom' | 'side' })} />
       {sw('haptics', $t("Vibrazione leggera"), $t("Quando una forma si aggancia, una linea si allinea o il lazo si chiude (se il dispositivo vibra)"))}
       {sw('tips', $t("Suggerimenti al momento giusto"), $t("La prima volta che usi qualcosa, un breve “Lo sapevi?”"))}
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Recenti nella pagina iniziale")}</span><small>{$t("In alto, le note su cui hai lavorato per ultime")}</small></span>
+        <input type="checkbox" className="switch" checked={recents} onChange={(e) => { setRec(e.target.checked); setRecentsOn(e.target.checked); }} />
+      </label>
       {(a.text !== 100 || a.ui !== 100 || a.contrast || a.big || a.roomy || a.panel !== 'bottom') && <button className="text-btn" onClick={() => setAccess({ text: 100, ui: 100, contrast: false, big: false, roomy: false, panel: 'bottom' })}>{$t("Torna com’era")}</button>}
     </Card>
   );

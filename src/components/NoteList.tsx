@@ -17,6 +17,7 @@ import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, choose, confirmAsk, toast } from '../dialogs';
+import { getRecentsOn } from '../access';
 import { $t, locale } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -300,6 +301,17 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           }}>
             <GraduationCap size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
           </button>
+        );
+      })()}
+      {/* "Recenti": the notes worked on last, one tap away (Settings → Aspetto, can be hidden). */}
+      {!trash && !folder && !q.trim() && getRecentsOn() && (() => {
+        const rec = all.filter((n) => !n.deletedAt && !n.purged).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
+        if (rec.length < 3) return null;
+        return (
+          <nav className="recents" aria-label={$t("Recenti")}>
+            <span className="recents-l">{$t("Recenti")}</span>
+            {rec.map((n) => <button key={n.id} className="recent" onClick={() => openCard(n.id)} title={n.title || $t("Senza titolo")}>{n.enc ? $t("Nota privata") : n.title || $t("Senza titolo")}</button>)}
+          </nav>
         );
       })()}
       {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}

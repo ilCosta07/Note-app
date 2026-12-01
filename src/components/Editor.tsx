@@ -366,6 +366,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!quick) { lastTap = 0; return; }
       const g = getGestures();
       if (n === 2) gestureRun.current(g.two);
+      // Reading / concentration mode: a tap with three fingers brings the bars back.
+      else if (n === 3 && document.documentElement.classList.contains('reading')) document.documentElement.classList.remove('reading');
       else if (n === 3) gestureRun.current(g.three);
       else if (n === 1 && !getTools().fingerDraws) {
         // Double tap with one finger (only when the finger does not draw): two short taps, close in time and place.
