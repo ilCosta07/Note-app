@@ -3,11 +3,48 @@
 Regola di sempre: ogni novità si può attivare o disattivare, e quello che l'app trasforma si riporta com'era.
 
 ## Richieste del 1° dicembre (prima di tutto)
-- [ ] **Trascrizione dal vivo più frequente**: quasi parola per parola (ogni 2–3 secondi), con la parte appena detta che si corregge man mano, senza perdere troppa precisione.
-- [ ] **Lazo: cambiare tipo di penna e spessore** della scrittura selezionata (oltre al colore), come in Samsung Notes.
-- [ ] **Disegnare funzioni** come sin x, arctan x, x², eˣ, anche periodiche, come scrittura modificabile sulla pagina (con o senza assi).
-- [ ] **Convertitore di basi**: binario (anche complemento a due, CA2), decimale, esadecimale, ottale; anche da numeri scritti a mano.
+- [x] **Trascrizione dal vivo più frequente**: testo ogni ~1,5 s con finestra che scorre (commit 3dc0c1e).
+- [x] **Lazo: cambiare tipo di penna e spessore** della scrittura selezionata (oltre al colore).
+- [x] **Disegnare funzioni** (Forme → Grafico di una funzione: sin x, arctan x, x², eˣ…, con o senza assi).
+- [x] **Convertitore di basi** (calcolatrice → Converti tra basi; scritto a mano «1011₂ =», «0x1F =», «13 → bin»).
 - [ ] **Filtrare l'audio**: tenere la voce del professore e attenuare il rumore (durante la registrazione e per le registrazioni già fatte).
+
+## Segnalazioni del 1° dicembre sera (dopo la prova della 1.8 sul tablet) — DA FARE PER PRIME
+Gravi:
+- [ ] **Crash** (foto: «Minified React error #185», cioè troppi aggiornamenti in cascata): scrivendo, si è formato un puntino e l'app è andata in crash. Trovare il ciclo di aggiornamenti (probabilmente puntino/forma + effetto che ridisegna o il controllo "fuori dal foglio" / "Torna com'era").
+- [ ] **«Torna com'era» ricompare ogni tanto** anche senza modifiche (sospetto: il controllo "fuori dal foglio" ogni 30 s, oppure il nastro).
+- [ ] **Scritte cancellate che ricompaiono per un attimo** (flash): c'è ancora.
+- [ ] **Risolutore matematico non funziona**: non parte nemmeno dal lazo; scritte che diventano puntini a caso; scritte che compaiono da non si sa dove (calcoli vivi che scrivono risultati a caso?); il collegamento (link) dal lazo non funziona bene.
+- [ ] **Puntini**: un puntino singolo deve diventare un puntino esattamente dove è stato messo (cercare di capire se è voluto o no).
+
+Trascrizione e registratore:
+- [ ] **Correggere a mano la trascrizione** (e usare le correzioni per aiutare il modello: es. parole aggiunte al vocabolario/prompt).
+- [ ] Grafica e comodità del trascrittore da migliorare; **testo tagliato in basso** nella trascrizione.
+- [ ] **Riquadro del registratore mobile** come il portapenne, sempre orizzontale, **di dimensione fissa** (mostra una frase più breve ma la larghezza resta uguale).
+
+Portapenne e strumenti:
+- [ ] **Portapenne vicino ai bordi**: movimento meno a scatti, che si orienti già mentre lo trascini (senza doverlo lasciare).
+- [ ] **Nastro**: stesse estremità dell'evidenziatore (dritte/arrotondate); niente linea tratteggiata sotto quando è aperto; NON deve dare l'avviso "fuori dal foglio" né richiudersi da solo; **motivi decorativi a scelta** ripetuti sopra; **icona nel portapenne brutta** (foto: cerchio tratteggiato con "6") e tratteggiata anche quando non è selezionato.
+- [ ] **Cancella tutto** quello che è scritto sulla nota (o solo il nastro).
+- [ ] **Tutti gli slider** (dimensioni, punta della freccia…) laggano e si vedono male: sistemarli e permettere sempre di **scrivere il valore** a mano; la punta della freccia deve poter diventare più piccola.
+
+Forme:
+- [ ] **Spirale**: le due estremità non seguono bene la curvatura.
+- [ ] **Agganci delle frecce** non funzionano (né all'orizzonte né altrove); i punti mobili, se mossi velocemente, restano indietro o si staccano dalla figura.
+- [ ] **Linee di aggancio**: non a tutta pagina, ma solo un segmento nella direzione dell'aggancio (orizzontale/verticale/diagonale) ai vertici del lato che si aggancia.
+- [ ] Aggancio **anche a 45°**, e **aggancio tra lati** di figure diverse (non solo tra vertici).
+- [ ] **Toccando dentro la figura** deve aprirsi il menu delle modifiche.
+- [ ] **Misure di angoli e di lati come due opzioni separate**.
+- [ ] Figure con **più lati** riconosciute e trasformabili in **figure regolari**.
+
+Pagine e note:
+- [ ] **Doppio cursore a destra** per scorrere la nota: ne deve restare uno; il **numero di pagina** deve stare proprio in basso al bordo dello schermo, centrato.
+- [ ] **Inserire pagine tra le pagine** (anche nei PDF e nelle presentazioni), della stessa misura delle vicine se si vuole, con il tipo di foglio a scelta (bianco, quadretti… tutte le opzioni).
+- [ ] **Blocco di codice**: interfaccia e elenco dei linguaggi ancora da migliorare.
+
+Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
+- Nuova forma delle penne nel portapenne e nuovo modo di mostrare lo spessore.
+- Raggruppare meglio gli strumenti di scrittura (oggi «Altro» ne contiene uno solo).
 
 ## Dalle proposte (decise il 1° dicembre)
 - [ ] 3 **Chiedi alle tue note**: domanda → risposta di Gemma con nota, pagina e minuto citati.
