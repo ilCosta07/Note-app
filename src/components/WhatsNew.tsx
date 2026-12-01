@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Calculator, ClipboardCheck, GraduationCap, Mic, PenLine, Search, SpellCheck, Sparkles, X } from 'lucide-react';
+import { BookOpenCheck, Calculator, ClipboardCheck, GraduationCap, Mic, PenLine, Rows2, Search, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
 export const FEATURES_VERSION = '1.8';
@@ -21,6 +21,7 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <PenLine size={20} />, title: $t("Incolla come scrittura"), text: $t("Inserisci → “Incolla come scrittura”: il testo copiato viene scritto con il tuo carattere.") },
     { icon: <Mic size={20} />, title: $t("Segnalibri nelle registrazioni"), text: $t("Mentre registri tocca “Segna”; nel lettore ritrovi i momenti e puoi dare un nome alla registrazione.") },
     { icon: <Sparkles size={20} />, title: $t("IA tutta sul dispositivo"), text: $t("Gemma ora c’è anche sul PC e tutte le IA si scaricano dalla pagina dei modelli di questa app."), go: settings('ia') },
+    { icon: <Rows2 size={20} />, title: $t("Schermo diviso sopra e sotto"), text: $t("Con due note aperte, il pulsante tondo sulla barra in mezzo le mette una sopra l’altra o affiancate.") },
     { icon: <Search size={20} />, title: $t("Ricerca degli strumenti nella barra"), text: $t("Scrivi il nome di uno strumento nel campo “Cerca strumento” della barra.") },
     { icon: <ClipboardCheck size={20} />, title: $t("Collaudo"), text: $t("Impostazioni → Collaudo: segna cosa funziona, cosa no e cosa migliorare, poi mandami il resoconto."), go: settings('collaudo') },
     { icon: <BookOpenCheck size={20} />, title: $t("Calcolatrice più ordinata"), text: $t("Il risultato subito sotto il calcolo; le opzioni meno usate in “Opzioni”.") },

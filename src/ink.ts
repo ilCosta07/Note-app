@@ -249,6 +249,8 @@ export function setTools(patch: Partial<ToolState>, fromSync = false) {
   try { localStorage.setItem('penCases', JSON.stringify(tools)); } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
+/** Called after every change of the tools (pen picked, options changed…). */
+export const onTools = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useTools() {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);

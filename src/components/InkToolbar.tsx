@@ -104,6 +104,9 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     return () => clearTimeout(t);
   }, []);
   const [open, setOpen] = useState<Sheet>('none');
+  // A panel was closed: the pages renew their drawing canvas (see InkPage, liveKey).
+  const wasOpen = useRef(false);
+  useEffect(() => { if (open !== 'none') wasOpen.current = true; else if (wasOpen.current) { wasOpen.current = false; dispatchEvent(new Event('sheet-closed')); } }, [open]);
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
   // "Dati" on a cartesian plane opens its table here.

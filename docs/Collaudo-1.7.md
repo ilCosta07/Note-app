@@ -42,7 +42,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta. (C'era già: Impostazioni → Penna e scrittura → "Scarabocchia per cancellare".)
 
 ## Riconoscimento
-- [ ] Riconoscimento delle tabelle e degli elenchi puntati non funziona. (Tabelle: corrette — «0»/«1» diventati forme, colonne vicine, stanghette «|» fra i valori. Elenchi: da fare.)
+- [x] Riconoscimento delle tabelle e degli elenchi puntati non funziona. (Tabelle: «0»/«1» diventati forme, colonne vicine, stanghette «|». Elenchi: segno riconosciuto anche dalla forma. Da riprovare sul tablet.)
 
 ## Note, schede, file
 - [ ] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
@@ -51,3 +51,8 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [ ] Importare più file in una volta.
 - [ ] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare.
 - [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
+
+## Segnalati dopo (1° dicembre)
+- [x] La penna diventa invisibile dopo aver usato altri strumenti; anche il lazo (dopo il registratore). (Il canvas del tratto viene ricreato dopo cambio strumento, registratore, pannelli e ritorno all'app. Da riprovare sul tablet.)
+- [x] Le scritte non devono spostarsi quando vengono ridisegnate per lo zoom. (Misurato: restano ferme entro mezzo pixel, anche sopra i PDF.)
+- [x] Schermo diviso orizzontale (sopra/sotto).

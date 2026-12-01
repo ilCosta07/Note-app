@@ -32,7 +32,7 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Note preferite"), d: $t("Tocca la stella in alto nella nota. Le preferite di tutte le cartelle si ritrovano insieme in Preferite.") },
     { t: $t("Fissare, colorare, spostare"), d: $t("Nella nota, menu ⋯ in alto a destra: Fissa in alto, Colore, Etichette, Sposta in cartella, Privacy, Cronologia versioni e Sposta nel cestino.") },
     { t: $t("Cestino"), d: $t("Le note eliminate restano nel cestino finché non lo svuoti; da lì le ripristini.") },
-    { t: $t("Schede e schermo diviso"), d: $t("Le note aperte restano come schede in alto (su tablet e PC). L’icona accanto a una scheda la apre affiancata.") },
+    { t: $t("Schede e schermo diviso"), d: $t("Le note aperte restano come schede in alto (su tablet e PC). L’icona accanto a una scheda la apre affiancata; il pulsante tondo sulla barra in mezzo mette le due note una sopra l’altra (o di nuovo affiancate). Trascina la barra per cambiare le misure; portata fino al bordo, chiude la divisione.") },
   ] },
   { title: $t("Studiare"), items: [
     { t: $t("Flashcard"), d: $t("Pulsante + → Flashcard crea un mazzo. Tocca “Carta” per aggiungerne una: domanda e risposta (anche scritte a mano) oppure “Completa la frase”, dove selezioni le parole da nascondere e ne nasce una carta per ognuna.") },

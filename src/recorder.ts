@@ -26,6 +26,8 @@ export interface Recording {
 type Listener = () => void;
 const subs = new Set<Listener>();
 const tell = () => subs.forEach((f) => f());
+/** Called when recording starts, pauses or stops. */
+export const onRecorder = (f: Listener) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useRecorder() {
   const [, set] = useState(0);
   useEffect(() => { const f = () => set((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);

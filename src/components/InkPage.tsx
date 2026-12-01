@@ -4,6 +4,7 @@ import type { InkPage as InkPageT } from '../db';
 import {
   currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
+  onTools,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
@@ -36,7 +37,7 @@ import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
-import { onClock, play, recNow, seekTo } from '../recorder';
+import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
 
 interface Props {
   page: InkPageT;
@@ -216,6 +217,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // The canvas for the line being drawn is as big as the screen: it is made only on the page you write on
   // (first touch), not on every page that scrolls by.
   const liveUsed = useRef(false);
+  // A fresh drawing canvas after the tool changes, a recording starts or stops, a panel closes or the app comes
+  // back: on some Android tablets the low-latency canvas stopped showing the line being drawn after those (the
+  // pen or the lasso became invisible while drawing, and the line appeared only when the pen was lifted).
+  const [liveKey, setLiveKey] = useState(0);
+  useEffect(() => {
+    let lastTool = getTools().toolId;
+    const renew = () => { if (liveUsed.current && !active.current) setLiveKey((k) => k + 1); };
+    const offT = onTools(() => { const id = getTools().toolId; if (id !== lastTool) { lastTool = id; renew(); } });
+    const offR = onRecorder(renew);
+    const offC = onClock(() => { if (!play.playing) renew(); });
+    const vis = () => { if (document.visibilityState === 'visible') renew(); };
+    document.addEventListener('visibilitychange', vis);
+    addEventListener('sheet-closed', renew);
+    return () => { offT(); offR(); offC(); document.removeEventListener('visibilitychange', vis); removeEventListener('sheet-closed', renew); };
+  }, []);
   const clearLive = () => { if (region.current && live.current && liveUsed.current) place(live.current, region.current); };
 
   // ---- low-resolution copy of the whole page, under the sharp region ----
@@ -331,7 +347,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const k = scale / lastScale.current;
     lastScale.current = scale;
     if (!(k > 0) || k === 1) return;
-    for (const c of [pdf.current, base.current]) {
+    for (const c of [pdf.current, base.current, live.current]) {
       if (!c || !c.style.width) continue;
       const px = (v: string) => parseFloat(v) || 0;
       c.style.left = `${px(c.style.left) * k}px`; c.style.top = `${px(c.style.top) * k}px`;
@@ -1338,7 +1354,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
-      <canvas ref={live} className="ink-canvas live" />
+      <canvas key={liveKey} ref={live} className="ink-canvas live" />
       {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
         <MarkPopover item={it} scale={scale} pageW={cssW} onChange={(p) => updateMark(it.id, p)} onDelete={() => { updateMark(it.id, null); setMarkOpen(null); }} onClose={() => setMarkOpen(null)}
           onFix={it.word && !missingChars(it.word.suggested.replace(/\s+/g, '')).length ? () => { fixWord(it); setMarkOpen(null); } : null} />

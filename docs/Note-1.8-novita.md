@@ -1,0 +1,37 @@
+# Note 1.8 — novità
+
+**Studiare**
+- **Flashcard e quiz** (pulsante + → Flashcard): carte domanda/risposta anche scritte a mano, «Completa la frase», carte da immagine con parti coperte, carte dal lazo con il collegamento agli appunti, dalle frasi di una registrazione.
+- Ripasso a intervalli (FSRS) con la **data dell’esame**, quiz dalle carte o con l’IA, **Interrogami** (domande dell’IA, risposte scritte o a voce), importa/esporta Anki e Quizlet.
+
+**Scrittura intelligente**
+- **Calcoli vivi**: scrivi 12 × 4 = e il risultato compare con la tua grafia; per gli altri esercizi (anche derivate, integrali, limiti, logaritmi) «Passo per passo» o «Risultato».
+- **Parole da controllare** sottolineate (tocca per la correzione); **Incolla come scrittura**.
+- **Tabelle** scritte a mano riconosciute meglio (cifre diventate forme, colonne vicine, stanghette «|» fra i valori); **elenchi puntati** riconosciuti anche dalla forma del segno.
+- **Torna com’era** dopo ogni cambiamento fatto dall’app.
+
+**Penne e portapenne**
+- Spessore **scrivibile come numero**; anteprima ridotta per gli spessori grandi; **evidenziatore fino al 100%**.
+- Colori più chiari: usati di recente nella stessa fila, «Altri colori» con tavolozza, ruota e codice; colori veri anche col tema scuro.
+- Il **portapenne si gira da solo** vicino ai bordi, con le punte verso la pagina.
+- Corretto: penna tratteggiata dopo il lazo; penna e lazo che potevano diventare invisibili mentre si scrive dopo aver cambiato strumento o usato il registratore.
+
+**Forme**
+- Spirale, linee agganciate (orizzontale, verticale, 45°), forme che seguono la penna appena create, forme anche con l’evidenziatore, ovali e frecce a mano riconosciuti meglio.
+- **Punta della freccia** dal 25% al 300% con un cursore; curve più armoniose; **maniglie dell’ovale sulla figura** (larghezza e altezza separate).
+
+**Zoom, scorrimento, schermo diviso**
+- Niente immagine piccola prima dello zoom; **Adatta alla larghezza** da bordo a bordo e **Pagina intera**; lucchetto dello zoom (bloccato, due dita spostano la pagina).
+- La pagina che entra nello schermo non scivola di lato; il palmo non fa scorrere la pagina; **cursore laterale** continuo con il numero di pagina che sparisce.
+- **Schermo diviso sopra/sotto** oltre che affiancato; si chiude trascinando la barra al bordo.
+
+**PDF, registrazioni, note**
+- PDF identici all’originale anche senza caratteri incorporati; Android: aprendo un PDF da un’altra app, Note va subito in primo piano.
+- Registrazioni con **Segna** (segnalibri), nome alla registrazione, indice della nota, **note per data** (calendario).
+
+**IA tutta sul dispositivo**
+- Tutti i modelli si scaricano dalla pagina dei modelli di questa app; **Gemma anche sul PC**; lettura della scrittura anche con Gemma.
+
+**Altro**: pagina **Collaudo** (Impostazioni → Aiuto), schermata **Novità** dopo l’aggiornamento, tutorial più fluido, gomma che non lascia briciole.
+
+Le novità sono solo in italiano: le traduzioni si faranno alla fine.
