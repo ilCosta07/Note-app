@@ -199,8 +199,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
 /** Handles on the corners of a shape: drag a corner (it snaps to nearby corners if the magnet is on), turn it with
  * the top handle (it locks to the page's horizontal and says so), see angles with their arcs and side lengths,
  * and tap a length or an angle to type the exact value. */
-export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, onClose }: {
-  scale: number; stroke: Stroke; snapPts?: Pt[]; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
+export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPreview, onCommit, onClose }: {
+  scale: number; stroke: Stroke; snapPts?: Pt[];
+  /** The outlines of the other shapes on the page (sides, circles): a dragged point can stick to them. */
+  snapLines?: Pt[][]; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
 }) {
   const [sh, setSh] = useState<Shape>(stroke.shape!);
   useEffect(() => setSh(stroke.shape!), [stroke]);
@@ -229,6 +231,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const [dragging, setDragging] = useState(false);
   const toolsAt = useRef<{ left: number; top: number } | null>(null);
   const [snapped, setSnapped] = useState<Pt | null>(null);
+  const [guides, setGuides] = useState<[Pt, Pt][]>([]);
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   const isEllipse = sh.kind === 'ellipse';
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
@@ -267,20 +270,68 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
   const pageXY = (e: React.PointerEvent): Pt => { const r = (e.currentTarget as HTMLElement).closest('.ink-sheet')!.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
 
+  // Moving a handle: the newest pointer position is applied once per frame (a fast pen sends many more), so the
+  // handle and the shape never fall behind; the last one is always applied when the pen lifts.
+  const moveRaf = useRef(0);
+  const movePt = useRef<Pt | null>(null);
   const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    let p = pageXY(e);
+    if (!drag.current) return;
+    movePt.current = pageXY(e);
+    if (!moveRaf.current) moveRaf.current = requestAnimationFrame(() => { moveRaf.current = 0; applyMove(); });
+  };
+  const applyMove = () => {
+    const d = drag.current, p0 = movePt.current;
+    if (!d || !p0) return;
+    let p: Pt = p0;
     if (d.kind === 'vertex') {
-      // Magnet: the corner jumps onto a corner nearby (of this or another shape).
       let hit: Pt | null = null;
+      const lines: [Pt, Pt][] = [];
+      const R = 12 / scale;
       if (magnet) {
-        const own = handles.filter((_, j) => j !== d.i);
-        let best = 12 / scale;
+        // 1. A corner nearby (of this or another shape).
+        const own = isEllipse ? [] : handles.filter((_, j) => j !== d.i);
+        let best = R;
         for (const q of [...snapPts, ...own]) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < best) { best = dd; hit = q; } }
+        // 2. Otherwise the outline of another shape: a side, a circle (an arrow sticks to what it points at).
+        if (!hit) {
+          let bd = R * 0.85;
+          for (const L of snapLines) for (let k = 1; k < L.length; k++) {
+            const a = L[k - 1], b = L[k], vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy;
+            const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)) : 0;
+            const q: Pt = [a[0] + vx * t, a[1] + vy * t], dd = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            if (dd < bd) { bd = dd; hit = q; }
+          }
+        }
         if (hit) p = [hit[0], hit[1]];
       }
-      setSnapped(hit);
+      // 3. Direction: the sides from the neighbouring points snap level, upright or at 45°. The guide is a short
+      // segment through the two points of the side that snapped (not a line across the whole page).
+      if (!hit && horizon && !isEllipse) {
+        const nb: Pt[] = [];
+        const nV = closed ? sh.v.length - 1 : sh.v.length;
+        if (closed || d.i > 0) nb.push(sh.v[(d.i - 1 + nV) % nV]);
+        if (closed || d.i < sh.v.length - 1) nb.push(sh.v[(d.i + 1) % nV]);
+        const rays: { o: Pt; u: Pt }[] = [];
+        for (const o of nb) {
+          const a = Math.atan2(p[1] - o[1], p[0] - o[0]), q45 = Math.PI / 4, snapA = Math.round(a / q45) * q45;
+          if (Math.abs(a - snapA) < (4 * Math.PI) / 180 && Math.hypot(p[0] - o[0], p[1] - o[1]) > R) rays.push({ o, u: [Math.cos(snapA), Math.sin(snapA)] });
+        }
+        if (rays.length === 2) {
+          // Both sides snap: the corner where the two directions meet (if they are not parallel).
+          const [A, B] = rays, den = A.u[0] * B.u[1] - A.u[1] * B.u[0];
+          if (Math.abs(den) > 1e-6) {
+            const t = ((B.o[0] - A.o[0]) * B.u[1] - (B.o[1] - A.o[1]) * B.u[0]) / den;
+            const q: Pt = [A.o[0] + A.u[0] * t, A.o[1] + A.u[1] * t];
+            if (Math.hypot(q[0] - p[0], q[1] - p[1]) < R * 1.5) p = q; else rays.pop();
+          } else rays.pop();
+        }
+        if (rays.length === 1) { const { o, u } = rays[0], t = (p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1]; p = [o[0] + u[0] * t, o[1] + u[1] * t]; }
+        for (const { o } of rays) {
+          const vx = p[0] - o[0], vy = p[1] - o[1], l = Math.hypot(vx, vy) || 1, ext = 18 / scale;
+          lines.push([[o[0] - (vx / l) * ext, o[1] - (vy / l) * ext], [p[0] + (vx / l) * ext, p[1] + (vy / l) * ext]]);
+        }
+      }
+      setSnapped(hit); setGuides(lines);
       const n = setVertex(d.i, p);
       setSh(n); onPreview(withShape(n));
     } else {
@@ -297,7 +348,15 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
       setSh(n); onPreview(withShape(n));
     }
   };
-  const onUp = () => { if (drag.current) onCommit(withShape(sh)); drag.current = null; setSnapped(null); setTurn(null); setDragging(false); };
+  const onUp = () => {
+    // The last position not applied yet (the pen lifted before the next frame).
+    if (moveRaf.current) { cancelAnimationFrame(moveRaf.current); moveRaf.current = 0; applyMove(); }
+    if (drag.current) commitLater.current = true;
+    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false);
+  };
+  // The commit waits for the shape state just set by the last move (React applies it on the next render).
+  const commitLater = useRef(false);
+  useEffect(() => { if (commitLater.current) { commitLater.current = false; onCommit(withShape(sh)); } });
 
   // Exact values typed in: a side's length (the far corner moves along the side) or an angle (the next corner turns).
   const setLength = async (i: number) => {
@@ -342,8 +401,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
     <div className="shape-edit" onPointerDown={(e) => e.stopPropagation()}>
       <svg className="shape-guides" aria-hidden>
         {arcs && closed && handles.map((_, i) => <path key={i} d={arcPath(i)} />)}
-        {turn?.aligned && <line className="horizon" x1={0} x2="100%" y1={center[1] * scale} y2={center[1] * scale} />}
+        {turn?.aligned && (() => { const ext = 18; const x0 = Math.min(...handles.map((q) => q[0])) * scale - ext, x1 = Math.max(...handles.map((q) => q[0])) * scale + ext;
+          return <line className="horizon" x1={x0} x2={x1} y1={center[1] * scale} y2={center[1] * scale} />; })()}
         {snapped && <circle className="snap" cx={snapped[0] * scale} cy={snapped[1] * scale} r={12} />}
+        {guides.map(([a, b], i) => <line key={'g' + i} className="guide" x1={a[0] * scale} y1={a[1] * scale} x2={b[0] * scale} y2={b[1] * scale} />)}
       </svg>
       {handles.map(([x, y], i) => (
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}

@@ -1590,6 +1590,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {shapeEdit && (
         <ShapeEditor scale={scale} stroke={shapeEdit}
           snapPts={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path' && s.shape.kind !== 'ellipse').flatMap((s) => s.shape!.v)}
+          snapLines={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path').map((s) => { const q: Pt[] = []; for (let i = 0; i < s.pts.length; i += 3) q.push([s.pts[i], s.pts[i + 1]]); return q; })}
           onPreview={(n) => render(props.current.page.strokes.map((s) => (s === shapeEdit ? n : s)))}
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
           onClose={() => setShapeEdit(null)} />

@@ -35,9 +35,9 @@ Portapenne e strumenti:
 
 Forme:
 - [x] **Spirale**: le due estremità non seguono bene la curvatura.
-- [ ] **Agganci delle frecce** non funzionano (né all'orizzonte né altrove); i punti mobili, se mossi velocemente, restano indietro o si staccano dalla figura.
-- [ ] **Linee di aggancio**: non a tutta pagina, ma solo un segmento nella direzione dell'aggancio (orizzontale/verticale/diagonale) ai vertici del lato che si aggancia.
-- [ ] Aggancio **anche a 45°**, e **aggancio tra lati** di figure diverse (non solo tra vertici).
+- [x] **Agganci delle frecce** non funzionano (né all'orizzonte né altrove); i punti mobili, se mossi velocemente, restano indietro o si staccano dalla figura.
+- [x] **Linee di aggancio**: non a tutta pagina, ma solo un segmento nella direzione dell'aggancio (orizzontale/verticale/diagonale) ai vertici del lato che si aggancia.
+- [x] Aggancio **anche a 45°**, e **aggancio tra lati** di figure diverse (non solo tra vertici).
 - [x] **Toccando dentro la figura** deve aprirsi il menu delle modifiche.
 - [x] **Misure di angoli e di lati come due opzioni separate**.
 - [x] Figure con **più lati** riconosciute e trasformabili in **figure regolari**.
