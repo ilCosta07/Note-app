@@ -39,6 +39,7 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
 import { HeadSlider } from './HeadSlider';
+import { parseFn } from '../fnplot';
 import { tiltSupported, HL_ALPHA } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
@@ -586,7 +587,7 @@ function LineTypePicker({ value, onChange }: { value: LineType | undefined; onCh
 /** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
 function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
   const cur: ShapeId = tool.shape ?? 'rect';
-  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave'].includes(cur);
+  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
   return (
     <div className="shape-picker">
       <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>
@@ -621,6 +622,7 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
           <button className={tool.ticks === false ? 'on' : ''} onClick={() => set({ ticks: false })}>{$t("Senza")}</button>
         </div>
       </>}
+      {cur === 'fn' && <FnOptions tool={tool} set={set} />}
       {cur === 'wave' && <>
         <p className="set-sub">{$t("Onde: {0}", [String(tool.waves ?? 2).replace('.', ',')])}</p>
         <input type="range" min={0.5} max={8} step={0.5} value={tool.waves ?? 2} onChange={(e) => set({ waves: Number(e.target.value) })} aria-label={$t("Numero di onde")} />
@@ -637,6 +639,34 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
         <HeadSlider value={tool.headK ?? 0.75} onChange={(headK) => set({ headK })} />
       </>}
     </div>
+  );
+}
+
+/** Graph of a function: the formula (with ready ones), the x range and the axes. */
+function FnOptions({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
+  const [text, setText] = useState(tool.fn ?? 'sin x');
+  const ok = !!parseFn(text);
+  return (
+    <>
+      <p className="set-sub">{$t("Funzione: y =")}</p>
+      <input className="fn-input" value={text} placeholder="sin x" aria-label={$t("Funzione")} aria-invalid={!ok}
+        onChange={(e) => { setText(e.target.value); if (parseFn(e.target.value)) set({ fn: e.target.value }); }} />
+      {!ok && <p className="muted small">{$t("Non riesco a leggerla: prova per esempio sin x, arctan(x), x^2, e^x, |x|, 1/x")}</p>}
+      <div className="ink-row wrap">
+        {['sin x', 'cos x', 'tan x', 'arctan x', 'x^2', 'x^3', 'e^x', 'ln x', '1/x', '|x|', 'sqrt x'].map((f) => (
+          <button key={f} className={tool.fn === f ? 'chip on' : 'chip'} onClick={() => { setText(f); set({ fn: f }); }}>{f}</button>
+        ))}
+      </div>
+      <p className="set-sub">{$t("Valori di x")}</p>
+      <div className="seg full">
+        {([['pi2', '−2π … 2π'], ['pi', '0 … 2π'], ['five', '−5 … 5'], ['ten', '−10 … 10']] as const).map(([id, l]) => <button key={id} className={(tool.fnRange ?? 'pi2') === id ? 'on' : ''} onClick={() => set({ fnRange: id })}>{l}</button>)}
+      </div>
+      <div className="seg full">
+        <button className={tool.fnAxes !== false ? 'on' : ''} onClick={() => set({ fnAxes: true })}>{$t("Con gli assi")}</button>
+        <button className={tool.fnAxes === false ? 'on' : ''} onClick={() => set({ fnAxes: false })}>{$t("Solo la curva")}</button>
+      </div>
+      <p className="muted small">{$t("Trascina sulla pagina il riquadro dove disegnarla: la curva è scrittura, si colora, si sposta e si cancella come il resto.")}</p>
+    </>
   );
 }
 

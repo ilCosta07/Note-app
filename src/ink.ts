@@ -131,6 +131,10 @@ export interface PenTool {
   ticks?: boolean;
   /** Sine wave: how many waves. */
   waves?: number;
+  /** Graph of a function: the formula, the x range, with or without axes. */
+  fn?: string;
+  fnRange?: 'pi2' | 'pi' | 'five' | 'ten';
+  fnAxes?: boolean;
 }
 
 let tiltSeen = (() => { try { return localStorage.getItem('tiltSeen') === '1'; } catch { return false; } })();

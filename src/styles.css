@@ -1663,3 +1663,5 @@ b.cz { color: var(--accent); }
 .sel-kinds button.on { border-color: var(--accent); }
 .sel-size { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
 .sel-size button { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); display: grid; place-items: center; }
+.fn-input { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 1.05rem; background: var(--bg); color: var(--text); }
+.fn-input[aria-invalid=true] { border-color: #e05252; }

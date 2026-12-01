@@ -1071,7 +1071,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: tool.fill } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
       ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
     };
-    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves, ticks: tool.ticks });
+    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves, ticks: tool.ticks, fn: tool.fn, fnRange: tool.fnRange, fnAxes: tool.fnAxes });
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
