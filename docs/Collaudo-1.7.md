@@ -11,9 +11,9 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [ ] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note.
 
 ## Zoom e scorrimento
-- [ ] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero.
+- [x] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero. (Il PDF nitido viene ingrandito subito con la pagina, poi ridisegnato.)
 - [x] "Adatta allo schermo" deve riempire tutto (restano bordi a destra e sinistra); "adatta a schermo" e "adatta a larghezza" non funzionano come dovrebbero. (Ora: "Adatta alla larghezza" = pagina da bordo a bordo; "Pagina intera" = tutta la pagina visibile.)
-- [ ] Blocco dello zoom scomodo; con lo zoom bloccato due dita non muovono la pagina.
+- [x] Blocco dello zoom scomodo; con lo zoom bloccato due dita non muovono la pagina. (Lucchetto accanto a + nel pannello dello zoom; da bloccato due dita spostano la pagina.)
 - [ ] Pagina senza "libero scorrimento": si muove lo stesso, a metà. O è ferma o si muove.
 - [ ] Scorrimento laterale che parte sfiorando con la mano.
 - [ ] Scorrendo sul bordo, pagine e immagini non sono fluide (ne carica una sola). Al posto del numero di pagina un cursore laterale; il numero più in basso, semitrasparente, che sparisce finito lo scorrimento.

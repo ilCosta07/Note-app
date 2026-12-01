@@ -332,7 +332,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
     };
     const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 2 || getZoomPrefs().locked) return;
+      if (e.touches.length !== 2) return; // zoom locked: two fingers still move the page (k stays 1)
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;
@@ -352,15 +352,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
       e.preventDefault();
-      g.k = clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
       [g.mx, g.my] = mid(e.touches);
       if (!g.raf) g.raf = requestAnimationFrame(paint);
     };
     const onEnd = (e: TouchEvent) => {
       if (!g || e.touches.length >= 2) return;
+      // The last finger position may not be painted yet: paint it now, so the page ends where the fingers are.
+      if (g.raf) { cancelAnimationFrame(g.raf); paint(); }
       const done = g;
       g = null;
-      cancelAnimationFrame(done.raf);
       const nz = clampZoom(done.z * done.k);
       if (nz === done.z) {
         // Only moved: keep the pages where the fingers left them, as a scroll.

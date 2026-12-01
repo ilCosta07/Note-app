@@ -77,7 +77,7 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Pagine"), d: $t("Barra laterale con le miniature (aggiungi, sposta, duplica, elimina) o griglia di tutte le pagine per riordinarle trascinando.") },
     { t: $t("Allarga la pagina"), d: $t("Aggiunge spazio a destra o sotto per scrivere oltre il bordo del foglio (utile accanto ai PDF), su una pagina o su tutte.") },
     { t: $t("Livelli"), d: $t("Scrivi su livelli separati da nascondere o rendere trasparenti, per tutta la nota o per una pagina.") },
-    { t: $t("Zoom"), d: $t("Con due dita: lo zoom resta centrato tra le dita e le segue se le sposti; mentre zoomi la scrittura resta visibile e torna nitida appena alzi le dita. Dalla percentuale nella barra: dal 10% al 1600%, Adatta alla larghezza, Adatta allo schermo (la pagina intera), preferiti e blocco dello zoom.") },
+    { t: $t("Zoom"), d: $t("Con due dita: lo zoom resta centrato tra le dita e le segue se le sposti; mentre zoomi la scrittura resta visibile e torna nitida appena alzi le dita. Dalla percentuale nella barra: dal 10% al 1600%, Adatta alla larghezza (la pagina da bordo a bordo), Pagina intera, preferiti e il lucchetto che blocca lo zoom: da bloccato, due dita spostano soltanto la pagina.") },
   ] },
   { title: $t("Strumenti"), items: [
     { t: $t("Barra strumenti"), d: $t("Gli strumenti che usi di più sono nella barra; tutti gli altri in “Altro” (⋯), divisi per gruppi. Cosa mettere nella barra e dove (sopra, sotto, a lato) si sceglie in Impostazioni → Strumenti e forme, per ogni dispositivo.") },

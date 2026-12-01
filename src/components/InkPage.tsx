@@ -324,6 +324,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const layersKey = JSON.stringify(layers);
   // What the page was last drawn with: when only new strokes were added (the usual case while writing),
   // just those are drawn on top — not the whole page again, and not the PDF under it.
+  // After a zoom the sharp pictures still have the old size until they are drawn again (the PDF takes a
+  // moment): enlarge or shrink them at once with the page, so a small picture never shows first.
+  const lastScale = useRef(scale);
+  useLayoutEffect(() => {
+    const k = scale / lastScale.current;
+    lastScale.current = scale;
+    if (!(k > 0) || k === 1) return;
+    for (const c of [pdf.current, base.current]) {
+      if (!c || !c.style.width) continue;
+      const px = (v: string) => parseFloat(v) || 0;
+      c.style.left = `${px(c.style.left) * k}px`; c.style.top = `${px(c.style.top) * k}px`;
+      c.style.width = `${px(c.style.width) * k}px`; c.style.height = `${px(c.style.height) * k}px`;
+    }
+    if (region.current) { const r = region.current; region.current = { x0: r.x0 * k, y0: r.y0 * k, x1: r.x1 * k, y1: r.y1 * k }; }
+  }, [scale]);
   const drawn = useRef<{ strokes: Stroke[]; key: string } | null>(null);
   useLayoutEffect(() => {
     const key = `${width}|${height}|${scale}|${auto}|${layersKey}`;

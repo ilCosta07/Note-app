@@ -1,4 +1,4 @@
-import { Mic } from 'lucide-react';
+import { Mic, LockOpen as Unlock } from 'lucide-react';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -400,7 +400,10 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
           onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
         <span>%</span>
         <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
+        <button className={zp.locked ? 'tool on' : 'tool'} onClick={() => setZoomPrefs({ locked: !zp.locked })} aria-pressed={zp.locked}
+          aria-label={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")} title={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")}>{zp.locked ? <Lock size={18} /> : <Unlock size={18} />}</button>
       </div>
+      {zp.locked && <p className="muted small">{$t("Zoom bloccato: con due dita la pagina si sposta soltanto. Tocca il lucchetto per sbloccarlo.")}</p>}
       <div className="ink-row wrap">
         <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
         {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
@@ -422,9 +425,6 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
           <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
       </div>}
-      <label className="check-opt">
-        <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
-        {$t("Blocca lo zoom (con due dita la pagina scorre invece di zoomare)")}</label>
       <p className="muted small">{$t("Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.", [MIN_PCT, MAX_PCT])}</p>
     </>
   );
