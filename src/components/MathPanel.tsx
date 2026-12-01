@@ -11,6 +11,7 @@ import type { PageItem } from '../db';
 import { $t, decSep } from '../i18n';
 import { ask } from '../dialogs';
 import { resultPlain } from '../quickcalc';
+import { mathIntent } from '../mathintent';
 import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
@@ -127,9 +128,11 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
   learnNow?: boolean;
   /** Write the result on the page, in your handwriting, next to the exercise. */
   onWrite?: (plain: string) => void }) {
-  const [text, setText] = useState(initial);
-  const [op, setOp] = useState<Op>('auto');
-  const [opts, setOpts] = useState({ var: '', order: '1', a: '', b: '', point: '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
+  // An exercise from the page written as on paper ("d/dx …", "∫ … dx", "lim x→0 …") opens on the right operation.
+  const intent = useMemo(() => mathIntent(initial), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [text, setText] = useState(intent?.input ?? initial);
+  const [op, setOp] = useState<Op>((intent?.op as Op) ?? 'auto');
+  const [opts, setOpts] = useState({ var: intent?.var ?? '', order: String(intent?.order ?? 1), a: intent?.a ?? '', b: intent?.b ?? '', point: intent?.point ?? '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
   const [preview, setPreview] = useState<CasResult | null>(null);
   const [res, setRes] = useState<CasResult | null>(null);
   const [busy, setBusy] = useState(false);

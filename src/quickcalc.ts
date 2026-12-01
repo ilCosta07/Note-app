@@ -42,7 +42,9 @@ export function latexToPlain(tex: string): string | null {
     .replace(/\\cdot|\\times/g, '·')
     .replace(/\\pi/g, 'π')
     .replace(/\\approx/g, '≈')
-    .replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥');
+    .replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥')
+    // Squares and cubes first, so a fraction like \frac{x^{3}}{3} has no braces left inside.
+    .replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³');
   // \frac{a}{b} → a/b (with brackets when a or b has an operation), innermost first.
   for (let i = 0; i < 6 && /\\frac/.test(t); i++) {
     t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a: string, b: string) => `${/[+\-−·]/.test(a) ? `(${a})` : a}/${/[+\-−·/]/.test(b) ? `(${b})` : b}`);
@@ -58,7 +60,9 @@ export function latexToPlain(tex: string): string | null {
 export function resultPlain(lines?: string[], nums?: (string | null)[], numeric = false): string | null {
   // Only numbers in the exercise: the value as a number (7:2 → 3,5), not as a fraction.
   if (numeric && lines?.length === 1 && nums?.[0] != null && Number.isFinite(Number(nums[0]))) return formatResult(Number(nums[0]));
-  const parts = (lines ?? []).map((l) => (l.startsWith('@') ? (l.includes('|') ? l.split('|').slice(1).join('|') : null) : l)).filter((x): x is string => !!x);
+  const parts = (lines ?? []).map((l) => (l.startsWith('@') ? (l.includes('|') ? l.split('|').slice(1).join('|') : null) : l)).filter((x): x is string => !!x)
+    // "d/dx(…) = result", "∫… dx = result", "lim … = result": only what comes after the last "=".
+    .map((l) => (/^\\(frac\{d|int|lim)/.test(l.trim()) && l.includes('=') ? l.slice(l.lastIndexOf('=') + 1).trim() : l));
   if (!parts.length || parts.length > 3) return null;
   const p = parts.map(latexToPlain);
   if (p.some((x) => !x)) return null;

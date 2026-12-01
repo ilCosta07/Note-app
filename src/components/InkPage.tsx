@@ -681,9 +681,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       try {
         const { cas } = await import('../cas');
         const { resultPlain } = await import('../quickcalc');
-        const r = await cas({ input, op: 'auto' });
+        const { mathIntent } = await import('../mathintent');
+        const it = mathIntent(input);
+        const r = await cas(it ?? { input, op: 'auto' });
         const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
-        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), place)) return;
+        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place)) return;
       } catch { /* the calculator shows what went wrong */ }
     }
     dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: input, learn: mode === 'steps', write: { pageId: props.current.page.id } } }));

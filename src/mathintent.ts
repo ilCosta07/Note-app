@@ -1,0 +1,34 @@
+// What a handwritten exercise asks, when it is written the way it is on paper: "d/dx x^3" (derivative),
+// "∫ x^2 dx" or "∫_0^1 x^2 dx" (integral, with or without bounds), "lim x→0 sin(x)/x" (limit).
+// The math engine gets the right operation instead of reading the signs as ordinary letters.
+import type { CasRequest } from './cas';
+
+export type Intent = Pick<CasRequest, 'op' | 'input' | 'var' | 'a' | 'b' | 'point' | 'order'>;
+
+/** Outer brackets around the whole expression are dropped, but not in "(a)/(b)". */
+function clean(s: string) {
+  const t = s.trim();
+  if (!t.startsWith('(') || !t.endsWith(')')) return t;
+  let d = 0;
+  for (let i = 0; i < t.length; i++) { if (t[i] === '(') d++; else if (t[i] === ')') { d--; if (d === 0 && i < t.length - 1) return t; } }
+  return t.slice(1, -1).trim();
+}
+
+export function mathIntent(raw: string): Intent | null {
+  const t = raw.trim().replace(/\s+/g, ' ').replace(/=\s*\??\s*$/, '').trim();
+  // Derivative: d/dx f, d²/dx² f, (f)' with x
+  let m = t.match(/^d\s*(?:\^?\s*([23²³]))?\s*\/\s*d\s*([a-z])\s*(?:\^?\s*[23²³])?\s*(.+)$/i);
+  if (m) {
+    const order = m[1] ? ({ '2': 2, '²': 2, '3': 3, '³': 3 } as Record<string, number>)[m[1]] : 1;
+    return { op: 'diff', input: clean(m[3]), var: m[2].toLowerCase(), order };
+  }
+  m = t.match(/^(?:derivata\s+(?:di\s+)?|D\s*)(.+)$/i);
+  if (m) return { op: 'diff', input: clean(m[1]) };
+  // Integral: ∫ or "int", optional bounds (_a^b, _{a}^{b}, a^b), body, d<var>
+  m = t.match(/^(?:∫|int(?:egrale)?\b)\s*(?:_?\s*\{?([^\s{}^]+?)\}?\s*\^\s*\{?([^\s{}]+?)\}?\s+)?(.+?)\s*d\s*([a-z])\s*$/i);
+  if (m) return { op: 'integrate', input: clean(m[3]), var: m[4].toLowerCase(), ...(m[1] && m[2] ? { a: m[1], b: m[2] } : {}) };
+  // Limit: lim x→a f, lim_{x->a} f, lim x to a f
+  m = t.match(/^lim\s*_?\s*\{?\s*([a-z])\s*(?:->|→|—>|to|tende a)\s*([^\s}]+)\s*\}?\s*(.+)$/i);
+  if (m) return { op: 'limit', input: clean(m[3]), var: m[1].toLowerCase(), point: m[2].replace(/^\+?(∞|inf(inity)?|infinito)$/i, 'oo').replace(/^-(∞|inf(inity)?|infinito)$/i, '-oo') };
+  return null;
+}
