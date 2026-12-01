@@ -18,9 +18,28 @@ interface GemmaNative {
   addListener(ev: 'token', f: (e: { id: string; text: string }) => void): Promise<PluginListenerHandle>;
 }
 
-/** Only the Android app has Gemma for now (the PC version of the runtime cannot read pictures yet). */
-export const gemmaOnDevice = Capacitor.getPlatform() === 'android';
-const Gemma = registerPlugin<GemmaNative>('Gemma');
+// The same Gemma on Android (LiteRT-LM, native plugin) and on the PC (llama.cpp, see desktop/gemma.cjs).
+interface DesktopGemma {
+  status(): Promise<GemmaStatus>; download(): Promise<void>; remove(): Promise<void>; unload(): Promise<void>; cancel(): Promise<void>;
+  generate(o: { id: string; system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number }): Promise<{ text: string; backend: string }>;
+  onEvent(cb: (d: { type: string; id?: string; text?: string }) => void): () => void;
+}
+const desk = (globalThis as { desktop?: { gemma?: DesktopGemma } }).desktop?.gemma;
+const android = registerPlugin<GemmaNative>('Gemma');
+/** Gemma can run here: the Android app, or the PC app. */
+export const gemmaOnDevice = Capacitor.getPlatform() === 'android' || !!desk;
+export const gemmaOnPc = !!desk;
+const Gemma = {
+  status: () => (desk ? desk.status() : android.status()),
+  download: (o: { wifiOnly: boolean; description: string }) => (desk ? desk.download() : android.download(o)),
+  remove: () => (desk ? desk.remove() : android.remove()),
+  cancel: () => (desk ? desk.cancel() : android.cancel()),
+  generate: (o: Parameters<DesktopGemma['generate']>[0]) => (desk ? desk.generate(o) : android.generate(o)),
+  addListener: async (_ev: 'token', f: (e: { id: string; text: string }) => void): Promise<{ remove: () => void | Promise<void> }> => {
+    if (desk) { const off = desk.onEvent((d) => { if (d.type === 'token' && d.id) f({ id: d.id, text: d.text ?? '' }); }); return { remove: off }; }
+    return android.addListener('token', f);
+  },
+};
 
 // Test builds: a stand-in answers instead of the real model (globalThis.__gemmaMock).
 type Mock = (o: { system: string; prompt: string; image?: string }) => string | Promise<string>;

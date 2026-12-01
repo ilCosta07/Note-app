@@ -1,7 +1,9 @@
-name: Speech-to-text models
+name: AI models
 
-# Puts the Whisper models (whisper.cpp format, Q8_0) in this repository's "models" release, so the app
-# downloads them from here. Same files Registratore Lezioni uses (official whisper.cpp models).
+# Puts every AI model the app downloads in this repository's "models" release, so the app depends on nothing
+# else: Whisper (speech to text, whisper.cpp Q8_0), Gemma 4 E2B for Android (LiteRT-LM) and for the PC
+# (llama.cpp GGUF + picture reader). All are openly licensed (Whisper: MIT; Gemma 4: Apache 2.0).
+# Files over 1.9 GB are split in two (GitHub takes files up to 2 GB); the app joins and checks them.
 on:
   push:
     branches: [dev, main]
@@ -15,24 +17,53 @@ jobs:
   models:
     runs-on: ubuntu-latest
     steps:
-      - name: Download
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h .
+      - name: Whisper
         run: |
+          mkdir -p out
           for f in ggml-base-q8_0.bin ggml-small-q8_0.bin ggml-large-v3-turbo-q8_0.bin; do
-            curl -fL --retry 5 --retry-delay 5 -o "$f" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f" \
-              || curl -fL --retry 5 --retry-delay 5 -o "$f" "https://github.com/basoxxx/registratore-ai/releases/download/models/$f"
+            curl -fL --retry 5 --retry-delay 5 -o "out/$f" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f" \
+              || curl -fL --retry 5 --retry-delay 5 -o "out/$f" "https://github.com/basoxxx/registratore-ai/releases/download/models/$f"
           done
-          ls -l *.bin
           # The app checks the exact size of each file.
-          test "$(stat -c %s ggml-base-q8_0.bin)" = 81768585
-          test "$(stat -c %s ggml-small-q8_0.bin)" = 264464607
-          test "$(stat -c %s ggml-large-v3-turbo-q8_0.bin)" = 874188075
+          test "$(stat -c %s out/ggml-base-q8_0.bin)" = 81768585
+          test "$(stat -c %s out/ggml-small-q8_0.bin)" = 264464607
+          test "$(stat -c %s out/ggml-large-v3-turbo-q8_0.bin)" = 874188075
+      - name: Gemma 4 E2B (Android, LiteRT-LM)
+        run: |
+          f=gemma-4-E2B-it.litertlm
+          curl -fL --retry 5 --retry-delay 10 -o "$f" "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/$f"
+          echo "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c  $f" | sha256sum -c
+          P=$((1900*1024*1024))
+          head -c $P "$f" > "out/$f.part1"
+          tail -c +$((P+1)) "$f" > "out/$f.part2"
+          rm "$f"
+          ls -l out/$f.*
+      - name: Gemma 4 E2B (PC, llama.cpp)
+        run: |
+          base=https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880
+          f=gemma-4-E2B-it-Q4_0.gguf
+          curl -fL --retry 5 --retry-delay 10 -o "$f" "$base/$f"
+          echo "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52  $f" | sha256sum -c
+          P=$((1900*1024*1024))
+          head -c $P "$f" > "out/$f.part1"
+          tail -c +$((P+1)) "$f" > "out/$f.part2"
+          rm "$f"
+          m=mmproj-gemma-4-E2B-it-Q8_0.gguf
+          curl -fL --retry 5 --retry-delay 10 -o "out/$m" "$base/$m"
+          echo "042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429  out/$m" | sha256sum -c
+          ls -l out
       - name: Publish in the "models" release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: models
-          name: Modelli per la trascrizione
-          body: Modelli Whisper (whisper.cpp, Q8_0) scaricati dall'app quando servono. Non è una versione dell'app.
+          name: Modelli di intelligenza artificiale
+          body: |
+            Modelli scaricati dall'app quando servono (non è una versione dell'app). Tutto funziona poi senza internet.
+            - Whisper (trascrizione, whisper.cpp Q8_0) — licenza MIT.
+            - Gemma 4 E2B (Google, licenza Apache 2.0): .litertlm per Android, GGUF + lettore di immagini per il PC (llama.cpp). I file sopra 1,9 GB sono divisi in due parti; l'app le riunisce e controlla l'impronta SHA-256.
           prerelease: true
           make_latest: false
           target_commitish: ${{ github.sha }}
-          files: '*.bin'
+          files: 'out/*'

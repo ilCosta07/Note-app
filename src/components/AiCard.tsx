@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
-import { gemmaDownload, gemmaOnDevice, gemmaRemove, gemmaStatus, type GemmaStatus } from '../gemma';
+import { gemmaDownload, gemmaOnDevice, gemmaOnPc, gemmaRemove, gemmaStatus, type GemmaStatus } from '../gemma';
 import { confirmAsk } from '../dialogs';
 import { Card } from './ui';
 import { $t, decSep } from '../i18n';
@@ -30,7 +30,7 @@ export default function AiCard() {
   return (
     <Card id="ia" title={$t("Intelligenza artificiale sul dispositivo")} hint={hint}>
       {!st.supported ? (
-        <p className="muted small">{$t("Questo dispositivo non ha abbastanza memoria per l’IA (servono almeno 6 GB di RAM). La calcolatrice funziona lo stesso.")}</p>
+        <p className="muted small">{gemmaOnPc ? $t("Questo computer non ha abbastanza memoria per l’IA (servono almeno 8 GB di RAM). La calcolatrice funziona lo stesso.") : $t("Questo dispositivo non ha abbastanza memoria per l’IA (servono almeno 6 GB di RAM). La calcolatrice funziona lo stesso.")}</p>
       ) : st.state === 'ready' ? (
         <>
           <p className="ai-ok">{$t("Gemma è pronta e funziona senza internet.")}{st.backend && <span className="muted small"> · {st.backend === 'gpu' ? $t("usa la GPU") : $t("usa il processore")}</span>}</p>
@@ -41,7 +41,7 @@ export default function AiCard() {
         <>
           <div className="ai-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${pct}%` }} /></div>
           <p className="muted small">{gb(st.bytes)} / {gb(st.total)} GB · {pct}%{st.paused ? ' · ' + $t("in attesa della rete (o del Wi-Fi)") : ''}</p>
-          <p className="muted small">{$t("Puoi chiudere l’app: il download continua e lo vedi nelle notifiche.")}</p>
+          <p className="muted small">{gemmaOnPc ? $t("Tieni l’app aperta finché il download non finisce.") : $t("Puoi chiudere l’app: il download continua e lo vedi nelle notifiche.")}</p>
           <button className="btn" onClick={async () => { await gemmaRemove(); refresh(); }}>{$t("Annulla")}</button>
         </>
       ) : st.state === 'verifying' ? (
@@ -49,16 +49,17 @@ export default function AiCard() {
       ) : (
         <>
           {st.state === 'broken' && <p className="mp-error small">{$t("Il download non è riuscito o il file era danneggiato: riprova.")}</p>}
-          <label className="opt">
+          {!gemmaOnPc && <label className="opt">
             <span className="opt-l"><span>{$t("Scarica solo con il Wi-Fi")}</span></span>
             <input type="checkbox" className="switch" checked={wifi} onChange={(e) => setWifi(e.target.checked)} />
-          </label>
+          </label>}
           <button className="btn primary" onClick={async () => {
             setErr('');
-            try { await gemmaDownload(wifi, $t("Intelligenza artificiale per le note")); refresh(); }
+            // On the PC the call lasts as long as the download: the progress is read meanwhile.
+            try { const p = gemmaDownload(wifi, $t("Intelligenza artificiale per le note")); setTimeout(refresh, 600); await p; refresh(); }
             catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
           }}><Download size={16} /> {$t("Scarica Gemma ({0} GB)", [gb(st.total)])}</button>
-          <p className="muted small">{$t("Gemma 4 E2B di Google, licenza Apache 2.0. Si scarica una volta sola; poi puoi eliminarla quando vuoi.")}</p>
+          <p className="muted small">{$t("Gemma 4 E2B di Google, licenza Apache 2.0, dalla pagina dei modelli di questa app. Si scarica una volta sola; poi funziona senza internet e puoi eliminarla quando vuoi.")}</p>
           {err && <p className="mp-error small">{err}</p>}
         </>
       )}

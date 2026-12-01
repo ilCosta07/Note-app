@@ -95,6 +95,13 @@
     ],
     "extraResources": [
       {
+        "from": "desktop-bin/llama",
+        "to": "llama",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
         "from": "desktop-bin/whisper",
         "to": "whisper",
         "filter": [

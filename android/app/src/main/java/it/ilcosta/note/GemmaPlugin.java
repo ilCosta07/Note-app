@@ -40,10 +40,12 @@ import java.util.concurrent.Executors;
  */
 @CapacitorPlugin(name = "Gemma")
 public class GemmaPlugin extends Plugin {
-    // A fixed revision of the official, openly licensed (Apache 2.0) model files.
-    static final String REVISION = "2e12bfd869b2962984f97a1f2a26807316d534cc";
+    // The official, openly licensed (Apache 2.0) model file (litert-community, revision 2e12bfd8), kept in this
+    // app's own "models" release in two pieces (GitHub takes files up to 2 GB): they are downloaded one after the
+    // other, joined on the device and checked against the SHA-256 of the whole file.
     static final String FILE = "gemma-4-E2B-it.litertlm";
-    static final String URL = "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/" + REVISION + "/" + FILE;
+    static final String BASE = "https://github.com/ilCosta07/Note-app/releases/download/models/";
+    static final long PART1 = 1900L * 1024 * 1024;
     static final long SIZE = 2588147712L;
     static final String SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c";
 
@@ -88,7 +90,16 @@ public class GemmaPlugin extends Plugin {
                 if (c != null && c.moveToFirst()) {
                     int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
                     bytes = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                    if (st == DownloadManager.STATUS_SUCCESSFUL) {
+                    int part = prefs().getInt("part", 0);
+                    if (part == 2) bytes += PART1;
+                    if (st == DownloadManager.STATUS_SUCCESSFUL && part == 1) {
+                        enqueuePart(2);
+                        state = "downloading";
+                    } else if (st == DownloadManager.STATUS_SUCCESSFUL && part == 2) {
+                        prefs().edit().remove("downloadId").remove("part").apply();
+                        joinAsync();
+                        state = "verifying";
+                    } else if (st == DownloadManager.STATUS_SUCCESSFUL) {
                         prefs().edit().remove("downloadId").apply();
                         bytes = f.length();
                     } else if (st == DownloadManager.STATUS_FAILED) {
@@ -102,7 +113,9 @@ public class GemmaPlugin extends Plugin {
                 } else prefs().edit().remove("downloadId").apply();
             }
         }
-        if (!"downloading".equals(state) && f.exists()) {
+        if (joining) state = "verifying";
+        else if (!"downloading".equals(state) && !"verifying".equals(state) && !f.exists() && partFile(2).exists() && partFile(1).exists() && partFile(1).length() + partFile(2).length() == SIZE) { joinAsync(); state = "verifying"; }
+        if (!"downloading".equals(state) && !"verifying".equals(state) && f.exists()) {
             if (verifying) state = "verifying";
             else if (prefs().getBoolean("verified", false) && f.length() == SIZE) state = "ready";
             else if (f.length() == SIZE) { state = "verifying"; verifyAsync(); }
@@ -142,17 +155,47 @@ public class GemmaPlugin extends Plugin {
         if (f.exists() && f.length() != SIZE) f.delete();
         if (f.exists()) { call.resolve(); return; }
         boolean wifiOnly = Boolean.TRUE.equals(call.getBoolean("wifiOnly", true));
-        DownloadManager.Request req = new DownloadManager.Request(Uri.parse(URL))
-            .setTitle("Gemma")
-            .setDescription(call.getString("description", "AI model"))
+        prefs().edit().putBoolean("wifiOnly", wifiOnly).putString("desc", call.getString("description", "AI model")).apply();
+        // A first piece already there (the download was interrupted after it): go on with the second.
+        int part = partFile(1).exists() && partFile(1).length() == PART1 ? 2 : 1;
+        enqueuePart(part);
+        call.resolve();
+    }
+
+    private File partFile(int n) { return new File(getContext().getExternalFilesDir("models"), FILE + ".part" + n); }
+
+    private void enqueuePart(int n) {
+        File pf = partFile(n);
+        if (pf.exists()) pf.delete();
+        DownloadManager.Request req = new DownloadManager.Request(Uri.parse(BASE + FILE + ".part" + n))
+            .setTitle("Gemma (" + n + "/2)")
+            .setDescription(prefs().getString("desc", "AI model"))
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
-            .setDestinationInExternalFilesDir(getContext(), "models", FILE)
-            .setAllowedOverMetered(!wifiOnly)
+            .setDestinationInExternalFilesDir(getContext(), "models", FILE + ".part" + n)
+            .setAllowedOverMetered(!prefs().getBoolean("wifiOnly", true))
             .setAllowedOverRoaming(false);
         DownloadManager dm = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
         long id = dm.enqueue(req);
-        prefs().edit().putLong("downloadId", id).putBoolean("verified", false).apply();
-        call.resolve();
+        prefs().edit().putLong("downloadId", id).putInt("part", n).putBoolean("verified", false).apply();
+    }
+
+    private volatile boolean joining = false;
+    /** Both pieces downloaded: one file again, then the usual check. */
+    private void joinAsync() {
+        if (joining) return;
+        joining = true;
+        worker.execute(() -> {
+            File out = modelFile(), tmp = new File(out.getPath() + ".tmp");
+            try (java.io.OutputStream os = new java.io.FileOutputStream(tmp)) {
+                byte[] buf = new byte[1 << 20];
+                for (int n = 1; n <= 2; n++) {
+                    try (InputStream in = new FileInputStream(partFile(n))) { int k; while ((k = in.read(buf)) > 0) os.write(buf, 0, k); }
+                }
+            } catch (Exception e) { tmp.delete(); joining = false; return; }
+            if (tmp.length() == SIZE && tmp.renameTo(out)) { partFile(1).delete(); partFile(2).delete(); }
+            else tmp.delete();
+            joining = false;
+        });
     }
 
     /** Stop a download, or remove the model from the device. */
@@ -163,7 +206,8 @@ public class GemmaPlugin extends Plugin {
         worker.execute(() -> {
             closeEngine();
             modelFile().delete();
-            prefs().edit().remove("downloadId").putBoolean("verified", false).apply();
+            partFile(1).delete(); partFile(2).delete();
+            prefs().edit().remove("downloadId").remove("part").putBoolean("verified", false).apply();
             call.resolve();
         });
     }

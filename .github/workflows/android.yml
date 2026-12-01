@@ -73,6 +73,18 @@ jobs:
           cp android/app/src/main/assets/whisper/ggml-silero-v5.1.2.bin desktop-bin/whisper/
           ls -la desktop-bin/whisper
           desktop-bin/whisper/whisper-cli.exe -h > /dev/null 2>&1 || desktop-bin/whisper/whisper-cli.exe --help | head -3
+      # Gemma on the PC: llama.cpp's llama-server (MIT), one program with the C++ runtime inside, CPU only.
+      - name: Build llama.cpp
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch b12894 https://github.com/ggml-org/llama.cpp.git lsrc
+          cmake -S lsrc -B lbuild -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build lbuild --config Release -j 4 --target llama-server
+          mkdir -p desktop-bin/llama
+          find lbuild -name llama-server.exe -exec cp {} desktop-bin/llama/ \;
+          cp lsrc/LICENSE desktop-bin/llama/LICENSE-llama.cpp.txt
+          ls -la desktop-bin/llama
+          desktop-bin/llama/llama-server.exe --version
       - name: Build Windows app
         shell: bash
         run: npx electron-builder --win portable nsis --publish never --config.extraMetadata.version=${{ env.APP_VERSION }}.${{ github.run_number }}

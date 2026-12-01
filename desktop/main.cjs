@@ -3,6 +3,7 @@ const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 require('./whisper.cjs');
+require('./gemma.cjs');
 
 // Automatic backups, written by the page through preload.cjs.
 const backupDir = () => { const d = path.join(app.getPath('documents'), 'Note', 'Backup'); fs.mkdirSync(d, { recursive: true }); return d; };
