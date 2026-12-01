@@ -1470,3 +1470,23 @@ b.cz { color: var(--accent); }
 .math-spot.two { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; }
 .math-spot.two button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .math-spot.two button.primary { background: var(--accent); color: var(--accent-text, #fff); }
+/* Collaudo */
+.collaudo { display: flex; flex-direction: column; gap: 12px; }
+.cl-top { display: flex; flex-direction: column; gap: 8px; }
+.cl-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.cl-bar i { display: block; height: 100%; transition: width 0.3s; }
+.cl-bar .ok { background: #3aa76d; } .cl-bar .meh { background: #e0a03a; } .cl-bar .ko { background: #e05252; }
+.cl-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cl-sec { margin: 12px 0 2px; }
+.cl-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); border-left-width: 4px; }
+.cl-item.ok { border-left-color: #3aa76d; } .cl-item.meh { border-left-color: #e0a03a; } .cl-item.ko { border-left-color: #e05252; }
+.cl-name { border: 0; background: transparent; color: var(--text); font: inherit; text-align: start; padding: 4px 0; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.cl-btns { display: flex; gap: 4px; }
+.cl-btns button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+.cl-btns button.on.ok { background: #3aa76d; border-color: #3aa76d; color: #fff; }
+.cl-btns button.on.meh { background: #e0a03a; border-color: #e0a03a; color: #fff; }
+.cl-btns button.on.ko { background: #e05252; border-color: #e05252; color: #fff; }
+.cl-more { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 6px 0; }
+.cl-more p { margin: 0; }
+.cl-more textarea { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical; }

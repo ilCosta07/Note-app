@@ -412,7 +412,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
 
   /** A picture of part of the page (writing + PDF under it), dark ink on white: what Gemma reads. */
-  const capture = async (strokes: Stroke[], b: { x0: number; y0: number; x1: number; y1: number }) => {
+  /** A picture of some writing; the PDF or slide underneath only when asked (a handwritten exercise is read without it). */
+  const capture = async (strokes: Stroke[], b: { x0: number; y0: number; x1: number; y1: number }, withBg = true) => {
     const pad = 16, x0 = b.x0 - pad, y0 = b.y0 - pad, w = b.x1 - b.x0 + 2 * pad, h = b.y1 - b.y0 + 2 * pad;
     const k = Math.min(3, 1024 / Math.max(w, h));
     const c = document.createElement('canvas');
@@ -420,7 +421,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const ctx = c.getContext('2d')!;
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
     const pg = props.current.page;
-    if (pg.bg) {
+    if (pg.bg && withBg) {
       const { renderPdfRegionNow } = await import('../files');
       await renderPdfRegionNow(pg.bg.file, pg.bg.page, c, (props.current.bgWidth ?? props.current.width) * k, x0 * k, y0 * k, 1).catch(() => {});
     }
@@ -662,7 +663,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const strokes = sp.strokes.filter((x) => on.has(x));
     if (!strokes.length) return;
     const bs = strokes.map(strokeBox);
-    const image = await capture(strokes, { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) });
+    const image = await capture(strokes, { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) }, false);
     const text = strokes.length === sp.strokes.length ? sp.text : await recognizeMath(strokes).catch(() => sp.text);
     // An exercise ending with "=" gets its result after the "="; an equation or anything else, under it.
     const ends = !!sp.equals || /=\s*$/.test(text);

@@ -202,12 +202,20 @@ export default function App() {
 function DailyQuote() {
   const [q, setQ] = useState<string | null>(null);
   useEffect(() => {
-    // Not during the first-launch tour.
-    let tour = false;
-    try { tour = !localStorage.getItem('tourList'); } catch { /* ignore */ }
-    if (tour) return;
-    const t = setTimeout(() => setQ(quoteOfTheDay()), 500);
-    return () => clearTimeout(t);
+    // The first time the app is seen each day: when it starts, and also when it comes back from the background
+    // (on Android the app often stays open in the background from one day to the next, so "starting" is not enough).
+    let t = 0;
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      let tour = false;
+      try { tour = !localStorage.getItem('tourList'); } catch { /* ignore */ }
+      if (tour) return; // not during the first-launch tour
+      clearTimeout(t);
+      t = window.setTimeout(() => { const x = quoteOfTheDay(); if (x) setQ(x); }, 500);
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', check); };
   }, []);
   if (!q) return null;
   return (

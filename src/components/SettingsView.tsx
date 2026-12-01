@@ -2,12 +2,13 @@ import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } fro
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const AiCard = lazy(() => import('./AiCard'));
+const Collaudo = lazy(() => import('./Collaudo'));
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { Shapes, WandSparkles, ArrowLeft, AudioLines, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
@@ -59,6 +60,7 @@ const SECTIONS = [
   { id: 'backup', group: 'I tuoi dati', label: $t("Backup"), hint: $t("Copie automatiche, esporta e importa"), icon: <HardDriveDownload size={20} /> },
   { id: 'sicurezza', group: 'I tuoi dati', label: $t("Sicurezza"), hint: $t("Cartella sicura, blocco dell’app"), icon: <ShieldCheck size={20} /> },
   { id: 'aiuto', group: 'Aiuto', label: $t("Aiuto"), hint: $t("Tutorial e guida a tutte le funzioni"), icon: <CircleHelp size={20} /> },
+  { id: 'collaudo', group: 'Aiuto', label: $t("Collaudo"), hint: $t("Segna cosa funziona, cosa no e cosa migliorare"), icon: <ClipboardCheck size={20} /> },
 ];
 
 /** Every setting, to find it by name from the search at the top. */
@@ -78,6 +80,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'smart', card: 'hw' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'smart', card: 'hw' },
+  { label: $t("Collaudo"), keys: 'collaudo test prova funziona non funziona migliorare resoconto segnala', section: 'collaudo', card: 'collaudo' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'smart', card: 'spot' },
   { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'smart', card: 'spot' },
   { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
@@ -166,6 +169,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
         {section === 'account' && <Account />}
         {section === 'backup' && <><AutoBackup /><FileBackup /></>}
         {section === 'sicurezza' && <SecuritySection go={go} />}
+        {section === 'collaudo' && <div className="set-card" id="set-collaudo"><Suspense fallback={null}><Collaudo /></Suspense></div>}
         {section === 'aiuto' && <>
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
             <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>{$t("Rivedi il tutorial")}</button>
