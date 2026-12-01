@@ -40,6 +40,8 @@
 **IA tutta sul dispositivo**
 - Tutti i modelli si scaricano dalla pagina dei modelli di questa app; **Gemma anche sul PC**; lettura della scrittura anche con Gemma.
 
+**Accessibilità e comodità** (Impostazioni → Aspetto): grandezza del testo e dei pulsanti, contrasto alto, pulsanti grandi, più spazio, opzioni della penna in basso o di lato, vibrazione leggera agli agganci, suggerimenti «Lo sapevi?» la prima volta.
+
 **Altro**: ciò che resta **fuori dal foglio** per 30 secondi viene tolto (disattivabile, con «Torna com’era»); pagina **Collaudo** (Impostazioni → Aiuto), schermata **Novità** dopo l’aggiornamento, tutorial più fluido, gomma che non lascia briciole.
 
 Le novità sono solo in italiano: le traduzioni si faranno alla fine.

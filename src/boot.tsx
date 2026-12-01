@@ -8,12 +8,14 @@ import Tutorial from './components/Tutorial';
 import Onboarding, { needsOnboarding } from './components/Onboarding';
 import { useState } from 'react';
 import { applyBlueLight, applyTheme } from './settings';
+import { applyAccess } from './access';
 import { setLocalChangeHandler } from './db';
 import { scheduleSync, startSync } from './sync';
 import { setPrefsChangeHandler } from './prefs';
 import './styles.css';
 
 applyTheme();
+applyAccess();
 applyHand();
 applyBlueLight();
 // Android: handwriting written before (or on another device) becomes searchable in the background.

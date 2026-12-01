@@ -37,6 +37,7 @@ import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
+import { haptic, tip } from '../access';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
 
@@ -900,6 +901,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const p = cur.stroke!.pts;
         cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
         cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
+        haptic();
+        tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
         drawLive();
       }, 100);
       drawLive();
@@ -1068,11 +1071,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
   /** The loop being drawn: the area it will select shows as soon as it encloses something (closed or not). */
+  const lassoWasClosed = useRef(false);
   const drawLasso = (poly: Pt[]) => {
     if (!region.current || !live.current) return;
     const ctx = place(live.current, region.current);
     const sc = props.current.scale;
     const closed = lassoClosed(poly, 40 / sc);
+    if (closed && !lassoWasClosed.current) haptic();
+    lassoWasClosed.current = closed;
     // Its dashed line must not stay set on the live canvas (the pen would then write dashed until lifted).
     ctx.save();
     ctx.strokeStyle = '#1f6feb'; ctx.lineWidth = 1.5 / sc; ctx.setLineDash([6 / sc, 4 / sc]);
@@ -1330,11 +1336,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.mode === 'draw' && !a.shaped && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') {
       if (getShapePref('scribble') && isScribble(a.stroke!)) {
         const gone = new Set(scribbled(a.stroke!, pg.strokes.filter(mineLayer)));
-        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); return; }
+        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni → Strumenti e forme.")); return; }
       }
       if (getShapePref('arrows')) {
         const ah = arrowHead(a.stroke!, pg.strokes.filter(mineLayer));
-        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; return; }
+        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return; }
       }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);
@@ -1353,6 +1359,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         onChange({ ...pg, strokes: [...pg.strokes.filter((s) => !drop.has(s)), tidy] }, pg.strokes, maxY);
         // Ready to move or adjust (writing on hides the handles; going on along the line makes it longer).
         setShapeEdit(tidy);
+        haptic();
+        tip('dashes', $t("Una fila di trattini o puntini diventa una linea tratteggiata precisa; continuando lungo la linea si allunga."));
         return;
       }
     } else { ch.strokes = []; ch.merged = null; }

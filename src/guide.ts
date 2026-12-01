@@ -113,6 +113,7 @@ export const GUIDE: GuideSection[] = [
   ] },
   { title: $t("Aspetto e impostazioni"), items: [
     { t: $t("Temi"), d: $t("Il tema di base è in scala di grigi. Ci sono temi neutri (chiaro, scuro, bianco, grafite, nero, alto contrasto) e colorati, e “Il tuo tema”: scegli col selettore o col codice esadecimale il colore di sfondo, pannelli, testo, pulsanti e icone.") },
+    { t: $t("Accessibilità e comodità"), d: $t("Impostazioni → Aspetto: grandezza del testo e di pulsanti e pannelli, contrasto alto, pulsanti grandi (almeno 44 px), più spazio, opzioni della penna in basso o di lato vicino alla mano libera, vibrazione leggera quando qualcosa si aggancia e suggerimenti la prima volta che usi una funzione. Tutto a scelta e solo su questo dispositivo; “Torna com’era” rimette tutto come prima.") },
     { t: $t("Filtro luce blu"), d: $t("Rende i colori più caldi con quattro intensità, anche solo la sera (20–7). Non cambia le note.") },
     { t: $t("Frase del giorno"), d: $t("La prima volta che apri l’app ogni giorno, una breve frase sullo studio. Si spegne in Impostazioni → Aspetto.") },
     { t: $t("Impostazioni"), d: $t("Divise in Personalizza, I tuoi dati e Aiuto, con una ricerca in alto per trovare subito un’opzione. Le opzioni meno usate sono chiuse sotto “Altre opzioni”.") },

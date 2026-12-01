@@ -1610,3 +1610,35 @@ b.cz { color: var(--accent); }
 .rec-live.open { max-height: 40vh; overflow-y: auto; text-align: start; }
 .rec-live.open span { white-space: normal; }
 .rec-bar:has(.rec-live) { border-radius: 18px; }
+
+/* ---- Accessibilità (Impostazioni → Aspetto) ---- */
+/* Size of the controls: bars, panels, dialogs and the screens that are not a note (the pages keep their own zoom). */
+/* In-flow pieces grow with zoom; pieces pinned to a corner grow in place (scale), so they never leave the screen.
+   The note's own tool bar keeps its place (with "Pulsanti grandi" its buttons get bigger). */
+.ui-scaled .screen:not(.editor) .bar, .ui-scaled .sheet, .ui-scaled .dlg, .ui-scaled .screen:not(.editor) > *:not(.bar):not(.fab):not(.fab-menu):not(.fab-backdrop):not(.sheet-backdrop):not(.dlg-backdrop):not(.snack):not(.toast) { zoom: var(--ui, 1); }
+.ui-scaled .fab { transform: scale(var(--ui, 1)); transform-origin: bottom right; }
+.ui-scaled .fab-menu { bottom: calc(env(safe-area-inset-bottom) + 20px + 72px * var(--ui, 1)); }
+.fab-menu { max-width: calc(100vw - 40px); }
+.ui-scaled .snack, .ui-scaled .rec-bar, .ui-scaled .find-bar { scale: var(--ui, 1); transform-origin: top center; }
+.ui-scaled .sheet { max-width: calc(100vw / var(--ui, 1)); max-height: calc(72vh / var(--ui, 1)); }
+/* High contrast: stronger text, lines and borders, whatever the theme. */
+.hi-contrast { --muted: var(--text); --border: color-mix(in srgb, var(--text) 55%, transparent); }
+.hi-contrast button, .hi-contrast .chip, .hi-contrast .tb { outline-offset: 1px; }
+.hi-contrast .tb, .hi-contrast .icon, .hi-contrast .chip { border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); }
+.hi-contrast :focus-visible { outline: 3px solid var(--accent); }
+/* Big touch targets: at least 44 px. */
+.big-touch .tb, .big-touch .icon, .big-touch .pen-btn.small, .big-touch .tab-x, .big-touch .sel-bar button, .big-touch .shape-tools button { min-width: 44px; min-height: 44px; }
+.big-touch .chip, .big-touch .seg button, .big-touch .text-btn, .big-touch .btn { min-height: 44px; }
+.big-touch .sw { width: 40px; height: 40px; }
+/* More space. */
+.roomy .opts { gap: 22px; }
+.roomy .opt { padding-top: 12px; padding-bottom: 12px; }
+.roomy .more-item, .roomy .menu button { padding-top: 14px; padding-bottom: 14px; }
+.roomy .sw-row, .roomy .ink-row { gap: 12px; }
+/* Pen and tool options at the side of the free hand instead of the bottom (right-handed: left side). */
+.panel-side .sheet-backdrop { justify-content: flex-start; align-items: stretch; background: rgb(0 0 0 / 0.08); }
+.panel-side .sheet { width: min(380px, 92vw); max-height: none; border-radius: 0 18px 18px 0; margin: calc(env(safe-area-inset-top) + 112px) 0 12px; box-shadow: 8px 0 30px rgb(0 0 0 / 0.18); }
+.panel-side.lefty .sheet-backdrop { justify-content: flex-end; }
+.panel-side.lefty .sheet { border-radius: 18px 0 0 18px; }
+/* Nothing wider than the screen, whatever the sizes chosen. */
+.sheet, .dlg, .card, .opts { max-width: 100%; overflow-wrap: anywhere; }
