@@ -1739,3 +1739,15 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .tt-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .tt-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
 .tt-form input, .tt-form select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; }
+/* Mind map block */
+.mind-block { border: 1px solid var(--border); border-radius: 12px; padding: 6px 8px 8px; background: var(--surface); }
+.mind-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+.mind-tools .mind-colors { display: inline-flex; gap: 4px; }
+.mind-tools .sw { width: 20px; height: 20px; }
+.mind-scroll { overflow: auto; max-height: 70vh; padding: 4px; }
+.mind-canvas { position: relative; }
+.mind-canvas svg { position: absolute; inset: 0; pointer-events: none; }
+.mind-node { position: absolute; box-sizing: border-box; border: 2px solid; border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; padding: 0 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.mind-node.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.mind-node.edit { cursor: text; outline: none; }
+.mind-tools .text-btn { display: inline-flex; align-items: center; gap: 4px; flex-direction: row; }

@@ -3,7 +3,7 @@
 // note, page and minute they come from), and a quiz made from a note. Nothing leaves the device.
 import { askGemma } from './gemma';
 import type { InkBlock, Note } from './db';
-import { db } from './db';
+import { db, mindLines } from './db';
 import { fmtTime } from './recorder';
 import { $t } from './i18n';
 
@@ -41,6 +41,7 @@ function pieces(n: Note): Omit<Source, 'n'>[] {
   for (const b of n.blocks) {
     if (b.type === 'text' && b.text.trim()) out.push({ note: n.id, title, text: b.text });
     else if (b.type === 'checklist') { const t = b.items.map((i) => i.text).join('\n'); if (t.trim()) out.push({ note: n.id, title, text: t }); }
+    else if (b.type === 'mind') { const t = mindLines(b).map((l) => '  '.repeat(l.depth) + l.text).join('\n'); if (t.trim()) out.push({ note: n.id, title, text: t }); }
     else if (b.type === 'ink') {
       const ink = b as InkBlock;
       (ink.pages ?? []).forEach((p, i) => {

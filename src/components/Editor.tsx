@@ -15,7 +15,8 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Network, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
@@ -766,6 +767,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
           ) : b.type === 'cards' ? (
             <Suspense key={b.id} fallback={null}><DeckView note={note} block={b} onChange={(nb) => setBlock(i, nb)} /></Suspense>
+          ) : b.type === 'mind' ? (
+            <Suspense key={b.id} fallback={null}><MindMap block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} /></Suspense>
           ) : b.type === 'link' ? (
             <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
@@ -786,6 +789,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             }}><Link2 size={16} /> {$t("Link")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] })}><Sheet size={16} /> {$t("Tabella")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' })}><Code2 size={16} /> {$t("Codice")}</button>
+            <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'mind', nodes: [{ id: uid(), text: note.title || '', parent: null }] })}><Network size={16} /> {$t("Mappa")}</button>
             <button className="text-btn" onClick={async () => {
               const u = await ask($t("Indirizzo della pagina web da salvare nella nota"));
               if (!u) return;

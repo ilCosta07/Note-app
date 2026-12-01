@@ -73,7 +73,11 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Lazo"), d: $t("Disegna un giro attorno a tratti e oggetti per selezionarli (con “Porta avanti” e “Porta dietro” li metti sopra o sotto al resto); senza chiudere il giro, seleziona ciò su cui passi. Il giro prende anche ciò che tocchi solo in parte (si può cambiare in Impostazioni → Strumenti e forme). Poi puoi spostare, ridimensionare dalla maniglia o a passi con − e + (con o senza ingrandire lo spessore del tratto), ruotare (si aggancia all’orizzontale), cambiare colore, copiare, duplicare, eliminare, leggere il testo o collegare.") },
     { t: $t("Annulla e ripeti"), d: $t("Frecce nella barra; con i gesti, tocco con due dita = annulla, con tre dita = ripeti (modificabili in Impostazioni).") },
   ] },
-      { title: $t("Orario delle lezioni"), items: [
+        { title: $t("Mappe mentali e lavagna"), items: [
+    { t: $t("Mappa mentale"), d: $t("In fondo a una nota tocca “Mappa”: scrivi l’argomento centrale, poi con Tab aggiungi una sotto-idea e con Invio un’idea sorella (o usa i pulsanti in alto). Le idee si dispongono da sole e si possono colorare; toccane una due volte per riscriverla. La mappa si trova con la ricerca e si esporta come elenco.") },
+    { t: $t("Lavagna libera"), d: $t("Per disegnare senza limiti usa il foglio infinito (Nuova nota → formato Infinito): cresce mentre scrivi, in ogni direzione.") },
+  ] },
+{ title: $t("Orario delle lezioni"), items: [
     { t: $t("La lezione giusta, subito"), d: $t("In Impostazioni → Orario delle lezioni inserisci giorno, ora, materia, aula e la cartella degli appunti. All’ora della lezione (e 15 minuti prima) la schermata iniziale mostra la lezione con “Appunti della lezione”, che apre la nota di oggi nella cartella della materia o la crea, e “Registra”, che la apre e fa partire subito la registrazione.") },
   ] },
 { title: $t("Studiare con l’intelligenza artificiale"), items: [
