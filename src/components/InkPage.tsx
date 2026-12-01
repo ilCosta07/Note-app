@@ -29,7 +29,7 @@ import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
-import { ask, notify, toast } from '../dialogs';
+import { ask, notify, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
@@ -107,6 +107,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   linkRef.current = linkInfo;
   const props = useRef({ page, scale, layers, activeLayer, width, height, auto, bgWidth });
   props.current = { page, scale, layers, activeLayer, width, height, auto, bgWidth };
+  const undoRef = useRef(onUndo); undoRef.current = onUndo;
+  /** Something the app changed by itself: say what, with "Torna com'era" (one undo puts it all back). */
+  const undoable = (msg: string) => toastUndo(msg, () => undoRef.current());
   useEffect(() => () => cancelPdf.current?.(), []);
   /** Region currently rendered, in CSS px of this page. */
   const region = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -503,6 +506,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!neat) return;
     const gone = new Set(inBox);
     onChange({ ...pg, strokes: [...pg.strokes.filter((s) => !gone.has(s)), ...neat], items: (pg.items ?? []).filter((i) => i.id !== it.id) }, pg.strokes);
+    undoable($t("Parola corretta"));
   };
   useEffect(() => {
     const f = () => { void wordCheck(props.current.page.strokes, true); };
@@ -552,6 +556,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const m = new Map(line.map((s, i) => [s, fixed[i]]));
       fixed.forEach((x) => recentAt.current.set(x, now));
       onChange({ ...pg, strokes: pg.strokes.map((s) => m.get(s) ?? s) }, pg.strokes);
+      undoable($t("Riga raddrizzata"));
     }, 2200);
   };
   useEffect(() => () => clearTimeout(alignTimer.current), []);
@@ -606,7 +611,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         const q = quickCalc(text);
         if (q && equals && getLiveCalc()) {
-          if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; return; }
+          if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); return; }
         }
         // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above
         // and below still counts as math (on tap the picture is read by the AI when the text is not usable).
@@ -685,7 +690,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const it = mathIntent(input);
         const r = await cas(it ?? { input, op: 'auto' });
         const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
-        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place)) return;
+        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place)) { undoable($t("Risultato scritto")); return; }
       } catch { /* the calculator shows what went wrong */ }
     }
     dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: input, learn: mode === 'steps', write: { pageId: props.current.page.id } } }));
@@ -1158,6 +1163,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
         setSel({ strokes: r.strokes, items: [] });
         if (r.missing.length) toast($t("Lettere che non hai ancora scritto nel tuo carattere: {0}", [r.missing.join(' ')]));
+        else undoable($t("Testo scritto con la tua grafia"));
         return;
       }
       if (d.strokes) {
@@ -1385,6 +1391,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             let texts: string[] | undefined;
             if (hwAvailable()) { try { texts = (await recognizeLines(sel.strokes)).map((c) => c[0] ?? ''); } catch { /* without */ } }
             replaceSel(alignWriting(sel.strokes, texts), sel.items, true);
+            undoable($t("Scrittura allineata"));
           } : undefined}
           onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
@@ -1392,7 +1399,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             toast($t("Riscrivo in bella…"));
             try {
               const r = await rewriteNeatly(sel.strokes);
-              if (r.done) replaceSel(r.strokes, sel.items, true);
+              if (r.done) { replaceSel(r.strokes, sel.items, true); undoable($t("Riscritto in bella")); }
               if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}

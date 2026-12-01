@@ -1549,3 +1549,5 @@ b.cz { color: var(--accent); }
 .nbd-list .grid { padding: 0; }
 .nbd-list .set-sub { margin-top: 4px; }
 .nbd-list .set-sub::first-letter { text-transform: uppercase; }
+.snack.act { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.snack-btn { border: 0; background: transparent; color: var(--accent-soft, #8ab4ff); font: inherit; font-weight: 700; padding: 4px 6px; cursor: pointer; white-space: nowrap; }
