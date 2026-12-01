@@ -12,7 +12,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 
 ## Zoom e scorrimento
 - [ ] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero.
-- [ ] "Adatta allo schermo" deve riempire tutto (restano bordi a destra e sinistra); "adatta a schermo" e "adatta a larghezza" non funzionano come dovrebbero.
+- [x] "Adatta allo schermo" deve riempire tutto (restano bordi a destra e sinistra); "adatta a schermo" e "adatta a larghezza" non funzionano come dovrebbero. (Ora: "Adatta alla larghezza" = pagina da bordo a bordo; "Pagina intera" = tutta la pagina visibile.)
 - [ ] Blocco dello zoom scomodo; con lo zoom bloccato due dita non muovono la pagina.
 - [ ] Pagina senza "libero scorrimento": si muove lo stesso, a metà. O è ferma o si muove.
 - [ ] Scorrimento laterale che parte sfiorando con la mano.

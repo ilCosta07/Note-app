@@ -227,6 +227,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     // Once the pages have their new size, bring the page to the middle of the screen.
     setTimeout(() => sheet.scrollIntoView({ block: 'center', inline: 'center' }), 60);
   };
+  /** The page exactly as wide as the screen (no margins left and right), keeping the point in the middle in view. */
+  const fitWidth = () => {
+    const pages = document.querySelector<HTMLElement>('.ink-pages');
+    if (!pages) return;
+    const wrap = pageAtY(pages, innerHeight / 2);
+    const sheet = wrap.querySelector<HTMLElement>('.ink-sheet') ?? wrap;
+    const r = sheet.getBoundingClientRect(), pr = pages.getBoundingClientRect();
+    const k = pr.width / r.width;
+    if (!(k > 0) || Math.abs(k - 1) < 0.005) return;
+    zoomAt(zoomRef.current * k, pr.left + pr.width / 2, innerHeight / 2);
+    setTimeout(() => { const r2 = sheet.getBoundingClientRect(); pages.scrollLeft += r2.left - pages.getBoundingClientRect().left; }, 60);
+  };
   // Runs after the pages got their new size, before the screen is painted: put the anchored point
   // back under the fingers, drop the temporary enlargement, then let the pages draw once.
   useLayoutEffect(() => {
@@ -644,7 +656,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           onSheet={(paper, format, landscape, custom) => setInk(currentInk.pages.some((pg) => pg.bg) || format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
           onBlock={(b) => setInk(b)}
           sidebar={sidebar} onSidebar={toggleSidebar}
-          zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage}
+          zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage} onFitWidth={fitWidth}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}

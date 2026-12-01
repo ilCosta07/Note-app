@@ -53,6 +53,7 @@ interface Props {
   onZoom: (z: number) => void;
   /** Fit the whole page on screen. */
   onFitPage?: () => void;
+  onFitWidth?: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -77,7 +78,7 @@ const loadBar = () => { try { return localStorage.getItem('toolbarHidden') === '
  * Handwriting controls: a fixed tool bar under the note header (undo, zoom, layers, pages, sheet),
  * a floating pen case with the pens, and option panels that open as a sheet from the bottom.
  */
-export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
+export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, onFitWidth, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
   const st = useTools();
   const recState = useRecorder();
   const pc = currentCase(st);
@@ -228,7 +229,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
-            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} onFitPage={onFitPage} infinite={sheet?.format === 'infinite'} />}
+            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} onFitPage={onFitPage} onFitWidth={onFitWidth} infinite={sheet?.format === 'infinite'} />}
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />}
@@ -384,7 +385,7 @@ function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; on
   );
 }
 
-function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; infinite?: boolean }) {
+function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; onFitWidth?: () => void; infinite?: boolean }) {
   const zp = useZoomPrefs();
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
@@ -401,8 +402,8 @@ function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom
         <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
       </div>
       <div className="ink-row wrap">
-        <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>{$t("Adatta alla larghezza")}</button>
-        {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Adatta allo schermo")}</button>}
+        <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
+        {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
       <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
