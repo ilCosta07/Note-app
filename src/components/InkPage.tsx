@@ -1189,6 +1189,19 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (strokes.length || items.length || pg.bg) setSel({ strokes, items, area });
   };
   /** Put the changed strokes/items in place of the selected ones (or remove them, or add new ones). */
+  // "Allinea" and "In bella": first a preview on the page, then Applica (with "Torna com'era") or Annulla.
+  const [tidy, setTidy] = useState<{ strokes: Stroke[]; label: string } | null>(null);
+  const showTidy = (strokes: Stroke[], label: string) => {
+    if (!sel) return;
+    const gone = new Set(sel.strokes);
+    render([...props.current.page.strokes.filter((s) => !gone.has(s)), ...strokes]);
+    setTidy({ strokes, label });
+  };
+  const tidyDone = (ok: boolean) => {
+    const t = tidy;
+    setTidy(null);
+    if (ok && t && sel) { replaceSel(t.strokes, sel.items, true); undoable(t.label); } else render();
+  };
   const replaceSel = (strokes: Stroke[], items: PageItem[], keep = false, add = false) => {
     const pg = props.current.page;
     const old = sel ?? { strokes: [], items: [] };
@@ -1394,6 +1407,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onSave={(it) => { const pg = props.current.page; onChange({ ...pg, items: (pg.items ?? []).map((x) => (x.id === it.id ? it : x)) }, pg.strokes); setSel(null); }}
           onGraph={(pl) => { const pg = props.current.page; onChange({ ...pg, items: [...(pg.items ?? []), pl] }, pg.strokes); }} />
       )}
+      {tidy && (
+        <div className="tidy-bar" role="dialog" aria-label={$t("Anteprima")} onPointerDown={(e) => e.stopPropagation()}>
+          <span>{$t("Anteprima: {0}", [tidy.label.toLowerCase()])}</span>
+          <button className="chip" onClick={() => tidyDone(false)}>{$t("Annulla")}</button>
+          <button className="chip on" onClick={() => tidyDone(true)}>{$t("Applica")}</button>
+        </div>
+      )}
       {tableSpot && (
         <>
           <div className="table-spot" style={{ left: tableSpot.box.x0 * scale - 6, top: tableSpot.box.y0 * scale - 6, width: (tableSpot.box.x1 - tableSpot.box.x0) * scale + 12, height: (tableSpot.box.y1 - tableSpot.box.y0) * scale + 12 }} />
@@ -1475,8 +1495,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             // Straighten and line up; on Android the lines are also read, so list markers become digital.
             let texts: string[] | undefined;
             if (hwAvailable()) { try { texts = (await recognizeLines(sel.strokes)).map((c) => c[0] ?? ''); } catch { /* without */ } }
-            replaceSel(alignWriting(sel.strokes, texts), sel.items, true);
-            undoable($t("Scrittura allineata"));
+            showTidy(alignWriting(sel.strokes, texts), $t("Scrittura allineata"));
           } : undefined}
           onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
@@ -1484,7 +1503,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             toast($t("Riscrivo in bella…"));
             try {
               const r = await rewriteNeatly(sel.strokes);
-              if (r.done) { replaceSel(r.strokes, sel.items, true); undoable($t("Riscritto in bella")); }
+              if (r.done) showTidy(r.strokes, $t("Riscritto in bella"));
               if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}
