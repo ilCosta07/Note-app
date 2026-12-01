@@ -22,7 +22,9 @@ applyBlueLight();
 setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
 // A transcription cut short when the app was closed starts again by itself.
 setTimeout(() => void import('./transcribe').then((m) => m.resumeTranscriptions()), 8000);
-setLocalChangeHandler(scheduleSync);
+// Every local change: sync, and the Android widgets show the news.
+setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); });
+setTimeout(() => void import('./widgets').then((m) => m.scheduleWidgets()), 4000);
 setPrefsChangeHandler(scheduleSync);
 startSync();
 // Automatic local backup (if turned on in Settings).

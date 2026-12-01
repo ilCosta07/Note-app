@@ -135,12 +135,24 @@ export default function App() {
   // Android: something shared to the app, or a widget button → open it as a new note.
   useEffect(() => {
     const check = async () => {
-      const { takeShared } = await import('./importers');
+      const { takeShared, takeWidgetAsk } = await import('./importers');
       const n = await takeShared().catch(() => null);
+      const ask = takeWidgetAsk();
+      if (ask && 'open' in ask) { go({ name: 'edit', id: ask.open }); return; }
+      if (ask && 'study' in ask) {
+        // The deck with the most cards due today (or the decks' list when there are none).
+        const { db } = await import('./db');
+        const { deckOf, dueList } = await import('./study');
+        const decks = (await db.notes.toArray()).filter((x) => !x.deletedAt && !x.purged && deckOf(x)).map((x) => ({ x, k: dueList(deckOf(x)!).length })).sort((a, b) => b.k - a.k);
+        if (decks.length) go({ name: 'edit', id: decks[0].x.id });
+        return;
+      }
       if (!n) return;
       const { saveNote } = await import('./db');
       await saveNote(n);
       go({ name: 'edit', id: n.id });
+      // "Registra" from the widget: the recording starts as soon as the note is open.
+      if (ask && 'record' in ask) setTimeout(() => dispatchEvent(new Event('rec-start')), 900);
     };
     check();
     addEventListener('share-in', check);

@@ -11,6 +11,15 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class ShareInPlugin extends Plugin {
     static JSObject pending;
 
+    /** What the list widgets show (recent notes, reminders, cards due), kept on the device and redrawn now. */
+    @PluginMethod
+    public void setWidgets(PluginCall call) {
+        String json = call.getString("data", "{}");
+        getContext().getSharedPreferences(ListWidgets.PREFS, android.content.Context.MODE_PRIVATE).edit().putString("data", json).apply();
+        ListWidgets.refresh(getContext());
+        call.resolve();
+    }
+
     @PluginMethod
     public void take(PluginCall call) {
         JSObject r = new JSObject();

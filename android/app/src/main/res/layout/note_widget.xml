@@ -3,9 +3,13 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="horizontal" android:padding="6dp" android:background="@drawable/widget_bg">
     <TextView android:id="@+id/w_ink" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:gravity="center" android:text="✎ A mano" android:textColor="#1f6feb" android:textSize="14sp" android:textStyle="bold" />
+        android:gravity="center" android:text="✎\nA mano" android:textColor="#1f6feb" android:textSize="13sp" android:textStyle="bold" />
     <TextView android:id="@+id/w_text" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:gravity="center" android:text="Testo" android:textColor="#1f6feb" android:textSize="14sp" android:textStyle="bold" />
+        android:gravity="center" android:text="T\nTesto" android:textColor="#1f6feb" android:textSize="13sp" android:textStyle="bold" />
     <TextView android:id="@+id/w_check" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:gravity="center" android:text="☑ Lista" android:textColor="#1f6feb" android:textSize="14sp" android:textStyle="bold" />
+        android:gravity="center" android:text="☑\nLista" android:textColor="#1f6feb" android:textSize="13sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_rec" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:gravity="center" android:text="●\nRegistra" android:textColor="#d93025" android:textSize="13sp" android:textStyle="bold" />
+    <TextView android:id="@+id/w_study" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+        android:gravity="center" android:text="🎓\nStudia" android:textColor="#1f6feb" android:textSize="13sp" android:textStyle="bold" />
 </LinearLayout>

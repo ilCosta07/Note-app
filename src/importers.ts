@@ -42,7 +42,13 @@ export function textNote(text: string, subject?: string): Note {
 }
 
 // ---- Android: shared to the app / widget buttons ----
-const ShareIn = registerPlugin<{ take(): Promise<{ data?: { action?: string; text?: string; subject?: string; path?: string; mime?: string; name?: string } }> }>('ShareIn');
+const ShareIn = registerPlugin<{ take(): Promise<{ data?: { action?: string; id?: string; text?: string; subject?: string; path?: string; mime?: string; name?: string } }> }>('ShareIn');
+
+/** What a widget button asks for besides a new note: open a note, record at once, study, or just the app. */
+export type WidgetAsk = { open: string } | { record: true } | { study: true } | { home: true };
+let lastAsk: WidgetAsk | null = null;
+/** The widget request that came with the last takeShared() (taken once). */
+export const takeWidgetAsk = () => { const a = lastAsk; lastAsk = null; return a; };
 
 /** A document opened with the app (PDF, e-book, Word, PowerPoint) as a new note; null for other files. */
 export async function importFileNote(file: File): Promise<Note | null> {
@@ -57,6 +63,11 @@ export async function takeShared(): Promise<Note | null> {
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('ShareIn')) return null;
   const { data } = await ShareIn.take();
   if (!data) return null;
+  if (data.action === 'open' && data.id) { lastAsk = { open: data.id }; return null; }
+  if (data.action === 'study') { lastAsk = { study: true }; return null; }
+  if (data.action === 'home') { lastAsk = { home: true }; return null; }
+  // "Registra": a new handwritten note, and the recording starts in it.
+  if (data.action === 'record') { lastAsk = { record: true }; return newNote('ink'); }
   if (data.action) return newNote((data.action === 'ink' ? 'ink' : data.action === 'checklist' ? 'checklist' : 'text') as NoteKind);
   if (data.path) {
     const blob = await (await fetch(Capacitor.convertFileSrc('file://' + data.path))).blob();
