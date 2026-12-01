@@ -188,8 +188,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               {!near.has(p.id) ? (
-                <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
-              ) : <PageGuard key={p.id}><InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={block.paper}
+                <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(p.paper ?? block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
+              ) : <PageGuard key={p.id}><InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={p.paper ?? block.paper}
                 layers={layersFor(block.layers!, p.id)}
                 activeLayer={layersFor(block.layers!, p.id).some((l) => l.id === block.activeLayer) ? block.activeLayer! : 'base'}
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Copy, FilePlus2, Trash2, X } from 'lucide-react';
 import { uid, type InkBlock, type InkPage } from '../db';
 import { drawAll, layersFor } from '../ink';
-import { autoInk, pageSize, paperStyle } from '../paper';
+import { autoInk, pageSize, paperStyle, PAPER_KINDS, type PaperKind } from '../paper';
 import { renderPdfRegion } from '../files';
 import { newPage } from './InkBlock';
 import { confirmAsk, notify } from '../dialogs';
@@ -139,6 +139,10 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
     if (block.pages[i].strokes.length && !(await confirmAsk($t("Eliminare la pagina {0}?", [i + 1])))) return;
     setPages(block.pages.filter((_, j) => j !== i));
   };
+  // "Inserisci una pagina qui dopo": its sheet and size.
+  const [adding, setAdding] = useState<number | null>(null);
+  const [kind, setKind] = useState<PaperKind | 'note'>('note');
+  const [sameSize, setSameSize] = useState(true);
   const insert = (at: number, p: InkPage) => {
     const pages = [...block.pages];
     pages.splice(at, 0, p);
@@ -162,6 +166,29 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
                 <button className="icon small" onClick={() => move(i, 1)} disabled={i === block.pages.length - 1} title={$t("Sposta giù")} aria-label={$t("Sposta giù")}><ArrowDown size={15} /></button>
                 <button className="icon small" onClick={() => insert(i + 1, { ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) })} title={$t("Duplica")} aria-label={$t("Duplica pagina")}><Copy size={15} /></button>
                 <button className="icon small" onClick={() => remove(i)} title={$t("Elimina")} aria-label={$t("Elimina pagina")}><Trash2 size={15} /></button>
+                {!infinite && <button className="icon small" onClick={() => setAdding(adding === i ? null : i)} title={$t("Inserisci una pagina qui dopo")} aria-label={$t("Inserisci una pagina dopo questa")}><FilePlus2 size={15} /></button>}
+              </div>
+            )}
+            {i === current && adding === i && (
+              <div className="insert-page" role="group" aria-label={$t("Nuova pagina")}>
+                <b>{$t("Nuova pagina dopo la {0}", [i + 1])}</b>
+                <span className="muted small">{$t("Foglio")}</span>
+                <select value={kind} onChange={(e) => setKind(e.target.value as PaperKind | 'note')} aria-label={$t("Foglio")}>
+                  <option value="note">{$t("Come la nota")}</option>
+                  {PAPER_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+                </select>
+                {(p.w || p.h || p.bg) && <>
+                  <span className="muted small">{$t("Misura")}</span>
+                  <div className="seg full">
+                    <button className={sameSize ? 'on' : ''} onClick={() => setSameSize(true)}>{$t("Come questa pagina")}</button>
+                    <button className={!sameSize ? 'on' : ''} onClick={() => setSameSize(false)}>{$t("Formato della nota")}</button>
+                  </div>
+                </>}
+                <button className="btn primary" onClick={() => {
+                  const np: InkPage = { ...newPage(false), ...(sameSize && (p.w || p.h) ? { w: p.w, h: p.h } : {}),
+                    ...(kind !== 'note' ? { paper: { ...block.paper, kind, spacing: PAPER_KINDS.find((k) => k.id === kind)?.spacings[1] ?? PAPER_KINDS.find((k) => k.id === kind)?.spacings[0] ?? block.paper.spacing } } : {}) };
+                  insert(i + 1, np); setAdding(null);
+                }}><FilePlus2 size={16} /> {$t("Inserisci")}</button>
               </div>
             )}
           </div>
@@ -195,7 +222,7 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
     c.width = W * dpr; c.height = h * scale * dpr;
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    drawAll(ctx, page.strokes, autoInk(block.paper), layersFor(block.layers ?? [], page.id).length ? layersFor(block.layers ?? [], page.id) : undefined);
+    drawAll(ctx, page.strokes, autoInk(page.paper ?? block.paper), layersFor(block.layers ?? [], page.id).length ? layersFor(block.layers ?? [], page.id) : undefined);
   }, [page.strokes, block.paper, block.layers, scale, h]);
   const size = { width: W, height: h * scale };
   if (page.bg) return (
@@ -204,7 +231,7 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
       <canvas ref={ref} className="thumb-canvas over" style={size} />
     </span>
   );
-  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(block.paper, scale, { w, h }, page.tpl) }} />;
+  return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(page.paper ?? block.paper, scale, { w, h }, page.tpl) }} />;
 }
 
 /** All pages as a grid: tap to select (several at once), drag to reorder, then move / copy / delete. */

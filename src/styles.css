@@ -313,7 +313,7 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 }
 .page-cursor.on { width: 10px; background: var(--accent, #1f6feb); }
 .page-count {
-  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 15; pointer-events: none;
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6px); transform: translateX(-50%); z-index: 15; pointer-events: none;
   background: rgb(0 0 0 / 0.55); color: #fff; border-radius: 14px; padding: 4px 12px; font-size: 0.85rem; font-weight: 600;
   opacity: 0; transition: opacity 0.5s;
 }
@@ -631,7 +631,7 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .bar-top .page-scroller { top: calc(env(safe-area-inset-top) + 116px); }
 .bar-right .page-scroller { right: 54px; }
 .bar-bottom .page-scroller { bottom: 140px; }
-.bar-bottom .page-count { bottom: 150px; }
+.bar-bottom .page-count { bottom: calc(env(safe-area-inset-bottom) + 62px); }
 /* option panels under the note's top bar stay in view while the page scrolls */
 .editor > .panel { position: sticky; top: calc(env(safe-area-inset-top) + 61px); z-index: 13; background: var(--bg); }
 .editor:not(.c-none) > .panel { background: var(--note); }
@@ -1705,3 +1705,12 @@ b.cz { color: var(--accent); }
 .mag-tools .slider-row { flex: 1; }
 .shape-locks .sides-n { padding: 0 6px; font-size: 0.85em; align-self: center; white-space: nowrap; }
 .shape-guides .guide { stroke: #2e7d32; stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+
+/* One scrollbar only: where the pages have their own cursor on the right, the system's one is hidden. */
+html:has(.page-scroller), .pane:has(.page-scroller), .editor:has(.page-scroller) { scrollbar-width: none; }
+html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-scrollbar, .editor:has(.page-scroller)::-webkit-scrollbar { display: none; }
+.page-count { padding: 2px 10px; font-size: 0.8rem; }
+.page-count { z-index: 21; }
+.insert-page { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 0.85rem; }
+.insert-page select { font: inherit; padding: 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.insert-page .seg button { font-size: 0.8rem; padding: 4px 6px; }

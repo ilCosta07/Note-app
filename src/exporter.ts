@@ -344,14 +344,14 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
         // Extra space added to the page makes the exported page bigger too.
         const wPt = baseW + (p.ext?.r ?? 0) * PT_PER_UNIT, hPt = baseH + (p.ext?.b ?? 0) * PT_PER_UNIT;
         const page = doc.addPage([wPt, hPt]);
-        if (p.ext) await drawPaperAny(doc, page, blk.paper, wPt, hPt, p.tpl);
+        if (p.ext) await drawPaperAny(doc, page, p.paper ?? blk.paper, wPt, hPt, p.tpl);
         if (p.bg) {
           // The original PDF page, kept as it is (vector text and images), with the writing on top.
           const src = await sourcePdf(p.bg.file);
           if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
-        } else await drawPaperAny(doc, page, blk.paper, wPt, hPt, p.tpl);
+        } else await drawPaperAny(doc, page, p.paper ?? blk.paper, wPt, hPt, p.tpl);
         if (p.items?.length) await drawItems(doc, page, p.items, hPt, font);
-        drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
+        drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(p.paper ?? blk.paper), hPt);
       }
     }
   }

@@ -43,8 +43,8 @@ Forme:
 - [x] Figure con **più lati** riconosciute e trasformabili in **figure regolari**.
 
 Pagine e note:
-- [ ] **Doppio cursore a destra** per scorrere la nota: ne deve restare uno; il **numero di pagina** deve stare proprio in basso al bordo dello schermo, centrato.
-- [ ] **Inserire pagine tra le pagine** (anche nei PDF e nelle presentazioni), della stessa misura delle vicine se si vuole, con il tipo di foglio a scelta (bianco, quadretti… tutte le opzioni).
+- [x] **Doppio cursore a destra** per scorrere la nota: ne deve restare uno; il **numero di pagina** deve stare proprio in basso al bordo dello schermo, centrato.
+- [x] **Inserire pagine tra le pagine** (anche nei PDF e nelle presentazioni), della stessa misura delle vicine se si vuole, con il tipo di foglio a scelta (bianco, quadretti… tutte le opzioni).
 - [ ] **Blocco di codice**: interfaccia e elenco dei linguaggi ancora da migliorare.
 
 Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):

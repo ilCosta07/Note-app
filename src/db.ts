@@ -17,6 +17,8 @@ export interface InkPage {
   /** Page drawn by the planner (year / month / week) instead of the note's paper. */ tpl?: import('./agenda').AgendaTpl;
   /** Searchable text: of the imported PDF page, and of the handwriting (recognised on Android). */ text?: string; hw?: string; hwSig?: string;
   /** A name given to the page (shown in the note's index). */ title?: string;
+  /** Its own kind of sheet (blank, lines, squares…), when it differs from the note's (pages inserted later). */
+  paper?: import('./paper').PaperSpec;
 }
 export interface PageItem {
   id: string;
