@@ -32,14 +32,26 @@ export function useCurrentPage(blockId: string | undefined) {
   useEffect(() => {
     if (!blockId) return;
     let raf = 0, timer = 0;
-    const on = () => {
+    // The cursor shows only when the pages really scroll up or down: not when the note opens, the pages slide
+    // sideways or a list in a panel scrolls. Each scrolling element's last vertical position is kept.
+    const tops = new WeakMap<object, number>();
+    const doc = document.scrollingElement as HTMLElement | null;
+    if (doc) tops.set(doc, doc.scrollTop);
+    const on = (e: Event) => {
+      const t = e.target as Document | HTMLElement;
+      const el = t instanceof Document ? (document.scrollingElement as HTMLElement) : t;
+      const first = pageEls(blockId)[0];
+      if (!el || !first || !(el === document.scrollingElement || el.contains(first))) return;
+      const top = el.scrollTop, before = tops.get(el);
+      tops.set(el, top);
+      if (before === undefined ? top === 0 : Math.abs(top - before) < 1) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => setPage(currentPage(blockId)));
       setMoving(true);
       clearTimeout(timer);
       timer = window.setTimeout(() => setMoving(false), 1500);
     };
-    on();
+    setPage(currentPage(blockId));
     addEventListener('scroll', on, { capture: true, passive: true });
     return () => { removeEventListener('scroll', on, { capture: true }); cancelAnimationFrame(raf); clearTimeout(timer); };
   }, [blockId]);
