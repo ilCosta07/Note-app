@@ -571,8 +571,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
     const g = burst.current, now = performance.now();
-    // Same line: overlaps it vertically and starts close to it (a long pause on the same line is fine).
-    const near = g.box && sb.x0 < g.box.x1 + 200 && sb.x1 > g.box.x0 - 200 && sb.y0 < g.box.y1 + 8 && sb.y1 > g.box.y0 - 8;
+    // Same exercise: close to it, with distances measured in letter heights (not fixed units). Sideways only a
+    // couple of letters (an unrelated word further along the row stays out); up and down a whole letter, so an
+    // exponent, the bar of a fraction and its denominator stay together.
+    const hs = g.strokes.map((x) => { const q = strokeBox(x); return q[3] - q[1]; }).filter((h) => h > 2).sort((a, b) => a - b);
+    const ch = Math.max(8, hs.length ? hs[hs.length >> 1] : b0[3] - b0[1]);
+    const dx = Math.max(40, ch * 3), dy = Math.max(8, ch * 1.1);
+    const near = g.box && sb.x0 < g.box.x1 + dx && sb.x1 > g.box.x0 - dx && sb.y0 < g.box.y1 + dy && sb.y1 > g.box.y0 - dy;
     if (!g.box || now - g.last > 60000 || !near) { g.strokes = []; g.box = null; }
     g.strokes.push(st); g.last = now;
     g.box = g.box ? { x0: Math.min(g.box.x0, sb.x0), y0: Math.min(g.box.y0, sb.y0), x1: Math.max(g.box.x1, sb.x1), y1: Math.max(g.box.y1, sb.y1) } : sb;
@@ -603,7 +608,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (q && equals && getLiveCalc()) {
           if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; return; }
         }
-        if (!looksLikeMath(text) && !q) return;
+        // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above
+        // and below still counts as math (on tap the picture is read by the AI when the text is not usable).
+        if (!looksLikeMath(text) && !q && !fractionLike(strokes)) return;
         setSpot({ strokes, box, text, equals });
         clearTimeout(spotTimer.current);
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
@@ -1420,4 +1427,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       )}
     </div>
   );
+}
+
+/** A fraction drawn by hand: a long, flat stroke with writing above it and below it. */
+function fractionLike(strokes: Stroke[]): boolean {
+  const bs = strokes.map(strokeBox);
+  return bs.some((b) => {
+    const w = b[2] - b[0], h = b[3] - b[1];
+    if (w < 12 || h > w * 0.18) return false;
+    const over = (q: number[]) => q[2] > b[0] && q[0] < b[2];
+    const up = bs.some((q) => q !== b && over(q) && q[3] <= b[1] + h + 2);
+    const down = bs.some((q) => q !== b && over(q) && q[1] >= b[3] - h - 2);
+    return up && down;
+  });
 }
