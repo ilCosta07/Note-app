@@ -1534,3 +1534,18 @@ b.cz { color: var(--accent); }
 .ol-main small { color: var(--muted); }
 .ol-ic { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .ol-ic.mark { background: color-mix(in srgb, #e0a03a 20%, transparent); color: #a8701c; }
+/* Notes by date */
+.nbd { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; padding: 0 16px 90px; align-items: start; }
+@media (max-width: 720px) { .nbd { grid-template-columns: 1fr; } }
+.nbd-cal { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); position: sticky; top: 8px; }
+.nbd-head { display: flex; align-items: center; justify-content: space-between; text-transform: capitalize; }
+.nbd-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.nbd-wd { text-align: center; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+.nbd-day { position: relative; aspect-ratio: 1; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; cursor: pointer; display: grid; place-items: center; }
+.nbd-day.out { color: var(--muted); opacity: 0.55; }
+.nbd-day.today span { font-weight: 800; color: var(--accent); }
+.nbd-day.sel { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.nbd-day i { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.62rem; font-weight: 700; color: var(--accent-text, #fff); background: var(--accent); border-radius: 6px; padding: 0 4px; line-height: 1.3; }
+.nbd-list .grid { padding: 0; }
+.nbd-list .set-sub { margin-top: 4px; }
+.nbd-list .set-sub::first-letter { text-transform: uppercase; }

@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
 import NotePreview from './NotePreview';
@@ -25,7 +25,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const [kind, setKind] = useState<'all' | 'ink' | 'text' | 'pdf' | 'fav' | 'todo'>('all');
   const pdfOnly = kind === 'pdf';
   const [sort, setSortS] = useState<'updated' | 'created' | 'title'>(() => { try { return (localStorage.getItem('listSort') as 'updated') || 'updated'; } catch { return 'updated'; } });
-  const [view, setViewS] = useState<'grid' | 'list'>(() => { try { return (localStorage.getItem('listView') as 'grid') || 'grid'; } catch { return 'grid'; } });
+  const [view, setViewS] = useState<'grid' | 'list' | 'cal'>(() => { try { return (localStorage.getItem('listView') as 'grid') || 'grid'; } catch { return 'grid'; } });
   const setSort = (v: typeof sort) => { setSortS(v); try { localStorage.setItem('listSort', v); } catch { /* ignore */ } };
   const setView = (v: typeof view) => { setViewS(v); try { localStorage.setItem('listView', v); } catch { /* ignore */ } };
   const [editFolder, setEditFolder] = useState<Folder | null>(null);
@@ -249,6 +249,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <div className="seg mini" role="group" aria-label={$t("Vista")}>
             <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label={$t("Vista a griglia")} title={$t("Griglia")}><LayoutGrid size={15} /></button>
             <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label={$t("Vista a elenco")} title={$t("Elenco")}><List size={15} /></button>
+            <button className={view === 'cal' ? 'on' : ''} onClick={() => setView('cal')} aria-label={$t("Vista per data")} title={$t("Per giorno, settimana e mese")}><CalendarDays size={15} /></button>
           </div>
         </div>
         </div>
@@ -275,7 +276,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </button>
         );
       })()}
-      <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
+      {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}
+      {!(view === 'cal' && !trash) && <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
           <FolderCard key={f.id} f={f} count={all.filter((n) => !n.deletedAt && !n.purged && n.folder && subtree(f.id).has(n.folder)).length}
             onOpen={() => go({ name: 'list', folder: f.id })} onEdit={() => setEditFolder(f)} />
@@ -285,7 +287,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         )}
         {notes.slice(0, shown).map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} /></CardGuard>)}
         {notes.length > shown && <div ref={more} className="more-cards" aria-hidden />}
-      </main>
+      </main>}
       </div>
       </div>
 
@@ -357,4 +359,62 @@ function sheetLabel() {
   const d = getDefaultSheet();
   const f = PAGE_FORMATS.find((x) => x.id === d.format)!;
   return `${f.id === 'custom' && d.custom ? `${d.custom.w}×${d.custom.h} mm` : f.label}${d.landscape ? ` · ${$t("Orizzontale")}` : ''} · ${paperLabel(d.paper)}`;
+}
+
+/** The notes by date: a month with the number of notes of each day; the notes of the chosen day, week or month. */
+function NotesByDate({ notes, render }: { notes: Note[]; render: (n: Note) => ReactNode }) {
+  const [by, setBy] = useState<'updatedAt' | 'createdAt'>('updatedAt');
+  const [span, setSpan] = useState<'day' | 'week' | 'month'>('day');
+  const [day, setDay] = useState(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; });
+  const [month, setMonth] = useState(() => new Date(day.getFullYear(), day.getMonth(), 1));
+  const key = (t: number) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  const counts = useMemo(() => { const m = new Map<string, number>(); for (const n of notes) m.set(key(n[by]), (m.get(key(n[by])) ?? 0) + 1); return m; }, [notes, by]);
+  // Monday first; the grid shows whole weeks.
+  const first = new Date(month); first.setDate(1 - ((first.getDay() + 6) % 7));
+  const cells = Array.from({ length: 42 }, (_, i) => { const d = new Date(first); d.setDate(first.getDate() + i); return d; }).filter((d, i) => i < 35 || d.getMonth() === month.getMonth());
+  const from = new Date(day), to = new Date(day);
+  if (span === 'week') { from.setDate(day.getDate() - ((day.getDay() + 6) % 7)); to.setTime(from.getTime()); to.setDate(from.getDate() + 7); }
+  else if (span === 'month') { from.setDate(1); to.setTime(from.getTime()); to.setMonth(from.getMonth() + 1); }
+  else to.setDate(day.getDate() + 1);
+  const list = notes.filter((n) => n[by] >= from.getTime() && n[by] < to.getTime()).sort((a, b) => b[by] - a[by]);
+  const loc = locale();
+  const today = key(Date.now());
+  const label = span === 'day' ? day.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' })
+    : span === 'week' ? $t("Settimana dal {0}", [from.toLocaleDateString(loc, { day: 'numeric', month: 'long' })])
+    : from.toLocaleDateString(loc, { month: 'long', year: 'numeric' });
+  const week = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(loc, { weekday: 'narrow' }));
+  return (
+    <div className="nbd">
+      <div className="nbd-cal">
+        <div className="nbd-head">
+          <button className="icon" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label={$t("Mese precedente")}><ChevronLeft size={18} /></button>
+          <b>{month.toLocaleDateString(loc, { month: 'long', year: 'numeric' })}</b>
+          <button className="icon" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label={$t("Mese successivo")}><ChevronRight size={18} /></button>
+        </div>
+        <div className="nbd-grid">
+          {week.map((w, i) => <span key={i} className="nbd-wd">{w}</span>)}
+          {cells.map((d) => {
+            const k = key(d.getTime()), c = counts.get(k) ?? 0;
+            const inRange = d >= from && d < to;
+            return (
+              <button key={k} className={`nbd-day${d.getMonth() !== month.getMonth() ? ' out' : ''}${k === today ? ' today' : ''}${inRange ? ' sel' : ''}`} onClick={() => { setDay(d); if (span === 'month') setSpan('day'); }} aria-label={d.toLocaleDateString(loc) + (c ? ` · ${c}` : '')}>
+                <span>{d.getDate()}</span>{c > 0 && <i>{c > 9 ? '9+' : c}</i>}
+              </button>
+            );
+          })}
+        </div>
+        <div className="seg mini full">
+          {(['day', 'week', 'month'] as const).map((s2) => <button key={s2} className={span === s2 ? 'on' : ''} onClick={() => { setSpan(s2); if (s2 === 'month') setDay(new Date(month)); }}>{s2 === 'day' ? $t("Giorno") : s2 === 'week' ? $t("Settimana") : $t("Mese")}</button>)}
+        </div>
+        <div className="seg mini full">
+          <button className={by === 'updatedAt' ? 'on' : ''} onClick={() => setBy('updatedAt')}>{$t("Modificate")}</button>
+          <button className={by === 'createdAt' ? 'on' : ''} onClick={() => setBy('createdAt')}>{$t("Create")}</button>
+        </div>
+      </div>
+      <div className="nbd-list">
+        <p className="set-sub">{label} · {$t("{0} note", [list.length])}</p>
+        <main className="grid">{list.length ? list.map(render) : <p className="empty">{$t("Nessuna nota in questo periodo.")}</p>}</main>
+      </div>
+    </div>
+  );
 }
