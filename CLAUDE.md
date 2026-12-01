@@ -13,26 +13,22 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - Per i sottocompiti di ricerca e test scegliere modelli più economici.
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
-## Stato al 1° dicembre 2026 (sera)
-- **1.8 pubblicata** e compilata con successo (APK e Windows). Novità: `docs/Note-1.8-novita.md`.
-- Collaudo della 1.7: `docs/Collaudo-1.7.md` (tutto spuntato, alcune cose da riprovare sul tablet).
-- **1.9 in corso**: piano e TUTTE le segnalazioni aperte in `docs/Piano-1.9.md` — partire dalla sezione
-  «Segnalazioni del 1° dicembre sera», in particolare il **crash React #185** (puntino scritto → crash),
-  «Torna com'era» che ricompare da solo, il risolutore che non parte dal lazo.
-- Già fatto della 1.9 (su `dev`, non ancora in `main`): trascrizione dal vivo ogni ~1,5 s, lazo con colore/penna/spessore,
-  grafico di funzioni nelle Forme, convertitore di basi (calcolatrice e scritto a mano).
-- Dopo la 1.9: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle).
-- Proposte e decisioni: `docs/Proposte-dopo-1.7.md`.
+## Stato al 1° dicembre 2026 (notte)
+- **1.9 completata e pubblicata** (merge di `dev` in `main`). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
+- Da riprovare sul tablet: crash dei puntini, flash della gomma con lo zoom, agganci delle forme, voce più chiara, Gemma (Chiedi alle note, riassunto, quiz, traduzione).
+- Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle); traduzioni dei testi nuovi solo quando le chiede.
+- Rimandati dall'utente: plugin Everything Claude Code e spostamento nel progetto app-unti.
 
 ## Mappa del codice (principali)
 - Pagine a mano: `src/components/InkPage.tsx` (input, disegno, forme, lazo, calcoli vivi, tabelle, fuori dal foglio), `src/ink.ts` (tratti, strumenti, portapenne), `src/geometry.ts` (riconoscimento forme), `src/shapes.ts` (forme, frecce, assi, funzioni), `src/components/Selection.tsx` (lazo, modifica forme).
 - Editor e note: `src/components/Editor.tsx`, `InkBlock.tsx`, `InkToolbar.tsx` (barra, portapenne, opzioni penne), `PageNav.tsx`, `FindBar.tsx`.
 - Registrazioni: `src/recorder.ts`, `src/livestt.ts` (dal vivo), `src/transcribe.ts` (Whisper), `src/components/RecPanel.tsx`.
+- IA per studiare: `src/aiassist.ts`, `src/components/AssistPanel.tsx` (evento `ai-assist`). Orario: `src/timetable.ts`. Voce: `src/voicefilter.ts`. Mappe: `src/components/MindMap.tsx`. Slider unico: `src/components/Slider.tsx`. Reflow: `src/reflow.ts`.
 - Calcolo: `src/components/MathPanel.tsx`, `src/quickcalc.ts`, `src/mathintent.ts`, `src/mathspot.ts`, `src/bases.ts`, `src/fnplot.ts`.
 - Studio: `src/study.ts`, `src/components/Deck.tsx`. Accessibilità: `src/access.ts`. Widget: `src/widgets.ts` + `android/.../NoteWidget.java`, `ListWidgets.java`.
 - Android nativo: `android/app/src/main/java/it/ilcosta/note/`. Desktop: `desktop/`.
 
 ## Test
 - Build di prova: `npx vite build --mode test --outDir <cartella>` servita con `vite preview` (le prove usano mock: `__hwMock`, `__gemmaMock`, `__sttMock`, `__liveMock`, `__wordAsk`).
-- Negli script di prova impostare in localStorage `newsSeen='1.8'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
+- Negli script di prova impostare in localStorage `newsSeen='1.9'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
 - `npx tsc --noEmit -p .` prima di ogni commit.
