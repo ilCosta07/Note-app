@@ -687,10 +687,18 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .note-menu button.danger { color: var(--danger); }
 .pin-flag { color: var(--muted); display: inline-flex; padding: 0 4px; }
 /* ---- 1.1: guided tour ---- */
-.tour { position: fixed; inset: 0; z-index: 90; }
+.tour { position: fixed; inset: 0; z-index: 90; animation: tour-fade 0.3s ease-out; }
+@keyframes tour-fade { from { opacity: 0; } }
 .tour-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.55); }
-.tour-hole { position: absolute; border-radius: 14px; box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.55); outline: 2px solid #fff; transition: all 0.25s; pointer-events: none; }
-.tour-card { position: absolute; width: min(360px, calc(100vw - 24px)); background: var(--surface); color: var(--text); border-radius: 16px; padding: 16px 18px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.35); }
+.tour-hole { position: absolute; left: 0; top: 0; border-radius: 14px; box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.55); outline: 2px solid #fff; pointer-events: none; will-change: transform; transform-origin: 0 0;
+}
+.tour.live .tour-hole { transition: outline-color 0.3s; }
+.tour.live .tour-card { transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.tour-hole.none { outline-color: transparent; }
+.tour-card { position: absolute; left: 0; top: 0; will-change: transform; width: min(360px, calc(100vw - 24px)); background: var(--surface); color: var(--text); border-radius: 16px; padding: 16px 18px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.35); }
+.tour-in { animation: tour-in 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes tour-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+@media (prefers-reduced-motion: reduce) { .tour, .tour-in { animation: none; } .tour.live .tour-hole, .tour.live .tour-card { transition: none; } }
 .tour-card h3 { margin: 2px 0 6px; font-size: 1.1rem; }
 .tour-card p { margin: 0 0 10px; line-height: 1.45; font-size: 0.95rem; }
 .tour-step { color: var(--muted); font-size: 0.8rem !important; margin-bottom: 2px !important; }

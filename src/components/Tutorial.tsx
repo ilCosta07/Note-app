@@ -40,6 +40,9 @@ export default function Tutorial() {
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const card = useRef<HTMLDivElement>(null);
+  // Movements glide only once the tour is on screen (the first placement is immediate).
+  const [live, setLive] = useState(false);
+  useEffect(() => { if (!tour) { setLive(false); return; } const r = requestAnimationFrame(() => requestAnimationFrame(() => setLive(true))); return () => cancelAnimationFrame(r); }, [tour]);
   const [cardH, setCardH] = useState(240);
   useLayoutEffect(() => { const h = card.current?.offsetHeight; if (h && Math.abs(h - cardH) > 2) setCardH(h); });
 
@@ -61,13 +64,32 @@ export default function Tutorial() {
       const rs = [...document.querySelectorAll(step.sel!)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
       if (!rs.length) { setRect(null); return; }
       const l = Math.min(...rs.map((r) => r.left)), t = Math.min(...rs.map((r) => r.top));
-      setRect(new DOMRect(l, t, Math.max(...rs.map((r) => r.right)) - l, Math.max(...rs.map((r) => r.bottom)) - t));
+      const w = Math.max(...rs.map((r) => r.right)) - l, h = Math.max(...rs.map((r) => r.bottom)) - t;
+      // Only a real change re-renders (the CSS transition then glides to the new place).
+      setRect((o) => (o && Math.abs(o.left - l) < 0.5 && Math.abs(o.top - t) < 0.5 && Math.abs(o.width - w) < 0.5 && Math.abs(o.height - h) < 0.5 ? o : new DOMRect(l, t, w, h)));
     };
     find();
-    const t = setInterval(find, 400);
+    // Check again now and then (a panel still opening, the page scrolled); no work during the glide itself.
+    const t = setInterval(find, 500);
     addEventListener('resize', find);
     return () => { clearInterval(t); removeEventListener('resize', find); };
   }, [step]);
+
+  // The hole glides from where it was (FLIP): it takes its new size at once and a transform-only animation,
+  // done by the graphics card, brings it there from the old place and size. Nothing is repainted per frame.
+  const holeEl = useRef<HTMLDivElement>(null);
+  const prevHole = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
+  const holeNow = rect ? { x: rect.left - 8, y: rect.top - 8, w: rect.width + 16, h: rect.height + 16 } : { x: innerWidth / 2, y: innerHeight / 2, w: 1, h: 1 };
+  useLayoutEffect(() => {
+    const el = holeEl.current, o = prevHole.current, n = holeNow;
+    prevHole.current = n;
+    if (!el || !o || !live || (o.x === n.x && o.y === n.y && o.w === n.w && o.h === n.h)) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([
+      { transform: `translate3d(${o.x}px, ${o.y}px, 0) scale(${Math.max(o.w, 1) / Math.max(n.w, 1)}, ${Math.max(o.h, 1) / Math.max(n.h, 1)})` },
+      { transform: `translate3d(${n.x}px, ${n.y}px, 0)` },
+    ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  }, [holeNow.x, holeNow.y, holeNow.w, holeNow.h, live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!tour || !step) return null;
   const finish = () => { try { localStorage.setItem(tour.key, '1'); } catch { /* ignore */ } setTour(null); };
@@ -79,15 +101,17 @@ export default function Tutorial() {
   };
   // The card goes below the highlighted thing, or above it, or beside it (a tall pen case at the edge),
   // and always stays inside the screen.
-  const pad = 8;
-  const cardStyle: React.CSSProperties = rect ? place(rect, cardH) : { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
+  // Positions are set with transform only, so the movement runs on the graphics card (smooth, no relayout).
+  const at = rect ? place(rect, cardH) : { top: Math.max(12, (innerHeight - cardH) / 2), left: Math.max(12, (innerWidth - Math.min(360, innerWidth - 24)) / 2) };
+  const cardStyle: React.CSSProperties = { transform: `translate3d(${Math.round(at.left)}px, ${Math.round(at.top)}px, 0)` };
+  // Without a target the hole shrinks to the middle of the screen, so the whole screen is dimmed.
+  const hole = holeNow;
 
   return (
-    <div className="tour" role="dialog" aria-modal="true" aria-label={step.title}>
-      {rect ? (
-        <div className="tour-hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad }} />
-      ) : <div className="tour-dim" />}
+    <div className={live ? 'tour live' : 'tour'} role="dialog" aria-modal="true" aria-label={step.title}>
+      <div ref={holeEl} className={rect ? 'tour-hole' : 'tour-hole none'} style={{ transform: `translate3d(${hole.x}px, ${hole.y}px, 0)`, width: hole.w, height: hole.h }} />
       <div ref={card} className="tour-card" style={cardStyle}>
+        <div key={i} className="tour-in">
         <p className="tour-step">{$t("{0} di {1}", [i + 1, tour.steps.length])}</p>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
@@ -105,12 +129,13 @@ export default function Tutorial() {
             <button className="btn primary" onClick={() => (last ? finish() : setI(i + 1))}>{last ? $t("Fine") : $t("Avanti")}</button>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
 }
 
-function place(r: DOMRect, h: number): React.CSSProperties {
+function place(r: DOMRect, h: number): { top: number; left: number } {
   const W = Math.min(360, innerWidth - 24), gap = 14, m = 12;
   const cx = (x: number) => Math.max(m, Math.min(innerWidth - W - m, x));
   const cy = (y: number) => Math.max(m, Math.min(innerHeight - h - m, y));
