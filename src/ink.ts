@@ -538,15 +538,25 @@ export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] 
     const k = Math.ceil(d / step);
     for (let j = 1; j <= k; j++) { const t = j / k; pts.push(ax + (bx - ax) * t, ay + (by - ay) * t, ap + (bp - ap) * t); }
   }
+  // What is left is plain writing: a piece of a shape must not keep the shape (it would be drawn whole again),
+  // and crumbs shorter than the line is thick are dropped (they looked like stray marks and caught the lasso).
+  const { shape: _shape, fill: _fill, ...plain } = s as Stroke & { fill?: unknown };
+  const minLen = Math.max(1.5, s.size * 1.2);
   const pieces: Stroke[] = [];
   let cur: number[] = [];
+  const flush = () => {
+    if (cur.length >= 6) {
+      let len = 0;
+      for (let i = 3; i < cur.length; i += 3) len += Math.hypot(cur[i] - cur[i - 3], cur[i + 1] - cur[i - 2]);
+      if (len >= minLen) pieces.push({ ...plain, pts: cur } as Stroke);
+    }
+    cur = [];
+  };
   for (let i = 0; i < pts.length; i += 3) {
-    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) {
-      if (cur.length >= 6) pieces.push({ ...s, pts: cur });
-      cur = [];
-    } else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
+    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) flush();
+    else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
   }
-  if (cur.length >= 6) pieces.push({ ...s, pts: cur });
+  flush();
   return pieces;
 }
 

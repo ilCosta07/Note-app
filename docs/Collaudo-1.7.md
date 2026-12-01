@@ -5,8 +5,8 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 ## Gravi
 - [x] Crash: disegnando una specie di spirale a mano e tenendo ferma la penna (per farla diventare forma). Capire perché e correggere; aggiungere la forma "spirale".
 - [ ] Il PDF importato viene modificato/riorganizzato (testi e immagini sovrapposti): deve restare identico all'originale.
-- [ ] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
-- [ ] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
+- [x] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
+- [x] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
 - [ ] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android).
 - [ ] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note.
 
