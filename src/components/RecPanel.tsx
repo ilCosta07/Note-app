@@ -10,6 +10,7 @@ import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resum
 import { getFile } from '../files';
 import { ask, notify, confirmAsk, toast } from '../dialogs';
 import { $t } from '../i18n';
+import { useLiveText } from '../livestt';
 
 export function RecBar() {
   const r = useRecorder();
@@ -29,7 +30,22 @@ export function RecBar() {
         : <button className="icon" onClick={resumeRecording} aria-label={$t("Riprendi")} title={$t("Riprendi")}><Mic size={18} /></button>}
       {r.state === 'recording' && <button className="icon rec-mark" onClick={() => { const t = addMark(); if (t != null) toast($t("Segnalibro a {0}", [fmtTime(t)])); }} aria-label={$t("Segna questo momento")} title={$t("Segna questo momento (lo ritrovi nel lettore)")}><BookmarkPlus size={17} />{rec.marks.length > 0 && <small>{rec.marks.length}</small>}</button>}
       <button className="icon" onClick={() => void stopAndSave()} aria-label={$t("Ferma e salva")} title={$t("Ferma e salva")}><Square size={16} /></button>
+      <LiveLine />
     </div>
+  );
+}
+
+/** The live transcription under the recording bar: the last thing said (tap for more lines). */
+function LiveLine() {
+  const live = useLiveText();
+  const [open, setOpen] = useState(false);
+  if (!live.on) return null;
+  const segs = live.segs;
+  const shown = open ? segs.slice(-8) : segs.slice(-1);
+  return (
+    <button className={open ? 'rec-live open' : 'rec-live'} onClick={() => setOpen(!open)} aria-expanded={open} title={$t("Trascrizione dal vivo (tocca per vederne di più)")}>
+      {segs.length ? shown.map((s, i) => <span key={i}>{s.text}</span>) : <span className="muted">{live.working ? $t("Trascrivo…") : $t("Il testo compare qui mentre parli")}</span>}
+    </button>
   );
 }
 

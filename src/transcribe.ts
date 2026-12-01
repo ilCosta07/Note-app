@@ -152,7 +152,7 @@ async function deliver(job: Job, done: boolean) {
   if (!n) return;
   const o = await openNote(n);
   let found = false;
-  for (const b of o.blocks) if (b.type === 'ink') b.audio = (b.audio ?? []).map((r) => (r.id === job.recId ? (found = true, { ...r, transcript: job.segs }) : r));
+  for (const b of o.blocks) if (b.type === 'ink') b.audio = (b.audio ?? []).map((r) => (r.id === job.recId ? (found = true, { ...r, transcript: job.segs, liveText: false }) : r));
   if (found) await saveNote(o);
 }
 
@@ -170,7 +170,51 @@ export async function cancelTranscription(recId?: string) {
   else if (engine === 'desktop') await desk!.cancel().catch(() => {});
 }
 
+/** A live (during recording) piece being transcribed: the long transcription waits for it to finish. */
+export const liveWork = { pending: null as Promise<unknown> | null };
+
+/**
+ * A short piece of sound (16 kHz mono WAV) to text, with the fastest model on the device ('base' when it is
+ * there): used for the live transcription while recording. Times are in ms from the start of the piece.
+ */
+export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
+  const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
+  if (mock) return [{ t0: 0, t1: Math.round((wav.length - 44) / 32), text: mock(wav.length) }];
+  if (!engine || current) return [];
+  const list = await listModels();
+  const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
+  const model = ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
+  if (!model) return [];
+  const id = `l${Date.now()}`;
+  const out: Segment[] = [];
+  const hs: (() => void)[] = [];
+  try {
+    if (engine === 'android') {
+      hs.push(await Native.addListener('segments', (e) => { if (e.id === id) out.push(...e.segs); }).then((h) => () => void h.remove()));
+      const name = `live.wav`;
+      await Native.upload({ name, data: await b64(new Blob([wav], { type: 'audio/wav' })), append: false });
+      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords() });
+    } else {
+      hs.push(desk!.onEvent((d) => { if (d.id === id && d.type === 'segments' && d.segs) out.push(...d.segs); }));
+      await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords() });
+    }
+  } finally { hs.forEach((f) => f()); }
+  return clean(out);
+}
+
+/** 16 kHz mono samples (-1..1) as a WAV file. */
+export function wav16k(pcm: Float32Array): Uint8Array {
+  const n = pcm.length, out = new Uint8Array(44 + n * 2), v = new DataView(out.buffer);
+  const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) out[o + i] = s.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true);
+  v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767))), true);
+  return out;
+}
+
 async function next() {
+  if (liveWork.pending) await liveWork.pending.catch(() => {});
   const q = queue.shift();
   if (!q) { current = null; tell(); return; }
   const job: Job = { recId: q.recId, noteId: q.noteId, phase: 'upload', p: 0, segs: [] };

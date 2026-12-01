@@ -34,6 +34,7 @@
 
 **PDF, registrazioni, note**
 - PDF identici all’originale anche senza caratteri incorporati; Android: aprendo un PDF da un’altra app, Note va subito in primo piano.
+- **Trascrizione dal vivo** mentre registri, sotto la barra; alla fine la sostituisce quella precisa.
 - Registrazioni con **Segna** (segnalibri), nome alla registrazione, indice della nota, **note per data** (calendario).
 
 **IA tutta sul dispositivo**

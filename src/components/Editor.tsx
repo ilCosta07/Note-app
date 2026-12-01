@@ -95,10 +95,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   // Text of a recording arriving from the transcriber: it goes into this note if it is open.
   useEffect(() => {
     const f = (e: Event) => {
-      const d = (e as CustomEvent<{ noteId: string; recId: string; segs: Segment[]; handled: boolean }>).detail;
+      const d = (e as CustomEvent<{ noteId: string; recId: string; segs: Segment[]; handled: boolean; done: boolean }>).detail;
       if (d.noteId !== id) return;
       d.handled = true;
-      update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === d.recId) ? b : { ...b, audio: b.audio.map((r) => (r.id === d.recId ? { ...r, transcript: d.segs } : r)) })) }));
+      // The precise text replaces the live one as it arrives; the rest of the live text stays until then.
+      const merged = (r: { transcript?: Segment[]; liveText?: boolean }) => {
+        if (!r.liveText || d.done) return d.segs;
+        const upTo = d.segs.length ? d.segs[d.segs.length - 1].t1 : 0;
+        return [...d.segs, ...(r.transcript ?? []).filter((x) => x.t0 >= upTo)];
+      };
+      update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === d.recId) ? b : { ...b, audio: b.audio.map((r) => (r.id === d.recId ? { ...r, transcript: merged(r), liveText: r.liveText && !d.done } : r)) })) }));
     };
     addEventListener('transcript', f);
     return () => removeEventListener('transcript', f);
