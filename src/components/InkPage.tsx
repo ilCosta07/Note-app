@@ -1314,12 +1314,38 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
 
   /** The figure or line under a point (of the layer being written on), to adjust it again. */
   const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
+  /**
+   * A closed figure (polygon or ellipse) the point is inside of. With the pen (onlyFree) only a figure that is
+   * filled or has nothing written inside: a tap inside a box full of notes stays a dot.
+   */
+  const shapeInside = (x: number, y: number, onlyFree = false) => {
+    const pg = props.current.page;
+    const inside = (s: Stroke) => {
+      const sh = s.shape!;
+      if (sh.kind === 'ellipse') {
+        const [[x0, y0], [x1, y1]] = sh.v, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2, r = -(sh.rot ?? 0);
+        const dx = (x - cx) * Math.cos(r) - (y - cy) * Math.sin(r), dy = (x - cx) * Math.sin(r) + (y - cy) * Math.cos(r);
+        return rx > 0 && ry > 0 && (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
+      }
+      const v = sh.v;
+      if (sh.kind !== 'polygon' || v.length < 4 || v[0][0] !== v[v.length - 1][0] || v[0][1] !== v[v.length - 1][1]) return false;
+      let c = false;
+      for (let i = 0, j = v.length - 2; i < v.length - 1; j = i++) if ((v[i][1] > y) !== (v[j][1] > y) && x < ((v[j][0] - v[i][0]) * (y - v[i][1])) / (v[j][1] - v[i][1]) + v[i][0]) c = !c;
+      return c;
+    };
+    return [...pg.strokes].reverse().find((s) => {
+      if (!s.shape || !mineLayer(s) || !inside(s)) return false;
+      if (!onlyFree || s.fill) return true;
+      const b = strokeBox(s);
+      return !pg.strokes.some((o) => o !== s && !o.shape && (() => { const q = strokeBox(o); return q[0] > b[0] && q[2] < b[2] && q[1] > b[1] && q[3] < b[3]; })());
+    });
+  };
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const ft = fingerTap.current;
     if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -1332,8 +1358,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       clearLive();
       const [[sx0, sy0], [sx1, sy1]] = a.poly!;
       if (Math.hypot(sx1 - sx0, sy1 - sy0) < 6 / props.current.scale) {
-        const hit = shapeAt(sx0, sy0);
-        if (hit) { setShapeEdit(hit); return; } // tapping a figure opens it again instead of adding one
+        const hit = shapeAt(sx0, sy0) ?? shapeInside(sx0, sy0);
+        if (hit) { setShapeEdit(hit); return; } // tapping a figure (or inside it) opens it again instead of adding one
+        // A tap on empty paper: no figure of size zero (it would be invisible and hard to find).
+        setShapeEdit(null); render(); return;
       }
       const add = shapeStrokes(a.poly!, true);
       const pg0 = props.current.page;
@@ -1355,7 +1383,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const p = a.stroke.pts;
       let ext = 0; for (let i = 3; i < p.length; i += 3) ext = Math.max(ext, Math.hypot(p[i] - p[0], p[i + 1] - p[1]));
       if (ext < 4 / props.current.scale && performance.now() - (a.t0 ?? 0) < 400) {
-        const hit = shapeAt(p[0], p[1]);
+        const hit = shapeAt(p[0], p[1]) ?? shapeInside(p[0], p[1], true);
         // (Not the dotted line being drawn: a tap next to it is its next dot.)
         if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
       }

@@ -208,6 +208,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const [arcs, setArcs] = useShapePref('arcs');
   const [horizon, setHorizon] = useShapePref('horizon');
   const [measures, setMeasures] = useShapePref('measures');
+  const [angles, setAngles] = useShapePref('angles');
   // The options bar stays inside the page even when the shape is near an edge.
   const toolsRef = useRef<HTMLDivElement>(null);
   const [toolsNudge, setToolsNudge] = useState(0);
@@ -364,10 +365,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; setDragging(true); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
       {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
-      {measures && closed && !turn && handles.map((p, i) => (
+      {angles && closed && !turn && handles.map((p, i) => (
         <button key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }} disabled={!!sh.lock} onClick={() => void setAngle(i)} title={sh.lock ? '' : $t("Scrivi l’ampiezza esatta")}>{vertexAngle(sh.v, i).toFixed(0)}°</button>
       ))}
-      {measures && sh.kind === 'line' && sh.v.length === 2 && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
+      {angles && sh.kind === 'line' && sh.v.length === 2 && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
       {measures && !isEllipse && !(sh.kind === 'line' && sh.v.length > 2) && sh.v.slice(0, -1).map((p, i) => {
         const q = sh.v[i + 1];
         return <button key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }} onClick={() => void setLength(i)} title={$t("Scrivi la lunghezza esatta")}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</button>;
@@ -394,7 +395,8 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
           </span>
         )}
         {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}
-        <button className={measures ? 'on' : ''} aria-pressed={measures} onClick={() => setMeasures(!measures)} title={$t("Mostra lunghezze dei lati e ampiezze degli angoli")}>{$t("Misure")}</button>
+        <button className={measures ? 'on' : ''} aria-pressed={measures} onClick={() => setMeasures(!measures)} title={$t("Mostra le lunghezze dei lati (toccane una per scriverla esatta)")}>{$t("Lati")}</button>
+        {!isEllipse && <button className={angles ? 'on' : ''} aria-pressed={angles} onClick={() => setAngles(!angles)} title={$t("Mostra le ampiezze degli angoli (toccane una per scriverla esatta)")}>{$t("Angoli")}</button>}
         <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
         <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando, un lato qualsiasi si aggancia all’orizzontale o alla verticale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
         {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}
