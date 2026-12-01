@@ -45,6 +45,8 @@ const Gemma = {
 type Mock = (o: { system: string; prompt: string; image?: string }) => string | Promise<string>;
 const mock = (): Mock | undefined => (import.meta.env.MODE === 'test' ? (globalThis as { __gemmaMock?: Mock }).__gemmaMock : undefined);
 
+/** Gemma can run here (Android or PC app; test builds with the stand-in). */
+export const gemmaAvailable = () => gemmaOnDevice || !!mock();
 export async function gemmaStatus(): Promise<GemmaStatus | null> {
   if (mock()) return { state: 'ready' } as GemmaStatus;
   if (!gemmaOnDevice) return null;

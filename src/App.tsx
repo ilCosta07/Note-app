@@ -4,6 +4,7 @@ import { hasPin } from './settings';
 import { onSecureChange, isUnlocked } from './secure';
 import LockScreen from './components/LockScreen';
 import { quoteOfTheDay } from './quotes';
+const AssistPanel = lazy(() => import('./components/AssistPanel'));
 import NoteList from './components/NoteList';
 import Editor from './components/Editor';
 import SettingsView from './components/SettingsView';
@@ -191,7 +192,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <>{screen()}<RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
+  return <>{screen()}<RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /><Suspense fallback={null}><AssistPanel /></Suspense></>;
 
   function screen() {
 

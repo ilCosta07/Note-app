@@ -5,7 +5,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , MessageCircleQuestion } from 'lucide-react';
+import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
 import NotePreview from './NotePreview';
@@ -199,6 +200,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <>
             <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>{$t("Note")}</span>
             <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => onSearch(e.target.value)} />
+            {gemmaAvailable() && <button className="icon" onClick={() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }))} aria-label={$t("Chiedi alle tue note")} title={$t("Chiedi alle tue note (risponde l’intelligenza artificiale sul dispositivo, citando nota, pagina e minuto)")}><MessageCircleQuestion size={20} /></button>}
             {config?.access.visible && <button className="icon" onClick={openSecure} aria-label={$t("Cartella sicura")} title={$t("Cartella sicura")}><ShieldCheck size={20} /></button>}
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />

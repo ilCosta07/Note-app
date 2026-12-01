@@ -15,7 +15,8 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -680,6 +681,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
             {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
+            {gemmaAvailable() && <>
+              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
+                else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
+              <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
+              <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
+            </>}
             {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
             {!(currentInk && !side) && <button onClick={() => { setPanel('none'); setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>}

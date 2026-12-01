@@ -52,10 +52,10 @@ Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
 - Raggruppare meglio gli strumenti di scrittura (oggi «Altro» ne contiene uno solo).
 
 ## Dalle proposte (decise il 1° dicembre)
-- [ ] 3 **Chiedi alle tue note**: domanda → risposta di Gemma con nota, pagina e minuto citati.
-- [ ] 2 **Quiz da una nota** o da una lezione (oltre che dai mazzi).
-- [ ] 4 **Riassunto e “Spiega la selezione”** per qualsiasi pagina o selezione.
-- [ ] 6 **Traduci la selezione** (scrittura, testo, PDF), sul dispositivo.
+- [x] 3 **Chiedi alle tue note**: domanda → risposta di Gemma con nota, pagina e minuto citati.
+- [x] 2 **Quiz da una nota** o da una lezione (oltre che dai mazzi).
+- [x] 4 **Riassunto e “Spiega la selezione”** per qualsiasi pagina o selezione.
+- [x] 6 **Traduci la selezione** (scrittura, testo, PDF), sul dispositivo.
 - [ ] 11 **Reflow della scrittura** (a scelta).
 - [x] 12 **Togli il contorno, tieni il riempimento** delle forme.
 - [x] 13 **Porta avanti / Porta dietro** per oggetti e scrittura.

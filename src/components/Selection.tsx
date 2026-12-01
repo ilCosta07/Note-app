@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -49,6 +49,8 @@ interface SelProps {
   onWords?: () => void;
   /** Make a flashcard from the selection. */
   onCard?: () => void;
+  /** Summary, explanation or translation of the selection with Gemma. */
+  onAssist?: (mode: 'riassunto' | 'spiega' | 'traduci') => void;
   /** Put the selection above everything else on the page, or below. */
   onOrder?: (to: 'front' | 'back') => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
@@ -57,10 +59,11 @@ interface SelProps {
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
+  const [aiMenu, setAiMenu] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
   // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
@@ -160,12 +163,20 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {onCard && <button onClick={onCard} title={$t("Flashcard")} aria-label={$t("Fai una flashcard")}><GraduationCap size={17} /></button>}
           {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
+          {onAssist && <button onClick={() => setAiMenu(!aiMenu)} title={$t("Intelligenza artificiale: riassunto, spiegazione, traduzione")} aria-label={$t("Intelligenza artificiale")} aria-expanded={aiMenu}><Sparkles size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
           {onOrder && <button onClick={() => onOrder('front')} title={$t("Porta avanti (sopra al resto)")} aria-label={$t("Porta avanti")}><BringToFront size={17} /></button>}
           {onOrder && <button onClick={() => onOrder('back')} title={$t("Porta dietro (sotto al resto)")} aria-label={$t("Porta dietro")}><SendToBack size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
           <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
+          {aiMenu && onAssist && (
+            <div className="sel-colors link-menu">
+              <button onClick={() => { setAiMenu(false); onAssist('riassunto'); }}>{$t("Riassumi")}</button>
+              <button onClick={() => { setAiMenu(false); onAssist('spiega'); }}>{$t("Spiegami")}</button>
+              <button onClick={() => { setAiMenu(false); onAssist('traduci'); }}>{$t("Traduci")}</button>
+            </div>
+          )}
           {linkMenu && onLink && (
             <div className="sel-colors link-menu">
               <button onClick={() => { onLink(false); setLinkMenu(false); }}>{$t("Copia collegamento a questa parte")}</button>

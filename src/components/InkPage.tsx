@@ -1313,6 +1313,19 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
 
   /** The figure or line under a point (of the layer being written on), to adjust it again. */
+  /** Everything readable in a selection: handwriting (recognised), PDF text under it, sticky notes, pictures (OCR). */
+  const selectionText = async (sl: { strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } }) => {
+    const b = sl.area ?? boxOf(sl.strokes, sl.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+    const parts: string[] = [];
+    if (sl.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sl.strokes));
+    const pg = props.current.page;
+    if (pg.bg && b) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, b));
+    for (const it of sl.items) {
+      if (it.type === 'sticky' || it.type === 'link') { if (it.text) parts.push(it.text); continue; }
+      if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
+    }
+    return parts.filter(Boolean).join('\n').trim();
+  };
   const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
   /**
    * A closed figure (polygon or ellipse) the point is inside of. With the pen (onlyFree) only a figure that is
@@ -1526,19 +1539,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             newCardFrom({ kind: 'basic', back: text, imagePng, backInk: sel.strokes.map((s) => ({ ...s, pts: [...s.pts] })),
               src: linkInfo ? { note: linkInfo.note, page: linkInfo.page, x: b?.x0, y: b?.y0, label: linkInfo.label } : undefined });
           }}
+          onAssist={async (mode) => {
+            // The text of the selection (handwriting read, PDF text, notes, pictures) for Gemma.
+            toast($t("Leggo la selezione…"));
+            let text = '';
+            try { text = await selectionText(sel); } catch { /* none */ }
+            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Scrittura intelligente).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
+            dispatchEvent(new CustomEvent('ai-assist', { detail: { mode, text, note: linkRef.current?.note } }));
+          }}
           onText={async () => {
-            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setTextRes({ busy: true, text: '' });
             try {
-              const parts: string[] = [];
-              if (sel.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sel.strokes));
-              const pg = props.current.page;
-              if (pg.bg && b) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, b));
-              for (const it of sel.items) {
-                if (it.type === 'sticky' || it.type === 'link') { if (it.text) parts.push(it.text); continue; }
-                if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
-              }
-              const found = parts.filter(Boolean).join('\n').trim();
+              const found = await selectionText(sel);
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
