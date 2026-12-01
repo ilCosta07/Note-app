@@ -1,9 +1,49 @@
 # Proposte per le prossime versioni (dopo la 1.7)
 
 Ricerca fatta il 30 novembre 2026 su GoodNotes, Notability, Samsung Notes, MyScript Notes (ex Nebo), OneNote, Noteshelf, Apple Notes, Flexcil, StarNote e Penly, sulle bacheche di richieste degli utenti (soprattutto quella pubblica di GoodNotes) e su recensioni e analisi di usabilità.
-**Niente di questo è stato ancora creato**: scegli tu cosa fare e in che ordine.
+**Scelte del 1° dicembre 2026**: vedi la sezione “Decisioni” qui sotto.
 
 Legenda: ⭐ = consigliata, (A) = solo Android, (PC) = solo computer. Lo sforzo è indicativo: piccolo / medio / grande.
+
+## Decisioni (1° dicembre 2026)
+
+Regola generale: **ogni novità si può attivare o disattivare** e **tutto ciò che l’app trasforma si può riportare com’era** (scrittura allineata o riscritta, forme, linee tratteggiate, tabelle, elenchi, calcoli, parole corrette, traduzioni…).
+
+| N. | Funzione | Scelta |
+|---|---|---|
+| 1–4, 6, 8 | Flashcard, quiz, chiedi alle note, riassunto/spiega, traduci, incolla come scrittura | **Sì** (flashcard e quiz partono da come funziona Flashback, vedi sotto) |
+| 5 | Titoli ed elenchi automatici | Da spiegare meglio, in attesa |
+| 7 | Correttore mentre scrivi | **Sì, ma** segna solo la parola scritta male (sottolineata), **senza** proporre subito la correzione: la proposta compare quando la tocchi |
+| 9 | Calcoli “vivi” | **Sì, solo per i calcoli semplici** (si risolvono in un passaggio). Per gli altri compare da solo il tasto **Risolvi**, senza lazo. La scelta “passo per passo” o “risultato subito” è visibile al primo sguardo, appena finisci di scrivere. Il risultato, subito o alla fine dei passaggi, è **scritto con la tua grafia** |
+| 10 | Gesti per lo spazio | Da spiegare meglio, in attesa |
+| 11 | Reflow della scrittura | **Sì, a scelta** (impostazione) |
+| 12–15 | Contorno/riempimento, sopra/sotto, vista 2–4 pagine, lavagna | **Sì** |
+| 16 | Nomi e segnalibri delle registrazioni | **Sì** |
+| 17 | Trascrizione dal vivo | **Sì**: doveva già esserci, va fatta |
+| 18–20 | Orario delle lezioni, indice, note per giorno/settimana/mese | **Sì** |
+| 21 | Sezioni richiudibili | Da spiegare meglio, in attesa |
+| 22 | Widget | **Sì**, con più dimensioni e più funzioni |
+| 23 | Cartelle condivise | **Più avanti** (ricordato) |
+| Sez. 3 | Migliorare quello che c’è | **Tutto**, con “Torna com’era” ovunque |
+| Sez. 4 | Aspetto e facilità d’uso | **Tutto, ogni cosa a scelta**: es. le opzioni di penna e selezione nel pannello in basso **oppure** vicino alla mano libera. **Accessibilità** completamente personalizzabile (dimensione del testo, dell’interfaccia, contrasto, spaziature), con testi e pannelli che si adattano senza uscire dai bordi né sovrapporsi |
+| Ordine | | Come proposto: 1.8 studio, 1.9 IA, poi il resto |
+
+Correzioni segnalate sulla 1.7 (già fatte il 1° dicembre): riquadro del tutorial che usciva dallo schermo, evidenziazione di gomma, lazo e forme insieme, ricerca degli strumenti come vero campo nella barra, passo del tutorial che invita a scaricare l’IA.
+
+### Studio con flashcard e quiz, partendo da Flashback
+
+Cosa fa Flashback (flashback.study), dalle recensioni (il sito non è raggiungibile da qui, quindi alcuni dettagli vanno verificati con la tua amica): trasforma materiale di studio (note, PDF, video di YouTube, pagine di Notion) in **flashcard** e **quiz** a scelta multipla e a risposta aperta con **correzione immediata**; ha una **chat di studio** che ti fa ripetere i concetti con parole tue (richiamo attivo); esporta le carte in Anki. Le recensioni dicono che funziona meglio come ciclo “genera → interrogati → chiedi alla chat solo se sei bloccato”, e che le parti oltre a flashcard e quiz sono meno curate. È a pagamento oltre un piccolo limite mensile.
+
+Come lo farei qui, migliorandolo:
+- **Da tutto quello che hai nell’app**: pagine scritte a mano (con il riconoscimento), testo, PDF, foto, **lezioni registrate e trascritte**; anche solo una parte scelta col lazo.
+- **Carte di più tipi**: domanda/risposta, completa la frase (parole nascoste), **immagine con parti coperte** (es. una figura di anatomia o un grafico dalla pagina), formula. Le carte create a mano si scrivono anche **con la penna**.
+- **Ogni carta rimanda alla fonte**: tocchi e vai alla pagina, al punto del PDF o al minuto della registrazione in cui se ne parla.
+- **Ripasso con ripetizione spaziata FSRS** (quello di Anki oggi), con **data dell’esame**: il piano si distribuisce da solo fino a quel giorno.
+- **Quiz**: scelta multipla, vero/falso, risposta aperta **anche scritta a mano**, corretta da Gemma con spiegazione dell’errore e rimando alla fonte. Le domande sbagliate tornano più spesso.
+- **Interrogazione a voce**: l’app fa la domanda, rispondi parlando, Whisper trascrive e Gemma valuta (come un’interrogazione vera).
+- **Chat di studio** che risponde **solo da quello che hai nelle note**, citando dove.
+- **Statistiche semplici**: carte da ripassare oggi, argomenti deboli, serie di giorni; tutto disattivabile.
+- **Sul dispositivo e gratis**: niente limiti mensili né invio dei tuoi appunti a un server. Importa ed esporta Anki e CSV.
 
 ---
 
@@ -102,4 +142,4 @@ Cosa dicono le analisi di usabilità (Notability, GoodNotes, Noteshelf, uno stud
 - OneNote: [Copilot e scrittura a mano](https://techcommunity.microsoft.com/blog/microsoft365insiderblog/onenote-copilot-now-supports-inked-notes/4226693), [nuovo Copilot (MC1559641)](https://mc.merill.net/message/MC1559641)
 - Noteshelf: [Noteshelf AI](https://medium.com/noteshelf/introducing-noteshelf-ai-beta-b629dea9964b), [barra personalizzabile](https://medium.com/noteshelf/take-focused-notes-anywhere-5a67359ab571), [App Store](https://apps.apple.com/app/id6458735203)
 - Apple: [scrittura a mano in Note](https://support.apple.com/en-ae/121259), [Smart Script (MacStories)](https://www.macstories.net/stories/ipados-18s-smart-script-a-promising-start-but-dont-toss-your-keyboard-out-yet/)
-- Altre: [StarNote](https://apps.apple.com/us/app/starnote-handwriting-pdf/id6751570915), [Penly](https://www.itechguides.com/products/penly/), [Flexcil](https://apps.apple.com/app/id1531466462), [StudyDeck (FSRS)](https://apps.apple.com/us/app/studydeck-ai-flashcards/id6760428575), [modalità tablet di Xournal++](https://www.omgubuntu.co.uk/2026/03/xournalpp-tablet-mode-ui/amp), [studio Georgia Tech sulle barre](https://capopsicle.github.io/report.pdf), [problemi della scrittura su Android (OneNote)](https://www.wps.com/office-quick-solution/others/fix-onenote-for-android-handwriting-lag-and-unsmooth-pen-input/)
+- Altre: [StarNote](https://apps.apple.com/us/app/starnote-handwriting-pdf/id6751570915), [Penly](https://www.itechguides.com/products/penly/), [Flexcil](https://apps.apple.com/app/id1531466462), [Flashback su There’s An AI For That](https://theresanaiforthat.com/ai/flashback-study/), [recensione di Flashback (JustLearn)](https://justlearn.com/ai-tools/flashback/), [Flashback, recensione Automateed](https://automateed.com/flashback-study-review), [StudyDeck (FSRS)](https://apps.apple.com/us/app/studydeck-ai-flashcards/id6760428575), [modalità tablet di Xournal++](https://www.omgubuntu.co.uk/2026/03/xournalpp-tablet-mode-ui/amp), [studio Georgia Tech sulle barre](https://capopsicle.github.io/report.pdf), [problemi della scrittura su Android (OneNote)](https://www.wps.com/office-quick-solution/others/fix-onenote-for-android-handwriting-lag-and-unsmooth-pen-input/)
