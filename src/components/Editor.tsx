@@ -49,6 +49,15 @@ export interface EditorPaneProps {
 }
 
 
+/** On Android the S Pen also produces touch events: those are the pen, not fingers. */
+const isStylus = (t: Touch) => (t as Touch & { touchType?: string }).touchType === 'stylus';
+/** When the pen last touched or hovered (any pane): the hand resting while writing must not move the page. */
+let lastPenAt = -1e9;
+if (typeof window !== 'undefined') {
+  const mark = (e: PointerEvent) => { if (e.pointerType === 'pen') lastPenAt = performance.now(); };
+  addEventListener('pointerdown', mark, true); addEventListener('pointermove', mark, true);
+}
+
 /** Where each open note was left (zoom and scroll), so going back to its tab shows the same place at once. */
 const placeOf = new Map<string, { zoom: number; top: number; left: number }>();
 
@@ -339,7 +348,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       for (const t of Array.from(e.touches)) if (big(t)) palm = true;
       // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
       // one large contact, or one finger right after the pen was used, does not move the page.
-      if (e.touches.length === 1 && e.cancelable && (palm || performance.now() - lastPen < 700)) e.preventDefault();
+      const pen = Array.from(e.touches).some(isStylus);
+      if (e.cancelable && (pen || (e.touches.length === 1 && (palm || performance.now() - lastPen < 700)))) e.preventDefault();
     };
     const onEnd = (e: TouchEvent) => {
       if (!start || e.touches.length > 0) return;
@@ -399,6 +409,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 2) return; // zoom locked: two fingers still move the page (k stays 1)
+      // The pen plus the resting hand is not a two-finger gesture; nor are two touches right after writing.
+      if (Array.from(e.touches).some(isStylus) || performance.now() - lastPenAt < 500) return;
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;

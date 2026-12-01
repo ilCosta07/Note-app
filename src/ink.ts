@@ -127,6 +127,8 @@ export interface PenTool {
   headK?: number;
   /** Cartesian axes: how many quadrants. */
   quad?: 1 | 2 | 4;
+  /** Cartesian axes: with small ticks along them (default) or plain. */
+  ticks?: boolean;
   /** Sine wave: how many waves. */
   waves?: number;
 }

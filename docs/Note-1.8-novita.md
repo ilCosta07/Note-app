@@ -18,11 +18,12 @@
 
 **Forme**
 - Spirale, linee agganciate (orizzontale, verticale, 45°), forme che seguono la penna appena create, forme anche con l’evidenziatore, ovali e frecce a mano riconosciuti meglio.
+- **Assi cartesiani** con o senza tacche (più piccole; con 1 o 2 quadranti solo all’esterno) e punta della grandezza scelta, non più legata alla lunghezza dell’asse.
 - **Punta della freccia** dal 25% al 300% con un cursore; curve più armoniose; **maniglie dell’ovale sulla figura** (larghezza e altezza separate).
 
 **Zoom, scorrimento, schermo diviso**
 - Niente immagine piccola prima dello zoom; **Adatta alla larghezza** da bordo a bordo e **Pagina intera**; lucchetto dello zoom (bloccato, due dita spostano la pagina).
-- La pagina che entra nello schermo non scivola di lato; il palmo non fa scorrere la pagina; **cursore laterale** continuo con il numero di pagina che sparisce.
+- La pagina che entra nello schermo non scivola di lato; il palmo (anche insieme alla S Pen) non fa scorrere né spostare la pagina; **cursore laterale** continuo con il numero di pagina che sparisce.
 - **Schermo diviso sopra/sotto** oltre che affiancato; si chiude trascinando la barra al bordo.
 
 **Note e file**
@@ -38,6 +39,6 @@
 **IA tutta sul dispositivo**
 - Tutti i modelli si scaricano dalla pagina dei modelli di questa app; **Gemma anche sul PC**; lettura della scrittura anche con Gemma.
 
-**Altro**: pagina **Collaudo** (Impostazioni → Aiuto), schermata **Novità** dopo l’aggiornamento, tutorial più fluido, gomma che non lascia briciole.
+**Altro**: ciò che resta **fuori dal foglio** per 30 secondi viene tolto (disattivabile, con «Torna com’era»); pagina **Collaudo** (Impostazioni → Aiuto), schermata **Novità** dopo l’aggiornamento, tutorial più fluido, gomma che non lascia briciole.
 
 Le novità sono solo in italiano: le traduzioni si faranno alla fine.
