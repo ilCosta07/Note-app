@@ -4,5 +4,7 @@
     <string name="title_activity_main">Note</string>
     <string name="package_name">it.ilcosta.note</string>
     <string name="custom_url_scheme">it.ilcosta.note</string>
-    <string name="widget_desc">Nuova nota con un tocco</string>
+    <string name="widget_desc">Nuova nota, registra o studia con un tocco</string>
+    <string name="widget_recent_desc">Le note su cui hai lavorato per ultime</string>
+    <string name="widget_todo_desc">Carte da studiare oggi e promemoria aperti</string>
 </resources>

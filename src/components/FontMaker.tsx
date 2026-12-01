@@ -1,9 +1,9 @@
 // "Il mio carattere": write every letter once between the guide lines; the app then rewrites your notes
 // neatly with your own letters (lasso → "Riscrivi in bella").
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Eraser, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, Eraser, Plus, Undo2 } from 'lucide-react';
 import { drawAll, type Stroke } from '../ink';
-import { FONT_SETS, makeGlyph, setGlyph, useFont, writeText } from '../handfont';
+import { addVariant, FONT_SETS, makeGlyph, setGlyph, useFont, writeText } from '../handfont';
 import { $t } from '../i18n';
 
 const SET_NAMES: Record<string, () => string> = { minuscole: () => $t("Minuscole"), maiuscole: () => $t("Maiuscole"), accentate: () => $t("Accentate"), numeri: () => $t("Numeri"), segni: () => $t("Segni") };
@@ -94,6 +94,9 @@ export default function FontMaker({ onClose }: { onClose: () => void }) {
             <button className="btn" onClick={() => { strokes.current.pop(); setN(n + 1); }} disabled={!strokes.current.length}><Undo2 size={16} /> {$t("Annulla tratto")}</button>
             <button className="btn" onClick={() => { strokes.current = []; setN(n + 1); }} disabled={!strokes.current.length}><Eraser size={16} /> {$t("Cancella")}</button>
             {font[ch] && <button className="btn" onClick={() => { setGlyph(ch, null); strokes.current = []; setN(n + 1); }}>{$t("Togli la lettera")}</button>}
+            {font[ch] && <button className="btn" disabled={!strokes.current.length} title={$t("La scrivi in un altro modo: l’app userà le versioni a turno")}
+              onClick={() => { const { h } = size(); const g = makeGlyph(strokes.current, h * BASE, h * XL); if (g) addVariant(ch, g); strokes.current = []; setN(n + 1); }}>
+              <Plus size={16} /> {$t("Altra versione ({0})", [1 + (font[ch].alt?.length ?? 0)])}</button>}
             <button className="btn primary" onClick={save} disabled={!strokes.current.length}><Check size={16} /> {$t("Salva")}</button>
           </div>
         </div>

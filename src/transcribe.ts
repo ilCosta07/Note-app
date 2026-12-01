@@ -120,7 +120,28 @@ async function toWav16k(blob: Blob): Promise<Uint8Array> {
 const b64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 
 // ---- jobs: one at a time, visible from anywhere (the note may be closed meanwhile) ----
-export interface Job { recId: string; noteId: string; phase: 'upload' | 'decode' | 'text' | 'done' | 'error'; p: number; segs: Segment[]; error?: string }
+export interface Job { recId: string; noteId: string; phase: 'upload' | 'decode' | 'text' | 'done' | 'error'; p: number; segs: Segment[]; error?: string; /** When the text part began (ms). */ t0?: number }
+/** About how long is left, from how fast it went so far ("circa 3 min"); null at the start. */
+export function jobEta(j: Job): string | null {
+  if (j.phase !== 'text' || !j.t0 || j.p < 0.05) return null;
+  const left = ((performance.now() - j.t0) * (1 - j.p)) / j.p / 1000;
+  return left < 60 ? $t("meno di un minuto") : $t("circa {0} min", [Math.round(left / 60)]);
+}
+// Recordings waiting to be transcribed: kept on the device, so a transcription cut short (the app closed)
+// starts again by itself the next time.
+const PENDING = 'sttPending';
+const pending = (): { recId: string; noteId: string; file: string; prompt: string }[] => { try { return JSON.parse(localStorage.getItem(PENDING) || '[]'); } catch { return []; } };
+const setPending = (l: ReturnType<typeof pending>) => { try { localStorage.setItem(PENDING, JSON.stringify(l)); } catch { /* ignore */ } };
+const dropPending = (recId: string) => setPending(pending().filter((x) => x.recId !== recId));
+/** At start-up: what was left half-done is queued again. */
+export async function resumeTranscriptions() {
+  if (!engine) return;
+  const { getFile } = await import('./files');
+  for (const x of pending()) {
+    const blob = await getFile(x.file).catch(() => null);
+    if (blob) transcribeLater({ recId: x.recId, noteId: x.noteId, blob, prompt: x.prompt, file: x.file }); else dropPending(x.recId);
+  }
+}
 let current: Job | null = null;
 const queue: { recId: string; noteId: string; blob: Blob; prompt: string }[] = [];
 const subs = new Set<() => void>();
@@ -152,13 +173,14 @@ async function deliver(job: Job, done: boolean) {
   if (!n) return;
   const o = await openNote(n);
   let found = false;
-  for (const b of o.blocks) if (b.type === 'ink') b.audio = (b.audio ?? []).map((r) => (r.id === job.recId ? (found = true, { ...r, transcript: job.segs }) : r));
+  for (const b of o.blocks) if (b.type === 'ink') b.audio = (b.audio ?? []).map((r) => (r.id === job.recId ? (found = true, { ...r, transcript: job.segs, liveText: false }) : r));
   if (found) await saveNote(o);
 }
 
-export function transcribeLater(o: { recId: string; noteId: string; blob: Blob; prompt?: string }) {
+export function transcribeLater(o: { recId: string; noteId: string; blob: Blob; prompt?: string; file?: string }) {
   if (!engine) return;
   if (current?.recId === o.recId || queue.some((q) => q.recId === o.recId)) return;
+  if (o.file && !pending().some((x) => x.recId === o.recId)) setPending([...pending(), { recId: o.recId, noteId: o.noteId, file: o.file, prompt: o.prompt ?? '' }]);
   queue.push({ ...o, prompt: o.prompt ?? '' });
   tell();
   if (!current) void next();
@@ -170,7 +192,51 @@ export async function cancelTranscription(recId?: string) {
   else if (engine === 'desktop') await desk!.cancel().catch(() => {});
 }
 
+/** A live (during recording) piece being transcribed: the long transcription waits for it to finish. */
+export const liveWork = { pending: null as Promise<unknown> | null };
+
+/**
+ * A short piece of sound (16 kHz mono WAV) to text, with the fastest model on the device ('base' when it is
+ * there): used for the live transcription while recording. Times are in ms from the start of the piece.
+ */
+export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
+  const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
+  if (mock) return [{ t0: 0, t1: Math.round((wav.length - 44) / 32), text: mock(wav.length) }];
+  if (!engine || current) return [];
+  const list = await listModels();
+  const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
+  const model = ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
+  if (!model) return [];
+  const id = `l${Date.now()}`;
+  const out: Segment[] = [];
+  const hs: (() => void)[] = [];
+  try {
+    if (engine === 'android') {
+      hs.push(await Native.addListener('segments', (e) => { if (e.id === id) out.push(...e.segs); }).then((h) => () => void h.remove()));
+      const name = `live.wav`;
+      await Native.upload({ name, data: await b64(new Blob([wav], { type: 'audio/wav' })), append: false });
+      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords() });
+    } else {
+      hs.push(desk!.onEvent((d) => { if (d.id === id && d.type === 'segments' && d.segs) out.push(...d.segs); }));
+      await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords() });
+    }
+  } finally { hs.forEach((f) => f()); }
+  return clean(out);
+}
+
+/** 16 kHz mono samples (-1..1) as a WAV file. */
+export function wav16k(pcm: Float32Array): Uint8Array {
+  const n = pcm.length, out = new Uint8Array(44 + n * 2), v = new DataView(out.buffer);
+  const str = (o: number, s: string) => { for (let i = 0; i < s.length; i++) out[o + i] = s.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true);
+  v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32767))), true);
+  return out;
+}
+
 async function next() {
+  if (liveWork.pending) await liveWork.pending.catch(() => {});
   const q = queue.shift();
   if (!q) { current = null; tell(); return; }
   const job: Job = { recId: q.recId, noteId: q.noteId, phase: 'upload', p: 0, segs: [] };
@@ -179,7 +245,7 @@ async function next() {
   const id = `t${Date.now()}`;
   const prompt = [q.prompt, getWords()].map((s) => s.trim()).filter(Boolean).join('. ');
   const add = (segs: Segment[]) => { job.segs = [...job.segs, ...clean(segs)]; tell(); void deliver(job, false); };
-  const prog = (phase: string, p: number) => { job.phase = phase === 'decode' ? 'decode' : 'text'; job.p = p; tell(); };
+  const prog = (phase: string, p: number) => { job.phase = phase === 'decode' ? 'decode' : 'text'; if (job.phase === 'text' && !job.t0) job.t0 = performance.now(); job.p = p; tell(); };
   const hs: (() => void)[] = [];
   try {
     if (engine === 'android') {
@@ -200,9 +266,11 @@ async function next() {
     }
     job.phase = 'done'; job.p = 1;
     await deliver(job, true);
+    dropPending(job.recId);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     job.phase = 'error';
+    if (msg === 'cancelled' || msg.includes('no audio')) dropPending(job.recId);
     job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
     if (job.segs.length) await deliver(job, true);
   } finally {

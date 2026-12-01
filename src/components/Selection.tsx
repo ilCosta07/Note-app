@@ -8,6 +8,7 @@ import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
+import { haptic, tip } from '../access';
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
@@ -100,6 +101,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       const aligned = horizon && Math.abs(off) < (3 * Math.PI) / 180;
       if (aligned) t.a -= off;
       let deg = (((base + t.a) * 180) / Math.PI) % 180; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
+      if (aligned && !turn?.aligned) haptic();
       setTurn({ deg: aligned ? Math.round(deg / 90) * 90 : deg, aligned });
     }
     d.t = t;

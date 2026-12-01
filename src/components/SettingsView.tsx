@@ -2,6 +2,7 @@ import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } fro
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const AiCard = lazy(() => import('./AiCard'));
+const PenTest = lazy(() => import('./PenTest'));
 const Collaudo = lazy(() => import('./Collaudo'));
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
@@ -43,6 +44,7 @@ import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
 import { getOffClean, setOffClean } from '../offsheet';
+import { getRecentsOn, setAccess, setRecentsOn, useAccess } from '../access';
 import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
@@ -73,6 +75,8 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Lingua dell’app"), keys: $t("lingua language idioma langue sprache inglese english"), section: 'aspetto', card: 'lingua' },
   { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
+  { label: $t("Accessibilità: grandezza del testo e dei pulsanti, contrasto"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti contrasto pulsanti spazio vibrazione suggerimenti pannelli lato', section: 'aspetto', card: 'accesso' },
+  { label: $t("Prova della penna: pressione, inclinazione, ritardo, mano appoggiata"), keys: 'test penna stilo pressione inclinazione ritardo latenza palmo lento', section: 'scrittura', card: 'provapenna' },
   { label: $t("Filtro luce blu"), keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
   { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
   { label: $t("Alfabeti per gli e-book"), keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
@@ -165,8 +169,8 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
             <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.8'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
-        {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /></>}
+        {section === 'aspetto' && <><LangCard /><ThemeCard /><AccessCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /><Suspense fallback={null}><PenTest /></Suspense></>}
         {(section === 'strumenti' || section === 'toolbar') && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /></>}
         {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
         {section === 'gesti' && <GestureSection />}
@@ -188,6 +192,38 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
 }
 
 // ---- Aspetto ----
+
+function AccessCard() {
+  const a = useAccess();
+  const [recents, setRec] = useState(getRecentsOn);
+  const pct = (v: number) => `${v}%`;
+  const sw = (k: 'contrast' | 'big' | 'roomy' | 'haptics' | 'tips', title: string, hint: string) => (
+    <label className="opt">
+      <span className="opt-l"><span>{title}</span><small>{hint}</small></span>
+      <input type="checkbox" className="switch" checked={a[k]} onChange={(e) => setAccess({ [k]: e.target.checked })} />
+    </label>
+  );
+  return (
+    <Card id="accesso" title={$t("Accessibilità e comodità")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
+      <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
+      <input className="slider" type="range" min={85} max={160} step={5} value={a.text} onChange={(e) => setAccess({ text: +e.target.value })} aria-label={$t("Grandezza del testo")} />
+      <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
+      <input className="slider" type="range" min={85} max={150} step={5} value={a.ui} onChange={(e) => setAccess({ ui: +e.target.value })} aria-label={$t("Grandezza dell’interfaccia")} />
+      {sw('contrast', $t("Contrasto alto"), $t("Testi, linee e bordi più marcati con qualsiasi tema"))}
+      {sw('big', $t("Pulsanti grandi"), $t("Ogni pulsante almeno 44 pixel, più facile da toccare"))}
+      {sw('roomy', $t("Più spazio"), $t("Più distanza tra righe e pulsanti nei pannelli"))}
+      <p className="small">{$t("Opzioni della penna e degli strumenti")}</p>
+      <Seg full value={a.panel} options={[{ id: 'bottom', label: $t("Pannello in basso") }, { id: 'side', label: $t("Di lato, vicino alla mano libera") }]} onChange={(v) => setAccess({ panel: v as 'bottom' | 'side' })} />
+      {sw('haptics', $t("Vibrazione leggera"), $t("Quando una forma si aggancia, una linea si allinea o il lazo si chiude (se il dispositivo vibra)"))}
+      {sw('tips', $t("Suggerimenti al momento giusto"), $t("La prima volta che usi qualcosa, un breve “Lo sapevi?”"))}
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Recenti nella pagina iniziale")}</span><small>{$t("In alto, le note su cui hai lavorato per ultime")}</small></span>
+        <input type="checkbox" className="switch" checked={recents} onChange={(e) => { setRec(e.target.checked); setRecentsOn(e.target.checked); }} />
+      </label>
+      {(a.text !== 100 || a.ui !== 100 || a.contrast || a.big || a.roomy || a.panel !== 'bottom') && <button className="text-btn" onClick={() => setAccess({ text: 100, ui: 100, contrast: false, big: false, roomy: false, panel: 'bottom' })}>{$t("Torna com’era")}</button>}
+    </Card>
+  );
+}
 
 function ThemeCard() {
   const [theme, setT] = useState<Theme>(getTheme());

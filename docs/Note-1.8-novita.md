@@ -34,10 +34,17 @@
 
 **PDF, registrazioni, note**
 - PDF identici all’originale anche senza caratteri incorporati; Android: aprendo un PDF da un’altra app, Note va subito in primo piano.
+- **Trascrizione dal vivo** mentre registri, sotto la barra; alla fine la sostituisce quella precisa.
 - Registrazioni con **Segna** (segnalibri), nome alla registrazione, indice della nota, **note per data** (calendario).
 
 **IA tutta sul dispositivo**
 - Tutti i modelli si scaricano dalla pagina dei modelli di questa app; **Gemma anche sul PC**; lettura della scrittura anche con Gemma.
+
+**Accessibilità e comodità** (Impostazioni → Aspetto): grandezza del testo e dei pulsanti, contrasto alto, pulsanti grandi, più spazio, opzioni della penna in basso o di lato, vibrazione leggera agli agganci, suggerimenti «Lo sapevi?» la prima volta.
+
+**Widget Android**: azioni rapide ridimensionabili (a mano, testo, lista, **registra subito**, **studia**; piccolo = solo «+»), **Note recenti** e **Da fare** (promemoria aperti e carte da studiare oggi), che si aggiornano da soli.
+
+**Migliorie**: «Fai il grafico» direttamente dalla tabella scritta a mano; **Prova della penna** (Impostazioni → Penna e scrittura); riassunto della lezione con i **minuti che fanno partire l’audio** e «Fai le flashcard dei concetti»; trascrizione con **tempo stimato** e che **riprende da sola** se l’app è stata chiusa; **anteprima** di Allinea e In bella; **più versioni della stessa lettera** nel tuo carattere; **modalità lettura e concentrazione** (tre dita per far tornare le barre); **Recenti** nella pagina iniziale; «Modifica la barra» in vista in Altro.
 
 **Altro**: ciò che resta **fuori dal foglio** per 30 secondi viene tolto (disattivabile, con «Torna com’era»); pagina **Collaudo** (Impostazioni → Aiuto), schermata **Novità** dopo l’aggiornamento, tutorial più fluido, gomma che non lascia briciole.
 

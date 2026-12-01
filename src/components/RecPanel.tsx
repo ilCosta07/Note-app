@@ -5,11 +5,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
-import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
+import { cancelTranscription, engine as sttEngine, jobEta, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
 import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
 import { ask, notify, confirmAsk, toast } from '../dialogs';
 import { $t } from '../i18n';
+import { useLiveText } from '../livestt';
 
 export function RecBar() {
   const r = useRecorder();
@@ -29,7 +30,22 @@ export function RecBar() {
         : <button className="icon" onClick={resumeRecording} aria-label={$t("Riprendi")} title={$t("Riprendi")}><Mic size={18} /></button>}
       {r.state === 'recording' && <button className="icon rec-mark" onClick={() => { const t = addMark(); if (t != null) toast($t("Segnalibro a {0}", [fmtTime(t)])); }} aria-label={$t("Segna questo momento")} title={$t("Segna questo momento (lo ritrovi nel lettore)")}><BookmarkPlus size={17} />{rec.marks.length > 0 && <small>{rec.marks.length}</small>}</button>}
       <button className="icon" onClick={() => void stopAndSave()} aria-label={$t("Ferma e salva")} title={$t("Ferma e salva")}><Square size={16} /></button>
+      <LiveLine />
     </div>
+  );
+}
+
+/** The live transcription under the recording bar: the last thing said (tap for more lines). */
+function LiveLine() {
+  const live = useLiveText();
+  const [open, setOpen] = useState(false);
+  if (!live.on) return null;
+  const segs = live.segs;
+  const shown = open ? segs.slice(-8) : segs.slice(-1);
+  return (
+    <button className={open ? 'rec-live open' : 'rec-live'} onClick={() => setOpen(!open)} aria-expanded={open} title={$t("Trascrizione dal vivo (tocca per vederne di più)")}>
+      {segs.length ? shown.map((s, i) => <span key={i}>{s.text}</span>) : <span className="muted">{live.working ? $t("Trascrivo…") : $t("Il testo compare qui mentre parli")}</span>}
+    </button>
   );
 }
 
@@ -120,7 +136,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     if (!live) return;
     if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
     const b = await getFile(live.file);
-    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle });
+    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle, file: live.file });
   };
   const makeSummary = async () => {
     if (!live || !segs) return;
@@ -185,7 +201,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
           {segs && <button className={`chip${showText ? ' on' : ''}`} onClick={toggleText}><FileText size={15} /> {$t("Testo")}</button>}
           {job && job.phase !== 'done' && job.phase !== 'error' && (
             <>
-              <span className="rp-job">{job.phase === 'upload' ? $t("Preparo l’audio…") : job.phase === 'decode' ? $t("Leggo l’audio… {0}%", [Math.round(job.p * 100)]) : $t("Trascrivo… {0}%", [Math.round(job.p * 100)])}</span>
+              <span className="rp-job">{job.phase === 'upload' ? $t("Preparo l’audio…") : job.phase === 'decode' ? $t("Leggo l’audio… {0}%", [Math.round(job.p * 100)]) : $t("Trascrivo… {0}%", [Math.round(job.p * 100)]) + (jobEta(job) ? ' · ' + jobEta(job) : '')}</span>
               <button className="chip" onClick={() => void cancelTranscription(live?.id)}>{$t("Interrompi")}</button>
             </>
           )}
@@ -209,7 +225,8 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       )}
       {live?.summary && showSum && (
         <div className="rp-text rp-sum">
-          <pre>{live.summary}</pre>
+          <SummaryText text={live.summary} onTime={seekText} />
+          {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><GraduationCap size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
           <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: live.summary } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
         </div>
       )}
@@ -225,4 +242,17 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       <p className="rp-hint">{$t("Tocca con il dito quello che hai scritto per sentire quel momento.")}</p>
     </div>
   );
+}
+
+/** The lesson summary with its times ("12:05", "1:02:30") as buttons that play the audio from there. */
+function SummaryText({ text, onTime }: { text: string; onTime: (ms: number) => void }) {
+  const parts = text.split(/(\b\d{1,2}:\d{2}(?::\d{2})?\b)/);
+  const ms = (t: string) => t.split(':').map(Number).reduce((a, v) => a * 60 + v, 0) * 1000;
+  return <pre>{parts.map((p, i) => (i % 2 ? <button key={i} className="sum-time" onClick={() => onTime(ms(p))} title={$t("Ascolta da qui")}>{p}</button> : p))}</pre>;
+}
+/** "**termine**: spiegazione" lines of the "Concetti e definizioni" part, as question and answer. */
+function definitions(md: string): { front: string; back: string }[] {
+  const sec = md.split(/^## /m).find((x) => /^Concetti/i.test(x));
+  if (!sec) return [];
+  return sec.split('\n').map((l) => /^\s*[-*]?\s*\*\*(.+?)\*\*\s*[:–—-]\s*(.+)$/.exec(l)).filter((m): m is RegExpExecArray => !!m).map((m) => ({ front: m[1].trim(), back: m[2].trim() }));
 }

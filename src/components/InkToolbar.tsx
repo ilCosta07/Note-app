@@ -192,7 +192,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       setMag({ on: true, pageId: el?.dataset.pageId ?? sheet!.pages[0].id, x: 60, y: 120 });
     } },
     { id: 'timer', label: $t("Timer di studio"), icon: <TimerIcon size={19} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
-    { id: 'reading', label: $t("Modalità lettura"), icon: <BookOpen size={19} />, run: () => document.documentElement.classList.add('reading'), show: true },
+    { id: 'reading', label: $t("Modalità lettura e concentrazione"), icon: <BookOpen size={19} />, run: () => { document.documentElement.classList.add('reading'); void import('../access').then((m) => m.tip('reading', $t("Restano solo la pagina e il portapenne. Per far tornare le barre tocca la × in alto o la pagina con tre dita."))); }, show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
@@ -252,6 +252,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'planeData' && sheet && planeId && <PlaneData block={sheet} id={planeId} onChange={onBlock} />}
             {open === 'more' && (
               <div className="tool-grid">
+                {/* In view: few tools in the bar, and here the way to choose them. */}
+                <button className="chip tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Modifica la barra: scegli quali strumenti tenere")}</button>
                 {TOOL_GROUPS.map((g) => {
                   const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
                   return its.length ? (
@@ -267,7 +269,6 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
                     </div>
                   ) : null;
                 })}
-                <button className="text-btn tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Scegli cosa mettere nella barra")}</button>
               </div>
             )}
           </div>

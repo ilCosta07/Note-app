@@ -8,17 +8,23 @@ import Tutorial from './components/Tutorial';
 import Onboarding, { needsOnboarding } from './components/Onboarding';
 import { useState } from 'react';
 import { applyBlueLight, applyTheme } from './settings';
+import { applyAccess } from './access';
 import { setLocalChangeHandler } from './db';
 import { scheduleSync, startSync } from './sync';
 import { setPrefsChangeHandler } from './prefs';
 import './styles.css';
 
 applyTheme();
+applyAccess();
 applyHand();
 applyBlueLight();
 // Android: handwriting written before (or on another device) becomes searchable in the background.
 setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
-setLocalChangeHandler(scheduleSync);
+// A transcription cut short when the app was closed starts again by itself.
+setTimeout(() => void import('./transcribe').then((m) => m.resumeTranscriptions()), 8000);
+// Every local change: sync, and the Android widgets show the news.
+setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); });
+setTimeout(() => void import('./widgets').then((m) => m.scheduleWidgets()), 4000);
 setPrefsChangeHandler(scheduleSync);
 startSync();
 // Automatic local backup (if turned on in Settings).

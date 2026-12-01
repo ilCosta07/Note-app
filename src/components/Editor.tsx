@@ -95,10 +95,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   // Text of a recording arriving from the transcriber: it goes into this note if it is open.
   useEffect(() => {
     const f = (e: Event) => {
-      const d = (e as CustomEvent<{ noteId: string; recId: string; segs: Segment[]; handled: boolean }>).detail;
+      const d = (e as CustomEvent<{ noteId: string; recId: string; segs: Segment[]; handled: boolean; done: boolean }>).detail;
       if (d.noteId !== id) return;
       d.handled = true;
-      update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === d.recId) ? b : { ...b, audio: b.audio.map((r) => (r.id === d.recId ? { ...r, transcript: d.segs } : r)) })) }));
+      // The precise text replaces the live one as it arrives; the rest of the live text stays until then.
+      const merged = (r: { transcript?: Segment[]; liveText?: boolean }) => {
+        if (!r.liveText || d.done) return d.segs;
+        const upTo = d.segs.length ? d.segs[d.segs.length - 1].t1 : 0;
+        return [...d.segs, ...(r.transcript ?? []).filter((x) => x.t0 >= upTo)];
+      };
+      update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === d.recId) ? b : { ...b, audio: b.audio.map((r) => (r.id === d.recId ? { ...r, transcript: merged(r), liveText: r.liveText && !d.done } : r)) })) }));
     };
     addEventListener('transcript', f);
     return () => removeEventListener('transcript', f);
@@ -360,6 +366,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!quick) { lastTap = 0; return; }
       const g = getGestures();
       if (n === 2) gestureRun.current(g.two);
+      // Reading / concentration mode: a tap with three fingers brings the bars back.
+      else if (n === 3 && document.documentElement.classList.contains('reading')) document.documentElement.classList.remove('reading');
       else if (n === 3) gestureRun.current(g.three);
       else if (n === 1 && !getTools().fingerDraws) {
         // Double tap with one finger (only when the finger does not draw): two short taps, close in time and place.
@@ -536,7 +544,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const autoTranscribe = async (r: Recording) => {
     if (!sttEngine || !sttAuto() || !(await modelReady())) return;
     const blob = await getFile(r.file);
-    if (blob) transcribeLater({ recId: r.id, noteId: note.id, blob, prompt: note.title });
+    if (blob) transcribeLater({ recId: r.id, noteId: note.id, blob, prompt: note.title, file: r.file });
   };
   /** Audio or video from elsewhere (a lesson recorded with another app, a video call): into the note, with its text. */
   const importAudio = () => {

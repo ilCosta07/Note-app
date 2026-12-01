@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Card, Seg } from './ui';
 import { confirmAsk } from '../dialogs';
+import { getLive, setLive } from '../livestt';
 import { downloadModel, engine, getAuto, getLang, getModel, getWords, listModels, modelText, removeModel, setAuto, setLang, setModel, setWords, type ModelInfo } from '../transcribe';
 import { $t } from '../i18n';
 
@@ -13,6 +14,7 @@ export default function TranscribeSettings() {
   const [sel, setSel] = useState(getModel);
   const [lang, setL] = useState(getLang);
   const [auto, setA] = useState(getAuto);
+  const [live, setLv] = useState(getLive);
   const [words, setW] = useState(getWords);
   const refresh = async () => { const r = await listModels(); setModels(r?.models ?? []); setAvail(!!r?.available); };
   useEffect(() => {
@@ -44,6 +46,10 @@ export default function TranscribeSettings() {
         <label className="opt">
           <span className="opt-l"><span>{$t("Trascrivi da sola le registrazioni")}</span><small>{$t("Quando fermi una registrazione o importi un audio, il testo viene preparato subito (se il modello è sul dispositivo)")}</small></span>
           <input type="checkbox" className="switch" checked={auto} onChange={(e) => { setA(e.target.checked); setAuto(e.target.checked); }} />
+        </label>
+        <label className="opt">
+          <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, fatto con il modello più veloce che hai (Base, se c’è); alla fine viene sostituito da quello preciso")}</small></span>
+          <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLv(e.target.checked); setLive(e.target.checked); }} />
         </label>
         <p className="small">{$t("Lingua parlata")}</p>
         <Seg full value={lang} options={[{ id: 'it', label: $t("Italiano") }, { id: 'en', label: $t("Inglese") }, { id: 'auto', label: $t("Riconosci da sola") }]} onChange={(v) => { setL(v); setLang(v); }} />

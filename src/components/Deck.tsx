@@ -692,6 +692,22 @@ export function CardMaker() {
   return <CardEditor title={$t("Nuova flashcard")} initial={d} decks={decks} onSave={(x, id) => void save(x, id)} onClose={() => setD(null)} />;
 }
 
+/** Several question/answer cards at once (e.g. the definitions of a lesson summary) into a deck chosen now. */
+export async function addCardsTo(pairs: { front: string; back: string }[], src: CardSource | undefined, suggested: string) {
+  if (!pairs.length) return;
+  const decks = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt);
+  const i = await choose($t("In quale mazzo metto le {0} carte?", [pairs.length]), [{ label: $t("Nuovo mazzo"), hint: suggested }, ...decks.map((d) => ({ label: d.title || $t("Mazzo senza titolo") }))]);
+  if (i == null) return;
+  let n: Note;
+  if (i === 0) { const t = await ask($t("Nome del nuovo mazzo"), suggested); if (t == null) return; n = newDeck(t); }
+  else n = await openNote(decks[i - 1]);
+  const b = deckOf(n)!;
+  const now = Date.now();
+  b.cards = [...b.cards, ...pairs.map((p, k) => ({ id: uid(), kind: 'basic' as const, front: p.front, back: p.back, src, created: now + k }))];
+  await saveNote(n);
+  toast($t("{0} carte aggiunte a “{1}”", [pairs.length, n.title || $t("Mazzo")]));
+}
+
 export function newDeck(title = ''): Note {
   const now = Date.now();
   return { id: uid(), title, blocks: [{ id: uid(), type: 'cards', cards: [] }], tags: [], color: 'none', pinned: false, createdAt: now, updatedAt: now, deletedAt: null, dirty: 1 };

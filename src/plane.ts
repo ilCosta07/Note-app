@@ -90,3 +90,20 @@ export function planeSvg(it: PageItem) {
   return out.join('');
 }
 export const planeDataUrl = (it: PageItem) => `data:image/svg+xml;utf8,${encodeURIComponent(planeSvg(it))}`;
+
+const cellNum = (s: string) => { const v = parseFloat(s.replace(',', '.').replace('−', '-')); return Number.isFinite(v) ? v : null; };
+/** Points from the first two columns of a table (a header row that is not numbers is skipped). */
+export const tablePoints = (rows: string[][]) => rows.map((r) => [cellNum(r[0] ?? ''), cellNum(r[1] ?? '')] as const).filter((p): p is readonly [number, number] => p[0] !== null && p[1] !== null);
+/** A plane with the table's points, axes sized to them; null with fewer than two points. */
+export function planeFromTable(rows: string[][], id: string, x: number, y: number): PageItem | null {
+  const pts = tablePoints(rows);
+  if (pts.length < 2) return null;
+  const p = newPlane(4, true);
+  const mx = Math.max(...pts.map(([a]) => Math.abs(a))), my = Math.max(...pts.map(([, b]) => Math.abs(b)));
+  const nice = (v: number) => { const st = niceStep(v || 1, 5); return Math.ceil((v || 1) / st) * st; };
+  const neg = pts.some(([a]) => a < 0), negY = pts.some(([, b]) => b < 0);
+  p.pts = pts.map(([a, b]) => [a, b]);
+  p.xMax = nice(mx); p.yMax = nice(my); p.quad = negY ? 4 : neg ? 2 : 1;
+  if (rows[0] && cellNum(rows[0][0] ?? '') === null) { p.xLabel = rows[0][0] || 'x'; p.yLabel = rows[0][1] || 'y'; }
+  return { id, type: 'plane', x, y, w: 300, h: 300, plane: p };
+}

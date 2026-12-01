@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { Stroke } from './ink';
 
-export interface Glyph { w: number; strokes: number[][] } // strokes: [x, y, x, y, …] in x-heights, y up = negative
+export interface Glyph { w: number; strokes: number[][]; /** Other ways you write the same letter: used in turn, so the writing looks natural. */ alt?: { w: number; strokes: number[][] }[] } // strokes: [x, y, x, y, …] in x-heights, y up = negative
 export type HandFont = Record<string, Glyph>;
 
 /** The characters to write, in groups. */
@@ -32,6 +32,14 @@ export function useFont() {
   return font;
 }
 export const hasFont = () => Object.keys(font).length >= 1;
+/** One more way of writing a letter already in the font (at most 4 more). */
+export function addVariant(ch: string, g: Glyph) {
+  const cur = font[ch];
+  if (!cur) { setGlyph(ch, g); return; }
+  setGlyph(ch, { ...cur, alt: [...(cur.alt ?? []), { w: g.w, strokes: g.strokes }].slice(-4) });
+}
+/** The version of a letter to use for its n-th appearance in a text (they take turns, never the same twice in a row). */
+const versionOf = (g: Glyph, n: number) => { const all = [g, ...(g.alt ?? [])]; return all[n % all.length]; };
 
 /**
  * A glyph from strokes written in a box whose baseline is at `base` and x-height line at `xline` (same units as
@@ -68,9 +76,10 @@ export function writeText(text: string, x: number, y: number, xh: number, pen: O
   if (missingChars(text, f).length) return null;
   const out: Stroke[] = [];
   let cx = x;
+  const seen: Record<string, number> = {};
   for (const ch of text) {
     if (ch === ' ') { cx += SPACE * xh; continue; }
-    const g = f[ch];
+    const g = versionOf(f[ch], (seen[ch] = (seen[ch] ?? -1) + 1));
     for (const s of g.strokes) {
       const pts: number[] = [];
       for (let i = 0; i < s.length; i += 2) pts.push(Math.round((cx + s[i] * xh) * 100) / 100, Math.round((y + s[i + 1] * xh) * 100) / 100, 0.5);

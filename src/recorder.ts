@@ -17,6 +17,8 @@ export interface Recording {
   title?: string;
   /** What was said, sentence by sentence, with its moment in the audio (speech to text on the device). */
   transcript?: import('./transcribe').Segment[];
+  /** The transcript is the quick one made live while recording (the precise one replaces it). */
+  liveText?: boolean;
   /** Summary of the lesson (Markdown), made with Gemma on the device. */
   summary?: string;
   /** Bookmarks set while recording ("Segna"): moment in the audio (ms) and an optional name. */
@@ -89,6 +91,9 @@ async function begin(noteId: string) {
   rec.pausedTotal = 0;
   rec.marks = [];
   draftTimer = window.setInterval(() => void saveDraft(), 20000);
+  // Live transcription (Settings → Trascrizione): text while the lesson goes on.
+  const st = stream;
+  void import('./livestt').then((m) => m.startLive(st, recElapsed, () => rec.state !== 'recording'));
   await askNotify();
   showNotice();
   noticeTimer = window.setInterval(showNotice, 15000);
@@ -113,12 +118,13 @@ export async function stopRecording(): Promise<Recording | null> {
   const done = new Promise<void>((res) => { m.onstop = () => res(); });
   m.stop();
   await done;
+  const live = await (await import('./livestt')).stopLive().catch(() => []);
   stream?.getTracks().forEach((t) => t.stop());
   clearInterval(draftTimer);
   const blob = new Blob(chunks, { type: mime || chunks[0]?.type || 'audio/webm' });
   const { addFile } = await import('./files');
   const file = await addFile(blob, blob.type);
-  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur), ...(rec.marks.length ? { marks: rec.marks.map((t) => ({ t })) } : {}) };
+  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur), ...(rec.marks.length ? { marks: rec.marks.map((t) => ({ t })) } : {}), ...(live.length ? { transcript: live, liveText: true } : {}) };
   rec.marks = [];
   clearDraft();
   media = null; stream = null; chunks = [];

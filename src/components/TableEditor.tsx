@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LineChart, Minus, Plus, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { newPlane, niceStep } from '../plane';
+import { planeFromTable } from '../plane';
 import { $t } from '../i18n';
 
 /** Edit a table placed on a handwritten page; with numbers in the first two columns it can become a graph. */
@@ -20,14 +20,8 @@ export default function TableEditor({ item, onSave, onGraph, onClose }: {
   };
   const graph = () => {
     save();
-    const p = newPlane(4, true);
-    const mx = Math.max(...pts.map(([x]) => Math.abs(x))), my = Math.max(...pts.map(([, y]) => Math.abs(y)));
-    const nice = (v: number) => { const st = niceStep(v || 1, 5); return Math.ceil((v || 1) / st) * st; };
-    const neg = pts.some(([x]) => x < 0), negY = pts.some(([, y]) => y < 0);
-    p.pts = pts.map(([x, y]) => [x, y]);
-    p.xMax = nice(mx); p.yMax = nice(my); p.quad = negY ? 4 : neg ? 2 : 1;
-    if (rows[0] && num(rows[0][0] ?? '') === null) { p.xLabel = rows[0][0] || 'x'; p.yLabel = rows[0][1] || 'y'; }
-    onGraph({ id: uid(), type: 'plane', x: item.x + item.w + 30, y: item.y, w: 300, h: 300, plane: p });
+    const pl = planeFromTable(rows, uid(), item.x + item.w + 30, item.y);
+    if (pl) onGraph(pl);
   };
   return (
     <div className="sheet-backdrop" onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

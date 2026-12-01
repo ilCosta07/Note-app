@@ -45,6 +45,8 @@ public class MainActivity extends BridgeActivity {
             JSObject data = new JSObject();
             if ("it.ilcosta.note.NEW".equals(intent.getAction())) {
                 data.put("action", intent.getStringExtra("note_action"));
+                String nid = intent.getStringExtra("note_id");
+                if (nid != null) data.put("id", nid);
             } else if (Intent.ACTION_SEND.equals(intent.getAction()) || Intent.ACTION_VIEW.equals(intent.getAction())) {
                 // SEND: shared from another app. VIEW: "Apri con" on a PDF (or e-book, Word, PowerPoint) file.
                 boolean view = Intent.ACTION_VIEW.equals(intent.getAction());
