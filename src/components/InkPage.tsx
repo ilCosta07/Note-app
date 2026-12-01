@@ -1558,6 +1558,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}
+          onOrder={(to) => {
+            // The selected writing, shapes and objects go above (drawn last) or below (drawn first) the rest.
+            const pg = props.current.page, ss = new Set(sel.strokes), si = new Set(sel.items.map((i) => i.id));
+            const inS = pg.strokes.filter((s) => ss.has(s)), outS = pg.strokes.filter((s) => !ss.has(s));
+            const its = pg.items ?? [], inI = its.filter((i) => si.has(i.id)), outI = its.filter((i) => !si.has(i.id));
+            const strokes = to === 'front' ? [...outS, ...inS] : [...inS, ...outS];
+            const items = to === 'front' ? [...outI, ...inI] : [...inI, ...outI];
+            if (strokes.every((s, i) => s === pg.strokes[i]) && items.every((x, i) => x === its[i])) return;
+            onChange({ ...pg, strokes, items: items.length ? items : pg.items }, pg.strokes);
+            undoable(to === 'front' ? $t("Portato avanti") : $t("Portato dietro"));
+          }}
           onSolve={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;

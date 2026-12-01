@@ -57,8 +57,8 @@ Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
 - [ ] 4 **Riassunto e “Spiega la selezione”** per qualsiasi pagina o selezione.
 - [ ] 6 **Traduci la selezione** (scrittura, testo, PDF), sul dispositivo.
 - [ ] 11 **Reflow della scrittura** (a scelta).
-- [ ] 12 **Togli il contorno, tieni il riempimento** delle forme.
-- [ ] 13 **Porta avanti / Porta dietro** per oggetti e scrittura.
+- [x] 12 **Togli il contorno, tieni il riempimento** delle forme.
+- [x] 13 **Porta avanti / Porta dietro** per oggetti e scrittura.
 - [ ] 14 **Vista a 2 o 4 pagine**.
 - [ ] 15 **Lavagna / mappa mentale**.
 - [ ] 18 **Orario delle lezioni**.

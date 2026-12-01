@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -49,13 +49,15 @@ interface SelProps {
   onWords?: () => void;
   /** Make a flashcard from the selection. */
   onCard?: () => void;
+  /** Put the selection above everything else on the page, or below. */
+  onOrder?: (to: 'front' | 'back') => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
@@ -160,6 +162,8 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
+          {onOrder && <button onClick={() => onOrder('front')} title={$t("Porta avanti (sopra al resto)")} aria-label={$t("Porta avanti")}><BringToFront size={17} /></button>}
+          {onOrder && <button onClick={() => onOrder('back')} title={$t("Porta dietro (sotto al resto)")} aria-label={$t("Porta dietro")}><SendToBack size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
           <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
           {linkMenu && onLink && (
@@ -446,8 +450,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         {(closed || isEllipse) && (
           <span className="shape-locks" role="group" aria-label={$t("Riempimento")}>
             {([[undefined, $t("Vuota")], [true, $t("Leggera")], ['solid', $t("Piena")]] as const).map(([f, l]) => (
-              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); onCommit(withShape(sh, v)); }}>{l}</button>
+              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); const st = withShape(sh, v); if (!v) delete st.outline; onCommit(st); }}>{l}</button>
             ))}
+            {fill && <button className={stroke.outline === false ? 'on' : ''} aria-pressed={stroke.outline === false} title={$t("Tieni solo il riempimento, senza la linea intorno")}
+              onClick={() => { const st = withShape(sh); if (stroke.outline === false) delete st.outline; else st.outline = false; onCommit(st); }}>{$t("Senza contorno")}</button>}
           </span>
         )}
         {sh.kind === 'line' && sh.arrow && (

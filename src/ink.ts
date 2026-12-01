@@ -37,6 +37,8 @@ export interface Stroke {
   pattern?: TapePattern;
   /** Shapes: filled with a light tint of the colour (true) or solid ('solid', e.g. arrow heads). Closed shapes only. */
   fill?: boolean | 'solid';
+  /** A filled shape without its outline (false); missing = outline drawn. */
+  outline?: false;
   /** Line type: short dashes (true), long dashes, dots, dash-dot. Missing = continuous. */
   dash?: LineType;
   /** Exact dash and gap lengths (page units), e.g. from a row of hand-drawn dashes tidied up. */
@@ -448,6 +450,8 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
     if (s.shape?.kind === 'polygon') ctx.lineJoin = 'miter';
     if (s.fill && (s.shape?.kind === 'polygon' || s.shape?.kind === 'ellipse')) {
       const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (s.fill === 'solid' ? 1 : 0.22); ctx.fill(); ctx.globalAlpha = a0;
+      // Only the filling: the outline is left out.
+      if (s.outline === false) { ctx.restore(); return; }
     }
     // Dashed lines are one path, so the dashes keep their rhythm along the whole stroke.
     const pat = dashPattern(s, ctx.lineWidth);
