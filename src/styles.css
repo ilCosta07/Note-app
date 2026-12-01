@@ -302,14 +302,16 @@ input[type='color'] { width: 44px; height: 36px; border: 1px solid var(--border)
 .ink-pages-inner { width: fit-content; min-width: 100%; }
 .page-scroller {
   position: fixed; right: 0; top: 70px; bottom: 90px; width: 26px; z-index: 15;
-  opacity: 0; transition: opacity 0.4s; touch-action: none; cursor: pointer;
+  opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; touch-action: none; cursor: pointer;
+  /* Hidden: not there at all (it must not take the pen or the finger at the right edge). */
+  visibility: hidden; pointer-events: none;
 }
-.page-scroller.show, .page-scroller:hover { opacity: 1; }
+.page-scroller.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.2s; }
 .page-cursor {
   position: absolute; right: 4px; width: 6px; border-radius: 3px;
   background: color-mix(in srgb, var(--text) 45%, transparent); transition: width 0.15s, background 0.15s;
 }
-.page-scroller:hover .page-cursor, .page-cursor.on { width: 10px; background: var(--accent, #1f6feb); }
+.page-cursor.on { width: 10px; background: var(--accent, #1f6feb); }
 .page-count {
   position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 15; pointer-events: none;
   background: rgb(0 0 0 / 0.55); color: #fff; border-radius: 14px; padding: 4px 12px; font-size: 0.85rem; font-weight: 600;
@@ -1599,3 +1601,5 @@ b.cz { color: var(--accent); }
 .find-count { color: var(--muted); font-size: 0.8rem; white-space: nowrap; min-width: 44px; text-align: right; }
 .find-mark { position: absolute; z-index: 4; pointer-events: none; border-radius: 6px; background: rgb(255 200 0 / 0.28); box-shadow: 0 0 0 2px #f5a623; animation: find-pulse 1.2s ease-out 2; }
 @keyframes find-pulse { 0% { box-shadow: 0 0 0 8px rgb(245 166 35 / 0.6); } 100% { box-shadow: 0 0 0 2px #f5a623; } }
+
+@media (hover: hover) and (pointer: fine) { .page-scroller.show:hover .page-cursor { width: 10px; background: var(--accent, #1f6feb); } }
