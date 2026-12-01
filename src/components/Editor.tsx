@@ -1,4 +1,5 @@
 import MarksList from './MarksList';
+import Outline from './Outline';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -13,7 +14,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -52,7 +53,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [calc, setCalc] = useState(false);
-  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks'>('none');
+  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks' | 'outline'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -518,6 +519,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
+            <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
@@ -536,6 +538,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ))}
         </div>
       )}
+      {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
+        update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
+      }} />}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
       {panel === 'marks' && <MarksList note={note} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });

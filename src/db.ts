@@ -16,6 +16,7 @@ export interface InkPage {
   /** Objects placed on the page: sticky notes, images, stickers. */ items?: PageItem[];
   /** Page drawn by the planner (year / month / week) instead of the note's paper. */ tpl?: import('./agenda').AgendaTpl;
   /** Searchable text: of the imported PDF page, and of the handwriting (recognised on Android). */ text?: string; hw?: string; hwSig?: string;
+  /** A name given to the page (shown in the note's index). */ title?: string;
 }
 export interface PageItem {
   id: string;

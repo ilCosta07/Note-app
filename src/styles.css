@@ -1521,3 +1521,16 @@ b.cz { color: var(--accent); }
 .sheet.news { max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
 .sheet.news .news-list { max-height: none; flex: 1 1 auto; min-height: 0; }
 .sheet.news .sheet-head { justify-content: space-between; }
+/* Note index */
+.outline .ol-list { display: flex; flex-direction: column; gap: 2px; max-height: 65vh; overflow: auto; }
+.ol-row { display: flex; align-items: center; gap: 4px; }
+.ol-row.sub { padding-left: 22px; }
+.ol-row.h2 { padding-left: 14px; } .ol-row.h3 { padding-left: 28px; }
+.ol-row.done { opacity: 0.5; }
+.ol-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 6px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.ol-main:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.ol-main > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ol-main b, .ol-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ol-main small { color: var(--muted); }
+.ol-ic { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ol-ic.mark { background: color-mix(in srgb, #e0a03a 20%, transparent); color: #a8701c; }
