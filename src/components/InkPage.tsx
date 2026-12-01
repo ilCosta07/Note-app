@@ -14,7 +14,7 @@ import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeM
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { Calculator, Table2, X } from 'lucide-react';
+import { Calculator, LineChart, Table2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
 import MarkPopover from './MarkPopover';
@@ -38,6 +38,7 @@ import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
+import { planeFromTable, tablePoints } from '../plane';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
 
@@ -581,13 +582,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const pg = props.current.page;
     onChange({ ...pg, items: patch ? (pg.items ?? []).map((i) => (i.id === id ? { ...i, ...patch } : i)) : (pg.items ?? []).filter((i) => i.id !== id) }, pg.strokes);
   };
-  const makeTable = () => {
+  const makeTable = (withGraph = false) => {
     const t = tableSpot;
     if (!t) return;
     setTableSpotState(null);
     const pg = props.current.page, gone = new Set(t.remove);
     const item: PageItem = { id: uid(), type: 'table', x: t.box.x0, y: t.box.y0, w: Math.max(60, t.box.x1 - t.box.x0), h: Math.max(30, t.box.y1 - t.box.y0), rows: t.rows };
-    onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)), items: [...(pg.items ?? []), item] }, pg.strokes);
+    // "Fai il grafico": the table and, beside it (or under it if there is no room), the points on a plane.
+    const room = props.current.width - (item.x + item.w + 30) >= 300;
+    const plane = withGraph ? planeFromTable(t.rows, uid(), room ? item.x + item.w + 30 : item.x, room ? item.y : item.y + item.h + 20) : null;
+    onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)), items: [...(pg.items ?? []), item, ...(plane ? [plane] : [])] }, pg.strokes);
+    undoable(plane ? $t("Tabella e grafico fatti") : $t("Tabella fatta"));
   };
 
   // "Raddrizza le righe mentre scrivi": a moment after you stop, the line just written is turned level.
@@ -1393,7 +1398,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         <>
           <div className="table-spot" style={{ left: tableSpot.box.x0 * scale - 6, top: tableSpot.box.y0 * scale - 6, width: (tableSpot.box.x1 - tableSpot.box.x0) * scale + 12, height: (tableSpot.box.y1 - tableSpot.box.y0) * scale + 12 }} />
           <span className="math-spot table-chip" style={{ left: Math.max(0, tableSpot.box.x0 * scale), top: Math.max(0, tableSpot.box.y0 * scale - 44) }} onPointerDown={(e) => e.stopPropagation()}>
-            <button onClick={makeTable}><Table2 size={16} /> {$t("Trasforma in tabella")}</button>
+            <button onClick={() => makeTable()}><Table2 size={16} /> {$t("Trasforma in tabella")}</button>
+            {tablePoints(tableSpot.rows).length >= 2 && <button onClick={() => makeTable(true)}><LineChart size={16} /> {$t("Fai il grafico")}</button>}
             <button onClick={() => setTableSpotState(null)} aria-label={$t("No, grazie")}><X size={15} /></button>
           </span>
         </>
