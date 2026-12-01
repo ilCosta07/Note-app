@@ -1,4 +1,4 @@
-import { Mic, LockOpen as Unlock } from 'lucide-react';
+import { Mic, LockOpen as Unlock, Palette } from 'lucide-react';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -38,7 +38,7 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
-import { tiltSupported } from '../ink';
+import { tiltSupported, HL_ALPHA } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
@@ -66,7 +66,7 @@ interface Props {
 type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights' | 'float' | 'pick';
 
 // Position of the floating pen case: remembered on this device.
-interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
+interface Float { x: number; y: number; vertical: boolean; collapsed: boolean; /** Where the tips point (set by itself near the edges). */ tips?: 'up' | 'down' | 'left' | 'right' }
 const loadFloat = (): Float => {
   try { const f = JSON.parse(localStorage.getItem('penCaseFloat') || 'null'); if (f && typeof f.x === 'number') return f; } catch { /* ignore */ }
   return { x: -1, y: -1, vertical: false, collapsed: false };
@@ -138,6 +138,13 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // Opened from the page: step by step ("Passo per passo") and/or with a place to write the result back.
   const [calcFrom, setCalcFrom] = useState<{ learn?: boolean; write?: object } | null>(null);
   useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // The "automatic" ink of this sheet (black on light paper, white on dark paper) and the paper colour, for
+  // the colour dots and the stroke preview: they show what the pen really writes, whatever the app's theme.
+  const inkAuto = sheet ? autoInk(sheet.paper) : '', paperBg = sheet?.paper.bg ?? '';
+  useEffect(() => {
+    const r = document.documentElement.style;
+    if (inkAuto) { r.setProperty('--ink-auto', inkAuto); r.setProperty('--ink-paper', paperBg); } else { r.removeProperty('--ink-auto'); r.removeProperty('--ink-paper'); }
+  }, [inkAuto, paperBg]);
   const { page: calcPage } = useCurrentPage(sheet?.id);
   const calcInsert = sheet ? (item: PageItem) => {
     const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
@@ -296,7 +303,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   }, []);
   const save = (f: Float) => { setFl(f); saveFloat(f); };
   useEffect(() => {
-    const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical });
+    const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical, tips: undefined });
     addEventListener('pencase-rotate', rot);
     return () => removeEventListener('pencase-rotate', rot);
   }, []);
@@ -321,9 +328,36 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     const d = drag.current;
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
+    else if (d?.moved && !flRef.current.collapsed) save(orient(flRef.current));
     else saveFloat(flRef.current);
   };
 
+  const tips = fl.tips && (fl.vertical ? fl.tips === 'left' || fl.tips === 'right' : fl.tips === 'up' || fl.tips === 'down') ? fl.tips : fl.vertical ? 'left' : 'up';
+  /**
+   * Dropped near an edge, the pen case turns by itself: along the left or right edge it stands up, along the top
+   * or bottom it lies down, and the tips always point into the page (away from the edge).
+   */
+  const orient = (f: Float): Float => {
+    const el = box.current;
+    if (!el) return f;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, near = 72;
+    let n: Float = f;
+    if (r.left < near && cx < innerWidth / 3) n = { ...f, vertical: true, tips: 'right' };
+    else if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) n = { ...f, vertical: true, tips: 'left' };
+    else if (r.bottom > innerHeight - near) n = { ...f, vertical: false, tips: 'up' };
+    else if (r.top < 170) n = { ...f, vertical: false, tips: 'down' };
+    if (n === f) return f;
+    // Turning keeps the case against the same edge.
+    if (n.vertical !== f.vertical) {
+      const w = r.height, h = r.width; // sizes swap
+      if (n.tips === 'left') n = { ...n, x: innerWidth - w - 4 };
+      if (n.tips === 'right') n = { ...n, x: 4 };
+      if (n.tips === 'up') n = { ...n, y: innerHeight - h - 16 };
+      if (n.tips === 'down') n = { ...n, y: Math.max(4, r.top) };
+      n = { ...n, y: n.vertical ? Math.min(Math.max(4, cy - h / 2), Math.max(4, innerHeight - h - 4)) : n.y, x: n.vertical ? n.x : Math.min(Math.max(4, cx - w / 2), Math.max(4, innerWidth - w - 4)) };
+    }
+    return n;
+  };
   const tap = (t: PenTool) => (t.id === tool.id ? openTool() : selectTool(t.id));
   const extraT = useTools().extra;
   // The whole case can be dragged, also with a finger (the handle alone is too small to hit with it):
@@ -346,7 +380,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const caseUp = (e: React.PointerEvent) => {
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
-    if (drag.current) { drag.current = null; saveFloat(flRef.current); }
+    if (drag.current) { drag.current = null; save(orient(flRef.current)); }
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
@@ -356,30 +390,30 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title={$t("Portapenne: tocca per aprire, trascina per spostare")}>
         <KindIcon kind={tool.kind} size={22} />
-        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--text)' : tool.color }} />}
+        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : tool.color }} />}
       </div>
     );
   }
   return (
-    <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}`} style={{ left: fl.x, top: fl.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
       <button className="pc-name" onClick={openCase} title={$t("Portapenne")}>{pc.name.slice(0, 1).toUpperCase()}</button>
-      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(t)} />)}
+      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(t)} />)}
       {/* The tool picked "al volo" from the bar: shown here while it is in use, it is not part of the case. */}
-      {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(extraT)} /></span>}
+      {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(extraT)} /></span>}
       <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title={$t("Riduci")} aria-label={$t("Riduci portapenne")}><Minimize2 size={15} /></button>
     </div>
   );
 }
 
-function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean }) {
-  const color = t.color === 'ink' ? ink ?? 'var(--text)' : t.color;
+function ToolButton({ t, on, onClick, ink, left, dir }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean; dir?: 'up' | 'down' | 'left' | 'right' }) {
+  const color = t.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : t.color;
   return (
     <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? $t(' — tocca di nuovo per le opzioni') : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
-      <PenArt kind={t.kind} color={t.color} ink={ink} left={left} />
+      <PenArt kind={t.kind} color={t.color} ink={ink} left={left} dir={dir} />
       {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} ink={ink} eraser={t.kind === 'eraser'} />}
     </button>
   );
@@ -491,6 +525,24 @@ const fromSlider = (v: number, max: number) => { const mm = MIN_MM * Math.pow(ma
 const pxRange = (eraser: boolean) => (eraser ? [2, 300] : [0.3, 60]);
 const pxToSlider = (px: number, eraser: boolean) => { const [a, b] = pxRange(eraser); return Math.round((Math.log(px / a) / Math.log(b / a)) * 1000); };
 const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(eraser); const px = a * Math.pow(b / a, v / 1000); return px < 10 ? Math.round(px * 10) / 10 : Math.round(px); };
+/** The thickness written as a number (comma or point), kept within what the pen allows. */
+function SizeInput({ value, unit, min, max, onChange }: { value: number; unit: string; min: number; max: number; onChange: (v: number) => void }) {
+  const fmt = (v: number) => String(Math.round(v * 100) / 100).replace('.', decSep());
+  const [text, setText] = useState(fmt(value));
+  const [focus, setFocus] = useState(false);
+  useEffect(() => { if (!focus) setText(fmt(value)); }, [value, focus]);
+  const commit = (t: string) => { const v = parseFloat(t.replace(',', '.')); if (v > 0) onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100))); };
+  return (
+    <label className="size-input">
+      <input className="num" inputMode="decimal" value={text} aria-label={$t("Spessore in {0}", [unit])}
+        onFocus={(e) => { setFocus(true); e.target.select(); }}
+        onChange={(e) => { setText(e.target.value); const v = parseFloat(e.target.value.replace(',', '.')); if (v >= min && v <= max) onChange(Math.round(v * 100) / 100); }}
+        onBlur={(e) => { setFocus(false); commit(e.target.value); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <span>{unit}</span>
+    </label>
+  );
+}
 const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#ffeb3b', '#9e9e9e'];
 
 const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
@@ -590,13 +642,24 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     const dpr = Math.min(2, devicePixelRatio || 1);
     c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
     const ctx = c.getContext('2d')!;
-    const k = 1.35; // screen px per page unit, about 100% zoom on a tablet
+    const k0 = 1.35; // screen px per page unit, about 100% zoom on a tablet
+    if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
+    // A very thick line would fill the whole box: it is shown smaller (and says so), keeping its shape.
+    const size = toolUnits(tool, k0), wide = size * k0 * (tool.pressure ? 1.3 : 1), room = r.height * 0.5;
+    const f = wide > room ? room / wide : 1, k = k0 * f;
     ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
     const W = r.width / k, H = r.height / k;
-    if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
+    const amp = Math.max(0, Math.min(H * 0.22, (H - size * (tool.pressure ? 1.3 : 1)) / 2 - 4 / k));
     const pts: number[] = [];
-    for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(12 + t * (W - 24), H / 2 + Math.sin(t * Math.PI * 2) * H * 0.22, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
-    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.body).color);
+    const pad = Math.max(12, size / 2 + 4);
+    for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(pad + t * (W - 2 * pad), H / 2 + Math.sin(t * Math.PI * 2) * amp, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
+    if (f < 1) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = 'rgba(128,128,128,0.9)'; ctx.textAlign = 'right';
+      ctx.fillText($t("ridotta ×{0}", [String(Math.round(f * 100) / 100).replace('.', ',')]), r.width - 8, 14);
+      ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+    }
+    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size, pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.documentElement).getPropertyValue('--ink-auto').trim() || getComputedStyle(document.body).color);
   });
   return <canvas ref={cv} className="stroke-preview" aria-hidden />;
 }
@@ -635,8 +698,16 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const screen = tool.sizeMode === 'screen';
   const wide = isEraser || tool.kind === 'highlighter' || tool.kind === 'tape';
   const max = isEraser ? 50 : 20;
+  const hk = tool.kind === 'highlighter' ? HL_ALPHA : 1;
+  const opacityRow = (
+            <div>
+              {/* The highlighter is see-through by itself (35%): its slider shows the real opacity, up to fully covering. */}
+              <p className="set-sub">{$t("Opacità:")} <b>{Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)}%</b></p>
+              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 / hk })} aria-label={$t("Opacità")} />
+            </div>
+  );
   const swatch = (c: string) => (
-    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
+    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
   );
   return (
     <div className="opts">
@@ -669,15 +740,18 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       {!noInk && (
         <div>
           <p className="set-sub">{$t("Colore")}</p>
+          {/* The usual colours, then the ones used lately (and the current one), then "Altri colori" for everything else. */}
           <div className="sw-row">
             {QUICK.map(swatch)}
-            <button className={more ? 'sw more on' : 'sw more'} onClick={() => setMore(!more)} aria-label={$t("Altri colori")} title={$t("Altri colori")}><Plus size={14} /></button>
+            {[...new Set([...(tool.color !== 'ink' && !QUICK.includes(tool.color) ? [tool.color] : []), ...st.recentColors.filter((c) => !QUICK.includes(c))])].slice(0, 5).map(swatch)}
           </div>
+          <button className={more ? 'chip more-col on' : 'chip more-col'} onClick={() => setMore(!more)} aria-expanded={more}><Palette size={14} /> {more ? $t("Meno colori") : $t("Altri colori")}</button>
           {more && (
             <div className="more-colors">
-              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
+              <p className="set-sub">{$t("Tavolozza")}</p>
               <div className="palette">{PALETTE.flat().map(swatch)}</div>
-              {st.recentColors.length > 0 && <><p className="set-sub">{$t("Usati di recente")}</p><div className="sw-row">{st.recentColors.map(swatch)}</div></>}
+              <p className="set-sub">{$t("Qualsiasi colore: tocca la ruota")}</p>
+              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
               <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
                 onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                 onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
@@ -688,7 +762,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
-          <p className="set-sub">{$t("Spessore:")} <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
+          <div className="size-head">
+            <p className="set-sub">{$t("Spessore:")}</p>
+            <SizeInput value={screen ? tool.px ?? 3 : tool.mm} unit={screen ? 'px' : 'mm'} min={screen ? pxRange(isEraser)[0] : MIN_MM} max={screen ? pxRange(isEraser)[1] : max}
+              onChange={(v) => set(screen ? { px: v } : { mm: v })} />
+          </div>
           {!screen && (
             <div className="size-quick">
               {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm, qi) => (
@@ -721,15 +799,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           </div>
         </div>
       )}
+      {tool.kind === 'highlighter' && opacityRow}
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <More>
-          {!isEraser && tool.kind !== 'tape' && (
-            <div>
-              <p className="set-sub">{$t("Opacità:")} <b>{Math.round((tool.opacity ?? 1) * 100)}%</b></p>
-              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round((tool.opacity ?? 1) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} aria-label={$t("Opacità")} />
-            </div>
-          )}
+          {!isEraser && tool.kind !== 'tape' && tool.kind !== 'highlighter' && opacityRow}
           <label className="opt">
             <span className="opt-l"><span>{$t("Spessore uguale a ogni zoom")}</span><small>{screen ? $t("In pixel sullo schermo") : $t("In mm sul foglio: cresce con lo zoom")}</small></span>
             <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
@@ -780,7 +854,7 @@ function CaseEditor({ pc }: { pc: PenCase }) {
           {st.cases.map((c) => (
             <button key={c.id} className={c.id === pc.id ? 'case-row on' : 'case-row'} onClick={() => choose(c)} aria-pressed={c.id === pc.id}>
               <b>{c.name}</b>
-              <span className="case-dots">{c.tools.filter((t) => !['eraser', 'lasso', 'laser'].includes(t.kind)).slice(0, 8).map((t) => <i key={t.id} style={{ background: t.color === 'ink' ? 'var(--text)' : t.color }} />)}</span>
+              <span className="case-dots">{c.tools.filter((t) => !['eraser', 'lasso', 'laser'].includes(t.kind)).slice(0, 8).map((t) => <i key={t.id} style={{ background: t.color === 'ink' ? 'var(--ink-auto, var(--text))' : t.color }} />)}</span>
               {c.id === pc.id && <Check size={17} />}
             </button>
           ))}

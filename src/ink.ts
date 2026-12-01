@@ -8,6 +8,8 @@ import { play } from './recorder';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
+/** The highlighter's usual see-through look; its opacity setting goes from a tenth of this up to fully opaque. */
+export const HL_ALPHA = 0.35;
 export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'lasso' | 'eraser' | 'shapes';
 export type DrawKind = Exclude<Kind, 'eraser' | 'laser' | 'lasso' | 'shapes'>;
 
@@ -333,7 +335,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.lineCap = s.tool === 'tape' || (s.tool === 'highlighter' && s.cap !== 'round') ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
-  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : 1) * layerAlpha * (s.opacity ?? 1);
+  ctx.globalAlpha = Math.min(1, (s.tool === 'highlighter' ? HL_ALPHA : 1) * (s.opacity ?? 1)) * layerAlpha;
   // Replaying a recording: what was not written yet at this moment stays faded.
   if (play.replay && play.rec && s.rec === play.rec && (s.t ?? 0) > play.t) ctx.globalAlpha *= 0.12;
   // Pencil: graphite grain instead of flat ink, darker where you press harder.

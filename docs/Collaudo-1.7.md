@@ -20,12 +20,12 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 
 ## Penne e portapenne
 - [x] Dopo aver usato il lazo, tornando alla penna il tratto mentre si scrive è tratteggiato (torna normale staccando la penna).
-- [ ] Anteprima del tratto delle penne: a spessori grandi riempie tutta la casella e non si capisce più.
-- [ ] Opacità massima dell'evidenziatore troppo bassa (non si vede sopra altre scritte o sul PDF).
-- [ ] Spessore della penna inseribile in modo preciso (scrivendo il numero).
-- [ ] Scelta dei colori della penna poco intuitiva.
-- [ ] Colori sbagliati nell'anteprima della personalizzazione del portapenne (vedi foto: pallini bianchi/grigi al posto dei colori veri).
-- [ ] Il portapenne deve orientarsi da solo avvicinandolo al bordo, e la punta degli strumenti deve guardare dalla parte giusta (vicino al bordo sinistro ora puntano a sinistra).
+- [x] Anteprima del tratto delle penne: a spessori grandi riempie tutta la casella e non si capisce più. (Ora viene rimpicciolita e lo dice: "ridotta ×0,3".)
+- [x] Opacità massima dell'evidenziatore troppo bassa (non si vede sopra altre scritte o sul PDF). (Fino al 100%, cursore visibile subito nelle opzioni dell'evidenziatore.)
+- [x] Spessore della penna inseribile in modo preciso (scrivendo il numero).
+- [x] Scelta dei colori della penna poco intuitiva. (Colori usati di recente nella stessa fila; "Altri colori" apre tavolozza, ruota e codice.)
+- [x] Colori sbagliati nell'anteprima della personalizzazione del portapenne (vedi foto: pallini bianchi/grigi al posto dei colori veri). (Causa: col tema scuro il colore "automatico" era mostrato bianco anche su carta chiara; ora pallini e anteprima usano il colore vero del foglio.)
+- [x] Il portapenne deve orientarsi da solo avvicinandolo al bordo, e la punta degli strumenti deve guardare dalla parte giusta (vicino al bordo sinistro ora puntano a sinistra).
 
 ## Forme e linee
 - [x] Aggancio all'orizzonte delle linee non funziona (nemmeno per le linee semplici).

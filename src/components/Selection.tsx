@@ -155,7 +155,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           )}
           {colors && (
             <div className="sel-colors">
-              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c}
+              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
                 onClick={() => { onCommit(strokes.map((s) => ({ ...s, color: c })), items, true); setColors(false); }} />)}
             </div>
           )}
