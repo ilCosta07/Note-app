@@ -142,7 +142,13 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [calcText, setCalcText] = useState('');
   // Opened from the page: step by step ("Passo per passo") and/or with a place to write the result back.
   const [calcFrom, setCalcFrom] = useState<{ learn?: boolean; write?: object } | null>(null);
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // Reading the selected writing (it may still be going on when the calculator opens).
+  const [calcReading, setCalcReading] = useState<string | null>(null);
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcReading(d?.reading ?? null); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  useEffect(() => {
+    const f = (e: Event) => { const d = (e as CustomEvent).detail as { reading: string; text: string }; setCalcReading((r) => { if (r === d.reading && d.text) setCalcText(d.text); return r === d.reading ? null : r; }); };
+    addEventListener('calc-read', f); return () => removeEventListener('calc-read', f);
+  }, []);
   // The "automatic" ink of this sheet (black on light paper, white on dark paper) and the paper colour, for
   // the colour dots and the stroke preview: they show what the pen really writes, whatever the app's theme.
   const inkAuto = sheet ? autoInk(sheet.paper) : '', paperBg = sheet?.paper.bg ?? '';
@@ -208,7 +214,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); }} onInsert={calcInsert} image={calcImage} initial={calcText}
+      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); setCalcReading(null); }} onInsert={calcInsert} image={calcImage} initial={calcText} reading={!!calcReading}
         learnNow={calcFrom?.learn} onWrite={calcFrom?.write ? (text) => dispatchEvent(new CustomEvent('calc-write', { detail: { ...calcFrom.write, text } })) : undefined} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>

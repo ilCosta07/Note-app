@@ -7,7 +7,7 @@ import { $t, currentLang } from './i18n';
 
 const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string; w?: number; h?: number; pre?: string }): Promise<{ text: string; candidates?: string[] }> }>('Handwriting');
 // Only in test builds (vite --mode test): a fake recogniser, so the browser tests can exercise what depends on it.
-const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n: number) => string }).__hwMock : undefined;
+const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n: number) => string | Promise<string> }).__hwMock : undefined;
 export const hasMlkit = () => mlkit();
 const mlkit = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting');
 // Which reader: Google's (Android only, very precise, its model comes from Google) or Gemma, all local and from
@@ -52,7 +52,7 @@ export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Prom
 /** Every reading of each line of writing, best first. */
 export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
   if (!hwAvailable()) throw new Error($t("Per leggere la scrittura a mano scarica l’intelligenza artificiale: Impostazioni → Intelligenza artificiale."));
-  if (hwMock) return groupLines(strokes).map((l) => hwMock(l.length).split('||'));
+  if (hwMock) return Promise.all(groupLines(strokes).map(async (l) => (await hwMock(l.length)).split('||')));
   if (getHwEngine() === 'gemma') return gemmaLines(strokes);
   const out: string[][] = [];
   for (const line of groupLines(strokes)) {

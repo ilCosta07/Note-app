@@ -628,7 +628,9 @@ export function spenSwitch(down: boolean, onUndo: () => void) {
 // ---- infinite canvas: moving everything when it grows to the left or upwards ----
 export function shiftStrokes(strokes: Stroke[], dx: number, dy: number): Stroke[] {
   if (!dx && !dy) return strokes;
-  return strokes.map((s) => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)) }));
+  // Shapes move with their corners too (their handles and edits use them, not the drawn points).
+  return strokes.map((s) => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)),
+    ...(s.shape ? { shape: { ...s.shape, v: s.shape.v.map(([x, y]) => [x + dx, y + dy] as [number, number]) } } : {}) }));
 }
 export function shiftItems<T extends { x: number; y: number }>(items: T[] | undefined, dx: number, dy: number): T[] | undefined {
   if (!items || (!dx && !dy)) return items;

@@ -10,12 +10,17 @@ Regola di sempre: ogni novità si può attivare o disattivare, e quello che l'ap
 - [ ] **Filtrare l'audio**: tenere la voce del professore e attenuare il rumore (durante la registrazione e per le registrazioni già fatte).
 
 ## Segnalazioni del 1° dicembre sera (dopo la prova della 1.8 sul tablet) — DA FARE PER PRIME
-Gravi:
-- [ ] **Crash** (foto: «Minified React error #185», cioè troppi aggiornamenti in cascata): scrivendo, si è formato un puntino e l'app è andata in crash. Trovare il ciclo di aggiornamenti (probabilmente puntino/forma + effetto che ridisegna o il controllo "fuori dal foglio" / "Torna com'era").
-- [ ] **«Torna com'era» ricompare ogni tanto** anche senza modifiche (sospetto: il controllo "fuori dal foglio" ogni 30 s, oppure il nastro).
-- [ ] **Scritte cancellate che ricompaiono per un attimo** (flash): c'è ancora.
-- [ ] **Risolutore matematico non funziona**: non parte nemmeno dal lazo; scritte che diventano puntini a caso; scritte che compaiono da non si sa dove (calcoli vivi che scrivono risultati a caso?); il collegamento (link) dal lazo non funziona bene.
-- [ ] **Puntini**: un puntino singolo deve diventare un puntino esattamente dove è stato messo (cercare di capire se è voluto o no).
+Gravi (fatto il 1° dicembre notte, da riprovare sul tablet):
+- Crash #185: le barre delle opzioni (forma, lazo) e il portapenne si riposizionavano a ogni disegno con valori decimali → ciclo infinito; ora numeri interi con margine. In più ogni pagina si ripara da sola se va in errore (senza far chiudere l'app).
+- Puntini: un tocco resta un puntino esattamente lì (anche premendo poco); tenendo ferma la penna su un puntino non diventa più una forma; «...» resta tre puntini (la linea punteggiata parte da 4); il «puntino pieno» (girare sul posto) non scatta più scrivendo «e», «o», «oo», «@».
+- «Torna com'era» da solo: il controllo «fuori dal foglio» contava lo spessore della penna e "tagliava" la scrittura sul bordo senza cambiarla; ora conta solo i punti, non tocca mai il nastro, i puntini vicino al bordo restano.
+- Scritte dal nulla: «13 = 2» (o una lettura sbagliata) faceva scrivere una conversione in binario; ora serve «= ?₂», «→ bin», «in base 2».
+- Risolvi dal lazo: si apre subito con «Leggo la scrittura…» (prima aspettava la lettura senza dare segni); collegamento: l'estratto incollato va dove guardi, accanto al link; le forme spostate in blocco portano con sé le maniglie.
+- [x] **Crash** (foto: «Minified React error #185», cioè troppi aggiornamenti in cascata): scrivendo, si è formato un puntino e l'app è andata in crash. Trovare il ciclo di aggiornamenti (probabilmente puntino/forma + effetto che ridisegna o il controllo "fuori dal foglio" / "Torna com'era").
+- [x] **«Torna com'era» ricompare ogni tanto** anche senza modifiche (sospetto: il controllo "fuori dal foglio" ogni 30 s, oppure il nastro).
+- [x] **Scritte cancellate che ricompaiono per un attimo** (flash): c'è ancora. → la copia sfocata sotto la pagina ora si aggiorna subito dopo la gomma (si vedeva scorrendo con lo zoom). Da riprovare sul tablet.
+- [x] **Risolutore matematico non funziona**: non parte nemmeno dal lazo; scritte che diventano puntini a caso; scritte che compaiono da non si sa dove (calcoli vivi che scrivono risultati a caso?); il collegamento (link) dal lazo non funziona bene.
+- [x] **Puntini**: un puntino singolo deve diventare un puntino esattamente dove è stato messo (cercare di capire se è voluto o no).
 
 Trascrizione e registratore:
 - [ ] **Correggere a mano la trascrizione** (e usare le correzioni per aiutare il modello: es. parole aggiunte al vocabolario/prompt).

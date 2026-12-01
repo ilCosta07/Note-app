@@ -5,6 +5,7 @@ import {
   currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
   onTools,
+  shiftStrokes, shiftItems,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
@@ -1253,9 +1254,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (d.link && linkClipboard) {
         // A link here, and a link back on the page it points to.
         const lc = linkClipboard;
-        const here = { id: uid(), type: 'link' as const, target: lc.target, text: lc.label, x: cx - 110, y: cy - 22, w: 220, h: 44 };
-        const strokes = d.excerpt ? clipboard.strokes.map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined })) : [];
-        const items = d.excerpt ? clipboard.items.map((i) => ({ ...i, id: uid() })) : [];
+        // The excerpt goes in the middle of what you see (not where it was on its own page), the link just under it.
+        const eb = d.excerpt ? boxOf(clipboard.strokes, clipboard.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) : null;
+        const dx = eb ? cx - (eb.x0 + eb.x1) / 2 : 0, dy = eb ? cy - 30 - eb.y1 : 0;
+        const strokes = d.excerpt ? shiftStrokes(clipboard.strokes, dx, dy).map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined })) : [];
+        const items = d.excerpt ? (shiftItems(clipboard.items, dx, dy) ?? []).map((i) => ({ ...i, id: uid() })) : [];
+        const here = { id: uid(), type: 'link' as const, target: lc.target, text: lc.label, x: cx - 110, y: eb ? cy - 22 : cy - 22, w: 220, h: 44 };
         onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items, here] }, pg.strokes);
         setSel({ strokes, items: [...items, here] });
         const li = linkRef.current;
@@ -1471,8 +1475,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
           onLink={(excerpt) => {
-            if (!linkInfo) return;
-            const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            if (!linkInfo) { notify($t("Questa pagina non si può collegare: apri la nota dall’elenco e riprova.")); return; }
+            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
             void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento."));
@@ -1530,10 +1534,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;
             const image = await capture(sel.strokes, b);
-            // The writing is also read as a calculation (Android), so it works without the AI too.
-            const text = sel.strokes.length && hwAvailable() ? await recognizeMath(sel.strokes).catch(() => '') : '';
+            const strokes = sel.strokes;
             setSel(null);
-            dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
+            // The calculator opens at once with the picture; the writing is read as a calculation meanwhile (it can
+            // take a while with Gemma, or the first time) and fills the calculation when ready.
+            const reading = strokes.length && hwAvailable() ? uid() : undefined;
+            dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: '', reading } }));
+            if (!reading) return;
+            const text = await Promise.race([recognizeMath(strokes).catch(() => ''), new Promise<string>((r) => setTimeout(() => r(''), 20000))]);
+            dispatchEvent(new CustomEvent('calc-read', { detail: { reading, text } }));
           }}
           onEditText={async (it) => {
             if (it.type === 'table') { setTableEdit(it); return; }

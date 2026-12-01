@@ -125,7 +125,9 @@ export function planeFromPlot(r: CasResult, x1 = 10): PlaneSpec {
  * The calculator: write an exercise, see how it was understood, pick what to do, get an exact result.
  * Everything runs on the device (SymPy in a worker): free, offline, no limits.
  */
-export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite, reading: readingHand }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+  /** The selected writing is still being read: its text comes in a moment. */
+  reading?: boolean;
   /** Opened from "Passo per passo" on the page: one step at a time, whatever the saved choice. */
   learnNow?: boolean;
   /** Write the result on the page, in your handwriting, next to the exercise. */
@@ -291,6 +293,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
           <div className="mp-shown" aria-live="polite">
             {preview?.ok && preview.tex?.length ? preview.tex.map((t, i) => <span key={i} dangerouslySetInnerHTML={tex(t, false)} />)
               : text.trim() && preview && !preview.ok ? <span className="bad">{errorText(preview)}</span>
+              : readingHand && !text.trim() ? <span className="mp-ph">{$t("Leggo la scrittura…")}</span>
               : <span className="mp-ph">{$t("Per esempio: {0}", [EXAMPLES[op] ?? ''])}</span>}
           </div>
           <textarea ref={input} dir="ltr" className="mp-input" rows={1} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
