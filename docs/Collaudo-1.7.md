@@ -45,10 +45,10 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Riconoscimento delle tabelle e degli elenchi puntati non funziona. (Tabelle: «0»/«1» diventati forme, colonne vicine, stanghette «|». Elenchi: segno riconosciuto anche dalla forma. Da riprovare sul tablet.)
 
 ## Note, schede, file
-- [ ] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
-- [ ] Passaggio da una nota all'altra dalle schede: troppo lento.
-- [ ] Riconoscere se un file è già stato importato (stesso file più volte).
-- [ ] Importare più file in una volta.
+- [x] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
+- [x] Passaggio da una nota all'altra dalle schede: troppo lento. (Ogni nota riapre subito con lo stesso zoom e nello stesso punto; da riprovare sul tablet.)
+- [x] Riconoscere se un file è già stato importato (stesso file più volte).
+- [x] Importare più file in una volta.
 - [ ] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare.
 - [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
 

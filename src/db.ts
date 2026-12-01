@@ -113,6 +113,8 @@ export interface Note {
   enc?: Sealed;
   /** Deleted for good: kept only as a marker so the deletion reaches the other devices. */
   purged?: boolean;
+  /** Imported from a file: its fingerprint and name (to notice the same file imported again). */
+  src?: { hash: string; name: string };
   /** 1 = changed locally and not yet sent to the server (used by sync). */
   dirty: 0 | 1;
 }

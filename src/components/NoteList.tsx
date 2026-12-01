@@ -16,7 +16,7 @@ import { FolderCard, FolderSheet, TagSheet } from './Folders';
 import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
-import { ask, choose, confirmAsk } from '../dialogs';
+import { ask, choose, confirmAsk, toast } from '../dialogs';
 import { $t, locale } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -124,24 +124,50 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
   useEffect(() => { if (!secure && !trash) maybeTour('tourList'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  /** One "Importa file" for everything: the kind of file is recognised by itself. */
-  const importFile = async (file: File) => {
-    setMenu('closed');
+  /** One "Importa file" for everything: the kind of file is recognised by itself. Several files at once are
+   *  imported one after the other and stay in the list; a file already imported is noticed first. */
+  const noteFrom = async (file: File): Promise<Note> => {
     const name = file.name.toLowerCase();
-    setBusy($t("Importo il file…"));
-    try {
-      let n: Note;
-      if (file.type === 'application/pdf' || name.endsWith('.pdf')) { const { pdfNote } = await import('../importers'); n = await pdfNote(file, file.name, setBusy); }
-      else if (/\.(epub|mobi|azw3?|prc|fb2|html?|xhtml)$/.test(name)) { const { ebookNote } = await import('../ebook'); n = await ebookNote(file, setBusy); }
-      else if (name.endsWith('.docx') || name.endsWith('.pptx')) { const { importOffice } = await import('../officeimport'); n = await importOffice(file, setBusy); }
-      else if (file.type.startsWith('image/')) { const { imageNote } = await import('../importers'); n = await imageNote(file, file.name); }
-      else if (file.type.startsWith('text/') || /\.(txt|md)$/.test(name)) { const { textNote } = await import('../importers'); n = textNote(await file.text(), file.name.replace(/\.[^.]+$/, '')); }
-      else throw new Error($t("questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)"));
-      setBusy('');
-      await create('text', undefined, n);
-    } catch (e) {
-      console.error('import', e instanceof Error ? e.stack : e); setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e)));
+    if (file.type === 'application/pdf' || name.endsWith('.pdf')) { const { pdfNote } = await import('../importers'); return pdfNote(file, file.name, setBusy); }
+    if (/\.(epub|mobi|azw3?|prc|fb2|html?|xhtml)$/.test(name)) { const { ebookNote } = await import('../ebook'); return ebookNote(file, setBusy); }
+    if (name.endsWith('.docx') || name.endsWith('.pptx')) { const { importOffice } = await import('../officeimport'); return importOffice(file, setBusy); }
+    if (file.type.startsWith('image/')) { const { imageNote } = await import('../importers'); return imageNote(file, file.name); }
+    if (file.type.startsWith('text/') || /\.(txt|md)$/.test(name)) { const { textNote } = await import('../importers'); return textNote(await file.text(), file.name.replace(/\.[^.]+$/, '')); }
+    throw new Error($t("questo tipo di file non è supportato (PDF, e-book EPUB / MOBI / AZW3 / FB2, Word, PowerPoint, pagine web, immagini o testo)"));
+  };
+  const importFiles = async (files: File[]) => {
+    setMenu('closed');
+    const many = files.length > 1;
+    let done = 0;
+    const failed: string[] = [];
+    for (const [i, file] of files.entries()) {
+      setBusy(many ? $t("Importo {0} di {1}: {2}…", [i + 1, files.length, file.name]) : $t("Importo il file…"));
+      try {
+        const { hashBlob } = await import('../files');
+        const hash = await hashBlob(file);
+        const twin = await db.notes.filter((n) => !n.deletedAt && !n.purged && n.src?.hash === hash).first();
+        if (twin) {
+          setBusy('');
+          const c = await choose($t("«{0}» è già stato importato nella nota «{1}».", [file.name, twin.title || $t("Senza titolo")]), [{ label: $t("Apri quella nota") }, { label: $t("Importalo di nuovo") }, { label: $t("Salta questo file") }]);
+          if (c === 0) { go({ name: 'edit', id: twin.id }); return; }
+          if (c !== 1) continue;
+        }
+        const n = await noteFrom(file);
+        n.src = { hash, name: file.name };
+        if (!many) { setBusy(''); await create('text', undefined, n); return; }
+        if (secure) { n.secure = true; n.encrypt = !!config?.encryptNew; }
+        if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
+        if (folder) n.folder = folder;
+        await saveNote(n);
+        done++;
+      } catch (e) {
+        console.error('import', e instanceof Error ? e.stack : e);
+        if (!many) { setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e))); return; }
+        failed.push(file.name);
+      }
     }
+    setBusy('');
+    if (many) toast(failed.length ? $t("Importati {0} file; non riusciti: {1}", [done, failed.join(', ')]) : $t("Importati {0} file", [done]));
   };
 
   const emptyTrash = async () => {
@@ -195,7 +221,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
 
       <input ref={fileInput} type="file" hidden
         accept="application/pdf,.pdf,.epub,.mobi,.azw,.azw3,.prc,.fb2,.html,.htm,.xhtml,application/epub+zip,.docx,.pptx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*,.txt,.md,text/plain,text/markdown"
-        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
+        multiple onChange={(e) => { const fs = Array.from(e.target.files ?? []); e.target.value = ''; if (fs.length) void importFiles(fs); }} />
       {busy && <p className="toast busy" onClick={() => setBusy('')}>{busy}</p>}
       {secSettings && <SecureSettings onClose={() => setSecSettings(false)} />}
       <div className="lib">

@@ -48,6 +48,9 @@ export interface EditorPaneProps {
 }
 
 
+/** Where each open note was left (zoom and scroll), so going back to its tab shows the same place at once. */
+const placeOf = new Map<string, { zoom: number; top: number; left: number }>();
+
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
@@ -107,6 +110,41 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
+
+  const restored = useRef(false);
+  // Where the note is now (kept while scrolling and zooming), for when its tab is opened again.
+  useEffect(() => {
+    let raf = 0;
+    const save = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (!restored.current) return; // not yet back at the remembered place
+      const pages = document.querySelector<HTMLElement>(`[data-note="${id}"] .ink-pages`);
+      if (!pages) return;
+      const sc = scrollerOf(pages);
+      placeOf.set(id, { zoom: zoomRef.current, top: sc && sc !== document.scrollingElement ? sc.scrollTop : scrollY, left: pages.scrollLeft });
+    }); };
+    addEventListener('scroll', save, { capture: true, passive: true });
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', save, { capture: true }); };
+  }, [id]);
+  // Coming back: the same zoom and place, once the pages are laid out.
+  useEffect(() => {
+    if (!note || restored.current) return;
+    restored.current = true;
+    const pl = placeOf.get(id);
+    if (!pl) return;
+    if (pl.zoom !== 1) { zoomRef.current = pl.zoom; setZoom(pl.zoom); }
+    let n = 0;
+    const go = () => {
+      const pages = document.querySelector<HTMLElement>(`[data-note="${id}"] .ink-pages`);
+      if (!pages) { if (n++ < 20) requestAnimationFrame(go); return; }
+      const sc = scrollerOf(pages);
+      if (sc && sc !== document.scrollingElement) sc.scrollTop = pl.top; else window.scrollTo(0, pl.top);
+      pages.scrollLeft = pl.left;
+      // The pages may still be growing (PDF pages measured): try again until the place is reached.
+      const now = sc && sc !== document.scrollingElement ? sc.scrollTop : scrollY;
+      if (Math.abs(now - pl.top) > 2 && n++ < 20) requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  }, [note]);
 
   useEffect(() => {
     db.notes.get(id).then(async (n) => {
@@ -526,7 +564,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
-        {!side && tabs.length > 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
+        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>
