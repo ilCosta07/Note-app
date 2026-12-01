@@ -1,4 +1,5 @@
 import { Slider } from './Slider';
+import TimetableSettings from './TimetableSettings';
 import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } from '../config';
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,7 +11,7 @@ import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type Ges
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
@@ -63,6 +64,7 @@ const SECTIONS = [
   { id: 'smart', group: 'Personalizza', label: $t("Scrittura intelligente"), hint: isAndroid ? $t("Riconoscimento, calcoli, tabelle, parole poco chiare, il mio carattere") : $t("Il mio carattere, allinea la scrittura"), icon: <WandSparkles size={20} /> },
   { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
   { id: 'trascrizione', group: 'Personalizza', label: $t("Trascrizione"), hint: $t("Il testo delle registrazioni e degli audio, sul dispositivo"), icon: <AudioLines size={20} /> },
+  { id: 'orario', group: 'Personalizza', label: $t("Orario delle lezioni"), hint: $t("La lezione giusta sempre a portata di mano, con appunti e registratore"), icon: <CalendarClock size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
   { id: 'account', group: 'I tuoi dati', label: $t("Account e sincronizzazione"), hint: $t("Le stesse note su telefono, tablet e PC"), icon: <Cloud size={20} /> },
   { id: 'backup', group: 'I tuoi dati', label: $t("Backup"), hint: $t("Copie automatiche, esporta e importa"), icon: <HardDriveDownload size={20} /> },
@@ -176,6 +178,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
         {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
         {section === 'gesti' && <GestureSection />}
         {section === 'trascrizione' && <TranscribeSettings />}
+        {section === 'orario' && <TimetableSettings />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
         {section === 'account' && <Account />}
         {section === 'backup' && <><AutoBackup /><FileBackup /></>}

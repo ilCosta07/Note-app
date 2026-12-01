@@ -1731,3 +1731,11 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .assist-cards p { margin: 6px 0 0; }
 .ink-pages-inner.cols { display: grid; justify-content: center; align-items: start; }
 .ink-pages-inner.cols .page-wrap { margin: 0 0 16px; }
+/* Lesson going on now (timetable) */
+.lesson-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 16px 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.lesson-now .lesson-l { display: inline-flex; align-items: center; gap: 6px; }
+.lesson-now .lesson-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.lesson-now .chip { display: inline-flex; align-items: center; gap: 4px; }
+.tt-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.tt-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+.tt-form input, .tt-form select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; }

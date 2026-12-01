@@ -5,7 +5,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , MessageCircleQuestion } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , MessageCircleQuestion , CalendarClock, Mic } from 'lucide-react';
+import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
@@ -317,6 +318,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </nav>
         );
       })()}
+      {!trash && !secure && !folder && <LessonNow go={go} />}
       {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}
       {!(view === 'cal' && !trash) && <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
@@ -470,5 +472,28 @@ function NotesByDate({ notes, render }: { notes: Note[]; render: (n: Note) => Re
         <main className="grid">{list.length ? list.map(render) : <p className="empty">{$t("Nessuna nota in questo periodo.")}</p>}</main>
       </div>
     </div>
+  );
+}
+
+/** At lesson time (Settings → Orario delle lezioni): the lesson, with its notes and the recorder one tap away. */
+function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
+  useLessons();
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
+  const ln = lessonNow();
+  if (!ln) return null;
+  const open = async (record: boolean) => {
+    const n = await lessonNote(ln.lesson);
+    go({ name: 'edit', id: n.id });
+    if (record) setTimeout(() => dispatchEvent(new Event('rec-start')), 700);
+  };
+  return (
+    <section className="lesson-now" aria-label={$t("Lezione")}>
+      <span className="lesson-l"><CalendarClock size={18} /> {ln.startsIn ? $t("Tra {0} min", [ln.startsIn]) : $t("Ora")}: <b>{lessonLabel(ln.lesson)}</b></span>
+      <span className="lesson-btns">
+        <button className="chip on" onClick={() => void open(false)}><PenLine size={15} /> {$t("Appunti della lezione")}</button>
+        <button className="chip" onClick={() => void open(true)}><Mic size={15} /> {$t("Registra")}</button>
+      </span>
+    </section>
   );
 }
