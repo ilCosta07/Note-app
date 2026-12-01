@@ -1512,3 +1512,12 @@ b.cz { color: var(--accent); }
 .rec-mark { position: relative; }
 .rec-mark small { position: absolute; top: -2px; right: -2px; min-width: 15px; height: 15px; border-radius: 8px; background: #e0a03a; color: #fff; font-size: 0.65rem; display: grid; place-items: center; }
 .rp-title { margin: 0 0 2px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What's new */
+.news-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.news-list li { display: flex; align-items: center; gap: 12px; }
+.news-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.news-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.news-t small { color: var(--muted); line-height: 1.35; }
+.sheet.news { max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
+.sheet.news .news-list { max-height: none; flex: 1 1 auto; min-height: 0; }
+.sheet.news .sheet-head { justify-content: space-between; }

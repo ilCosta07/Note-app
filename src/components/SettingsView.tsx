@@ -30,6 +30,7 @@ import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { getLiveCalc, setLiveCalc } from '../quickcalc';
+import { getNewsOn, setNewsOn } from './WhatsNew';
 import { getHwEngine, hasMlkit, setHwEngine, type HwEngine } from '../textrec';
 import { getTableSpot, setTableSpot } from '../tablespot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
@@ -75,6 +76,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
   { label: $t("Alfabeti per gli e-book"), keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
+  { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'aspetto', card: 'frase' },
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure riempimento puntini scarabocchio', section: 'strumenti', card: 'forme' },
@@ -298,11 +300,16 @@ function TextCard() {
 
 function QuoteCard() {
   const [on, setOn] = useState(getQuoteOn());
+  const [news, setNews] = useState(getNewsOn());
   return (
     <Card id="frase" title={$t("Frase del giorno")}>
       <label className="opt">
         <span className="opt-l"><span>{$t("Una frase sullo studio")}</span><small>{$t("La prima volta che apri l’app ogni giorno")}</small></span>
         <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setQuoteOn(e.target.checked); }} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Novità dopo gli aggiornamenti")}</span><small>{$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")}</small></span>
+        <input type="checkbox" className="switch" checked={news} onChange={(e) => { setNews(e.target.checked); setNewsOn(e.target.checked); }} />
       </label>
     </Card>
   );
