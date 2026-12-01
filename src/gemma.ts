@@ -22,7 +22,12 @@ interface GemmaNative {
 export const gemmaOnDevice = Capacitor.getPlatform() === 'android';
 const Gemma = registerPlugin<GemmaNative>('Gemma');
 
+// Test builds: a stand-in answers instead of the real model (globalThis.__gemmaMock).
+type Mock = (o: { system: string; prompt: string; image?: string }) => string | Promise<string>;
+const mock = (): Mock | undefined => (import.meta.env.MODE === 'test' ? (globalThis as { __gemmaMock?: Mock }).__gemmaMock : undefined);
+
 export async function gemmaStatus(): Promise<GemmaStatus | null> {
+  if (mock()) return { state: 'ready' } as GemmaStatus;
   if (!gemmaOnDevice) return null;
   try { return await Gemma.status(); } catch { return null; }
 }
@@ -37,6 +42,8 @@ let seq = 0;
  * image: a PNG/JPEG as base64 (no "data:" prefix).
  */
 export async function askGemma(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }): Promise<string> {
+  const m = mock();
+  if (m) { const t = await m(o); o.onText?.(t); return t; }
   const id = `g${Date.now()}-${++seq}`;
   let acc = '';
   const h = await Gemma.addListener('token', (e) => { if (e.id === id) { acc += e.text; o.onText?.(acc); } });

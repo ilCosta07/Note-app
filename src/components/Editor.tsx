@@ -6,6 +6,7 @@ import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, t
 import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
 import RichText from './RichText';
+const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
@@ -594,13 +595,15 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'web' ? (
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
+          ) : b.type === 'cards' ? (
+            <Suspense key={b.id} fallback={null}><DeckView note={note} block={b} onChange={(nb) => setBlock(i, nb)} /></Suspense>
           ) : b.type === 'link' ? (
             <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
             <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
         )}
-        {!inTrash && (
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && (
           <div className="add-row">
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> {$t("Testo")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> {$t("Checklist")}</button>

@@ -32,7 +32,7 @@ const NOTE_TOUR: Step[] = [
   { sel: '.ink-topbar [aria-label="Cerca uno strumento"]', title: $t("Cerca uno strumento"), text: $t("Non trovi qualcosa? Scrivi il nome (es. “righello”, “grafico”, “gomma”) e lo apri subito.") },
   { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Altri strumenti"), text: $t("Tutti gli altri strumenti, divisi per gruppi: pagine, inserisci (post-it, immagini, link, piano cartesiano, firma), misura (righello, squadra, goniometro), lente, lettura e timer. Cosa tenere nella barra lo scegli in Impostazioni → Strumenti e forme.") },
   { sel: '.bar [aria-label="Esporta e condividi"]', title: $t("Esporta e condividi"), text: $t("PDF, immagine, Word o testo. Accanto, il menu ⋯ con colore, etichette, cartella, cronologia e cestino.") },
-  { title: $t("Trucchi"), text: $t("Tocco con due dita = annulla, con tre = ripeti. Disegna una forma o una freccia e tieni ferma la penna: diventa perfetta (toccala per modificarla). Col lazo sposti, copi, allinei la scrittura o la riscrivi in bella col tuo carattere. Il microfono registra la lezione legata a ciò che scrivi. Buono studio!") },
+  { title: $t("Trucchi"), text: $t("Tocco con due dita = annulla, con tre = ripeti. Disegna una forma o una freccia e tieni ferma la penna: diventa perfetta (toccala per modificarla). Col lazo sposti, copi, allinei la scrittura o la riscrivi in bella col tuo carattere. Il microfono registra la lezione legata a ciò che scrivi. Cerchia una parte col lazo e tocca il cappello da laureato per farne una flashcard. Buono studio!") },
 ];
 
 export default function Tutorial() {

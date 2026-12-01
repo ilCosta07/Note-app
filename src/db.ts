@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import { defaultLayers, type Layer, type Stroke } from './ink';
 import { open, seal, type Sealed } from './secure';
 import { getDefaultSheet, pageSize, toSpec, type PageFormat, type PaperSpec } from './paper';
+import type { CardsBlock } from './study';
 
 export type TextBlock = { id: string; type: 'text'; text: string; /** Formatted text (bold, colours, alignment…); `text` keeps the plain version for search and export. */ html?: string; font?: string; size?: number };
 export type CheckItem = { id: string; text: string; done: boolean };
@@ -84,7 +85,7 @@ export const inkStrokes = (b: InkBlock) => normInk(b).pages.flatMap((p) => p.str
 export type TableBlock = { id: string; type: 'table'; rows: string[][]; header?: boolean };
 export type CodeBlock = { id: string; type: 'code'; lang: string; code: string };
 export type WebBlock = { id: string; type: 'web'; url: string; title: string; file: string; savedAt: number };
-export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock | TableBlock | CodeBlock | WebBlock;
+export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock | TableBlock | CodeBlock | WebBlock | CardsBlock;
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
 
@@ -225,7 +226,7 @@ export const setLocalChangeHandler = (f: () => void) => { onLocalChange = f; };
 export function noteText(n: Note): string {
   return n.blocks
     .map((b) => (b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : b.type === 'link' ? b.label
-      : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'web' ? b.title + ' ' + b.url
+      : b.type === 'table' ? b.rows.map((r) => r.join(' ')).join('\n') : b.type === 'code' ? b.code : b.type === 'cards' ? b.cards.map((c) => c.front + ' ' + c.back).join('\n') : b.type === 'web' ? b.title + ' ' + b.url
       : b.type === 'ink' ? [((b as InkBlock).pages ?? []).map((p) => [p.text, p.hw, ...(p.items ?? []).map((i) => i.text ?? '')].filter(Boolean).join(' ')).join('\n'), ...((b as InkBlock).audio ?? []).map((r) => (r.transcript ?? []).map((x) => x.text).join(' '))].filter(Boolean).join('\n') : ''))
     .join('\n');
 }

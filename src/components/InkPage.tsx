@@ -1267,6 +1267,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
             void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento."));
           }}
+          onCard={async () => {
+            // The circled part becomes the answer (handwriting kept as it is, plus its text); the question is typed.
+            const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            const parts: string[] = [];
+            try {
+              if (sel.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sel.strokes));
+              const pg = props.current.page;
+              if (pg.bg && (sel.area ?? b)) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, (sel.area ?? b)!));
+              for (const it of sel.items) if ((it.type === 'sticky' || it.type === 'link') && it.text) parts.push(it.text);
+            } catch { /* the card can still be written by hand */ }
+            const text = parts.filter(Boolean).join('\n').trim();
+            const { newCardFrom } = await import('./Deck');
+            newCardFrom({ kind: 'basic', back: text, backInk: sel.strokes.map((s) => ({ ...s, pts: [...s.pts] })),
+              src: linkInfo ? { note: linkInfo.note, page: linkInfo.page, x: b?.x0, y: b?.y0, label: linkInfo.label } : undefined });
+          }}
           onText={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setTextRes({ busy: true, text: '' });

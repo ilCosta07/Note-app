@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
+import { GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 } from 'lucide-react';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
 import { newInkBlock } from '../db';
 import NotePreview from './NotePreview';
@@ -16,7 +16,7 @@ import { FolderCard, FolderSheet, TagSheet } from './Folders';
 import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
-import { ask, confirmAsk } from '../dialogs';
+import { ask, choose, confirmAsk } from '../dialogs';
 import { $t, locale } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -253,6 +253,28 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         </div>
         </div>
       )}
+      {!trash && !folder && (() => {
+        // Flashcards waiting today (a deck's own count also limits the new cards per day).
+        const now = Date.now();
+        const decks = stored.filter((n) => !n.deletedAt && !n.purged && !!n.secure === secure).map((n) => {
+          const d = n.blocks.find((b) => b.type === 'cards');
+          if (!d || d.type !== 'cards') return null;
+          const due = d.cards.filter((c) => !c.off && c.sched && c.sched.state !== 0 && c.sched.due <= now).length;
+          const fresh = Math.min(d.cards.filter((c) => !c.off && (!c.sched || c.sched.state === 0)).length, d.newPerDay ?? 20);
+          return due + fresh ? { n, k: due + fresh } : null;
+        }).filter((x): x is { n: Note; k: number } => !!x).sort((a, b) => b.k - a.k);
+        if (!decks.length) return null;
+        const tot = decks.reduce((a, x) => a + x.k, 0);
+        return (
+          <button className="study-banner" onClick={async () => {
+            if (decks.length === 1) { go({ name: 'edit', id: decks[0].n.id, secure }); return; }
+            const i = await choose($t("Quale mazzo ripassi?"), decks.map((x) => ({ label: x.n.title || $t("Mazzo senza titolo"), hint: $t("{0} carte", [x.k]) })));
+            if (i != null && i >= 0) go({ name: 'edit', id: decks[i].n.id, secure });
+          }}>
+            <GraduationCap size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
+          </button>
+        );
+      })()}
       <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
           <FolderCard key={f.id} f={f} count={all.filter((n) => !n.deletedAt && !n.purged && n.folder && subtree(f.id).has(n.folder)).length}
@@ -279,6 +301,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">{$t("Checklist")}</span></button>
                 <button onClick={() => setMenu('paper')}><Plus size={20} /><span className="mi">{$t("Nuova nota…")}<small>{$t("A mano con un altro foglio, testo, modello, agenda")}</small></span></button>
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
+                <button onClick={async () => { const { newDeck } = await import('./Deck'); void create('text', undefined, newDeck()); }}><GraduationCap size={20} /><span className="mi">{$t("Flashcard")}<small>{$t("Un mazzo da ripassare, con quiz e data dell’esame")}</small></span></button>
               </>
             )}
           </div>

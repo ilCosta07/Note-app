@@ -29,6 +29,15 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Cestino"), d: $t("Le note eliminate restano nel cestino finché non lo svuoti; da lì le ripristini.") },
     { t: $t("Schede e schermo diviso"), d: $t("Le note aperte restano come schede in alto (su tablet e PC). L’icona accanto a una scheda la apre affiancata.") },
   ] },
+  { title: $t("Studiare"), items: [
+    { t: $t("Flashcard"), d: $t("Pulsante + → Flashcard crea un mazzo. Tocca “Carta” per aggiungerne una: domanda e risposta (anche scritte a mano) oppure “Completa la frase”, dove selezioni le parole da nascondere e ne nasce una carta per ognuna.") },
+    { t: $t("Flashcard dagli appunti"), d: $t("Col lazo cerchia una parte della pagina e tocca il cappello da laureato: quello che hai scritto diventa la risposta (col testo riconosciuto) e scrivi la domanda. La carta resta collegata al punto degli appunti: “Vai alla fonte” ti ci porta.") },
+    { t: $t("Ripasso a intervalli"), d: $t("“Ripassa” mostra le carte di oggi. Dopo la risposta scegli Di nuovo, Difficile, Bene o Facile: sotto ogni pulsante vedi quando tornerà la carta. L’app la ripropone poco prima che tu la dimentichi (algoritmo FSRS, lo stesso di Anki). Nella pagina iniziale un riquadro ti dice quante carte ti aspettano.") },
+    { t: $t("Data dell’esame"), d: $t("Nel mazzo scegli la data dell’esame: i ripassi si concentrano prima di quel giorno e le carte nuove vengono distribuite nei giorni che restano.") },
+    { t: $t("Quiz"), d: $t("“Quiz → Dalle carte” fa domande a scelta multipla con le risposte delle tue carte, subito. Con l’IA scaricata (Android) “Con l’IA” prepara domande nuove, anche a risposta aperta, e corregge la tua risposta spiegando cosa manca. Le carte delle domande sbagliate tornano nel ripasso successivo.") },
+    { t: $t("Carte create dall’IA"), d: $t("Nel mazzo, “Crea da una nota” (Android, con l’IA scaricata) legge una nota (testo, scrittura riconosciuta, PDF, trascrizioni) e propone le carte: tieni quelle che ti servono.") },
+    { t: $t("Anki e Quizlet"), d: $t("“Importa / esporta” legge file di testo o testo incollato con una carta per riga (domanda e risposta separate da tabulazione, virgola o punto e virgola) ed esporta il mazzo nel formato che Anki importa.") },
+  ] },
   { title: $t("Scrivere a mano"), items: [
     { t: $t("Portapenne"), d: $t("La barra mobile con le penne: ogni penna è disegnata col suo colore e il pallino sotto mostra lo spessore. Tocca una penna per sceglierla, toccala di nuovo per tipo, colore, spessore e (in Altre opzioni) opacità, pressione e inclinazione; un’anteprima mostra il tratto. Trascinalo dalla maniglia; il pulsante con le frecce lo riduce a un cerchio.") },
     { t: $t("Penna o dito"), d: $t("Il primo pulsante della barra strumenti: mano = il dito scrive; penna = scrive solo la penna e il dito scorre e ingrandisce. Vale per tutti i portapenne. Appena usi la S Pen il dito passa da solo a scorrere.") },
