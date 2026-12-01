@@ -7,6 +7,7 @@ import { setRuler } from '../ruler';
 import { pageSize, paperStyle } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
+import { getPageView } from '../pageview';
 import { $t } from '../i18n';
 
 /**
@@ -90,7 +91,15 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   const maxW = Math.max(...block.pages.map(pw));
   // The infinite canvas has no margins: it spans the whole width of the note, and growing does not shrink it.
   const fullW = infinite ? availW + bleed.l + bleed.r : availW;
-  const scale = availW ? (fullW / (infinite ? w : maxW)) * zoom : 0;
+  // Two or four pages at once: two columns; with four, two rows fit the screen's height too.
+  const [view, setView] = useState(getPageView);
+  useEffect(() => { const f = () => setView(getPageView()); addEventListener('page-view', f); return () => removeEventListener('page-view', f); }, []);
+  const cols = infinite || view === 1 || block.pages.length < 2 ? 1 : 2;
+  const GAP = 16;
+  const maxH = Math.max(...block.pages.map(ph));
+  const fit = cols === 1 ? fullW / (infinite ? w : maxW)
+    : Math.min((fullW - GAP) / (2 * maxW), view === 4 ? (innerHeight - 170 - GAP) / (2 * maxH) : Infinity);
+  const scale = availW ? fit * zoom : 0;
   // Side margins: at 100% the page sits in the text column; as it grows they shrink, and a page as wide as
   // the screen (or wider) touches both edges — no empty strip to scroll to sideways.
   const side = (() => {
@@ -184,7 +193,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   return (
     <div className={infinite ? 'block ink-block infinite' : 'block ink-block'} ref={wrap}>
       <div className="ink-pages" data-block={block.id} style={{ marginLeft: -bleed.l, marginRight: -bleed.r }}>
-        <div className="ink-pages-inner" style={infinite ? undefined : side}>
+        <div className={cols > 1 ? 'ink-pages-inner cols' : 'ink-pages-inner'} style={infinite ? undefined : cols > 1 ? { gridTemplateColumns: `repeat(${cols}, max-content)`, columnGap: GAP } : side}>
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               {!near.has(p.id) ? (

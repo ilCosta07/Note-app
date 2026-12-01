@@ -40,6 +40,7 @@ const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-bl
 import ColorWheel from './ColorWheel';
 import { HeadSlider } from './HeadSlider';
 import { Slider } from './Slider';
+import { getPageView, setPageView } from '../pageview';
 import { parseFn } from '../fnplot';
 import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -473,6 +474,7 @@ function ToolButton({ t, on, onClick, ink, left, dir }: { t: PenTool; on: boolea
 
 function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; onFitWidth?: () => void; infinite?: boolean }) {
   const zp = useZoomPrefs();
+  const [pv, setPv] = useState(getPageView);
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
   const pct = Math.round(zoom * 100);
@@ -494,6 +496,12 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
         {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
+      {!infinite && <>
+        <p className="panel-label">{$t("Pagine visibili")}</p>
+        <div className="seg full">
+          {([1, 2, 4] as const).map((v) => <button key={v} className={pv === v ? 'on' : ''} onClick={() => { setPv(v); setPageView(v); }}>{v === 1 ? $t("Una") : v === 2 ? $t("Due affiancate") : $t("Quattro")}</button>)}
+        </div>
+      </>}
       <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
         {zp.presets.map((p) => (

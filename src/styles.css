@@ -1729,3 +1729,5 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .assist-cards details { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; }
 .assist-cards summary { cursor: pointer; font-weight: 600; }
 .assist-cards p { margin: 6px 0 0; }
+.ink-pages-inner.cols { display: grid; justify-content: center; align-items: start; }
+.ink-pages-inner.cols .page-wrap { margin: 0 0 16px; }

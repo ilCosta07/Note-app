@@ -59,7 +59,7 @@ Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
 - [ ] 11 **Reflow della scrittura** (a scelta).
 - [x] 12 **Togli il contorno, tieni il riempimento** delle forme.
 - [x] 13 **Porta avanti / Porta dietro** per oggetti e scrittura.
-- [ ] 14 **Vista a 2 o 4 pagine**.
+- [x] 14 **Vista a 2 o 4 pagine**.
 - [ ] 15 **Lavagna / mappa mentale**.
 - [ ] 18 **Orario delle lezioni**.
 - In attesa di spiegazione: 5 titoli ed elenchi automatici, 10 gesti per lo spazio, 21 sezioni richiudibili.
