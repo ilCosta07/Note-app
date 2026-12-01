@@ -18,6 +18,7 @@ import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, choose, confirmAsk, toast } from '../dialogs';
 import { getRecentsOn } from '../access';
+import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -323,7 +324,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
           <p className="empty">{trash ? $t("Il cestino è vuoto.") : q || tag ? $t("Nessuna nota trovata.") : secure ? $t("La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.") : $t("Nessuna nota. Tocca + per crearne una.")}</p>
         )}
-        {notes.slice(0, shown).map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} /></CardGuard>)}
+        {notes.slice(0, shown).map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} q={q} /></CardGuard>)}
         {notes.length > shown && <div ref={more} className="more-cards" aria-hidden />}
       </main>}
       </div>
@@ -362,7 +363,8 @@ class CardGuard extends Component<{ children: ReactNode }, { bad: boolean }> {
 }
 
 // Memoised: typing in the search box or opening a menu does not redraw every card.
-const Card = memo(function Card({ note, trash, onOpen: open }: { note: Note; trash: boolean; onOpen: (id: string) => void }) {
+const Card = memo(function Card({ note, trash, onOpen: open, q = '' }: { note: Note; trash: boolean; onOpen: (id: string) => void; q?: string }) {
+  const hits = q.trim() && !note.enc ? whereIn(note, q) : [];
   const onOpen = () => open(note.id);
   const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
   const done = checklists.filter((i) => i.done).length;
@@ -381,6 +383,18 @@ const Card = memo(function Card({ note, trash, onOpen: open }: { note: Note; tra
           <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>{$t("Ripristina")}</button>
         )}
       </footer>
+      {hits.length > 0 && (
+        <div className="hit-row" onClick={(e) => e.stopPropagation()}>
+          {hits.map((h, k) => (
+            <button key={k} className="hit" onClick={() => {
+              open(note.id);
+              // Then to the spot: the page, or the recording at that minute.
+              if (h.page) setTimeout(() => dispatchEvent(new CustomEvent('goto', { detail: { note: note.id, page: h.page } })), 300);
+              if (h.rec) setTimeout(() => dispatchEvent(new CustomEvent('open-rec', { detail: { note: note.id, rec: h.rec!.id, t: h.rec!.t } })), 500);
+            }}>{h.label}</button>
+          ))}
+        </div>
+      )}
     </article>
   );
 });
