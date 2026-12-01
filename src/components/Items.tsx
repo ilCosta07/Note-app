@@ -88,6 +88,15 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
 
 /** A reminder mark: a small round icon, always the same size on screen; drag it to move it, tap to open it. */
 function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
+  // A word written in a hurry: only underlined (wavy, like a spell checker); the guess shows when it is tapped.
+  if (it.mark === 'word' && it.word) {
+    const [x0, , x1, y1] = it.word.box;
+    return (
+      <button className="word-flag" data-mark={it.id} style={{ left: x0 * scale, top: y1 * scale + 1, width: Math.max(12, (x1 - x0) * scale) }}
+        title={$t("Parola da controllare: tocca per vedere cosa intendevi")} aria-label={$t("Parola da controllare")}
+        onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('mark-open', { detail: it.id })); }} />
+    );
+  }
   const info = markInfo(it.mark);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
   const [off, setOff] = useState<[number, number]>([0, 0]);

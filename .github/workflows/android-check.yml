@@ -57,3 +57,24 @@ jobs:
           curl -sfL -o tiny.bin https://github.com/basoxxx/registratore-ai/releases/download/models/ggml-tiny-q8_0.bin
           desktop-bin/whisper/whisper-cli.exe -m tiny.bin -f wsrc/samples/jfk.wav -l en --vad -vm android/app/src/main/assets/whisper/ggml-silero-v5.1.2.bin | tee out.txt
           grep -qi "country" out.txt
+
+  # Gemma on the PC: llama.cpp's llama-server built as in the release workflow, then started on a tiny model.
+  windows-llama:
+    runs-on: windows-latest
+    steps:
+      - name: Build llama.cpp
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch b12894 https://github.com/ggml-org/llama.cpp.git lsrc
+          cmake -S lsrc -B lbuild -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON -DCMAKE_POLICY_DEFAULT_CMP0091=NEW -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+          cmake --build lbuild --config Release -j 4 --target llama-server
+          mkdir -p bin && find lbuild -name llama-server.exe -exec cp {} bin/ \;
+          ls -la bin && bin/llama-server.exe --version
+      - name: Start it on a tiny model
+        shell: bash
+        run: |
+          curl -sfL -o tiny.gguf https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories260K.gguf
+          bin/llama-server.exe -m tiny.gguf --host 127.0.0.1 --port 8099 --no-webui -c 256 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8099/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8099/completion -d '{"prompt":"Once upon a time","n_predict":16}' | tee out.json
+          grep -q '"content"' out.json

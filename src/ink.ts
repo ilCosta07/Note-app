@@ -8,6 +8,8 @@ import { play } from './recorder';
  *  so strokes line up identically on phone, tablet and computer. */
 export const PAGE_W = 800;
 
+/** The highlighter's usual see-through look; its opacity setting goes from a tenth of this up to fully opaque. */
+export const HL_ALPHA = 0.35;
 export type Kind = 'pen' | 'fountain' | 'calligraphy' | 'brush' | 'marker' | 'pencil' | 'highlighter' | 'tape' | 'laser' | 'lasso' | 'eraser' | 'shapes';
 export type DrawKind = Exclude<Kind, 'eraser' | 'laser' | 'lasso' | 'shapes'>;
 
@@ -247,6 +249,8 @@ export function setTools(patch: Partial<ToolState>, fromSync = false) {
   try { localStorage.setItem('penCases', JSON.stringify(tools)); } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
+/** Called after every change of the tools (pen picked, options changed…). */
+export const onTools = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useTools() {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);
@@ -333,7 +337,7 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.lineCap = s.tool === 'tape' || (s.tool === 'highlighter' && s.cap !== 'round') ? 'butt' : 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = ctx.fillStyle = inkColor(s.color);
-  ctx.globalAlpha = (s.tool === 'highlighter' ? 0.35 : 1) * layerAlpha * (s.opacity ?? 1);
+  ctx.globalAlpha = Math.min(1, (s.tool === 'highlighter' ? HL_ALPHA : 1) * (s.opacity ?? 1)) * layerAlpha;
   // Replaying a recording: what was not written yet at this moment stays faded.
   if (play.replay && play.rec && s.rec === play.rec && (s.t ?? 0) > play.t) ctx.globalAlpha *= 0.12;
   // Pencil: graphite grain instead of flat ink, darker where you press harder.
@@ -538,15 +542,25 @@ export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] 
     const k = Math.ceil(d / step);
     for (let j = 1; j <= k; j++) { const t = j / k; pts.push(ax + (bx - ax) * t, ay + (by - ay) * t, ap + (bp - ap) * t); }
   }
+  // What is left is plain writing: a piece of a shape must not keep the shape (it would be drawn whole again),
+  // and crumbs shorter than the line is thick are dropped (they looked like stray marks and caught the lasso).
+  const { shape: _shape, fill: _fill, ...plain } = s as Stroke & { fill?: unknown };
+  const minLen = Math.max(1.5, s.size * 1.2);
   const pieces: Stroke[] = [];
   let cur: number[] = [];
+  const flush = () => {
+    if (cur.length >= 6) {
+      let len = 0;
+      for (let i = 3; i < cur.length; i += 3) len += Math.hypot(cur[i] - cur[i - 3], cur[i + 1] - cur[i - 2]);
+      if (len >= minLen) pieces.push({ ...plain, pts: cur } as Stroke);
+    }
+    cur = [];
+  };
   for (let i = 0; i < pts.length; i += 3) {
-    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) {
-      if (cur.length >= 6) pieces.push({ ...s, pts: cur });
-      cur = [];
-    } else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
+    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) flush();
+    else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
   }
-  if (cur.length >= 6) pieces.push({ ...s, pts: cur });
+  flush();
   return pieces;
 }
 

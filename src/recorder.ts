@@ -19,11 +19,15 @@ export interface Recording {
   transcript?: import('./transcribe').Segment[];
   /** Summary of the lesson (Markdown), made with Gemma on the device. */
   summary?: string;
+  /** Bookmarks set while recording ("Segna"): moment in the audio (ms) and an optional name. */
+  marks?: { t: number; label?: string }[];
 }
 
 type Listener = () => void;
 const subs = new Set<Listener>();
 const tell = () => subs.forEach((f) => f());
+/** Called when recording starts, pauses or stops. */
+export const onRecorder = (f: Listener) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useRecorder() {
   const [, set] = useState(0);
   useEffect(() => { const f = () => set((n) => n + 1); subs.add(f); return () => { subs.delete(f); }; }, []);
@@ -39,7 +43,17 @@ export const rec = {
   pausedTotal: 0,
   /** Note the recording belongs to. */
   noteId: '' as string,
+  /** Bookmarks of the recording in progress (ms). */
+  marks: [] as number[],
 };
+/** "Segna": a bookmark at this moment of the recording (from the bar, the page or the notification). */
+export function addMark() {
+  if (rec.state === 'idle') return null;
+  const t = Math.round(recElapsed());
+  rec.marks.push(t);
+  tell();
+  return t;
+}
 let media: MediaRecorder | null = null;
 let stream: MediaStream | null = null;
 let chunks: Blob[] = [];
@@ -73,6 +87,7 @@ async function begin(noteId: string) {
   rec.state = 'recording';
   rec.startedAt = performance.now();
   rec.pausedTotal = 0;
+  rec.marks = [];
   draftTimer = window.setInterval(() => void saveDraft(), 20000);
   await askNotify();
   showNotice();
@@ -103,7 +118,8 @@ export async function stopRecording(): Promise<Recording | null> {
   const blob = new Blob(chunks, { type: mime || chunks[0]?.type || 'audio/webm' });
   const { addFile } = await import('./files');
   const file = await addFile(blob, blob.type);
-  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur) };
+  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur), ...(rec.marks.length ? { marks: rec.marks.map((t) => ({ t })) } : {}) };
+  rec.marks = [];
   clearDraft();
   media = null; stream = null; chunks = [];
   rec.state = 'idle'; rec.id = ''; rec.noteId = '';
@@ -134,7 +150,7 @@ export async function stopAndSave(): Promise<Recording | null> {
   }
   return r;
 }
-onNotifyAction((a) => { if (a === 'pause') pauseRecording(); else if (a === 'resume') resumeRecording(); else void stopAndSave(); });
+onNotifyAction((a) => { if (a === 'pause') pauseRecording(); else if (a === 'resume') resumeRecording(); else if (a === 'mark') addMark(); else void stopAndSave(); });
 
 // ---- safety copy while recording (the app may be closed, the battery may run out) ----
 let draftTimer = 0;

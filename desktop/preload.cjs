@@ -16,4 +16,14 @@ contextBridge.exposeInMainWorld('desktop', {
     cancel: () => ipcRenderer.invoke('whisper-cancel'),
     onEvent: (cb) => { const f = (_e, d) => cb(d); ipcRenderer.on('whisper-event', f); return () => ipcRenderer.removeListener('whisper-event', f); },
   },
+  // Gemma 4 E2B with llama.cpp (see gemma.cjs).
+  gemma: {
+    status: () => ipcRenderer.invoke('gemma-status'),
+    download: () => ipcRenderer.invoke('gemma-download'),
+    remove: () => ipcRenderer.invoke('gemma-remove'),
+    generate: (o) => ipcRenderer.invoke('gemma-generate', o),
+    cancel: () => ipcRenderer.invoke('gemma-cancel'),
+    unload: () => ipcRenderer.invoke('gemma-unload'),
+    onEvent: (cb) => { const f = (_e, d) => cb(d); ipcRenderer.on('gemma-event', f); return () => ipcRenderer.removeListener('gemma-event', f); },
+  },
 });

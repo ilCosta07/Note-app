@@ -1,4 +1,5 @@
 import MarksList from './MarksList';
+import Outline from './Outline';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -6,13 +7,14 @@ import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, t
 import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
 import RichText from './RichText';
+const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -51,7 +53,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [calc, setCalc] = useState(false);
-  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks'>('none');
+  const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks' | 'outline'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
@@ -100,6 +102,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const timer = useRef<number>();
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
+  const freeScrollRef = useRef(getGestures().freeScroll);
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
@@ -225,6 +228,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     // Once the pages have their new size, bring the page to the middle of the screen.
     setTimeout(() => sheet.scrollIntoView({ block: 'center', inline: 'center' }), 60);
   };
+  /** The page exactly as wide as the screen (no margins left and right), keeping the point in the middle in view. */
+  const fitWidth = () => {
+    const pages = document.querySelector<HTMLElement>('.ink-pages');
+    if (!pages) return;
+    const wrap = pageAtY(pages, innerHeight / 2);
+    const sheet = wrap.querySelector<HTMLElement>('.ink-sheet') ?? wrap;
+    const r = sheet.getBoundingClientRect(), pr = pages.getBoundingClientRect();
+    const k = pr.width / r.width;
+    if (!(k > 0) || Math.abs(k - 1) < 0.005) return;
+    zoomAt(zoomRef.current * k, pr.left + pr.width / 2, innerHeight / 2);
+    setTimeout(() => { const r2 = sheet.getBoundingClientRect(); pages.scrollLeft += r2.left - pages.getBoundingClientRect().left; }, 60);
+  };
   // Runs after the pages got their new size, before the screen is painted: put the anchored point
   // back under the fingers, drop the temporary enlargement, then let the pages draw once.
   useLayoutEffect(() => {
@@ -240,6 +255,20 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     releaseZoomGate();
   }, [zoom]);
 
+  // Without free scrolling a page that fits the screen must not move sideways at all (a few pixels of
+  // overflow let it slide "halfway"): sideways scrolling only when the page is really wider than the screen.
+  useLayoutEffect(() => {
+    if (freeScrollRef.current) return;
+    const check = () => document.querySelectorAll<HTMLElement>('.ink-pages').forEach((el) => {
+      const over = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('no-x', over <= 6);
+      if (over <= 6) el.scrollLeft = 0;
+    });
+    check();
+    const t = setTimeout(check, 120);
+    addEventListener('resize', check);
+    return () => { clearTimeout(t); removeEventListener('resize', check); };
+  });
   const hasNoteG = !!note;
   // Finger taps on the pages: 2 fingers, 3 fingers, double tap (actions chosen in Settings).
   const gestureRun = useRef<(a: GestureAction) => void>(() => {});
@@ -261,6 +290,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!start) return;
       if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true;
       for (const t of Array.from(e.touches)) if (big(t)) palm = true;
+      // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
+      // one large contact, or one finger right after the pen was used, does not move the page.
+      if (e.touches.length === 1 && e.cancelable && (palm || performance.now() - lastPen < 700)) e.preventDefault();
     };
     const onEnd = (e: TouchEvent) => {
       if (!start || e.touches.length > 0) return;
@@ -281,11 +313,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     addEventListener('pointerdown', onPen, true);
     addEventListener('pointermove', onPen, true);
     el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);
     return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); removeEventListener('pointerdown', onPen, true); removeEventListener('pointermove', onPen, true); };
   }, [hasNoteG]);
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
+  freeScrollRef.current = freeScroll;
   const [grid, setGrid] = useState(false);
   useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
   useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
@@ -318,7 +351,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
     };
     const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 2 || getZoomPrefs().locked) return;
+      if (e.touches.length !== 2) return; // zoom locked: two fingers still move the page (k stays 1)
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;
@@ -338,15 +371,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
       e.preventDefault();
-      g.k = clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
       [g.mx, g.my] = mid(e.touches);
       if (!g.raf) g.raf = requestAnimationFrame(paint);
     };
     const onEnd = (e: TouchEvent) => {
       if (!g || e.touches.length >= 2) return;
+      // The last finger position may not be painted yet: paint it now, so the page ends where the fingers are.
+      if (g.raf) { cancelAnimationFrame(g.raf); paint(); }
       const done = g;
       g = null;
-      cancelAnimationFrame(done.raf);
       const nz = clampZoom(done.z * done.k);
       if (nz === done.z) {
         // Only moved: keep the pages where the fingers left them, as a scroll.
@@ -517,6 +551,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
+            <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
@@ -535,6 +570,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ))}
         </div>
       )}
+      {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
+        update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
+      }} />}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
       {panel === 'marks' && <MarksList note={note} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });
@@ -594,13 +632,15 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'web' ? (
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
+          ) : b.type === 'cards' ? (
+            <Suspense key={b.id} fallback={null}><DeckView note={note} block={b} onChange={(nb) => setBlock(i, nb)} /></Suspense>
           ) : b.type === 'link' ? (
             <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
           ) : (
             <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
         )}
-        {!inTrash && (
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && (
           <div className="add-row">
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> {$t("Testo")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> {$t("Checklist")}</button>
@@ -623,7 +663,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
-      {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title} onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
+      {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title}
+        onUpdate={(nr) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === nr.id) ? b : { ...b, audio: b.audio.map((r) => (r.id === nr.id ? nr : r)) })) }))}
+        onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
       {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
@@ -634,7 +676,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           onSheet={(paper, format, landscape, custom) => setInk(currentInk.pages.some((pg) => pg.bg) || format === currentInk.format && landscape === !!currentInk.landscape && JSON.stringify(custom) === JSON.stringify(currentInk.custom) ? { ...currentInk, paper } : { ...convertFormat(currentInk, format, landscape, custom), paper })}
           onBlock={(b) => setInk(b)}
           sidebar={sidebar} onSidebar={toggleSidebar}
-          zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage}
+          zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage} onFitWidth={fitWidth}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
           onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
       )}

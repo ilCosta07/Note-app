@@ -2,12 +2,13 @@ import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } fro
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const AiCard = lazy(() => import('./AiCard'));
+const Collaudo = lazy(() => import('./Collaudo'));
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { Shapes, WandSparkles, ArrowLeft, AudioLines, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
@@ -28,6 +29,9 @@ import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
+import { getLiveCalc, setLiveCalc } from '../quickcalc';
+import { getNewsOn, setNewsOn } from './WhatsNew';
+import { getHwEngine, hasMlkit, setHwEngine, type HwEngine } from '../textrec';
 import { getTableSpot, setTableSpot } from '../tablespot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
 import { getHand, setHand, type Hand as WhichHand } from '../hand';
@@ -44,7 +48,9 @@ import { getWordCheck, setWordCheck } from '../wordcheck';
 // live in the Android app; "pen or finger" means nothing without a touch screen.
 const isAndroid = Capacitor.getPlatform() === 'android';
 const hasTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
-const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : ['spen', 'hw', 'spot', 'ia'].includes(card) ? isAndroid : card.startsWith('trascrizione') ? !!sttEngine : true);
+// The PC app has its own local AI (Gemma with llama.cpp), so the AI and handwriting cards are there too.
+const onPc = !!(globalThis as { desktop?: { gemma?: unknown } }).desktop?.gemma;
+const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : card === 'spen' ? isAndroid : ['hw', 'spot', 'ia'].includes(card) ? isAndroid || onPc : card.startsWith('trascrizione') ? !!sttEngine : true);
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
@@ -58,6 +64,7 @@ const SECTIONS = [
   { id: 'backup', group: 'I tuoi dati', label: $t("Backup"), hint: $t("Copie automatiche, esporta e importa"), icon: <HardDriveDownload size={20} /> },
   { id: 'sicurezza', group: 'I tuoi dati', label: $t("Sicurezza"), hint: $t("Cartella sicura, blocco dell’app"), icon: <ShieldCheck size={20} /> },
   { id: 'aiuto', group: 'Aiuto', label: $t("Aiuto"), hint: $t("Tutorial e guida a tutte le funzioni"), icon: <CircleHelp size={20} /> },
+  { id: 'collaudo', group: 'Aiuto', label: $t("Collaudo"), hint: $t("Segna cosa funziona, cosa no e cosa migliorare"), icon: <ClipboardCheck size={20} /> },
 ];
 
 /** Every setting, to find it by name from the search at the top. */
@@ -69,6 +76,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
   { label: $t("Alfabeti per gli e-book"), keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
+  { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'aspetto', card: 'frase' },
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
   { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
   { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure riempimento puntini scarabocchio', section: 'strumenti', card: 'forme' },
@@ -77,7 +85,9 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'smart', card: 'hw' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'smart', card: 'hw' },
+  { label: $t("Collaudo"), keys: 'collaudo test prova funziona non funziona migliorare resoconto segnala', section: 'collaudo', card: 'collaudo' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'smart', card: 'spot' },
+  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'smart', card: 'spot' },
   { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo', section: 'strumenti', card: 'toolbar' },
@@ -151,7 +161,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
                 </nav>
               ))
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.7'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.8'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
@@ -164,6 +174,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
         {section === 'account' && <Account />}
         {section === 'backup' && <><AutoBackup /><FileBackup /></>}
         {section === 'sicurezza' && <SecuritySection go={go} />}
+        {section === 'collaudo' && <div className="set-card" id="set-collaudo"><Suspense fallback={null}><Collaudo /></Suspense></div>}
         {section === 'aiuto' && <>
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
             <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>{$t("Rivedi il tutorial")}</button>
@@ -289,11 +300,16 @@ function TextCard() {
 
 function QuoteCard() {
   const [on, setOn] = useState(getQuoteOn());
+  const [news, setNews] = useState(getNewsOn());
   return (
     <Card id="frase" title={$t("Frase del giorno")}>
       <label className="opt">
         <span className="opt-l"><span>{$t("Una frase sullo studio")}</span><small>{$t("La prima volta che apri l’app ogni giorno")}</small></span>
         <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setQuoteOn(e.target.checked); }} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Novità dopo gli aggiornamenti")}</span><small>{$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")}</small></span>
+        <input type="checkbox" className="switch" checked={news} onChange={(e) => { setNews(e.target.checked); setNewsOn(e.target.checked); }} />
       </label>
     </Card>
   );
@@ -425,7 +441,7 @@ function WordCheckToggle() {
   const [on, setOn] = useState(getWordCheck);
   return (
     <label className="opt">
-      <span className="opt-l"><span>{$t("Segnala le parole poco chiare")}</span><small>{$t("Quando ti fermi, le parole scritte di fretta vengono controllate: accanto compare un segno con la parola probabile (dalla registrazione, se c’è, o dall’IA). Si può fare anche dopo, dal lazo o dal menu della nota.")}</small></span>
+      <span className="opt-l"><span>{$t("Segnala le parole poco chiare")}</span><small>{$t("Mentre scrivi, appena ti fermi un attimo, le parole scritte di fretta vengono sottolineate. Toccandole vedi la parola probabile (dalla registrazione, se c’è, o dall’IA) e puoi riscriverla in bella. Si può fare anche dopo, dal lazo o dal menu della nota.")}</small></span>
       <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setWordCheck(e.target.checked); }} />
     </label>
   );
@@ -435,13 +451,28 @@ function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
   const [spot, setSpot] = useState(getMathSpot);
+  const [live, setLive] = useState(getLiveCalc);
   const [tbl, setTbl] = useState(getTableSpot);
+  const [eng, setEng] = useState(getHwEngine);
+  useEffect(() => { const f = () => setEng(getHwEngine()); addEventListener('hw-engine', f); return () => removeEventListener('hw-engine', f); }, []);
+  // Which reader: on Android a choice (Google's, or Gemma, all local); on the PC always Gemma.
+  const engineChoice = hasMlkit() ? (
+    <div className="opt-block">
+      <p className="set-sub">{$t("Chi legge la scrittura a mano")}</p>
+      <Seg full value={eng} options={[{ id: 'mlkit', label: $t("Riconoscitore Google") }, { id: 'gemma', label: $t("Gemma (tutto locale)") }]} onChange={(v) => { setHwEngine(v as HwEngine); setEng(v as HwEngine); }} />
+      <p className="set-hint">{eng === 'mlkit' ? $t("Molto preciso e veloce; funziona senza internet, ma il suo modello si scarica dai server di Google.") : $t("Tutto dentro l’app, dai modelli di questa app: più lento (qualche secondo) e all’inizio meno preciso. Serve Gemma scaricata.")}</p>
+    </div>
+  ) : null;
   if (st.state === 'off') return (
-    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}      <WordCheckToggle />
-      </Card>
+    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Per leggere la scrittura a mano su questo dispositivo serve Gemma, l’intelligenza artificiale locale: scaricala una volta e funziona senza internet. Così la scrittura si trova con la ricerca e funzionano Risolvi, il correttore e le altre funzioni.")}>
+      {engineChoice}
+      <button className="btn" onClick={() => dispatchEvent(new CustomEvent('open-settings', { detail: 'ia' }))}>{$t("Scarica Gemma")}</button>
+      <WordCheckToggle />
+    </Card>
   );
   return (
-    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
+    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={eng === 'gemma' ? $t("Quello che scrivi a mano viene letto sul dispositivo da Gemma e si trova con la ricerca delle note.") : $t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
+      {engineChoice}
       <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : $t("Pronto") + (st.done ? $t(' · {0} note lette', [st.done]) : '')}</p>
       <Opt label={$t("Prova il riconoscimento")}>
         <button className="btn" onClick={async () => { setTest($t("Provo… (la prima volta scarica il riconoscitore)")); try { const t = await testHw(); setTest(t ? $t("Funziona: ho letto “{0}”", [t]) : $t("Il riconoscitore risponde, ma non ha letto niente")); } catch (e) { setTest($t("Non funziona: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Prova")}</button>
@@ -455,8 +486,12 @@ function HwCard() {
         <input type="checkbox" className="switch" checked={tbl} onChange={(e) => { setTbl(e.target.checked); setTableSpot(e.target.checked); }} />
       </label>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
+        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Risultato dei calcoli semplici scritto da solo")}</span><small>{$t("Un’operazione tra due numeri seguita da “=” (es. 12 × 4 =): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")}</small></span>
+        <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLive(e.target.checked); setLiveCalc(e.target.checked); }} />
       </label>
     </Card>
   );

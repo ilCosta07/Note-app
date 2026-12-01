@@ -62,6 +62,18 @@ function markerStrokes(l: Line): Stroke[] {
   }
   return out.length < sorted.length ? out : [];
 }
+/** A list marker recognised by its shape: a dot (small and round) or a dash (short and flat), alone before the text. */
+function shapeMarker(l: Line): Marker {
+  const sorted = [...l.strokes].sort((a, b) => strokeBox(a)[0] - strokeBox(b)[0]);
+  if (sorted.length < 2) return null;
+  const first = sorted[0], fb = strokeBox(first), w = fb[2] - fb[0], h = fb[3] - fb[1];
+  const next = sorted.slice(1).reduce((m, s) => Math.min(m, strokeBox(s)[0]), Infinity);
+  if (next - fb[2] < l.xh * 0.45) return null; // not apart from the text
+  if (first.shape?.kind === 'ellipse' && Math.max(w, h) < l.xh * 0.9) return 'dot';
+  if (w < l.xh * 0.6 && h < l.xh * 0.6) return 'dot';
+  if (w < l.xh * 1.6 && w > h * 2.5 && h < l.xh * 0.5) return 'dash';
+  return null;
+}
 /** A neat digital marker in place of the written one. */
 function digitalMarker(kind: Marker, cx: number, cy: number, xh: number, pen: Stroke): Stroke[] {
   const base = { ...pen, pressure: false };
@@ -91,6 +103,9 @@ export function alignWriting(strokes: Stroke[], texts?: string[]): Stroke[] {
   const used = new Set(groups.flat());
   const others = strokes.filter((s) => !used.has(s)); // shapes and big drawings stay as they are
   const lines = groups.map(measure);
+  // Markers by shape count only when at least two lines start with one (a list), so a lone dot is left alone.
+  const geoAll = lines.map(shapeMarker);
+  const geo = geoAll.filter(Boolean).length >= 2 ? geoAll : lines.map(() => null);
   // Starts close to each other share the leftmost one.
   const lefts: number[] = [];
   const out: Stroke[] = [...others];
@@ -104,8 +119,10 @@ export function alignWriting(strokes: Stroke[], texts?: string[]): Stroke[] {
     if (left === undefined) { left = l.x0; lefts.push(left); }
     const shiftX = left - l.x0;
     let moved = l.strokes.map((s) => moveStroke(s, (p) => { const q = turn(p); return [q[0] + shiftX, q[1]]; }));
-    // A written list marker becomes a digital one, in the marker column.
-    const m = texts?.[i] ? markerOf(texts[i]) : { kind: null as Marker, label: '' };
+    // A written list marker becomes a digital one, in the marker column. From the recognised text, or else from
+    // its shape (the reader often drops a written dot): a small mark alone at the start of the line.
+    const m = (texts?.[i] ? markerOf(texts[i]) : null) ?? { kind: null as Marker, label: '' };
+    if (!m.kind && geo[i]) m.kind = geo[i];
     if (m.kind === 'dot' || m.kind === 'dash' || m.kind === 'star') {
       const ml = measure(moved);
       const mk = markerStrokes(ml);

@@ -81,3 +81,87 @@ export function writeText(text: string, x: number, y: number, xh: number, pen: O
   }
   return out;
 }
+
+/** The closest letter the font has: the same letter in the other case, or without its accent. */
+export function fontChar(ch: string, f = font): string | null {
+  if (ch === ' ' || f[ch]) return ch;
+  for (const c of [ch.toLowerCase(), ch.toUpperCase(), ch.normalize('NFD').replace(/[̀-ͯ]/g, ''), ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()]) if (f[c]) return c;
+  return null;
+}
+
+/**
+ * A whole text written in the font, line by line, wrapped at maxW (page units). Letters the font does not have
+ * are replaced by their closest one or left out; `missing` lists those left out.
+ */
+export function writeParagraphs(text: string, x: number, y: number, xh: number, maxW: number, pen: Omit<Stroke, 'pts'>, f = font): { strokes: Stroke[]; missing: string[]; w: number; h: number } {
+  const missing = new Set<string>();
+  const clean = (s: string) => [...s].map((c) => { const m = fontChar(c, f); if (m == null) missing.add(c); return m ?? ''; }).join('');
+  const lineH = xh * 3.2;
+  const out: Stroke[] = [];
+  let row = 0, widest = 0;
+  for (const para of text.replace(/\r/g, '').split('\n')) {
+    const words = clean(para).split(/\s+/).filter(Boolean);
+    let line = '';
+    const flush = () => {
+      const st = writeText(line, x, y + row * lineH, xh, pen, f);
+      if (st) out.push(...st);
+      widest = Math.max(widest, (textWidth(line, f) ?? 0) * xh);
+      row++; line = '';
+    };
+    if (!words.length) { row++; continue; }
+    for (const w of words) {
+      const next = line ? `${line} ${w}` : w;
+      if (line && (textWidth(next, f) ?? 0) * xh > maxW) flush();
+      line = line ? `${line} ${w}` : w;
+    }
+    if (line) flush();
+  }
+  return { strokes: out, missing: [...missing], w: widest, h: row * lineH };
+}
+
+// ---- ready-made handwritten digits and math signs ----
+// Used for results written on the page when "Il mio carattere" does not have a sign (your own letters always win).
+type P = [number, number][];
+const S = (...pts: P): number[] => pts.flat();
+const small = (pts: P, k = 0.55, dy = -0.85): number[] => pts.flatMap(([x, y]) => [x * k, y * k + dy]);
+const TWO: P = [[0.07, -1.1], [0.15, -1.3], [0.37, -1.4], [0.6, -1.3], [0.66, -1.08], [0.55, -0.8], [0.05, 0], [0.7, 0]];
+const THREE: P = [[0.08, -1.3], [0.35, -1.4], [0.6, -1.3], [0.62, -1.05], [0.35, -0.75], [0.62, -0.6], [0.66, -0.3], [0.5, -0.05], [0.3, 0], [0.06, -0.12]];
+const ellipse = (cx: number, cy: number, rx: number, ry: number, n = 18): P => Array.from({ length: n + 1 }, (_, i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2 - 0.25; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+export const BASE_GLYPHS: HandFont = {
+  '0': { w: 0.74, strokes: [S(...ellipse(0.37, -0.7, 0.32, 0.7))] },
+  '1': { w: 0.5, strokes: [S([0.08, -1.08], [0.34, -1.4], [0.34, 0])] },
+  '2': { w: 0.75, strokes: [S(...TWO)] },
+  '3': { w: 0.72, strokes: [S(...THREE)] },
+  '4': { w: 0.76, strokes: [S([0.52, 0], [0.52, -1.4], [0.03, -0.42], [0.72, -0.42])] },
+  '5': { w: 0.72, strokes: [S([0.65, -1.4], [0.15, -1.4], [0.1, -0.78], [0.35, -0.85], [0.6, -0.72], [0.68, -0.4], [0.55, -0.08], [0.3, 0], [0.06, -0.15])] },
+  '6': { w: 0.72, strokes: [S([0.6, -1.32], [0.38, -1.4], [0.15, -1.2], [0.06, -0.6], [0.12, -0.15], [0.35, 0], [0.6, -0.12], [0.66, -0.42], [0.55, -0.7], [0.33, -0.78], [0.1, -0.6])] },
+  '7': { w: 0.72, strokes: [S([0.05, -1.4], [0.7, -1.4], [0.3, 0])] },
+  '8': { w: 0.74, strokes: [S([0.37, -0.75], [0.12, -0.92], [0.12, -1.25], [0.37, -1.4], [0.62, -1.25], [0.62, -0.92], [0.37, -0.75], [0.08, -0.52], [0.08, -0.18], [0.37, 0], [0.66, -0.18], [0.66, -0.52], [0.37, -0.75])] },
+  '9': { w: 0.74, strokes: [S([0.64, -0.85], [0.4, -0.65], [0.14, -0.75], [0.08, -1.05], [0.2, -1.33], [0.42, -1.4], [0.64, -1.25], [0.68, -0.85], [0.6, -0.3], [0.4, 0], [0.12, -0.08])] },
+  '=': { w: 0.66, strokes: [S([0.05, -0.62], [0.6, -0.64]), S([0.05, -0.34], [0.6, -0.36])] },
+  '≈': { w: 0.7, strokes: [S([0.04, -0.6], [0.2, -0.7], [0.48, -0.56], [0.64, -0.66]), S([0.04, -0.32], [0.2, -0.42], [0.48, -0.28], [0.64, -0.38])] },
+  '+': { w: 0.66, strokes: [S([0.33, -0.82], [0.33, -0.18]), S([0.04, -0.5], [0.62, -0.5])] },
+  '-': { w: 0.56, strokes: [S([0.06, -0.5], [0.5, -0.5])] },
+  '−': { w: 0.56, strokes: [S([0.06, -0.5], [0.5, -0.5])] },
+  '·': { w: 0.28, strokes: [S([0.13, -0.5], [0.14, -0.5])] },
+  '×': { w: 0.6, strokes: [S([0.08, -0.78], [0.52, -0.22]), S([0.52, -0.78], [0.08, -0.22])] },
+  ',': { w: 0.26, strokes: [S([0.13, -0.06], [0.08, 0.24])] },
+  '.': { w: 0.24, strokes: [S([0.11, -0.03], [0.12, -0.03])] },
+  ':': { w: 0.26, strokes: [S([0.12, -0.72], [0.13, -0.72]), S([0.12, -0.08], [0.13, -0.08])] },
+  '/': { w: 0.56, strokes: [S([0.05, 0.12], [0.5, -1.4])] },
+  '(': { w: 0.4, strokes: [S([0.34, -1.5], [0.14, -1.1], [0.09, -0.5], [0.14, 0.02], [0.34, 0.34])] },
+  ')': { w: 0.4, strokes: [S([0.06, -1.5], [0.26, -1.1], [0.31, -0.5], [0.26, 0.02], [0.06, 0.34])] },
+  'x': { w: 0.66, strokes: [S([0.06, -1], [0.6, 0]), S([0.6, -1], [0.06, 0])] },
+  'y': { w: 0.66, strokes: [S([0.06, -1], [0.34, -0.45]), S([0.62, -1], [0.3, -0.3], [0.12, 0.45])] },
+  '√': { w: 1.05, strokes: [S([0.0, -0.55], [0.15, -0.65], [0.32, 0.05], [0.55, -1.5], [1.02, -1.5])] },
+  'π': { w: 0.82, strokes: [S([0.05, -0.9], [0.76, -0.95]), S([0.27, -0.92], [0.2, 0]), S([0.56, -0.93], [0.56, -0.1], [0.7, 0])] },
+  '²': { w: 0.45, strokes: [small(TWO)] },
+  '³': { w: 0.43, strokes: [small(THREE)] },
+  '%': { w: 0.8, strokes: [S(...ellipse(0.18, -1.15, 0.13, 0.2, 10)), S([0.7, -1.4], [0.1, 0]), S(...ellipse(0.6, -0.25, 0.13, 0.2, 10))] },
+  'C': { w: 0.8, strokes: [S([0.72, -1.2], [0.52, -1.38], [0.3, -1.38], [0.12, -1.2], [0.05, -0.7], [0.12, -0.2], [0.3, -0.02], [0.52, -0.02], [0.72, -0.2])] },
+  'e': { w: 0.62, strokes: [S([0.08, -0.5], [0.55, -0.5], [0.5, -0.82], [0.3, -0.98], [0.1, -0.82], [0.05, -0.45], [0.15, -0.1], [0.35, 0], [0.56, -0.12])] },
+  '<': { w: 0.6, strokes: [S([0.55, -0.9], [0.06, -0.5], [0.55, -0.1])] },
+  '>': { w: 0.6, strokes: [S([0.05, -0.9], [0.54, -0.5], [0.05, -0.1])] },
+};
+/** Your letters, completed with the ready-made digits and signs. */
+export const fontWithSigns = (f = font): HandFont => ({ ...BASE_GLYPHS, ...f });

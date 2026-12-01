@@ -27,14 +27,16 @@ export function KindIcon({ kind, ...props }: { kind: Kind } & LucideProps) {
  * the tip and the band show the ink colour, so pens are told apart at a glance.
  * Drawn pointing up (60 tall, 24 wide).
  */
-export function PenArt({ kind, color, ink, left }: { kind: Kind; color: string; /** What "automatic" ink looks like on the current sheet. */ ink?: string; /** Pointing left (vertical pen case). */ left?: boolean }) {
-  const c = color === 'ink' ? ink ?? 'var(--text)' : color || 'var(--text)';
+export function PenArt({ kind, color, ink, left, dir }: { kind: Kind; color: string; /** What "automatic" ink looks like on the current sheet. */ ink?: string; /** Pointing left (vertical pen case). */ left?: boolean;
+  /** Where the tip points: away from the screen edge the pen case sits on. */ dir?: 'up' | 'down' | 'left' | 'right' }) {
+  const d = dir ?? (left ? 'left' : 'up');
+  const c = color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : color || 'var(--text)';
   const body = 'var(--pen-body)', edge = 'var(--pen-edge)', metal = '#b9bec7';
   const barrel = (fill = body, y = 20) => <rect x={5} y={y} width={14} height={60 - y + 4} rx={3} fill={fill} stroke={edge} strokeWidth={1} />;
   const band = (y = 26) => <rect x={5} y={y} width={14} height={5} fill={c} />;
-  const svg = (children: React.ReactNode) => (left
-    ? <svg className="pen-art" width={60} height={24} viewBox="0 0 60 24" aria-hidden><g transform="translate(0 24) rotate(-90)">{children}</g></svg>
-    : <svg className="pen-art" width={24} height={60} viewBox="0 0 24 60" aria-hidden>{children}</svg>);
+  const svg = (children: React.ReactNode) => (d === 'left' || d === 'right'
+    ? <svg className="pen-art" width={60} height={24} viewBox="0 0 60 24" aria-hidden><g transform={d === 'left' ? 'translate(0 24) rotate(-90)' : 'translate(60 0) rotate(90)'}>{children}</g></svg>
+    : <svg className="pen-art" width={24} height={60} viewBox="0 0 24 60" aria-hidden>{d === 'down' ? <g transform="translate(24 60) rotate(180)">{children}</g> : children}</svg>);
   switch (kind) {
     case 'pen': return svg(<>{barrel()}{band()}<path d="M5.5 20 L18.5 20 L13.2 7 L10.8 7 Z" fill={body} stroke={edge} /><path d="M10.8 7 L13.2 7 L12 2 Z" fill={c} /></>);
     case 'fountain': return svg(<>{barrel()}{band(30)}<path d="M6 20 L18 20 L12 2 Z" fill={metal} stroke={edge} /><path d="M12 8 L12 18" stroke={edge} /><circle cx={12} cy={15} r={1.3} fill={edge} /><path d="M10.6 6 L13.4 6 L12 2 Z" fill={c} /></>);
@@ -54,6 +56,6 @@ export function PenArt({ kind, color, ink, left }: { kind: Kind; color: string; 
 /** Size of the tool as a dot (bigger dot = thicker line), in the ink colour. */
 export function SizeDot({ mm, color, eraser, px, ink }: { mm: number; color: string; eraser?: boolean; px?: number; ink?: string }) {
   const d = px ?? Math.max(3, Math.min(16, 3 + Math.log(mm / 0.1) / Math.log(200) * 13));
-  const c = color === 'ink' || !color ? ink ?? 'var(--text)' : color;
+  const c = color === 'ink' || !color ? ink ?? 'var(--ink-auto, var(--text))' : color;
   return <span className="size-dot" style={{ width: d, height: d, ...(eraser ? { border: '1.5px solid var(--muted)' } : { background: c }) }} />;
 }

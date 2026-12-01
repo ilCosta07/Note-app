@@ -37,14 +37,23 @@ export const choose = (message: string, options: { label: string; hint?: string 
 export const notify = (message: string) => open({ kind: 'info', message }) as Promise<boolean>;
 
 // ---- short messages that disappear by themselves ----
-let pushToast: ((m: string) => void) | null = null;
-/** A short message at the bottom of the screen, gone after a moment (no button to press). */
-export const toast = (message: string) => pushToast?.(message);
+type Act = { label: string; run: () => void };
+let pushToast: ((m: string, a?: Act) => void) | null = null;
+/** A short message at the bottom of the screen, gone after a moment; it can carry one button (e.g. "Torna com’era"). */
+export const toast = (message: string, action?: Act) => pushToast?.(message, action);
+/** After something the app changed by itself: the message, with a button that puts everything back. */
+export const toastUndo = (message: string, undo: () => void) => toast(message, { label: $t("Torna com’era"), run: undo });
 export function ToastHost() {
-  const [msg, setMsg] = useState<{ m: string; k: number } | null>(null);
-  useEffect(() => { pushToast = (m) => setMsg({ m, k: Date.now() }); return () => { pushToast = null; }; }, []);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2200); return () => clearTimeout(t); }, [msg]);
-  return msg ? <div key={msg.k} className="snack" role="status">{msg.m}</div> : null;
+  const [msg, setMsg] = useState<{ m: string; k: number; a?: Act } | null>(null);
+  useEffect(() => { pushToast = (m, a) => setMsg({ m, k: Date.now(), a }); return () => { pushToast = null; }; }, []);
+  // With a button the message stays longer, so there is time to press it.
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), msg.a ? 6000 : 2200); return () => clearTimeout(t); }, [msg]);
+  return msg ? (
+    <div key={msg.k} className={msg.a ? 'snack act' : 'snack'} role="status">
+      <span>{msg.m}</span>
+      {msg.a && <button className="snack-btn" onClick={() => { const a = msg.a!; setMsg(null); a.run(); }}>{msg.a.label}</button>}
+    </div>
+  ) : null;
 }
 
 export function DialogHost() {

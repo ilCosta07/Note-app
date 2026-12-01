@@ -8,7 +8,20 @@ import { $t, currentLang } from './i18n';
 const Handwriting = registerPlugin<{ recognize(o: { strokes: number[][]; lang: string; w?: number; h?: number; pre?: string }): Promise<{ text: string; candidates?: string[] }> }>('Handwriting');
 // Only in test builds (vite --mode test): a fake recogniser, so the browser tests can exercise what depends on it.
 const hwMock = import.meta.env.MODE === 'test' ? (globalThis as { __hwMock?: (n: number) => string }).__hwMock : undefined;
-export const hwAvailable = () => !!hwMock || (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting'));
+export const hasMlkit = () => mlkit();
+const mlkit = () => Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Handwriting');
+// Which reader: Google's (Android only, very precise, its model comes from Google) or Gemma, all local and from
+// this app's own models (the only one on the PC; on Android it can be chosen in Settings → Scrittura intelligente).
+export type HwEngine = 'mlkit' | 'gemma';
+export const getHwEngine = (): HwEngine => { if (!mlkit()) return 'gemma'; try { return localStorage.getItem('hwEngine') === 'gemma' ? 'gemma' : 'mlkit'; } catch { return 'mlkit'; } };
+export const setHwEngine = (e: HwEngine) => { try { localStorage.setItem('hwEngine', e); } catch { /* ignore */ } dispatchEvent(new Event('hw-engine')); };
+/** Gemma downloaded and checked (refreshed at start and when its state changes). */
+let gemmaOk = false;
+export const setGemmaOk = (v: boolean) => { if (gemmaOk !== v) { gemmaOk = v; dispatchEvent(new Event('hw-engine')); } };
+void import('./gemma').then(async (g) => { if (g.gemmaOnDevice) setGemmaOk(await g.gemmaReady()); }).catch(() => {});
+export const hwAvailable = () => !!hwMock || (getHwEngine() === 'mlkit' ? mlkit() : gemmaOk);
+/** Reading with Gemma takes seconds: the things done by themselves while writing wait for a longer pause. */
+export const hwSlow = () => !hwMock && getHwEngine() === 'gemma';
 
 /** Group strokes into lines of writing (top to bottom), each line left to right. */
 export function groupLines(strokes: Stroke[]) {
@@ -38,8 +51,9 @@ export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Prom
 }
 /** Every reading of each line of writing, best first. */
 export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
-  if (!hwAvailable()) throw new Error($t("Il riconoscimento della scrittura a mano funziona nell’app Android."));
+  if (!hwAvailable()) throw new Error($t("Per leggere la scrittura a mano scarica l’intelligenza artificiale: Impostazioni → Intelligenza artificiale."));
   if (hwMock) return groupLines(strokes).map((l) => hwMock(l.length).split('||'));
+  if (getHwEngine() === 'gemma') return gemmaLines(strokes);
   const out: string[][] = [];
   for (const line of groupLines(strokes)) {
     let t = 0;
@@ -58,12 +72,20 @@ export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promis
  * (× : ÷ − ² , …) and the first one that is a valid calculation is taken.
  */
 export async function recognizeMath(strokes: Stroke[], lang = hwLang()): Promise<string> {
+  return (await recognizeMathInfo(strokes, lang)).text;
+}
+/** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
+export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean }> {
   const ls = await recognizeLines(strokes, lang);
+  let equals = false;
   const pick = (cands: string[]) => {
     const norm = cands.map(mathText);
-    return norm.find((t) => validMath(t)) ?? norm[0] ?? '';
+    const i = Math.max(0, norm.findIndex((t) => validMath(t)));
+    if (cands[i] && /=\s*\??\s*$/.test(cands[i])) equals = true;
+    return norm[i] ?? '';
   };
-  return ls.map(pick).filter(Boolean).join('; ');
+  const text = ls.map(pick).filter(Boolean).join('; ');
+  return { text, equals };
 }
 
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */
@@ -206,4 +228,43 @@ export function selText(words: PdfWord[], a: number, b: number) {
     t += sep + w.s;
   }
   return t.replace(/-\n(?=\p{Ll})/gu, '');
+}
+
+// ---- reading handwriting with Gemma (local): the lines are drawn as one picture and read line by line ----
+function linesPng(lines: Stroke[][]): string {
+  const all = lines.flat(), bs = all.map(strokeBox);
+  const x0 = Math.min(...bs.map((b) => b[0])) - 12, y0 = Math.min(...bs.map((b) => b[1])) - 12;
+  const w = Math.max(...bs.map((b) => b[2])) + 12 - x0, h = Math.max(...bs.map((b) => b[3])) + 12 - y0;
+  // About 40 px per line of writing: enough for the model, small enough to be quick.
+  const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
+  const k = Math.max(0.5, Math.min(4, 40 / Math.max(8, hs[hs.length >> 1] ?? 20), 1400 / Math.max(w, h)));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+  for (const s of all) {
+    ctx.lineWidth = Math.max(1.4 / k, s.size);
+    ctx.beginPath();
+    for (let i = 0; i < s.pts.length; i += 3) (i ? ctx.lineTo(s.pts[i], s.pts[i + 1]) : ctx.moveTo(s.pts[i], s.pts[i + 1]));
+    if (s.pts.length <= 3) ctx.lineTo(s.pts[0] + 0.5, s.pts[1]);
+    ctx.stroke();
+  }
+  return c.toDataURL('image/png').split(',')[1];
+}
+
+async function gemmaLines(strokes: Stroke[]): Promise<string[][]> {
+  const lines = groupLines(strokes);
+  if (!lines.length) return [];
+  const { askGemma } = await import('./gemma');
+  const out = await askGemma({
+    system: 'You transcribe handwriting exactly, character by character. You never correct, translate or complete it.',
+    prompt: `The picture shows ${lines.length} line(s) of handwriting (notes in "${currentLang()}", or math). Write each line on its own row, exactly as written, keeping digits, signs (+ − × : / = ^ ( ) √ ²) and punctuation. Reply with the ${lines.length} row(s) only, nothing else.`,
+    image: linesPng(lines), temperature: 0, maxTokens: 60 * lines.length + 40,
+  });
+  const rows = out.replace(/```[a-z]*\n?|```/g, '').split('\n').map((r) => r.trim()).filter(Boolean);
+  // One reading per line; if the model joined or split lines, the text is still returned in order.
+  if (rows.length === lines.length) return rows.map((r) => [r]);
+  return rows.length ? [[rows.join(' ')]] : [];
 }

@@ -13,6 +13,8 @@ export function looksLikeMath(raw: string): boolean {
   const t = raw.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*');
   if (t.length < 3 || t.length > 120) return false;
   if (!/[0-9xyzt]/i.test(t)) return false;
+  // A function applied to something: log10(1000), ln(e^3), sin(30), √16, log_2(8).
+  if (/^(log\d*|log_\d+|ln|sin|sen|cos|tan|tg|sqrt|exp|√)\s*\(?[^)]*\d/i.test(t) && t.length <= 40) return true;
   const letters = t.replace(WORDS, '').replace(/[^a-zA-ZÀ-ÿ]/g, '');
   const unknowns = letters.replace(/[xyzabcnkt]/gi, '');
   if (unknowns.length > 2) return false; // too many ordinary letters: it is text

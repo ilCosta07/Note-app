@@ -1,4 +1,4 @@
-import { Mic } from 'lucide-react';
+import { Mic, LockOpen as Unlock, Palette } from 'lucide-react';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -9,7 +9,7 @@ import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
-import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock, PageItem } from '../db';
@@ -38,7 +38,8 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
-import { tiltSupported } from '../ink';
+import { HeadSlider } from './HeadSlider';
+import { tiltSupported, HL_ALPHA } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
@@ -53,6 +54,7 @@ interface Props {
   onZoom: (z: number) => void;
   /** Fit the whole page on screen. */
   onFitPage?: () => void;
+  onFitWidth?: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -65,7 +67,7 @@ interface Props {
 type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights' | 'float' | 'pick';
 
 // Position of the floating pen case: remembered on this device.
-interface Float { x: number; y: number; vertical: boolean; collapsed: boolean }
+interface Float { x: number; y: number; vertical: boolean; collapsed: boolean; /** Where the tips point (set by itself near the edges). */ tips?: 'up' | 'down' | 'left' | 'right' }
 const loadFloat = (): Float => {
   try { const f = JSON.parse(localStorage.getItem('penCaseFloat') || 'null'); if (f && typeof f.x === 'number') return f; } catch { /* ignore */ }
   return { x: -1, y: -1, vertical: false, collapsed: false };
@@ -77,7 +79,7 @@ const loadBar = () => { try { return localStorage.getItem('toolbarHidden') === '
  * Handwriting controls: a fixed tool bar under the note header (undo, zoom, layers, pages, sheet),
  * a floating pen case with the pens, and option panels that open as a sheet from the bottom.
  */
-export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
+export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar, zoom, onZoom, onFitPage, onFitWidth, canUndo, canRedo, onUndo, onRedo, extraItems = [] }: Props) {
   const st = useTools();
   const recState = useRecorder();
   const pc = currentCase(st);
@@ -102,6 +104,9 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     return () => clearTimeout(t);
   }, []);
   const [open, setOpen] = useState<Sheet>('none');
+  // A panel was closed: the pages renew their drawing canvas (see InkPage, liveKey).
+  const wasOpen = useRef(false);
+  useEffect(() => { if (open !== 'none') wasOpen.current = true; else if (wasOpen.current) { wasOpen.current = false; dispatchEvent(new Event('sheet-closed')); } }, [open]);
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
   const [hidden, setHidden] = useState(loadBar);
   // "Dati" on a cartesian plane opens its table here.
@@ -134,7 +139,16 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [calc, setCalc] = useState(false);
   const [calcImage, setCalcImage] = useState<string | undefined>();
   const [calcText, setCalcText] = useState('');
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // Opened from the page: step by step ("Passo per passo") and/or with a place to write the result back.
+  const [calcFrom, setCalcFrom] = useState<{ learn?: boolean; write?: object } | null>(null);
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // The "automatic" ink of this sheet (black on light paper, white on dark paper) and the paper colour, for
+  // the colour dots and the stroke preview: they show what the pen really writes, whatever the app's theme.
+  const inkAuto = sheet ? autoInk(sheet.paper) : '', paperBg = sheet?.paper.bg ?? '';
+  useEffect(() => {
+    const r = document.documentElement.style;
+    if (inkAuto) { r.setProperty('--ink-auto', inkAuto); r.setProperty('--ink-paper', paperBg); } else { r.removeProperty('--ink-auto'); r.removeProperty('--ink-paper'); }
+  }, [inkAuto, paperBg]);
   const { page: calcPage } = useCurrentPage(sheet?.id);
   const calcInsert = sheet ? (item: PageItem) => {
     const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
@@ -193,12 +207,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); }} onInsert={calcInsert} image={calcImage} initial={calcText} /></Suspense>}
+      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); }} onInsert={calcInsert} image={calcImage} initial={calcText}
+        learnNow={calcFrom?.learn} onWrite={calcFrom?.write ? (text) => dispatchEvent(new CustomEvent('calc-write', { detail: { ...calcFrom.write, text } })) : undefined} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
         <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
-          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (
+          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
+            <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+          ) : (
             <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
           ))}
           <span className="spacer" />
@@ -223,7 +240,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
-            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} onFitPage={onFitPage} infinite={sheet?.format === 'infinite'} />}
+            {open === 'zoom' && <ZoomPanel zoom={zoom} onZoom={onZoom} onFitPage={onFitPage} onFitWidth={onFitWidth} infinite={sheet?.format === 'infinite'} />}
             {open === 'extend' && sheet && <ExtendPanel block={sheet} onChange={onBlock} />}
             {open === 'insert' && sheet && <InsertPanel block={sheet} onDone={() => setOpen('none')} />}
             {open === 'search' && <ToolSearch items={items} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />}
@@ -290,7 +307,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   }, []);
   const save = (f: Float) => { setFl(f); saveFloat(f); };
   useEffect(() => {
-    const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical });
+    const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical, tips: undefined });
     addEventListener('pencase-rotate', rot);
     return () => removeEventListener('pencase-rotate', rot);
   }, []);
@@ -315,9 +332,36 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     const d = drag.current;
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
+    else if (d?.moved && !flRef.current.collapsed) save(orient(flRef.current));
     else saveFloat(flRef.current);
   };
 
+  const tips = fl.tips && (fl.vertical ? fl.tips === 'left' || fl.tips === 'right' : fl.tips === 'up' || fl.tips === 'down') ? fl.tips : fl.vertical ? 'left' : 'up';
+  /**
+   * Dropped near an edge, the pen case turns by itself: along the left or right edge it stands up, along the top
+   * or bottom it lies down, and the tips always point into the page (away from the edge).
+   */
+  const orient = (f: Float): Float => {
+    const el = box.current;
+    if (!el) return f;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, near = 72;
+    let n: Float = f;
+    if (r.left < near && cx < innerWidth / 3) n = { ...f, vertical: true, tips: 'right' };
+    else if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) n = { ...f, vertical: true, tips: 'left' };
+    else if (r.bottom > innerHeight - near) n = { ...f, vertical: false, tips: 'up' };
+    else if (r.top < 170) n = { ...f, vertical: false, tips: 'down' };
+    if (n === f) return f;
+    // Turning keeps the case against the same edge.
+    if (n.vertical !== f.vertical) {
+      const w = r.height, h = r.width; // sizes swap
+      if (n.tips === 'left') n = { ...n, x: innerWidth - w - 4 };
+      if (n.tips === 'right') n = { ...n, x: 4 };
+      if (n.tips === 'up') n = { ...n, y: innerHeight - h - 16 };
+      if (n.tips === 'down') n = { ...n, y: Math.max(4, r.top) };
+      n = { ...n, y: n.vertical ? Math.min(Math.max(4, cy - h / 2), Math.max(4, innerHeight - h - 4)) : n.y, x: n.vertical ? n.x : Math.min(Math.max(4, cx - w / 2), Math.max(4, innerWidth - w - 4)) };
+    }
+    return n;
+  };
   const tap = (t: PenTool) => (t.id === tool.id ? openTool() : selectTool(t.id));
   const extraT = useTools().extra;
   // The whole case can be dragged, also with a finger (the handle alone is too small to hit with it):
@@ -340,7 +384,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const caseUp = (e: React.PointerEvent) => {
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
-    if (drag.current) { drag.current = null; saveFloat(flRef.current); }
+    if (drag.current) { drag.current = null; save(orient(flRef.current)); }
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
@@ -350,36 +394,36 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title={$t("Portapenne: tocca per aprire, trascina per spostare")}>
         <KindIcon kind={tool.kind} size={22} />
-        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--text)' : tool.color }} />}
+        {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : tool.color }} />}
       </div>
     );
   }
   return (
-    <div ref={box} className={fl.vertical ? 'pencase vertical' : 'pencase'} style={{ left: fl.x, top: fl.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}`} style={{ left: fl.x, top: fl.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
       <button className="pc-name" onClick={openCase} title={$t("Portapenne")}>{pc.name.slice(0, 1).toUpperCase()}</button>
-      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(t)} />)}
+      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(t)} />)}
       {/* The tool picked "al volo" from the bar: shown here while it is in use, it is not part of the case. */}
-      {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} onClick={() => tap(extraT)} /></span>}
+      {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(extraT)} /></span>}
       <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title={$t("Riduci")} aria-label={$t("Riduci portapenne")}><Minimize2 size={15} /></button>
     </div>
   );
 }
 
-function ToolButton({ t, on, onClick, ink, left }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean }) {
-  const color = t.color === 'ink' ? ink ?? 'var(--text)' : t.color;
+function ToolButton({ t, on, onClick, ink, left, dir }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean; dir?: 'up' | 'down' | 'left' | 'right' }) {
+  const color = t.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : t.color;
   return (
     <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? $t(' — tocca di nuovo per le opzioni') : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
-      <PenArt kind={t.kind} color={t.color} ink={ink} left={left} />
+      <PenArt kind={t.kind} color={t.color} ink={ink} left={left} dir={dir} />
       {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} ink={ink} eraser={t.kind === 'eraser'} />}
     </button>
   );
 }
 
-function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; infinite?: boolean }) {
+function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; onFitWidth?: () => void; infinite?: boolean }) {
   const zp = useZoomPrefs();
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
@@ -394,10 +438,13 @@ function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom
           onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
         <span>%</span>
         <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
+        <button className={zp.locked ? 'tool on' : 'tool'} onClick={() => setZoomPrefs({ locked: !zp.locked })} aria-pressed={zp.locked}
+          aria-label={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")} title={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")}>{zp.locked ? <Lock size={18} /> : <Unlock size={18} />}</button>
       </div>
+      {zp.locked && <p className="muted small">{$t("Zoom bloccato: con due dita la pagina si sposta soltanto. Tocca il lucchetto per sbloccarlo.")}</p>}
       <div className="ink-row wrap">
-        <button className="chip" disabled={zp.locked} onClick={() => onZoom(1)}>{$t("Adatta alla larghezza")}</button>
-        {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Adatta allo schermo")}</button>}
+        <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
+        {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
       <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
@@ -416,9 +463,6 @@ function ZoomPanel({ zoom, onZoom, onFitPage, infinite }: { zoom: number; onZoom
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
           <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
       </div>}
-      <label className="check-opt">
-        <input type="checkbox" checked={zp.locked} onChange={(e) => setZoomPrefs({ locked: e.target.checked })} />
-        {$t("Blocca lo zoom (con due dita la pagina scorre invece di zoomare)")}</label>
       <p className="muted small">{$t("Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.", [MIN_PCT, MAX_PCT])}</p>
     </>
   );
@@ -485,6 +529,24 @@ const fromSlider = (v: number, max: number) => { const mm = MIN_MM * Math.pow(ma
 const pxRange = (eraser: boolean) => (eraser ? [2, 300] : [0.3, 60]);
 const pxToSlider = (px: number, eraser: boolean) => { const [a, b] = pxRange(eraser); return Math.round((Math.log(px / a) / Math.log(b / a)) * 1000); };
 const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(eraser); const px = a * Math.pow(b / a, v / 1000); return px < 10 ? Math.round(px * 10) / 10 : Math.round(px); };
+/** The thickness written as a number (comma or point), kept within what the pen allows. */
+function SizeInput({ value, unit, min, max, onChange }: { value: number; unit: string; min: number; max: number; onChange: (v: number) => void }) {
+  const fmt = (v: number) => String(Math.round(v * 100) / 100).replace('.', decSep());
+  const [text, setText] = useState(fmt(value));
+  const [focus, setFocus] = useState(false);
+  useEffect(() => { if (!focus) setText(fmt(value)); }, [value, focus]);
+  const commit = (t: string) => { const v = parseFloat(t.replace(',', '.')); if (v > 0) onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100))); };
+  return (
+    <label className="size-input">
+      <input className="num" inputMode="decimal" value={text} aria-label={$t("Spessore in {0}", [unit])}
+        onFocus={(e) => { setFocus(true); e.target.select(); }}
+        onChange={(e) => { setText(e.target.value); const v = parseFloat(e.target.value.replace(',', '.')); if (v >= min && v <= max) onChange(Math.round(v * 100) / 100); }}
+        onBlur={(e) => { setFocus(false); commit(e.target.value); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <span>{unit}</span>
+    </label>
+  );
+}
 const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#ffeb3b', '#9e9e9e'];
 
 const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
@@ -566,10 +628,7 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
         </div>
       </>}
       {(cur === 'arrow' || cur === 'darrow' || cur === 'axes') && <>
-        <p className="set-sub">{$t("Grandezza della punta")}</p>
-        <div className="seg full">
-          {[[0.5, $t("Piccola")], [0.75, $t("Media")], [1, $t("Grande")]].map(([k, l]) => <button key={String(k)} className={(tool.headK ?? 0.75) === k ? 'on' : ''} onClick={() => set({ headK: k as number })}>{l}</button>)}
-        </div>
+        <HeadSlider value={tool.headK ?? 0.75} onChange={(headK) => set({ headK })} />
       </>}
     </div>
   );
@@ -584,13 +643,24 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     const dpr = Math.min(2, devicePixelRatio || 1);
     c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
     const ctx = c.getContext('2d')!;
-    const k = 1.35; // screen px per page unit, about 100% zoom on a tablet
+    const k0 = 1.35; // screen px per page unit, about 100% zoom on a tablet
+    if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
+    // A very thick line would fill the whole box: it is shown smaller (and says so), keeping its shape.
+    const size = toolUnits(tool, k0), wide = size * k0 * (tool.pressure ? 1.3 : 1), room = r.height * 0.5;
+    const f = wide > room ? room / wide : 1, k = k0 * f;
     ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
     const W = r.width / k, H = r.height / k;
-    if (tool.kind === 'eraser' || tool.kind === 'lasso' || tool.kind === 'laser') return;
+    const amp = Math.max(0, Math.min(H * 0.22, (H - size * (tool.pressure ? 1.3 : 1)) / 2 - 4 / k));
     const pts: number[] = [];
-    for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(12 + t * (W - 24), H / 2 + Math.sin(t * Math.PI * 2) * H * 0.22, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
-    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size: toolUnits(tool, k), pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.body).color);
+    const pad = Math.max(12, size / 2 + 4);
+    for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(pad + t * (W - 2 * pad), H / 2 + Math.sin(t * Math.PI * 2) * amp, 0.25 + 0.75 * Math.sin(t * Math.PI)); }
+    if (f < 1) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = '600 11px system-ui, sans-serif'; ctx.fillStyle = 'rgba(128,128,128,0.9)'; ctx.textAlign = 'right';
+      ctx.fillText($t("ridotta ×{0}", [String(Math.round(f * 100) / 100).replace('.', ',')]), r.width - 8, 14);
+      ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+    }
+    drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size, pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.documentElement).getPropertyValue('--ink-auto').trim() || getComputedStyle(document.body).color);
   });
   return <canvas ref={cv} className="stroke-preview" aria-hidden />;
 }
@@ -629,8 +699,16 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const screen = tool.sizeMode === 'screen';
   const wide = isEraser || tool.kind === 'highlighter' || tool.kind === 'tape';
   const max = isEraser ? 50 : 20;
+  const hk = tool.kind === 'highlighter' ? HL_ALPHA : 1;
+  const opacityRow = (
+            <div>
+              {/* The highlighter is see-through by itself (35%): its slider shows the real opacity, up to fully covering. */}
+              <p className="set-sub">{$t("Opacità:")} <b>{Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)}%</b></p>
+              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 / hk })} aria-label={$t("Opacità")} />
+            </div>
+  );
   const swatch = (c: string) => (
-    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
+    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
   );
   return (
     <div className="opts">
@@ -663,15 +741,18 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       {!noInk && (
         <div>
           <p className="set-sub">{$t("Colore")}</p>
+          {/* The usual colours, then the ones used lately (and the current one), then "Altri colori" for everything else. */}
           <div className="sw-row">
             {QUICK.map(swatch)}
-            <button className={more ? 'sw more on' : 'sw more'} onClick={() => setMore(!more)} aria-label={$t("Altri colori")} title={$t("Altri colori")}><Plus size={14} /></button>
+            {[...new Set([...(tool.color !== 'ink' && !QUICK.includes(tool.color) ? [tool.color] : []), ...st.recentColors.filter((c) => !QUICK.includes(c))])].slice(0, 5).map(swatch)}
           </div>
+          <button className={more ? 'chip more-col on' : 'chip more-col'} onClick={() => setMore(!more)} aria-expanded={more}><Palette size={14} /> {more ? $t("Meno colori") : $t("Altri colori")}</button>
           {more && (
             <div className="more-colors">
-              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
+              <p className="set-sub">{$t("Tavolozza")}</p>
               <div className="palette">{PALETTE.flat().map(swatch)}</div>
-              {st.recentColors.length > 0 && <><p className="set-sub">{$t("Usati di recente")}</p><div className="sw-row">{st.recentColors.map(swatch)}</div></>}
+              <p className="set-sub">{$t("Qualsiasi colore: tocca la ruota")}</p>
+              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
               <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
                 onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                 onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
@@ -682,7 +763,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
-          <p className="set-sub">{$t("Spessore:")} <b>{screen ? fmtPx(tool.px ?? 3) : fmtMm(tool.mm)}</b></p>
+          <div className="size-head">
+            <p className="set-sub">{$t("Spessore:")}</p>
+            <SizeInput value={screen ? tool.px ?? 3 : tool.mm} unit={screen ? 'px' : 'mm'} min={screen ? pxRange(isEraser)[0] : MIN_MM} max={screen ? pxRange(isEraser)[1] : max}
+              onChange={(v) => set(screen ? { px: v } : { mm: v })} />
+          </div>
           {!screen && (
             <div className="size-quick">
               {(wide ? QUICK_MM_WIDE : QUICK_MM).map((mm, qi) => (
@@ -715,15 +800,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           </div>
         </div>
       )}
+      {tool.kind === 'highlighter' && opacityRow}
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <More>
-          {!isEraser && tool.kind !== 'tape' && (
-            <div>
-              <p className="set-sub">{$t("Opacità:")} <b>{Math.round((tool.opacity ?? 1) * 100)}%</b></p>
-              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round((tool.opacity ?? 1) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 })} aria-label={$t("Opacità")} />
-            </div>
-          )}
+          {!isEraser && tool.kind !== 'tape' && tool.kind !== 'highlighter' && opacityRow}
           <label className="opt">
             <span className="opt-l"><span>{$t("Spessore uguale a ogni zoom")}</span><small>{screen ? $t("In pixel sullo schermo") : $t("In mm sul foglio: cresce con lo zoom")}</small></span>
             <input type="checkbox" className="switch" checked={screen} onChange={(e) => set(e.target.checked ? { sizeMode: 'screen', px: tool.px ?? (isEraser ? 30 : 3) } : { sizeMode: 'paper' })} />
@@ -774,7 +855,7 @@ function CaseEditor({ pc }: { pc: PenCase }) {
           {st.cases.map((c) => (
             <button key={c.id} className={c.id === pc.id ? 'case-row on' : 'case-row'} onClick={() => choose(c)} aria-pressed={c.id === pc.id}>
               <b>{c.name}</b>
-              <span className="case-dots">{c.tools.filter((t) => !['eraser', 'lasso', 'laser'].includes(t.kind)).slice(0, 8).map((t) => <i key={t.id} style={{ background: t.color === 'ink' ? 'var(--text)' : t.color }} />)}</span>
+              <span className="case-dots">{c.tools.filter((t) => !['eraser', 'lasso', 'laser'].includes(t.kind)).slice(0, 8).map((t) => <i key={t.id} style={{ background: t.color === 'ink' ? 'var(--ink-auto, var(--text))' : t.color }} />)}</span>
               {c.id === pc.id && <Check size={17} />}
             </button>
           ))}
@@ -889,6 +970,15 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <div className="row">
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine o adesivo tuo")}</button>
         <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
+        <button className="btn" onClick={async () => {
+          const { hasFont } = await import('../handfont');
+          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
+          // The copied text (the system may ask permission); if it cannot be read, it is typed in.
+          let t = '';
+          try { t = (await navigator.clipboard?.readText()) ?? ''; } catch { /* not allowed */ }
+          if (!t.trim()) t = (await ask($t("Testo da scrivere con la tua grafia"))) ?? '';
+          if (t.trim()) send({ handText: t.trim() });
+        }}><PenLine size={16} /> {$t("Incolla come scrittura")}</button>
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addImage(f); }} />
       <p className="muted small">{$t("Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.")}</p>
@@ -903,35 +993,79 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
 const TOOL_WORDS: Record<string, string> = {
   finger: $t("dito penna palmo scrivere"), float: $t("finestra video youtube sito pagina web picture in picture film vlc"), textsel: $t("testo pdf seleziona sottolinea sottolineatura barra evidenzia copia"), search: $t("cerca trova"), undo: $t("indietro annulla"), redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
   pages: $t("miniature pagine barra laterale"), grid: $t("griglia riordina pagine"), paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
-  extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
+  extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla scrittura carattere grafia testo', link: 'link collegamento sito video wikipedia pulsante',
   highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
   protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
 };
 
-/** Type the name of what you need: tools of the bar, pens and actions. */
-function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
-  const [q, setQ] = useState('');
+/** The tools whose name, group or usual words match what was typed. */
+function useToolResults(q: string, items: BarItem[]) {
   const t = q.trim().toLowerCase();
-  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const match = (text: string) => !t || norm(text).includes(norm(t));
   const tools = items.filter((it) => it.show && it.id !== 'search' && match(`${it.label} ${toolInfo(it.id)?.short ?? ''} ${TOOL_WORDS[it.id] ?? ''}`));
   const kinds = KINDS.filter((k) => match(`${k.label} ${SHORT[k.id]} penna strumento`));
+  return { tools, kinds };
+}
+
+function ToolResults({ tools, kinds, onRun, onKind }: { tools: BarItem[]; kinds: typeof KINDS; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  return (
+    <div className="search-res">
+      {tools.map((it) => (
+        <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
+          <span className="more-ic">{TOOL_ICONS[it.id] ?? it.icon}</span><span>{toolInfo(it.id)?.label ?? it.label}</span><small>{toolInfo(it.id)?.group}</small>
+        </button>
+      ))}
+      {kinds.map((k) => (
+        <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
+          <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
+        </button>
+      ))}
+      {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
+    </div>
+  );
+}
+
+/** Type the name of what you need: tools of the bar, pens and actions. */
+function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  const [q, setQ] = useState('');
+  const r = useToolResults(q, items);
   return (
     <div className="opts">
       <input className="search" autoFocus placeholder={$t("Es. gomma, righello, grafico…")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Nome dello strumento")} />
-      <div className="search-res">
-        {tools.map((it) => (
-          <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
-            <span className="more-ic">{TOOL_ICONS[it.id] ?? it.icon}</span><span>{toolInfo(it.id)?.label ?? it.label}</span><small>{toolInfo(it.id)?.group}</small>
-          </button>
-        ))}
-        {kinds.map((k) => (
-          <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
-            <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
-          </button>
-        ))}
-        {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
-      </div>
+      <ToolResults {...r} onRun={onRun} onKind={onKind} />
+    </div>
+  );
+}
+
+/** The same search as a real field in the bar: the results open under it while typing. */
+function BarSearch({ items, up, onRun, onKind }: { items: BarItem[]; up: boolean; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  const [q, setQ] = useState('');
+  const [box, setBox] = useState<DOMRect | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const r = useToolResults(q, items);
+  const close = () => { setQ(''); setBox(null); field.current?.blur(); };
+  const run = (f: () => void) => { close(); onRun(f); };
+  const kind = (k: Kind) => { close(); onKind(k); };
+  const W = Math.min(320, innerWidth - 16);
+  return (
+    <div className="tb-search" onClick={(e) => { if (!(e.target as HTMLElement).closest('.tb-search-res, .tb-search-catch, .tb-search-x')) field.current?.focus(); }}>
+      <Search size={16} />
+      <input ref={field} value={q} placeholder={$t("Cerca strumento")} aria-label={$t("Cerca uno strumento")} enterKeyHint="go"
+        onFocus={(e) => setBox(e.currentTarget.getBoundingClientRect())}
+        onChange={(e) => { setQ(e.target.value); setBox(e.currentTarget.getBoundingClientRect()); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') close();
+          if (e.key === 'Enter') { if (r.tools[0]) run(r.tools[0].run); else if (r.kinds[0]) kind(r.kinds[0].id); }
+        }} />
+      {q && <button className="tb-search-x" onPointerDown={(e) => e.preventDefault()} onClick={close} aria-label={$t("Cancella la ricerca")}><X size={14} /></button>}
+      {box && (
+        <div className="tb-search-res" onPointerDown={(e) => e.preventDefault()}
+          style={{ left: Math.max(8, Math.min(innerWidth - W - 8, box.left)), width: W, ...(up ? { bottom: innerHeight - box.top + 8 } : { top: box.bottom + 8 }) }}>
+          <ToolResults {...r} onRun={run} onKind={kind} />
+        </div>
+      )}
+      {box && <div className="tb-search-catch" onPointerDown={(e) => { e.stopPropagation(); close(); }} />}
     </div>
   );
 }

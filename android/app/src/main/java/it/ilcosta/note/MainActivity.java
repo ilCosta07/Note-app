@@ -35,6 +35,12 @@ public class MainActivity extends BridgeActivity {
     /** Something shared to the app, or a widget button: keep it for the page and tell the page. */
     private void handleIntent(Intent intent) {
         if (intent == null) return;
+        // Copying a big PDF takes a moment: it is done in the background, so the app comes to the front at once
+        // (before, the other app stayed on screen until the copy was over).
+        new Thread(() -> handleIntentNow(intent)).start();
+    }
+
+    private void handleIntentNow(Intent intent) {
         try {
             JSObject data = new JSObject();
             if ("it.ilcosta.note.NEW".equals(intent.getAction())) {

@@ -80,7 +80,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
           <button onClick={() => cmd('removeFormat')} aria-label={$t("Togli formattazione")} title={$t("Togli formattazione")}><RemoveFormatting size={17} /></button>
         </div>
       )}
-      <div ref={el} className="text-block rich-text" contentEditable suppressContentEditableWarning role="textbox" aria-multiline
+      <div ref={el} data-block-id={block.id} className="text-block rich-text" contentEditable suppressContentEditableWarning role="textbox" aria-multiline
         data-placeholder={$t("Scrivi qui…")} style={{ fontFamily: fontCss(font), fontSize: size }}
         onFocus={() => setFocus(true)}
         onBlur={(e) => { if (!(e.relatedTarget as Element | null)?.closest?.('.fmt-bar')) setFocus(false); save(); }}

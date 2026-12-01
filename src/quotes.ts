@@ -36,11 +36,13 @@ const get = (k: string) => { try { return localStorage.getItem(k); } catch { ret
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getQuoteOn = () => get('quoteOn') !== '0';
 export const setQuoteOn = (on: boolean) => set('quoteOn', on ? '1' : '0');
-const today = () => new Date().toISOString().slice(0, 10);
+// The local day (the UTC one changed at 1 or 2 at night in Italy, so the quote could appear in the middle of the night or of the day).
+const today = () => new Date().toLocaleDateString('sv-SE');
 /** Today's quote, or null if already shown today (or turned off). Marks it as shown. */
 export function quoteOfTheDay(): string | null {
   if (!getQuoteOn() || get('quoteDay') === today()) return null;
   set('quoteDay', today());
-  const d = Math.floor(Date.now() / 86_400_000);
+  const now = new Date();
+  const d = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
   return QUOTES[d % QUOTES.length];
 }

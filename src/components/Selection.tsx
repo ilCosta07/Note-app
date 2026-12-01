@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -7,6 +7,7 @@ import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
+import { HeadSlider } from './HeadSlider';
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
@@ -41,13 +42,15 @@ interface SelProps {
   onNeat?: () => void;
   /** Check the hastily written words. */
   onWords?: () => void;
+  /** Make a flashcard from the selection. */
+  onCard?: () => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
@@ -138,6 +141,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onAlign && <button onClick={onAlign} title={$t("Allinea la scrittura")} aria-label={$t("Allinea la scrittura")}><AlignLeft size={17} /></button>}
+          {onCard && <button onClick={onCard} title={$t("Flashcard")} aria-label={$t("Fai una flashcard")}><GraduationCap size={17} /></button>}
           {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
@@ -152,7 +156,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           )}
           {colors && (
             <div className="sel-colors">
-              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--text)' : c }} aria-label={c}
+              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
                 onClick={() => { onCommit(strokes.map((s) => ({ ...s, color: c })), items, true); setColors(false); }} />)}
             </div>
           )}
@@ -187,23 +191,29 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const [fill, setFill] = useState(stroke.fill);
   useEffect(() => setFill(stroke.fill), [stroke]);
   const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | null>(null);
+  // While a handle is dragged, the options bar stays where it was (faded) instead of following the shape.
+  const [dragging, setDragging] = useState(false);
+  const toolsAt = useRef<{ left: number; top: number } | null>(null);
   const [snapped, setSnapped] = useState<Pt | null>(null);
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   const isEllipse = sh.kind === 'ellipse';
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
   const ell = () => { const [[x0, y0], [x1, y1]] = sh.v; return { c: [(x0 + x1) / 2, (y0 + y1) / 2] as Pt, rx: Math.abs(x1 - x0) / 2, ry: Math.abs(y1 - y0) / 2, r: sh.rot ?? 0 }; };
   const turnPt = (p: Pt, c: Pt, a: number): Pt => [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
-  // Ellipse: two opposite corners of its (turned) box; other shapes: their corners.
-  const handles: Pt[] = isEllipse ? (() => { const e = ell(); return [turnPt([e.c[0] - e.rx, e.c[1] - e.ry], e.c, e.r), turnPt([e.c[0] + e.rx, e.c[1] + e.ry], e.c, e.r)]; })() : closed ? sh.v.slice(0, -1) : sh.v;
+  // Ellipse: four points on the curve itself (right, left, bottom, top): each changes only the width or only the
+  // height, the opposite side stays put. Other shapes: their corners.
+  const handles: Pt[] = isEllipse ? (() => { const e = ell(); return [[e.rx, 0], [-e.rx, 0], [0, e.ry], [0, -e.ry]].map(([dx, dy]) => turnPt([e.c[0] + dx, e.c[1] + dy], e.c, e.r)); })() : closed ? sh.v.slice(0, -1) : sh.v;
   const withShape = (n: Shape, f = fill): Stroke => ({ ...stroke, shape: n, pts: shapePoints(n), fill: f });
   const center = shapeCenter(sh);
   const setVertex = (i: number, p: Pt): Shape => {
     if (isEllipse) {
-      // The opposite corner stays where it is; the box is measured along the ellipse's own axes.
-      const o = handles[1 - i], r = sh.rot ?? 0;
-      const c: Pt = [(o[0] + p[0]) / 2, (o[1] + p[1]) / 2];
-      const d = turnPt(p, o, -r);
-      const rx = Math.abs(d[0] - o[0]) / 2, ry = Math.abs(d[1] - o[1]) / 2;
+      // Along the ellipse's own axis (it may be turned): the point on the other side stays where it is.
+      const e = ell(), o = handles[i ^ 1], horiz = i < 2;
+      const ax: Pt = horiz ? [Math.cos(e.r), Math.sin(e.r)] : [-Math.sin(e.r), Math.cos(e.r)];
+      const sign = i % 2 === 0 ? 1 : -1;
+      const len = Math.max(2, sign * ((p[0] - o[0]) * ax[0] + (p[1] - o[1]) * ax[1])); // never through the other side
+      const c: Pt = [o[0] + (ax[0] * sign * len) / 2, o[1] + (ax[1] * sign * len) / 2];
+      const rx = horiz ? len / 2 : e.rx, ry = horiz ? e.ry : len / 2;
       return { ...sh, v: [[c[0] - rx, c[1] - ry], [c[0] + rx, c[1] + ry]] };
     }
     if (closed && sh.lock) return dragLocked(sh, i, p);
@@ -253,7 +263,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
       setSh(n); onPreview(withShape(n));
     }
   };
-  const onUp = () => { if (drag.current) onCommit(withShape(sh)); drag.current = null; setSnapped(null); setTurn(null); };
+  const onUp = () => { if (drag.current) onCommit(withShape(sh)); drag.current = null; setSnapped(null); setTurn(null); setDragging(false); };
 
   // Exact values typed in: a side's length (the far corner moves along the side) or an angle (the next corner turns).
   const setLength = async (i: number) => {
@@ -305,7 +315,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
           title={sh.kind === 'line' && i > 0 && i < sh.v.length - 1 ? $t("Doppio tocco per togliere la curva qui") : undefined}
           onDoubleClick={() => { if (sh.kind === 'line' && i > 0 && i < sh.v.length - 1) { const n = { ...sh, v: sh.v.filter((_, j) => j !== i) }; setSh(n); onCommit(withShape(n)); } }}
-          onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { kind: 'vertex', i }; }}
+          onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { kind: 'vertex', i }; setDragging(true); }}
           onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       ))}
       {/* Lines and arrows bend: drag a "+" between two points to add a bend point there (as many as you like). */}
@@ -313,12 +323,12 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         const q = sh.v[i + 1], m: Pt = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
         return (
           <span key={'m' + i} className="shape-handle bend" style={{ left: m[0] * scale, top: m[1] * scale }} title={$t("Trascina per curvare")}
-            onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const n = { ...sh, v: [...sh.v.slice(0, i + 1), m, ...sh.v.slice(i + 1)] }; setSh(n); drag.current = { kind: 'vertex', i: i + 1 }; }}
+            onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const n = { ...sh, v: [...sh.v.slice(0, i + 1), m, ...sh.v.slice(i + 1)] }; setSh(n); drag.current = { kind: 'vertex', i: i + 1 }; setDragging(true); }}
             onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>+</span>
         );
       })}
       <span className="shape-handle rotate" style={{ left: rotPos[0] * scale, top: rotPos[1] * scale }} title={$t("Ruota")}
-        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; }}
+        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; setDragging(true); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
       {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       {measures && closed && !turn && handles.map((p, i) => (
@@ -332,7 +342,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
       {measures && isEllipse && (() => { const e = ell(); return (
         <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
       ); })()}
-      <div className="shape-tools" ref={toolsRef} style={{ left: mid * scale + toolsNudge, top: bottom * scale + 22 }}>
+      <div className={dragging ? 'shape-tools still' : 'shape-tools'} ref={toolsRef} style={dragging && toolsAt.current ? toolsAt.current : (toolsAt.current = { left: mid * scale + toolsNudge, top: bottom * scale + 22 })}>
         {locks.length > 0 && (
           <span className="shape-locks" role="group" aria-label={$t("Tipo di figura")}>
             {locks.map((l) => <button key={l.label} className={sh.lock === l.id ? 'on' : ''} aria-pressed={sh.lock === l.id} onClick={() => setLock(l.id)}>{l.label}</button>)}
@@ -346,10 +356,8 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
           </span>
         )}
         {sh.kind === 'line' && sh.arrow && (
-          <span className="shape-locks" role="group" aria-label={$t("Grandezza della punta")}>
-            {([[0.5, $t("Punta piccola")], [0.75, $t("Media")], [1, $t("Grande")]] as const).map(([k, l]) => (
-              <button key={k} className={(sh.headK ?? 1) === k ? 'on' : ''} onClick={() => { const n = { ...sh, headK: k }; setSh(n); onCommit(withShape(n)); }}>{l}</button>
-            ))}
+          <span className="shape-head">
+            <HeadSlider value={sh.headK ?? 1} onChange={(k) => setSh({ ...sh, headK: k })} onDone={() => onCommit(withShape(sh))} />
           </span>
         )}
         {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}

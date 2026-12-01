@@ -21,7 +21,7 @@ import androidx.core.app.ServiceCompat;
 public class KeepAliveService extends Service {
     static final String CHANNEL = "work";
     static final int ID = 4107;
-    static final String ACT_SHOW = "show", ACT_HIDE = "hide", ACT_PAUSE = "pause", ACT_RESUME = "resume", ACT_STOP = "stop";
+    static final String ACT_SHOW = "show", ACT_HIDE = "hide", ACT_PAUSE = "pause", ACT_RESUME = "resume", ACT_STOP = "stop", ACT_MARK = "mark";
 
     /** What is going on: recording (with its text) and/or transcribing (with its text). */
     static String recText = null, sttText = null;
@@ -32,7 +32,7 @@ public class KeepAliveService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent != null ? intent.getAction() : null;
-        if (ACT_PAUSE.equals(a) || ACT_RESUME.equals(a) || ACT_STOP.equals(a)) {
+        if (ACT_PAUSE.equals(a) || ACT_RESUME.equals(a) || ACT_STOP.equals(a) || ACT_MARK.equals(a)) {
             KeepAlivePlugin.action(a); // the page pauses / stops the recording, then updates us
             return START_NOT_STICKY;
         }
@@ -79,6 +79,7 @@ public class KeepAliveService extends Service {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE);
         if (recText != null) {
+            if (!recPaused) b.addAction(0, "Segna", self(ACT_MARK, 4));
             b.addAction(0, recPaused ? "Riprendi" : "Pausa", self(recPaused ? ACT_RESUME : ACT_PAUSE, 2));
             b.addAction(0, "Ferma e salva", self(ACT_STOP, 3));
         }

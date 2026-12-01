@@ -6,6 +6,7 @@ import { normInk, noteText, type InkBlock, type Note } from '../db';
 import { drawAll, strokeBox } from '../ink';
 import { autoInk, pageSize } from '../paper';
 import { layersFor } from '../ink';
+import { $t } from '../i18n';
 
 const cache = new Map<string, string>(); // note id + version → picture
 const W = 280; // drawn width (css px); the card shows it at its own width
@@ -80,6 +81,20 @@ export default function NotePreview({ note }: { note: Note }) {
     return () => { alive = false; };
   }, [near, key]);
 
+  // A flashcard deck: how many cards and how many to review today.
+  const deck = note.blocks.find((b) => b.type === 'cards');
+  if (deck && deck.type === 'cards') {
+    const now = Date.now();
+    const due = deck.cards.filter((c) => !c.off && c.sched && c.sched.state !== 0 && c.sched.due <= now).length;
+    const fresh = deck.cards.filter((c) => !c.off && (!c.sched || c.sched.state === 0)).length;
+    const first = deck.cards[0];
+    return (
+      <div ref={ref} className="np np-deck">
+        <div className="npd-card"><span>{first ? first.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '[…]') || '✎' : ''}</span></div>
+        <div className="npd-info"><b>{deck.cards.length}</b> {$t("carte")}{due + fresh > 0 && <em>{$t("{0} da studiare", [due + Math.min(fresh, deck.newPerDay ?? 20)])}</em>}</div>
+      </div>
+    );
+  }
   if (ink) return <div ref={ref} className="np">{src && <img src={src} alt="" draggable={false} />}</div>;
   // Typed notes: a little page with the beginning of the text.
   const text = noteText(note).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 12).join('\n');

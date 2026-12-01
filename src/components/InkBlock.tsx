@@ -72,6 +72,13 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   // The infinite canvas has no margins: it spans the whole width of the note, and growing does not shrink it.
   const fullW = infinite ? availW + bleed.l + bleed.r : availW;
   const scale = availW ? (fullW / (infinite ? w : maxW)) * zoom : 0;
+  // Side margins: at 100% the page sits in the text column; as it grows they shrink, and a page as wide as
+  // the screen (or wider) touches both edges — no empty strip to scroll to sideways.
+  const side = (() => {
+    const pageW = Math.max(...block.pages.map(ew)) * scale, both = bleed.l + bleed.r;
+    const slack = Math.max(0, availW + both - pageW);
+    return both ? { paddingLeft: Math.min(bleed.l, (slack * bleed.l) / both), paddingRight: Math.min(bleed.r, (slack * bleed.r) / both) } : { paddingLeft: 0, paddingRight: 0 };
+  })();
   const scaleRef = useRef(scale);
   scaleRef.current = scale;
   // After the canvas grew to the left / upwards, scroll by the same amount so the writing stays still.
@@ -158,7 +165,7 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   return (
     <div className={infinite ? 'block ink-block infinite' : 'block ink-block'} ref={wrap}>
       <div className="ink-pages" data-block={block.id} style={{ marginLeft: -bleed.l, marginRight: -bleed.r }}>
-        <div className="ink-pages-inner" style={infinite ? undefined : { paddingLeft: bleed.l, paddingRight: bleed.r }}>
+        <div className="ink-pages-inner" style={infinite ? undefined : side}>
           {scale > 0 && block.pages.map((p, i) => (
             <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
               {!near.has(p.id) ? (

@@ -1,3 +1,4 @@
+import { Columns2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { hasPin } from './settings';
 import { onSecureChange, isUnlocked } from './secure';
@@ -11,6 +12,9 @@ import { TimerSheet, TimerWidget } from './components/Timer';
 import FloatWin from './components/FloatWin';
 import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
+import { lazy, Suspense } from 'react';
+const WhatsNew = lazy(() => import('./components/WhatsNew'));
+const CardMaker = lazy(() => import('./components/Deck').then((m) => ({ default: m.CardMaker })));
 
 export type View =
   | { name: 'list'; trash?: boolean; secure?: boolean; folder?: string }
@@ -78,6 +82,9 @@ export default function App() {
   const [tabs, setTabs] = useState<string[]>([]);
   const [sideId, setSideId] = useState<string | null>(null);
   const [split, setSplit] = useState(50);
+  // Side by side ('v', a vertical bar between the notes) or one above the other ('h'). Remembered on this device.
+  const [splitDir, setSplitDirState] = useState<'v' | 'h'>(() => { try { return localStorage.getItem('splitDir') === 'h' ? 'h' : 'v'; } catch { return 'v'; } });
+  const setSplitDir = (d: 'v' | 'h') => { setSplitDirState(d); try { localStorage.setItem('splitDir', d); } catch { /* ignore */ } };
   const addTab = (id: string) => setTabs((t) => (t.includes(id) ? t : [...t, id].slice(-8)));
   useEffect(() => {
     // A note reopened after a restart: back must still return to the list.
@@ -117,9 +124,12 @@ export default function App() {
   });
   useEffect(() => {
     const on = !!sideId && view.name === 'edit';
-    document.documentElement.classList.toggle('split-on', on);
+    document.documentElement.classList.toggle('split-on', on && splitDir === 'v');
+    document.documentElement.classList.toggle('split-h', on && splitDir === 'h');
     document.documentElement.style.setProperty('--split', `${split}%`);
-  }, [sideId, view, split]);
+    // The pages measure themselves again for the new space.
+    requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+  }, [sideId, view, split, splitDir]);
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
 
   // Android: something shared to the app, or a widget button → open it as a new note.
@@ -169,7 +179,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <>{screen()}<RecBar /><FloatWin /><TimerWidget />{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
+  return <>{screen()}<RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /></>;
 
   function screen() {
 
@@ -178,10 +188,15 @@ export default function App() {
       const main = <Editor key={view.id} id={view.id} onBack={back} tabs={tabs} onTab={showTab} onCloseTab={closeTab} onSplit={(id) => setSideId(id)} />;
       if (!sideId || sideId === view.id) return main;
       return (
-        <div className="split">
-          <div className="pane" style={{ width: `${split}%` }}>{main}</div>
-          <div className="split-divider" onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
-            onPointerMove={(e) => { if (e.buttons) setSplit(Math.min(80, Math.max(20, (e.clientX / innerWidth) * 100))); }} />
+        <div className={splitDir === 'h' ? 'split h' : 'split'}>
+          <div className="pane" style={splitDir === 'h' ? { height: `${split}%` } : { width: `${split}%` }}>{main}</div>
+          <SplitDivider pos={split} dir={splitDir} onTurn={() => setSplitDir(splitDir === 'h' ? 'v' : 'h')}
+            onDone={(x) => {
+              // Dragged to an edge: the split closes (towards the right or the bottom: the first note stays; towards the left or the top: the other one).
+              if (x > 85) setSideId(null);
+              else if (x < 15) { const other = sideId; setSideId(null); showTab(other); }
+              else setSplit(Math.min(80, Math.max(20, x)));
+            }} />
           <div className="pane side"><Editor key={'side-' + sideId} id={sideId} pane="side" onBack={() => setSideId(null)} /></div>
         </div>
       );
@@ -200,12 +215,20 @@ export default function App() {
 function DailyQuote() {
   const [q, setQ] = useState<string | null>(null);
   useEffect(() => {
-    // Not during the first-launch tour.
-    let tour = false;
-    try { tour = !localStorage.getItem('tourList'); } catch { /* ignore */ }
-    if (tour) return;
-    const t = setTimeout(() => setQ(quoteOfTheDay()), 500);
-    return () => clearTimeout(t);
+    // The first time the app is seen each day: when it starts, and also when it comes back from the background
+    // (on Android the app often stays open in the background from one day to the next, so "starting" is not enough).
+    let t = 0;
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      let tour = false;
+      try { tour = !localStorage.getItem('tourList'); } catch { /* ignore */ }
+      if (tour) return; // not during the first-launch tour
+      clearTimeout(t);
+      t = window.setTimeout(() => { const x = quoteOfTheDay(); if (x) setQ(x); }, 500);
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', check); };
   }, []);
   if (!q) return null;
   return (
@@ -216,5 +239,25 @@ function DailyQuote() {
         <button className="btn primary" autoFocus onClick={() => setQ(null)}>{$t("Buono studio!")}</button>
       </div>
     </div>
+  );
+}
+
+/** The bar between the two notes: while it is dragged only a guide line moves (the notes are laid out once,
+ *  when it is let go); near an edge the guide says that letting go closes the split. */
+function SplitDivider({ pos, dir, onDone, onTurn }: { pos: number; dir: 'v' | 'h'; onDone: (x: number) => void; onTurn: () => void }) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const x = drag ?? pos, closing = drag != null && (drag > 85 || drag < 15);
+  const h = dir === 'h';
+  return (
+    <>
+      <div className={h ? 'split-divider h' : 'split-divider'} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setDrag(pos); }}
+        onPointerMove={(e) => { if (drag != null) setDrag(Math.min(100, Math.max(0, (h ? e.clientY / innerHeight : e.clientX / innerWidth) * 100))); }}
+        onPointerUp={() => { if (drag != null) onDone(drag); setDrag(null); }} onPointerCancel={() => setDrag(null)}>
+        <button className="split-turn" onClick={onTurn} title={h ? $t("Affianca le note") : $t("Una sopra l’altra")} aria-label={h ? $t("Affianca le note") : $t("Metti le note una sopra l’altra")}>
+          {h ? <Columns2 size={14} /> : <Rows2 size={14} />}
+        </button>
+      </div>
+      {drag != null && <div className={`split-guide${h ? ' h' : ''}${closing ? ' closing' : ''}`} style={h ? { top: `${x}%` } : { left: `${x}%` }}>{closing && <span>{$t("Lascia per chiudere")}</span>}</div>}
+    </>
   );
 }

@@ -2,7 +2,7 @@ import { GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { ChevronLeft, ChevronRight, Delete, PenLine, Type, Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
+import { SlidersHorizontal, ChevronLeft, ChevronRight, Delete, PenLine, Type, Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
 import { explain, readExercise, readWordProblem, type ReadResult } from '../cas/ai';
 import { gemmaCancel, gemmaOnDevice, gemmaStatus, type GemmaStatus } from '../gemma';
 import { cas, casState, onCasState, warmCas, type CasRequest, type CasResult } from '../cas';
@@ -10,6 +10,8 @@ import { FN_COLORS, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '.
 import type { PageItem } from '../db';
 import { $t, decSep } from '../i18n';
 import { ask } from '../dialogs';
+import { resultPlain } from '../quickcalc';
+import { mathIntent } from '../mathintent';
 import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
@@ -121,10 +123,16 @@ export function planeFromPlot(r: CasResult, x1 = 10): PlaneSpec {
  * The calculator: write an exercise, see how it was understood, pick what to do, get an exact result.
  * Everything runs on the device (SymPy in a worker): free, offline, no limits.
  */
-export default function MathPanel({ onClose, onInsert, initial = '', image }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string }) {
-  const [text, setText] = useState(initial);
-  const [op, setOp] = useState<Op>('auto');
-  const [opts, setOpts] = useState({ var: '', order: '1', a: '', b: '', point: '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
+export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+  /** Opened from "Passo per passo" on the page: one step at a time, whatever the saved choice. */
+  learnNow?: boolean;
+  /** Write the result on the page, in your handwriting, next to the exercise. */
+  onWrite?: (plain: string) => void }) {
+  // An exercise from the page written as on paper ("d/dx …", "∫ … dx", "lim x→0 …") opens on the right operation.
+  const intent = useMemo(() => mathIntent(initial), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [text, setText] = useState(intent?.input ?? initial);
+  const [op, setOp] = useState<Op>((intent?.op as Op) ?? 'auto');
+  const [opts, setOpts] = useState({ var: intent?.var ?? '', order: String(intent?.order ?? 1), a: intent?.a ?? '', b: intent?.b ?? '', point: intent?.point ?? '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
   const [preview, setPreview] = useState<CasResult | null>(null);
   const [res, setRes] = useState<CasResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -135,8 +143,11 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   });
   const choosePad = (v: 'keys' | 'hand' | 'text') => { setPad(v); try { localStorage.setItem('mathPad', v); } catch { /* ignore */ } if (v === 'text') requestAnimationFrame(() => input.current?.focus()); };
   const [steps, setSteps] = useState(false);
+  // Less used choices stay folded under "Opzioni"; the function keys show the main ones, "Altre" shows all.
+  const [more, setMore] = useState(false);
+  const [fnAll, setFnAll] = useState(false);
   // Learning mode: problems with several steps show one step at a time, the result only at the end.
-  const [learn, setLearn] = useState(() => { try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
+  const [learn, setLearn] = useState(() => { if (learnNow) return true; try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
   const [shown, setShown] = useState(0);
   const [engine, setEngine] = useState(casState());
   const input = useRef<HTMLTextAreaElement>(null);
@@ -241,6 +252,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
     setText(nt);
     requestAnimationFrame(() => { if (!el) return; el.setSelectionRange(p, p); });
   };
+  const activeOpts = (learn ? 1 : 0) + (opts.complex ? 1 : 0) + (opts.var && op === 'auto' ? 1 : 0) + (words !== null ? 1 : 0);
   const askVar = (cur: string) => ask($t("Rispetto a quale lettera risolvere? (vuoto = da sola)"), cur);
   const plane = useMemo(() => (res?.ok && res.op === 'plot' ? planeFromPlot(res) : null), [res]);
   const insertResult = async () => {
@@ -301,13 +313,15 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
               {OPS.map((o) => <option key={o.id} value={o.id}>{o.label()}</option>)}
             </select>
           </label>
+          <button className={more ? 'chip on mp-more' : 'chip mp-more'} onClick={() => setMore(!more)} aria-expanded={more}>
+            <SlidersHorizontal size={14} /> {$t("Opzioni")}{activeOpts > 0 && <span className="mp-badge">{activeOpts}</span>}
+          </button>
           <span className="seg mini mp-pads" role="group" aria-label={$t("Come scrivere")}>
-            <button className={pad === 'keys' ? 'on' : ''} onClick={() => choosePad('keys')} title={$t("Tastiera matematica")}><Keyboard size={15} /> {$t("Tasti")}</button>
-            {hwAvailable() && <button className={pad === 'hand' ? 'on' : ''} onClick={() => choosePad('hand')} title={$t("Scrivi a mano")}><PenLine size={15} /> {$t("A mano")}</button>}
-            <button className={pad === 'text' ? 'on' : ''} onClick={() => choosePad('text')} title={$t("Tastiera del dispositivo")}><Type size={15} /> {$t("Testo")}</button>
+            <button className={pad === 'keys' ? 'on' : ''} onClick={() => choosePad('keys')} title={$t("Tastiera matematica")} aria-label={$t("Tasti")}><Keyboard size={16} /></button>
+            {hwAvailable() && <button className={pad === 'hand' ? 'on' : ''} onClick={() => choosePad('hand')} title={$t("Scrivi a mano")} aria-label={$t("A mano")}><PenLine size={16} /></button>}
+            <button className={pad === 'text' ? 'on' : ''} onClick={() => choosePad('text')} title={$t("Tastiera del dispositivo")} aria-label={$t("Testo")}><Type size={16} /></button>
           </span>
         </div>
-
         <div className="mp-params">
           {(op === 'diff' || op === 'integrate' || op === 'limit' || op === 'series' || op === 'study') && field('var', $t("Variabile"), 54, 'x')}
           {op === 'diff' && field('order', $t("Ordine"), 44)}
@@ -321,30 +335,16 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             <span className="seg mini">{[['det', $t("Determinante")], ['inv', $t("Inversa")], ['rref', $t("Riduzione a scala")], ['eig', $t("Autovalori")]].map(([k, l]) => <button key={k} className={opts.what === k ? 'on' : ''} onClick={() => setOpts({ ...opts, what: k })}>{l}</button>)}</span>
           )}
         </div>
-
-        {pad === 'keys' && (
-          <div className="mp-pad" dir="ltr">
-            <div className="mp-fn">{FN_KEYS.map(([l, v]) => <button key={l} onClick={() => put(v)}>{l}</button>)}</div>
-            <div className="mp-num">
-              {NUM_KEYS.map(([l, v]) => (
-                <button key={l} className={'+-×÷='.includes(l) && l.length === 1 ? 'op' : v.startsWith('@') ? 'ctl' : ''} aria-label={KEY_NAMES[l] ?? l}
-                  onClick={() => (v.startsWith('@') ? ctl(v) : put(v))}>{l === '⌫' ? <Delete size={18} /> : l === '←' ? <ChevronLeft size={18} /> : l === '→' ? <ChevronRight size={18} /> : l}</button>
-              ))}
-            </div>
-          </div>
-        )}
-        {pad === 'hand' && <HandPad onText={(t) => setText(t)} />}
-
-        {setup && <p className="mp-setup">{setup}</p>}
-        <button className="btn primary mp-go" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
-        <div className="mp-toggles">
+        {more && (
+          <div className="mp-toggles">
           <button className={learn ? 'chip on' : 'chip'} aria-pressed={learn} title={$t("Per i calcoli con più passaggi mostra un passaggio alla volta, il risultato solo alla fine")}
             onClick={() => { const v = !learn; setLearn(v); setShown(1); try { localStorage.setItem('mathLearn', v ? '1' : '0'); } catch { /* ignore */ } }}>
             <GraduationCap size={14} /> {$t("Impara passo per passo")}</button>
           {op === 'auto' && <button className={opts.complex ? 'chip on' : 'chip'} aria-pressed={opts.complex} onClick={() => setOpts({ ...opts, complex: !opts.complex })}>{$t("Soluzioni complesse")}</button>}
           {op === 'auto' && <button className={opts.var ? 'chip on' : 'chip'} onClick={async () => { const v = await askVar(opts.var); if (v !== null) setOpts({ ...opts, var: v.trim() }); }}>{opts.var ? $t("Incognita: {0}", [opts.var]) : $t("Incognita")}</button>}
           {aiReady && <button className={words !== null ? 'chip on' : 'chip'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={14} /> {$t("Problema a parole")}</button>}
-        </div>
+          </div>
+        )}
         {words !== null && (
           <div className="mp-words">
             <textarea className="mp-input" rows={3} value={words} onChange={(e) => setWords(e.target.value)}
@@ -352,7 +352,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             <button className="btn" disabled={!words.trim() || reading} onClick={() => void readWords()}><Sparkles size={16} /> {reading ? $t("Imposto il problema…") : $t("Imposta il problema")}</button>
           </div>
         )}
-
+        {setup && <p className="mp-setup">{setup}</p>}
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
 
         {res && !res.ok && <p className="mp-error">{errorText(res)}</p>}
@@ -392,11 +392,28 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             )}
             <div className="row">
               {onInsert && plane && <button className="btn" onClick={insertPlot}><LineChart size={16} /> {$t("Metti il grafico nella nota")}</button>}
+              {onWrite && !plane && resultPlain(res.lines) && <button className="btn primary" onClick={() => { onWrite(resultPlain(res.lines)!); onClose(); }}><PenLine size={16} /> {$t("Scrivi sulla pagina con la tua grafia")}</button>}
               {onInsert && !plane && <button className="btn" onClick={() => void insertResult()}><ImagePlus size={16} /> {$t("Inserisci nella nota")}</button>}
               {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia (LaTeX)")}</button>}
             </div>
           </div>
         )}
+        <button className="btn primary mp-go" disabled={!text.trim() || busy || reading} onClick={() => void run()}>{busy ? $t("Calcolo…") : OPS.find((o) => o.id === op)!.label()}</button>
+        {pad === 'keys' && (
+          <div className="mp-pad" dir="ltr">
+            <div className="mp-fn">
+              {(fnAll ? FN_KEYS : FN_KEYS.slice(0, 9)).map(([l, v]) => <button key={l} onClick={() => put(v)}>{l}</button>)}
+              <button className="mp-fn-more" onClick={() => setFnAll(!fnAll)} aria-expanded={fnAll}>{fnAll ? $t("Meno") : $t("Altre")}</button>
+            </div>
+            <div className="mp-num">
+              {NUM_KEYS.map(([l, v]) => (
+                <button key={l} className={'+-×÷='.includes(l) && l.length === 1 ? 'op' : v.startsWith('@') ? 'ctl' : ''} aria-label={KEY_NAMES[l] ?? l}
+                  onClick={() => (v.startsWith('@') ? ctl(v) : put(v))}>{l === '⌫' ? <Delete size={18} /> : l === '←' ? <ChevronLeft size={18} /> : l === '→' ? <ChevronRight size={18} /> : l}</button>
+              ))}
+            </div>
+          </div>
+        )}
+        {pad === 'hand' && <HandPad onText={(t) => setText(t)} />}
       </div>
     </div>
   );
