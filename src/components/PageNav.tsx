@@ -7,6 +7,7 @@ import { renderPdfRegion } from '../files';
 import { newPage } from './InkBlock';
 import { confirmAsk, notify } from '../dialogs';
 import { $t } from '../i18n';
+import { scrollerOf } from '../scroll';
 
 const pageEls = (blockId: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${blockId}"] .page-wrap`));
@@ -45,28 +46,66 @@ export function useCurrentPage(blockId: string | undefined) {
   return { page, moving };
 }
 
-/** Scroll handle on the right edge showing "page n of N"; drag it to jump through the pages. */
+/**
+ * Thin scroll cursor on the right edge: it follows the scrolling smoothly (not page by page) and can be dragged
+ * to move through the whole note. While moving, "page n of N" shows lower down, half transparent, and fades
+ * away when the scrolling stops.
+ */
 export function PageScroller({ blockId, count }: { blockId: string; count: number }) {
   const { page, moving } = useCurrentPage(blockId);
-  const [drag, setDrag] = useState<number | null>(null);
+  const [drag, setDrag] = useState(false);
+  const [frac, setFrac] = useState(0);
   const track = useRef<HTMLDivElement>(null);
-  if (count < 2) return null;
-  const shown = drag ?? page;
-  const pick = (clientY: number) => {
-    const r = track.current!.getBoundingClientRect();
-    const i = Math.min(count - 1, Math.max(0, Math.floor(((clientY - r.top) / r.height) * count)));
-    setDrag(i);
-    goToPage(blockId, i);
+  const grab = useRef(0);
+  /** Where the pages start and end (screen coordinates) and the element that scrolls them. */
+  const span = () => {
+    const els = pageEls(blockId);
+    if (!els.length) return null;
+    const a = els[0].getBoundingClientRect().top, b = els[els.length - 1].getBoundingClientRect().bottom;
+    const sc = scrollerOf(els[0].closest('.ink-pages') as HTMLElement);
+    return { a, b, sc };
   };
+  useEffect(() => {
+    let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const sp = span();
+      if (!sp) return;
+      const len = sp.b - sp.a - innerHeight;
+      setFrac(len > 0 ? Math.min(1, Math.max(0, -sp.a / len)) : 0);
+    }); };
+    on();
+    addEventListener('scroll', on, { capture: true, passive: true });
+    addEventListener('resize', on);
+    return () => { removeEventListener('scroll', on, { capture: true }); removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [blockId]);
+  if (count < 2) return null;
+  const THUMB = 48;
+  const moveTo = (clientY: number) => {
+    const r = track.current!.getBoundingClientRect(), sp = span();
+    if (!sp) return;
+    const f = Math.min(1, Math.max(0, (clientY - grab.current - r.top) / Math.max(1, r.height - THUMB)));
+    const len = sp.b - sp.a - innerHeight;
+    const dy = sp.a + f * Math.max(0, len); // how far the pages must move up
+    if (sp.sc && sp.sc !== document.scrollingElement) sp.sc.scrollTop += dy; else window.scrollBy(0, dy);
+  };
+  const show = moving || drag;
   return (
-    <div ref={track} className={moving || drag !== null ? 'page-scroller show' : 'page-scroller'}
-      onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); pick(e.clientY); }}
-      onPointerMove={(e) => drag !== null && pick(e.clientY)}
-      onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}>
-      <div className="page-thumb-handle" style={{ top: `${(shown / Math.max(1, count - 1)) * 100}%` }}>
-        {shown + 1} / {count}
+    <>
+      <div ref={track} className={show ? 'page-scroller show' : 'page-scroller'}
+        onPointerDown={(e) => {
+          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          const r = track.current!.getBoundingClientRect(), top = r.top + frac * (r.height - THUMB);
+          // Grabbing the cursor keeps it under the finger; tapping elsewhere on the track jumps there.
+          grab.current = e.clientY >= top && e.clientY <= top + THUMB ? e.clientY - top : THUMB / 2;
+          setDrag(true); moveTo(e.clientY);
+        }}
+        onPointerMove={(e) => drag && moveTo(e.clientY)}
+        onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)}
+        aria-label={$t("Scorri le pagine")} role="scrollbar" aria-valuenow={page + 1} aria-valuemin={1} aria-valuemax={count}>
+        <div className={drag ? 'page-cursor on' : 'page-cursor'} style={{ top: `calc(${frac} * (100% - ${THUMB}px))`, height: THUMB }} />
       </div>
-    </div>
+      <div className={show ? 'page-count show' : 'page-count'} aria-live="polite">{page + 1} / {count}</div>
+    </>
   );
 }
 

@@ -102,6 +102,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const timer = useRef<number>();
   const [zoom, setZoom] = useState(1);
   const zoomRef = useRef(1);
+  const freeScrollRef = useRef(getGestures().freeScroll);
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
@@ -254,6 +255,20 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     releaseZoomGate();
   }, [zoom]);
 
+  // Without free scrolling a page that fits the screen must not move sideways at all (a few pixels of
+  // overflow let it slide "halfway"): sideways scrolling only when the page is really wider than the screen.
+  useLayoutEffect(() => {
+    if (freeScrollRef.current) return;
+    const check = () => document.querySelectorAll<HTMLElement>('.ink-pages').forEach((el) => {
+      const over = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('no-x', over <= 6);
+      if (over <= 6) el.scrollLeft = 0;
+    });
+    check();
+    const t = setTimeout(check, 120);
+    addEventListener('resize', check);
+    return () => { clearTimeout(t); removeEventListener('resize', check); };
+  });
   const hasNoteG = !!note;
   // Finger taps on the pages: 2 fingers, 3 fingers, double tap (actions chosen in Settings).
   const gestureRun = useRef<(a: GestureAction) => void>(() => {});
@@ -275,6 +290,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!start) return;
       if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true;
       for (const t of Array.from(e.touches)) if (big(t)) palm = true;
+      // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
+      // one large contact, or one finger right after the pen was used, does not move the page.
+      if (e.touches.length === 1 && e.cancelable && (palm || performance.now() - lastPen < 700)) e.preventDefault();
     };
     const onEnd = (e: TouchEvent) => {
       if (!start || e.touches.length > 0) return;
@@ -295,11 +313,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     addEventListener('pointerdown', onPen, true);
     addEventListener('pointermove', onPen, true);
     el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);
     return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); removeEventListener('pointerdown', onPen, true); removeEventListener('pointermove', onPen, true); };
   }, [hasNoteG]);
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
+  freeScrollRef.current = freeScroll;
   const [grid, setGrid] = useState(false);
   useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
   useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
