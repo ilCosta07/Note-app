@@ -1714,3 +1714,8 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .insert-page { display: flex; flex-direction: column; gap: 6px; padding: 8px; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 0.85rem; }
 .insert-page select { font: inherit; padding: 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .insert-page .seg button { font-size: 0.8rem; padding: 4px 6px; }
+/* Code block: quick switch to the languages used lately; the pen case steps aside while choosing a language. */
+.code-head .code-quick { font-size: 0.78rem; padding: 3px 8px; opacity: 0.8; }
+.code-head .code-lines { padding: 0 6px; white-space: nowrap; }
+.lang-picking .pencase { visibility: hidden; }
+@media (max-width: 520px) { .code-head .code-quick:nth-of-type(n+3) { display: none; } .lang-list { max-height: 52vh; } }
