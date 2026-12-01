@@ -322,7 +322,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   }, []);
 
   // Dragging: by the handle, or by the round button when shrunk (a short tap opens it instead).
-  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number] } | null>(null);
   const down = (e: React.PointerEvent) => {
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -335,9 +335,42 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     // A finger or pen leaving the screen can report positions outside it: keep the case at the edge it reached
     // (negative values mean "default place", so they must never come from a drag).
     const cx = Math.min(Math.max(e.clientX, 0), innerWidth), cy = Math.min(Math.max(e.clientY, 0), innerHeight);
-    if (d.moved) setFl((f) => clamp({ ...f, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+    if (!d.moved) return;
+    // It turns already while being dragged: near the left or right edge it stands up, near the bottom it lies down
+    // (with a margin, so it does not flip back and forth at the border). The point held stays under the finger.
+    const f0 = flRef.current;
+    let turn: Float | null = null;
+    if (!f0.collapsed) {
+      const near = 84, far = 150;
+      if (cx < near && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
+      else if (cx > innerWidth - near && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
+      else if (cy > innerHeight - near && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
+      else if (f0.vertical && cx > far && cx < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
+    }
+    if (turn) {
+      const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
+      // Sizes swap: hold it by the same place along its length.
+      const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
+      const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
+      const nw = h, nh = w;
+      if (turn.vertical) { d.dx = across * nw; d.dy = along * nh; } else { d.dx = along * nw; d.dy = across * nh; }
+      setFl(clamp({ ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+      return;
+    }
+    // One position per frame (pointer events come faster than the screen on tablets with a pen).
+    d.last = [cx, cy];
+    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q) return; q.raf = 0; const [x, y] = q.last!; setFl((f) => clamp({ ...f, x: Math.max(4, x - q.dx), y: Math.max(4, y - q.dy) })); });
+  };
+  /** The last position not drawn yet is applied at once when the case is let go. */
+  const flush = () => {
+    const d = drag.current;
+    if (!d?.raf || !d.last) return;
+    cancelAnimationFrame(d.raf); d.raf = 0;
+    const f = clamp({ ...flRef.current, x: Math.max(4, d.last[0] - d.dx), y: Math.max(4, d.last[1] - d.dy) });
+    flRef.current = f; setFl(f);
   };
   const up = (tapOpens: boolean) => () => {
+    flush();
     const d = drag.current;
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
@@ -355,10 +388,15 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     if (!el) return f;
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, near = 72;
     let n: Float = f;
-    if (r.left < near && cx < innerWidth / 3) n = { ...f, vertical: true, tips: 'right' };
-    else if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) n = { ...f, vertical: true, tips: 'left' };
-    else if (r.bottom > innerHeight - near) n = { ...f, vertical: false, tips: 'up' };
-    else if (r.top < 170) n = { ...f, vertical: false, tips: 'down' };
+    // The nearest edge wins (a case dropped at the bottom near a corner lies down along the bottom).
+    const edges: [number, Float][] = [];
+    if (r.left < near && cx < innerWidth / 3) edges.push([r.left, { ...f, vertical: true, tips: 'right' }]);
+    if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) edges.push([innerWidth - r.right, { ...f, vertical: true, tips: 'left' }]);
+    if (r.bottom > innerHeight - near) edges.push([innerHeight - r.bottom, { ...f, vertical: false, tips: 'up' }]);
+    if (!edges.length && r.top < 170) edges.push([r.top, { ...f, vertical: false, tips: 'down' }]);
+    // Already turned the right way while dragging: that edge counts first.
+    const same = edges.find(([, e]) => e.vertical === f.vertical && e.tips === f.tips);
+    if (same) n = same[1]; else if (edges.length) n = edges.sort((a, b) => a[0] - b[0])[0][1];
     if (n === f) return f;
     // Turning keeps the case against the same edge.
     if (n.vertical !== f.vertical) {
@@ -393,7 +431,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const caseUp = (e: React.PointerEvent) => {
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
-    if (drag.current) { drag.current = null; save(orient(flRef.current)); }
+    if (drag.current) { flush(); drag.current = null; save(orient(flRef.current)); }
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
