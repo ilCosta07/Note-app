@@ -135,7 +135,8 @@ ipcMain.handle('gemma-generate', async (e, o) => {
   try {
     const res = await fetch(`http://127.0.0.1:${s.port}/v1/chat/completions`, {
       method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stream: true, temperature: o.temperature ?? 0.2, max_tokens: o.maxTokens ?? 1024, messages: [...(o.system ? [{ role: 'system', content: o.system }] : []), { role: 'user', content }] }),
+      // No "thinking aloud" first: the answer comes straight away (as on Android).
+      body: JSON.stringify({ stream: true, temperature: o.temperature ?? 0.2, max_tokens: o.maxTokens ?? 1024, chat_template_kwargs: { enable_thinking: false }, messages: [...(o.system ? [{ role: 'system', content: o.system }] : []), { role: 'user', content }] }),
     });
     if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
     const reader = res.body.getReader();
