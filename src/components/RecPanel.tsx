@@ -40,11 +40,17 @@ function LiveLine() {
   const live = useLiveText();
   const [open, setOpen] = useState(false);
   if (!live.on) return null;
-  const segs = live.segs;
-  const shown = open ? segs.slice(-8) : segs.slice(-1);
+  const segs = live.segs, tail = live.tail;
+  const shown = open ? segs.slice(-8) : [];
+  const last = !open ? (tail.length ? null : segs.slice(-1)) : null;
+  const empty = !segs.length && !tail.length;
   return (
     <button className={open ? 'rec-live open' : 'rec-live'} onClick={() => setOpen(!open)} aria-expanded={open} title={$t("Trascrizione dal vivo (tocca per vederne di più)")}>
-      {segs.length ? shown.map((s, i) => <span key={i}>{s.text}</span>) : <span className="muted">{live.working ? $t("Trascrivo…") : $t("Il testo compare qui mentre parli")}</span>}
+      {empty ? <span className="muted">{live.working ? $t("Ascolto…") : $t("Il testo compare qui mentre parli")}</span> : <>
+        {shown.map((s, i) => <span key={i}>{s.text}</span>)}
+        {last?.map((s, i) => <span key={'l' + i}>{s.text}</span>)}
+        {tail.length > 0 && <span className="live-tail">{tail.map((s) => s.text).join(' ')}</span>}
+      </>}
     </button>
   );
 }

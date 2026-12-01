@@ -201,7 +201,7 @@ export const liveWork = { pending: null as Promise<unknown> | null };
  */
 export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
   const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
-  if (mock) return [{ t0: 0, t1: Math.round((wav.length - 44) / 32), text: mock(wav.length) }];
+  if (mock) { const ms = Math.round((wav.length - 44) / 32), out: Segment[] = []; for (let t = 0; t < ms; t += 3000) out.push({ t0: t, t1: Math.min(ms, t + 3000), text: mock(t) }); return out; }
   if (!engine || current) return [];
   const list = await listModels();
   const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
