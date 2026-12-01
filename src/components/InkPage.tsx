@@ -7,7 +7,7 @@ import {
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
-import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
+import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, snapLine, strokeInLasso, type Pt, type Shape } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
@@ -60,7 +60,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number;
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number;
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -839,13 +839,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
       // Draw and hold the pen still: the line becomes a neat shape.
-      if (!edge && tool.kind !== 'highlighter' && tool.kind !== 'tape') a.hold = window.setInterval(() => {
+      // Every writing tool, the highlighter too (a straight line to highlight with); not the tape.
+      if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
         const cur = active.current;
         if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
-        const sh = recognize(cur.stroke!.pts);
+        let sh: Shape | null = null;
+        // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
+        try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
         clearInterval(cur.hold);
         if (!sh) return;
         cur.shaped = true;
+        const p = cur.stroke!.pts;
+        cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
         cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
         drawLive();
       }, 100);
@@ -951,7 +956,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       }
     }
     if (a.mode === 'draw') {
-      if (a.shaped) return; // already turned into a shape
+      // Already a shape and the pen still down: moving it goes on shaping it (the end of a line follows the pen,
+      // a figure grows, shrinks and turns around its centre), without lifting the pen first.
+      if (a.shaped) {
+        const base = a.shapeBase;
+        if (base) {
+          const { x, y } = toPage(e.nativeEvent);
+          try {
+            const sh = reshapeLive(base.shape, base.at, [x, y], getShapePref('horizon'));
+            a.stroke = { ...a.stroke!, shape: sh, pts: shapePoints(sh) };
+            drawLive();
+          } catch { /* keep the shape as it was */ }
+        }
+        return;
+      }
       if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }
     }
     for (const ev of events.length ? events : [e.nativeEvent]) {
@@ -1449,4 +1467,31 @@ function fractionLike(strokes: Stroke[]): boolean {
     const down = bs.some((q) => q !== b && over(q) && q[1] >= b[3] - h - 2);
     return up && down;
   });
+}
+
+/** A shape changed by the pen still pressed after it formed: a straight line's end follows the pen (snapping to
+ *  level / upright / 45°); a curve's end follows; a figure is scaled and turned around its centre. */
+function reshapeLive(sh: Shape, from: [number, number], to: [number, number], snap: boolean): Shape {
+  if (sh.kind === 'line') {
+    const v = sh.v.map((p) => [p[0], p[1]] as [number, number]);
+    const end: [number, number] = [to[0], to[1]];
+    v[v.length - 1] = v.length === 2 && snap ? snapLine(v[0], end) : end;
+    return { ...sh, v };
+  }
+  const xs = sh.v.map((p) => p[0]), ys = sh.v.map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const d0 = Math.hypot(from[0] - cx, from[1] - cy), d1 = Math.hypot(to[0] - cx, to[1] - cy);
+  if (d0 < 4) return sh;
+  const k = Math.max(0.2, Math.min(5, d1 / d0));
+  let turn = Math.atan2(to[1] - cy, to[0] - cx) - Math.atan2(from[1] - cy, from[0] - cx);
+  if (sh.kind === 'ellipse') {
+    // An ellipse grows around its centre; its turn is kept in rot (circles do not need to turn).
+    const v = sh.v.map(([px, py]) => [cx + (px - cx) * k, cy + (py - cy) * k] as [number, number]);
+    const round = Math.abs((sh.v[1][0] - sh.v[0][0]) - (sh.v[1][1] - sh.v[0][1])) < 1;
+    return { ...sh, v, rot: round ? sh.rot : (sh.rot ?? 0) + turn };
+  }
+  // Snap the turn to the page's straight angles when close.
+  if (snap) { const deg = (turn * 180) / Math.PI; const r = Math.round(deg / 90) * 90; if (Math.abs(deg - r) < 4) turn = (r * Math.PI) / 180; }
+  const co = Math.cos(turn), si = Math.sin(turn);
+  return { ...sh, v: sh.v.map(([px, py]) => { const dx = (px - cx) * k, dy = (py - cy) * k; return [cx + dx * co - dy * si, cy + dx * si + dy * co] as [number, number]; }) };
 }

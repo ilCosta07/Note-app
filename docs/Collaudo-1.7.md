@@ -3,7 +3,7 @@
 Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 
 ## Gravi
-- [ ] Crash: disegnando una specie di spirale a mano e tenendo ferma la penna (per farla diventare forma). Capire perché e correggere; aggiungere la forma "spirale".
+- [x] Crash: disegnando una specie di spirale a mano e tenendo ferma la penna (per farla diventare forma). Capire perché e correggere; aggiungere la forma "spirale".
 - [ ] Il PDF importato viene modificato/riorganizzato (testi e immagini sovrapposti): deve restare identico all'originale.
 - [ ] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
 - [ ] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
@@ -27,18 +27,18 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [ ] Il portapenne deve orientarsi da solo avvicinandolo al bordo, e la punta degli strumenti deve guardare dalla parte giusta (vicino al bordo sinistro ora puntano a sinistra).
 
 ## Forme e linee
-- [ ] Aggancio all'orizzonte delle linee non funziona (nemmeno per le linee semplici).
-- [ ] Linee e forme muovibili subito dopo averle create, senza sollevare la penna.
-- [ ] Linee e forme con tutti gli strumenti di scrittura, anche l'evidenziatore (linea dritta per evidenziare).
+- [x] Aggancio all'orizzonte delle linee non funziona (nemmeno per le linee semplici).
+- [x] Linee e forme muovibili subito dopo averle create, senza sollevare la penna.
+- [x] Linee e forme con tutti gli strumenti di scrittura, anche l'evidenziatore (linea dritta per evidenziare).
 - [ ] Punta della freccia: dimensione ancora più personalizzabile (più piccola e più grande), con un cursore.
 - [ ] Curvatura delle frecce più armoniosa quando si aggiungono punti di curva.
-- [ ] Freccia curva riconosciuta già disegnandola (almeno un punto di curvatura).
-- [ ] Frecce disegnate a mano quasi mai riconosciute: devono funzionare in tutte le direzioni (su, giù, destra, diagonale…).
-- [ ] Ovali che non diventano cerchi; spesso un ovale diventa una figura con tanti lati irregolari.
+- [x] Freccia curva riconosciuta già disegnandola (almeno un punto di curvatura).
+- [x] Frecce disegnate a mano quasi mai riconosciute: devono funzionare in tutte le direzioni (su, giù, destra, diagonale…).
+- [x] Ovali che non diventano cerchi; spesso un ovale diventa una figura con tanti lati irregolari.
 - [ ] Ovale non modificabile bene: i punti di modifica sono su "vertici" immaginari; metterli direttamente sulla figura (per tutte le figure), per cambiare altezza senza larghezza e viceversa.
 - [ ] Spostando un cerchio si spostano anche le icone dei comandi.
-- [ ] Un puntino disegnato girando sullo stesso punto non viene riconosciuto come puntino.
-- [ ] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta.
+- [x] Un puntino disegnato girando sullo stesso punto non viene riconosciuto come puntino.
+- [x] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta. (C'era già: Impostazioni → Penna e scrittura → "Scarabocchia per cancellare".)
 
 ## Riconoscimento
 - [ ] Riconoscimento delle tabelle e degli elenchi puntati non funziona.

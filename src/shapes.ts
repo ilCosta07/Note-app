@@ -2,7 +2,7 @@
 // Every shape becomes ordinary ink strokes, so it can be erased, selected with the lasso, moved,
 // recoloured and resized like anything written by hand. Simple shapes (line, polygons, ellipse)
 // keep their geometry, so a tap with the lasso still edits their corners.
-import { recognize, shapePoints, simplify, type Pt, type Shape } from './geometry';
+import { recognize, shapePoints, simplify, snapLine, type Pt, type Shape } from './geometry';
 import type { Stroke } from './ink';
 import { $t } from './i18n';
 
@@ -334,7 +334,9 @@ export function asDot(s: Stroke, others: Stroke[]): Stroke | null {
   const w = x1 - x0, h = y1 - y0, dia = Math.max(w, h);
   // At least two whole turns, roughly round, at most ~12 mm across, and not around something already written
   // (going twice round a word to underline it must stay a circle).
-  if (Math.abs(turnSum) < 4 * Math.PI || dia > 46 || Math.min(w, h) < dia * 0.55) return null;
+  // A tiny one needs only a turn and a quarter (a quick "twirl" on one spot is a dot too).
+  const minTurn = dia <= 22 ? 2.5 * Math.PI : 4 * Math.PI;
+  if (Math.abs(turnSum) < minTurn || dia > 46 || Math.min(w, h) < dia * (dia <= 22 ? 0.4 : 0.55)) return null;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = dia / 2 + s.size / 2;
   if (others.some((o) => o !== s && o.pts.some((_, i) => i % 3 === 0 && Math.hypot(o.pts[i] - cx, o.pts[i + 1] - cy) < r * 0.8))) return null;
   const sh: Shape = { kind: 'ellipse', v: [[cx - r, cy - r], [cx + r, cy + r]] };
@@ -354,32 +356,65 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
   if (pts.length < 3) return null;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const size = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-  if (size < 4 || size > 90) return null;
+  if (size < 4) return null;
   const sv = simplify(pts, size * 0.12);
   if (sv.length !== 3) return null;
   const [p, apex, q] = sv;
   const d = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const a1 = Math.atan2(p[1] - apex[1], p[0] - apex[0]), a2 = Math.atan2(q[1] - apex[1], q[0] - apex[0]);
   let open = Math.abs(a1 - a2); if (open > Math.PI) open = 2 * Math.PI - open;
-  if (open < (25 * Math.PI) / 180 || open > (130 * Math.PI) / 180) return null;
-  // The line: one of the last few strokes, straight, with an end at the V's point.
+  if (open < (20 * Math.PI) / 180 || open > (140 * Math.PI) / 180) return null;
+  // The line: one of the last few strokes, straight or gently curved, with an end at the V's point.
   for (const s of others.slice(-4).reverse()) {
-    if (s.tool === 'highlighter' || s.tool === 'tape') continue;
-    let sh: Shape | null = s.shape && s.shape.kind === 'line' && !s.shape.arrow ? s.shape : null;
-    if (!sh && !s.shape) { const r = recognize(s.pts); if (r?.kind === 'line') sh = r; }
-    if (!sh) continue;
-    const [a, b] = sh.v, L = d(a, b);
-    if (L < size * 1.2) continue;
+    if (s.tool === 'tape') continue;
+    let line: Pt[] | null = null;
+    if (s.shape && s.shape.kind === 'line' && !s.shape.arrow) line = s.shape.v;
+    else if (!s.shape) {
+      const sp: Pt[] = [];
+      for (let i = 0; i < s.pts.length; i += 3) sp.push([s.pts[i], s.pts[i + 1]]);
+      if (sp.length < 2) continue;
+      const a0 = sp[0], b0 = sp[sp.length - 1], L0 = d(a0, b0);
+      if (L0 < 8) continue;
+      // How far the stroke bends away from the straight line between its ends.
+      let far = 0, fi = 0;
+      for (let i = 0; i < sp.length; i++) { const o = segOff(sp[i], a0, b0); if (o > far) { far = o; fi = i; } }
+      if (far < L0 * 0.1) line = [a0, b0];
+      else if (far < L0 * 0.6 && smoothTurn(sp)) line = [a0, sp[fi], b0]; // a curved arrow: one bend point
+      else continue;
+    }
+    if (!line) continue;
+    const a = line[0], b = line[line.length - 1], L = d(a, b);
+    // The head is smaller than the line (any size, as long as it is clearly the tip).
+    if (L < size * 1.2 || size > Math.max(90, L * 0.6)) continue;
     const reach = Math.max(10, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;
-    const tip = tipEnd ? b : a, tail = tipEnd ? a : b;
-    // Both barbs point back along the line.
-    const ux = (tip[0] - tail[0]) / L, uy = (tip[1] - tail[1]) / L;
-    const back = (r: Pt) => ((r[0] - apex[0]) * ux + (r[1] - apex[1]) * uy) / Math.max(1e-6, d(r, apex)) < -0.2;
+    const ordered = tipEnd ? line : [...line].reverse();
+    const tip = ordered[ordered.length - 1], before = ordered[ordered.length - 2];
+    // Both barbs point back along the last part of the line.
+    const Lt = d(before, tip), ux = (tip[0] - before[0]) / Lt, uy = (tip[1] - before[1]) / Lt;
+    const back = (r: Pt) => ((r[0] - apex[0]) * ux + (r[1] - apex[1]) * uy) / Math.max(1e-6, d(r, apex)) < -0.15;
     if (!back(p) || !back(q)) continue;
-    const shape: Shape = { kind: 'line', v: [tail, tip], arrow: 1 };
+    const shape: Shape = { kind: 'line', v: ordered.length === 2 ? [ordered[0], snapLine(ordered[0], tip)] : ordered, arrow: 1 };
     return { line: s, arrow: { ...s, shape, pts: shapePoints(shape), pressure: false } };
   }
   return null;
+}
+/** Distance of p from the segment a–b. */
+function segOff(p: Pt, a: Pt, b: Pt) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+/** A stroke that turns gently one way (an arc), not a zigzag. */
+function smoothTurn(sp: Pt[]) {
+  const s = simplify(sp, Math.hypot(sp[0][0] - sp[sp.length - 1][0], sp[0][1] - sp[sp.length - 1][1]) * 0.04);
+  let sign = 0;
+  for (let i = 1; i < s.length - 1; i++) {
+    const c = (s[i][0] - s[i - 1][0]) * (s[i + 1][1] - s[i][1]) - (s[i][1] - s[i - 1][1]) * (s[i + 1][0] - s[i][0]);
+    const sg = Math.sign(c);
+    if (sg && sign && sg !== sign) return false;
+    if (sg) sign = sg;
+  }
+  return true;
 }

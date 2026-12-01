@@ -238,7 +238,7 @@ export function dragLocked(sh: Shape, i: number, p: Pt): Shape {
 }
 
 /** Recognise a hand-drawn line, triangle, rectangle/quadrilateral, polygon or ellipse. */
-export function recognize(raw: number[]): Shape | null {
+export function recognize(raw: number[], snap = true): Shape | null {
   const pts: Pt[] = [];
   for (let i = 0; i < raw.length; i += 3) pts.push([raw[i], raw[i + 1]]);
   if (pts.length < 4) return null;
@@ -246,9 +246,12 @@ export function recognize(raw: number[]): Shape | null {
   for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
   if (len < 15) return null;
   const a = pts[0], b = pts[pts.length - 1];
-  // Straight line: every point close to the segment between the ends.
+  // Straight line: every point close to the segment between the ends (almost level or upright: exactly).
   const maxOff = Math.max(...pts.map((p) => segDist(p, a, b)));
-  if (maxOff < Math.max(3, len * 0.05)) return { kind: 'line', v: [a, b] };
+  if (maxOff < Math.max(3, len * 0.05)) return { kind: 'line', v: [a, snap ? snapLine(a, b) : b] };
+  // A spiral: it keeps turning around one point while moving away from it (or towards it).
+  const sp = spiralOf(pts);
+  if (sp) return sp;
   const closed = dist(a, b) < len * 0.2;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
@@ -261,19 +264,76 @@ export function recognize(raw: number[]): Shape | null {
   }
   const loop = [...pts.slice(0, -1), pts[0]];
   const s = simplify(loop, diag * 0.07);
-  const corners = s.slice(0, -1);
+  // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
+  let corners = s.slice(0, -1);
+  for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
+    const keep = corners.filter((c, i) => {
+      const p0 = corners[(i - 1 + corners.length) % corners.length], p1 = corners[(i + 1) % corners.length];
+      const a1 = Math.atan2(c[1] - p0[1], c[0] - p0[0]), a2 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
+      let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
+      return d > (20 * Math.PI) / 180;
+    });
+    if (keep.length === corners.length || keep.length < 3) break;
+    corners = keep;
+  }
+  // How well an ellipse in the same box fits (0 = perfectly round shape).
+  const ecx = (bx0 + bx1) / 2, ecy = (by0 + by1) / 2, erx = Math.max(1, (bx1 - bx0) / 2), ery = Math.max(1, (by1 - by0) / 2);
+  const ellErr = pts.reduce((m, p) => m + Math.abs(Math.hypot((p[0] - ecx) / erx, (p[1] - ecy) / ery) - 1), 0) / pts.length;
   if (corners.length >= 3 && corners.length <= 6) {
-    // Compare with an ellipse: a smooth round shape keeps far from its simplified polygon.
+    // Compare with an ellipse: a smooth round shape keeps far from its simplified polygon. Straight sides
+    // (very close to the polygon) make a polygon even with 5–6 corners; an oval with "corners" stays an oval.
     const polyErr = Math.max(...pts.map((p) => Math.min(...corners.map((c, i) => segDist(p, c, corners[(i + 1) % corners.length])))));
-    if (polyErr < diag * 0.08) {
+    const straight = polyErr < diag * 0.035;
+    if (straight || (corners.length <= 4 && polyErr < diag * 0.08 && ellErr >= 0.06)) {
       let v = corners;
       if (v.length === 4) v = squareUp(v);
       return { kind: 'polygon', v: [...v, v[0]] };
     }
   }
+  // Almost round: a circle.
+  if (Math.abs(erx - ery) < Math.max(erx, ery) * 0.15) { const r = (erx + ery) / 2; return { kind: 'ellipse', v: [[ecx - r, ecy - r], [ecx + r, ecy + r]] }; }
   return { kind: 'ellipse', v: [[bx0, by0], [bx1, by1]] };
 }
 const snapPt = (p: Pt): Pt => p;
+
+/** The end of a line that is almost level, upright or at 45°: moved so the line is exactly so. */
+export function snapLine(a: Pt, b: Pt, tolDeg = 6): Pt {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  for (const t of [-180, -135, -90, -45, 0, 45, 90, 135, 180]) {
+    if (Math.abs(ang - t) < (t % 90 === 0 ? tolDeg : tolDeg * 0.6)) { const r = (t * Math.PI) / 180; return [a[0] + Math.cos(r) * len, a[1] + Math.sin(r) * len]; }
+  }
+  return b;
+}
+
+/** A hand-drawn spiral (at least one turn and a quarter, radius growing or shrinking steadily) → a neat
+ *  spiral, kept as a curved line through bend points so it can be edited like the other curves. */
+function spiralOf(pts: Pt[]): Shape | null {
+  if (pts.length < 20) return null;
+  const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cy = pts.reduce((m, p) => m + p[1], 0) / pts.length;
+  let total = 0, prev = Math.atan2(pts[0][1] - cy, pts[0][0] - cx);
+  const th: number[] = [0], rs: number[] = [Math.hypot(pts[0][0] - cx, pts[0][1] - cy)];
+  for (let i = 1; i < pts.length; i++) {
+    const a = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
+    let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+    total += d; prev = a; th.push(total); rs.push(Math.hypot(pts[i][0] - cx, pts[i][1] - cy));
+  }
+  const turns = Math.abs(total) / (2 * Math.PI);
+  if (turns < 1.25) return null;
+  // The radius must follow the angle (correlation close to 1 or -1), unlike a circle drawn twice.
+  const n = th.length, mt = th.reduce((a, b) => a + b, 0) / n, mr = rs.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxy += (th[i] - mt) * (rs[i] - mr); sxx += (th[i] - mt) ** 2; syy += (rs[i] - mr) ** 2; }
+  const corr = sxy / Math.sqrt(sxx * syy || 1);
+  if (Math.abs(corr) < 0.85) return null;
+  const slope = sxy / (sxx || 1), r0 = mr - slope * mt;
+  const a0 = Math.atan2(pts[0][1] - cy, pts[0][0] - cx), dir = Math.sign(total);
+  const k = Math.max(8, Math.round(turns * 8));
+  const v: Pt[] = [];
+  for (let i = 0; i <= k; i++) { const t = (i / k) * total, r = Math.max(0, r0 + slope * t); v.push([cx + r * Math.cos(a0 + t), cy + r * Math.sin(a0 + t)]); }
+  void dir;
+  return { kind: 'line', v };
+}
 
 /** A 4-corner shape that is almost an axis-aligned rectangle becomes exactly one. */
 function squareUp(v: Pt[]): Pt[] {
