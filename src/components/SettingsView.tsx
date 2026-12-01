@@ -28,6 +28,7 @@ import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
+import { getLiveCalc, setLiveCalc } from '../quickcalc';
 import { getTableSpot, setTableSpot } from '../tablespot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
 import { getHand, setHand, type Hand as WhichHand } from '../hand';
@@ -78,6 +79,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'smart', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'smart', card: 'spot' },
+  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'smart', card: 'spot' },
   { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo', section: 'strumenti', card: 'toolbar' },
@@ -425,7 +427,7 @@ function WordCheckToggle() {
   const [on, setOn] = useState(getWordCheck);
   return (
     <label className="opt">
-      <span className="opt-l"><span>{$t("Segnala le parole poco chiare")}</span><small>{$t("Quando ti fermi, le parole scritte di fretta vengono controllate: accanto compare un segno con la parola probabile (dalla registrazione, se c’è, o dall’IA). Si può fare anche dopo, dal lazo o dal menu della nota.")}</small></span>
+      <span className="opt-l"><span>{$t("Segnala le parole poco chiare")}</span><small>{$t("Mentre scrivi, appena ti fermi un attimo, le parole scritte di fretta vengono sottolineate. Toccandole vedi la parola probabile (dalla registrazione, se c’è, o dall’IA) e puoi riscriverla in bella. Si può fare anche dopo, dal lazo o dal menu della nota.")}</small></span>
       <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setWordCheck(e.target.checked); }} />
     </label>
   );
@@ -435,6 +437,7 @@ function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
   const [spot, setSpot] = useState(getMathSpot);
+  const [live, setLive] = useState(getLiveCalc);
   const [tbl, setTbl] = useState(getTableSpot);
   if (st.state === 'off') return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}      <WordCheckToggle />
@@ -455,8 +458,12 @@ function HwCard() {
         <input type="checkbox" className="switch" checked={tbl} onChange={(e) => { setTbl(e.target.checked); setTableSpot(e.target.checked); }} />
       </label>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compare un piccolo pulsante Risolvi. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
+        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
         <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Risultato dei calcoli semplici scritto da solo")}</span><small>{$t("Un’operazione tra due numeri seguita da “=” (es. 12 × 4 =): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")}</small></span>
+        <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLive(e.target.checked); setLiveCalc(e.target.checked); }} />
       </label>
     </Card>
   );

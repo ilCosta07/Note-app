@@ -1463,3 +1463,10 @@ b.cz { color: var(--accent); }
 .img-card.small { max-width: 160px; }
 .img-card.small img { max-height: 110px; }
 .ce-caption { font: inherit; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+/* A word to check: a wavy underline under it (the guess shows on tap) */
+.word-flag { position: absolute; z-index: 4; height: 9px; padding: 0; border: 0; cursor: pointer; pointer-events: auto; touch-action: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4 Q2 0 4 3 T8 3' fill='none' stroke='%23e0453a' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x left center / 8px 6px; animation: tour-fade 0.4s ease-out; }
+.word-flag:hover, .word-flag:focus-visible { background-color: color-mix(in srgb, #e0453a 12%, transparent); border-radius: 3px; }
+.math-spot.two { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; }
+.math-spot.two button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.math-spot.two button.primary { background: var(--accent); color: var(--accent-text, #fff); }

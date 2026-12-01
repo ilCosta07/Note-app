@@ -58,12 +58,20 @@ export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promis
  * (× : ÷ − ² , …) and the first one that is a valid calculation is taken.
  */
 export async function recognizeMath(strokes: Stroke[], lang = hwLang()): Promise<string> {
+  return (await recognizeMathInfo(strokes, lang)).text;
+}
+/** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
+export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean }> {
   const ls = await recognizeLines(strokes, lang);
+  let equals = false;
   const pick = (cands: string[]) => {
     const norm = cands.map(mathText);
-    return norm.find((t) => validMath(t)) ?? norm[0] ?? '';
+    const i = Math.max(0, norm.findIndex((t) => validMath(t)));
+    if (cands[i] && /=\s*\??\s*$/.test(cands[i])) equals = true;
+    return norm[i] ?? '';
   };
-  return ls.map(pick).filter(Boolean).join('; ');
+  const text = ls.map(pick).filter(Boolean).join('; ');
+  return { text, equals };
 }
 
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */

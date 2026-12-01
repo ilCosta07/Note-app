@@ -10,6 +10,7 @@ import { FN_COLORS, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '.
 import type { PageItem } from '../db';
 import { $t, decSep } from '../i18n';
 import { ask } from '../dialogs';
+import { resultPlain } from '../quickcalc';
 import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
@@ -121,7 +122,11 @@ export function planeFromPlot(r: CasResult, x1 = 10): PlaneSpec {
  * The calculator: write an exercise, see how it was understood, pick what to do, get an exact result.
  * Everything runs on the device (SymPy in a worker): free, offline, no limits.
  */
-export default function MathPanel({ onClose, onInsert, initial = '', image }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string }) {
+export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+  /** Opened from "Passo per passo" on the page: one step at a time, whatever the saved choice. */
+  learnNow?: boolean;
+  /** Write the result on the page, in your handwriting, next to the exercise. */
+  onWrite?: (plain: string) => void }) {
   const [text, setText] = useState(initial);
   const [op, setOp] = useState<Op>('auto');
   const [opts, setOpts] = useState({ var: '', order: '1', a: '', b: '', point: '0', dir: '+-' as '+' | '-' | '+-', what: 'det', complex: false });
@@ -136,7 +141,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
   const choosePad = (v: 'keys' | 'hand' | 'text') => { setPad(v); try { localStorage.setItem('mathPad', v); } catch { /* ignore */ } if (v === 'text') requestAnimationFrame(() => input.current?.focus()); };
   const [steps, setSteps] = useState(false);
   // Learning mode: problems with several steps show one step at a time, the result only at the end.
-  const [learn, setLearn] = useState(() => { try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
+  const [learn, setLearn] = useState(() => { if (learnNow) return true; try { return localStorage.getItem('mathLearn') === '1'; } catch { return false; } });
   const [shown, setShown] = useState(0);
   const [engine, setEngine] = useState(casState());
   const input = useRef<HTMLTextAreaElement>(null);
@@ -392,6 +397,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image }: { 
             )}
             <div className="row">
               {onInsert && plane && <button className="btn" onClick={insertPlot}><LineChart size={16} /> {$t("Metti il grafico nella nota")}</button>}
+              {onWrite && !plane && resultPlain(res.lines) && <button className="btn primary" onClick={() => { onWrite(resultPlain(res.lines)!); onClose(); }}><PenLine size={16} /> {$t("Scrivi sulla pagina con la tua grafia")}</button>}
               {onInsert && !plane && <button className="btn" onClick={() => void insertResult()}><ImagePlus size={16} /> {$t("Inserisci nella nota")}</button>}
               {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia (LaTeX)")}</button>}
             </div>

@@ -9,7 +9,7 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { hwAvailable, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
@@ -32,7 +32,8 @@ import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, notify, toast } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
-import { hasFont, missingChars, writeText } from '../handfont';
+import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
+import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { onClock, play, recNow, seekTo } from '../recorder';
@@ -432,7 +433,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // The strokes of the line being written are grouped; when the pen rests, the group is read and,
   // if it looks like math, a small "Solve" button appears beside it. Writing again hides it.
   const burst = useRef<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number } | null; last: number; timer: number }>({ strokes: [], box: null, last: 0, timer: 0 });
-  const [spot, setSpot] = useState<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number }; text: string } | null>(null);
+  const [spot, setSpot] = useState<{ strokes: Stroke[]; box: { x0: number; y0: number; x1: number; y1: number }; text: string; equals?: boolean } | null>(null);
   const spotTimer = useRef(0);
   // ---- a table written by hand: rows and columns of values → "Trasforma in tabella" ----
   const recentAt = useRef(new WeakMap<Stroke, number>());
@@ -483,7 +484,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       text: $t("Forse: {0}", [f.suggested]), word: f,
     }));
     if (items.length) onChange({ ...pg, items: [...(pg.items ?? []), ...items] }, pg.strokes);
-    if (!quiet) toast(items.length ? $t("Parole da controllare: {0} (tocca il segno accanto)", [items.length]) : $t("Nessuna parola dubbia."));
+    if (!quiet) toast(items.length ? $t("Parole da controllare: {0} (tocca la parola sottolineata)", [items.length]) : $t("Nessuna parola dubbia."));
     return items.length;
   };
   /** The word rewritten correctly in "Il mio carattere", in place of the hasty one. */
@@ -564,7 +565,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const now = performance.now(), b = strokeBox(st), h = Math.max(8, b[3] - b[1]);
       const line = props.current.page.strokes.filter((s) => { const t = recentAt.current.get(s); if (t === undefined || now - t > 60000) return false; const q = strokeBox(s); return q[1] < b[3] + h * 0.8 && q[3] > b[1] - h * 0.8; });
       if (line.length >= 3) void wordCheck(line, true);
-    }, 4000);
+    }, 2500);
     checkTable();
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
@@ -594,10 +595,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const strokes = [...g.strokes], box = g.box;
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        const text = await recognizeMath(strokes);
+        const { text, equals } = await recognizeMathInfo(strokes);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
-        if (!looksLikeMath(text)) return;
-        setSpot({ strokes, box, text });
+        // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
+        const q = quickCalc(text);
+        if (q && equals && getLiveCalc()) {
+          if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; return; }
+        }
+        if (!looksLikeMath(text) && !q) return;
+        setSpot({ strokes, box, text, equals });
         clearTimeout(spotTimer.current);
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
       } catch { /* recognition unavailable: nothing to show */ }
@@ -616,7 +622,38 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (g.strokes.length && hwAvailable() && getMathSpot()) scheduleSpot();
   };
   useEffect(() => () => { clearTimeout(burst.current.timer); clearTimeout(spotTimer.current); }, []);
-  const solveSpot = async () => {
+  /** A result written in your handwriting beside (after the "=") or under the exercise, with the exercise's pen. */
+  const writeNear = (ex: Stroke[], text: string, place: 'after' | 'below', pageId = props.current.page.id) => {
+    const pg = props.current.page;
+    if (pg.id !== pageId || !ex.length) return false;
+    const bs = ex.map(strokeBox);
+    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
+    const xh = Math.max(5, hs[hs.length >> 1] * 0.62);
+    const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
+    const x0 = Math.min(...bs.map((b) => b[0])), x1 = Math.max(...bs.map((b) => b[2])), y1 = Math.max(...bs.map((b) => b[3]));
+    const pen = ex.find((s) => !s.shape) ?? ex[0];
+    const { pts: _p, shape: _s, group: _g, ...penProps } = pen;
+    const f = fontWithSigns();
+    const at = place === 'after' ? { x: x1 + xh * 0.5, y: base } : { x: x0, y: y1 + xh * 2.4 };
+    const r = writeParagraphs(text, at.x, at.y, xh, 100000, { ...penProps, pressure: false }, f);
+    if (!r.strokes.length || r.missing.length) return false;
+    onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
+    return true;
+  };
+  const exprRef = useRef<{ strokes: Stroke[]; place: 'after' | 'below' } | null>(null);
+  useEffect(() => {
+    // The calculator (opened with "Passo per passo") writes its result back here.
+    const f = (e: Event) => {
+      const d = (e as CustomEvent).detail as { pageId: string; text: string };
+      const ex = exprRef.current;
+      if (!ex || d.pageId !== props.current.page.id) return;
+      const on = new Set(props.current.page.strokes);
+      if (!writeNear(ex.strokes.filter((x) => on.has(x)), d.text, ex.place, d.pageId)) toast($t("Non riesco a scrivere questo risultato a mano: usa “Inserisci nella nota”."));
+    };
+    addEventListener('calc-write', f);
+    return () => removeEventListener('calc-write', f);
+  }, []);
+  const solveSpot = async (mode: 'steps' | 'result' = 'steps') => {
     const sp = spot;
     if (!sp) return;
     setSpot(null);
@@ -627,7 +664,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const bs = strokes.map(strokeBox);
     const image = await capture(strokes, { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) });
     const text = strokes.length === sp.strokes.length ? sp.text : await recognizeMath(strokes).catch(() => sp.text);
-    dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
+    // An exercise ending with "=" gets its result after the "="; an equation or anything else, under it.
+    const ends = !!sp.equals || /=\s*$/.test(text);
+    const place = ends ? 'after' as const : 'below' as const;
+    const input = text.replace(/=\s*$/, '');
+    exprRef.current = { strokes, place };
+    if (mode === 'result') {
+      try {
+        const { cas } = await import('../cas');
+        const { resultPlain } = await import('../quickcalc');
+        const r = await cas({ input, op: 'auto' });
+        const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
+        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), place)) return;
+      } catch { /* the calculator shows what went wrong */ }
+    }
+    dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: input, learn: mode === 'steps', write: { pageId: props.current.page.id } } }));
   };
   const laser = useRef<number[][]>([]);
   const laserRaf = useRef(0);
@@ -1065,7 +1116,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // Paste and insert (sticky notes, stickers, images) on this page.
   useEffect(() => {
     const onIns = (ev: Event) => {
-      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number };
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number; handText?: string };
       if (d.pageId !== props.current.page.id) return;
       const pg = props.current.page;
       const v = visible();
@@ -1080,6 +1131,23 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         setSel({ strokes, items: [...items, here] });
         const li = linkRef.current;
         if (li && lc.target.note) addBackLink(lc.target, { note: li.note, page: li.page, x: cx, y: cy }, li.label);
+        return;
+      }
+      if (d.handText) {
+        // Text written in "Il mio carattere" with the pen in use, wrapped to the visible part of the page.
+        const t = currentTool();
+        // Writing tools only (eraser, lasso… write with a ballpoint of the same colour).
+        const kind: DrawKind = (['pen', 'fountain', 'pencil', 'calligraphy', 'brush', 'marker'] as string[]).includes(t.kind) ? t.kind as DrawKind : 'pen';
+        const size = Math.max(0.8, Math.round(toolUnits(t, props.current.scale) * 1000) / 1000);
+        const xh = Math.max(7, 5 + size * 1.6);
+        const vw = (v.x1 - v.x0) / props.current.scale;
+        const maxW = Math.max(120, Math.min(vw * 0.85, props.current.width - 60));
+        const x0 = Math.max(20, cx - maxW / 2), y0 = Math.max(20 + xh * 2, cy - xh * 3);
+        const r = writeParagraphs(d.handText, x0, y0, xh, maxW, { tool: kind, color: t.color, size, pressure: false, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined });
+        if (!r.strokes.length) { toast($t("Nel tuo carattere mancano le lettere di questo testo.")); return; }
+        onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
+        setSel({ strokes: r.strokes, items: [] });
+        if (r.missing.length) toast($t("Lettere che non hai ancora scritto nel tuo carattere: {0}", [r.missing.join(' ')]));
         return;
       }
       if (d.strokes) {
@@ -1236,10 +1304,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         </>
       )}
       {spot && (
-        <button className="math-spot" style={{ left: Math.max(0, Math.min(spot.box.x1 * scale - 60, cssW - 120)), top: spot.box.y0 * scale > 46 ? spot.box.y0 * scale - 42 : spot.box.y1 * scale + 8 }}
-          onPointerDown={(e) => e.stopPropagation()} onClick={() => void solveSpot()} title={$t("Risolvi l’esercizio")}>
-          <Calculator size={16} /> {$t("Risolvi")}
-        </button>
+        <div className="math-spot two" style={{ left: Math.max(0, Math.min(spot.box.x1 * scale - 60, cssW - 250)), top: spot.box.y0 * scale > 46 ? spot.box.y0 * scale - 44 : spot.box.y1 * scale + 8 }}
+          onPointerDown={(e) => e.stopPropagation()} role="group" aria-label={$t("Risolvi l’esercizio")}>
+          <Calculator size={16} />
+          <button onClick={() => void solveSpot('steps')} title={$t("Un passaggio alla volta, il risultato alla fine")}>{$t("Passo per passo")}</button>
+          <button className="primary" onClick={() => void solveSpot('result')} title={$t("Il risultato scritto subito con la tua grafia")}>{$t("Risultato")}</button>
+        </div>
       )}
       {tsel && (
         <div className="tsel-layer" aria-hidden>

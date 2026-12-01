@@ -9,7 +9,7 @@ import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
-import { Triangle, Hand, PenLine as PenLineIcon, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock, PageItem } from '../db';
@@ -134,7 +134,9 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [calc, setCalc] = useState(false);
   const [calcImage, setCalcImage] = useState<string | undefined>();
   const [calcText, setCalcText] = useState('');
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // Opened from the page: step by step ("Passo per passo") and/or with a place to write the result back.
+  const [calcFrom, setCalcFrom] = useState<{ learn?: boolean; write?: object } | null>(null);
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
   const { page: calcPage } = useCurrentPage(sheet?.id);
   const calcInsert = sheet ? (item: PageItem) => {
     const pageId = sheet.pages[Math.min(calcPage, sheet.pages.length - 1)].id;
@@ -193,7 +195,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); }} onInsert={calcInsert} image={calcImage} initial={calcText} /></Suspense>}
+      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); }} onInsert={calcInsert} image={calcImage} initial={calcText}
+        learnNow={calcFrom?.learn} onWrite={calcFrom?.write ? (text) => dispatchEvent(new CustomEvent('calc-write', { detail: { ...calcFrom.write, text } })) : undefined} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
@@ -891,6 +894,15 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <div className="row">
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine o adesivo tuo")}</button>
         <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
+        <button className="btn" onClick={async () => {
+          const { hasFont } = await import('../handfont');
+          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
+          // The copied text (the system may ask permission); if it cannot be read, it is typed in.
+          let t = '';
+          try { t = (await navigator.clipboard?.readText()) ?? ''; } catch { /* not allowed */ }
+          if (!t.trim()) t = (await ask($t("Testo da scrivere con la tua grafia"))) ?? '';
+          if (t.trim()) send({ handText: t.trim() });
+        }}><PenLine size={16} /> {$t("Incolla come scrittura")}</button>
       </div>
       <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) addImage(f); }} />
       <p className="muted small">{$t("Per spostare, ridimensionare, ruotare o eliminare un oggetto, selezionalo con il lazo.")}</p>
@@ -905,7 +917,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
 const TOOL_WORDS: Record<string, string> = {
   finger: $t("dito penna palmo scrivere"), float: $t("finestra video youtube sito pagina web picture in picture film vlc"), textsel: $t("testo pdf seleziona sottolinea sottolineatura barra evidenzia copia"), search: $t("cerca trova"), undo: $t("indietro annulla"), redo: 'avanti ripeti', zoom: 'ingrandisci rimpicciolisci percentuale',
   pages: $t("miniature pagine barra laterale"), grid: $t("griglia riordina pagine"), paper: 'foglio carta righe quadretti formato a4 colore', layers: 'livelli strati',
-  extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla', link: 'link collegamento sito video wikipedia pulsante',
+  extend: 'allarga margine spazio', insert: 'post-it adesivi immagine foto incolla scrittura carattere grafia testo', link: 'link collegamento sito video wikipedia pulsante',
   highlights: 'evidenziature evidenziato indice sottolineato riassunto estratti', plane: 'grafico assi cartesiano funzione dati tabella', signature: 'firma firmare', ruler: 'righello linea dritta misura', square: 'squadra angolo 45 30 60',
   protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
 };
@@ -961,7 +973,7 @@ function BarSearch({ items, up, onRun, onKind }: { items: BarItem[]; up: boolean
   const kind = (k: Kind) => { close(); onKind(k); };
   const W = Math.min(320, innerWidth - 16);
   return (
-    <div className="tb-search" onClick={() => field.current?.focus()}>
+    <div className="tb-search" onClick={(e) => { if (!(e.target as HTMLElement).closest('.tb-search-res, .tb-search-catch, .tb-search-x')) field.current?.focus(); }}>
       <Search size={16} />
       <input ref={field} value={q} placeholder={$t("Cerca strumento")} aria-label={$t("Cerca uno strumento")} enterKeyHint="go"
         onFocus={(e) => setBox(e.currentTarget.getBoundingClientRect())}
