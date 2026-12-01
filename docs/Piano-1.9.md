@@ -7,7 +7,7 @@ Regola di sempre: ogni novità si può attivare o disattivare, e quello che l'ap
 - [x] **Lazo: cambiare tipo di penna e spessore** della scrittura selezionata (oltre al colore).
 - [x] **Disegnare funzioni** (Forme → Grafico di una funzione: sin x, arctan x, x², eˣ…, con o senza assi).
 - [x] **Convertitore di basi** (calcolatrice → Converti tra basi; scritto a mano «1011₂ =», «0x1F =», «13 → bin»).
-- [ ] **Filtrare l'audio**: tenere la voce del professore e attenuare il rumore (durante la registrazione e per le registrazioni già fatte).
+- [x] **Filtrare l'audio**: tenere la voce del professore e attenuare il rumore (durante la registrazione e per le registrazioni già fatte).
 
 ## Segnalazioni del 1° dicembre sera (dopo la prova della 1.8 sul tablet) — DA FARE PER PRIME
 Gravi (fatto il 1° dicembre notte, da riprovare sul tablet):

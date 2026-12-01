@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { Card, Seg } from './ui';
 import { confirmAsk } from '../dialogs';
 import { getLive, setLive } from '../livestt';
+import { getVoiceFilter, setVoiceFilter } from '../voicefilter';
 import { downloadModel, engine, getAuto, getLang, getModel, getWords, listModels, modelText, removeModel, setAuto, setLang, setModel, setWords, type ModelInfo } from '../transcribe';
 import { $t } from '../i18n';
 
 const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
 export default function TranscribeSettings() {
+  const [vf, setVf] = useState(getVoiceFilter);
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [avail, setAvail] = useState(true);
   const [sel, setSel] = useState(getModel);
@@ -50,6 +52,10 @@ export default function TranscribeSettings() {
         <label className="opt">
           <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, fatto con il modello più veloce che hai (Base, se c’è); alla fine viene sostituito da quello preciso")}</small></span>
           <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLv(e.target.checked); setLive(e.target.checked); }} />
+        </label>
+        <label className="opt">
+          <span className="opt-l"><span>{$t("Voce più chiara mentre registri")}</span><small>{$t("Taglia i rumori bassi (banchi, aria condizionata) e il fruscio, e avvicina la voce lontana del professore. Per le registrazioni già fatte c’è “Voce più chiara” nel lettore")}</small></span>
+          <input type="checkbox" className="switch" checked={vf} onChange={(e) => { setVf(e.target.checked); setVoiceFilter(e.target.checked); }} />
         </label>
         <p className="small">{$t("Lingua parlata")}</p>
         <Seg full value={lang} options={[{ id: 'it', label: $t("Italiano") }, { id: 'en', label: $t("Inglese") }, { id: 'auto', label: $t("Riconosci da sola") }]} onChange={(v) => { setL(v); setLang(v); }} />

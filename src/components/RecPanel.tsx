@@ -3,12 +3,12 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, AudioLines, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, getWords, jobEta, modelReady, segAt, setWords, transcribeLater, useTranscribeJob } from '../transcribe';
 import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
-import { getFile } from '../files';
-import { ask, notify, confirmAsk, toast } from '../dialogs';
+import { addFile, getFile } from '../files';
+import { ask, notify, confirmAsk, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { useLiveText } from '../livestt';
 
@@ -101,6 +101,27 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   const textBox = useRef<HTMLDivElement>(null);
   const [sum, setSum] = useState<{ id: string; p: number } | null>(null);
   const [showSum, setShowSum] = useState(false);
+  const curNow = recs.find((r) => r.id === cur?.id) ?? cur;
+  const playedFile = curNow ? (curNow.useClean && curNow.clean ? curNow.clean : curNow.file) : '';
+  // "Voce più chiara": made once (a cleaned copy is kept), then switched on and off; the original is never changed.
+  const [cleaning, setCleaning] = useState<number | null>(null);
+  const toggleClean = async () => {
+    const r = curNow;
+    if (!r || !onUpdate || cleaning !== null) return;
+    if (r.useClean) { onUpdate({ ...r, useClean: false }); toast($t("Audio originale")); return; }
+    if (r.clean) { onUpdate({ ...r, useClean: true }); return; }
+    const b = await getFile(r.file);
+    if (!b) { notify($t("Audio non trovato su questo dispositivo.")); return; }
+    setCleaning(0);
+    try {
+      const { cleanRecording } = await import('../voicefilter');
+      const out = await cleanRecording(b, (p) => setCleaning(p));
+      const hash = await addFile(out, 'audio/wav');
+      onUpdate({ ...r, clean: hash, useClean: true });
+      toastUndo($t("Voce più chiara: rumore di fondo attenuato"), () => onUpdate({ ...r, clean: hash, useClean: false }));
+    } catch (e) { notify($t("Non sono riuscito a pulire l’audio: {0}", [e instanceof Error ? e.message : String(e)])); }
+    finally { setCleaning(null); }
+  };
   useEffect(() => onClock(() => tick((n) => n + 1)), []);
 
   // Load the chosen recording.
@@ -112,7 +133,8 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     a.preload = 'auto';
     audio.current = a;
     setClock({ rec: cur.id, t: 0, playing: false });
-    getFile(cur.file).then((b) => {
+    const now = recs.find((r) => r.id === cur.id) ?? cur;
+    getFile(now.useClean && now.clean ? now.clean : now.file).then((b) => {
       if (!alive || !b) { if (alive && !b) notify($t("Audio non trovato su questo dispositivo.")); return; }
       url = URL.createObjectURL(b);
       a.src = url;
@@ -126,7 +148,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     a.onseeked = () => setClock({ t: a.currentTime * 1000 });
     a.onended = () => setClock({ playing: false });
     return () => { alive = false; cancelAnimationFrame(raf); a.pause(); a.src = ''; if (url) URL.revokeObjectURL(url); };
-  }, [cur?.id]);
+  }, [cur?.id, playedFile]);
 
   // Closing the player: the writing goes back to normal.
   useEffect(() => () => setClock({ rec: '', t: 0, playing: false, replay: false }), []);
@@ -160,8 +182,10 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   const startText = async () => {
     if (!live) return;
     if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
-    const b = await getFile(live.file);
-    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle, file: live.file });
+    // The clearer voice, when chosen, is also easier to transcribe.
+    const f = live.useClean && live.clean ? live.clean : live.file;
+    const b = await getFile(f);
+    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle, file: f });
   };
   const makeSummary = async () => {
     if (!live || !segs) return;
@@ -225,6 +249,9 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       <div className="rp-row">
         <button className={`chip${play.replay ? ' on' : ''}`} onClick={() => setClock({ replay: !play.replay })} title={$t("La scrittura appare man mano, come quando l’hai scritta")}><PenLine size={15} /> {$t("Ripercorri la scrittura")}</button>
         <button className={`chip${play.follow ? ' on' : ''}`} onClick={() => setClock({ follow: !play.follow })} title={$t("La pagina segue quello che stavi scrivendo")}><Crosshair size={15} /> {$t("Segui")}</button>
+        {onUpdate && <button className={`chip${curNow?.useClean ? ' on' : ''}`} disabled={cleaning !== null} aria-pressed={!!curNow?.useClean} onClick={() => void toggleClean()}
+          title={$t("Attenua il rumore di fondo e rende la voce più chiara (l’audio originale resta: toccalo di nuovo per tornare com’era)")}>
+          <AudioLines size={15} /> {cleaning !== null ? $t("Pulisco… {0}%", [Math.round(cleaning * 100)]) : $t("Voce più chiara")}</button>}
         {recs.length > 1 && (
           <select value={cur.id} onChange={(e) => setCur(recs.find((r) => r.id === e.target.value)!)} aria-label={$t("Registrazione")}>
             {recs.map((r, i) => <option key={r.id} value={r.id}>{r.title || $t("Registrazione {0}", [i + 1])} · {fmtTime(r.dur)}</option>)}
