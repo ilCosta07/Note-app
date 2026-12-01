@@ -1,5 +1,6 @@
 import MarksList from './MarksList';
 import Outline from './Outline';
+import { FindBar } from './FindBar';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -14,7 +15,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -56,6 +57,14 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [calc, setCalc] = useState(false);
+  // "Cerca nella nota": from the menu or Ctrl+F (Cmd+F) in the note shown on the left / alone.
+  const [find, setFind] = useState(false);
+  useEffect(() => {
+    if (pane === 'side') return;
+    const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); setFind(true); } };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  }, [pane]);
   const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks' | 'outline'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
@@ -589,6 +598,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
+            <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={18} />{$t("Cerca nella nota")}</button>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
@@ -608,6 +618,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ))}
         </div>
       )}
+      {find && <FindBar note={note} onClose={() => setFind(false)} />}
       {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
       }} />}

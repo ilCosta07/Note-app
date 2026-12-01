@@ -49,7 +49,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Passaggio da una nota all'altra dalle schede: troppo lento. (Ogni nota riapre subito con lo stesso zoom e nello stesso punto; da riprovare sul tablet.)
 - [x] Riconoscere se un file è già stato importato (stesso file più volte).
 - [x] Importare più file in una volta.
-- [ ] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare.
+- [x] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare. (Menu ⋮ → Cerca nella nota o Ctrl+F; la scrittura a mano va prima letta dall'IA.)
 - [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
 
 ## Segnalati dopo (1° dicembre)
