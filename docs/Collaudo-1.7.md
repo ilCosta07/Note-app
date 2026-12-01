@@ -7,8 +7,8 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Il PDF importato viene modificato/riorganizzato (testi e immagini sovrapposti): deve restare identico all'originale. (Causa probabile: caratteri del PDF non incorporati disegnati con i caratteri del telefono; ora l'app ha i caratteri standard dei PDF al suo interno. Da riprovare sul tablet.)
 - [x] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
 - [x] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
-- [ ] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android).
-- [ ] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note.
+- [x] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android). (Corretto: mentre si trascina si muove solo una guida, al bordo si chiude; ora anche sopra/sotto. Da riprovare sul tablet.)
+- [x] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note. (Corretto: Note va subito in primo piano, il file si copia in sottofondo. Da riprovare sul tablet.)
 
 ## Zoom e scorrimento
 - [x] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero. (Il PDF nitido viene ingrandito subito con la pagina, poi ridisegnato.)
@@ -45,12 +45,12 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Riconoscimento delle tabelle e degli elenchi puntati non funziona. (Tabelle: «0»/«1» diventati forme, colonne vicine, stanghette «|». Elenchi: segno riconosciuto anche dalla forma. Da riprovare sul tablet.)
 
 ## Note, schede, file
-- [ ] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
-- [ ] Passaggio da una nota all'altra dalle schede: troppo lento.
-- [ ] Riconoscere se un file è già stato importato (stesso file più volte).
-- [ ] Importare più file in una volta.
-- [ ] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare.
-- [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
+- [x] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
+- [x] Passaggio da una nota all'altra dalle schede: troppo lento. (Ogni nota riapre subito con lo stesso zoom e nello stesso punto; da riprovare sul tablet.)
+- [x] Riconoscere se un file è già stato importato (stesso file più volte).
+- [x] Importare più file in una volta.
+- [x] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare. (Menu ⋮ → Cerca nella nota o Ctrl+F; la scrittura a mano va prima letta dall'IA.)
+- [x] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme. (Pulsanti − e + nella barra della selezione; «Aa» sceglie se lo spessore cambia.)
 
 ## Segnalati dopo (1° dicembre)
 - [x] La penna diventa invisibile dopo aver usato altri strumenti; anche il lazo (dopo il registratore). (Il canvas del tratto viene ricreato dopo cambio strumento, registratore, pannelli e ritorno all'app. Da riprovare sul tablet.)

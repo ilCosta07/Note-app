@@ -47,7 +47,7 @@ export function snapDrag(id: ShapeId, a: Pt, b: Pt): Pt {
   return b;
 }
 
-type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled'; headK?: number; quad?: 1 | 2 | 4; waves?: number };
+type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled'; headK?: number; quad?: 1 | 2 | 4; waves?: number; ticks?: boolean };
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Points along straight segments (dense enough to stay straight), as x, y, pressure triples. */
@@ -69,9 +69,10 @@ function arc(cx: number, cy: number, rx: number, ry: number, t0: number, t1: num
   return v;
 }
 /** An arrow head at b, coming from a. */
-function head(a: Pt, b: Pt, size: number, k = 1): Pt[] {
+function head(a: Pt, b: Pt, size: number, k = 1, fixed = false): Pt[] {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const L = Math.max(size * 3, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3)) * k;
+  // Axes: the same head whatever their length (only the size chosen with the slider changes it).
+  const L = (fixed ? Math.max(size * 3, 14) : Math.max(size * 3, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3))) * k;
   return [[b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], b, [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)]];
 }
 const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot = -Math.PI / 2): Pt[] =>
@@ -88,7 +89,7 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
 function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
   const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const { head: _head, headK: _hk, quad: _q, waves: _w, ...plain } = base;
+  const { head: _head, headK: _hk, quad: _q, waves: _w, ticks: _t, ...plain } = base;
   const hk = base.headK ?? 1;
   const st = (sh: Shape, pts: number[], extra: Partial<Stroke> = {}): Stroke => ({ ...plain, pressure: false, shape: sh, pts, ...extra });
   // Figures start upright (rot 0): turning them later shows how far they are from the page's horizontal.
@@ -150,19 +151,24 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       return [path([A, B, C, T, A]), path([B, T]), { ...path([A, D, C]), dash: true }, { ...path([D, T]), dash: true }];
     }
     case 'axes': {
-      // Axes with arrows and small ticks: all four quadrants, the upper two, or only the first.
+      // Axes with arrows and, if wanted, small ticks: all four quadrants, the upper two, or only the first.
+      // With 1 or 2 quadrants the ticks stay outside the graph (below the x axis; left of the y axis with 1).
       const q = base.quad ?? 4;
       const ox = q === 1 ? x0 : cx, oy = q === 4 ? cy : y1;
-      const X0: Pt = [q === 1 ? x0 : x0, oy], X1: Pt = [x1, oy], Y0: Pt = [ox, q === 4 ? y1 : y1], Y1: Pt = [ox, y0];
-      const hx = head(X0, X1, base.size, hk), hy = head(Y0, Y1, base.size, hk);
+      const X0: Pt = [x0, oy], X1: Pt = [x1, oy], Y0: Pt = [ox, y1], Y1: Pt = [ox, y0];
+      const hx = head(X0, X1, base.size, hk, true), hy = head(Y0, Y1, base.size, hk, true);
       const out = [path([X0, X1, hx[0], X1, hx[2]]), path([Y0, Y1, hy[0], Y1, hy[2]])];
-      const step = Math.max(10, Math.min(w, h) / 10), t = Math.max(2, base.size * 2);
+      if (base.ticks === false) return out;
+      const step = Math.max(10, Math.min(w, h) / 10), t = Math.max(1.5, base.size * 1.3);
+      // [before, after] the axis: across it with 4 quadrants, only on the outer side otherwise.
+      const tx: [number, number] = q === 4 ? [t, t] : [0, t * 1.6];
+      const ty: [number, number] = q === 1 ? [t * 1.6, 0] : [t, t];
       const ticks: Pt[][] = [];
-      for (let x = ox + step; x < x1 - step * 0.8; x += step) ticks.push([[x, oy - t], [x, oy + t]]);
-      for (let x = ox - step; x > x0 + step * 0.2; x -= step) ticks.push([[x, oy - t], [x, oy + t]]);
-      for (let y = oy - step; y > y0 + step * 0.8; y -= step) ticks.push([[ox - t, y], [ox + t, y]]);
-      for (let y = oy + step; y < y1 - step * 0.2; y += step) ticks.push([[ox - t, y], [ox + t, y]]);
-      return [...out, ...ticks.map((v) => ({ ...path(v), size: base.size * 0.7 }))];
+      for (let x = ox + step; x < x1 - step * 0.8; x += step) ticks.push([[x, oy - tx[0]], [x, oy + tx[1]]]);
+      for (let x = ox - step; x > x0 + step * 0.2; x -= step) ticks.push([[x, oy - tx[0]], [x, oy + tx[1]]]);
+      for (let y = oy - step; y > y0 + step * 0.8; y -= step) ticks.push([[ox - ty[0], y], [ox + ty[1], y]]);
+      for (let y = oy + step; y < y1 - step * 0.2; y += step) ticks.push([[ox - ty[0], y], [ox + ty[1], y]]);
+      return [...out, ...ticks.map((v) => ({ ...path(v), size: base.size * 0.6 }))];
     }
     case 'parabola': {
       // Opening up from the drag direction: drawn downwards it opens down.

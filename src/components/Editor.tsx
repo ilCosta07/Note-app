@@ -1,5 +1,6 @@
 import MarksList from './MarksList';
 import Outline from './Outline';
+import { FindBar } from './FindBar';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -14,7 +15,7 @@ import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, pu
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 // PDF / image export is loaded only when the user exports (it is large).
 const exp = () => import('../exporter');
 import { useSecure } from '../secure';
@@ -48,11 +49,31 @@ export interface EditorPaneProps {
 }
 
 
+/** On Android the S Pen also produces touch events: those are the pen, not fingers. */
+const isStylus = (t: Touch) => (t as Touch & { touchType?: string }).touchType === 'stylus';
+/** When the pen last touched or hovered (any pane): the hand resting while writing must not move the page. */
+let lastPenAt = -1e9;
+if (typeof window !== 'undefined') {
+  const mark = (e: PointerEvent) => { if (e.pointerType === 'pen') lastPenAt = performance.now(); };
+  addEventListener('pointerdown', mark, true); addEventListener('pointermove', mark, true);
+}
+
+/** Where each open note was left (zoom and scroll), so going back to its tab shows the same place at once. */
+const placeOf = new Map<string, { zoom: number; top: number; left: number }>();
+
 export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [calc, setCalc] = useState(false);
+  // "Cerca nella nota": from the menu or Ctrl+F (Cmd+F) in the note shown on the left / alone.
+  const [find, setFind] = useState(false);
+  useEffect(() => {
+    if (pane === 'side') return;
+    const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); setFind(true); } };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  }, [pane]);
   const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks' | 'outline'>('none');
   const [exporting, setExporting] = useState('');
   const sec = useSecure();
@@ -107,6 +128,41 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
+
+  const restored = useRef(false);
+  // Where the note is now (kept while scrolling and zooming), for when its tab is opened again.
+  useEffect(() => {
+    let raf = 0;
+    const save = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      if (!restored.current) return; // not yet back at the remembered place
+      const pages = document.querySelector<HTMLElement>(`[data-note="${id}"] .ink-pages`);
+      if (!pages) return;
+      const sc = scrollerOf(pages);
+      placeOf.set(id, { zoom: zoomRef.current, top: sc && sc !== document.scrollingElement ? sc.scrollTop : scrollY, left: pages.scrollLeft });
+    }); };
+    addEventListener('scroll', save, { capture: true, passive: true });
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', save, { capture: true }); };
+  }, [id]);
+  // Coming back: the same zoom and place, once the pages are laid out.
+  useEffect(() => {
+    if (!note || restored.current) return;
+    restored.current = true;
+    const pl = placeOf.get(id);
+    if (!pl) return;
+    if (pl.zoom !== 1) { zoomRef.current = pl.zoom; setZoom(pl.zoom); }
+    let n = 0;
+    const go = () => {
+      const pages = document.querySelector<HTMLElement>(`[data-note="${id}"] .ink-pages`);
+      if (!pages) { if (n++ < 20) requestAnimationFrame(go); return; }
+      const sc = scrollerOf(pages);
+      if (sc && sc !== document.scrollingElement) sc.scrollTop = pl.top; else window.scrollTo(0, pl.top);
+      pages.scrollLeft = pl.left;
+      // The pages may still be growing (PDF pages measured): try again until the place is reached.
+      const now = sc && sc !== document.scrollingElement ? sc.scrollTop : scrollY;
+      if (Math.abs(now - pl.top) > 2 && n++ < 20) requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  }, [note]);
 
   useEffect(() => {
     db.notes.get(id).then(async (n) => {
@@ -292,7 +348,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       for (const t of Array.from(e.touches)) if (big(t)) palm = true;
       // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
       // one large contact, or one finger right after the pen was used, does not move the page.
-      if (e.touches.length === 1 && e.cancelable && (palm || performance.now() - lastPen < 700)) e.preventDefault();
+      const pen = Array.from(e.touches).some(isStylus);
+      if (e.cancelable && (pen || (e.touches.length === 1 && (palm || performance.now() - lastPen < 700)))) e.preventDefault();
     };
     const onEnd = (e: TouchEvent) => {
       if (!start || e.touches.length > 0) return;
@@ -352,6 +409,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     };
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 2) return; // zoom locked: two fingers still move the page (k stays 1)
+      // The pen plus the resting hand is not a two-finger gesture; nor are two touches right after writing.
+      if (Array.from(e.touches).some(isStylus) || performance.now() - lastPenAt < 500) return;
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;
@@ -526,7 +585,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
-        {!side && tabs.length > 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
+        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>
@@ -551,6 +610,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
             {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
+            <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={18} />{$t("Cerca nella nota")}</button>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
             <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
@@ -570,6 +630,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ))}
         </div>
       )}
+      {find && <FindBar note={note} onClose={() => setFind(false)} />}
       {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
       }} />}

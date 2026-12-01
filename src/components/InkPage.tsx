@@ -37,6 +37,7 @@ import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
+import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
 
 interface Props {
@@ -355,6 +356,22 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     if (region.current) { const r = region.current; region.current = { x0: r.x0 * k, y0: r.y0 * k, x1: r.x1 * k, y1: r.y1 * k }; }
   }, [scale]);
+  // What was left outside the sheet for a while is removed (Settings → Penna e scrittura; "Torna com'era").
+  const offTimer = useRef(0);
+  useEffect(() => {
+    clearTimeout(offTimer.current);
+    if (page.height !== undefined || !getOffClean()) return; // the infinite page grows instead
+    const check = () => {
+      if (active.current) { offTimer.current = window.setTimeout(check, 5000); return; }
+      const { page: pg, width: W, height: H } = props.current;
+      const c = clipToSheet(pg.strokes, pg.items ?? [], W, H);
+      if (!c) return;
+      onChange({ ...pg, strokes: c.strokes, items: c.items }, pg.strokes);
+      undoable($t("Tolto ciò che era rimasto fuori dal foglio"));
+    };
+    offTimer.current = window.setTimeout(check, OFF_SHEET_WAIT);
+    return () => clearTimeout(offTimer.current);
+  }, [page.strokes, page.items, width, height]);
   const drawn = useRef<{ strokes: Stroke[]; key: string } | null>(null);
   useLayoutEffect(() => {
     const key = `${width}|${height}|${scale}|${auto}|${layersKey}`;
@@ -1046,7 +1063,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: tool.fill } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
       ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
     };
-    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves });
+    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves, ticks: tool.ticks });
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -115,6 +115,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
   };
 
+  const resizeBy = (k: number) => {
+    const tr = identity(cx, cy); tr.k = k;
+    onCommit(strokes.map((s) => transformStroke(s, tr, !scaleWidth)), items.map((i) => transformItem(i, tr)), true);
+  };
   const t = live;
   const shown = t ? boxOf(strokes.map((s) => transformStroke(s, t, !scaleWidth)), items.map((i) => transformItem(i, t)).map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box : box;
   const L = (shown.x0 - pad) * scale, T = (shown.y0 - pad) * scale, W = (shown.x1 - shown.x0 + 2 * pad) * scale, H = (shown.y1 - shown.y0 + 2 * pad) * scale;
@@ -135,6 +139,9 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
+          {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
+          <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
+          <button onClick={() => resizeBy(1.2)} title={$t("Ingrandisci")} aria-label={$t("Ingrandisci la selezione")}><Plus size={17} /></button>
           {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
             onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
             title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")} aria-label={$t("Ingrandisci anche lo spessore")}><Baseline size={17} /></button>}

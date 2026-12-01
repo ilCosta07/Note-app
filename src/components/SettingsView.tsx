@@ -42,6 +42,7 @@ import TranscribeSettings from './TranscribeSettings';
 import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
+import { getOffClean, setOffClean } from '../offsheet';
 import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
@@ -497,6 +498,16 @@ function HwCard() {
   );
 }
 
+function OffSheetOpt() {
+  const [on, setOn] = useState(getOffClean);
+  return (
+    <label className="opt">
+      <span className="opt-l"><span>{$t("Togli ciò che resta fuori dal foglio")}</span><small>{$t("Scrittura e oggetti spostati fuori dal foglio, dopo 30 secondi, vengono tolti (la parte fuori). Si può tornare indietro.")}</small></span>
+      <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setOffClean(e.target.checked); }} />
+    </label>
+  );
+}
+
 function FontCard() {
   const font = useFont();
   const [open, setOpen] = useState(false);
@@ -537,6 +548,7 @@ function ShapeHelpCard() {
       {row('measures', $t("Misure di lati e angoli"), $t("Mostra lunghezze e ampiezze sulla forma che stai modificando (si accende anche dalla forma)"))}
       {row('arrows', $t("Riconosci le frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
       {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
+      <OffSheetOpt />
     </Card>
   );
 }

@@ -614,6 +614,11 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
         <div className="seg full">
           {([1, 2, 4] as const).map((q) => <button key={q} className={(tool.quad ?? 4) === q ? 'on' : ''} onClick={() => set({ quad: q })}>{q === 1 ? $t("1 (solo positivi)") : q === 2 ? $t("2 (sopra)") : $t("4 (tutti)")}</button>)}
         </div>
+        <p className="set-sub">{$t("Tacche sugli assi")}</p>
+        <div className="seg full">
+          <button className={tool.ticks !== false ? 'on' : ''} onClick={() => set({ ticks: true })}>{$t("Con le tacche")}</button>
+          <button className={tool.ticks === false ? 'on' : ''} onClick={() => set({ ticks: false })}>{$t("Senza")}</button>
+        </div>
       </>}
       {cur === 'wave' && <>
         <p className="set-sub">{$t("Onde: {0}", [String(tool.waves ?? 2).replace('.', ',')])}</p>
