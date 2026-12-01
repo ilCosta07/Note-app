@@ -9,6 +9,20 @@ let pdfjsP: Promise<typeof PdfjsT> | null = null;
 export const loadPdfjs = () => (pdfjsP ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')])
   .then(([m, w]) => { m.GlobalWorkerOptions.workerSrc = w.default; return m; }));
 
+/**
+ * How every PDF is opened: with the standard PDF fonts and the character maps shipped inside the app
+ * (public/pdfjs), never the device's own fonts. A PDF that does not carry its fonts (Helvetica, Times, Arial…)
+ * would otherwise be drawn with other fonts of other widths, and its words would overlap. Works offline.
+ */
+export const pdfOpts = (data: Uint8Array) => ({
+  data,
+  standardFontDataUrl: new URL('pdfjs/standard_fonts/', document.baseURI).href,
+  cMapUrl: new URL('pdfjs/cmaps/', document.baseURI).href,
+  cMapPacked: true,
+  useSystemFonts: false,
+  isEvalSupported: false,
+});
+
 const PART = 40 * 1024 * 1024;
 const BUCKET = 'files';
 
@@ -71,7 +85,7 @@ const docs = new Map<string, Promise<PdfjsT.PDFDocumentProxy | null>>();
 export function getPdf(hash: string) {
   let p = docs.get(hash);
   if (!p) {
-    p = getFile(hash).then(async (b) => (b ? (await loadPdfjs()).getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise : null)).catch(() => null);
+    p = getFile(hash).then(async (b) => (b ? (await loadPdfjs()).getDocument(pdfOpts(new Uint8Array(await b.arrayBuffer()))).promise : null)).catch(() => null);
     docs.set(hash, p);
     p.then((d) => { if (!d) docs.delete(hash); });
   }
