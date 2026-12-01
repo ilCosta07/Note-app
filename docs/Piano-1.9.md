@@ -23,9 +23,9 @@ Gravi (fatto il 1° dicembre notte, da riprovare sul tablet):
 - [x] **Puntini**: un puntino singolo deve diventare un puntino esattamente dove è stato messo (cercare di capire se è voluto o no).
 
 Trascrizione e registratore:
-- [ ] **Correggere a mano la trascrizione** (e usare le correzioni per aiutare il modello: es. parole aggiunte al vocabolario/prompt).
-- [ ] Grafica e comodità del trascrittore da migliorare; **testo tagliato in basso** nella trascrizione.
-- [ ] **Riquadro del registratore mobile** come il portapenne, sempre orizzontale, **di dimensione fissa** (mostra una frase più breve ma la larghezza resta uguale).
+- [x] **Correggere a mano la trascrizione** (e usare le correzioni per aiutare il modello: es. parole aggiunte al vocabolario/prompt).
+- [x] Grafica e comodità del trascrittore da migliorare; **testo tagliato in basso** nella trascrizione.
+- [x] **Riquadro del registratore mobile** come il portapenne, sempre orizzontale, **di dimensione fissa** (mostra una frase più breve ma la larghezza resta uguale).
 
 Portapenne e strumenti:
 - [ ] **Portapenne vicino ai bordi**: movimento meno a scatti, che si orienti già mentre lo trascini (senza doverlo lasciare).

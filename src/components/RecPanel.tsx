@@ -3,9 +3,9 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
-import { cancelTranscription, engine as sttEngine, jobEta, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
+import { cancelTranscription, engine as sttEngine, getWords, jobEta, modelReady, segAt, setWords, transcribeLater, useTranscribeJob } from '../transcribe';
 import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
 import { ask, notify, confirmAsk, toast } from '../dialogs';
@@ -20,9 +20,25 @@ export function RecBar() {
     const t = window.setInterval(() => tick((n) => n + 1), 500);
     return () => clearInterval(t);
   }, [r.state]);
+  // It can be moved anywhere like the pen case (drag the handle); it stays horizontal and always the same width.
+  const [at, setAt] = useState<{ x: number; y: number } | null>(() => { try { return JSON.parse(localStorage.getItem('recBarAt') || 'null'); } catch { return null; } });
+  const bar = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const clampAt = (x: number, y: number) => {
+    const el = bar.current, w = el?.offsetWidth ?? 300, h = el?.offsetHeight ?? 44;
+    return { x: Math.round(Math.min(Math.max(4, x), innerWidth - w - 4)), y: Math.round(Math.min(Math.max(4, y), innerHeight - h - 4)) };
+  };
+  useEffect(() => { const f = () => setAt((a) => (a ? clampAt(a.x, a.y) : a)); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   if (r.state === 'idle') return null;
+  const grip = {
+    onPointerDown: (e: React.PointerEvent) => { const b = bar.current!.getBoundingClientRect(); drag.current = { dx: e.clientX - b.left, dy: e.clientY - b.top }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); e.preventDefault(); },
+    onPointerMove: (e: React.PointerEvent) => { const d = drag.current; if (d) setAt(clampAt(e.clientX - d.dx, e.clientY - d.dy)); },
+    onPointerUp: () => { if (!drag.current) return; drag.current = null; setAt((a) => { try { localStorage.setItem('recBarAt', JSON.stringify(a)); } catch { /* ignore */ } return a; }); },
+    onDoubleClick: () => { setAt(null); try { localStorage.removeItem('recBarAt'); } catch { /* ignore */ } },
+  };
   return (
-    <div className="rec-bar" role="status">
+    <div ref={bar} className={at ? 'rec-bar moved' : 'rec-bar'} role="status" style={at ? { left: at.x, top: at.y } : undefined}>
+      <span className="rec-grip" {...grip} aria-label={$t("Sposta il registratore (doppio tocco: torna al centro)")} title={$t("Trascina per spostare; doppio tocco per rimetterlo al centro")}><GripVertical size={16} /></span>
       <span className={`rec-dot${r.state === 'paused' ? ' paused' : ''}`} />
       <span className="rec-time">{fmtTime(recElapsed())}</span>
       {r.state === 'recording'
@@ -42,14 +58,17 @@ function LiveLine() {
   if (!live.on) return null;
   const segs = live.segs, tail = live.tail;
   const shown = open ? segs.slice(-8) : [];
-  const last = !open ? (tail.length ? null : segs.slice(-1)) : null;
   const empty = !segs.length && !tail.length;
+  // Closed: one line of fixed width with the end of what was just said (the start is cut, not the bar widened).
+  const recent = [...segs.slice(-2), ...tail].map((x) => x.text.trim()).join(' ');
+  const line = recent.length > 70 ? '…' + recent.slice(-70).replace(/^\S*\s/, '') : recent;
   return (
     <button className={open ? 'rec-live open' : 'rec-live'} onClick={() => setOpen(!open)} aria-expanded={open} title={$t("Trascrizione dal vivo (tocca per vederne di più)")}>
       {empty ? <span className="muted">{live.working ? $t("Ascolto…") : $t("Il testo compare qui mentre parli")}</span> : <>
-        {shown.map((s, i) => <span key={i}>{s.text}</span>)}
-        {last?.map((s, i) => <span key={'l' + i}>{s.text}</span>)}
-        {tail.length > 0 && <span className="live-tail">{tail.map((s) => s.text).join(' ')}</span>}
+        {open ? <>
+          {shown.map((s, i) => <span key={i}>{s.text}</span>)}
+          {tail.length > 0 && <span className="live-tail">{tail.map((s) => s.text).join(' ')}</span>}
+        </> : <span className="live-line"><bdi>{line.replace(/^…/, '')}</bdi></span>}
       </>}
     </button>
   );
@@ -157,6 +176,19 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     } catch (e) { notify($t("Riassunto non riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { setSum(null); }
   };
+  // Correcting the text by hand: tap a sentence to fix it. The words corrected are remembered as the model's
+  // vocabulary (Impostazioni → Trascrizione → Parole difficili), so the next transcriptions get them right.
+  const [fixing, setFixing] = useState(false);
+  const fixSeg = async (i: number) => {
+    if (!live || !segs || !onUpdate) return;
+    const old = segs[i];
+    const t = await ask($t("Correggi la frase ({0})", [fmtTime(old.t0)]), old.text.trim());
+    if (t === null || t.trim() === old.text.trim()) return;
+    const next = segs.map((x, j) => (j === i ? { ...x, text: t.trim() } : x));
+    onUpdate({ ...live, transcript: next, liveText: undefined });
+    const learnt = learnWords(old.text, t);
+    if (learnt.length) toast($t("Imparate per le prossime trascrizioni: {0}", [learnt.join(', ')]));
+  };
   const seekText = (t: number) => { const el = audio.current; if (!el) return; el.currentTime = t / 1000; setClock({ t }); void el.play().catch(() => {}); };
   if (!cur) return null;
   const a = audio.current;
@@ -215,6 +247,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
           {!segs && !job && <button className="chip" onClick={() => void startText()}><FileText size={15} /> {$t("Trascrivi")}</button>}
           {segs && !job && (
             <>
+              {onUpdate && showText && <button className={`chip${fixing ? ' on' : ''}`} onClick={() => setFixing((v) => !v)} title={$t("Tocca una frase per correggerla; le parole corrette aiutano le prossime trascrizioni")}>{fixing ? <Check size={15} /> : <Pencil size={15} />} {fixing ? $t("Fine") : $t("Correggi")}</button>}
               <button className="icon" title={$t("Copia il testo")} aria-label={$t("Copia il testo")} onClick={() => { void navigator.clipboard?.writeText(segs.map((x) => x.text).join(' ')); }}><Copy size={16} /></button>
               {gemmaOnDevice && !live?.summary && <button className="chip" disabled={!!sum} onClick={() => void makeSummary()}><Sparkles size={15} /> {sum ? $t("Riassumo… {0}%", [Math.round(sum.p * 100)]) : $t("Riassunto")}</button>}
               {live?.summary && <button className={`chip${showSum ? ' on' : ''}`} onClick={() => setShowSum((v) => !v)}><Sparkles size={15} /> {$t("Riassunto")}</button>}
@@ -237,9 +270,10 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
         </div>
       )}
       {segs && showText && (
-        <div className="rp-text" ref={textBox}>
+        <div className={fixing ? 'rp-text fixing' : 'rp-text'} ref={textBox}>
+          {fixing && <p className="rp-fixhint">{$t("Tocca una frase per correggerla.")}</p>}
           {segs.map((x, i) => (
-            <span key={i} data-i={i} className={i === curSeg ? 'now' : x.t0 > play.t && play.replay ? 'later' : ''} onClick={() => seekText(x.t0)}>
+            <span key={i} data-i={i} className={i === curSeg ? 'now' : x.t0 > play.t && play.replay ? 'later' : ''} onClick={() => (fixing ? void fixSeg(i) : seekText(x.t0))}>
               <small>{fmtTime(x.t0)}</small> {x.text}{' '}
             </span>
           ))}
@@ -261,4 +295,22 @@ function definitions(md: string): { front: string; back: string }[] {
   const sec = md.split(/^## /m).find((x) => /^Concetti/i.test(x));
   if (!sec) return [];
   return sec.split('\n').map((l) => /^\s*[-*]?\s*\*\*(.+?)\*\*\s*[:–—-]\s*(.+)$/.exec(l)).filter((m): m is RegExpExecArray => !!m).map((m) => ({ front: m[1].trim(), back: m[2].trim() }));
+}
+
+/**
+ * The words a correction added (new or changed spelling), added to the transcription vocabulary: names, technical
+ * terms, words the model misheard. Short common words are left out. Returns the words learnt.
+ */
+export function learnWords(before: string, after: string): string[] {
+  const words = (t: string) => t.split(/[^\p{L}\p{N}'’-]+/u).filter(Boolean);
+  const had = new Set(words(before).map((w) => w.toLowerCase()));
+  const known = new Set(getWords().split(/[,;\n]+/).map((w) => w.trim().toLowerCase()).filter(Boolean));
+  // Names (capital letter, not at the start of the sentence), long words and words with digits.
+  const fresh = [...new Set(words(after).filter((w, i) => (w.length >= 5 || (i > 0 && /^\p{Lu}/u.test(w)) || /\d/.test(w)) && !had.has(w.toLowerCase()) && !known.has(w.toLowerCase())))];
+  if (fresh.length) {
+    // The vocabulary is a prompt for the model: kept short (the last ~60 words).
+    const all = [...getWords().split(/[,;\n]+/).map((w) => w.trim()).filter(Boolean), ...fresh].slice(-60);
+    setWords(all.join(', '));
+  }
+  return fresh;
 }
