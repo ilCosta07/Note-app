@@ -1490,3 +1490,15 @@ b.cz { color: var(--accent); }
 .cl-more { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 6px 0; }
 .cl-more p { margin: 0; }
 .cl-more textarea { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); resize: vertical; }
+/* Calculator, tidier (1.8) */
+.mp-bar { flex-wrap: nowrap; justify-content: flex-start; }
+.mp-opsel { flex: 1 1 auto; min-width: 0; }
+.mp-opsel select { flex: 1; min-width: 0; max-width: 260px; }
+.mp-more { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.mp-badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-text, #fff); font-size: 0.72rem; font-weight: 700; padding: 0 4px; }
+.mp-pads { flex: none; }
+.mp-pads button { width: 38px; justify-content: center; }
+.mp-toggles { padding: 8px; border-radius: 12px; background: color-mix(in srgb, var(--text) 4%, transparent); animation: tour-in 0.2s ease-out; }
+.mp-fn-more { font-weight: 600; color: var(--accent) !important; }
+.mp-result { animation: tour-in 0.25s ease-out; }
+@media (max-width: 420px) { .mp-opsel > span { display: none; } }
