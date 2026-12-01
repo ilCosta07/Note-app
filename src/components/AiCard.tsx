@@ -12,7 +12,8 @@ export default function AiCard() {
   const [st, setSt] = useState<GemmaStatus | null>(null);
   const [wifi, setWifi] = useState(true);
   const [err, setErr] = useState('');
-  const refresh = () => void gemmaStatus().then(setSt);
+  // The handwriting reader on the PC (and, by choice, on Android) is Gemma: tell it when Gemma is ready.
+  const refresh = () => void gemmaStatus().then((x) => { setSt(x); void import('../textrec').then((m) => m.setGemmaOk(x?.state === 'ready')); });
   useEffect(refresh, []);
   // While it downloads or is being checked, show the progress.
   useEffect(() => {

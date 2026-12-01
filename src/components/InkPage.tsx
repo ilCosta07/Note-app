@@ -9,7 +9,7 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, strokeInLasso, type Pt } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
@@ -566,7 +566,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const now = performance.now(), b = strokeBox(st), h = Math.max(8, b[3] - b[1]);
       const line = props.current.page.strokes.filter((s) => { const t = recentAt.current.get(s); if (t === undefined || now - t > 60000) return false; const q = strokeBox(s); return q[1] < b[3] + h * 0.8 && q[3] > b[1] - h * 0.8; });
       if (line.length >= 3) void wordCheck(line, true);
-    }, 2500);
+    }, hwSlow() ? 5000 : 2500);
     checkTable();
     if (!hwAvailable() || !getMathSpot()) return;
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
@@ -615,7 +615,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         clearTimeout(spotTimer.current);
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
       } catch { /* recognition unavailable: nothing to show */ }
-    }, 1500);
+    }, hwSlow() ? 2500 : 1500);
   };
   /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */
   const afterErase = (pieces: Map<Stroke, Stroke[]>) => {

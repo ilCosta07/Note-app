@@ -30,6 +30,7 @@ import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { getLiveCalc, setLiveCalc } from '../quickcalc';
+import { getHwEngine, hasMlkit, setHwEngine, type HwEngine } from '../textrec';
 import { getTableSpot, setTableSpot } from '../tablespot';
 import { useShapePref, type ShapePref } from '../shapeprefs';
 import { getHand, setHand, type Hand as WhichHand } from '../hand';
@@ -46,7 +47,9 @@ import { getWordCheck, setWordCheck } from '../wordcheck';
 // live in the Android app; "pen or finger" means nothing without a touch screen.
 const isAndroid = Capacitor.getPlatform() === 'android';
 const hasTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
-const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : ['spen', 'hw', 'spot', 'ia'].includes(card) ? isAndroid : card.startsWith('trascrizione') ? !!sttEngine : true);
+// The PC app has its own local AI (Gemma with llama.cpp), so the AI and handwriting cards are there too.
+const onPc = !!(globalThis as { desktop?: { gemma?: unknown } }).desktop?.gemma;
+const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : card === 'spen' ? isAndroid : ['hw', 'spot', 'ia'].includes(card) ? isAndroid || onPc : card.startsWith('trascrizione') ? !!sttEngine : true);
 
 const SECTIONS = [
   { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
@@ -443,12 +446,26 @@ function HwCard() {
   const [spot, setSpot] = useState(getMathSpot);
   const [live, setLive] = useState(getLiveCalc);
   const [tbl, setTbl] = useState(getTableSpot);
+  const [eng, setEng] = useState(getHwEngine);
+  useEffect(() => { const f = () => setEng(getHwEngine()); addEventListener('hw-engine', f); return () => removeEventListener('hw-engine', f); }, []);
+  // Which reader: on Android a choice (Google's, or Gemma, all local); on the PC always Gemma.
+  const engineChoice = hasMlkit() ? (
+    <div className="opt-block">
+      <p className="set-sub">{$t("Chi legge la scrittura a mano")}</p>
+      <Seg full value={eng} options={[{ id: 'mlkit', label: $t("Riconoscitore Google") }, { id: 'gemma', label: $t("Gemma (tutto locale)") }]} onChange={(v) => { setHwEngine(v as HwEngine); setEng(v as HwEngine); }} />
+      <p className="set-hint">{eng === 'mlkit' ? $t("Molto preciso e veloce; funziona senza internet, ma il suo modello si scarica dai server di Google.") : $t("Tutto dentro l’app, dai modelli di questa app: più lento (qualche secondo) e all’inizio meno preciso. Serve Gemma scaricata.")}</p>
+    </div>
+  ) : null;
   if (st.state === 'off') return (
-    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("La scrittura a mano viene letta nell’app Android (sul telefono o sul tablet) e poi si trova con la ricerca anche qui.")}>{null}      <WordCheckToggle />
-      </Card>
+    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Per leggere la scrittura a mano su questo dispositivo serve Gemma, l’intelligenza artificiale locale: scaricala una volta e funziona senza internet. Così la scrittura si trova con la ricerca e funzionano Risolvi, il correttore e le altre funzioni.")}>
+      {engineChoice}
+      <button className="btn" onClick={() => dispatchEvent(new CustomEvent('open-settings', { detail: 'ia' }))}>{$t("Scarica Gemma")}</button>
+      <WordCheckToggle />
+    </Card>
   );
   return (
-    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
+    <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={eng === 'gemma' ? $t("Quello che scrivi a mano viene letto sul dispositivo da Gemma e si trova con la ricerca delle note.") : $t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
+      {engineChoice}
       <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : $t("Pronto") + (st.done ? $t(' · {0} note lette', [st.done]) : '')}</p>
       <Opt label={$t("Prova il riconoscimento")}>
         <button className="btn" onClick={async () => { setTest($t("Provo… (la prima volta scarica il riconoscitore)")); try { const t = await testHw(); setTest(t ? $t("Funziona: ho letto “{0}”", [t]) : $t("Il riconoscitore risponde, ma non ha letto niente")); } catch (e) { setTest($t("Non funziona: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Prova")}</button>
