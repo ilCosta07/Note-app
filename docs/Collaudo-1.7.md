@@ -50,7 +50,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Riconoscere se un file è già stato importato (stesso file più volte).
 - [x] Importare più file in una volta.
 - [x] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare. (Menu ⋮ → Cerca nella nota o Ctrl+F; la scrittura a mano va prima letta dall'IA.)
-- [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
+- [x] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme. (Pulsanti − e + nella barra della selezione; «Aa» sceglie se lo spessore cambia.)
 
 ## Segnalati dopo (1° dicembre)
 - [x] La penna diventa invisibile dopo aver usato altri strumenti; anche il lazo (dopo il registratore). (Il canvas del tratto viene ricreato dopo cambio strumento, registratore, pannelli e ritorno all'app. Da riprovare sul tablet.)
