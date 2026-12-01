@@ -31,13 +31,13 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Aggancio all'orizzonte delle linee non funziona (nemmeno per le linee semplici).
 - [x] Linee e forme muovibili subito dopo averle create, senza sollevare la penna.
 - [x] Linee e forme con tutti gli strumenti di scrittura, anche l'evidenziatore (linea dritta per evidenziare).
-- [ ] Punta della freccia: dimensione ancora più personalizzabile (più piccola e più grande), con un cursore.
-- [ ] Curvatura delle frecce più armoniosa quando si aggiungono punti di curva.
+- [x] Punta della freccia: dimensione ancora più personalizzabile (più piccola e più grande), con un cursore. (Dal 25% al 300%, nelle opzioni delle Forme e modificando la freccia.)
+- [x] Curvatura delle frecce più armoniosa quando si aggiungono punti di curva. (Curva senza pieghe anche con punti vicini; la punta segue l'ultimo tratto della curva.)
 - [x] Freccia curva riconosciuta già disegnandola (almeno un punto di curvatura).
 - [x] Frecce disegnate a mano quasi mai riconosciute: devono funzionare in tutte le direzioni (su, giù, destra, diagonale…).
 - [x] Ovali che non diventano cerchi; spesso un ovale diventa una figura con tanti lati irregolari.
-- [ ] Ovale non modificabile bene: i punti di modifica sono su "vertici" immaginari; metterli direttamente sulla figura (per tutte le figure), per cambiare altezza senza larghezza e viceversa.
-- [ ] Spostando un cerchio si spostano anche le icone dei comandi.
+- [x] Ovale non modificabile bene: i punti di modifica sono su "vertici" immaginari; metterli direttamente sulla figura (per tutte le figure), per cambiare altezza senza larghezza e viceversa. (4 maniglie sulla curva; le altre figure le hanno già sui vertici.)
+- [x] Spostando un cerchio si spostano anche le icone dei comandi. (Durante il trascinamento la barra resta ferma e sbiadita.)
 - [x] Un puntino disegnato girando sullo stesso punto non viene riconosciuto come puntino.
 - [x] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta. (C'era già: Impostazioni → Penna e scrittura → "Scarabocchia per cancellare".)
 

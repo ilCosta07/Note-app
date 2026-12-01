@@ -38,6 +38,7 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
+import { HeadSlider } from './HeadSlider';
 import { tiltSupported, HL_ALPHA } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
@@ -624,10 +625,7 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
         </div>
       </>}
       {(cur === 'arrow' || cur === 'darrow' || cur === 'axes') && <>
-        <p className="set-sub">{$t("Grandezza della punta")}</p>
-        <div className="seg full">
-          {[[0.5, $t("Piccola")], [0.75, $t("Media")], [1, $t("Grande")]].map(([k, l]) => <button key={String(k)} className={(tool.headK ?? 0.75) === k ? 'on' : ''} onClick={() => set({ headK: k as number })}>{l}</button>)}
-        </div>
+        <HeadSlider value={tool.headK ?? 0.75} onChange={(headK) => set({ headK })} />
       </>}
     </div>
   );

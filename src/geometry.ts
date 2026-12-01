@@ -357,14 +357,17 @@ export function shapePoints(sh: Shape): number[] {
   } else if (sh.kind === 'line' && (sh.v.length > 2 || sh.arrow)) {
     // A line through bend points (a smooth curve), with its arrow heads.
     const c = sh.v.length > 2 ? spline(sh.v) : sh.v;
-    if (sh.arrow === 2) heads(c[1], c[0], sh, add, true);
+    // The head lines up with the last stretch of the curve as long as the head itself (not just the last sample):
+    // on a bent arrow it then looks like it continues the line.
+    const back = (from: number, step: number) => { const tip = c[from]; let i = from; while (i + step >= 0 && i + step < c.length && dist(c[i], tip) < 14 * (sh.headK ?? 1)) i += step; return c[i === from ? from + step : i]; };
+    if (sh.arrow === 2) heads(sh.v.length > 2 ? back(0, 1) : c[1], c[0], sh, add, true);
     for (let i = 0; i < c.length - 1; i++) {
       const [ax, ay] = c[i], [bx, by] = c[i + 1];
       const n = sh.v.length > 2 ? 1 : 8;
       for (let k = 0; k < n; k++) add(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n);
     }
     add(c[c.length - 1][0], c[c.length - 1][1]);
-    if (sh.arrow) heads(c[c.length - 2], c[c.length - 1], sh, add, false);
+    if (sh.arrow) heads(sh.v.length > 2 ? back(c.length - 1, -1) : c[c.length - 2], c[c.length - 1], sh, add, false);
   } else {
     // Straight sides: extra points on each side keep the line straight after smoothing.
     for (let i = 0; i < sh.v.length - 1; i++) {
@@ -381,25 +384,36 @@ export function shapePoints(sh: Shape): number[] {
 function heads(a: Pt, b: Pt, sh: Shape, add: (x: number, y: number) => void, atStart: boolean) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
-  const L = Math.max(5, Math.min(26, Math.max(8, len * 0.3))) * (sh.headK ?? 1);
+  const L = Math.max(3, Math.min(26, Math.max(8, len * 0.3)) * (sh.headK ?? 1));
   const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
   const seq = atStart ? [h1, b, h2, b] : [b, h1, b, h2];
   for (const q of seq) add(q[0], q[1]);
 }
-/** A smooth curve through the points (Catmull-Rom). */
+/**
+ * A smooth curve through the points: centripetal Catmull-Rom, which never makes loops or sharp kinks when
+ * bend points are close together or unevenly spaced (the plain version did), with more samples on long stretches.
+ */
 export function spline(v: Pt[], per = 14): Pt[] {
   const out: Pt[] = [];
-  for (let i = 0; i < v.length - 1; i++) {
-    const p0 = v[Math.max(0, i - 1)], p1 = v[i], p2 = v[i + 1], p3 = v[Math.min(v.length - 1, i + 2)];
-    for (let k = 0; k < per; k++) {
-      const t = k / per, t2 = t * t, t3 = t2 * t;
-      out.push([
-        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
-      ]);
+  const n = v.length;
+  if (n < 3) return v.slice();
+  // Virtual end points continue the first and last stretch, so the curve leaves and reaches the ends smoothly.
+  const ext = (a: Pt, b: Pt): Pt => [2 * a[0] - b[0], 2 * a[1] - b[1]];
+  const P = [ext(v[0], v[1]), ...v, ext(v[n - 1], v[n - 2])];
+  const knot = (a: Pt, b: Pt) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  for (let i = 1; i < P.length - 2; i++) {
+    const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
+    const t0 = 0, t1 = t0 + knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3);
+    const steps = Math.max(per, Math.min(60, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 6)));
+    for (let k = 0; k < steps; k++) {
+      const t = t1 + ((t2 - t1) * k) / steps;
+      const lerp = (a: Pt, b: Pt, ta: number, tb: number): Pt => { const w = (t - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; };
+      const a1 = lerp(p0, p1, t0, t1), a2 = lerp(p1, p2, t1, t2), a3 = lerp(p2, p3, t2, t3);
+      const b1 = lerp(a1, a2, t0, t2), b2 = lerp(a2, a3, t1, t3);
+      out.push(lerp(b1, b2, t1, t2));
     }
   }
-  out.push(v[v.length - 1]);
+  out.push(v[n - 1]);
   return out;
 }
 

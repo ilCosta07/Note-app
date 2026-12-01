@@ -1574,3 +1574,10 @@ b.cz { color: var(--accent); }
 .size-input { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; }
 .size-input .num { width: 64px; text-align: center; }
 .chip.more-col { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; }
+.head-row { display: flex; align-items: center; gap: 10px; }
+.head-row svg { flex: none; color: var(--text); }
+.head-row .slider { flex: 1; }
+.shape-head { display: inline-flex; min-width: 230px; padding: 0 6px; }
+.shape-head .head-slider { width: 100%; }
+.shape-head .set-sub { margin: 2px 0; font-size: 0.75rem; }
+.shape-tools.still { opacity: 0.35; pointer-events: none; transition: opacity 0.15s; }
