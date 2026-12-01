@@ -2,6 +2,7 @@ import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } fro
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const AiCard = lazy(() => import('./AiCard'));
+const PenTest = lazy(() => import('./PenTest'));
 const Collaudo = lazy(() => import('./Collaudo'));
 import { backupNow, backupSupported, getBackupPrefs, setBackupPrefs, type BackupPrefs } from '../backup';
 import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type GestureSettings } from '../gestures';
@@ -75,6 +76,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
   { label: $t("Accessibilità: grandezza del testo e dei pulsanti, contrasto"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti contrasto pulsanti spazio vibrazione suggerimenti pannelli lato', section: 'aspetto', card: 'accesso' },
+  { label: $t("Prova della penna: pressione, inclinazione, ritardo, mano appoggiata"), keys: 'test penna stilo pressione inclinazione ritardo latenza palmo lento', section: 'scrittura', card: 'provapenna' },
   { label: $t("Filtro luce blu"), keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
   { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
   { label: $t("Alfabeti per gli e-book"), keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
@@ -168,7 +170,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><AccessCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /></>}
+        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /><Suspense fallback={null}><PenTest /></Suspense></>}
         {(section === 'strumenti' || section === 'toolbar') && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /></>}
         {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
         {section === 'gesti' && <GestureSection />}
