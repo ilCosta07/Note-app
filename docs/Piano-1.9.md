@@ -34,7 +34,7 @@ Portapenne e strumenti:
 - [x] **Tutti gli slider** (dimensioni, punta della freccia…) laggano e si vedono male: sistemarli e permettere sempre di **scrivere il valore** a mano; la punta della freccia deve poter diventare più piccola.
 
 Forme:
-- [ ] **Spirale**: le due estremità non seguono bene la curvatura.
+- [x] **Spirale**: le due estremità non seguono bene la curvatura.
 - [ ] **Agganci delle frecce** non funzionano (né all'orizzonte né altrove); i punti mobili, se mossi velocemente, restano indietro o si staccano dalla figura.
 - [ ] **Linee di aggancio**: non a tutta pagina, ma solo un segmento nella direzione dell'aggancio (orizzontale/verticale/diagonale) ai vertici del lato che si aggancia.
 - [ ] Aggancio **anche a 45°**, e **aggancio tra lati** di figure diverse (non solo tra vertici).

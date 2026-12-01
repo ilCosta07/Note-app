@@ -336,25 +336,42 @@ export function snapLine(a: Pt, b: Pt, tolDeg = 6): Pt {
  *  spiral, kept as a curved line through bend points so it can be edited like the other curves. */
 function spiralOf(pts: Pt[]): Shape | null {
   if (pts.length < 20) return null;
-  const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cy = pts.reduce((m, p) => m + p[1], 0) / pts.length;
-  let total = 0, prev = Math.atan2(pts[0][1] - cy, pts[0][0] - cx);
-  const th: number[] = [0], rs: number[] = [Math.hypot(pts[0][0] - cx, pts[0][1] - cy)];
-  for (let i = 1; i < pts.length; i++) {
-    const a = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
-    let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-    total += d; prev = a; th.push(total); rs.push(Math.hypot(pts[i][0] - cx, pts[i][1] - cy));
+  // Angle turned and distance from a centre, for each point; and how well the distance grows with the angle.
+  const fit = (cx: number, cy: number) => {
+    let total = 0, prev = Math.atan2(pts[0][1] - cy, pts[0][0] - cx);
+    const th: number[] = [0], rs: number[] = [Math.hypot(pts[0][0] - cx, pts[0][1] - cy)];
+    for (let i = 1; i < pts.length; i++) {
+      const a = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
+      let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      total += d; prev = a; th.push(total); rs.push(Math.hypot(pts[i][0] - cx, pts[i][1] - cy));
+    }
+    const n = th.length, mt = th.reduce((a, b) => a + b, 0) / n, mr = rs.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxy += (th[i] - mt) * (rs[i] - mr); sxx += (th[i] - mt) ** 2; syy += (rs[i] - mr) ** 2; }
+    const slope = sxy / (sxx || 1), r0 = mr - slope * mt;
+    let err = 0; for (let i = 0; i < n; i++) err += (rs[i] - (r0 + slope * th[i])) ** 2;
+    return { cx, cy, total, slope, r0, mr, corr: sxy / Math.sqrt(sxx * syy || 1), err: err / n };
+  };
+  // The middle of the points is not the spiral's centre (the outer turn weighs more): the centre that makes the
+  // distance grow most evenly with the angle is searched around it.
+  let best = fit(pts.reduce((m, p) => m + p[0], 0) / pts.length, pts.reduce((m, p) => m + p[1], 0) / pts.length);
+  if (Math.abs(best.total) / (2 * Math.PI) < 1.25) return null;
+  for (let step = best.mr * 0.25; step > best.mr * 0.01; step /= 2) {
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const f = fit(best.cx + dx, best.cy + dy);
+        if (f.err < best.err && Math.abs(f.total) / (2 * Math.PI) >= 1.25) { best = f; moved = true; }
+      }
+    }
   }
+  const { cx, cy, total, slope, r0, corr } = best;
   const turns = Math.abs(total) / (2 * Math.PI);
-  if (turns < 1.25) return null;
   // The radius must follow the angle (correlation close to 1 or -1), unlike a circle drawn twice.
-  const n = th.length, mt = th.reduce((a, b) => a + b, 0) / n, mr = rs.reduce((a, b) => a + b, 0) / n;
-  let sxy = 0, sxx = 0, syy = 0;
-  for (let i = 0; i < n; i++) { sxy += (th[i] - mt) * (rs[i] - mr); sxx += (th[i] - mt) ** 2; syy += (rs[i] - mr) ** 2; }
-  const corr = sxy / Math.sqrt(sxx * syy || 1);
   if (Math.abs(corr) < 0.85) return null;
-  const slope = sxy / (sxx || 1), r0 = mr - slope * mt;
   const a0 = Math.atan2(pts[0][1] - cy, pts[0][0] - cx), dir = Math.sign(total);
-  const k = Math.max(8, Math.round(turns * 8));
+  const k = Math.max(12, Math.round(turns * 12));
   const v: Pt[] = [];
   for (let i = 0; i <= k; i++) { const t = (i / k) * total, r = Math.max(0, r0 + slope * t); v.push([cx + r * Math.cos(a0 + t), cy + r * Math.sin(a0 + t)]); }
   void dir;
@@ -423,9 +440,10 @@ export function spline(v: Pt[], per = 14): Pt[] {
   const out: Pt[] = [];
   const n = v.length;
   if (n < 3) return v.slice();
-  // Virtual end points continue the first and last stretch, so the curve leaves and reaches the ends smoothly.
-  const ext = (a: Pt, b: Pt): Pt => [2 * a[0] - b[0], 2 * a[1] - b[1]];
-  const P = [ext(v[0], v[1]), ...v, ext(v[n - 1], v[n - 2])];
+  // Virtual end points continue the first and last stretch with the same bend (not straight on), so the curve
+  // keeps curving right to its ends (a spiral, a bent arrow).
+  const ext = (a: Pt, b: Pt, c: Pt): Pt => [3 * a[0] - 3 * b[0] + c[0], 3 * a[1] - 3 * b[1] + c[1]];
+  const P = [ext(v[0], v[1], v[2]), ...v, ext(v[n - 1], v[n - 2], v[n - 3])];
   const knot = (a: Pt, b: Pt) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
   for (let i = 1; i < P.length - 2; i++) {
     const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
