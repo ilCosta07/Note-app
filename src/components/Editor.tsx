@@ -229,6 +229,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     addEventListener('goto', f);
     return () => removeEventListener('goto', f);
   }, [id]);
+  // A search result in a recording: the player opens at that minute.
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent<{ note: string; rec: string; t: number }>).detail;
+      if (d.note !== id) return;
+      setPlayer(true);
+      setTimeout(() => dispatchEvent(new CustomEvent('rec-seek', { detail: { rec: d.rec, t: Math.max(0, d.t - 1500) } })), 400);
+    };
+    addEventListener('open-rec', f);
+    return () => removeEventListener('open-rec', f);
+  }, [id]);
 
   const flush = () => {
     window.clearTimeout(timer.current);
