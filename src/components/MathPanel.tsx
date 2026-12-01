@@ -1,5 +1,6 @@
 import { GraduationCap } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const BaseConverter = lazy(() => import('./BaseConverter'));
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { SlidersHorizontal, ChevronLeft, ChevronRight, Delete, PenLine, Type, Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
@@ -16,9 +17,10 @@ import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
 
-type Op = CasRequest['op'];
+type Op = CasRequest['op'] | 'bases';
 const OPS: { id: Op; label: () => string }[] = [
   { id: 'auto', label: () => $t("Calcola") },
+  { id: 'bases', label: () => $t("Converti tra basi (bin, oct, dec, hex, CA2)") },
   { id: 'simplify', label: () => $t("Semplifica") },
   { id: 'factor', label: () => $t("Scomponi") },
   { id: 'expand', label: () => $t("Sviluppa") },
@@ -203,15 +205,15 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
 
   // "I understood": the input as the engine reads it, a moment after typing stops.
   useEffect(() => {
-    if (!text.trim() || op === 'balance') { setPreview(null); return; }
+    if (!text.trim() || op === 'balance' || op === 'bases') { setPreview(null); return; }
     const t = setTimeout(async () => setPreview(await cas({ input: text, op: 'preview' }, 8000)), 300);
     return () => clearTimeout(t);
   }, [text, op]);
 
   const run = async () => {
-    if (!text.trim()) return;
+    if (!text.trim() || op === 'bases') return;
     setBusy(true); setRes(null); setSteps(false); setExplainText(''); setShown(1);
-    const req: CasRequest = { input: text, op };
+    const req: CasRequest = { input: text, op: op as CasRequest['op'] };
     if (opts.var.trim()) { req.var = opts.var.trim(); req.vars = opts.var.split(/[,\s]+/).filter(Boolean); }
     if (op === 'diff') req.order = Math.max(1, parseInt(opts.order) || 1);
     if (op === 'series') req.order = Math.max(2, parseInt(opts.order) || 6);
@@ -355,6 +357,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
         {setup && <p className="mp-setup">{setup}</p>}
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
 
+        {op === 'bases' && <Suspense fallback={null}><BaseConverter text={text} /></Suspense>}
         {res && !res.ok && <p className="mp-error">{errorText(res)}</p>}
         {res?.ok && learning && (
           <div className="mp-result mp-learn">

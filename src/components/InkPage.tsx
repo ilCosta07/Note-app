@@ -38,6 +38,7 @@ import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
+import { baseCalc } from '../bases';
 import { planeFromTable, tablePoints } from '../plane';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
@@ -663,6 +664,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const { text, equals } = await recognizeMathInfo(strokes);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
+        // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
+        const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
+        if (bc && (equals || /→|->/.test(text))) {
+          if (writeNear(strokes, bc, 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Conversione scritta")); return; }
+        }
         const q = quickCalc(text);
         if (q && equals && getLiveCalc()) {
           if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); return; }

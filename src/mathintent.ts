@@ -16,6 +16,8 @@ function clean(s: string) {
 
 export function mathIntent(raw: string): Intent | null {
   const t = raw.trim().replace(/\s+/g, ' ').replace(/=\s*\??\s*$/, '').trim();
+  // A number with its base (0b1011, 1011₂, 0x1F, 1F₁₆, "13 → bin"): the base converter.
+  if (/^(?:0[bxo][0-9a-f]+|[0-9a-f]+\s*[₂₈]|[0-9a-f]+\s*₁[06]|\(?[0-9a-f]+\)?_\(?(?:2|8|16)\)?|[-−]?\d+\s*(?:→|->)\s*(?:bin|oct|hex|dec)\w*)$/i.test(t)) return { op: 'bases', input: t.replace(/\s*(?:→|->).*$/, '') } as unknown as Intent;
   // Derivative: d/dx f, d²/dx² f, (f)' with x
   let m = t.match(/^d\s*(?:\^?\s*([23²³]))?\s*\/\s*d\s*([a-z])\s*(?:\^?\s*[23²³])?\s*(.+)$/i);
   if (m) {
