@@ -1337,3 +1337,13 @@ button.shape-label:disabled { cursor: default; }
 .fm-prev { width: 100%; height: 70px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
 .mark-pop .wc-line { margin: 0; }
 .mark-pop .wc-sug { color: #00897b; }
+
+/* Tool search as a real field in the bar */
+.tb-search { display: flex; align-items: center; gap: 6px; flex: 0 1 190px; min-width: 120px; height: 34px; margin: 0 4px; padding: 0 8px; border-radius: 17px; background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); cursor: text; }
+.tb-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 0.9rem; outline: none; padding: 0; }
+.tb-search:focus-within { background: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
+.tb-search-x { border: 0; background: transparent; color: var(--muted); padding: 2px; display: grid; place-items: center; }
+.tb-search-res { position: fixed; z-index: 61; background: var(--surface); color: var(--text); border-radius: 14px; padding: 6px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); max-height: min(60vh, 420px); overflow: auto; }
+.tb-search-res .search-res { max-height: none; }
+.tb-search-catch { position: fixed; inset: 0; z-index: 60; }
+@media (max-width: 520px) { .tb-search { flex-basis: 120px; min-width: 96px; } }

@@ -198,7 +198,9 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
         <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
-          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (
+          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
+            <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+          ) : (
             <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
           ))}
           <span className="spacer" />
@@ -908,30 +910,74 @@ const TOOL_WORDS: Record<string, string> = {
   protractor: 'goniometro angoli gradi arco', magnifier: 'lente scrivere piccolo', reading: 'lettura leggere presentazione', timer: 'timer pomodoro studio tempo',
 };
 
-/** Type the name of what you need: tools of the bar, pens and actions. */
-function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
-  const [q, setQ] = useState('');
+/** The tools whose name, group or usual words match what was typed. */
+function useToolResults(q: string, items: BarItem[]) {
   const t = q.trim().toLowerCase();
-  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const match = (text: string) => !t || norm(text).includes(norm(t));
   const tools = items.filter((it) => it.show && it.id !== 'search' && match(`${it.label} ${toolInfo(it.id)?.short ?? ''} ${TOOL_WORDS[it.id] ?? ''}`));
   const kinds = KINDS.filter((k) => match(`${k.label} ${SHORT[k.id]} penna strumento`));
+  return { tools, kinds };
+}
+
+function ToolResults({ tools, kinds, onRun, onKind }: { tools: BarItem[]; kinds: typeof KINDS; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  return (
+    <div className="search-res">
+      {tools.map((it) => (
+        <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
+          <span className="more-ic">{TOOL_ICONS[it.id] ?? it.icon}</span><span>{toolInfo(it.id)?.label ?? it.label}</span><small>{toolInfo(it.id)?.group}</small>
+        </button>
+      ))}
+      {kinds.map((k) => (
+        <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
+          <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
+        </button>
+      ))}
+      {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
+    </div>
+  );
+}
+
+/** Type the name of what you need: tools of the bar, pens and actions. */
+function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  const [q, setQ] = useState('');
+  const r = useToolResults(q, items);
   return (
     <div className="opts">
       <input className="search" autoFocus placeholder={$t("Es. gomma, righello, grafico…")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Nome dello strumento")} />
-      <div className="search-res">
-        {tools.map((it) => (
-          <button key={it.id} className="res-row" disabled={it.disabled} onClick={() => onRun(it.run)}>
-            <span className="more-ic">{TOOL_ICONS[it.id] ?? it.icon}</span><span>{toolInfo(it.id)?.label ?? it.label}</span><small>{toolInfo(it.id)?.group}</small>
-          </button>
-        ))}
-        {kinds.map((k) => (
-          <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
-            <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
-          </button>
-        ))}
-        {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
-      </div>
+      <ToolResults {...r} onRun={onRun} onKind={onKind} />
+    </div>
+  );
+}
+
+/** The same search as a real field in the bar: the results open under it while typing. */
+function BarSearch({ items, up, onRun, onKind }: { items: BarItem[]; up: boolean; onRun: (run: () => void) => void; onKind: (k: Kind) => void }) {
+  const [q, setQ] = useState('');
+  const [box, setBox] = useState<DOMRect | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const r = useToolResults(q, items);
+  const close = () => { setQ(''); setBox(null); field.current?.blur(); };
+  const run = (f: () => void) => { close(); onRun(f); };
+  const kind = (k: Kind) => { close(); onKind(k); };
+  const W = Math.min(320, innerWidth - 16);
+  return (
+    <div className="tb-search" onClick={() => field.current?.focus()}>
+      <Search size={16} />
+      <input ref={field} value={q} placeholder={$t("Cerca strumento")} aria-label={$t("Cerca uno strumento")} enterKeyHint="go"
+        onFocus={(e) => setBox(e.currentTarget.getBoundingClientRect())}
+        onChange={(e) => { setQ(e.target.value); setBox(e.currentTarget.getBoundingClientRect()); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') close();
+          if (e.key === 'Enter') { if (r.tools[0]) run(r.tools[0].run); else if (r.kinds[0]) kind(r.kinds[0].id); }
+        }} />
+      {q && <button className="tb-search-x" onPointerDown={(e) => e.preventDefault()} onClick={close} aria-label={$t("Cancella la ricerca")}><X size={14} /></button>}
+      {box && (
+        <div className="tb-search-res" onPointerDown={(e) => e.preventDefault()}
+          style={{ left: Math.max(8, Math.min(innerWidth - W - 8, box.left)), width: W, ...(up ? { bottom: innerHeight - box.top + 8 } : { top: box.bottom + 8 }) }}>
+          <ToolResults {...r} onRun={run} onKind={kind} />
+        </div>
+      )}
+      {box && <div className="tb-search-catch" onPointerDown={(e) => { e.stopPropagation(); close(); }} />}
     </div>
   );
 }

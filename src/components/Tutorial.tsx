@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Hand, PenLine } from 'lucide-react';
 import { setTools } from '../ink';
+import { engine } from '../transcribe';
 import { $t } from '../i18n';
 
 /**
@@ -8,7 +9,7 @@ import { $t } from '../i18n';
  * the main screen (first launch) and a handwritten note (first time one is opened).
  * Skippable at any step; Settings → Aiuto starts it again.
  */
-interface Step { sel?: string; title: string; text: string; finger?: boolean }
+interface Step { sel?: string; title: string; text: string; finger?: boolean; action?: { label: string; section: string } }
 
 const LIST_TOUR: Step[] = [
   { title: $t("Benvenuto in Note"), text: $t("Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.") },
@@ -16,12 +17,15 @@ const LIST_TOUR: Step[] = [
   { sel: '.bar [aria-label^="Nuova cartella"], .bar [aria-label^="Nuova sottocartella"]', title: $t("Cartelle e quaderni"), text: $t("Crea cartelle con colore, icona e copertina, anche una dentro l’altra (come quaderni con le sezioni).") },
   { sel: '.bar .search', title: $t("Cerca"), text: $t("Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano.") },
   { sel: '.bar [aria-label="Impostazioni"]', title: $t("Impostazioni"), text: $t("Tema, foglio della Nota rapida, penna o dito, barra strumenti, sicurezza e backup. In “Aiuto” trovi la guida di tutte le funzioni e puoi rivedere questo tutorial.") },
+  // The AI runs on the device, so it has to be downloaded once: suggest it (only where it exists).
+  ...(engine === 'android' ? [{ title: $t("Intelligenza artificiale"), text: $t("Scarica una volta le intelligenze artificiali e funzionano anche senza internet: una legge gli esercizi scritti a mano, spiega i passaggi, riassume le lezioni e ti segnala le parole scritte di fretta; l’altra trascrive le registrazioni. Puoi farlo anche più tardi da Impostazioni → Intelligenza artificiale e Trascrizione."), action: { label: $t("Scaricale ora"), section: 'ia' } }]
+    : engine === 'desktop' ? [{ title: $t("Trascrizione"), text: $t("Scarica una volta il modello di trascrizione: le registrazioni diventano testo sul computer, anche senza internet. Puoi farlo anche più tardi da Impostazioni."), action: { label: $t("Scaricalo ora"), section: 'trascrizione' } }] : []),
   { title: $t("Pronto!"), text: $t("Crea una nota a mano: la prima volta ti mostro anche il portapenne e gli strumenti.") },
 ];
 
 const NOTE_TOUR: Step[] = [
   { sel: '.pencase', title: $t("Il portapenne"), text: $t("Le tue penne, ognuna col suo colore; il pallino sotto mostra lo spessore. Tocca una penna per sceglierla e toccala di nuovo per tipo, colore e spessore. Trascinalo da un punto qualsiasi (anche col dito) dove vuoi; il pulsante con le frecce lo riduce a un cerchio.") },
-  { sel: '.ink-topbar .tb[aria-label^="Gomma"]', title: $t("Gomma, lazo e forme"), text: $t("Sono nella barra strumenti, uguali per tutti i portapenne: tocca per usarli, tocca di nuovo per le opzioni. Accanto, “Strumento al volo” ti dà una penna diversa per un momento, senza cambiare il portapenne.") },
+  { sel: '.ink-topbar .tb[aria-label^="Gomma"], .ink-topbar .tb[aria-label^="Lazo"], .ink-topbar .tb[aria-label^="Forme"], .ink-topbar .tb[aria-label^="Strumento al volo"]', title: $t("Gomma, lazo e forme"), text: $t("Sono nella barra strumenti, uguali per tutti i portapenne: tocca per usarli, tocca di nuovo per le opzioni. Accanto, “Strumento al volo” ti dà una penna diversa per un momento, senza cambiare il portapenne.") },
   { sel: '.ink-topbar .tb[aria-label^="Il dito"]', title: $t("Penna o dito"), text: $t("Il primo pulsante della barra decide se il dito scrive (mano) o se scrive solo la penna e il dito scorre e ingrandisce la pagina (penna). Come scrivi su questo dispositivo?"), finger: true },
   { sel: '.pencase .pc-name', title: $t("Portapenne diversi"), text: $t("Tocca la lettera per creare portapenne diversi (es. Appunti e Presentazioni), scegliere cosa fa il tasto della S Pen e quanto ammorbidire il tratto.") },
   { sel: '.ink-topbar', title: $t("La barra strumenti"), text: $t("Annulla, ripeti, zoom e gli strumenti che usi di più. Tocca la percentuale per lo zoom preciso e i preferiti; con due dita sulla pagina ingrandisci dal punto che vuoi.") },
@@ -35,6 +39,9 @@ export default function Tutorial() {
   const [tour, setTour] = useState<{ steps: Step[]; key: string } | null>(null);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const [cardH, setCardH] = useState(240);
+  useLayoutEffect(() => { const h = card.current?.offsetHeight; if (h && Math.abs(h - cardH) > 2) setCardH(h); });
 
   useEffect(() => {
     const start = (steps: Step[], key: string) => { setI(0); setTour({ steps, key }); };
@@ -49,7 +56,13 @@ export default function Tutorial() {
   const step = tour?.steps[i];
   useLayoutEffect(() => {
     if (!step?.sel) { setRect(null); return; }
-    const find = () => { const el = document.querySelector(step.sel!); setRect(el ? el.getBoundingClientRect() : null); };
+    // Several matches (e.g. eraser, lasso and shapes) are highlighted together.
+    const find = () => {
+      const rs = [...document.querySelectorAll(step.sel!)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+      if (!rs.length) { setRect(null); return; }
+      const l = Math.min(...rs.map((r) => r.left)), t = Math.min(...rs.map((r) => r.top));
+      setRect(new DOMRect(l, t, Math.max(...rs.map((r) => r.right)) - l, Math.max(...rs.map((r) => r.bottom)) - t));
+    };
     find();
     const t = setInterval(find, 400);
     addEventListener('resize', find);
@@ -64,19 +77,17 @@ export default function Tutorial() {
     try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
     setI(i + 1);
   };
-  // The card goes below the highlighted thing, or above it when there is no room.
+  // The card goes below the highlighted thing, or above it, or beside it (a tall pen case at the edge),
+  // and always stays inside the screen.
   const pad = 8;
-  const below = !rect || rect.bottom + 260 < innerHeight;
-  const cardStyle: React.CSSProperties = rect
-    ? { top: below ? Math.min(innerHeight - 250, rect.bottom + 14) : undefined, bottom: below ? undefined : Math.max(12, innerHeight - rect.top + 14), left: Math.max(12, Math.min(innerWidth - 372, rect.left + rect.width / 2 - 180)) }
-    : { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
+  const cardStyle: React.CSSProperties = rect ? place(rect, cardH) : { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
 
   return (
     <div className="tour" role="dialog" aria-modal="true" aria-label={step.title}>
       {rect ? (
         <div className="tour-hole" style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + 2 * pad, height: rect.height + 2 * pad }} />
       ) : <div className="tour-dim" />}
-      <div className="tour-card" style={cardStyle}>
+      <div ref={card} className="tour-card" style={cardStyle}>
         <p className="tour-step">{$t("{0} di {1}", [i + 1, tour.steps.length])}</p>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
@@ -89,6 +100,7 @@ export default function Tutorial() {
           <div className="tour-btns">
             <button className="text-btn" onClick={finish}>{last ? '' : $t("Salta")}</button>
             <span className="spacer" />
+            {step.action && <button className="btn" onClick={() => { const sec = step.action!.section; finish(); dispatchEvent(new CustomEvent('open-settings', { detail: sec })); }}>{step.action.label}</button>}
             {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>{$t("Indietro")}</button>}
             <button className="btn primary" onClick={() => (last ? finish() : setI(i + 1))}>{last ? $t("Fine") : $t("Avanti")}</button>
           </div>
@@ -96,6 +108,19 @@ export default function Tutorial() {
       </div>
     </div>
   );
+}
+
+function place(r: DOMRect, h: number): React.CSSProperties {
+  const W = Math.min(360, innerWidth - 24), gap = 14, m = 12;
+  const cx = (x: number) => Math.max(m, Math.min(innerWidth - W - m, x));
+  const cy = (y: number) => Math.max(m, Math.min(innerHeight - h - m, y));
+  if (r.bottom + gap + h + m <= innerHeight) return { top: r.bottom + gap, left: cx(r.left + r.width / 2 - W / 2) };
+  if (r.top - gap - h - m >= 0) return { top: r.top - gap - h, left: cx(r.left + r.width / 2 - W / 2) };
+  if (r.right + gap + W + m <= innerWidth) return { top: cy(r.top + r.height / 2 - h / 2), left: r.right + gap };
+  if (r.left - gap - W - m >= 0) return { top: cy(r.top + r.height / 2 - h / 2), left: r.left - gap - W };
+  // No side is free enough (phone with a tall pen case): the larger free part, covering as little as possible.
+  const top = innerHeight - r.bottom > r.top ? cy(r.bottom + gap) : cy(r.top - gap - h);
+  return { top, left: cx((innerWidth - W) / 2) };
 }
 
 /** Start the right part of the tour the first time, once the screen it talks about is shown. */
