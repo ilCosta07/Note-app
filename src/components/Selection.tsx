@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -43,6 +43,8 @@ interface SelProps {
   onSolve?: () => void;
   /** Straighten and line up the writing (list markers become digital). */
   onAlign?: () => void;
+  /** Lay the handwritten words out again in a new width. */
+  onReflow?: () => void;
   /** Rewrite neatly in "Il mio carattere". */
   onNeat?: () => void;
   /** Check the hastily written words. */
@@ -59,7 +61,7 @@ interface SelProps {
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
@@ -160,6 +162,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onAlign && <button onClick={onAlign} title={$t("Allinea la scrittura")} aria-label={$t("Allinea la scrittura")}><AlignLeft size={17} /></button>}
+          {onReflow && <button onClick={onReflow} title={$t("Riadatta la scrittura a un’altra larghezza")} aria-label={$t("Riadatta la scrittura")}><WrapText size={17} /></button>}
           {onCard && <button onClick={onCard} title={$t("Flashcard")} aria-label={$t("Fai una flashcard")}><GraduationCap size={17} /></button>}
           {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}

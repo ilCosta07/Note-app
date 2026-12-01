@@ -31,7 +31,7 @@ import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
-import { ask, notify, toast, toastUndo } from '../dialogs';
+import { ask, choose, notify, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
@@ -1554,6 +1554,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
+          onReflow={sel.strokes.length > 1 ? async () => {
+            const W = props.current.width, margin = 40;
+            const i = await choose($t("Riadatta la scrittura a una larghezza"), [{ label: $t("Tutta la pagina") }, { label: $t("Metà pagina") }, { label: $t("Un terzo di pagina") }]);
+            if (i == null) return;
+            const { reflow } = await import('../reflow');
+            showTidy(reflow(sel.strokes, (W - 2 * margin) / [1, 2, 3][i]), $t("Scrittura riadattata"));
+          } : undefined}
           onAlign={sel.strokes.length ? async () => {
             // Straighten and line up; on Android the lines are also read, so list markers become digital.
             let texts: string[] | undefined;

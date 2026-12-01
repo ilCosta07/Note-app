@@ -56,7 +56,7 @@ Per l'aggiornamento grafico (insieme alla revisione dell'interfaccia, #60):
 - [x] 2 **Quiz da una nota** o da una lezione (oltre che dai mazzi).
 - [x] 4 **Riassunto e “Spiega la selezione”** per qualsiasi pagina o selezione.
 - [x] 6 **Traduci la selezione** (scrittura, testo, PDF), sul dispositivo.
-- [ ] 11 **Reflow della scrittura** (a scelta).
+- [x] 11 **Reflow della scrittura** (a scelta).
 - [x] 12 **Togli il contorno, tieni il riempimento** delle forme.
 - [x] 13 **Porta avanti / Porta dietro** per oggetti e scrittura.
 - [x] 14 **Vista a 2 o 4 pagine**.
