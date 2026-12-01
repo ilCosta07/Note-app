@@ -42,7 +42,7 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta. (C'era già: Impostazioni → Penna e scrittura → "Scarabocchia per cancellare".)
 
 ## Riconoscimento
-- [ ] Riconoscimento delle tabelle e degli elenchi puntati non funziona.
+- [ ] Riconoscimento delle tabelle e degli elenchi puntati non funziona. (Tabelle: corrette — «0»/«1» diventati forme, colonne vicine, stanghette «|» fra i valori. Elenchi: da fare.)
 
 ## Note, schede, file
 - [ ] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).

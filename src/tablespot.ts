@@ -18,16 +18,35 @@ const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return
 
 /** Rows and columns in a group of strokes, or null if they do not look like a table (at least 3 rows × 2 columns). */
 export function guessTable(strokes: Stroke[]): TableGuess | null {
-  const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape' && (!s.shape || s.shape.kind === 'line'));
+  const pen = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
+  // Typical letter height, from plain writing (a "0" or a "1" written slowly may have become a small circle or line).
+  const ch = Math.max(4, median(pen.filter((s) => !s.shape).map((s) => { const b = strokeBox(s); return b[3] - b[1]; })) || 14);
+  // Small shapes are writing; big ones (a drawn box, the grid) are the table's structure; other drawings stay out.
+  const ink = pen.filter((s) => { if (!s.shape || s.shape.kind === 'line') return true; const b = strokeBox(s); return Math.max(b[2] - b[0], b[3] - b[1]) < ch * 2.5; });
   if (ink.length < 6) return null;
   const boxes = ink.map((s) => ({ s, b: strokeBox(s) }));
-  const hs = boxes.map(({ b }) => b[3] - b[1]);
-  const ch = Math.max(4, median(hs)); // typical letter height
-  // Long straight strokes are the table's ruled lines, not content.
   // Ruled lines, a box drawn round the table, a grid: anything much bigger than a letter is structure, not content.
-  const lines = boxes.filter(({ s, b }) => s.shape?.kind === 'line' || Math.max(b[2] - b[0], b[3] - b[1]) > ch * 4).map((x) => x.s);
+  const lines = boxes.filter(({ b }) => Math.max(b[2] - b[0], b[3] - b[1]) > ch * 4).map((x) => x.s);
   // Vertical lines (and the sides of a box) separate the columns, even when the values are close together.
   const vx = boxes.filter(({ s, b }) => lines.includes(s) && b[3] - b[1] > (b[2] - b[0]) * 2).map(({ b }) => (b[0] + b[2]) / 2);
+  // A "|" written in each row between the values (x | y): short upright strokes, one under the other in 3 or more
+  // rows, are separators too, not part of the values.
+  // (Measured on the line itself: the box of a stroke includes the pen's thickness.)
+  const bare = (st: Stroke) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (let i = 0; i < st.pts.length; i += 3) { x0 = Math.min(x0, st.pts[i]); x1 = Math.max(x1, st.pts[i]); y0 = Math.min(y0, st.pts[i + 1]); y1 = Math.max(y1, st.pts[i + 1]); } return { w: x1 - x0, h: y1 - y0 }; };
+  // A separator stands apart: writing on both sides of it in its row, with a clear gap (a "1" inside "14" does not).
+  const apart = (u: { s: Stroke; b: number[] }) => {
+    const row = boxes.filter((v) => v !== u && !lines.includes(v.s) && v.b[1] < u.b[3] && v.b[3] > u.b[1]);
+    const left = Math.min(...row.filter((v) => v.b[2] <= u.b[0] + 1).map((v) => u.b[0] - v.b[2]));
+    const right = Math.min(...row.filter((v) => v.b[0] >= u.b[2] - 1).map((v) => v.b[0] - u.b[2]));
+    return left >= ch * 0.45 && right >= ch * 0.45 && left < Infinity && right < Infinity;
+  };
+  const upright = boxes.filter((u) => { if (lines.includes(u.s)) return false; const d = bare(u.s); return d.h > ch * 0.7 && d.w < d.h * 0.25 && apart(u); });
+  for (const u of upright) {
+    const x = (u.b[0] + u.b[2]) / 2;
+    const same = upright.filter((v) => Math.abs((v.b[0] + v.b[2]) / 2 - x) < ch * 0.8);
+    const rowsHit = new Set(same.map((v) => Math.round((v.b[1] + v.b[3]) / 2 / ch)));
+    if (rowsHit.size >= 3) { lines.push(u.s); vx.push(x); }
+  }
   const content = boxes.filter(({ s }) => !lines.includes(s));
   if (content.length < 6) return null;
   // Rows: strokes whose vertical centres are close.
@@ -66,7 +85,18 @@ export function guessTable(strokes: Stroke[]): TableGuess | null {
     }
     return out;
   };
-  const rowCells = rows.map((r) => cellsOf(r.items));
+  // Columns from the empty vertical channels shared by all the rows: values close together still split, as
+  // long as every row leaves the same gap (that is what makes it a table).
+  const channels = (() => {
+    const spans = content.map((c) => [c.b[0], c.b[2]] as [number, number]).sort((a, b) => a[0] - b[0]);
+    const merged: [number, number][] = [];
+    for (const [a, b] of spans) { const last = merged[merged.length - 1]; if (last && a <= last[1] + ch * 0.35) last[1] = Math.max(last[1], b); else merged.push([a, b]); }
+    // A ruled line between two groups always splits them.
+    return merged;
+  })();
+  const rowCells = channels.length >= 2 && channels.length <= 8
+    ? rows.map((r) => channels.map(([a, b]) => ({ x0: a, x1: b, s: r.items.filter((c) => (c.b[0] + c.b[2]) / 2 >= a - 0.1 && (c.b[0] + c.b[2]) / 2 <= b + 0.1).map((c) => c.s) })).filter((c) => c.s.length))
+    : rows.map((r) => cellsOf(r.items));
   // The number of columns most rows have; at least 2, and most rows must agree.
   const counts = new Map<number, number>();
   rowCells.forEach((c) => counts.set(c.length, (counts.get(c.length) ?? 0) + 1));
