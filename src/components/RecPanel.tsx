@@ -225,7 +225,8 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       )}
       {live?.summary && showSum && (
         <div className="rp-text rp-sum">
-          <pre>{live.summary}</pre>
+          <SummaryText text={live.summary} onTime={seekText} />
+          {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><GraduationCap size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
           <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: live.summary } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
         </div>
       )}
@@ -241,4 +242,17 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       <p className="rp-hint">{$t("Tocca con il dito quello che hai scritto per sentire quel momento.")}</p>
     </div>
   );
+}
+
+/** The lesson summary with its times ("12:05", "1:02:30") as buttons that play the audio from there. */
+function SummaryText({ text, onTime }: { text: string; onTime: (ms: number) => void }) {
+  const parts = text.split(/(\b\d{1,2}:\d{2}(?::\d{2})?\b)/);
+  const ms = (t: string) => t.split(':').map(Number).reduce((a, v) => a * 60 + v, 0) * 1000;
+  return <pre>{parts.map((p, i) => (i % 2 ? <button key={i} className="sum-time" onClick={() => onTime(ms(p))} title={$t("Ascolta da qui")}>{p}</button> : p))}</pre>;
+}
+/** "**termine**: spiegazione" lines of the "Concetti e definizioni" part, as question and answer. */
+function definitions(md: string): { front: string; back: string }[] {
+  const sec = md.split(/^## /m).find((x) => /^Concetti/i.test(x));
+  if (!sec) return [];
+  return sec.split('\n').map((l) => /^\s*[-*]?\s*\*\*(.+?)\*\*\s*[:–—-]\s*(.+)$/.exec(l)).filter((m): m is RegExpExecArray => !!m).map((m) => ({ front: m[1].trim(), back: m[2].trim() }));
 }
