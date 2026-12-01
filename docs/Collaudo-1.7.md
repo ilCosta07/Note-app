@@ -1,0 +1,52 @@
+# Collaudo della 1.7 (1° dicembre 2026) — problemi da correggere
+
+Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
+
+## Gravi
+- [ ] Crash: disegnando una specie di spirale a mano e tenendo ferma la penna (per farla diventare forma). Capire perché e correggere; aggiungere la forma "spirale".
+- [ ] Il PDF importato viene modificato/riorganizzato (testi e immagini sovrapposti): deve restare identico all'originale.
+- [ ] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
+- [ ] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
+- [ ] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android).
+- [ ] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note.
+
+## Zoom e scorrimento
+- [ ] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero.
+- [ ] "Adatta allo schermo" deve riempire tutto (restano bordi a destra e sinistra); "adatta a schermo" e "adatta a larghezza" non funzionano come dovrebbero.
+- [ ] Blocco dello zoom scomodo; con lo zoom bloccato due dita non muovono la pagina.
+- [ ] Pagina senza "libero scorrimento": si muove lo stesso, a metà. O è ferma o si muove.
+- [ ] Scorrimento laterale che parte sfiorando con la mano.
+- [ ] Scorrendo sul bordo, pagine e immagini non sono fluide (ne carica una sola). Al posto del numero di pagina un cursore laterale; il numero più in basso, semitrasparente, che sparisce finito lo scorrimento.
+
+## Penne e portapenne
+- [ ] Anteprima del tratto delle penne: a spessori grandi riempie tutta la casella e non si capisce più.
+- [ ] Opacità massima dell'evidenziatore troppo bassa (non si vede sopra altre scritte o sul PDF).
+- [ ] Spessore della penna inseribile in modo preciso (scrivendo il numero).
+- [ ] Scelta dei colori della penna poco intuitiva.
+- [ ] Colori sbagliati nell'anteprima della personalizzazione del portapenne (vedi foto: pallini bianchi/grigi al posto dei colori veri).
+- [ ] Il portapenne deve orientarsi da solo avvicinandolo al bordo, e la punta degli strumenti deve guardare dalla parte giusta (vicino al bordo sinistro ora puntano a sinistra).
+
+## Forme e linee
+- [ ] Aggancio all'orizzonte delle linee non funziona (nemmeno per le linee semplici).
+- [ ] Linee e forme muovibili subito dopo averle create, senza sollevare la penna.
+- [ ] Linee e forme con tutti gli strumenti di scrittura, anche l'evidenziatore (linea dritta per evidenziare).
+- [ ] Punta della freccia: dimensione ancora più personalizzabile (più piccola e più grande), con un cursore.
+- [ ] Curvatura delle frecce più armoniosa quando si aggiungono punti di curva.
+- [ ] Freccia curva riconosciuta già disegnandola (almeno un punto di curvatura).
+- [ ] Frecce disegnate a mano quasi mai riconosciute: devono funzionare in tutte le direzioni (su, giù, destra, diagonale…).
+- [ ] Ovali che non diventano cerchi; spesso un ovale diventa una figura con tanti lati irregolari.
+- [ ] Ovale non modificabile bene: i punti di modifica sono su "vertici" immaginari; metterli direttamente sulla figura (per tutte le figure), per cambiare altezza senza larghezza e viceversa.
+- [ ] Spostando un cerchio si spostano anche le icone dei comandi.
+- [ ] Un puntino disegnato girando sullo stesso punto non viene riconosciuto come puntino.
+- [ ] Cancellare scarabocchiando: deve essere un'opzione attivabile a scelta.
+
+## Riconoscimento
+- [ ] Riconoscimento delle tabelle e degli elenchi puntati non funziona.
+
+## Note, schede, file
+- [ ] Barra delle note aperte (schede): con una sola nota aperta non compare; deve comparire ed essere chiudibile (anche tutte chiuse).
+- [ ] Passaggio da una nota all'altra dalle schede: troppo lento.
+- [ ] Riconoscere se un file è già stato importato (stesso file più volte).
+- [ ] Importare più file in una volta.
+- [ ] Cerca nella nota (come Ctrl+F), sia scrittura a mano sia testo, che porta a ogni punto in cui la parola compare.
+- [ ] Lazo + ingrandimento: poter rimpicciolire di nuovo; a scelta mantenere lo spessore della penna uguale o ingrandirlo insieme.
