@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
-import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
+import { cancelTranscription, engine as sttEngine, jobEta, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
 import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
 import { ask, notify, confirmAsk, toast } from '../dialogs';
@@ -136,7 +136,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     if (!live) return;
     if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
     const b = await getFile(live.file);
-    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle });
+    if (b) transcribeLater({ recId: live.id, noteId, blob: b, prompt: noteTitle, file: live.file });
   };
   const makeSummary = async () => {
     if (!live || !segs) return;
@@ -201,7 +201,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
           {segs && <button className={`chip${showText ? ' on' : ''}`} onClick={toggleText}><FileText size={15} /> {$t("Testo")}</button>}
           {job && job.phase !== 'done' && job.phase !== 'error' && (
             <>
-              <span className="rp-job">{job.phase === 'upload' ? $t("Preparo l’audio…") : job.phase === 'decode' ? $t("Leggo l’audio… {0}%", [Math.round(job.p * 100)]) : $t("Trascrivo… {0}%", [Math.round(job.p * 100)])}</span>
+              <span className="rp-job">{job.phase === 'upload' ? $t("Preparo l’audio…") : job.phase === 'decode' ? $t("Leggo l’audio… {0}%", [Math.round(job.p * 100)]) : $t("Trascrivo… {0}%", [Math.round(job.p * 100)]) + (jobEta(job) ? ' · ' + jobEta(job) : '')}</span>
               <button className="chip" onClick={() => void cancelTranscription(live?.id)}>{$t("Interrompi")}</button>
             </>
           )}

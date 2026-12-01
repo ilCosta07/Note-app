@@ -542,7 +542,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const autoTranscribe = async (r: Recording) => {
     if (!sttEngine || !sttAuto() || !(await modelReady())) return;
     const blob = await getFile(r.file);
-    if (blob) transcribeLater({ recId: r.id, noteId: note.id, blob, prompt: note.title });
+    if (blob) transcribeLater({ recId: r.id, noteId: note.id, blob, prompt: note.title, file: r.file });
   };
   /** Audio or video from elsewhere (a lesson recorded with another app, a video call): into the note, with its text. */
   const importAudio = () => {

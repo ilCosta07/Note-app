@@ -120,7 +120,28 @@ async function toWav16k(blob: Blob): Promise<Uint8Array> {
 const b64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 
 // ---- jobs: one at a time, visible from anywhere (the note may be closed meanwhile) ----
-export interface Job { recId: string; noteId: string; phase: 'upload' | 'decode' | 'text' | 'done' | 'error'; p: number; segs: Segment[]; error?: string }
+export interface Job { recId: string; noteId: string; phase: 'upload' | 'decode' | 'text' | 'done' | 'error'; p: number; segs: Segment[]; error?: string; /** When the text part began (ms). */ t0?: number }
+/** About how long is left, from how fast it went so far ("circa 3 min"); null at the start. */
+export function jobEta(j: Job): string | null {
+  if (j.phase !== 'text' || !j.t0 || j.p < 0.05) return null;
+  const left = ((performance.now() - j.t0) * (1 - j.p)) / j.p / 1000;
+  return left < 60 ? $t("meno di un minuto") : $t("circa {0} min", [Math.round(left / 60)]);
+}
+// Recordings waiting to be transcribed: kept on the device, so a transcription cut short (the app closed)
+// starts again by itself the next time.
+const PENDING = 'sttPending';
+const pending = (): { recId: string; noteId: string; file: string; prompt: string }[] => { try { return JSON.parse(localStorage.getItem(PENDING) || '[]'); } catch { return []; } };
+const setPending = (l: ReturnType<typeof pending>) => { try { localStorage.setItem(PENDING, JSON.stringify(l)); } catch { /* ignore */ } };
+const dropPending = (recId: string) => setPending(pending().filter((x) => x.recId !== recId));
+/** At start-up: what was left half-done is queued again. */
+export async function resumeTranscriptions() {
+  if (!engine) return;
+  const { getFile } = await import('./files');
+  for (const x of pending()) {
+    const blob = await getFile(x.file).catch(() => null);
+    if (blob) transcribeLater({ recId: x.recId, noteId: x.noteId, blob, prompt: x.prompt, file: x.file }); else dropPending(x.recId);
+  }
+}
 let current: Job | null = null;
 const queue: { recId: string; noteId: string; blob: Blob; prompt: string }[] = [];
 const subs = new Set<() => void>();
@@ -156,9 +177,10 @@ async function deliver(job: Job, done: boolean) {
   if (found) await saveNote(o);
 }
 
-export function transcribeLater(o: { recId: string; noteId: string; blob: Blob; prompt?: string }) {
+export function transcribeLater(o: { recId: string; noteId: string; blob: Blob; prompt?: string; file?: string }) {
   if (!engine) return;
   if (current?.recId === o.recId || queue.some((q) => q.recId === o.recId)) return;
+  if (o.file && !pending().some((x) => x.recId === o.recId)) setPending([...pending(), { recId: o.recId, noteId: o.noteId, file: o.file, prompt: o.prompt ?? '' }]);
   queue.push({ ...o, prompt: o.prompt ?? '' });
   tell();
   if (!current) void next();
@@ -223,7 +245,7 @@ async function next() {
   const id = `t${Date.now()}`;
   const prompt = [q.prompt, getWords()].map((s) => s.trim()).filter(Boolean).join('. ');
   const add = (segs: Segment[]) => { job.segs = [...job.segs, ...clean(segs)]; tell(); void deliver(job, false); };
-  const prog = (phase: string, p: number) => { job.phase = phase === 'decode' ? 'decode' : 'text'; job.p = p; tell(); };
+  const prog = (phase: string, p: number) => { job.phase = phase === 'decode' ? 'decode' : 'text'; if (job.phase === 'text' && !job.t0) job.t0 = performance.now(); job.p = p; tell(); };
   const hs: (() => void)[] = [];
   try {
     if (engine === 'android') {
@@ -244,9 +266,11 @@ async function next() {
     }
     job.phase = 'done'; job.p = 1;
     await deliver(job, true);
+    dropPending(job.recId);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     job.phase = 'error';
+    if (msg === 'cancelled' || msg.includes('no audio')) dropPending(job.recId);
     job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
     if (job.segs.length) await deliver(job, true);
   } finally {

@@ -20,6 +20,8 @@ applyHand();
 applyBlueLight();
 // Android: handwriting written before (or on another device) becomes searchable in the background.
 setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
+// A transcription cut short when the app was closed starts again by itself.
+setTimeout(() => void import('./transcribe').then((m) => m.resumeTranscriptions()), 8000);
 setLocalChangeHandler(scheduleSync);
 setPrefsChangeHandler(scheduleSync);
 startSync();
