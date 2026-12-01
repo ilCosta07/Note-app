@@ -25,6 +25,12 @@
 - La pagina che entra nello schermo non scivola di lato; il palmo non fa scorrere la pagina; **cursore laterale** continuo con il numero di pagina che sparisce.
 - **Schermo diviso sopra/sotto** oltre che affiancato; si chiude trascinando la barra al bordo.
 
+**Note e file**
+- **Schede** sempre visibili (anche con una sola nota) e chiudibili; ogni nota riapre **nello stesso punto e con lo stesso zoom**.
+- **Cerca nella nota** (menu ⋮ o Ctrl+F): testo, titolo, PDF e scrittura a mano letta, con un riquadro su ogni punto.
+- **Importare più file insieme**; l’app avvisa se un file è **già stato importato** (apri quella nota, importa di nuovo o salta).
+- Selezione col lazo: **− e +** per rimpicciolire o ingrandire a passi.
+
 **PDF, registrazioni, note**
 - PDF identici all’originale anche senza caratteri incorporati; Android: aprendo un PDF da un’altra app, Note va subito in primo piano.
 - Registrazioni con **Segna** (segnalibri), nome alla registrazione, indice della nota, **note per data** (calendario).

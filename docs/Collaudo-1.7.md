@@ -7,8 +7,8 @@ Segnalati dall'utente provando la 1.7 pubblicata. Stato: [ ] da fare, [x] fatto.
 - [x] Il PDF importato viene modificato/riorganizzato (testi e immagini sovrapposti): deve restare identico all'originale. (Causa probabile: caratteri del PDF non incorporati disegnati con i caratteri del telefono; ora l'app ha i caratteri standard dei PDF al suo interno. Da riprovare sul tablet.)
 - [x] Scrivendo vicino o sopra a una scritta cancellata, la scritta cancellata a volte ricompare e scompare.
 - [x] Lazo su una zona dove la scritta è stata cancellata: viene selezionato qualcosa e compaiono strani segni di penna che non si cancellano.
-- [ ] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android).
-- [ ] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note.
+- [x] Schermo diviso: le note cambiano dimensione, poca fluidità, la divisione non si chiude da sola oltre un certo punto. Ottimizzare l'app per lo schermo diviso (anche di Android). (Corretto: mentre si trascina si muove solo una guida, al bordo si chiude; ora anche sopra/sotto. Da riprovare sul tablet.)
+- [x] Apertura diretta del PDF (da un'altra app): si resta nell'app di partenza invece di passare a Note. (Corretto: Note va subito in primo piano, il file si copia in sottofondo. Da riprovare sul tablet.)
 
 ## Zoom e scorrimento
 - [x] Zoom avanti/indietro: compare prima un'immagine molto piccola e poi lo zoom vero. (Il PDF nitido viene ingrandito subito con la pagina, poi ridisegnato.)
