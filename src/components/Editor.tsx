@@ -626,7 +626,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         )}
         <p className="muted small">{$t("Modificata")} {new Date(note.updatedAt).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</p>
       </main>
-      {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title} onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
+      {player && recs.length > 0 && <Player recs={recs} noteId={note.id} noteTitle={note.title}
+        onUpdate={(nr) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === nr.id) ? b : { ...b, audio: b.audio.map((r) => (r.id === nr.id ? nr : r)) })) }))}
+        onSummary={(rid, text) => update((n) => ({ blocks: n.blocks.map((b) => (b.type !== 'ink' || !b.audio?.some((r) => r.id === rid) ? b : { ...b, audio: b.audio.map((r) => (r.id === rid ? { ...r, summary: text } : r)) })) }))} onDelete={(rid) => { delRec(rid); if (recs.length <= 1) setPlayer(false); }} onClose={() => setPlayer(false)} />}
       {calc && <Suspense fallback={null}><MathPanel onClose={() => setCalc(false)} /></Suspense>}
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}

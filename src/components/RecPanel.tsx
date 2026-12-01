@@ -3,12 +3,12 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, modelReady, segAt, transcribeLater, useTranscribeJob } from '../transcribe';
-import { fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
+import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { getFile } from '../files';
-import { notify, confirmAsk } from '../dialogs';
+import { ask, notify, confirmAsk, toast } from '../dialogs';
 import { $t } from '../i18n';
 
 export function RecBar() {
@@ -27,6 +27,7 @@ export function RecBar() {
       {r.state === 'recording'
         ? <button className="icon" onClick={pauseRecording} aria-label={$t("Pausa")} title={$t("Pausa")}><Pause size={18} /></button>
         : <button className="icon" onClick={resumeRecording} aria-label={$t("Riprendi")} title={$t("Riprendi")}><Mic size={18} /></button>}
+      {r.state === 'recording' && <button className="icon rec-mark" onClick={() => { const t = addMark(); if (t != null) toast($t("Segnalibro a {0}", [fmtTime(t)])); }} aria-label={$t("Segna questo momento")} title={$t("Segna questo momento (lo ritrovi nel lettore)")}><BookmarkPlus size={17} />{rec.marks.length > 0 && <small>{rec.marks.length}</small>}</button>}
       <button className="icon" onClick={() => void stopAndSave()} aria-label={$t("Ferma e salva")} title={$t("Ferma e salva")}><Square size={16} /></button>
     </div>
   );
@@ -48,7 +49,7 @@ export function useRecStart(noteId: string) {
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 
-export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }: { recs: Recording[]; noteId: string; noteTitle: string; onDelete: (id: string) => void; onSummary: (id: string, text: string) => void; onClose: () => void }) {
+export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate, onClose }: { recs: Recording[]; noteId: string; noteTitle: string; onDelete: (id: string) => void; onSummary: (id: string, text: string) => void; onUpdate?: (r: Recording) => void; onClose: () => void }) {
   const [cur, setCur] = useState(() => recs.find((r) => r.id === play.rec) ?? recs[recs.length - 1]);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [, tick] = useState(0);
@@ -141,6 +142,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }
   const jump = (ms: number) => { if (a) a.currentTime = Math.max(0, Math.min(dur / 1000, a.currentTime + ms / 1000)); };
   return (
     <div className="rec-player">
+      {live?.title && <p className="rp-title">{live.title}</p>}
       <div className="rp-row">
         <button className="icon" onClick={() => jump(-10000)} aria-label={$t("Indietro di 10 secondi")}><RotateCcw size={18} /></button>
         <button className="icon rp-play" onClick={() => { if (!a) return; if (a.paused) void a.play().catch(() => {}); else a.pause(); }} aria-label={play.playing ? $t("Pausa") : $t("Riproduci")}>
@@ -151,8 +153,21 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }
         <button className="chip" onClick={() => { const s = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; setSpeed(s); if (a) a.playbackRate = s; }} title={$t("Velocità")}>{String(speed).replace('.', ',')}×</button>
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button>
       </div>
-      <input className="rp-seek" type="range" min={0} max={Math.max(1, Math.round(dur))} value={Math.min(play.t, dur)} aria-label={$t("Posizione")}
-        onChange={(e) => { const t = Number(e.target.value); if (a) a.currentTime = t / 1000; setClock({ t }); }} />
+      <div className="rp-seekbox">
+        <input className="rp-seek" type="range" min={0} max={Math.max(1, Math.round(dur))} value={Math.min(play.t, dur)} aria-label={$t("Posizione")}
+          onChange={(e) => { const t = Number(e.target.value); if (a) a.currentTime = t / 1000; setClock({ t }); }} />
+        {(live?.marks ?? []).map((m, i) => <i key={i} className="rp-tick" style={{ left: `${(m.t / Math.max(1, dur)) * 100}%` }} />)}
+      </div>
+      {(live?.marks?.length ?? 0) > 0 && (
+        <div className="rp-marks">
+          {live!.marks!.map((m, i) => (
+            <span key={i} className="rp-mark">
+              <button className="chip" onClick={() => { if (a) a.currentTime = m.t / 1000; setClock({ t: m.t }); }} title={$t("Vai a questo segnalibro")}><Bookmark size={13} /> {fmtTime(m.t)}{m.label ? ` · ${m.label}` : ''}</button>
+              {onUpdate && <button className="icon small" aria-label={$t("Rinomina il segnalibro")} onClick={async () => { const l = await ask($t("Nome del segnalibro"), m.label ?? ''); if (l !== null) onUpdate({ ...live!, marks: live!.marks!.map((x, j) => (j === i ? { ...x, label: l.trim() || undefined } : x)) }); }}><Pencil size={12} /></button>}
+            </span>
+          ))}
+        </div>
+      )}
       <div className="rp-row">
         <button className={`chip${play.replay ? ' on' : ''}`} onClick={() => setClock({ replay: !play.replay })} title={$t("La scrittura appare man mano, come quando l’hai scritta")}><PenLine size={15} /> {$t("Ripercorri la scrittura")}</button>
         <button className={`chip${play.follow ? ' on' : ''}`} onClick={() => setClock({ follow: !play.follow })} title={$t("La pagina segue quello che stavi scrivendo")}><Crosshair size={15} /> {$t("Segui")}</button>
@@ -161,6 +176,8 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onClose }
             {recs.map((r, i) => <option key={r.id} value={r.id}>{r.title || $t("Registrazione {0}", [i + 1])} · {fmtTime(r.dur)}</option>)}
           </select>
         )}
+        {onUpdate && <button className="icon" title={$t("Dai un nome alla registrazione")} aria-label={$t("Rinomina la registrazione")} onClick={async () => { const t = await ask($t("Nome della registrazione"), live?.title ?? ''); if (t !== null && live) onUpdate({ ...live, title: t.trim() || undefined }); }}><Pencil size={16} /></button>}
+        {onUpdate && live && <button className="icon" title={$t("Aggiungi un segnalibro in questo punto")} aria-label={$t("Aggiungi un segnalibro")} onClick={() => onUpdate({ ...live, marks: [...(live.marks ?? []), { t: Math.round(play.t) }].sort((x, y) => x.t - y.t) })}><BookmarkPlus size={16} /></button>}
         <button className="icon" onClick={async () => { if (await confirmAsk($t("Eliminare questa registrazione? La scrittura resta."))) { onDelete(cur.id); } }} aria-label={$t("Elimina registrazione")}><Trash2 size={16} /></button>
       </div>
       {sttEngine && (

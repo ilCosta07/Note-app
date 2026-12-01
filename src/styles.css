@@ -1502,3 +1502,13 @@ b.cz { color: var(--accent); }
 .mp-fn-more { font-weight: 600; color: var(--accent) !important; }
 .mp-result { animation: tour-in 0.25s ease-out; }
 @media (max-width: 420px) { .mp-opsel > span { display: none; } }
+/* Recording bookmarks */
+.rp-seekbox { position: relative; }
+.rp-seekbox .rp-seek { width: 100%; }
+.rp-tick { position: absolute; top: 50%; width: 3px; height: 14px; margin: -7px 0 0 -1px; border-radius: 2px; background: #e0a03a; pointer-events: none; }
+.rp-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-mark { display: inline-flex; align-items: center; gap: 2px; }
+.rp-mark .chip { display: inline-flex; align-items: center; gap: 4px; }
+.rec-mark { position: relative; }
+.rec-mark small { position: absolute; top: -2px; right: -2px; min-width: 15px; height: 15px; border-radius: 8px; background: #e0a03a; color: #fff; font-size: 0.65rem; display: grid; place-items: center; }
+.rp-title { margin: 0 0 2px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
