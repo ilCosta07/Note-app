@@ -8,7 +8,7 @@ import { drawAll, type Stroke } from '../ink';
 import { logCard } from '../studylog';
 import '../extras.css';
 import { canSpeak, sayNow, stopSpeak } from '../speak';
-import { $t, currentLang } from '../i18n';
+import { $t, currentLang, locale } from '../i18n';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
@@ -413,7 +413,7 @@ function ExamPlan({ block, now }: { block: CardsBlock; now: number }) {
   const [open, setOpen] = useState(false);
   const plan = useMemo(() => examPlan(block, now), [block, now]);
   if (!plan.length) return null;
-  const day = (t: number, i: number) => (i === 0 ? $t("Oggi") : i === 1 ? $t("Domani") : new Date(t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }));
+  const day = (t: number, i: number) => (i === 0 ? $t("Oggi") : i === 1 ? $t("Domani") : new Date(t).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
   return (
     <div className="exam-plan">
       <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}><ListChecks size={16} /> {open ? $t("Chiudi il piano") : $t("Piano verso l’esame")}</button>

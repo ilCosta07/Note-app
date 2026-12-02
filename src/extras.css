@@ -36,4 +36,5 @@
 .scan .btn.on { outline: 2px solid var(--accent); }
 
 .mark-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; }
-.mark-when input { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.mark-when .icon { width: 28px; height: 28px; padding: 0; flex: none; }
+.mark-when input { flex: 1 1 150px; min-width: 0; font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }

@@ -56,7 +56,7 @@ export async function planNotices(now = Date.now(), p = getNotifyPrefs()): Promi
     const n = decks.reduce((a, d) => a + (i === 0 ? d.due : d.byDay[i]), 0);
     if (!n) continue;
     const top = decks.filter((d) => (i === 0 ? d.due : d.byDay[i])).sort((a, b) => (i === 0 ? b.due - a.due : b.byDay[i] - a.byDay[i]))[0];
-    out.push({ id: idOf('r' + i), at: t, title: $t("Da ripassare oggi: {0} carte", [n]), body: $t("Bastano pochi minuti. Inizia da «{0}».", [top.title]), note: top.id });
+    out.push({ id: idOf('r' + i), at: t, title: n === 1 ? $t("Da ripassare oggi: una carta") : $t("Da ripassare oggi: {0} carte", [n]), body: $t("Bastano pochi minuti. Inizia da «{0}».", [top.title]), note: top.id });
   }
   if (p.exam) for (const d of decks) if (d.exam) for (const before of [7, 1]) {
     const t = at(d.exam - before * DAY + DAY / 2, p.reviewHour);
