@@ -292,7 +292,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   /** Zoom keeping the page point under (cx, cy) on screen where it is. */
   // The anchor is measured on the page under the point (not on the whole strip of pages): the gaps between
   // pages and the side margins do not grow with the zoom, the page itself does, exactly.
-  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ref: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean } | null>(null);
+  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ref: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean; after?: () => void } | null>(null);
   const pageAtY = (pages: HTMLElement, cy: number) => {
     let best: HTMLElement | null = null, bd = Infinity;
     pages.querySelectorAll<HTMLElement>('.page-wrap').forEach((w) => { const r = w.getBoundingClientRect(); const d = cy < r.top ? r.top - cy : cy > r.bottom ? cy - r.bottom : 0; if (d < bd) { bd = d; best = w; } });
@@ -350,6 +350,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const sc = scrollerOf(a.pages);
     if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
     releaseZoomGate();
+    a.after?.();
   }, [zoom]);
 
   // Without free scrolling a page that fits the screen must not move sideways at all (a few pixels of
@@ -437,8 +438,21 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const el = mainRef.current;
     if (!el) return;
     type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
-      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number };
+      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number;
+      /** Pages' box on screen and the page's left / width inside the pages (for keeping it centred). */
+      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number };
     let g: G | null = null;
+    /** Start (or start again, after a sharp redraw in the middle of the gesture) from the layout as it is now. */
+    const seed = (pages: HTMLElement, inner: HTMLElement, mx: number, my: number, d: number, old?: G): G => {
+      const r = inner.getBoundingClientRect();
+      const sc = scrollerOf(pages);
+      const ref = pageAtY(pages, my), rr = ref.getBoundingClientRect();
+      const sheet = (ref.querySelector<HTMLElement>('.ink-sheet') ?? ref).getBoundingClientRect();
+      const pr = pages.getBoundingClientRect();
+      return { d, z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
+        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top,
+        pl: pr.left, pw: pages.clientWidth, qx: sheet.left - r.left, qw: sheet.width, last: old?.last ?? performance.now(), timer: 0 };
+    };
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const mid = (t: TouchList) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
     const paint = () => {
@@ -447,7 +461,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       // Where the pages are laid out now (the browser may still be scrolling them a little).
       const sl = g.pages.scrollLeft - g.sl0, st = (g.sc ? g.sc.scrollTop : scrollY) - (g.sc ? g.st0 : g.sy0);
       const left = g.l0 - sl, top = g.t0 - st;
-      const tx = g.mx - g.px * g.k - left, ty = g.my - g.py * g.k - top;
+      let tx = g.mx - g.px * g.k - left;
+      const ty = g.my - g.py * g.k - top;
+      // Without free scrolling the page stays centred from the start (not around the fingers, then moved):
+      // narrower than the screen it sits in the middle; wider, its edges never leave the screen's edges.
+      if (!freeScrollRef.current) {
+        const W = g.qw * g.k;
+        const atFingers = g.mx - (g.px - g.qx) * g.k;
+        const want = W <= g.pw ? g.pl + (g.pw - W) / 2 : Math.min(g.pl, Math.max(g.pl + g.pw - W, atFingers));
+        tx = want - left - g.qx * g.k;
+      }
       g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
     };
     const onStart = (e: TouchEvent) => {
@@ -459,30 +482,60 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!pages || !inner) return;
       e.preventDefault(); // the browser must not scroll the page while we zoom it
       const [mx, my] = mid(e.touches);
-      const r = inner.getBoundingClientRect();
-      const sc = scrollerOf(pages);
-      const ref = pageAtY(pages, my), rr = ref.getBoundingClientRect();
-      g = { d: dist(e.touches), z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
-        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top };
+      g = seed(pages, inner, mx, my, dist(e.touches));
       zoomGate.busy = true;
       dispatchEvent(new Event('ink-pinch'));
       inner.style.transformOrigin = '0 0';
       // Only while the fingers move: keeping this on all the time made huge zoomed pages run out of graphics memory.
       inner.style.willChange = 'transform';
     };
+    /** Where the page is painted now, as the anchor of a layout at the new zoom (no jump when it is redrawn). */
+    const anchorNow = (cur: G, nz: number, after?: () => void) => {
+      const rr = cur.ref.getBoundingClientRect(); // includes the temporary enlargement
+      anchor.current = { inner: cur.inner, pages: cur.pages, ref: cur.ref, ox: cur.wx, oy: cur.wy, cx: rr.left + cur.wx * cur.k, cy: rr.top + cur.wy * cur.k, k: nz / cur.z, pinch: true, after };
+    };
+    // While the fingers are still on the screen the pages are laid out and redrawn sharp at the zoom reached,
+    // when the fingers pause a moment and every half second of movement: no long blurry stretch until release.
+    const midCommit = () => {
+      const cur = g;
+      if (!cur || cur.busy) return;
+      if (cur.raf) { cancelAnimationFrame(cur.raf); paint(); }
+      const nz = clampZoom(cur.z * cur.k);
+      if (nz === cur.z) return;
+      cur.busy = true;
+      anchorNow(cur, nz, () => {
+        if (g !== cur) return; // fingers lifted meanwhile: the layout above already finished everything
+        const d = cur.d * cur.k;
+        g = seed(cur.pages, cur.inner, cur.mx, cur.my, d, cur);
+        g.last = performance.now();
+        cur.inner.style.transformOrigin = '0 0';
+        cur.inner.style.willChange = 'transform';
+      });
+      setZoom(nz);
+    };
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
       e.preventDefault();
-      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
       [g.mx, g.my] = mid(e.touches);
+      if (g.busy) return;
+      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      if (Math.abs(g.k - 1) > 0.01) zoomGate.busy = true;
       if (!g.raf) g.raf = requestAnimationFrame(paint);
+      clearTimeout(g.timer);
+      if (Math.abs(g.k - 1) > 0.02) {
+        if (performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
+        else g.timer = window.setTimeout(midCommit, 140);
+      }
     };
     const onEnd = (e: TouchEvent) => {
       if (!g || e.touches.length >= 2) return;
       // The last finger position may not be painted yet: paint it now, so the page ends where the fingers are.
-      if (g.raf) { cancelAnimationFrame(g.raf); paint(); }
+      clearTimeout(g.timer);
       const done = g;
       g = null;
+      // A sharp redraw is under way: it already puts the pages where the fingers left them.
+      if (done.busy) return;
+      if (done.raf) { cancelAnimationFrame(done.raf); g = done; paint(); g = null; }
       const nz = clampZoom(done.z * done.k);
       if (nz === done.z) {
         // Only moved: keep the pages where the fingers left them, as a scroll.
@@ -493,7 +546,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         return;
       }
       // Lay out at the new zoom: the point (px, py) of the old layout must end under the fingers' last midpoint.
-      anchor.current = { inner: done.inner, pages: done.pages, ref: done.ref, ox: done.wx, oy: done.wy, cx: done.mx, cy: done.my, k: nz / done.z, pinch: true };
+      anchorNow(done, nz);
       setZoom(nz);
     };
     el.addEventListener('touchstart', onStart, { passive: false });
