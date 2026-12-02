@@ -103,7 +103,7 @@ function HandStep({ onNext }: { onNext: () => void }) {
         <button className="dlg-choice" onClick={() => choose('right')}><b>{$t("Destra")}</b><span>{$t("Portapenne e menu a sinistra, dove arriva la mano libera")}</span></button>
         <button className="dlg-choice" onClick={() => choose('left')}><b>{$t("Sinistra")}</b><span>{$t("Portapenne e menu a destra, così la mano che scrive non li copre")}</span></button>
       </div>
-      <p className="muted small">{$t("Si cambia quando vuoi in Impostazioni → Penna e scrittura.")}</p>
+      <p className="muted small">{$t("Si cambia quando vuoi in Impostazioni → Scrivere a mano.")}</p>
     </>
   );
 }

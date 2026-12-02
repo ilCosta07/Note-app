@@ -1,10 +1,10 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
+import { Settings, MoreVertical, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.01';
+export const FEATURES_VERSION = '1.9.02';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,6 +15,13 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
+  '1.9.02': () => [
+    { icon: <Settings size={20} />, title: $t("Impostazioni in sei aree"), text: $t("Aspetto, Scrivere a mano, Strumenti e forme, Funzioni, I tuoi dati e Aiuto. Prima le scelte più comuni, le altre in “Avanzate”. In Funzioni accendi e spegni tutte le funzioni facoltative."), go: settings('funzioni') },
+    { icon: <MoreVertical size={20} />, title: $t("Menu più ordinati"), text: $t("Nella pagina iniziale restano Impostazioni e il menu ⋮ (nuova cartella, timer, cestino); “Chiedi all’IA” è nella ricerca. Il menu della nota ha in cima Condividi, Cerca, Sposta e Fissa, poi i gruppi. Il lazo raccoglie le azioni in Dimensione, Scrittura, Studia e Collega.") },
+    { icon: <PenLine size={20} />, title: $t("Barra e penne più semplici"), text: $t("La barra parte con otto strumenti, gli altri sono in ⋯ (se l’avevi già sistemata resta com’era). Nelle opzioni della penna i quattro tipi più usati sono in vista, gli altri a un tocco.") },
+    ...NEWS['1.9.01'](),
+  ],
   // A version of fixes: what changed for you first, then the news of 1.9 (for whoever updates from an older one).
   '1.9.01': () => [
     { icon: <ShieldCheck size={20} />, title: $t("Correzioni della 1.9.01"), text: $t("Una nota nuova lasciata subito dopo aver scritto non sparisce più; le registrazioni lunghe non riempiono più la memoria con copie di sicurezza e il microfono si spegne sempre; gomma più rapida sulle pagine piene; calcoli vivi corretti con −2², 1.000 e i numeri molto grandi o piccoli; i riquadri lunghi e sottili restano rettangoli; copiare una figura non la lega più all’originale.") },
@@ -48,7 +55,7 @@ const NEWS_OLD: Record<string, () => Item[]> = {
     { icon: <Sparkles size={20} />, title: $t("IA tutta sul dispositivo"), text: $t("Gemma ora c’è anche sul PC e tutte le IA si scaricano dalla pagina dei modelli di questa app."), go: settings('ia') },
     { icon: <Rows2 size={20} />, title: $t("Schermo diviso sopra e sotto"), text: $t("Con due note aperte, il pulsante tondo sulla barra in mezzo le mette una sopra l’altra o affiancate.") },
     { icon: <Search size={20} />, title: $t("Ricerca degli strumenti nella barra"), text: $t("Scrivi il nome di uno strumento nel campo “Cerca strumento” della barra.") },
-    { icon: <ClipboardCheck size={20} />, title: $t("Collaudo"), text: $t("Impostazioni → Collaudo: segna cosa funziona, cosa no e cosa migliorare, poi mandami il resoconto."), go: settings('collaudo') },
+    { icon: <ClipboardCheck size={20} />, title: $t("Collaudo"), text: $t("Impostazioni → Aiuto → Collaudo: segna cosa funziona, cosa no e cosa migliorare, poi mandami il resoconto."), go: settings('collaudo') },
     { icon: <BookOpenCheck size={20} />, title: $t("Calcolatrice più ordinata"), text: $t("Il risultato subito sotto il calcolo; le opzioni meno usate in “Opzioni”.") },
   ],
 };

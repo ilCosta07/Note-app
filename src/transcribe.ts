@@ -271,7 +271,7 @@ async function next() {
     const msg = e instanceof Error ? e.message : String(e);
     job.phase = 'error';
     if (msg === 'cancelled' || msg.includes('no audio')) dropPending(job.recId);
-    job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
+    job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Funzioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
     if (job.segs.length) await deliver(job, true);
   } finally {
     hs.forEach((f) => f());

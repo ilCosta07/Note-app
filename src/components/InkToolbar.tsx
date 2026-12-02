@@ -1098,7 +1098,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
         <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
         <button className="btn" onClick={async () => {
           const { hasFont } = await import('../handfont');
-          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
+          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Funzioni → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
           // The copied text (the system may ask permission); if it cannot be read, it is typed in.
           let t = '';
           try { t = (await navigator.clipboard?.readText()) ?? ''; } catch { /* not allowed */ }
@@ -1403,7 +1403,7 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, strokes, w: s.w * k, h: s.h * k } }));
     onDone();
   };
-  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
+  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Scrivere a mano.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
   return (
     <div className="opts">
       {sig && <div className="sig-saved"><SignaturePreview sig={sig} height={70} /></div>}

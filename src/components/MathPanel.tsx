@@ -307,7 +307,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
             {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
               : aiReady ? <button className="chip" onClick={() => void readImage()}><Sparkles size={14} /> {$t("Leggi di nuovo")}</button>
               : <p className="muted small">{gemmaOnDevice
-                ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale."))
+                ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale."))
                 : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
           </div>
         )}
