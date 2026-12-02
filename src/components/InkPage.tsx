@@ -707,11 +707,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     g.timer = window.setTimeout(async () => {
       liveBurst();
       const strokes = [...g.strokes], box = g.box;
-      if (import.meta.env.MODE === 'test') console.log('[mathspot-try]', strokes.length, !!box, !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
         const { text, equals } = await recognizeMathInfo(strokes);
-        if (import.meta.env.MODE === 'test') console.log('[mathspot]', JSON.stringify(text), equals, strokes.length);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
