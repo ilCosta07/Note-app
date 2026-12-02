@@ -25,6 +25,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const go = (n: Stage) => { setStage(n); setS(n); };
   const finish = () => {
     try { localStorage.setItem('onboarded', '1'); localStorage.removeItem('onboardStage'); } catch { /* ignore */ }
+    // The very first launch: a "Benvenuto" note that shows everything the app can do (1.9.03).
+    void import('../welcome').then((m) => m.makeWelcomeNote()).catch(() => {});
     onDone();
     setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
   };

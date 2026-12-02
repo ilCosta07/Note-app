@@ -206,8 +206,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
+            {/* 1.9.03: the ⋮ menu first, Settings at the corner (easier to reach). */}
             <button className="icon" onClick={() => setMenu(menu === 'more' ? 'closed' : 'more')} aria-label={$t("Altro")} title={$t("Altro")} aria-expanded={menu === 'more'}><EllipsisVertical size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
           </>
         )}
       </header>
