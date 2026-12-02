@@ -85,14 +85,14 @@ async function js(expr, timeout) {
   if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 300));
   return r.result.value;
 }
-async function shot(name) { try { const r = await send('Page.captureScreenshot', { format: 'png' }, 30000); writeFileSync(join(OUT, name + '.png'), Buffer.from(r.data, 'base64')); } catch { /* ignore */ } }
+async function shot(name) { try { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }, 60000); writeFileSync(join(OUT, name + '.jpg'), Buffer.from(r.data, 'base64')); } catch (e) { log('schermata non riuscita', name, e.message); } }
 
 // Helpers in the page: find an element by label/title/text and give its centre.
 const HELP = `
 window.__vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
 window.__find = (q, sel = 'button, [role=button], a, [role=tab], [role=switch], input, label, summary, .chip, article.card') => {
   const els = [...document.querySelectorAll(sel)].filter(__vis);
-  const t = (e) => (e.getAttribute('aria-label') || e.title || e.textContent || '').trim();
+  const t = (e) => (e.getAttribute('aria-label') || e.title || e.getAttribute('placeholder') || e.textContent || '').trim();
   const re = q instanceof RegExp ? q : null;
   return els.find((e) => (re ? re.test(t(e)) : t(e) === q)) || els.find((e) => !re && t(e).startsWith(q)) || null;
 };
@@ -228,6 +228,7 @@ test('mano', 'Scrivere a mano: 150 tratti, annulla/ripeti, lazo, gomma, zoom con
   for (let i = 0; i < 150; i++) { const x = b.x + 40 + (i % 15) * (b.w - 80) / 15, y = b.y + 60 + Math.floor(i / 15) * 50; await line(Array.from({ length: 12 }, (_, k) => [x + k * 3, y + Math.sin(k) * 8])); }
   r.tratti150ms = Date.now() - t;
   r.annulla = await press('Annulla', undefined, false); r.ripeti = await press('Ripeti', undefined, false);
+  if (!r.annulla) r.barra = await js(`return [...document.querySelectorAll('button')].filter(__vis).map((b) => b.getAttribute('aria-label') || b.textContent.trim()).filter(Boolean).slice(0, 40);`);
   r.gomma = await press(/Gomma/, undefined, false);
   if (r.gomma) { await line(Array.from({ length: 40 }, (_, k) => [b.x + 40 + k * 10, b.y + 80 + (k % 6) * 20])); }
   r.lazo = await press(/Lazo/, undefined, false);
@@ -251,7 +252,7 @@ test('pesante', 'Nota a mano pesante: 20 pagine da 1500 tratti, scorrere, gomma,
 });
 test('molte-note', '2000 note: lista, scorrere, cerca', async (r) => {
   await js(seedJS({ text: 2000, words: 120 }), 300000);
-  const t = Date.now(); await reload(SKIP); r.avvioMs = Date.now() - t;
+  const t = Date.now(); await reload(SKIP); await home(); r.avvioMs = Date.now() - t;
   for (let i = 0; i < 10; i++) await swipe(450, 1300, 250, 6);
   if (await press(/Cerca/, undefined, false)) { await sleep(500); const t1 = Date.now(); await type('mitocondrio'); await sleep(1500); r.cercaMs = Date.now() - t1; r.risultati = await js(`return document.querySelectorAll('article.card').length;`); }
   r.stats = await stats(); r.memMB = memInfo(); await shot('molte-note');
@@ -262,8 +263,13 @@ test('calcoli', 'Calcolo scritto a mano (riconoscitore Google): 3·3= e 3/6=', a
   const three = (ox) => [[ox, y], [ox + s * 0.6, y], [ox + s * 0.2, y + s * 0.45], [ox + s * 0.6, y + s * 0.7], [ox, y + s]];
   await line(three(x)); await line([[x + s, y + s * 0.5], [x + s + 3, y + s * 0.5 + 2]]); await line(three(x + s * 1.4));
   await line([[x + s * 2.4, y + s * 0.4], [x + s * 3, y + s * 0.4]]); await line([[x + s * 2.4, y + s * 0.7], [x + s * 3, y + s * 0.7]]);
-  await sleep(5000); await shot('calcoli');
-  r.scritto = await js(`return [...document.querySelectorAll('.res-chip, .spot, .calc-spot')].map((e) => e.textContent).join(' | ');`);
+  await sleep(8000); await shot('calcoli');
+  r.scritto = await js(`return [...document.querySelectorAll('button, .res-chip, [class*=spot]')].filter(__vis).map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()).filter((t) => /Risultato|Passo|=|\\d/.test(t)).slice(0, 12);`);
+  // The recogniser by itself: "12+3" drawn as lines, the first time (it may download its model) and again.
+  const glyphs = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]] };
+  const strokes = []; let ox = 0, tt = 0;
+  for (const ch of '12+3') { for (const l of glyphs[ch]) { const a = []; for (const [gx, gy] of l) { a.push(ox + gx, gy, tt); tt += 30; } strokes.push(a); tt += 150; } ox += 34; }
+  for (const k of ['prima', 'seconda']) r['riconoscitore-' + k] = await js(`const t = performance.now(); try { const x = await Capacitor.Plugins.Handwriting.recognize({ strokes: ${JSON.stringify(strokes)}, lang: 'it', w: 140, h: 64 }); return { ms: Math.round(performance.now() - t), testo: x.text, altri: (x.candidates || []).slice(0, 4) }; } catch (e) { return { ms: Math.round(performance.now() - t), errore: String(e.message || e) }; }`, 180000).catch((e) => ({ errore: e.message }));
 });
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
@@ -303,7 +309,7 @@ const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(repo
     const r = { prova: t.name, cosa: t.what }; const t0 = Date.now();
     log('▶', t.name, '—', t.what);
     events.length = 0;
-    try { await t.fn(r); r.esito = 'ok'; } catch (e) { r.esito = 'errore'; r.errore = String(e.message || e); await shot(t.name + '-errore'); }
+    try { await t.fn(r); r.esito = 'ok'; } catch (e) { r.esito = 'errore'; r.errore = String(e.message || e); await shot(t.name + '-errore'); r.bottoniVisibili = await js(`return [...document.querySelectorAll('button')].filter(__vis).map((b) => b.getAttribute('aria-label') || b.textContent.trim()).filter(Boolean).slice(0, 60);`).catch(() => null); }
     r.secondi = Math.round((Date.now() - t0) / 1000);
     r.errori = [...events];
     const c = crashLog(); if (c && !c.startsWith('ERR') && c.length > 20) { r.crash = c.slice(-4000); adb('logcat', '-c', '-b', 'crash'); }
