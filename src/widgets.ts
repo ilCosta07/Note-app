@@ -1,10 +1,10 @@
 // Android home screen widgets: the app tells them what to show (recent notes, open reminders, cards to study
 // today) whenever notes change. The widgets themselves are in android/.../NoteWidget.java and ListWidgets.java.
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { scanNotes, type InkBlock, type Note } from './db';
 import { $t } from './i18n';
 
-const ShareIn = registerPlugin<{ setWidgets(o: { data: string }): Promise<void> }>('ShareIn');
+import { ShareIn } from './sharein';
 let timer = 0;
 
 export function scheduleWidgets() {

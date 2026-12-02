@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Copy, Minus, Plus, Search, Trash2 } from 'lucide-react';
 import type { CodeBlock, TableBlock } from '../db';
 import { confirmAsk } from '../dialogs';
@@ -46,13 +46,31 @@ function LangPicker({ value, onPick, onClose }: { value: string; onPick: (id: st
 export const CODE_LANGS = LANGS.map(([id, label]) => ({ id, label }));
 
 /** Code with syntax colours: a transparent text box over the highlighted copy. */
-export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: CodeBlock; onChange: (b: CodeBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
+type CodeProps = { block: CodeBlock; onChange: (b: CodeBlock) => void; onRemove: () => void; autoFocus?: boolean };
+const escapeHtml = (code: string) => code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!) + '\n';
+// Many code blocks in one note (1.9.03): a block is drawn again only when its own code changes (the callbacks
+// it gets find the block by id, so they stay right), colours are worked out only for the blocks near the
+// screen (the others show plain text: one text node instead of thousands of coloured pieces), and while
+// typing fast the colours follow a moment later instead of at every key.
+export const CodeEditor = memo(CodeEditorBox, (a, b) => a.block === b.block && a.autoFocus === b.autoFocus);
+function CodeEditorBox({ block, onChange, onRemove, autoFocus }: CodeProps) {
   const ta = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [hl, setHl] = useState(hlMod);
-  useEffect(() => { if (!hl) void import('../hl').then((m) => { hlMod = m; setHl(m); }); }, [hl]);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    const io = new IntersectionObserver((es) => setNear(es.some((e) => e.isIntersecting)), { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { if (!hl && near) void import('../hl').then((m) => { hlMod = m; setHl(m); }); }, [hl, near]);
+  const code = useDeferredValue(block.code);
   const html = useMemo(() => {
-    try { if (!hl) throw new Error('loading'); return hl.highlight(block.code + '\n', block.lang); } catch { return block.code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!); }
-  }, [block.code, block.lang, hl]);
+    if (!near || !hl) return escapeHtml(code);
+    try { return hl.highlight(code + '\n', block.lang); } catch { return escapeHtml(code); }
+  }, [code, block.lang, hl, near]);
   const [pick, setPick] = useState(false);
   const [copied, setCopied] = useState(false);
   const pickRef = useRef<HTMLDivElement>(null);
@@ -66,16 +84,26 @@ export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: Co
   const quick = recentLangs().filter((id) => id !== block.lang).slice(0, 3).map((id) => LANGS.find((l) => l[0] === id)).filter(Boolean) as (typeof LANGS)[number][];
   const lines = block.code ? block.code.split('\n').length : 0;
   // The box grows with the code (long lines wrap, so nothing is cut at the right edge).
+  // It is measured again only when its code or its width changes (not at every change of height it makes itself).
   useLayoutEffect(() => {
     const el = ta.current;
     if (!el) return;
-    const fit = () => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
-    fit();
-    const ro = new ResizeObserver(fit); ro.observe(el);
-    return () => ro.disconnect();
+    el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px';
   }, [block.code]);
+  useEffect(() => {
+    const el = ta.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === w) return;
+      w = el.clientWidth;
+      el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px';
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="block code-block">
+    <div className="block code-block" ref={box}>
       <div className="code-head">
         <button className="code-lang" onClick={() => setPick(!pick)} aria-label={$t("Linguaggio")} aria-expanded={pick}>{CODE_LANGS.find((l) => l.id === block.lang)?.label ?? block.lang}<ChevronDown size={15} /></button>
         {!pick && quick.map((l) => <button key={l[0]} className="chip code-quick" onClick={() => { rememberLang(l[0]); onChange({ ...block, lang: l[0] }); }} title={$t("Passa a {0}", [l[1]])}>{l[1]}</button>)}
@@ -120,7 +148,7 @@ export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: T
               <tr key={r} className={r === 0 && block.header ? 'th' : ''}>
                 {row.map((cell, c) => (
                   <td key={c}>
-                    <textarea rows={1} value={cell} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
+                    <textarea rows={1} value={cell} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
                       onChange={(e) => { setCell(r, c, e.target.value); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} />
                   </td>
                 ))}

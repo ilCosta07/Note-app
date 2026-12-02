@@ -1,3 +1,43 @@
-# Note 1.9.03 — novità
-
+# Note 1.9.03 — novità e correzioni
 - **Portapenne**: strumenti più grandi (disegno 30×75 invece di 24×60, pulsanti 42×74) e simmetrici: niente fermaglio di lato sulla penna a sfera, pennino calligrafico, punta dell'evidenziatore e nastro centrati.
+
+Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
+
+## Calcoli
+- **Calcolo esatto e immediato** (`src/exactcalc.ts`): numeri, + − · : /, potenze, parentesi, radici esatte e frazioni sono calcolati sul dispositivo con interi senza limiti, senza aspettare il motore SymPy.
+- **Il puntino della moltiplicazione** a metà altezza è letto come «per» (il punto in basso resta la virgola; due punti uno sopra l'altro restano «diviso»).
+- **Potenze**: le cifre scritte piccole e in alto dopo un numero diventano esponente (2³ = 8).
+- **Frazioni scritte una sopra l'altra**: numeratore e denominatore sono letti a parte (`mathLayout` in `textrec.ts`); il risultato è semplificato e dato anche come numero (3/6 = 1/2 = 0,5).
+- **Mai «circa»**: un risultato che non finisce resta frazione (1/3); un pulsante accanto lo cambia in numero (0,3333) e viceversa. Scelta predefinita in Impostazioni → Funzioni → Calcoli e tabelle (In frazione / In numero).
+- **Più veloce**: «Passo per passo» con un esercizio già letto bene parte subito, senza far rileggere la foto a Gemma; il motore matematico si avvia appena compare «Risolvi».
+- Carattere dei risultati: il tuo carattere (Impostazioni → Funzioni → Il mio carattere) se l'hai creato, altrimenti cifre e segni scritti a mano già pronti nell'app.
+
+## Pagine a mano
+- **Zoom**: mentre le dita restano sullo schermo, appena si fermano (o ogni mezzo secondo) la pagina viene ridisegnata nitida allo zoom raggiunto; al rilascio nessun salto.
+- **Senza scorrimento libero** la pagina resta centrata già durante lo zoom (non attorno alle dita); se è più larga dello schermo i bordi non lasciano mai spazio vuoto.
+- **Laser**: solo il puntino, oppure con la scia e la sua lunghezza (0,2–5 s), nelle opzioni del laser.
+- **Colori delle penne** in gruppi chiari: colori soliti, «Usati di recente», poi «Altri colori» con due schede: tavolozza (una riga per colore, dal chiaro allo scuro) o ruota con codice esadecimale.
+
+## Tutorial e primo avvio
+- Ogni passo funziona allo stesso modo: si sceglie (compare la spunta) e si va avanti con «Avanti». Prima alcune scelte andavano avanti da sole.
+- I pulsanti del tutorial restano dentro la scheda (azione extra su una riga sua).
+- Il portapenne messo sul lato della mano libera parte con le punte verso la pagina.
+- **Nota di benvenuto** al primo avvio: mappa delle funzioni, cose da provare da spuntare, come sistemare e personalizzare l'app, gesti utili (`src/welcome.ts`).
+
+## Altro
+- **Orario delle lezioni** come settimana stile Google Calendar: tocca un'ora libera per aggiungere, tocca per modificare/duplicare/eliminare, trascina per spostare, tira il bordo per allungare; un colore per materia.
+- Calendario della vista «Per data» staccato dai tipi di nota.
+- Interruttori delle impostazioni non più schiacciati dai testi lunghi.
+- **Avviso «pronto all'uso»** quando Gemma o un modello di trascrizione è scaricato e controllato, con un breve tutorial; si spegne con «Avvisami quando è pronta». La scelta «Scarica solo con il Wi-Fi» è ricordata.
+- Home: menu ⋮ prima, Impostazioni nell'angolo.
+- Impostazioni: Leggibilità subito sotto Grandezza; nuova scheda Aspetto → Schermata iniziale (note recenti, barra in basso); «Fuori dal foglio» in Scrivere a mano; «Gesti con le dita» al posto di «Tocchi sulle pagine a mano». Il resto delle proposte è in `docs/Opzioni-1.9.03.md`.
+
+## Stabilità e velocità (prove pesanti e prove sul tablet)
+- **Tanti blocchi di codice in una nota**: l'app non si blocca più. Ogni blocco si ridisegna solo quando cambia il suo codice, i colori della sintassi si calcolano solo per i blocchi vicini allo schermo (gli altri mostrano il testo semplice) e mentre scrivi in fretta arrivano un attimo dopo. Con 30 blocchi da 150 righe gli elementi della pagina scendono da circa 27.700 a circa 1.000 e scrivere nel primo blocco è 3 volte più rapido; sul tablet 40 blocchi non danno né crash né aumento di memoria.
+- **Gomma**: ridisegna solo la parte di pagina che cambia, invece di tutta la pagina a ogni movimento. Su una pagina con 1.500 tratti una passata passa da 30 s a 4 s (con processore rallentato ×4), e la pagina risultante è identica pixel per pixel.
+- **Registrazioni lunghe**: la copia di sicurezza ogni 20 secondi salva solo l'audio nuovo (prima riscriveva tutta la registrazione). Se l'app si chiude a metà, i pezzi vengono riuniti in un solo file che si ascolta tutto.
+- **IA**: Gemma si carica in memoria quando apri il pannello dell'IA o quello di quiz e flashcard, mentre scrivi la domanda o scegli le opzioni, non dopo aver premuto il pulsante.
+- Un plugin Android si registrava due volte a ogni avvio (avviso nei log): ora una volta sola.
+
+## Nota di benvenuto
+- Si apre con due pagine scritte a mano: una copertina («Ciao!» a penna, post-it, adesivi, il calcolo 12 × 4 con il risultato sotto il nastro, un grafico, la tabella dei gesti) e una pagina «Prova qui» con quattro esercizi. Sotto, la guida rapida: riquadri con i consigli, il primo quaderno in tre passi, la mappa dell'app, l'IA, come organizzare, la tabella di dove si sistema ogni cosa, i gesti.

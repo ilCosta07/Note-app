@@ -342,8 +342,11 @@ public class GemmaPlugin extends Plugin {
                         JSObject ev = new JSObject(); ev.put("id", id); ev.put("text", piece.toString());
                         notifyListeners("token", ev);
                     }
+                    // Both run on the engine's own callback thread: closing the conversation there waits for
+                    // this very callback to end (LiteRT-LM gave up only after 10 minutes), so the answer is handed
+                    // back first and the conversation is closed afterwards on the worker.
                     @Override public void onDone() {
-                        finish(conv);
+                        closeLater(conv);
                         if (!done.compareAndSet(false, true)) return; // already let go by "stop"
                         JSObject r = new JSObject(); r.put("text", all.toString()); r.put("backend", backendUsed);
                         call.resolve(r); call.setKeepAlive(false);
@@ -351,7 +354,7 @@ public class GemmaPlugin extends Plugin {
                         notifyListeners("done", ev);
                     }
                     @Override public void onError(Throwable t) {
-                        finish(conv);
+                        closeLater(conv);
                         if (!done.compareAndSet(false, true)) return;
                         prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply();
                         call.reject(String.valueOf(t.getMessage())); call.setKeepAlive(false);
@@ -385,6 +388,12 @@ public class GemmaPlugin extends Plugin {
             waiting.resolve(r); waiting.setKeepAlive(false);
         }
         if (cancelCall != null) cancelCall.resolve();
+    }
+
+    /** Closes a finished conversation off the engine's callback thread (see onDone). */
+    private void closeLater(Conversation conv) {
+        synchronized (this) { if (running == conv) running = null; }
+        worker.execute(() -> { try { conv.close(); } catch (Exception ignored) { } });
     }
 
     private void finish(Conversation conv) {

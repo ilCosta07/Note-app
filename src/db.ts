@@ -413,9 +413,10 @@ export const hasInk = (n: Note) => n.blocks.some((b) => b.type === 'ink' && inkS
 
 export function matches(n: Note, q: string): boolean {
   if (!q) return true;
-  const hay = (n.title + '\n' + noteText(n) + '\n' + n.tags.join(' ')).toLowerCase();
-  return q
-    .toLowerCase()
+  // Accents and capitals do not count: "citta" finds "Città".
+  const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const hay = fold(n.title + '\n' + noteText(n) + '\n' + n.tags.join(' '));
+  return fold(q)
     .split(/\s+/)
     .filter(Boolean)
     .every((w) => hay.includes(w));

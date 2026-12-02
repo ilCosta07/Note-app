@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, Sparkles, CalendarClock, Mic } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -113,8 +113,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const newFolder = async () => {
     setMenu('closed');
     const name = await ask(folder ? $t("Nome della sottocartella (o sezione)") : $t("Nome della cartella (o quaderno)"));
-    if (!name) return;
-    saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
+    const clean = name?.trim().replace(/\s+/g, ' ');
+    if (!clean) return; // nothing or only spaces: no folder without a name
+    saveFolder({ id: crypto.randomUUID(), name: clean, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
   };
 
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
@@ -146,6 +147,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     const many = files.length > 1;
     let done = 0;
     const failed: string[] = [];
+    let openAfter: string | null = null;
     for (const [i, file] of files.entries()) {
       setBusy(many ? $t("Importo {0} di {1}: {2}…", [i + 1, files.length, file.name]) : $t("Importo il file…"));
       try {
@@ -155,7 +157,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         if (twin) {
           setBusy('');
           const c = await choose($t("«{0}» è già stato importato nella nota «{1}».", [file.name, twin.title || $t("Senza titolo")]), [{ label: $t("Apri quella nota") }, { label: $t("Importalo di nuovo") }, { label: $t("Salta questo file") }]);
-          if (c === 0) { go({ name: 'edit', id: twin.id }); return; }
+          // With several files the others are still imported; the note asked for opens at the end.
+          if (c === 0) { if (!many) { go({ name: 'edit', id: twin.id }); return; } openAfter = twin.id; continue; }
           if (c !== 1) continue;
         }
         const n = await noteFrom(file);
@@ -168,12 +171,13 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         done++;
       } catch (e) {
         console.error('import', e instanceof Error ? e.stack : e);
-        if (!many) { setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e))); return; }
+        if (!many) { setBusy($t("Impossibile importare «{0}»: il file è danneggiato o in un formato che l'app non sa leggere.", [file.name])); return; }
         failed.push(file.name);
       }
     }
     setBusy('');
     if (many) toast(failed.length ? $t("Importati {0} file; non riusciti: {1}", [done, failed.join(', ')]) : $t("Importati {0} file", [done]));
+    if (openAfter) go({ name: 'edit', id: openAfter, secure });
   };
 
   const emptyTrash = async () => {
@@ -206,8 +210,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
+            {/* 1.9.03: the ⋮ menu first, Settings at the corner (easier to reach). */}
             <button className="icon" onClick={() => setMenu(menu === 'more' ? 'closed' : 'more')} aria-label={$t("Altro")} title={$t("Altro")} aria-expanded={menu === 'more'}><EllipsisVertical size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
           </>
         )}
       </header>
@@ -270,6 +275,19 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           })}
           {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title={$t("Colori e icone delle etichette")}><Palette size={13} /></button>}
         </div>
+        {/* Phone: sort and view in one small button at the end of the row, instead of a second row of controls (1.9.03). */}
+        <button className="icon list-compact" aria-label={$t("Ordine e vista")} title={$t("Ordine e vista")} onClick={async () => {
+          const opts: { label: string; hint?: string; v: () => void }[] = [
+            { label: $t("Modificate di recente"), hint: sort === 'updated' ? $t("in uso") : undefined, v: () => setSort('updated') },
+            { label: $t("Create di recente"), hint: sort === 'created' ? $t("in uso") : undefined, v: () => setSort('created') },
+            { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? $t("in uso") : undefined, v: () => setSort('title') },
+            { label: $t("Vista a griglia"), hint: view === 'grid' ? $t("in uso") : undefined, v: () => setView('grid') },
+            { label: $t("Vista a elenco"), hint: view === 'list' ? $t("in uso") : undefined, v: () => setView('list') },
+            { label: $t("Vista per data"), hint: view === 'cal' ? $t("in uso") : undefined, v: () => setView('cal') },
+          ];
+          const i = await choose($t("Ordine e vista"), opts.map(({ label, hint }) => ({ label, hint })));
+          if (i != null && i >= 0) opts[i].v();
+        }}><ArrowDownUp size={18} /></button>
         <div className="list-tools">
           <select className="select small" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={$t("Ordina")}>
             <option value="updated">{$t("Modificate di recente")}</option>
@@ -307,7 +325,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         );
       })()}
       {/* "Recenti": the notes worked on last, one tap away (Settings → Aspetto, can be hidden). */}
-      {!trash && !folder && !q.trim() && getRecentsOn() && (() => {
+      {/* Hidden when the list itself already starts with the last modified notes (same order, no filter): it only repeated them. */}
+      {!trash && !folder && !q.trim() && getRecentsOn() && !(sort === 'updated' && view !== 'cal' && kind === 'all' && !tag) && (() => {
         const rec = all.filter((n) => !n.deletedAt && !n.purged).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
         if (rec.length < 3) return null;
         return (

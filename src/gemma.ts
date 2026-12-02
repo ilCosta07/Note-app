@@ -55,7 +55,11 @@ export async function gemmaStatus(): Promise<GemmaStatus | null> {
   if (!gemmaOnDevice) return null;
   try { return await Gemma.status(); } catch { return null; }
 }
-export const gemmaDownload = (wifiOnly: boolean, description: string) => Gemma.download({ wifiOnly, description });
+export const gemmaDownload = (wifiOnly: boolean, description: string) => {
+  // When it is ready (downloaded and checked) a notice inside the app says so.
+  void import('./modelwatch').then((m) => m.watchModel('gemma', 'gemma'));
+  return Gemma.download({ wifiOnly, description });
+};
 export const gemmaRemove = () => Gemma.remove();
 /** Android: use only the processor (slower, works everywhere) or the GPU again. */
 export const gemmaUseCpu = (cpu: boolean) => android.load({ cpu });
@@ -65,6 +69,17 @@ export const gemmaUseCpu = (cpu: boolean) => android.load({ cpu });
 export const gemmaCancel = () => { const c = current; current = null; c?.stop(); return Gemma.cancel().catch(() => {}); };
 let current: { stop: () => void } | null = null;
 export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';
+/**
+ * Loads the model in the background when an AI panel opens (1.9.03): it takes several seconds on the tablet, and
+ * this way it happens while the question is being written instead of after "Chiedi" is pressed. Only on Android
+ * (the PC app loads it itself), only when it is downloaded, once.
+ */
+let warming: Promise<unknown> | null = null;
+export function warmGemma() {
+  if (warming || mock() || desk || Capacitor.getPlatform() !== 'android') return;
+  // Free again when done: the model is let go after a while without questions, and the next panel loads it again.
+  warming = gemmaStatus().then((st) => (st?.state === 'ready' && !st.loaded ? android.load() : null)).catch(() => {}).finally(() => { warming = null; });
+}
 
 let seq = 0;
 // One answer at a time: the engine on the device holds a single conversation, a second request
@@ -86,16 +101,22 @@ export type GemmaStage = { stage: 'loading' | 'reading' | 'writing' | 'cpu' | ''
 const setStage = (stage: GemmaStage['stage'], backend?: string) => dispatchEvent(new CustomEvent<GemmaStage>('gemma-stage', { detail: { stage, since: Date.now(), backend } }));
 /** No word at all after this long while reading on the GPU: it is taken as stuck and the processor is used. */
 const GPU_STUCK_MS = 120_000;
+/** No new word for this long after the answer began: it is over. */
+const QUIET_MS = 30_000;
 
 async function generateOne(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }, retried = false): Promise<string> {
   const id = `g${Date.now()}-${++seq}`;
   let acc = '';
   let stuck = 0, onGpu = false, stuckHit: () => void = () => {};
   const isStuck = new Promise<'stuck'>((res) => { stuckHit = () => res('stuck'); });
+  // Safety net: once words have come, a long silence means the engine finished without saying so; the
+  // answer is taken as it is (the plugin stops the engine and hands back the text so far).
+  let quiet = 0;
   const h = await Gemma.addListener('token', (e) => {
     if (e.id !== id) return;
     if (!acc) { clearTimeout(stuck); setStage('writing'); }
     acc += e.text; o.onText?.(acc);
+    clearTimeout(quiet); quiet = window.setTimeout(() => { stop(); void Gemma.cancel().catch(() => {}); }, QUIET_MS);
   });
   // Android tells when the model is being loaded and when it starts reading the request.
   const hs = android && !desk ? await android.addListener('stage', (e) => {
@@ -121,7 +142,7 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
     await android.load({ cpu: true });
     return await generateOne(o, true);
   } finally {
-    clearTimeout(stuck);
+    clearTimeout(stuck); clearTimeout(quiet);
     if (current === me) current = null;
     setStage('');
     void h.remove(); void hs?.remove();

@@ -3,6 +3,7 @@ import { Download, Trash2 } from 'lucide-react';
 import { gemmaDownload, gemmaOnDevice, gemmaOnPc, gemmaRemove, gemmaStatus, gemmaUseCpu, type GemmaStatus } from '../gemma';
 import { confirmAsk } from '../dialogs';
 import { Card } from './ui';
+import { getReadyNotice, setReadyNotice } from '../modelwatch';
 import { $t, decSep } from '../i18n';
 
 const gb = (b: number) => (b / 1e9).toFixed(1).replace('.', decSep());
@@ -10,8 +11,11 @@ const gb = (b: number) => (b / 1e9).toFixed(1).replace('.', decSep());
 /** Gemma on the device: download once (about 2.6 GB), then it works offline. */
 export default function AiCard() {
   const [st, setSt] = useState<GemmaStatus | null>(null);
-  const [wifi, setWifi] = useState(true);
+  // 1.9.03: the Wi-Fi choice is remembered.
+  const [wifi, setWifiState] = useState(() => { try { return localStorage.getItem('aiWifiOnly') !== '0'; } catch { return true; } });
+  const setWifi = (v: boolean) => { setWifiState(v); try { localStorage.setItem('aiWifiOnly', v ? '1' : '0'); } catch { /* ignore */ } };
   const [err, setErr] = useState('');
+  const [notice, setNotice] = useState(getReadyNotice);
   // The handwriting reader on the PC (and, by choice, on Android) is Gemma: tell it when Gemma is ready.
   const refresh = () => void gemmaStatus().then((x) => { setSt(x); void import('../textrec').then((m) => m.setGemmaOk(x?.state === 'ready')); });
   useEffect(refresh, []);
@@ -60,6 +64,10 @@ export default function AiCard() {
       ) : (
         <>
           {st.state === 'broken' && <p className="mp-error small">{$t("Il download non è riuscito o il file era danneggiato: riprova.")}</p>}
+          <label className="opt">
+            <span className="opt-l"><span>{$t("Avvisami quando è pronta")}</span><small>{$t("Finito il download e il controllo, un avviso nell’app con un breve tutorial")}</small></span>
+            <input type="checkbox" className="switch" checked={notice} onChange={(e) => { setNotice(e.target.checked); setReadyNotice(e.target.checked); }} />
+          </label>
           {!gemmaOnPc && <label className="opt">
             <span className="opt-l"><span>{$t("Scarica solo con il Wi-Fi")}</span></span>
             <input type="checkbox" className="switch" checked={wifi} onChange={(e) => setWifi(e.target.checked)} />

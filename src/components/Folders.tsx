@@ -58,6 +58,10 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
   const [f, setF] = useState<Folder>(folder);
   const file = useRef<HTMLInputElement>(null);
   const set = (p: Partial<Folder>) => { const n = { ...f, ...p }; setF(n); saveFolder(n); };
+  // A name left empty (or only spaces) goes back to the one it had when the sheet opened.
+  const firstName = useRef(f.name.trim() || $t("Cartella"));
+  const tidyName = () => { const t = f.name.trim().replace(/\s+/g, ' '); if (t !== f.name) set({ name: t || firstName.current }); };
+  const close = () => { tidyName(); onClose(); };
   const nb = isNotebook(f);
   const inside = subtree(f.id);
   const parents = orgs.folders.filter((x) => !inside.has(x.id));
@@ -72,12 +76,13 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     onDeleted();
   };
   return (
-    <div className="sheet-backdrop" onPointerDown={onClose}>
+    <div className="sheet-backdrop" onPointerDown={close}>
       <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
-        <div className="panel-head"><b>{nb ? $t("Quaderno") : $t("Cartella")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
+        <div className="panel-head"><b>{nb ? $t("Quaderno") : $t("Cartella")}</b><button className="icon small" onClick={close} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         <div className="folder-preview look"><FolderFace f={f} big /></div>
-        <input className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={$t("Nome")} />
+        <input className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={$t("Nome")}
+          onBlur={tidyName} />
         <div className="seg full" role="group" aria-label={$t("Tipo")}>
           <button className={nb ? 'on' : ''} onClick={() => set({ kind: 'notebook', cover: f.cover && f.cover !== 'plain' ? f.cover : f.cover ?? 'plain' })}>{$t("Quaderno")}</button>
           <button className={nb ? '' : 'on'} onClick={() => set({ kind: 'folder' })}>{$t("Cartella")}</button>

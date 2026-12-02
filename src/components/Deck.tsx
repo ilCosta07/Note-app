@@ -329,8 +329,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <li key={c.id} className={c.off ? 'deck-card off' : 'deck-card'}>
               <div className="dc-main" onClick={() => setEdit(c)}>
                 {c.kind === 'image' && <ImageCard card={{ ...c, mask: -1 }} shown={false} small />}
-                <div className="dc-front" dangerouslySetInnerHTML={{ __html: c.kind === 'cloze' ? rich(c.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '**$1**')) : rich(c.front) || (c.kind === 'image' ? '' : esc($t("(scritta a mano)"))) }} />
-                {c.kind === 'basic' && <div className="dc-back" dangerouslySetInnerHTML={{ __html: rich(c.back) || (c.backInk ? esc($t("(scritta a mano)")) : '') }} />}
+                <div className="dc-front" dangerouslySetInnerHTML={{ __html: c.kind === 'cloze' ? rich(c.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '**$1**')) : rich(c.front) || (c.kind === 'image' ? '' : `<i>${$t("scritta a mano")}</i>`) }} />
+                {c.kind === 'basic' && <div className="dc-back" dangerouslySetInnerHTML={{ __html: rich(c.back) || (c.backInk ? `<i>${$t("scritta a mano")}</i>` : '') }} />}
                 <div className="dc-meta">
                   {c.kind === 'cloze' && <span className="chip mini">{$t("{0} parole nascoste", [n])}</span>}
                   {c.kind === 'image' && <span className="chip mini">{$t("{0} parti coperte", [n])}</span>}
@@ -536,7 +536,9 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
     if (!q || !text.trim()) return;
     if (!ai) { setJudged({ score: -1, comment: '' }); return; }
     setChecking(true);
-    try { const r = await aiGrade(q.q, q.answer ?? '', text, currentLang()); setJudged(r); mark(r.score); } finally { setChecking(false); }
+    try { const r = await aiGrade(q.q, q.answer ?? '', text, currentLang()); setJudged(r); if (r.score >= 0) mark(r.score); }
+    catch { setJudged({ score: -1, comment: $t("L’IA non è riuscita a correggere: confronta tu con la risposta.") }); }
+    finally { setChecking(false); }
   };
   const self = (ok: boolean) => { setJudged({ score: ok ? 1 : 0, comment: '' }); mark(ok ? 1 : 0); };
   const nextQ = () => { setPicked(null); setText(''); setJudged(null); setI(i + 1); };

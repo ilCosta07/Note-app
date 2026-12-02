@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Highlighter, Italic, List, ListOrdered, Minus, Plus, RemoveFormatting, Strikethrough, Underline } from 'lucide-react';
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Heading, Highlighter, Italic, List, ListOrdered, Minus, Plus, RemoveFormatting, Strikethrough, Underline } from 'lucide-react';
 import type { TextBlock } from '../db';
 import { escapeHtml, FONTS, fontCss, getTextDefaults, sanitizeHtml, SIZES } from '../textfmt';
 import { $t } from '../i18n';
@@ -21,7 +21,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
   // Put the content in only when it changed from outside (not while typing: the cursor would jump).
   useLayoutEffect(() => {
     const d = el.current!;
-    if (document.activeElement !== d && d.innerHTML !== html) d.innerHTML = html;
+    if (document.activeElement !== d && d.innerHTML !== html) d.innerHTML = sanitizeHtml(html);
   }, [html]);
   useEffect(() => { if (autoFocus) el.current?.focus(); }, []);
   const blockRef = useRef(block);
@@ -39,10 +39,11 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
     save();
     force((x) => x + 1);
   };
+  const inHeading = () => { const n = getSelection()?.anchorNode; const e = n && (n.nodeType === 1 ? n as Element : n.parentElement); return !!e?.closest('h1, h2, h3') && el.current?.contains(e); };
   const state = (c: string) => { try { return document.queryCommandState(c); } catch { return false; } };
   const font = block.font ?? defs.font, size = block.size ?? defs.size;
   const step = (d: number) => { const i = SIZES.indexOf(size); const n = SIZES[Math.max(0, Math.min(SIZES.length - 1, (i < 0 ? SIZES.indexOf(16) : i) + d))]; onChange({ ...block, size: n }); };
-  const keep = (e: React.PointerEvent | React.MouseEvent) => e.preventDefault(); // buttons must not take the cursor away
+  const keep = (e: React.PointerEvent | React.MouseEvent) => { if ((e.target as Element).tagName !== 'SELECT') e.preventDefault(); }; // buttons must not take the cursor away
 
   return (
     <div className={focus ? 'block rich on' : 'block rich'}>
@@ -70,6 +71,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
             {MARKS.map((c) => <button key={c || 'none'} className={c ? 'fmt-sw' : 'fmt-sw none'} style={{ background: c || 'transparent' }} onClick={() => cmd('hiliteColor', c || 'transparent')} aria-label={c ? $t("Evidenzia {0}", [c]) : $t("Togli evidenziatura")} />)}
           </span>
           <i className="fmt-sep" />
+          <button className={inHeading() ? 'on' : ''} onClick={() => cmd('formatBlock', inHeading() ? 'div' : 'h2')} aria-label={$t("Titolo")} title={$t("Titolo (compare nell'indice della nota)")}><Heading size={17} /></button>
           <button onClick={() => cmd('justifyLeft')} aria-label={$t("Allinea a sinistra")} title={$t("A sinistra")}><AlignLeft size={17} /></button>
           <button onClick={() => cmd('justifyCenter')} aria-label={$t("Centra")} title={$t("Centrato")}><AlignCenter size={17} /></button>
           <button onClick={() => cmd('justifyRight')} aria-label={$t("Allinea a destra")} title={$t("A destra")}><AlignRight size={17} /></button>
@@ -83,7 +85,14 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
       <div ref={el} data-block-id={block.id} className="text-block rich-text" contentEditable suppressContentEditableWarning role="textbox" aria-multiline
         data-placeholder={$t("Scrivi qui…")} style={{ fontFamily: fontCss(font), fontSize: size }}
         onFocus={() => setFocus(true)}
-        onBlur={(e) => { if (!(e.relatedTarget as Element | null)?.closest?.('.fmt-bar')) setFocus(false); save(); }}
+        onBlur={(e) => {
+          save();
+          if ((e.relatedTarget as Element | null)?.closest?.('.fmt-bar')) return;
+          // Hide the bar only after the click that moved the focus has landed, so nothing shifts under it.
+          const hide = () => { removeEventListener('pointerup', hide, true); setTimeout(() => { const a = document.activeElement; if (a !== el.current && !a?.closest?.('.fmt-bar')) setFocus(false); }, 0); };
+          if (!document.hasFocus()) hide(); else addEventListener('pointerup', hide, true);
+          setTimeout(hide, 600);
+        }}
         onInput={save}
         onKeyUp={() => force((x) => x + 1)}
         onPaste={(e) => {

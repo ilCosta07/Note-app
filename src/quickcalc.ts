@@ -37,12 +37,11 @@ export function quickCalc(raw: string): Quick | null {
   return { a, op, b, equals: m[4] === '=', value };
 }
 
-/** A number as it is written by hand here: decimal comma, at most 4 decimals ("≈" when rounded). */
+/** A number as it is written by hand here: decimal comma, at most 4 decimals, no "≈". */
 export function formatResult(v: number, decimalSep = (0.5).toLocaleString().includes(',') ? ',' : '.'): string {
   const r = Math.round(v * 1e4) / 1e4;
-  const exact = Math.abs(r - v) < 1e-9;
-  const s = String(r).replace('.', decimalSep).replace('-', '−');
-  return (exact ? '' : '≈ ') + s;
+  // 1.9.03: written without "≈" (the exact form, a fraction or a root, is given when there is one).
+  return (Object.is(r, -0) ? '0' : String(r)).replace('.', decimalSep).replace('-', '−');
 }
 
 // ^2 / ^{2} only: ^{20} or ^25 are not squares.
@@ -79,6 +78,11 @@ export function resultPlain(lines?: string[], nums?: (string | null)[], numeric 
     const v = Number(nums[0]);
     // Very large or very small numbers would be written wrong (1e+21, ≈ 0): not written by hand.
     if (Math.abs(v) >= 1e12 || (v !== 0 && Math.abs(v) < 1e-4)) return null;
+    // Not exact with 4 decimals: the exact form when it is short (1/3, √2, 2√3), never "≈ …".
+    if (Math.abs(Math.round(v * 1e4) / 1e4 - v) > 1e-9 && !lines[0].startsWith('@')) {
+      const p = latexToPlain(lines[0]);
+      if (p && p.length <= 16 && !/≈/.test(p)) return p;
+    }
     return formatResult(v);
   }
   const parts = (lines ?? []).map((l) => (l.startsWith('@') ? (l.includes('|') ? l.split('|').slice(1).join('|') : null) : l)).filter((x): x is string => !!x)

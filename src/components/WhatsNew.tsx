@@ -15,6 +15,17 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.03: the fixes from the tests on the tablet.
+  '1.9.03': () => [
+    { icon: <Calculator size={20} />, title: $t("Calcoli più veloci e precisi"), text: $t("I calcoli con soli numeri si risolvono subito sul dispositivo. Riconosce il puntino della moltiplicazione, le potenze scritte in piccolo e le frazioni scritte una sopra l’altra (semplificate, con anche il numero). Niente più «circa»: se il risultato non è esatto resta una frazione, e un tocco la cambia in numero."), go: settings('funzioni') },
+    { icon: <CalendarClock size={20} />, title: $t("Orario come un calendario"), text: $t("L’orario delle lezioni è una settimana da toccare: tocca un’ora libera per aggiungere una lezione, trascinala per spostarla, tira il bordo per allungarla. Ogni materia ha il suo colore."), go: settings('orario') },
+    { icon: <PenLine size={20} />, title: $t("Zoom, laser e colori"), text: $t("Lo zoom diventa nitido anche mentre tieni le dita sullo schermo e, senza scorrimento libero, la pagina resta centrata da subito. Il laser può essere solo un puntino o avere una scia lunga quanto vuoi. I colori delle penne sono in gruppi chiari: soliti, recenti, tavolozza o ruota.") },
+    { icon: <Sparkles size={20} />, title: $t("Avviso quando l’IA è pronta"), text: $t("Quando un modello finisce di scaricarsi ed è stato controllato, un avviso nell’app ti dice che è pronto e ti mostra in breve come usarlo."), go: settings('ia') },
+    { icon: <BookOpen size={20} />, title: $t("Nota di benvenuto"), text: $t("Alla prima apertura c’è una nota di benvenuto con quattro pagine scritte a mano da provare (forme e calcoli prima e dopo, flashcard, nastro, registrazione) e una guida che spiega passo per passo le funzioni principali e in breve tutte le altre.") },
+    { icon: <ShieldCheck size={20} />, title: $t("Più stabile e più veloce"), text: $t("Tanti blocchi di codice in una nota non bloccano più l’app; la gomma è molto più veloce sulle pagine piene; le registrazioni lunghe salvano la copia di sicurezza senza riscrivere tutto ogni volta; l’IA si prepara mentre apri il pannello, così risponde prima. Interfaccia più calma: meno pulsanti in vista, niente testo tagliato in tabelle e checklist.") },
+    { icon: <ClipboardCheck size={20} />, title: $t("Tutorial più semplice"), text: $t("Primo avvio e tutorial funzionano sempre allo stesso modo: scegli e poi tocca Avanti. I pulsanti restano dentro la scheda e il portapenne parte girato nel verso giusto. Nella schermata iniziale il menu ⋮ e le Impostazioni hanno cambiato posto.") },
+    ...NEWS['1.9.02'](),
+  ],
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
   '1.9.03': () => [
     { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
@@ -42,7 +53,7 @@ const NEWS: Record<string, () => Item[]> = {
 function NEWS_19(): Item[] {
   return [
     { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note"), text: $t("Fai una domanda: risponde l’intelligenza artificiale sul dispositivo usando i tuoi appunti, i PDF e le lezioni, e ti porta alla pagina o al minuto da cui viene la risposta."), go: ask },
-    { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con 👍 o 👎. Le domande coprono tutti gli appunti.") },
+    { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con il pollice in su o in giù. Le domande coprono tutti gli appunti.") },
     { icon: <Sparkles size={20} />, title: $t("Riassumi, spiega, traduci"), text: $t("Seleziona con il lazo e tocca le scintille. Dal menu ⋮ della nota: riassunto della nota e quiz da tenere come flashcard.") },
     { icon: <AudioLines size={20} />, title: $t("Voce più chiara"), text: $t("Mentre registri il rumore di fondo viene attenuato; nel lettore lo stesso pulsante pulisce anche le registrazioni già fatte (l’originale resta). La trascrizione si corregge a mano e impara le tue parole."), go: settings('trascrizione') },
     { icon: <CalendarClock size={20} />, title: $t("Orario delle lezioni"), text: $t("All’ora della lezione la schermata iniziale ti propone gli appunti del giorno nella cartella giusta e il registratore."), go: settings('orario') },
