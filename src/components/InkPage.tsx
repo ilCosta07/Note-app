@@ -69,7 +69,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number;
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -1053,6 +1053,37 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     render();
   };
 
+  /** Draws again only a part of the page (page units) on the ink canvas, in one copy (no blink); false when the
+   *  whole page has to be drawn instead. */
+  const partBuf = useRef<HTMLCanvasElement | null>(null);
+  const renderPart = (strokes: Stroke[], box: [number, number, number, number]) => {
+    const reg = region.current, c = base.current;
+    if (!reg || !c || !strokes.length || !baseFor.current || c.width <= 1) return false;
+    const sc = props.current.scale, dpr = c.width / (reg.x1 - reg.x0);
+    const dx0 = Math.max(0, Math.floor((box[0] * sc - reg.x0) * dpr) - 2), dy0 = Math.max(0, Math.floor((box[1] * sc - reg.y0) * dpr) - 2);
+    const dx1 = Math.min(c.width, Math.ceil((box[2] * sc - reg.x0) * dpr) + 2), dy1 = Math.min(c.height, Math.ceil((box[3] * sc - reg.y0) * dpr) + 2);
+    const w = dx1 - dx0, h = dy1 - dy0;
+    if (w <= 0 || h <= 0) { baseFor.current = strokes; return true; }
+    if (w * h > c.width * c.height * 0.6) return false; // most of the page: the usual way is as quick
+    const buf = (partBuf.current ??= document.createElement('canvas'));
+    if (buf.width < w || buf.height < h) { buf.width = Math.max(buf.width, w); buf.height = Math.max(buf.height, h); }
+    const t = buf.getContext('2d')!;
+    t.setTransform(1, 0, 0, 1, 0, 0);
+    t.clearRect(0, 0, w, h);
+    t.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr - dx0, -reg.y0 * dpr - dy0);
+    const k = dpr * sc;
+    drawAll(t, strokes, props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
+    const out = c.getContext('2d', { desynchronized: true })!;
+    out.save();
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.beginPath(); out.rect(dx0, dy0, w, h); out.clip();
+    out.globalCompositeOperation = 'copy';
+    out.drawImage(buf, 0, 0, w, h, dx0, dy0, w, h);
+    out.restore();
+    baseFor.current = strokes;
+    return true;
+  };
+
   const eraseRaf = useRef(0);
   const eraseAt = (x: number, y: number) => {
     const a = active.current!;
@@ -1075,10 +1106,24 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       }
     }
     if (changed) {
+      // Where the page changed: around the eraser for cut lines, the whole box of a line that went away.
+      const kept = new Set(left);
+      const d = a.dirty ?? [Infinity, Infinity, -Infinity, -Infinity];
+      const grow = (b: readonly number[]) => { if (b[0] < d[0]) d[0] = b[0]; if (b[1] < d[1]) d[1] = b[1]; if (b[2] > d[2]) d[2] = b[2]; if (b[3] > d[3]) d[3] = b[3]; };
+      for (const s of a.strokes) {
+        if (kept.has(s)) continue;
+        if (a.split?.get(s) && !(s.group && groups.has(s.group))) { const m = r + s.size * 1.5 + 2; grow([x - m, y - m, x + m, y + m]); } else grow(strokeBox(s));
+      }
+      a.dirty = d;
       a.strokes = left;
-      // One redraw per frame, however many pointer events arrive.
+      // One redraw per frame, however many pointer events arrive, and only of the part that changed (1.9.03:
+      // redrawing and copying the whole page at every move made the eraser crawl on pages with many lines).
       cancelAnimationFrame(eraseRaf.current);
-      eraseRaf.current = requestAnimationFrame(() => { if (active.current === a) render(a.strokes); });
+      eraseRaf.current = requestAnimationFrame(() => {
+        if (active.current !== a) return;
+        const box = a.dirty; a.dirty = undefined;
+        if (!box || !renderPart(a.strokes, box)) render(a.strokes);
+      });
     }
     // Show the eraser outline.
     if (region.current && live.current) {
