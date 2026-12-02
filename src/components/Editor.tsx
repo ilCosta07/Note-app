@@ -714,12 +714,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   // A recording cut short by the app closing: it is put back in its note.
   if (!recoveredRef.current) {
     recoveredRef.current = true;
-    const d = takeDraft();
-    if (d) {
+    void takeDraft().then((d) => {
+      if (!d) return;
       const { note: nid, ...r } = d;
-      if (nid === note.id) queueMicrotask(() => addRec(r));
-      else db.notes.get(nid).then(async (n) => { if (!n) return; const o = await openNote(n); const first = o.blocks.find((b) => b.type === 'ink'); if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); } });
-    }
+      if (nid === note.id) addRec(r);
+      else void db.notes.get(nid).then(async (n) => { if (!n) return; const o = await openNote(n); const first = o.blocks.find((b) => b.type === 'ink'); if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); } });
+    });
   }
 
   const toTrash = async () => {
