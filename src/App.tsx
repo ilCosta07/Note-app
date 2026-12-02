@@ -142,9 +142,9 @@ export default function App() {
       if (ask && 'open' in ask) { go({ name: 'edit', id: ask.open }); return; }
       if (ask && 'study' in ask) {
         // The deck with the most cards due today (or the decks' list when there are none).
-        const { db } = await import('./db');
+        const { scanNotes } = await import('./db');
         const { deckOf, dueList } = await import('./study');
-        const decks = (await db.notes.toArray()).filter((x) => !x.deletedAt && !x.purged && deckOf(x)).map((x) => ({ x, k: dueList(deckOf(x)!).length })).sort((a, b) => b.k - a.k);
+        const decks = (await scanNotes((x) => !x.deletedAt && !x.purged && deckOf(x) ? x : null)).map((x) => ({ x, k: dueList(deckOf(x)!).length })).sort((a, b) => b.k - a.k);
         if (decks.length) go({ name: 'edit', id: decks[0].x.id });
         return;
       }

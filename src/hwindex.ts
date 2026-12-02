@@ -3,7 +3,7 @@
 // app catches up with pages written before (or on another device). The result is stored in page.hw,
 // which the search reads — and which syncs, so the PC can find handwriting recognised on the tablet.
 import { useEffect, useState } from 'react';
-import { db, normInk, openNote, saveNote, type InkBlock, type Note } from './db';
+import { db, normInk, openNote, saveNote, scanNotes, type InkBlock, type Note } from './db';
 import { hwAvailable, recognizeStrokes } from './textrec';
 
 export interface HwStatus { state: 'off' | 'idle' | 'working' | 'error'; done: number; left: number; msg?: string }
@@ -85,20 +85,16 @@ async function run() {
 /** At start-up: every note with handwriting not read yet goes in the queue. */
 export async function catchUpHw() {
   if (!hwAvailable()) return;
-  const all = await db.notes.toArray();
-  for (const n of all) {
-    if (n.deletedAt || n.purged || n.enc) continue;
-    const pending = n.blocks.some((b) => b.type === 'ink' && normInk(b as InkBlock).pages.some((p) => p.strokes.length && p.hwSig !== hwSig(p)));
-    if (pending) queue.add(n.id);
-  }
+  // One note at a time: at start-up the notes are never all in memory together.
+  const pending = await scanNotes((n) => !n.deletedAt && !n.purged && !n.enc && n.blocks.some((b) => b.type === 'ink' && normInk(b as InkBlock).pages.some((p) => p.strokes.length && p.hwSig !== hwSig(p))) && n.id);
+  for (const id of pending) queue.add(id);
   set({ left: queue.size });
   schedule(6000);
 }
 
 /** Settings → "Rileggi tutta la scrittura a mano": forget the old results and read everything again. */
 export async function rereadAllHw() {
-  const all = await db.notes.toArray();
-  for (const n of all) if (!n.deletedAt && !n.purged && !n.enc && n.blocks.some((b) => b.type === 'ink')) queue.add(n.id);
+  for (const id of await scanNotes((n) => !n.deletedAt && !n.purged && !n.enc && n.blocks.some((b) => b.type === 'ink') && n.id)) queue.add(id);
   // Clearing the fingerprints makes every page count as changed.
   for (const id of queue) {
     const raw = await db.notes.get(id);

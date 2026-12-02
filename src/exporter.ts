@@ -464,6 +464,37 @@ export async function shareFile(data: Uint8Array | Blob, title: string, ext: key
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+/** A big file (a backup with recordings: hundreds of MB) saved on Android without ever holding it whole as text:
+ *  written in pieces in Documenti/Note/Backup (or the app's own folder), then offered to "Condividi o salva".
+ *  Returns where it was saved; elsewhere (PC, browser) it is downloaded as usual. */
+export async function saveBigFile(blob: Blob, name: string): Promise<string> {
+  if (!Capacitor.isNativePlatform()) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return '';
+  }
+  const { Filesystem, Directory } = await import('@capacitor/filesystem');
+  const { Share } = await import('@capacitor/share');
+  const b64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res((r.result as string).split(',')[1] ?? ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+  // Pieces of a multiple of 3 bytes: each one is base64 on its own, without padding in the middle of the file.
+  const PIECE = 3 * 1024 * 1024;
+  const write = async (dir: typeof Directory[keyof typeof Directory], path: string) => {
+    await Filesystem.writeFile({ path, data: await b64(blob.slice(0, PIECE)), directory: dir, recursive: true });
+    for (let k = PIECE; k < blob.size; k += PIECE) await Filesystem.appendFile({ path, data: await b64(blob.slice(k, k + PIECE)), directory: dir });
+    return (await Filesystem.getUri({ path, directory: dir })).uri;
+  };
+  let uri: string, where: string;
+  try { uri = await write(Directory.Documents, `Note/Backup/${name}`); where = 'Documenti/Note/Backup'; }
+  catch { uri = await write(Directory.External, `Backup/${name}`); where = 'Android/data/it.ilcosta.note/files/Backup'; }
+  await Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });
+  return where;
+}
+
 /** Sheet pattern on a canvas (`scale` = pixels per page unit). */
 function drawPaperCanvas(ctx: CanvasRenderingContext2D, spec: PaperSpec, scale: number, W: number, H: number) {
   ctx.fillStyle = spec.bg;

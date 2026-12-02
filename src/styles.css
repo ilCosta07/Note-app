@@ -1792,3 +1792,15 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .note-menu { max-height: calc(100vh - 80px - env(safe-area-inset-top)); overflow-y: auto; }
 .sel-bar .sel-group { flex-direction: column; align-items: stretch; gap: 2px; min-width: 220px; }
 .sel-bar .sel-group button { width: auto; height: auto; display: flex; align-items: center; gap: 10px; padding: 9px 10px; justify-content: flex-start; font: inherit; font-size: 0.9rem; text-align: start; }
+/* "Chiedi alle tue note": sources, kind of answer */
+.ask-opts { display: flex; flex-direction: column; gap: 8px; }
+.ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ask-row > .muted { min-width: 4.5em; }
+.ask-hint { margin: -4px 0 0; }
+.ask-pick { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; }
+.ask-pick input[type=search] { font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.ask-list { display: flex; flex-direction: column; max-height: 32vh; overflow-y: auto; }
+.ask-note { display: flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; padding: 7px 4px; border-radius: 8px; cursor: pointer; }
+.ask-note:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.ask-box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 5px; }
+.ask-note.on .ask-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }

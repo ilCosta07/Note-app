@@ -11,7 +11,7 @@ import RichText from './RichText';
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
-import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
@@ -73,7 +73,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [find, setFind] = useState(false);
   useEffect(() => {
     if (pane === 'side') return;
-    const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); setFind(true); } };
+    const f = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'f') { e.preventDefault(); setFind(true); return; }
+      // Ctrl+Z / Ctrl+Y (Ctrl+Maiusc+Z) on the PC: undo and redo the handwriting. In a text field the
+      // keys keep undoing the typing, as usual.
+      if (k !== 'z' && k !== 'y') return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      gestureRun.current(k === 'y' || e.shiftKey ? 'redo' : 'undo');
+    };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   }, [pane]);
@@ -254,9 +265,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   };
   // Save when leaving the editor or when the app goes to the background.
   useEffect(() => {
-    const onHide = () => { if (document.hidden) void flush(); };
+    const onHide = () => { if (document.hidden) { void flush(); flushVersions(); } };
     // Closing the window (PC) or the page: saved at once, not 400 ms later.
-    const onLeave = () => void flush();
+    const onLeave = () => { void flush(); flushVersions(); };
     document.addEventListener('visibilitychange', onHide);
     addEventListener('pagehide', onLeave);
     addEventListener('beforeunload', onLeave);
@@ -502,7 +513,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
       pending.current = next;
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(flush, 400);
+      // A very long handwritten note takes long to save (it is copied whole): it is saved after a longer pause,
+      // so the copy does not stop the pen between one stroke and the next. Leaving or hiding the app saves at once.
+      let strokes = 0;
+      for (const b of next.blocks) if (b.type === 'ink') for (const pg of (b as InkBlockT).pages ?? []) strokes += pg.strokes.length;
+      timer.current = window.setTimeout(flush, Math.min(3000, 400 + strokes / 12));
       return next;
     });
   };
@@ -702,7 +717,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
                 else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
               <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
-              <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
+              <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', note: note.id } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>

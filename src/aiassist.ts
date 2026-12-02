@@ -3,7 +3,7 @@
 // note, page and minute they come from), and a quiz made from a note. Nothing leaves the device.
 import { askGemma } from './gemma';
 import type { InkBlock, Note } from './db';
-import { db, mindLines } from './db';
+import { mindLines, scanNotes } from './db';
 import { fmtTime } from './recorder';
 import { $t } from './i18n';
 
@@ -35,19 +35,23 @@ const STOP = new Set('il lo la i gli le un uno una di a da in con su per tra fra
 const terms = (q: string) => [...new Set(fold(q).split(/[^a-z0-9àèéìòù]+/).filter((w) => w.length > 2 && !STOP.has(w)))];
 
 /** Every piece of text the notes hold: typed text, handwriting read, PDF pages, recordings (by minute). */
-function pieces(n: Note): Omit<Source, 'n'>[] {
+function pieces(n: Note, over = 200): Omit<Source, 'n'>[] {
   const out: Omit<Source, 'n'>[] = [];
   const title = n.title || $t("Nota senza titolo");
   for (const b of n.blocks) {
-    if (b.type === 'text' && b.text.trim()) out.push({ note: n.id, title, text: b.text });
-    else if (b.type === 'checklist') { const t = b.items.map((i) => i.text).join('\n'); if (t.trim()) out.push({ note: n.id, title, text: t }); }
-    else if (b.type === 'mind') { const t = mindLines(b).map((l) => '  '.repeat(l.depth) + l.text).join('\n'); if (t.trim()) out.push({ note: n.id, title, text: t }); }
+    // Long texts are split (a little overlap), so the part that answers is found and fits.
+    // (over = 0: whole, for the text of a note.)
+    const step = over ? 1200 : Infinity;
+    const split = (t: string) => { for (let k = 0; k < t.length; k += step) out.push({ note: n.id, title, text: t.slice(k, k + step + over) }); };
+    if (b.type === 'text' && b.text.trim()) split(b.text);
+    else if (b.type === 'checklist') split(b.items.map((i) => i.text).join('\n'));
+    else if (b.type === 'mind') split(mindLines(b).map((l) => '  '.repeat(l.depth) + l.text).join('\n'));
     else if (b.type === 'ink') {
       const ink = b as InkBlock;
       (ink.pages ?? []).forEach((p, i) => {
         const t = [p.title, p.hw, p.text].filter(Boolean).join('\n');
         // Long PDF pages are split, so the part that answers is found.
-        for (let k = 0; k < t.length; k += 1200) out.push({ note: n.id, title, page: p.id, pageNo: i + 1, text: t.slice(k, k + 1400) });
+        for (let k = 0; k < t.length; k += step) out.push({ note: n.id, title, page: p.id, pageNo: i + 1, text: t.slice(k, k + step + over) });
       });
       for (const r of ink.audio ?? []) {
         const segs = r.transcript ?? [];
@@ -61,39 +65,126 @@ function pieces(n: Note): Omit<Source, 'n'>[] {
   return out.filter((x) => x.text.trim().length > 8);
 }
 
+/** Gemma holds 4096 tokens in all (on Android and on the PC): the notes it reads are what is left after the
+ *  instructions and the answer. About 3 characters per token, on the safe side (Italian is usually ~4). */
+const CTX_TOKENS = 4096;
+const budgetFor = (answerTokens: number) => Math.min(11000, (CTX_TOKENS - answerTokens - 350) * 3);
+
+export type AskStyle = 'breve' | 'precisa' | 'punti' | 'approfondita';
+export const ASK_STYLES: { id: AskStyle; label: string; hint: string }[] = [
+  { id: 'breve', label: $t("Breve"), hint: $t("Due o tre frasi") },
+  { id: 'precisa', label: $t("Precisa"), hint: $t("Solo l’essenziale, con le definizioni esatte degli appunti") },
+  { id: 'punti', label: $t("A punti"), hint: $t("Un elenco puntato, comodo da ripassare") },
+  { id: 'approfondita', label: $t("Approfondita"), hint: $t("Spiegata per bene, con gli esempi degli appunti; legge più materiale e ci mette di più") },
+];
+const STYLE: Record<AskStyle, { how: string; tokens: number; max: number }> = {
+  breve: { how: 'Rispondi in italiano in due o tre frasi al massimo.', tokens: 260, max: 6 },
+  precisa: { how: 'Rispondi in italiano in modo preciso ed essenziale: usa i termini e le definizioni esatte degli appunti, niente frasi di contorno.', tokens: 520, max: 8 },
+  punti: { how: 'Rispondi in italiano con un elenco puntato breve (una riga per punto), seguito da una frase finale di sintesi.', tokens: 600, max: 8 },
+  approfondita: { how: 'Rispondi in italiano in modo approfondito e ordinato: spiega il concetto passo per passo, collega le parti tra loro e riporta gli esempi presenti negli appunti.', tokens: 1000, max: 14 },
+};
+
+export interface AskOptions {
+  /** Only these notes (none = all the notes). */
+  notes?: string[];
+  style?: AskStyle;
+  /** When the notes are not enough, the AI may add what it knows, written apart and marked. */
+  general?: boolean;
+  /** What it is doing, for the panel (e.g. "Leggo le note: 1 di 3"). */
+  onStatus?: (s: string) => void;
+}
+
+/** Every piece of the notes allowed (all of them, or only the ones chosen), read one note at a time. */
+async function allPieces(only?: string[]) {
+  const ids = only?.length ? new Set(only) : null;
+  const per = await scanNotes((n) => !n.deletedAt && !n.purged && !n.secure && (!ids || ids.has(n.id)) && pieces(n));
+  return per.flat();
+}
+
 /** The pieces that best match the question (a simple score of the words it shares, rarer words count more). */
-export async function findSources(q: string, max = 6): Promise<Source[]> {
+export async function findSources(q: string, max = 6, only?: string[]): Promise<Source[]> {
+  return rank(q, await allPieces(only)).slice(0, max).map((p, i) => ({ ...p, n: i + 1 }));
+}
+function rank(q: string, ps: Omit<Source, 'n'>[]): Omit<Source, 'n'>[] {
   const ws = terms(q);
   if (!ws.length) return [];
-  const notes = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && !n.secure);
-  const all = notes.flatMap(pieces).map((p) => ({ p, f: fold(p.text + ' ' + p.title) }));
+  const all = ps.map((p) => ({ p, f: fold(p.text + ' ' + p.title) }));
   const df = new Map(ws.map((w) => [w, all.filter((x) => x.f.includes(w)).length]));
-  const scored = all.map(({ p, f }) => {
+  return all.map(({ p, f }) => {
     let s = 0;
     for (const w of ws) { const c = f.split(w).length - 1; if (c) s += (1 + Math.log(c)) * Math.log(1 + all.length / (df.get(w) || 1)); }
     return { p, s: s / Math.sqrt(1 + f.length / 600) };
-  }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-  return scored.slice(0, max).map((x, i) => ({ ...x.p, n: i + 1 }));
+  }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.p);
 }
 
 export const sourceLabel = (s: Source) => s.rec ? `${s.title} · ${fmtTime(s.rec.t)}` : s.pageNo ? `${s.title} · ${$t("pag. {0}", [s.pageNo])}` : s.title;
+const block = (s: Source) => `[${s.n}] (${sourceLabel(s)})\n${s.text.trim()}\n\n`;
+
+/** The material for a question: with notes chosen and little text, all of it in order (any question works,
+ *  even "riassumi"); otherwise the best pieces first. `room` is how much fits. */
+export async function pickMaterial(q: string, o: AskOptions, room: number, max: number): Promise<Source[]> {
+  const ps = await allPieces(o.notes);
+  const total = ps.reduce((a, p) => a + p.text.length + 60, 0);
+  let chosen: Omit<Source, 'n'>[];
+  if (o.notes?.length && total <= room) chosen = ps;
+  else {
+    chosen = rank(q, ps).slice(0, max);
+    // Chosen notes but no word of the question in them ("di cosa parla?"): their text from the start.
+    if (!chosen.length && o.notes?.length) chosen = ps;
+  }
+  return chosen.map((p, i) => ({ ...p, n: i + 1 }));
+}
 
 /** The question answered with what the notes say, citing them as [1], [2]… */
-export async function askNotes(q: string, onText?: (t: string) => void): Promise<{ answer: string; sources: Source[] }> {
-  const sources = await findSources(q);
-  if (!sources.length) return { answer: '', sources };
-  let ctx = '', used: Source[] = [];
-  for (const s of sources) { const piece = `[${s.n}] (${sourceLabel(s)})\n${s.text.trim()}\n\n`; if (ctx.length + piece.length > MAX_IN) break; ctx += piece; used = [...used, s]; }
+export async function askNotes(q: string, onText?: (t: string) => void, o: AskOptions = {}): Promise<{ answer: string; sources: Source[] }> {
+  const st = STYLE[o.style ?? 'breve'];
+  const room = budgetFor(st.tokens);
+  const deep = o.style === 'approfondita';
+  // The deep answer reads up to three times as much: first what is useful is taken from each part, then answered.
+  const sources = await pickMaterial(q, o, deep ? room * 3 : room, deep ? st.max * 2 : st.max);
+  const general = !!o.general;
+  if (!sources.length && !general) return { answer: '', sources };
+  let used: Source[] = [], ctx = '', extracted = false;
+  for (const s of sources) { const piece = block(s); if (ctx.length + piece.length > room) break; ctx += piece; used = [...used, s]; }
+  if (deep && used.length < sources.length) {
+    const parts: { text: string; srcs: Source[] }[] = [];
+    let cur = { text: '', srcs: [] as Source[] };
+    for (const s of sources) {
+      const piece = block(s);
+      if (cur.text && cur.text.length + piece.length > room) { parts.push(cur); cur = { text: '', srcs: [] }; }
+      cur.text += piece.length > room ? piece.slice(0, room) : piece; cur.srcs.push(s);
+    }
+    if (cur.text) parts.push(cur);
+    const read = parts.slice(0, 3);
+    const notesOut: string[] = [];
+    for (const [i, { text: part }] of read.entries()) {
+      o.onStatus?.($t("Leggo le note: {0} di {1}", [i + 1, read.length]));
+      const x = await askGemma({
+        system: SYS,
+        prompt: `Appunti:\n\n${part}Domanda: ${q}\n\nRiporta in italiano, in forma di elenco, solo le informazioni di questi appunti utili per rispondere alla domanda, ognuna con il numero dell'appunto tra parentesi quadre, per esempio [2]. Se non c'è niente di utile scrivi solo: niente.`,
+        temperature: 0.1, maxTokens: 450,
+      });
+      if (!/^\s*niente\.?\s*$/i.test(x)) notesOut.push(x.trim());
+    }
+    o.onStatus?.('');
+    ctx = notesOut.length ? notesOut.join('\n') + '\n\n' : '';
+    used = read.flatMap((x) => x.srcs);
+    extracted = true;
+  }
+  const rules = general
+    ? " Usa prima di tutto gli appunti forniti e dopo ogni informazione presa da lì indica tra parentesi quadre il numero dell'appunto, per esempio [2]. Se negli appunti manca qualcosa di utile puoi aggiungerlo da quello che sai, ma solo alla fine, in un paragrafo a parte che inizia con «Fuori dagli appunti:», senza numeri tra parentesi."
+    : " Usa solo gli appunti forniti. Dopo ogni informazione indica tra parentesi quadre il numero dell'appunto da cui viene, per esempio [2]. Se negli appunti la risposta non c'è, dillo.";
   const answer = await askGemma({
-    system: SYS + " Usa solo gli appunti forniti. Dopo ogni informazione indica tra parentesi quadre il numero dell'appunto da cui viene, per esempio [2]. Se negli appunti la risposta non c'è, dillo.",
-    prompt: `Appunti:\n\n${ctx}Domanda: ${q}\n\nRispondi in italiano, in poche frasi.`, temperature: 0.2, maxTokens: 700, onText,
+    system: SYS + rules,
+    prompt: `${ctx.trim() ? `${extracted ? 'Informazioni prese dagli appunti' : 'Appunti'}:\n\n${ctx}` : 'Negli appunti non c\'è niente su questo.\n\n'}Domanda: ${q}\n\n${st.how}`,
+    temperature: 0.2, maxTokens: st.tokens, onText,
   });
   return { answer, sources: used };
 }
 
 // ---- quiz from a note ----
 /** All the text of a note (typed, handwriting read, PDF, recordings), for a quiz or a summary. */
-export const noteText = (n: Note) => pieces(n).map((p) => p.text).join('\n\n');
+export const noteText = (n: Note) => pieces(n, 0).map((p) => p.text).join('\n\n');
 
 /** Questions and answers from a text: "D: … / R: …" pairs read from Gemma's answer. */
 export async function quizFrom(text: string, count = 6, onText?: (t: string) => void): Promise<{ front: string; back: string }[]> {

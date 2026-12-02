@@ -184,10 +184,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     cancelPdf.current = () => { stop(); off.width = 0; off.height = 0; };
   };
   const renderBuf = useRef<HTMLCanvasElement | null>(null);
+  /** The strokes the sharp canvas shows now (to know if it can stand in for them). */
+  const baseFor = useRef<Stroke[] | null>(null);
   /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
   const freeCanvases = (all = false) => {
     for (const c of [base.current, live.current, pdf.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
     liveUsed.current = false;
+    baseFor.current = null;
     if (pdf.current) pdf.current.style.visibility = 'hidden';
   };
   useEffect(() => () => {
@@ -202,7 +205,16 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current;
     if (!reg || !base.current) return;
     // A page with nothing written on it (most slides) needs no ink canvas at all.
+    const fresh = baseFor.current === null;
+    baseFor.current = null;
     if (!strokes.length) { if (base.current.width > 0) { base.current.width = 0; base.current.height = 0; base.current.style.width = '0px'; } return; }
+    // A page that shows nothing yet (it is scrolling in) is drawn straight on its canvas: there is nothing that
+    // could blink, and the copy from the hidden canvas was the slowest step of every page that scrolls in.
+    if (fresh && !liveUsed.current) {
+      drawAll(place(base.current, reg), strokes, props.current.auto, props.current.layers, view());
+      baseFor.current = strokes;
+      return;
+    }
     // Drawn on a hidden canvas first, then copied over in one go: the screen never shows the page cleared
     // but not yet redrawn (with low-latency canvases that showed as writing that blinked).
     const buf = (renderBuf.current ??= document.createElement('canvas'));
@@ -216,6 +228,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     out.globalCompositeOperation = 'copy';
     out.drawImage(buf, 0, 0);
     out.globalCompositeOperation = 'source-over';
+    baseFor.current = strokes;
     // The hidden copy stays only on the page being written on (it is as big as the page).
     if (!liveUsed.current) { buf.width = 0; buf.height = 0; }
   };
@@ -255,8 +268,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
     c.width = w; c.height = h;
     const ctx = c.getContext('2d')!;
-    ctx.setTransform(k, 0, 0, k, 0, 0);
-    drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
+    const b = base.current, reg = region.current, sc = props.current.scale;
+    if (b && b.width > 0 && baseFor.current === page.strokes && !(play.replay && play.rec) && reg && reg.x0 <= 0 && reg.y0 <= 0 && reg.x1 >= width * sc - 1 && reg.y1 >= height * sc - 1) {
+      // The whole page is already drawn sharp: the blurry copy is that picture made smaller (one copy instead of
+      // drawing every stroke again, which doubled the work for each page that scrolls in).
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const dpr = b.width / (reg.x1 - reg.x0);
+      ctx.drawImage(b, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
+    } else {
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
+    }
     const pc = loPdf.current;
     if (pc && page.bg) {
       lo.current.cancel?.();
@@ -404,6 +427,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const ctx = b.getContext('2d')!;
         ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
         drawAll(ctx, n.slice(a.length), props.current.auto, props.current.layers, view());
+        if (baseFor.current === a) baseFor.current = n;
       } else render();
       return;
     }
