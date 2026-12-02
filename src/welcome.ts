@@ -139,7 +139,7 @@ function inkPages(): Block {
 }
 
 // ---------- the guide, with the text blocks ----------
-const title = (emoji: string, text: string, color: string): Block => ({ id: uid(), type: 'text', size: 21, text: `${emoji} ${text}`, html: `<div><b><span style="color: ${color}">${emoji} ${esc(text)}</span></b></div>` });
+const title = (emoji: string, text: string, color: string): Block => ({ id: uid(), type: 'text', size: 24, text: `${emoji} ${text}`, html: `<div><b><span style="color: ${color}">${emoji} ${esc(text)}</span></b></div>` });
 const para = (text: string): Block => ({ id: uid(), type: 'text', text, html: `<div>${esc(text)}</div>` });
 /** A coloured box with a tip ("Lo sapevi?"). */
 const tip = (head: string, text: string, bg: string): Block => ({ id: uid(), type: 'text', text: `${head} ${text}`, html: `<div style="background-color: ${bg}"><b>${esc(head)}</b> ${esc(text)}</div>` });
@@ -155,16 +155,15 @@ function map(): Block {
   const nodes: MindNode[] = [];
   const add = (text: string, parent: string | null, color?: string) => { const id = uid(); nodes.push({ id, text, parent, color }); return id; };
   const root = add($t("Note"), null);
-  const groups: [string, string][] = [
-    [$t("Scrivere a mano"), C.blue],
-    [$t("Studiare"), C.green],
-    [$t("IA sul dispositivo"), C.purple],
-    [$t("Organizzare"), C.orange],
-    [$t("File"), C.teal],
-    [$t("Personalizzare"), C.red],
+  const groups: [string, string, string[]][] = [
+    [$t("Scrivere a mano"), C.blue, [$t("Portapenne"), $t("Gomma, lazo, forme"), $t("Righello e goniometro"), $t("Riscrivi in bella")]],
+    [$t("Studiare"), C.green, [$t("Flashcard e ripasso"), $t("Quiz"), $t("Timer di studio"), $t("Orario delle lezioni")]],
+    [$t("IA sul dispositivo"), C.purple, [$t("Calcoli passo per passo"), $t("Chiedi alle tue note"), $t("Riassunti"), $t("Trascrizione delle lezioni")]],
+    [$t("Organizzare"), C.orange, [$t("Cartelle e quaderni"), $t("Etichette e colori"), $t("Ricerca anche nella scrittura"), $t("Note per data")]],
+    [$t("File"), C.teal, [$t("PDF, Word, e-book"), $t("Esporta e condividi"), $t("Backup")]],
+    [$t("Personalizzare"), C.red, [$t("Tema e colori"), $t("Barra strumenti"), $t("Gesti"), $t("Lingua")]],
   ];
-  // Two levels only (centre + the six areas): it reads at a glance, also on a phone; the details are in the sections below.
-  for (const [g, col] of groups) add(g, root, col);
+  for (const [g, col, kids] of groups) { const id = add(g, root, col); kids.forEach((k) => add(k, id, col)); }
   return { id: uid(), type: 'mind', nodes };
 }
 
@@ -176,7 +175,7 @@ export function welcomeNote(): Note {
     para($t("Sopra ci sono due pagine scritte a mano: sono vere, puoi scriverci, cancellare e spostare tutto. Qui sotto trovi la guida rapida: cosa sa fare l’app e dove sistemarla come piace a te. È una nota come le altre: cambiala o buttala nel cestino quando vuoi.")),
     tip('💡', $t("Tutto si può spegnere: ogni funzione ha il suo interruttore in Impostazioni → Funzioni, e quello che l’app corregge da sola nella scrittura si riporta sempre com’era con “Torna com’era”."), '#e8f5ef'),
     title('🗺️', $t("Tutto in una mappa"), C.blue),
-    para($t("Le sei aree dell’app con le cose principali di ognuna; più sotto sono spiegate una per una. Tocca un’idea per aggiungerne altre: anche questa mappa è tua.")),
+    para($t("Le sei aree dell’app con le cose principali di ognuna. Tocca un ramo per aprirlo o chiuderlo; più sotto sono spiegate una per una.")),
     map(),
     title('🚀', $t("Il primo quaderno in tre passi"), C.orange),
     steps([
@@ -252,7 +251,7 @@ export function welcomeNote(): Note {
     ] },
     tip('📚', $t("Buono studio! Se qualcosa non ti è chiaro, in Impostazioni → Aiuto c’è la guida completa con la ricerca."), '#e8f5ef'),
   ];
-  return { id: uid(), title: $t("Benvenuto in Note"), blocks, tags: [], color: 'none', pinned: true, createdAt: now, updatedAt: now, deletedAt: null, dirty: 1 } as unknown as Note;
+  return { id: uid(), title: $t("Benvenuto in Note"), blocks, tags: [], color: 'green', pinned: true, createdAt: now, updatedAt: now, deletedAt: null, dirty: 1 } as unknown as Note;
 }
 
 /** Only once, on the very first launch of the app. */
