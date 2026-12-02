@@ -613,6 +613,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const blocks = note.blocks.filter((_, j) => j !== i);
     update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
   };
+  // By id on the latest note: right even for a block that was not drawn again (code blocks, tables).
+  const setBlockById = (b: Block) => update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
+  const removeById = (id: string) => update((n) => {
+    const blocks = n.blocks.filter((x) => x.id !== id);
+    return { blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] };
+  });
   const addBlock = (b: Block) => { setJustAdded(b.id); update({ blocks: [...note.blocks, b] }); };
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
@@ -853,7 +859,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ) : b.type === 'table' ? (
             <TableEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'code' ? (
-            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={setBlockById} onRemove={() => removeById(b.id)} />
           ) : b.type === 'web' ? (
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
           ) : b.type === 'cards' ? (
