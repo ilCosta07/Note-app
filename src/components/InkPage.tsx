@@ -837,6 +837,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => removeEventListener('ink-pinch', cancel);
   }, []);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // The pen always wins over a finger: a palm (or finger) that touched first, with "the finger writes" on,
+    // does not block the pen; what the palm was doing is dropped, nothing of it stays on the page.
+    if (active.current && e.pointerType === 'pen' && byTouch.current) {
+      const a = active.current;
+      if (a.hold) clearInterval(a.hold);
+      cancelAnimationFrame(eraseRaf.current);
+      try { sheet.current?.releasePointerCapture(a.id); } catch { /* ignore */ }
+      active.current = null;
+      clearLive();
+      if (a.mode === 'erase') render();
+    }
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     if (spot) setSpot(null);
     if (tableSpot) setTableSpotState(null);
