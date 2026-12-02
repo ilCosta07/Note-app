@@ -1564,7 +1564,7 @@ b.cz { color: var(--accent); }
 .ol-ic { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .ol-ic.mark { background: color-mix(in srgb, #e0a03a 20%, transparent); color: #a8701c; }
 /* Notes by date */
-.nbd { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; padding: 0 16px 90px; align-items: start; }
+.nbd { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; padding: 18px 16px 90px; align-items: start; }
 @media (max-width: 720px) { .nbd { grid-template-columns: 1fr; } }
 .nbd-cal { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); position: sticky; top: 8px; }
 .nbd-head { display: flex; align-items: center; justify-content: space-between; text-transform: capitalize; }
@@ -1811,3 +1811,40 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ask-box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 5px; }
 .ask-note.on .ask-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .math-spot.res-chip { height: 30px; padding: 0 10px; font-size: 14px; }
+
+/* 1.9.03: the timetable as a week calendar (Settings → Orario delle lezioni). */
+.ttw-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.ttw-bar .btn { margin-left: auto; }
+.ttw-we { display: inline-flex; align-items: center; font-size: 0.9rem; }
+.ttw { --gut: 44px; border: 1px solid var(--border); border-radius: 12px; overflow: auto; max-height: 62vh; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ttw-head { display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+.ttw-head span { text-align: center; padding: 6px 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.ttw-body { position: relative; display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); }
+.ttw-hours { position: relative; }
+.ttw-hours span { position: absolute; right: 6px; transform: translateY(-50%); font-size: 0.7rem; color: var(--muted); }
+.ttw-hours span:first-child { transform: none; }
+.ttw-col { position: relative; border-left: 1px solid var(--border); cursor: copy; }
+.ttw-line { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); pointer-events: none; }
+.ttw-ev { position: absolute; left: 2px; right: 2px; border-radius: 8px; color: #fff; padding: 3px 6px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 1px; cursor: grab; touch-action: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); z-index: 1; }
+.ttw-ev.dragging { opacity: 0.85; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); z-index: 3; cursor: grabbing; }
+.ttw-ev b { font-size: 0.8rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ttw-ev small { font-size: 0.7rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttw-size { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
+.ttw-size::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: rgb(255 255 255 / 0.7); }
+.ttw-list { margin-top: 10px; }
+.ttw-list summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 0; }
+.ttw-sheet-back { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / 0.35); display: grid; place-items: center; padding: 16px; }
+.ttw-sheet { width: min(400px, 100%); box-sizing: border-box; background: var(--surface); color: var(--text); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.35); }
+.ttw-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.ttw-sheet input, .ttw-sheet select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); min-width: 0; box-sizing: border-box; width: 100%; }
+.ttw-subject { font-size: 1.1rem !important; font-weight: 600; }
+.ttw-days { display: flex; gap: 4px; flex-wrap: wrap; }
+.ttw-days button { flex: 1; min-width: 40px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 0; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ttw-days button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text, #fff); }
+.ttw-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ttw-time label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--muted); }
+.ttw-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.ttw-colors button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.ttw-colors button.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
+.ttw-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ttw-actions .text-btn { display: inline-flex; align-items: center; gap: 4px; }
