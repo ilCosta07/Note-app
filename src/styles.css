@@ -1766,3 +1766,29 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .gen-votes .on { color: #2e7d32; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- riordino 1.9.02: struttura di impostazioni e menu (l'aspetto lo decide la grafica) ---- */
+.set-adv { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.set-adv-head { display: flex; align-items: center; gap: 6px; align-self: flex-start; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; }
+.set-adv-head small { color: var(--muted); font-weight: 400; }
+.set-adv-head svg { transform: rotate(-90deg); transition: transform .15s; }
+.set-adv.open .set-adv-head svg { transform: none; }
+.set-adv-body { display: flex; flex-direction: column; gap: 14px; }
+.settings > .set-hint { margin: 0 4px 4px; }
+.settings > .set-group:first-of-type { margin-top: 4px; }
+.fab-menu.top-menu { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 56px); right: 12px; bottom: auto; left: auto; }
+.ask-ai { display: flex; align-items: center; gap: 10px; margin: 8px 12px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.ask-ai span { display: flex; flex-direction: column; min-width: 0; }
+.ask-ai small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-ai svg { color: var(--accent); flex: none; }
+.note-menu-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px 4px 8px; }
+.note-menu .note-menu-quick button { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 4px; font-size: 0.78rem; text-align: center; border: 1px solid var(--border); border-radius: 12px; }
+.note-menu-group { margin: 8px 12px 2px; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.note-menu .note-menu-trash { margin-top: 6px; border-top: 1px solid var(--border); }
+.export-more { display: flex; flex-direction: column; gap: 8px; }
+.export-more summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 2px; }
+.export-more[open] { display: flex; }
+.export-more > .btn { margin-top: 6px; }
+.note-menu { max-height: calc(100vh - 80px - env(safe-area-inset-top)); overflow-y: auto; }
+.sel-bar .sel-group { flex-direction: column; align-items: stretch; gap: 2px; min-width: 220px; }
+.sel-bar .sel-group button { width: auto; height: auto; display: flex; align-items: center; gap: 10px; padding: 9px 10px; justify-content: flex-start; font: inherit; font-size: 0.9rem; text-align: start; }

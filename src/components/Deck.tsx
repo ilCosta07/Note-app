@@ -359,7 +359,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <div className="opts">
               <button className="dlg-choice" onClick={() => void startQuiz(false)}><b><ListChecks size={16} /> {$t("Dalle carte")}</b><span>{$t("Domande a scelta multipla con le risposte delle tue carte. Subito, senza IA.")}</span></button>
               {ai && <button className="dlg-choice" onClick={() => void startQuiz(true)}><b><Sparkles size={16} /> {$t("Con l’IA")}</b><span>{$t("Domande nuove a scelta multipla e a risposta aperta, corrette con una spiegazione.")}</span></button>}
-              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni → Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
+              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni → Funzioni → Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
             </div>
           </div>
         </div>

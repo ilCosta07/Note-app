@@ -181,7 +181,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   }, [curSeg]);
   const startText = async () => {
     if (!live) return;
-    if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
+    if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Funzioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
     // The clearer voice, when chosen, is also easier to transcribe.
     const f = live.useClean && live.clean ? live.clean : live.file;
     const b = await getFile(f);
@@ -189,7 +189,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   };
   const makeSummary = async () => {
     if (!live || !segs) return;
-    if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale.")); return; }
+    if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale.")); return; }
     const recId = live.id;
     setSum({ id: recId, p: 0 });
     try {
@@ -201,7 +201,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
     finally { setSum(null); }
   };
   // Correcting the text by hand: tap a sentence to fix it. The words corrected are remembered as the model's
-  // vocabulary (Impostazioni → Trascrizione → Parole difficili), so the next transcriptions get them right.
+  // vocabulary (Impostazioni → Funzioni → Trascrizione → Parole difficili), so the next transcriptions get them right.
   const [fixing, setFixing] = useState(false);
   const fixSeg = async (i: number) => {
     if (!live || !segs || !onUpdate) return;

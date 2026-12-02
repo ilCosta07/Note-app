@@ -23,7 +23,7 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
         <p className="muted small">{w.source === 'audio' ? $t("Dalla registrazione: è la parola detta in quel momento.") : $t("Suggerita dall’intelligenza artificiale, dal resto della frase.")}</p>
         <div className="row">
           {onFix ? <button className="btn primary" onClick={onFix}><Check size={15} /> {$t("Correggi")}</button>
-            : <span className="muted small">{$t("Per correggerla in bella crea il tuo carattere (Impostazioni → Il mio carattere).")}</span>}
+            : <span className="muted small">{$t("Per correggerla in bella crea il tuo carattere (Impostazioni → Funzioni → Il mio carattere).")}</span>}
           <button className="btn" onClick={onDelete}>{$t("Ignora")}</button>
           <button className="btn" onClick={onClose} aria-label={$t("Chiudi")}><X size={15} /></button>
         </div>

@@ -51,7 +51,7 @@ export async function recognizeStrokes(strokes: Stroke[], lang = hwLang()): Prom
 }
 /** Every reading of each line of writing, best first. */
 export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promise<string[][]> {
-  if (!hwAvailable()) throw new Error($t("Per leggere la scrittura a mano scarica l’intelligenza artificiale: Impostazioni → Intelligenza artificiale."));
+  if (!hwAvailable()) throw new Error($t("Per leggere la scrittura a mano scarica l’intelligenza artificiale: Impostazioni → Funzioni → Intelligenza artificiale."));
   if (hwMock) return Promise.all(groupLines(strokes).map(async (l) => (await hwMock(l.length)).split('||')));
   if (getHwEngine() === 'gemma') return gemmaLines(strokes);
   const out: string[][] = [];

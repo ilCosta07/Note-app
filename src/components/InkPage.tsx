@@ -1572,7 +1572,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             toast($t("Leggo la selezione…"));
             let text = '';
             try { text = await selectionText(sel); } catch { /* none */ }
-            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Scrittura intelligente).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
+            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Funzioni).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
             dispatchEvent(new CustomEvent('ai-assist', { detail: { mode, text, note: linkRef.current?.note } }));
           }}
           onText={async () => {
@@ -1597,12 +1597,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           } : undefined}
           onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
-            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
+            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Funzioni → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
             toast($t("Riscrivo in bella…"));
             try {
               const r = await rewriteNeatly(sel.strokes);
               if (r.done) showTidy(r.strokes, $t("Riscritto in bella"));
-              if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
+              if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Funzioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}
           onOrder={(to) => {
