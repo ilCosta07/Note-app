@@ -1804,3 +1804,4 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ask-note:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .ask-box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 5px; }
 .ask-note.on .ask-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.math-spot.res-chip { height: 30px; padding: 0 10px; font-size: 14px; }
