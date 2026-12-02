@@ -19,9 +19,13 @@ Guardate le schermate su telefono (412×915), tablet (1280×800) e PC (1366×768
 
 Prove: `verifica/1.9.03/calm.cjs` (24 controlli su telefono e PC), più `ui.cjs` e `welcome.cjs` della 1.9.03: tutto OK, nessun errore in console.
 
-## Da decidere con te (non toccato)
+## Punti rimasti aperti dopo il primo giro: come sono stati chiusi
 
-1. **Barra strumenti a mano sul telefono**: 9 icone in alto più il portapenne in basso. Proposta: tenere in alto solo mano/penna, annulla, gomma, lazo, forme e ⋯, e spostare immagine e microfono nel ⋯ (o nel portapenne).
-2. **Schede della home sul telefono**: con anteprime alte 160 px si vedono 4 note per schermata. Proposta: anteprime più basse (120 px) o una vista «compatta» con 6–8 note.
-3. **Titoli colorati del benvenuto**: sei colori diversi (arcobaleno). Proposta: un solo colore d’accento per i titoli e il colore solo sulle emoji.
-4. **Pagine a mano sul telefono**: un A4 rimpicciolito rende piccolo il testo dei post-it (anche nel benvenuto). Proposta: sul telefono aprire le pagine adattate alla larghezza con un primo zoom comodo.
+1. **Barra strumenti a mano sul telefono**: provata anche a 360 px di larghezza, tutte le icone stanno sulla riga senza scorrere di lato. Resta com'è: microfono e immagine sono funzioni principali e la barra si personalizza già in Impostazioni → Strumenti e forme.
+2. **Schede della home sul telefono**: anteprime più basse (128 px invece di 160), si vedono più note per schermata. Nessuna vista nuova.
+3. **Titoli del benvenuto**: niente più emoji; i titoli sono nel carattere scritto a mano, con il colore della loro area (lo stesso della mappa).
+4. **Pagine a mano sul telefono**: la pagina A4 si adatta alla larghezza dello schermo e si ingrandisce con due dita; nel benvenuto tutto quello che dicono i post-it è ripetuto, a grandezza normale, nella guida sotto le pagine.
+
+Nessuna nuova modalità aggiunta.
+
+Prova in più: `verifica/1.9.03/narrow.cjs` (360 e 412 px: home e nota a mano senza scorrimento di lato, nessun errore).

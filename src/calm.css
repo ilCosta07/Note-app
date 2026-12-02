@@ -42,3 +42,6 @@ textarea.check-text { resize: none; overflow: hidden; font: inherit; color: inhe
 button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.86rem; padding: 0 8px; }
 .mind-block { display: flex; flex-direction: column; border: 0; box-shadow: 0 1px 2px var(--shadow); }
 .mind-block .mind-tools { order: 2; border-bottom: 0; border-top: 1px solid var(--border); margin: 6px 0 0; padding: 6px 0 0; }
+
+/* telefono: anteprime delle schede un po' più basse, si vedono più note per schermata */
+@media (max-width: 600px) { .card .np { height: 128px; } }
