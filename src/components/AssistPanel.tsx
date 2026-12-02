@@ -67,7 +67,7 @@ export default function AssistPanel() {
     if (d.mode !== 'riassunto' && d.mode !== 'spiega' && d.mode !== 'traduci') return;
     const id = ++runId.current;
     setBusy(true); setOut('');
-    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t); }
+    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t.trim() || $t("L’IA non ha scritto niente: riprova.")); }
     catch (e) { if (runId.current === id) setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };

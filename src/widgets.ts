@@ -32,7 +32,7 @@ export async function pushWidgets() {
   const data = {
     recentTitle: $t("Note recenti"), recentEmpty: $t("Ancora nessuna nota"), recent,
     todoTitle: $t("Da fare"), todoEmpty: $t("Niente da fare"), todo: todo.slice(0, 5),
-    study: due ? $t("🎓 Da studiare oggi: {0} carte", [due]) : '',
+    study: due ? $t("Da studiare oggi: {0} carte", [due]) : '',
   };
   await ShareIn.setWidgets({ data: JSON.stringify(data) }).catch(() => {});
 }

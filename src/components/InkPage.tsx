@@ -676,7 +676,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (line.length >= 3) void wordCheck(line, true);
     }, hwSlow() ? 5000 : 2500);
     checkTable();
-    if (!hwAvailable() || !getMathSpot()) return;
+    if (!hwAvailable() || !getMathSpot()) { try { if (localStorage.getItem('mathDebug') === '1') console.log('[math] spento', JSON.stringify({ riconoscitore: hwAvailable(), calcoli: getMathSpot() })); } catch { /* ignore */ } return; }
     const b0 = strokeBox(st), sb = { x0: b0[0], y0: b0[1], x1: b0[2], y1: b0[3] };
     const g = burst.current, now = performance.now();
     // Same exercise: close to it, with distances measured in letter heights (not fixed units). Sideways only a
@@ -707,9 +707,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     g.timer = window.setTimeout(async () => {
       liveBurst();
       const strokes = [...g.strokes], box = g.box;
+      // For the tests on a device: what the live calculation saw ("mathDebug" = 1 in the app's storage).
+      const dbg = (() => { try { return localStorage.getItem('mathDebug') === '1'; } catch { return false; } })();
+      if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
         const { text, equals } = await recognizeMathInfo(strokes);
+        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals }));
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
@@ -721,9 +725,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // Numbers only (powers, brackets, fractions, the dot for "times"): worked out exactly and at once, without
         // waiting for the math engine. A result that is not a short decimal stays a simplified fraction.
         const ex = equals && getLiveCalc() ? exactCalc(text) : null;
+        if (dbg) console.log('[math] calcolo', JSON.stringify({ esatto: ex ? resultText(ex.value, false) : null, op: !!ex?.op, veloce: q ? formatResult(q.value) : null, vivi: getLiveCalc() }));
         if (ex?.op) {
           const shown = resultText(ex.value, /\//.test(text));
           const w = writeNear(strokes, shown, 'after');
+          if (dbg) console.log('[math] scritto', !!w);
           if (w) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); offerOtherForm(w, ex.value, shown); return; }
         }
         if (q && equals && getLiveCalc()) {
@@ -737,7 +743,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (!exactCalc(text)) void import('../cas').then((m) => m.warmCas()).catch(() => {});
         clearTimeout(spotTimer.current);
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
-      } catch { /* recognition unavailable: nothing to show */ }
+      } catch (e) { if (dbg) console.log('[math] errore', String(e)); /* recognition unavailable: nothing to show */ }
     }, hwSlow() ? 2500 : 1500);
   };
   /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */

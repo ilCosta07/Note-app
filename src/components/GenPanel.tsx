@@ -1,9 +1,9 @@
 // Questions made by the AI, the way you want them: how many, format, difficulty, focus, example questions (for
-// this series only). Then each question can be judged at once (👍 keep, 👎 replace), more can be asked, and the
+// this series only). Then each question can be judged at once (thumb up keeps, thumb down replaces), more can be asked, and the
 // series becomes flashcards or a quiz.
 import { useGemmaStage } from './useGemmaStage';
 import { useEffect, useRef, useState } from 'react';
-import { warmGemma } from '../gemma';
+import { gemmaCancel, warmGemma } from '../gemma';
 import { RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { DEFAULT_GEN, Series, type GenFormat, type GenItem, type GenLevel, type GenOptions } from '../aigen';
 import { NumBox } from './Slider';
@@ -47,6 +47,7 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
   const more = async (n: number) => {
     const s = series.current;
     if (!s) return;
+    setErr('');
     setBusy($t("Preparo le domande… 0/{0}", [n]));
     try {
       await s.more(n, (d, t) => { setBusy($t("Preparo le domande… {0}/{1}", [d, t])); setItems([...s.items]); });
@@ -61,8 +62,11 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
     if (v === 'up') { it.vote = it.vote === 'up' ? undefined : 'up'; setItems([...s.items]); return; }
     setReplacing(it.id);
     try { const n = await s.replace(it.id); if (!n) { s.items = s.items.filter((x) => x.id !== it.id); } setItems([...s.items]); }
+    catch (e) { setErr(e instanceof Error ? e.message : $t("Non sono riuscito a cambiare la domanda: riprova.")); }
     finally { setReplacing(null); }
   };
+  // Closing the panel stops the questions still being prepared, so the AI is free at once for something else.
+  useEffect(() => () => { if (series.current && !series.current.stopped) { series.current.stop(); void gemmaCancel(); } }, []);
   const loadExamples = async (f: File) => { const t = await f.text(); set({ examples: (o.examples ? o.examples + '\n' : '') + t.slice(0, 4000) }); };
 
   return (
@@ -96,7 +100,7 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
           <>
             {busy && <p className="muted small"><Sparkles size={14} /> {busy}{stage ? ` · ${stage}` : ''}</p>}
             {err && <p className="err small">{err}</p>}
-            <p className="muted small">{$t("👍 tieni la domanda, 👎 la sostituisco con un’altra dalla stessa parte degli appunti.")}</p>
+            <p className="muted small gen-hint"><ThumbsUp size={13} /> {$t("tieni la domanda")} · <ThumbsDown size={13} /> {$t("la sostituisco con un’altra dalla stessa parte degli appunti")}</p>
             <ol className="gen-list">
               {items.map((it) => (
                 <li key={it.id} className={it.vote === 'up' ? 'gen-item up' : 'gen-item'}>

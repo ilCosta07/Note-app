@@ -66,12 +66,14 @@ async function connect() {
     const d = JSON.parse(m.data);
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     else if (d.method === 'Runtime.exceptionThrown') events.push('ECCEZIONE ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
+    else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
     else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') events.push('console.error ' + d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
   };
   ws.onclose = () => { for (const p of pending.values()) p.rej(new Error('collegamento chiuso (crash?)')); pending.clear(); };
   await send('Runtime.enable'); await send('Page.enable');
   if (NO_ADB) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 }
+const mathLog = [];
 function send(method, params = {}, timeout = 120000) {
   return new Promise((res, rej) => {
     if (!ws || ws.readyState !== 1) return rej(new Error('collegamento chiuso (crash?)'));
@@ -222,7 +224,8 @@ test('codice', 'Il crash con molti blocchi di codice: 40 blocchi da 150 righe, p
   await shot('codice');
 });
 test('mano', 'Scrivere a mano: 150 tratti, annulla/ripeti, lazo, gomma, zoom con due dita', async (r) => {
-  await reload(SKIP); await newNote('Nota rapida');
+  // The bar as it comes with the app (an earlier test may have changed it).
+  await reload({ ...SKIP, toolbarItems: null }); await newNote('Nota rapida');
   const b = await pageBox(); if (!b) throw new Error('pagina a mano non trovata');
   const t = Date.now();
   for (let i = 0; i < 150; i++) { const x = b.x + 40 + (i % 15) * (b.w - 80) / 15, y = b.y + 60 + Math.floor(i / 15) * 50; await line(Array.from({ length: 12 }, (_, k) => [x + k * 3, y + Math.sin(k) * 8])); }
@@ -264,6 +267,17 @@ test('calcoli', 'Calcolo scritto a mano (riconoscitore Google): 3·3= e 3/6=', a
   await line(three(x)); await line([[x + s, y + s * 0.5], [x + s + 3, y + s * 0.5 + 2]]); await line(three(x + s * 1.4));
   await line([[x + s * 2.4, y + s * 0.4], [x + s * 3, y + s * 0.4]]); await line([[x + s * 2.4, y + s * 0.7], [x + s * 3, y + s * 0.7]]);
   await sleep(8000); await shot('calcoli');
+  // "12+3=" with the same letter shapes the recogniser reads well by itself, three times bigger, with the
+  // live-calculation log on: it says what the page sent to the recogniser and what came back.
+  await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida');
+  const b2 = await pageBox(); mathLog.length = 0;
+  const G = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]], '=': [[[0, 14], [24, 14]], [[0, 26], [24, 26]]] };
+  let gx = b2.x + 100;
+  for (const ch of '12+3=') { for (const l of G[ch]) { const pts = []; for (let k = 0; k < l.length - 1; k++) for (let u = 0; u <= 4; u++) { const t = u / 4; pts.push([gx + (l[k][0] + (l[k + 1][0] - l[k][0]) * t) * 1.5, b2.y + 200 + (l[k][1] + (l[k + 1][1] - l[k][1]) * t) * 1.5]); } await line(pts); await sleep(120); } gx += 34 * 1.5; }
+  await sleep(9000); await shot('calcoli-12+3');
+  r.calcolo12piu3 = await js(`return [...document.querySelectorAll('button, .res-chip, [class*=spot], [class*=result]')].filter(__vis).map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()).filter((t) => /Risultato|Passo|=|\\d/.test(t)).slice(0, 12);`);
+  r.calcoloLog = mathLog.slice(0, 20);
+  r.strokeSulFoglio = await js(`return document.querySelectorAll('.page-wrap').length;`);
   r.scritto = await js(`return [...document.querySelectorAll('button, .res-chip, [class*=spot]')].filter(__vis).map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()).filter((t) => /Risultato|Passo|=|\\d/.test(t)).slice(0, 12);`);
   // The recogniser by itself: "12+3" drawn as lines, the first time (it may download its model) and again.
   const glyphs = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]] };
