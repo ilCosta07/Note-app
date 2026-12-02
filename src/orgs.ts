@@ -11,8 +11,15 @@ export interface Folder {
   icon: string;
   /** Preset cover id, or 'file:<id>' for an own photo. */
   cover?: string;
+  /** 1.9.02: a notebook (cover with spine) or a plain folder. Missing: notebook only if it already had a cover chosen. */
+  kind?: 'notebook' | 'folder';
+  /** Notebook: elastic band on the cover (default yes). */
+  band?: boolean;
+  /** Notebook: name written on the cover (default yes). */
+  showName?: boolean;
   order: number;
 }
+export const isNotebook = (f: Folder) => (f.kind ? f.kind === 'notebook' : !!f.cover && f.cover !== 'plain');
 export interface TagMeta { color: string; icon?: string }
 interface OrgState { folders: Folder[]; tags: Record<string, TagMeta> }
 
@@ -66,14 +73,20 @@ export function setTagMeta(name: string, meta: TagMeta | null) {
   save();
 }
 
-export const FOLDER_COLORS = ['#1f6feb', '#e5484d', '#f59e0b', '#3cb371', '#14b8a6', '#8b5cf6', '#ec4899', '#64748b'];
+// 1.9.02: softer colours that look good together (the old ones stay valid for existing folders and tags).
+export const FOLDER_COLORS = ['#4f7fb8', '#2f5a8a', '#3f8f73', '#6f8f4f', '#c4a043', '#c47a4c', '#b0504a', '#b0697a', '#8a6aa6', '#3a3f45'];
 // Folder and tag icons: see ICON_GROUPS in components/FolderIcon.tsx.
-/** Ready-made notebook covers (CSS backgrounds). */
+const W = (a: number) => `rgb(255 255 255 / ${a})`;
+/** Ready-made notebook covers: a light pattern over the folder colour, or a picture-like preset. */
 export const COVERS: { id: string; label: string; css: string }[] = [
-  { id: 'plain', label: $t("Tinta unita"), css: 'var(--folder-color)' },
-  { id: 'stripes', label: $t("Righe"), css: 'repeating-linear-gradient(135deg, var(--folder-color) 0 14px, color-mix(in srgb, var(--folder-color) 75%, #fff) 14px 28px)' },
-  { id: 'dots', label: $t("Pois"), css: 'radial-gradient(circle, rgb(255 255 255 / 0.35) 3px, transparent 3.5px) 0 0 / 18px 18px, var(--folder-color)' },
-  { id: 'grid', label: $t("Quadretti"), css: 'linear-gradient(rgb(255 255 255 / 0.25) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgb(255 255 255 / 0.25) 1px, transparent 1px) 0 0 / 16px 16px, var(--folder-color)' },
+  { id: 'plain', label: $t("Nessuno"), css: 'var(--folder-color)' },
+  { id: 'fdots', label: $t("Puntini"), css: `radial-gradient(circle at 1px 1px, ${W(0.2)} 1.2px, transparent 1.4px) 0 0 / 10px 10px, var(--folder-color)` },
+  { id: 'stripes', label: $t("Righe"), css: `repeating-linear-gradient(135deg, ${W(0.18)} 0 2px, transparent 2px 12px), var(--folder-color)` },
+  { id: 'grid', label: $t("Quadretti"), css: `linear-gradient(${W(0.2)} 1px, transparent 1px) 0 0 / 11px 11px, linear-gradient(90deg, ${W(0.2)} 1px, transparent 1px) 0 0 / 11px 11px, var(--folder-color)` },
+  { id: 'waves', label: $t("Onde"), css: `radial-gradient(circle at 50% 100%, transparent 5px, ${W(0.2)} 5.5px 7px, transparent 7.5px) 0 0 / 16px 9px, var(--folder-color)` },
+  { id: 'dots', label: $t("Pois"), css: `radial-gradient(circle, ${W(0.24)} 3.2px, transparent 3.6px) 0 0 / 18px 18px, var(--folder-color)` },
+  { id: 'bands', label: $t("Strisce"), css: `repeating-linear-gradient(90deg, ${W(0.14)} 0 5px, transparent 5px 18px), var(--folder-color)` },
+  { id: 'check', label: $t("Scacchi"), css: `linear-gradient(45deg, ${W(0.12)} 25%, transparent 25% 75%, ${W(0.12)} 75%) 0 0 / 16px 16px, linear-gradient(45deg, ${W(0.12)} 25%, transparent 25% 75%, ${W(0.12)} 75%) 8px 8px / 16px 16px, var(--folder-color)` },
   { id: 'sunset', label: $t("Tramonto"), css: 'linear-gradient(160deg, #ff9a8b, #ff6a88 55%, #ff99ac)' },
   { id: 'ocean', label: $t("Oceano"), css: 'linear-gradient(160deg, #2b5876, #4e4376)' },
   { id: 'forest', label: $t("Bosco"), css: 'linear-gradient(160deg, #134e5e, #71b280)' },

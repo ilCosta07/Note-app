@@ -1,0 +1,75 @@
+/* Grafica 1.9.02 ("Ardesia Salvia"): carattere, superfici morbide, meno bordi, accento tenue per le selezioni.
+   Caricato dopo styles.css: qui ci sono solo ritocchi d'aspetto, nessuna struttura. */
+
+:root { --look-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; --r-card: 14px; --r-sheet: 22px; }
+body { font-family: var(--look-font); letter-spacing: -0.005em; }
+h1, h2, h3, .title { letter-spacing: -0.015em; }
+.title { font-weight: 800; }
+
+/* barre e pulsanti */
+.bar { border-bottom: 0; }
+.icon:hover, .icon.on { background: var(--accent-soft); }
+.btn { border: 0; background: var(--surface-2); border-radius: 12px; }
+.search, .set-search { border: 0; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
+.search:focus, .set-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.chip { border: 0; background: var(--surface); font-weight: 600; }
+.chip.on { background: var(--text); color: var(--bg); }
+.seg { border: 0; background: var(--surface-2); padding: 3px; gap: 2px; border-radius: 999px; }
+.seg button { background: transparent; border-radius: 999px; font-weight: 600; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px var(--shadow); }
+.switch { background: var(--surface-2); }
+
+/* note e cartelle */
+.card { border: 0; box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent), 0 3px 10px var(--shadow); border-radius: var(--r-card); }
+.card h2 { font-weight: 700; }
+.tag { background: var(--accent-soft); font-weight: 600; }
+.fab { border-radius: 50%; width: 58px; height: 58px; box-shadow: 0 8px 22px var(--shadow); }
+
+/* pannello laterale */
+.lib-side { background: var(--side); }
+.side-row { border-radius: 999px; }
+.side-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.side-row.on { background: var(--accent-soft); font-weight: 700; }
+.side-head { letter-spacing: 0.08em; font-size: 0.7rem; }
+
+/* menu, fogli e finestre */
+.sheet { border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -10px 34px var(--shadow); }
+.sheet-backdrop { background: rgb(10 20 16 / 0.28); }
+.fab-menu { border: 0; border-radius: 20px; padding: 8px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.22); }
+.fab-menu button { border-radius: 12px; }
+.fab-menu button:hover, .more-item:hover { background: var(--accent-soft); }
+.more-item { border-radius: 12px; }
+.more-item.on { background: var(--accent-soft); }
+
+/* impostazioni */
+.settings .set-card { border: 0; box-shadow: 0 1px 2px var(--shadow); border-radius: 18px; }
+.set-row { border: 0; box-shadow: 0 1px 2px var(--shadow); border-radius: 16px; }
+.set-ic { border-radius: 10px; }
+
+/* portapenne: superficie morbida, senza bordo */
+.pencase { border: 0; border-radius: 22px; box-shadow: 0 8px 28px var(--shadow); }
+
+/* quaderni e cartelle */
+.folder-card.look { background: transparent; border: 0; overflow: visible; display: flex; flex-direction: column; gap: 6px; }
+.folder-card.look .folder-info { padding: 2px 2px 0; }
+.folder-card.look .folder-more { bottom: -4px; }
+.nb-cover { position: relative; aspect-ratio: 0.78; border-radius: 4px 12px 12px 4px; box-shadow: inset 8px 0 0 rgb(0 0 0 / 0.16), 0 4px 12px var(--shadow); display: flex; align-items: flex-end; padding: 12px 12px 12px 20px; overflow: hidden; background-size: auto; }
+.nb-cover::after { content: ''; position: absolute; right: 18px; top: 0; bottom: 0; width: 6px; background: rgb(0 0 0 / 0.17); }
+.nb-cover.noband::after { display: none; }
+.nb-name { position: relative; color: rgb(255 255 255 / 0.96); font-weight: 800; font-size: 0.95rem; line-height: 1.15; text-shadow: 0 1px 2px rgb(0 0 0 / 0.25); overflow-wrap: anywhere; padding-right: 14px; }
+.fold { position: relative; aspect-ratio: 0.78; display: flex; align-items: flex-end; }
+.fold-back { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; border-radius: 4px 12px 12px 12px; background: var(--fc); filter: brightness(0.84); }
+.fold-back::before { content: ''; position: absolute; left: 0; top: -12px; width: 46%; height: 16px; border-radius: 7px 11px 0 0; background: inherit; }
+.fold-sheet { position: absolute; background: var(--paper); border-radius: 5px; box-shadow: 0 1px 3px var(--shadow); }
+.fold-sheet.a { left: 9%; right: 13%; bottom: 18%; height: 62%; transform: rotate(-3deg); }
+.fold-sheet.b { left: 14%; right: 7%; bottom: 16%; height: 57%; transform: rotate(2deg); background-image: repeating-linear-gradient(to bottom, transparent 0 9px, color-mix(in srgb, var(--text) 8%, transparent) 9px 10px); }
+.fold-front { position: relative; width: 100%; height: 50%; border-radius: 9px 9px 12px 12px; background: var(--fc); box-shadow: 0 4px 12px var(--shadow); display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 10px 12px; color: rgb(255 255 255 / 0.96); }
+.fold-name { font-weight: 800; font-size: 0.9rem; line-height: 1.15; overflow-wrap: anywhere; }
+.folder-preview.look { height: auto; background: var(--bg); border-radius: 16px; display: flex; justify-content: center; padding: 14px; }
+.folder-preview.look > * { width: 130px; }
+.covers .cover { position: relative; height: 70px; border-radius: 4px 10px 10px 4px; border: 0; box-shadow: inset 5px 0 0 rgb(0 0 0 / 0.15); overflow: hidden; }
+.covers .cover span { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; font-size: 0.62rem; font-weight: 700; color: #fff; background: rgb(0 0 0 / 0.28); }
+.covers .cover.on { box-shadow: inset 5px 0 0 rgb(0 0 0 / 0.15), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.sw.wheel { position: relative; overflow: hidden; background: conic-gradient(#e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6, #e74c3c); }
+.sw.wheel input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fmark { flex: none; display: block; }
