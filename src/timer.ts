@@ -30,12 +30,20 @@ export interface Run { seq: Sequence; i: number; endsAt: number; pausedLeft?: nu
 let run: Run | null = (() => { try { return JSON.parse(localStorage.getItem('timerRun') || 'null'); } catch { return null; } })();
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
-const persist = () => { try { localStorage.setItem('timerRun', JSON.stringify(run)); } catch { /* ignore */ } emit(); };
+const persist = () => { try { localStorage.setItem('timerRun', JSON.stringify(run)); } catch { /* ignore */ } watch(); emit(); };
+/** A timer running: checked every second (and the screens showing it redrawn); nothing wakes the app otherwise (battery). */
+const ticking = () => !!run && !run.pausedLeft;
+let clock = 0;
+function watch() {
+  if (typeof window === 'undefined') return;
+  if (ticking() && !clock) clock = window.setInterval(() => { if (run && !run.pausedLeft && Date.now() >= run.endsAt) { chime(); next(); } emit(); }, 1000);
+  else if (!ticking() && clock) { clearInterval(clock); clock = 0; }
+}
 export const allSteps = (s: Sequence) => Array.from({ length: Math.max(1, s.repeat) }, () => s.steps).flat();
 export const getRun = () => run;
 export function useTimer() {
   const [, force] = useState(0);
-  useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); const t = setInterval(f, 500); return () => { subs.delete(f); clearInterval(t); }; }, []);
+  useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);
   return run;
 }
 export function start(seq: Sequence) { run = { seq, i: 0, endsAt: Date.now() + allSteps(seq)[0].min * 60_000 }; persist(); }
@@ -65,5 +73,5 @@ export function chime(times = 2) {
   } catch { /* no sound */ }
   try { navigator.vibrate?.([200, 120, 200]); } catch { /* ignore */ }
 }
-// Advance automatically when a step's time is up.
-if (typeof window !== 'undefined') setInterval(() => { if (run && !run.pausedLeft && Date.now() >= run.endsAt) { chime(); next(); } }, 1000);
+// Advance automatically when a step's time is up (also for a timer left running when the app was closed).
+watch();
