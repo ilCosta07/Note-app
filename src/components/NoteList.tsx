@@ -113,8 +113,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const newFolder = async () => {
     setMenu('closed');
     const name = await ask(folder ? $t("Nome della sottocartella (o sezione)") : $t("Nome della cartella (o quaderno)"));
-    if (!name) return;
-    saveFolder({ id: crypto.randomUUID(), name, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
+    const clean = name?.trim().replace(/\s+/g, ' ');
+    if (!clean) return; // nothing or only spaces: no folder without a name
+    saveFolder({ id: crypto.randomUUID(), name: clean, parent: folder, color: FOLDER_COLORS[orgs.folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
   };
 
   const create = async (kind: NoteKind, paper?: PaperSpec, made?: Note) => {
@@ -146,6 +147,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     const many = files.length > 1;
     let done = 0;
     const failed: string[] = [];
+    let openAfter: string | null = null;
     for (const [i, file] of files.entries()) {
       setBusy(many ? $t("Importo {0} di {1}: {2}…", [i + 1, files.length, file.name]) : $t("Importo il file…"));
       try {
@@ -155,7 +157,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         if (twin) {
           setBusy('');
           const c = await choose($t("«{0}» è già stato importato nella nota «{1}».", [file.name, twin.title || $t("Senza titolo")]), [{ label: $t("Apri quella nota") }, { label: $t("Importalo di nuovo") }, { label: $t("Salta questo file") }]);
-          if (c === 0) { go({ name: 'edit', id: twin.id }); return; }
+          // With several files the others are still imported; the note asked for opens at the end.
+          if (c === 0) { if (!many) { go({ name: 'edit', id: twin.id }); return; } openAfter = twin.id; continue; }
           if (c !== 1) continue;
         }
         const n = await noteFrom(file);
@@ -174,6 +177,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     }
     setBusy('');
     if (many) toast(failed.length ? $t("Importati {0} file; non riusciti: {1}", [done, failed.join(', ')]) : $t("Importati {0} file", [done]));
+    if (openAfter) go({ name: 'edit', id: openAfter, secure });
   };
 
   const emptyTrash = async () => {
