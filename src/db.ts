@@ -139,11 +139,14 @@ class NotesDB extends Dexie {
   notes!: Table<Note, string>;
   files!: Table<StoredFile, string>;
   versions!: Table<{ id?: number; noteId: string; at: number; note: Note }, number>;
+  /** Handwriting of the version history, stored once per page content and shared by the versions that have it. */
+  vstrokes!: Table<{ key: string; noteId: string; strokes: Stroke[] }, string>;
   constructor() {
     super('note-app');
     this.version(1).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags' });
     this.version(2).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded' });
     this.version(3).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded', versions: '++id, noteId, at' });
+    this.version(4).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags', files: 'hash, uploaded', versions: '++id, noteId, at', vstrokes: 'key, noteId' });
     // A damaged note (from an old backup, a sync error…) must never stop the app: missing fields get safe values when read.
     this.notes.hook('reading', (n) => {
       if (!n || typeof n !== 'object') return n;
@@ -155,12 +158,78 @@ class NotesDB extends Dexie {
       if (typeof n.title !== 'string') n.title = String(n.title ?? '');
       if (!n.color) n.color = 'none' as NoteColor;
       if (n.deletedAt === undefined) n.deletedAt = null;
+      unpackNote(n);
       return n;
     });
   }
 }
 
 export const db = new NotesDB();
+
+/**
+ * How handwriting is stored: the points of all the strokes of a page in one block of numbers, the rest of each
+ * stroke as text. Saving a note full of writing copied every point as a separate value and blocked the app for
+ * seconds at every save (a note of 20 pages × 1,500 strokes: about 3 s on a tablet); one block is copied in one go.
+ * Only the pages that changed are prepared again. Notes are read back exactly as before (older notes too).
+ */
+type Packed = { pts: Float64Array; lens: Uint32Array; meta: string };
+const packedOf = new WeakMap<Stroke[], Packed>();
+function packStrokes(strokes: Stroke[]): Packed | null {
+  let p = packedOf.get(strokes);
+  if (p) return p;
+  let total = 0;
+  for (const s of strokes) { if (!Array.isArray(s.pts)) return null; total += s.pts.length; }
+  const pts = new Float64Array(total), lens = new Uint32Array(strokes.length);
+  let o = 0;
+  const meta = strokes.map((s, i) => {
+    for (let k = 0; k < s.pts.length; k++) { const v = s.pts[k]; if (typeof v !== 'number') return null; pts[o + k] = v; }
+    o += s.pts.length; lens[i] = s.pts.length;
+    const { pts: _p, ...m } = s;
+    return m;
+  });
+  if (meta.some((m) => m === null)) return null;
+  p = { pts, lens, meta: JSON.stringify(meta) };
+  packedOf.set(strokes, p);
+  return p;
+}
+/** The stored form of a note: pages with writing packed (the note in memory is not changed). */
+function packNote(n: Note): Note {
+  if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
+  return { ...n, blocks: n.blocks.map((b) => {
+    if (b.type !== 'ink') return b;
+    const ib = b as InkBlock;
+    if (!ib.pages?.some((p) => p.strokes.length > 8)) return b;
+    return { ...ib, pages: ib.pages.map((p) => { const k = p.strokes.length > 8 ? packStrokes(p.strokes) : null; return k ? { ...p, strokes: [], packed: k } : p; }) } as Block;
+  }) };
+}
+/** Pages read packed whose strokes have not been needed yet (the list and the previews never unpack them). */
+const lazyPages = new WeakSet<object>();
+function decode(k: Packed): Stroke[] {
+  const meta = JSON.parse(k.meta) as Omit<Stroke, 'pts'>[];
+  let o = 0;
+  const strokes = meta.map((m, i) => { const len = k.lens[i], a: number[] = []; for (let j = 0; j < len; j++) a.push(k.pts[o + j]); o += len; return { ...m, pts: a } as Stroke; });
+  packedOf.set(strokes, k); // unchanged pages are not prepared again at the next save
+  return strokes;
+}
+/** Back to the usual form when a note is read from the database: each page's strokes are rebuilt the first time
+ *  they are used (the list reads every note but needs no strokes; a preview needs only the first page). */
+function unpackNote(n: Note) {
+  for (const b of n.blocks) {
+    if (b.type !== 'ink') continue;
+    for (const p of ((b as InkBlock).pages ?? []) as (InkPage & { packed?: Packed })[]) {
+      const k = p.packed;
+      if (!k) continue;
+      delete p.packed;
+      let val: Stroke[] | null = null;
+      lazyPages.add(p);
+      Object.defineProperty(p, 'strokes', {
+        configurable: true, enumerable: true,
+        get() { if (!val) { try { val = decode(k); } catch { val = []; } lazyPages.delete(p); } return val; },
+        set(v: Stroke[]) { val = v; lazyPages.delete(p); },
+      });
+    }
+  }
+}
 
 export const uid = () => crypto.randomUUID();
 
@@ -204,7 +273,7 @@ export async function saveNote(note: Note) {
     note = full ? { ...rest, blocks: full.blocks, ...(full.enc ? { enc: full.enc } : {}) } : rest;
   }
   const stored = await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 });
-  await db.notes.put(stored);
+  await db.notes.put(packNote(stored));
   await keepVersion(stored);
   onLocalChange();
 }
@@ -212,30 +281,77 @@ export async function saveNote(note: Note) {
 /** Version history (on this device): a copy at most every 10 minutes while editing, the last 30 per note.
  *  Writing a long note is the slow part of saving (a note of 80 pages copied whole takes hundreds of ms), so
  *  the copy is not read back nor rewritten at every save: a new window adds one copy at once, and the copy of
- *  the current window is brought up to date once the writing pauses (20 s). */
+ *  the current window is brought up to date once the writing pauses (20 s).
+ *  The handwriting of each page is kept once and shared by all the versions where that page did not change
+ *  (before, every version held the whole note again: 30 copies of a note full of writing took hundreds of MB). */
 const VERSION_EVERY = 10 * 60_000, VERSIONS_KEPT = 30, VERSION_PAUSE = 20_000;
 const lastVer = new Map<string, { id: number; at: number }>();
 const verLater = new Map<string, { timer: number; note: Note }>();
+/** The strokes of a page (the list is replaced, never changed, when the page changes) → where they are stored. */
+const storedStrokes = new WeakMap<Stroke[], string>();
+/** A version as stored: the pages' strokes replaced by a reference to the shared copy. */
+async function packVersion(n: Note): Promise<Note> {
+  if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
+  const add: { key: string; noteId: string; strokes: Stroke[] }[] = [];
+  const blocks = n.blocks.map((b) => {
+    if (b.type !== 'ink') return b;
+    const ib = b as InkBlock;
+    const pack = (strokes: Stroke[]) => {
+      let key = storedStrokes.get(strokes);
+      // Shared only between versions of the same note (a copied note may hold the same list in memory).
+      if (!key || !key.startsWith(`${n.id}:`)) { key = `${n.id}:${uid()}`; storedStrokes.set(strokes, key); add.push({ key, noteId: n.id, strokes }); }
+      return key;
+    };
+    return { ...ib, ...(ib.strokes ? { strokes: [], vstrokes: pack(ib.strokes) } : {}), pages: (ib.pages ?? []).map((p) => (p.strokes.length ? { ...p, strokes: [], vstrokes: pack(p.strokes) } : p)) } as Block;
+  });
+  if (add.length) await db.vstrokes.bulkPut(add);
+  return { ...n, blocks };
+}
+/** A stored version with its handwriting put back (to restore it). Older versions, stored whole, come back as they are. */
+export async function fullVersion(n: Note): Promise<Note> {
+  const keys = new Set<string>();
+  for (const b of n.blocks) if (b.type === 'ink') { const ib = b as InkBlock & { vstrokes?: string }; if (ib.vstrokes) keys.add(ib.vstrokes); for (const p of ib.pages ?? []) { const k = (p as InkPage & { vstrokes?: string }).vstrokes; if (k) keys.add(k); } }
+  if (!keys.size) return n;
+  const ks = [...keys], rows = await db.vstrokes.bulkGet(ks);
+  const got = new Map(ks.map((k, i) => [k, rows[i]?.strokes ?? []]));
+  const blocks = n.blocks.map((b) => {
+    if (b.type !== 'ink') return b;
+    const { vstrokes: bk, ...ib } = b as InkBlock & { vstrokes?: string };
+    return { ...ib, ...(bk ? { strokes: got.get(bk) ?? [] } : {}), pages: (ib.pages ?? []).map((p) => { const { vstrokes: k, ...rest } = p as InkPage & { vstrokes?: string }; return k ? { ...rest, strokes: got.get(k) ?? [] } : p; }) } as Block;
+  });
+  return { ...n, blocks };
+}
+/** The shared handwriting no version of this note points to any more is removed. */
+async function dropUnusedStrokes(noteId: string) {
+  const used = new Set<string>();
+  await db.versions.where('noteId').equals(noteId).each((v) => {
+    for (const b of v.note.blocks ?? []) if (b.type === 'ink') { const ib = b as InkBlock & { vstrokes?: string }; if (ib.vstrokes) used.add(ib.vstrokes); for (const p of ib.pages ?? []) { const k = (p as InkPage & { vstrokes?: string }).vstrokes; if (k) used.add(k); } }
+  });
+  const all = await db.vstrokes.where('noteId').equals(noteId).primaryKeys();
+  const gone = all.filter((k) => !used.has(k));
+  if (gone.length) await db.vstrokes.bulkDelete(gone);
+}
+const updateVersion = async (id: number, n: Note) => { await db.versions.update(id, { note: await packVersion(n) }); await dropUnusedStrokes(n.id); };
 async function keepVersion(n: Note) {
   if (n.purged) return;
   const last = lastVer.get(n.id);
   if (last && n.updatedAt - last.at < VERSION_EVERY) {
     const w = verLater.get(n.id);
     if (w) clearTimeout(w.timer);
-    const timer = window.setTimeout(() => { verLater.delete(n.id); void db.versions.update(last.id, { note: n }); }, VERSION_PAUSE);
+    const timer = window.setTimeout(() => { verLater.delete(n.id); void updateVersion(last.id, n).catch(() => {}); }, VERSION_PAUSE);
     verLater.set(n.id, { timer, note: n });
     return;
   }
   const w = verLater.get(n.id);
   if (w) { clearTimeout(w.timer); verLater.delete(n.id); }
-  const id = await db.versions.add({ noteId: n.id, at: n.updatedAt, note: n });
+  const id = await db.versions.add({ noteId: n.id, at: n.updatedAt, note: await packVersion(n) });
   lastVer.set(n.id, { id, at: n.updatedAt });
   const all = await db.versions.where('noteId').equals(n.id).primaryKeys();
-  if (all.length > VERSIONS_KEPT) await db.versions.bulkDelete(all.slice(0, all.length - VERSIONS_KEPT));
+  if (all.length > VERSIONS_KEPT) { await db.versions.bulkDelete(all.slice(0, all.length - VERSIONS_KEPT)); await dropUnusedStrokes(n.id); }
 }
 /** The versions waiting for a pause are written now (leaving the app, closing the window). */
 export function flushVersions() {
-  for (const [nid, w] of verLater) { clearTimeout(w.timer); const l = lastVer.get(nid); if (l) void db.versions.update(l.id, { note: w.note }); }
+  for (const [nid, w] of verLater) { clearTimeout(w.timer); const l = lastVer.get(nid); if (l) void updateVersion(l.id, w.note).catch(() => {}); }
   verLater.clear();
 }
 
@@ -245,6 +361,24 @@ export async function sealNote(n: Note): Promise<Note> {
   const enc = await seal({ title: n.title, blocks: n.blocks, tags: n.tags });
   return { ...n, title: '', blocks: [], tags: [], enc };
 }
+/**
+ * A note read from the database keeps every point of the handwriting as a separate number object (about 20 bytes
+ * each): copied into a fresh list the same numbers take 8 bytes. Done once when a note is opened to be shown:
+ * a note full of writing then takes about 40% less memory. Same values, nothing is saved.
+ */
+export function compactInk<T extends Note | null | undefined>(n: T): T {
+  if (!n) return n;
+  const pack = (a: number[]) => { const out: number[] = []; for (let i = 0; i < a.length; i++) out.push(a[i]); return out; };
+  for (const b of n.blocks) {
+    if (b.type !== 'ink') continue;
+    const ib = b as InkBlock;
+    for (const st of [...(ib.pages ?? []).map((p) => p.strokes), ib.strokes ?? []]) {
+      for (const s of st) if (Array.isArray(s.pts)) s.pts = pack(s.pts);
+    }
+  }
+  return n;
+}
+
 /** Readable form of a stored note (needs the secure folder unlocked if it is encrypted). */
 export async function openNote(n: Note): Promise<Note> {
   if (!n.enc) return n;
@@ -303,9 +437,12 @@ export function slimNote(n: Note): Note {
   const blocks = n.blocks.map((b) => {
     if (b.type !== 'ink') return b;
     const pages = (b as InkBlock).pages ?? [];
-    if (!pages.some((p) => p.strokes?.length)) return b;
+    // Pages still packed are cut without rebuilding their strokes.
+    const has = (p: InkPage) => lazyPages.has(p) || !!p.strokes?.length;
+    const cutPage = (p: InkPage) => { const o = {} as Record<string, unknown>; for (const key of Object.keys(p)) if (key !== 'strokes') o[key] = (p as unknown as Record<string, unknown>)[key]; return { ...o, strokes: [] } as unknown as InkPage; };
+    if (!pages.some(has)) return b;
     cut = true;
-    return { ...b, pages: pages.map((p) => (!p.strokes?.length ? p : { ...p, strokes: [] })) } as InkBlock;
+    return { ...b, pages: pages.map((p) => (has(p) ? cutPage(p) : p)) } as InkBlock;
   });
   return cut ? { ...n, blocks, slim: true } : n;
 }

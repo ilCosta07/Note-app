@@ -32,5 +32,5 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 
 ## Test
 - Build di prova: `npx vite build --mode test --outDir <cartella>` servita con `vite preview` (le prove usano mock: `__hwMock`, `__gemmaMock`, `__sttMock`, `__liveMock`, `__wordAsk`).
-- Negli script di prova impostare in localStorage `newsSeen='1.9.02'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
+- Negli script di prova impostare in localStorage `newsSeen='1.9.03'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
 - `npx tsc --noEmit -p .` prima di ogni commit.

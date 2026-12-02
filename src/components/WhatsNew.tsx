@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.02';
+export const FEATURES_VERSION = '1.9.03';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -16,6 +16,10 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
+  '1.9.03': () => [
+    { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
+    ...NEWS['1.9.02'](),
+  ],
   '1.9.02': () => [
     { icon: <Palette size={20} />, title: $t("Grafica nuova: Salvia"), text: $t("Un grigio verdino con l’accento salvia, un carattere nuovo, superfici morbide e meno bordi. Ci sono anche nuovi temi pronti (Ardesia, Mare, Pesca, Mirtillo, Rosa antico, anche scuri) e puoi sempre creare il tuo."), go: settings('aspetto') },
     { icon: <BookOpen size={20} />, title: $t("Quaderni e cartelline"), text: $t("Ogni cartella può essere un quaderno, con copertina a scelta (colore, motivo o nessuno, elastico, nome), o una cartellina con i fogli che spuntano. Le note nuove a mano partono sul foglio a puntini.") },

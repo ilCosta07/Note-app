@@ -11,7 +11,7 @@ import RichText from './RichText';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
-import { convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
@@ -187,7 +187,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     db.notes.get(id).then(async (n) => {
       if (!n) return setNote(null);
-      try { setNote(await openNote(n)); } catch { onBack(); } // encrypted and the folder is locked
+      try { setNote(compactInk(await openNote(n))); } catch { onBack(); } // encrypted and the folder is locked
     });
   }, [id]);
 
@@ -195,7 +195,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const f = (e: Event) => {
       if ((e as CustomEvent).detail !== id || pending.current) return;
-      db.notes.get(id).then(async (n) => { if (n) setNote(await openNote(n)); });
+      db.notes.get(id).then(async (n) => { if (n) setNote(compactInk(await openNote(n))); });
     };
     addEventListener('note-updated', f);
     return () => removeEventListener('note-updated', f);
@@ -681,7 +681,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
-        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
+        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>
