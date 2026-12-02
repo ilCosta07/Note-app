@@ -9,6 +9,7 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 - **Frazioni scritte una sopra l'altra**: numeratore e denominatore sono letti a parte (`mathLayout` in `textrec.ts`); il risultato è semplificato e dato anche come numero (3/6 = 1/2 = 0,5).
 - **Mai «circa»**: un risultato che non finisce resta frazione (1/3); un pulsante accanto lo cambia in numero (0,3333) e viceversa. Scelta predefinita in Impostazioni → Funzioni → Calcoli e tabelle (In frazione / In numero).
 - **Più veloce**: «Passo per passo» con un esercizio già letto bene parte subito, senza far rileggere la foto a Gemma; il motore matematico si avvia appena compare «Risolvi».
+- **Cifre dei risultati rifatte**: le cifre e i segni già pronti sono linee morbide e regolari, un po' inclinate come una scrittura veloce e ordinata, con tre versioni di ogni segno (0,3333 non sembra stampato).
 - Carattere dei risultati: il tuo carattere (Impostazioni → Funzioni → Il mio carattere) se l'hai creato, altrimenti cifre e segni scritti a mano già pronti nell'app.
 
 ## Pagine a mano
