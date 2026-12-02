@@ -68,3 +68,7 @@ button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.86rem; p
   .fab-menu:not(.top-menu) { left: auto; right: 12px; }
   body:has(.bnav) .fab-menu:not(.top-menu) { bottom: calc(env(safe-area-inset-bottom) + 84px + 54px + 10px); }
 }
+
+/* nota: la barra in alto è alta quanto serve per toccare la barra strumenti (61 px, fissa sotto di lei).
+   Con la grafica 1.9.02 senza bordo era alta 60 px e tra le due restava una striscia di 1 px da cui si vedeva la nota scorrere. */
+.editor > .bar { min-height: calc(env(safe-area-inset-top) + 61px); box-sizing: border-box; }
