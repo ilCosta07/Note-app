@@ -521,6 +521,14 @@ def op_integrate(items, req):
     Fs = simplify(F)
     if len(str(Fs)) > len(str(F)) * 1.5:
         Fs = F
+    # As in school: the primitive of 1/x is ln|x| (also for 1/(ax+b)), with the absolute value.
+    def _lin(u):
+        try:
+            return u.is_polynomial(var) and degree(u, var) == 1
+        except Exception:
+            return False
+    if not e.has(log):
+        Fs = Fs.replace(lambda x: isinstance(x, log) and len(x.args) == 1 and _lin(x.args[0]), lambda x: log(Abs(x.args[0])))
     return {'kind': 'value', 'lines': [f'\\int {L(e)}\\,d{L(var)} = {L(Fs)} + C'], 'nums': [None], 'steps': steps}
 
 def op_limit(items, req):

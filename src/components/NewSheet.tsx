@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, Check, FileText, PenLine, RectangleHorizontal, RectangleVertical, SlidersHorizontal } from 'lucide-react';
 import { TEMPLATES } from '../templates';
 import { createAgenda } from '../agenda';
@@ -113,11 +113,9 @@ export default function NewSheet({ onClose, onCreate, onCreateNote }: {
           </button>
           {format === 'custom' && (
             <div className="ink-row">
-              <input className="num" type="number" min={50} max={1000} value={custom.w} aria-label={$t("Larghezza in mm")}
-                onChange={(e) => setCustom({ ...custom, w: Math.min(1000, Math.max(50, parseFloat(e.target.value) || 210)) })} />
+              <NumField min={50} max={1000} value={custom.w} fallback={210} label={$t("Larghezza in mm")} onValue={(w) => setCustom((c) => ({ ...c, w }))} />
               <span>×</span>
-              <input className="num" type="number" min={50} max={2000} value={custom.h} aria-label={$t("Altezza in mm")}
-                onChange={(e) => setCustom({ ...custom, h: Math.min(2000, Math.max(50, parseFloat(e.target.value) || 297)) })} />
+              <NumField min={50} max={2000} value={custom.h} fallback={297} label={$t("Altezza in mm")} onValue={(h) => setCustom((c) => ({ ...c, h }))} />
               <span>mm</span>
             </div>
           )}
@@ -155,7 +153,7 @@ export default function NewSheet({ onClose, onCreate, onCreateNote }: {
           </div>
           {agenda && (
             <label className="mp-opt ns-year"><span>{$t("Anno")}</span>
-              <input type="number" min={1901} max={2199} value={agenda} onChange={(e) => { const y = parseInt(e.target.value); if (y > 1900 && y < 2200) setAgenda(y); }} /></label>
+              <NumField min={1901} max={2199} value={agenda} fallback={new Date().getFullYear()} label={$t("Anno")} plain onValue={setAgenda} /></label>
           )}
           {!agenda && <button className={details ? 'set-sub theme-more-btn ns-more open' : 'set-sub theme-more-btn ns-more'} aria-expanded={details} onClick={() => setDetails(!details)}>
             <SlidersHorizontal size={16} /> {$t("Personalizza righe, quadretti e colori")}
@@ -172,4 +170,14 @@ export default function NewSheet({ onClose, onCreate, onCreateNote }: {
       {tab === 'ink' && <div className="ns-foot"><button className="btn primary" onClick={create}>{$t("Crea nota")}</button></div>}
     </div>
   );
+}
+
+/** A number box that can be typed in freely: the value is checked (and kept within limits) only when you leave it or press Invio. */
+function NumField({ value, min, max, fallback, label, plain, onValue }: { value: number; min: number; max: number; fallback: number; label: string; plain?: boolean; onValue: (v: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const commit = () => { const v = parseFloat(text.replace(',', '.')); const ok = Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback; setText(String(ok)); if (ok !== value) onValue(ok); };
+  return <input className={plain ? undefined : 'num'} type="number" inputMode="numeric" min={min} max={max} value={text} aria-label={label}
+    onChange={(e) => { setText(e.target.value); const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= min && v <= max) onValue(v); }}
+    onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />;
 }

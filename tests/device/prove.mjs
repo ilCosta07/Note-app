@@ -285,6 +285,19 @@ test('calcoli', 'Calcolo scritto a mano (riconoscitore Google): 3·3= e 3/6=', a
   for (const ch of '12+3') { for (const l of glyphs[ch]) { const a = []; for (const [gx, gy] of l) { a.push(ox + gx, gy, tt); tt += 30; } strokes.push(a); tt += 150; } ox += 34; }
   for (const k of ['prima', 'seconda']) r['riconoscitore-' + k] = await js(`const t = performance.now(); try { const x = await Capacitor.Plugins.Handwriting.recognize({ strokes: ${JSON.stringify(strokes)}, lang: 'it', w: 140, h: 64 }); return { ms: Math.round(performance.now() - t), testo: x.text, altri: (x.candidates || []).slice(0, 4) }; } catch (e) { return { ms: Math.round(performance.now() - t), errore: String(e.message || e) }; }`, 180000).catch((e) => ({ errore: e.message }));
 });
+test('calcdiag', 'Calcolo a mano, diagnosi: cosa arriva al calcolo vivo e dove finiscono i tratti', async (r) => {
+  await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+  await js(`window.__ml = []; const o = console.log; console.log = (...a) => { if (String(a[0]).startsWith('[math')) window.__ml.push(a.map(String).join(' ')); o.apply(console, a); }; return 1;`);
+  const b2 = await pageBox(); r.pagina = b2;
+  const G = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]], '=': [[[0, 14], [24, 14]], [[0, 26], [24, 26]]] };
+  let gx = b2.x + 100;
+  for (const ch of '12+3=') { for (const l of G[ch]) { const pts = []; for (let k = 0; k < l.length - 1; k++) for (let u = 0; u <= 4; u++) { const t = u / 4; pts.push([gx + (l[k][0] + (l[k + 1][0] - l[k][0]) * t) * 1.5, b2.y + 200 + (l[k][1] + (l[k + 1][1] - l[k][1]) * t) * 1.5]); } await line(pts); await sleep(150); } gx += 51; }
+  await sleep(10000);
+  r.log = await js(`return window.__ml;`);
+  r.impostazioni = await js(`return { mathSpot: localStorage.getItem('mathSpot'), liveCalc: localStorage.getItem('liveCalc'), hwEngine: localStorage.getItem('hwEngine'), fingerDraws: localStorage.getItem('fingerDraws'), fingerChosen: localStorage.getItem('fingerChosen') };`);
+  r.tratti = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n?.blocks?.find((x) => x.type === 'ink'); const pg = ink?.pages?.[0]; res({ titolo: n?.title, n: pg?.strokes?.length ?? 0, box: (pg?.strokes ?? []).slice(0, 10).map((s) => { const xs = s.pts.filter((_, i) => i % 3 === 0), ys = s.pts.filter((_, i) => i % 3 === 1); return [Math.round(Math.min(...xs)), Math.round(Math.min(...ys)), Math.round(Math.max(...xs)), Math.round(Math.max(...ys)), s.tool]; }) }); }; }; });`);
+  r.vicino = await js(`return [...document.querySelectorAll('.math-spot, [class*=spot] button, .ink-page button')].filter(__vis).map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()).slice(0, 10);`);
+});
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
   if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');

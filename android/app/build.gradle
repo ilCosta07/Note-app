@@ -66,7 +66,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.google.mlkit:digital-ink-recognition:18.1.0'
+    implementation 'com.google.mlkit:digital-ink-recognition:19.0.0'
     // Gemma on the device (reads handwritten exercises, explains steps); the model itself is downloaded on request.
     implementation 'com.google.ai.edge.litertlm:litertlm-android:0.19.1'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
