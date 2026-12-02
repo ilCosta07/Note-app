@@ -1,6 +1,7 @@
 // Questions made by the AI, the way you want them: how many, format, difficulty, focus, example questions (for
 // this series only). Then each question can be judged at once (👍 keep, 👎 replace), more can be asked, and the
 // series becomes flashcards or a quiz.
+import { useGemmaStage } from './useGemmaStage';
 import { useRef, useState } from 'react';
 import { RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { DEFAULT_GEN, Series, type GenFormat, type GenItem, type GenLevel, type GenOptions } from '../aigen';
@@ -26,6 +27,7 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
   const series = useRef<Series | null>(null);
   const [items, setItems] = useState<GenItem[]>([]);
   const [busy, setBusy] = useState<string>('');
+  const stage = useGemmaStage();
   const [replacing, setReplacing] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const file = useRef<HTMLInputElement>(null);
@@ -89,7 +91,7 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
           </div>
         ) : (
           <>
-            {busy && <p className="muted small"><Sparkles size={14} /> {busy}</p>}
+            {busy && <p className="muted small"><Sparkles size={14} /> {busy}{stage ? ` · ${stage}` : ''}</p>}
             {err && <p className="err small">{err}</p>}
             <p className="muted small">{$t("👍 tieni la domanda, 👎 la sostituisco con un’altra dalla stessa parte degli appunti.")}</p>
             <ol className="gen-list">
