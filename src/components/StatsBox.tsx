@@ -36,8 +36,9 @@ export default function StatsBox() {
     })();
     return () => { live = false; };
   }, [on, log]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!on) return null;
   const empty = !s.week.cards && !s.week.min && !s.streak;
+  // Nothing studied yet and nothing behind: no box (it appears after the first review or Timer session).
+  if (!on || (empty && !behind.length)) return null;
   const top = Math.max(1, ...s.days.map((d) => d.cards + d.min));
   const pct = s.week.cards ? Math.round((s.week.right / s.week.cards) * 100) : 0;
   return (

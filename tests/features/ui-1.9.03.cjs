@@ -5,7 +5,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
   await p.addInitScript(() => {
-    for (const [k, v] of Object.entries({ newsSeen: '1.9.02', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v);
     // fake voice: records what is read
     window.__said = [];
     const fake = { speak(u) { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 20); }, cancel() {}, getVoices() { return []; } };
@@ -29,14 +29,14 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const rows = await p.locator('.exam-days li').allInnerTexts();
   ok(rows.length === 5 && /Oggi/.test(rows[0]) && /Ripasso generale/.test(rows[4]), 'piano: ' + rows.map((r) => r.replace(/\n/g, ' ')).join(' / '));
   ok(rows.some((r) => /Rileggi:.*Lezione/.test(r)), 'note da rileggere nel piano');
-  await p.screenshot({ path: '/tmp/claude-0/t3/plan.png' });
+  await p.screenshot({ path: '/tmp/claude-0/t4/plan.png' });
   // review aloud
   await p.getByRole('button', { name: /Ripassa \(/ }).click(); await p.waitForTimeout(500);
   await p.getByRole('button', { name: 'Leggi le carte ad alta voce' }).click(); await p.waitForTimeout(400);
   await p.getByRole('button', { name: 'Mostra la risposta' }).click(); await p.waitForTimeout(400);
   const said = await p.evaluate(() => window.__said);
   ok(said.includes('Domanda 0') && said.includes('Risposta 0'), 'domanda e risposta lette: ' + JSON.stringify(said));
-  await p.screenshot({ path: '/tmp/claude-0/t3/review.png' });
+  await p.screenshot({ path: '/tmp/claude-0/t4/review.png' });
   await p.getByRole('button', { name: /^Bene/ }).click(); await p.waitForTimeout(300);
   await p.getByRole('button', { name: 'Mostra la risposta' }).click(); await p.getByRole('button', { name: /^Di nuovo/ }).click(); await p.waitForTimeout(300);
   const log = await p.evaluate(() => JSON.parse(localStorage.getItem('studyLog') || '{}'));
@@ -59,7 +59,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
     const at = await p.evaluate(() => new Promise((r) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const g = q.result.transaction('notes').objectStore('notes').get('ink1'); g.onsuccess = () => r(g.result.blocks[0].pages[0].items[0].at); }; }));
     const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0);
     ok(at === t.getTime(), 'orario salvato nella nota: ' + new Date(at).toString());
-    await p.screenshot({ path: '/tmp/claude-0/t3/mark.png' });
+    await p.screenshot({ path: '/tmp/claude-0/t4/mark.png' });
   }
   ok(!errs.length, 'nessun errore: ' + errs.join(' | '));
   await b.close();

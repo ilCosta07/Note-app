@@ -2,6 +2,9 @@
 // the board is straightened (the four corners, found by the app and movable by hand), cleaned (shadows and grey
 // taken away) and becomes a page to write on. Several photos in a row become one note. All on the device.
 export type Pt = [number, number];
+/** Scanning is optional (on by default): when off, it leaves the + menu. */
+export const getScanOn = () => { try { return localStorage.getItem('scanOn') !== '0'; } catch { return true; } };
+export function setScanOn(on: boolean) { try { localStorage.setItem('scanOn', on ? '1' : '0'); } catch { /* ignore */ } }
 export type ScanFilter = 'colore' | 'documento' | 'bn';
 
 /** The picture, made smaller if huge (enough for reading and writing on it, light on memory). */

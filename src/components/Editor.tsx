@@ -11,11 +11,12 @@ import RichText from './RichText';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
+import { canSpeak, speak } from '../speak';
 import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -781,6 +782,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
+            {canSpeak() && !note.enc && <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = [note.title, m.noteText(note)].filter((x) => x.trim()).join('.\n\n');
+              if (t.trim().length < 2) notify($t("In questa nota non c’è ancora testo da leggere (la scrittura a mano viene letta dopo qualche secondo)."));
+              else void speak(t, { title: note.title || $t("Senza titolo") }); }); }}><Volume2 size={18} />{$t("Leggi ad alta voce")}</button>}
             {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}

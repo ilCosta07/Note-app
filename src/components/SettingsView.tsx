@@ -13,6 +13,7 @@ import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
 import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
+import { NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -104,6 +105,11 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
+  { label: $t("Promemoria e avvisi"), keys: 'notifiche notifica sveglia promemoria ripasso esame lezione avviso ricorda', section: 'funzioni', card: 'avvisi' },
+  { label: $t("Statistiche di studio"), keys: 'statistiche giorni di fila serie carte minuti progressi grafico', section: 'funzioni', card: 'statistiche' },
+  { label: $t("Leggi ad alta voce"), keys: 'voce lettura ascolta sintesi vocale tts parla velocità', section: 'funzioni', card: 'voce' },
+  { label: $t("Scansione di fogli"), keys: 'scansiona fotocamera foto foglio fotocopia lavagna scanner documento pdf', section: 'funzioni', card: 'scansione' },
+  { label: $t("Esporta orario ed esami nel calendario"), keys: 'calendario ics google outlook esporta lezioni esami', section: 'orario', card: 'orario' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
@@ -248,6 +254,10 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
         {useful('trascrizione') && <NavRow icon={<AudioLines size={20} />} label={$t("Trascrizione")} hint={$t("Il testo delle registrazioni, dal vivo e dopo")} onClick={() => open('trascrizione')} />}
         <NavRow icon={<CalendarClock size={20} />} label={$t("Orario delle lezioni")} hint={$t("La lezione giusta sempre a portata di mano")} onClick={() => open('orario')} />
       </nav>
+      <NotifyCard />
+      <StatsCard />
+      <SpeakCard />
+      <ScanCard />
       <p className="set-group">{$t("Scrittura a mano")}</p>
       {useful('hw') && <HwCard />}
       {useful('spot') && <CalcCard />}

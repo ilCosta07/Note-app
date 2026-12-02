@@ -4,7 +4,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  await p.addInitScript(() => { for (const [k, v] of Object.entries({ newsSeen: '1.9.02', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v); });
+  await p.addInitScript(() => { for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v); });
   await p.goto('http://localhost:5199/'); await p.waitForTimeout(4000);
   // sentences
   const s = await p.evaluate(async () => { const m = await import('/src/speak.ts'); return [m.sentences('Ciao. Come stai? Bene!\n\nPoi **grassetto** qui'), m.sentences('a '.repeat(400)).map((x) => x.length)]; });
