@@ -16,6 +16,7 @@ function richDocx(b: TextBlock): Paragraph[] {
   const size = Math.round((b.size ?? d.size) * 1.5); // px → half points
   return richParas(b).map((p) => new Paragraph({
     alignment: p.align ? ALIGN[p.align] : undefined,
+    ...(p.h ? { heading: p.h === 1 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3 } : {}),
     ...(p.list === 'ul' ? { bullet: { level: 0 } } : p.list === 'ol' ? { numbering: { reference: 'num', level: 0 } } : {}),
     children: p.runs.map((r) => new TextRun({
       text: r.text, font, size, bold: r.b, italics: r.i, strike: r.s,
@@ -111,7 +112,7 @@ export async function noteMd(n: Note): Promise<string> {
       const row = (r: string[]) => '| ' + Array.from({ length: cols }, (_, i) => (r[i] ?? '').replace(/\|/g, '\\|')).join(' | ') + ' |';
       const head = b.header ? b.rows[0] : Array(cols).fill('');
       out.push([row(head), '|' + ' --- |'.repeat(cols), ...(b.header ? b.rows.slice(1) : b.rows).map(row)].join('\n'));
-    } else if (b.type === 'link') out.push(`[${b.label || b.url}](${b.url})`);
+    } else if (b.type === 'link') out.push(b.url ? `[${b.label || b.url}](${b.url})` : `**${b.label || $t("Collegamento a una nota")}**`);
     else if (b.type === 'web') out.push(`[${b.title}](${b.url})`);
     else if (b.type === 'ink') out.push($t("*({0} pagine scritte a mano: esportale in PDF per vederle)*", [normInk(b as InkBlock).pages.length]));
   }

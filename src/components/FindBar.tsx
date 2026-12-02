@@ -77,7 +77,7 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
   }
   // Typed text: straight in the page (text blocks, checklists, tables, code).
   if (root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('.ink-pages, .bar, .find-bar, .ink-topbar, button, .tabs') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('.ink-pages, .bar, .find-bar, .ink-topbar, button, .tabs, textarea, pre[aria-hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
       const ft = fold(n.data);
       let at = ft.indexOf(needle);

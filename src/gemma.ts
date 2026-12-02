@@ -101,16 +101,22 @@ export type GemmaStage = { stage: 'loading' | 'reading' | 'writing' | 'cpu' | ''
 const setStage = (stage: GemmaStage['stage'], backend?: string) => dispatchEvent(new CustomEvent<GemmaStage>('gemma-stage', { detail: { stage, since: Date.now(), backend } }));
 /** No word at all after this long while reading on the GPU: it is taken as stuck and the processor is used. */
 const GPU_STUCK_MS = 120_000;
+/** No new word for this long after the answer began: it is over. */
+const QUIET_MS = 30_000;
 
 async function generateOne(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }, retried = false): Promise<string> {
   const id = `g${Date.now()}-${++seq}`;
   let acc = '';
   let stuck = 0, onGpu = false, stuckHit: () => void = () => {};
   const isStuck = new Promise<'stuck'>((res) => { stuckHit = () => res('stuck'); });
+  // Safety net: once words have come, a long silence means the engine finished without saying so; the
+  // answer is taken as it is (the plugin stops the engine and hands back the text so far).
+  let quiet = 0;
   const h = await Gemma.addListener('token', (e) => {
     if (e.id !== id) return;
     if (!acc) { clearTimeout(stuck); setStage('writing'); }
     acc += e.text; o.onText?.(acc);
+    clearTimeout(quiet); quiet = window.setTimeout(() => { stop(); void Gemma.cancel().catch(() => {}); }, QUIET_MS);
   });
   // Android tells when the model is being loaded and when it starts reading the request.
   const hs = android && !desk ? await android.addListener('stage', (e) => {
@@ -136,7 +142,7 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
     await android.load({ cpu: true });
     return await generateOne(o, true);
   } finally {
-    clearTimeout(stuck);
+    clearTimeout(stuck); clearTimeout(quiet);
     if (current === me) current = null;
     setStage('');
     void h.remove(); void hs?.remove();

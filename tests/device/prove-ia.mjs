@@ -117,9 +117,10 @@ async function whisper() {
   }
   if (!WAV || !existsSync(WAV)) { R.whisper.nota = 'nessun file WAV (usa --wav voce.wav, 16 kHz mono)'; save(); return; }
   const wav = readFileSync(WAV); const secs = (wav.length - 44) / 32000;
-  await js(`await Capacitor.Plugins.Whisper.upload({ name: 'prova.wav', data: ${JSON.stringify(wav.toString('base64'))}, append: false }); return 1;`, 300000);
   const models = (await js(`return await Capacitor.Plugins.Whisper.models();`)).models.filter((x) => x.state === 'ready').map((x) => x.id);
   for (const model of models) {
+    // The plugin deletes the audio after each transcription (as the app does), so it is sent again for every model.
+    await js(`await Capacitor.Plugins.Whisper.upload({ name: 'prova.wav', data: ${JSON.stringify(wav.toString('base64'))}, append: false }); return 1;`, 300000);
     const r = await js(`
       const W = Capacitor.Plugins.Whisper; const id = 'w' + Date.now(); const segs = []; let first = 0; const t0 = performance.now();
       const h = await W.addListener('segments', (e) => { if (e.id === id) { if (!first) first = performance.now(); segs.push(...e.segs); } });

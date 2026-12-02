@@ -72,7 +72,7 @@ export default function Outline({ note, onClose, onRenamePage }: { note: Note; o
         <div className="sheet-handle" />
         <div className="panel-head"><b>{$t("Indice")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         <div className="ol-list">
-          {rows.length ? rows : <p className="muted small">{$t("Questa nota non ha ancora pagine a mano né titoli. Nel testo, i titoli si fanno con il menu di formattazione.")}</p>}
+          {rows.length ? rows : <p className="muted small">{$t("Qui compaiono le pagine a mano, i titoli del testo (pulsante Titolo nella barra di formattazione) e i segnalibri delle registrazioni: questa nota non ne ha ancora.")}</p>}
           {marks.length > 0 && <p className="set-sub">{$t("Promemoria")}</p>}
           {marks.map(({ pageId, page, item }) => (
             <div key={item.id} className={item.done ? 'ol-row done' : 'ol-row'}>
