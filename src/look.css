@@ -101,3 +101,9 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
   body:has(.bnav) .fab { bottom: calc(env(safe-area-inset-bottom) + 84px); }
   body:has(.bnav) .lib-main { padding-bottom: 80px; }
 }
+
+/* nota: righe per aggiungere blocchi come pillole tenui, barra del testo senza bordo */
+.add-row { border-top: 0; gap: 6px; }
+.add-row .text-btn { background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; box-shadow: 0 1px 2px var(--shadow); font-weight: 600; font-size: 0.86rem; }
+.add-row .text-btn svg { color: var(--accent-ink, var(--accent)); }
+.add-row .text-btn:hover { background: var(--accent-soft); }
