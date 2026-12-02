@@ -14,7 +14,7 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
 ## Stato al 1° dicembre 2026 (notte)
-- **1.9 completata e pubblicata** (merge di `dev` in `main`). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
+- **1.9 pubblicata** il 2 dicembre ~01:30 (release `v1.9-build24`: APK + Windows). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
 - Da riprovare sul tablet: crash dei puntini, flash della gomma con lo zoom, agganci delle forme, voce più chiara, Gemma (Chiedi alle note, riassunto, quiz, traduzione).
 - Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle); traduzioni dei testi nuovi solo quando le chiede.
 - Rimandati dall'utente: plugin Everything Claude Code e spostamento nel progetto app-unti.
@@ -23,7 +23,7 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - Pagine a mano: `src/components/InkPage.tsx` (input, disegno, forme, lazo, calcoli vivi, tabelle, fuori dal foglio), `src/ink.ts` (tratti, strumenti, portapenne), `src/geometry.ts` (riconoscimento forme), `src/shapes.ts` (forme, frecce, assi, funzioni), `src/components/Selection.tsx` (lazo, modifica forme).
 - Editor e note: `src/components/Editor.tsx`, `InkBlock.tsx`, `InkToolbar.tsx` (barra, portapenne, opzioni penne), `PageNav.tsx`, `FindBar.tsx`.
 - Registrazioni: `src/recorder.ts`, `src/livestt.ts` (dal vivo), `src/transcribe.ts` (Whisper), `src/components/RecPanel.tsx`.
-- IA per studiare: `src/aiassist.ts`, `src/components/AssistPanel.tsx` (evento `ai-assist`). Orario: `src/timetable.ts`. Voce: `src/voicefilter.ts`. Mappe: `src/components/MindMap.tsx`. Slider unico: `src/components/Slider.tsx`. Reflow: `src/reflow.ts`.
+- IA per studiare: `src/aiassist.ts`, `src/components/AssistPanel.tsx` (evento `ai-assist`); quiz e flashcard su misura `src/aigen.ts` (classe `Series`: copertura di tutto il materiale, esempi solo nella serie) + `src/components/GenPanel.tsx`. Orario: `src/timetable.ts`. Voce: `src/voicefilter.ts`. Mappe: `src/components/MindMap.tsx`. Slider unico: `src/components/Slider.tsx`. Reflow: `src/reflow.ts`.
 - Calcolo: `src/components/MathPanel.tsx`, `src/quickcalc.ts`, `src/mathintent.ts`, `src/mathspot.ts`, `src/bases.ts`, `src/fnplot.ts`.
 - Studio: `src/study.ts`, `src/components/Deck.tsx`. Accessibilità: `src/access.ts`. Widget: `src/widgets.ts` + `android/.../NoteWidget.java`, `ListWidgets.java`.
 - Android nativo: `android/app/src/main/java/it/ilcosta/note/`. Desktop: `desktop/`.
