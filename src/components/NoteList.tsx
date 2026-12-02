@@ -14,12 +14,12 @@ import NotePreview from './NotePreview';
 import { useSync } from '../sync';
 import { getOrgs, childrenOf, FOLDER_COLORS, pathOf, saveFolder, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon from './FolderIcon';
-import { FolderCard, FolderSheet, TagSheet } from './Folders';
+import { FolderCard, FolderMark, FolderSheet, TagSheet } from './Folders';
 import { maybeTour } from './Tutorial';
 import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, choose, confirmAsk, toast } from '../dialogs';
-import { getRecentsOn } from '../access';
+import { getBottomNavOn, getRecentsOn } from '../access';
 import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
 
@@ -236,7 +236,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           {(() => {
             const rows: React.ReactNode[] = [];
             const walk = (parent: string | null, depth: number) => childrenOf(parent).forEach((f) => {
-              rows.push(<button key={f.id} className={folder === f.id ? 'side-row on' : 'side-row'} style={{ paddingLeft: 12 + depth * 16 }} onClick={() => go({ name: 'list', folder: f.id })}><span style={{ color: f.color }}><FolderIcon name={f.icon} size={17} /></span> {f.name}</button>);
+              rows.push(<button key={f.id} className={folder === f.id ? 'side-row on' : 'side-row'} style={{ paddingLeft: 12 + depth * 16 }} onClick={() => go({ name: 'list', folder: f.id })}><FolderMark f={f} size={17} /> {f.name}</button>);
               walk(f.id, depth + 1);
             });
             walk(null, 0);
@@ -250,6 +250,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         </aside>
       )}
       <div className="lib-main">
+      {!trash && !secure && !folder && <LessonNow go={go} />}
       {!trash && (
         <div className="chips-row"><div className="chips">
           <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>{$t("Tutte")}</button>
@@ -322,7 +323,6 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <Sparkles size={18} /><span><b>{$t("Chiedi all’IA")}</b><small>{$t("«{0}» — risponde citando nota, pagina e minuto", [q.trim()])}</small></span>
         </button>
       )}
-      {!trash && !secure && !folder && <LessonNow go={go} />}
       {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}
       {!(view === 'cal' && !trash) && <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
@@ -338,6 +338,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       </div>
       </div>
 
+      {!trash && !secure && <BottomNav kind={kind} home={!folder && !tag && kind === 'all'} onHome={() => { setTag(null); setKind('all'); go({ name: 'list' }); }} onFav={() => { setTag(null); setKind('fav'); }} onTrash={() => go({ name: 'list', trash: true })} onSettings={() => go({ name: 'settings' })} />}
       {menu === 'paper' && (
         <NewSheet onClose={() => setMenu('closed')} onCreateNote={(n) => void create('text', undefined, n)} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
       )}
@@ -488,13 +489,30 @@ function NotesByDate({ notes, render }: { notes: Note[]; render: (n: Note) => Re
   );
 }
 
+/** Phone only (CSS): the main places one thumb away. Settings → Aspetto can turn it off. */
+function BottomNav({ kind, home, onHome, onFav, onTrash, onSettings }: { kind: string; home: boolean; onHome: () => void; onFav: () => void; onTrash: () => void; onSettings: () => void }) {
+  const [on, setOn] = useState(getBottomNavOn);
+  useEffect(() => { const f = () => setOn(getBottomNavOn()); addEventListener('bottomnav', f); return () => removeEventListener('bottomnav', f); }, []);
+  if (!on) return null;
+  return (
+    <nav className="bnav" aria-label={$t("Navigazione")}>
+      <button className={home ? 'on' : ''} onClick={onHome}><Home size={21} /><span>{$t("Note")}</span></button>
+      <button className={kind === 'fav' ? 'on' : ''} onClick={onFav}><Star size={21} /><span>{$t("Preferite")}</span></button>
+      <button onClick={onTrash}><Trash2 size={21} /><span>{$t("Cestino")}</span></button>
+      <button onClick={onSettings}><Settings size={21} /><span>{$t("Impostazioni")}</span></button>
+    </nav>
+  );
+}
+
 /** At lesson time (Settings → Orario delle lezioni): the lesson, with its notes and the recorder one tap away. */
 function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
   useLessons();
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t); }, []);
-  const ln = lessonNow();
+  // The next lesson of the day stays at the top of the home all day, not only in the last 15 minutes.
+  const ln = lessonNow(new Date(), 24 * 60);
   if (!ln) return null;
+  const when = !ln.startsIn ? $t("Ora") : ln.startsIn <= 60 ? $t("Tra {0} min", [ln.startsIn]) : $t("Alle {0}", [ln.lesson.start]);
   const open = async (record: boolean) => {
     const n = await lessonNote(ln.lesson);
     go({ name: 'edit', id: n.id });
@@ -502,7 +520,7 @@ function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
   };
   return (
     <section className="lesson-now" aria-label={$t("Lezione")}>
-      <span className="lesson-l"><CalendarClock size={18} /> {ln.startsIn ? $t("Tra {0} min", [ln.startsIn]) : $t("Ora")}: <b>{lessonLabel(ln.lesson)}</b></span>
+      <span className="lesson-l"><span className="lesson-ic"><CalendarClock size={18} /></span><span><small>{ln.startsIn ? $t("Prossima lezione") : $t("Lezione in corso")} · {when}</small><b>{lessonLabel(ln.lesson)}</b></span></span>
       <span className="lesson-btns">
         <button className="chip on" onClick={() => void open(false)}><PenLine size={15} /> {$t("Appunti della lezione")}</button>
         <button className="chip" onClick={() => void open(true)}><Mic size={15} /> {$t("Registra")}</button>

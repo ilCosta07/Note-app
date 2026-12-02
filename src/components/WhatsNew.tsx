@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { Settings, MoreVertical, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
+import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
 export const FEATURES_VERSION = '1.9.02';
@@ -17,6 +17,9 @@ const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: '
 const NEWS: Record<string, () => Item[]> = {
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
   '1.9.02': () => [
+    { icon: <Palette size={20} />, title: $t("Grafica nuova: Salvia"), text: $t("Un grigio verdino con l’accento salvia, un carattere nuovo, superfici morbide e meno bordi. Ci sono anche nuovi temi pronti (Ardesia, Mare, Pesca, Mirtillo, Rosa antico, anche scuri) e puoi sempre creare il tuo."), go: settings('aspetto') },
+    { icon: <BookOpen size={20} />, title: $t("Quaderni e cartelline"), text: $t("Ogni cartella può essere un quaderno, con copertina a scelta (colore, motivo o nessuno, elastico, nome), o una cartellina con i fogli che spuntano. Le note nuove a mano partono sul foglio a puntini.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne sobrio"), text: $t("Le penne hanno forme semplici: stesso corpo grafite, il colore solo sulla punta, e ogni strumento si riconosce dalla sua punta. Sul telefono c’è la barra in basso e in cima alla home la prossima lezione.") },
     { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note, a modo tuo"), text: $t("Scegli da quali note rispondere (tutte, quella aperta, alcune o una cartella) e come: breve, precisa, a punti o approfondita. Se vuoi, l’IA completa con quello che sa, scritto a parte. E c’è “Ferma”."), go: ask },
     { icon: <ShieldCheck size={20} />, title: $t("Più leggera e più fluida"), text: $t("La schermata iniziale usa molta meno memoria con tante note a mano; le note lunghe scorrono senza scatti; sul PC Ctrl+Z e Ctrl+Y annullano e ripetono la scrittura.") },
     { icon: <Settings size={20} />, title: $t("Impostazioni in sei aree"), text: $t("Aspetto, Scrivere a mano, Strumenti e forme, Funzioni, I tuoi dati e Aiuto. Prima le scelte più comuni, le altre in “Avanzate”. In Funzioni accendi e spegni tutte le funzioni facoltative."), go: settings('funzioni') },
