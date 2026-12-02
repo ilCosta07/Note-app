@@ -1776,3 +1776,8 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .set-adv-body { display: flex; flex-direction: column; gap: 14px; }
 .settings > .set-hint { margin: 0 4px 4px; }
 .settings > .set-group:first-of-type { margin-top: 4px; }
+.fab-menu.top-menu { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 56px); right: 12px; bottom: auto; left: auto; }
+.ask-ai { display: flex; align-items: center; gap: 10px; margin: 8px 12px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.ask-ai span { display: flex; flex-direction: column; min-width: 0; }
+.ask-ai small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-ai svg { color: var(--accent); flex: none; }

@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , MessageCircleQuestion , CalendarClock, Mic } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, Sparkles, CalendarClock, Mic } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -106,7 +106,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     return () => io.disconnect();
   }, [shown, notes.length > shown]);
 
-  const [menu, setMenu] = useState<'closed' | 'main' | 'paper'>('closed');
+  const [menu, setMenu] = useState<'closed' | 'main' | 'paper' | 'more'>('closed');
   const [tagSheet, setTagSheet] = useState(false);
   const newFolder = async () => {
     setMenu('closed');
@@ -201,15 +201,11 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <>
             <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>{$t("Note")}</span>
             <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => onSearch(e.target.value)} />
-            {gemmaAvailable() && <button className="icon" onClick={() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }))} aria-label={$t("Chiedi alle tue note")} title={$t("Chiedi alle tue note (risponde l’intelligenza artificiale sul dispositivo, citando nota, pagina e minuto)")}><MessageCircleQuestion size={20} /></button>}
-            {config?.access.visible && <button className="icon" onClick={openSecure} aria-label={$t("Cartella sicura")} title={$t("Cartella sicura")}><ShieldCheck size={20} /></button>}
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={newFolder} aria-label={folder ? $t("Nuova sottocartella") : $t("Nuova cartella")} title={folder ? $t("Nuova sottocartella o sezione") : $t("Nuova cartella o quaderno")}><FolderPlus size={20} /></button>
-            <button className="icon" onClick={() => dispatchEvent(new Event('open-timer'))} aria-label={$t("Timer di studio")} title={$t("Timer di studio")}><TimerIcon size={20} /></button>
-            <button className="icon" onClick={() => go({ name: 'list', trash: true })} aria-label={$t("Cestino")} title={$t("Cestino")}><Trash2 size={20} /></button>
             <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
+            <button className="icon" onClick={() => setMenu(menu === 'more' ? 'closed' : 'more')} aria-label={$t("Altro")} title={$t("Altro")} aria-expanded={menu === 'more'}><EllipsisVertical size={20} /></button>
           </>
         )}
       </header>
@@ -318,6 +314,12 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </nav>
         );
       })()}
+      {/* "Chiedi alle tue note" lives in the search: type a question, then ask the on-device AI (only where it exists). */}
+      {!trash && q.trim().length > 2 && gemmaAvailable() && (
+        <button className="ask-ai" onClick={() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', q: q.trim() } }))}>
+          <Sparkles size={18} /><span><b>{$t("Chiedi all’IA")}</b><small>{$t("«{0}» — risponde citando nota, pagina e minuto", [q.trim()])}</small></span>
+        </button>
+      )}
       {!trash && !secure && !folder && <LessonNow go={go} />}
       {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}
       {!(view === 'cal' && !trash) && <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
@@ -339,21 +341,30 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       )}
       {!trash && menu !== 'closed' && menu !== 'paper' && (
         <div className="fab-backdrop" onClick={() => setMenu('closed')}>
-          <div className="fab-menu" onClick={(e) => e.stopPropagation()}>
+          <div className={menu === 'more' ? 'fab-menu top-menu' : 'fab-menu'} onClick={(e) => e.stopPropagation()}>
+            {menu === 'more' && (
+              <>
+                <button onClick={() => void newFolder()}><FolderPlus size={20} /><span className="mi">{folder ? $t("Nuova sottocartella") : $t("Nuova cartella")}<small>{folder ? $t("Una sezione dentro questa cartella") : $t("Anche come quaderno, con colore e copertina")}</small></span></button>
+                <button onClick={() => { setMenu('closed'); dispatchEvent(new Event('open-timer')); }}><TimerIcon size={20} /><span className="mi">{$t("Timer di studio")}</span></button>
+                {config?.access.visible && <button onClick={() => { setMenu('closed'); void openSecure(); }}><ShieldCheck size={20} /><span className="mi">{$t("Cartella sicura")}</span></button>}
+                <button onClick={() => { setMenu('closed'); go({ name: 'list', trash: true }); }}><Trash2 size={20} /><span className="mi">{$t("Cestino")}</span></button>
+              </>
+            )}
             {menu === 'main' && (
               <>
                 <button onClick={() => create('ink')}><Zap size={20} /><span className="mi">{$t("Nota rapida")}<small>{sheetLabel()}</small></span></button>
+                <button onClick={() => create('text')}><Type size={20} /><span className="mi">{$t("Testo")}<small>{$t("Scritto con la tastiera, con tabelle, codice e link")}</small></span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">{$t("Checklist")}</span></button>
-                <button onClick={() => setMenu('paper')}><Plus size={20} /><span className="mi">{$t("Nuova nota…")}<small>{$t("A mano con un altro foglio, testo, modello, agenda")}</small></span></button>
-                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
                 <button onClick={async () => { const { newDeck } = await import('./Deck'); void create('text', undefined, newDeck()); }}><GraduationCap size={20} /><span className="mi">{$t("Flashcard")}<small>{$t("Un mazzo da ripassare, con quiz e data dell’esame")}</small></span></button>
+                <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
+                <button onClick={() => setMenu('paper')}><Plus size={20} /><span className="mi">{$t("Altro foglio o modello…")}<small>{$t("Formati, righe e quadretti, modelli, agenda dell’anno")}</small></span></button>
               </>
             )}
           </div>
         </div>
       )}
       {!trash && (
-        <button className={menu !== 'closed' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'closed' ? 'main' : 'closed')} aria-label={$t("Nuova nota")}><Plus size={30} /></button>
+        <button className={menu === 'main' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'main' ? 'closed' : 'main')} aria-label={$t("Nuova nota")}><Plus size={30} /></button>
       )}
     </div>
   );
