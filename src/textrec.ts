@@ -116,7 +116,9 @@ type LayPart = { k: 'run' | 'sup'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; n
 export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
   if (ink.length < 2 || ink.length > 80) return null;
-  const box = new Map(ink.map((s) => [s, strokeBox(s)]));
+  // The points themselves (strokeBox adds the pen's width: a dot would look as big as a letter).
+  const rawBox = (s: Stroke) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.pts.length; i += 3) { const x = s.pts[i], y = s.pts[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0, y0, x1, y1]; };
+  const box = new Map(ink.map((s) => [s, rawBox(s)]));
   const B = (s: Stroke) => box.get(s)!;
   const hs = ink.map((s) => B(s)[3] - B(s)[1]).sort((a, b) => a - b);
   const maxH = hs[hs.length - 1];
@@ -169,7 +171,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const paired = rest.some((o) => o !== s && tiny(o) && Math.abs((B(o)[0] + B(o)[2]) / 2 - (q[0] + q[2]) / 2) < lh * 0.3);
     if (tiny(s) && !paired && Math.abs(cy - mid) < lh * 0.28 && cy < base - lh * 0.22) { special.set(s, 'dot'); continue; }
     // Small writing whose bottom stays in the upper half, right after something written on the line.
-    if (h >= lh * 0.2 && h <= lh * 0.8 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
+    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 0.8 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
   }
   if (!parts.length && !special.size) return null;
   // A raised stroke touching another raised one belongs to the same exponent; runs in between are normal writing.

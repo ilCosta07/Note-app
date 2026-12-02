@@ -707,9 +707,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     g.timer = window.setTimeout(async () => {
       liveBurst();
       const strokes = [...g.strokes], box = g.box;
+      if (import.meta.env.MODE === 'test') console.log('[mathspot-try]', strokes.length, !!box, !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
         const { text, equals } = await recognizeMathInfo(strokes);
+        if (import.meta.env.MODE === 'test') console.log('[mathspot]', JSON.stringify(text), equals, strokes.length);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
@@ -767,6 +769,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const f = fontWithSigns();
     const at = place === 'after' ? { x: x1 + xh * 0.5, y: base } : { x: x0, y: y1 + xh * 2.4 };
     const r = writeParagraphs(text, at.x, at.y, xh, 100000, { ...penProps, pressure: false }, f);
+    if (import.meta.env.MODE === 'test') (globalThis as { __written?: string[] }).__written = [...((globalThis as { __written?: string[] }).__written ?? []), text];
     if (!r.strokes.length || r.missing.length) return null;
     onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
     return r.strokes;
