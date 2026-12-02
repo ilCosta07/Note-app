@@ -9,7 +9,7 @@ from sympy import (
     latex, simplify, factor, expand, cancel, apart, together, trigsimp, nsimplify, diff, integrate, limit, series,
     solveset, linsolve, nonlinsolve, solve, reduce_inequalities, FiniteSet, Interval, Union, EmptySet, ConditionSet,
     ImageSet, Complement, Intersection, Reals, Complexes, N, Poly, degree, discriminant, roots, summation, dsolve, Function,
-    lambdify, sympify, Tuple, Piecewise, Rational, Float, Add, Mul,
+    lambdify, sympify, Tuple, Piecewise, Rational, Float, Add, Mul, Mod,
 )
 from sympy.calculus.util import continuous_domain
 from sympy.parsing.sympy_parser import (
@@ -27,7 +27,7 @@ NAMES = {
     'settsenh': asinh, 'asinh': asinh, 'arcsinh': asinh, 'acosh': acosh, 'arccosh': acosh, 'atanh': atanh, 'arctanh': atanh,
     'ln': log, 'log': log, 'exp': exp, 'sqrt': sqrt, 'radq': sqrt, 'root': root, 'abs': Abs, 'Abs': Abs,
     'fact': factorial, 'factorial': factorial, 'binom': binomial, 'binomial': binomial, 'floor': floor, 'ceil': ceiling, 'sgn': sign, 'sign': sign,
-    'mcd': gcd, 'gcd': gcd, 'mcm': lcm, 'lcm': lcm, 'Re': re_part, 'Im': im_part, 'conj': conjugate, 'arg': arg,
+    'Mod': Mod, 'mcd': gcd, 'gcd': gcd, 'mcm': lcm, 'lcm': lcm, 'Re': re_part, 'Im': im_part, 'conj': conjugate, 'arg': arg,
     'pi': pi, 'e': E, 'E': E, 'I': I, 'oo': oo, 'inf': oo, 'infinito': oo, 'Matrix': Matrix,
     'log10': lambda v: log(v, 10), 'log2': lambda v: log(v, 2), 'logb': lambda b, v: log(v, b),
 }
@@ -44,10 +44,46 @@ UNICODE = [
 class UserError(Exception):
     pass
 
+def _top_level_commas(t):
+    """3,5 + 1 -> 3.5 + 1: a comma between digits outside brackets is a decimal comma (gcd(12,18) keeps its comma)."""
+    out, depth = [], 0
+    for i, ch in enumerate(t):
+        if ch in '([{': depth += 1
+        elif ch in ')]}': depth -= 1
+        if ch == ',' and depth == 0 and 0 < i < len(t) - 1 and t[i - 1].isdigit() and t[i + 1].isdigit():
+            ch = '.'
+        out.append(ch)
+    return ''.join(out)
+
+def _too_big(t):
+    """Powers of plain numbers so big (9^9^9, 9999999^9999999) that working them out would hang the engine."""
+    for m in re.finditer(r'(\d+(?:\.\d+)?)((?:\s*\^\s*\(?\d+(?:\.\d+)?\)?)+)', t):
+        nums = [float(m.group(1))] + [float(x) for x in re.findall(r'\d+(?:\.\d+)?', m.group(2))]
+        # Digits of the result, from the top of the tower down (a^b^c = a^(b^c)).
+        exp_val = nums[-1]
+        for b in reversed(nums[1:-1]):
+            if exp_val * math.log10(max(b, 1.0001)) > 6:
+                return True
+            exp_val = b ** exp_val
+        if exp_val * math.log10(max(nums[0], 1.0001)) > 100000:
+            return True
+    return False
+
 def _clean(t):
     for a, b in UNICODE:
         t = t.replace(a, b)
     t = t.replace('**', '^')
+    t = _top_level_commas(t)
+    # Degrees: sin(30°) is sin(pi/6).
+    t = re.sub(r'(\d+(?:\.\d+)?)\s*°', r'(\1*pi/180)', t)
+    # Percentages: "20% di 50", "50 + 10%", "5%".
+    t = re.sub(r'(\d+(?:\.\d+)?)\s*%\s*(?:di|of|de|von)\s+(\d+(?:\.\d+)?)', r'(\1/100*\2)', t)
+    t = re.sub(r'(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*%(?!\s*\d)', r'(\1*(1\g<2>\3/100))', t)
+    t = re.sub(r'(\d+(?:\.\d+)?)\s*%(?!\s*[\d(])', r'(\1/100)', t)
+    # a mod b
+    t = re.sub(r'([\w.]+|\([^()]*\))\s+mod\s+([\w.]+|\([^()]*\))', r'Mod(\1, \2)', t)
+    if _too_big(t):
+        raise UserError('big')
     # log_2(x), log_10 x, log_(a)(x) -> logb(base, x)
     t = re.sub(r'log_\(([^()]+)\)\s*\(', r'logb(\1, ', t)
     t = re.sub(r'log_([0-9a-zA-Z.]+)\s*\(', r'logb(\1, ', t)

@@ -31,7 +31,7 @@ export function RecBar() {
   useEffect(() => { const f = () => setAt((a) => (a ? clampAt(a.x, a.y) : a)); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   if (r.state === 'idle') return null;
   const grip = {
-    onPointerDown: (e: React.PointerEvent) => { const b = bar.current!.getBoundingClientRect(); drag.current = { dx: e.clientX - b.left, dy: e.clientY - b.top }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); e.preventDefault(); },
+    onPointerDown: (e: React.PointerEvent) => { const b = bar.current!.getBoundingClientRect(); drag.current = { dx: e.clientX - b.left, dy: e.clientY - b.top }; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } e.preventDefault(); },
     onPointerMove: (e: React.PointerEvent) => { const d = drag.current; if (d) setAt(clampAt(e.clientX - d.dx, e.clientY - d.dy)); },
     onPointerUp: () => { if (!drag.current) return; drag.current = null; setAt((a) => { try { localStorage.setItem('recBarAt', JSON.stringify(a)); } catch { /* ignore */ } return a; }); },
     onDoubleClick: () => { setAt(null); try { localStorage.removeItem('recBarAt'); } catch { /* ignore */ } },

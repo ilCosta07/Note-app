@@ -244,19 +244,29 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     return () => removeEventListener('open-rec', f);
   }, [id]);
 
-  const flush = () => {
+  const flush = (): Promise<unknown> => {
     window.clearTimeout(timer.current);
-    if (pending.current) { saveNote(pending.current); pending.current = null; }
+    const p = pending.current;
+    if (!p) return Promise.resolve();
+    pending.current = null;
+    // If saving fails (storage full…), the change is kept to be saved again at the next change or flush.
+    return saveNote(p).catch((e) => { if (!pending.current) pending.current = p; console.error(e); });
   };
   // Save when leaving the editor or when the app goes to the background.
   useEffect(() => {
-    const onHide = () => document.hidden && flush();
+    const onHide = () => { if (document.hidden) void flush(); };
+    // Closing the window (PC) or the page: saved at once, not 400 ms later.
+    const onLeave = () => void flush();
     document.addEventListener('visibilitychange', onHide);
+    addEventListener('pagehide', onLeave);
+    addEventListener('beforeunload', onLeave);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
-      flush();
-      // Don't keep notes that were opened and left empty.
-      db.notes.get(id).then((n) => {
+      removeEventListener('pagehide', onLeave);
+      removeEventListener('beforeunload', onLeave);
+      // Don't keep notes that were opened and left empty: checked only after the last change is saved,
+      // or a note left right after its first stroke could be read still empty and deleted.
+      void flush().then(() => db.notes.get(id)).then((n) => {
         if (n && !n.deletedAt && !n.purged && !n.enc && !n.title.trim() && !n.tags.length && !noteText(n).trim() && !hasInk(n)) {
           // Never synced yet: just drop it. Otherwise delete it everywhere.
           n.dirty && n.createdAt === n.updatedAt ? db.notes.delete(n.id) : purgeNotes([n]);
@@ -545,6 +555,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       ? { ...e, strokes: shiftStrokes(e.strokes, shift.dx, shift.dy), items: shiftItems(e.items, shift.dx, shift.dy) } : e);
     if (shift) { setUndo((s) => s.map(mv)); setRedo((s) => s.map(mv)); }
     if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); } // u is already in the new place
+    else {
+      // Writing changed without an undo step (pages moved, a table…): "Ripeti" would put back an older page over it.
+      const old = note?.blocks.find((x) => x.id === b.id);
+      if (old && old.type === 'ink' && old.pages.some((p) => { const q = b.pages.find((x) => x.id === p.id); return !q || q.strokes !== p.strokes || q.items !== p.items; })) setRedo([]);
+    }
   };
   const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
     const last = from[from.length - 1];
@@ -634,7 +649,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   }
 
   const toTrash = async () => {
-    flush();
+    await flush();
     await saveNote({ ...note, deletedAt: Date.now() });
     onBack();
   };
@@ -710,7 +725,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {panel === 'marks' && <MarksList note={note} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });
       }} />}
-      {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={(v) => { flush(); setNote({ ...v }); pending.current = { ...v }; flush(); setPanel('none'); }} />}
+      {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={async (v) => { await flush(); setNote({ ...v }); pending.current = { ...v }; void flush(); setPanel('none'); }} />}
       {panel === 'move' && <MoveSheet note={note} onMove={(folder) => { update({ folder }); setPanel('none'); }} onClose={() => setPanel('none')} />}
       {panel === 'export' && (
         <div className="panel">

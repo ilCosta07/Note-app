@@ -41,7 +41,7 @@ export default function ColorWheel({ value, onChange }: { value: string; onChang
     <div className="cwheel">
       <div className="cw-square">
         <canvas ref={sq} width={240} height={150}
-          onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); pick(e); }}
+          onPointerDown={(e) => { try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } pick(e); }}
           onPointerMove={(e) => e.buttons && pick(e)} />
         <span className="cw-dot" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, background: value }} />
       </div>

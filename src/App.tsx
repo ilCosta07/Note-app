@@ -263,7 +263,7 @@ function SplitDivider({ pos, dir, onDone, onTurn }: { pos: number; dir: 'v' | 'h
   const h = dir === 'h';
   return (
     <>
-      <div className={h ? 'split-divider h' : 'split-divider'} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setDrag(pos); }}
+      <div className={h ? 'split-divider h' : 'split-divider'} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('button')) return; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } setDrag(pos); }}
         onPointerMove={(e) => { if (drag != null) setDrag(Math.min(100, Math.max(0, (h ? e.clientY / innerHeight : e.clientX / innerWidth) * 100))); }}
         onPointerUp={() => { if (drag != null) onDone(drag); setDrag(null); }} onPointerCancel={() => setDrag(null)}>
         <button className="split-turn" onClick={onTurn} title={h ? $t("Affianca le note") : $t("Una sopra l’altra")} aria-label={h ? $t("Affianca le note") : $t("Metti le note una sopra l’altra")}>

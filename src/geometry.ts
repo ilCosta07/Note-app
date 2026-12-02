@@ -20,7 +20,25 @@ export function strokeInLasso(s: Stroke, poly: Pt[], partial = false) {
     n++;
     if (pointInPolygon(s.pts[i], s.pts[i + 1], poly)) { inside++; if (partial) return true; }
   }
+  // Partial: a line with few points (shapes, dashed lines) can cross the loop with none of them inside.
+  if (partial && n > 1 && boxesMeet(s.pts, poly)) for (let i = 3; i < s.pts.length; i += 3) if (segCrossesPoly(s.pts[i - 3], s.pts[i - 2], s.pts[i], s.pts[i + 1], poly)) return true;
   return n > 0 && inside / n >= 0.5;
+}
+function boxesMeet(pts: number[], poly: Pt[]) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of poly) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+  for (let i = 0; i < pts.length; i += 3) { const x = pts[i], y = pts[i + 1]; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
+  return a1 >= x0 && a0 <= x1 && b1 >= y0 && b0 <= y1;
+}
+function segsCross(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number) {
+  const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  const d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+}
+function segCrossesPoly(ax: number, ay: number, bx: number, by: number, poly: Pt[]) {
+  for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length]; if (segsCross(ax, ay, bx, by, p[0], p[1], q[0], q[1])) return true; }
+  return false;
 }
 /** A rectangle (x, y, w, h) touched by the loop: a corner or its centre inside, or a loop point inside it. */
 export function rectInLasso(x: number, y: number, w: number, h: number, poly: Pt[], partial = false) {
@@ -76,7 +94,9 @@ export function transformStroke(s: Stroke, t: Xf, keepWidth = false): Stroke {
 
 /** Centre of a shape (middle of its corners, or of the ellipse). */
 export function shapeCenter(sh: Shape): Pt {
-  const v = sh.kind === 'polygon' && sh.v.length > 3 ? sh.v.slice(0, -1) : sh.v;
+  // A closed polygon repeats its first corner at the end (counted once); an open one ("Z", a broken line) does not.
+  const closed = sh.kind === 'polygon' && sh.v.length > 3 && Math.hypot(sh.v[0][0] - sh.v[sh.v.length - 1][0], sh.v[0][1] - sh.v[sh.v.length - 1][1]) < 1e-6;
+  const v = closed ? sh.v.slice(0, -1) : sh.v;
   return [v.reduce((a, p) => a + p[0], 0) / v.length, v.reduce((a, p) => a + p[1], 0) / v.length];
 }
 /** How much the shape is turned from the page's horizontal (radians). Shapes drawn by hand: their longest side. */
@@ -263,8 +283,9 @@ export function recognize(raw: number[], snap = true): Shape | null {
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
   const loop = [...pts.slice(0, -1), pts[0]];
+
   const polyErrOf = (c: Pt[]) => Math.max(...pts.map((p) => Math.min(...c.map((q, i) => segDist(p, q, c[(i + 1) % c.length])))));
-  const cornersOf = (eps: number): Pt[] => {
+  const cornersOf = (eps: number, near = diag * 0.07): Pt[] => {
     // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
     let corners = simplify(loop, eps).slice(0, -1);
     for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
@@ -281,7 +302,7 @@ export function recognize(raw: number[], snap = true): Shape | null {
     // they become one, in the middle.
     for (let i = 0; corners.length > 3 && i < corners.length; ) {
       const j = (i + 1) % corners.length;
-      if (dist(corners[i], corners[j]) < diag * 0.07) {
+      if (dist(corners[i], corners[j]) < near) {
         const m: Pt = [(corners[i][0] + corners[j][0]) / 2, (corners[i][1] + corners[j][1]) / 2];
         corners = j === 0 ? [m, ...corners.slice(1, -1)] : [...corners.slice(0, i), m, ...corners.slice(j + 1)];
       } else i++;
@@ -294,6 +315,15 @@ export function recognize(raw: number[], snap = true): Shape | null {
   // How well an ellipse in the same box fits (0 = perfectly round shape).
   const ecx = (bx0 + bx1) / 2, ecy = (by0 + by1) / 2, erx = Math.max(1, (bx1 - bx0) / 2), ery = Math.max(1, (by1 - by0) / 2);
   const ellErr = pts.reduce((m, p) => m + Math.abs(Math.hypot((p[0] - ecx) / erx, (p[1] - ecy) / ery) - 1), 0) / pts.length;
+  // A long thin box (around a line of text): the tolerance, taken from the diagonal, can swallow a whole short side
+  // and leave a "triangle". Then the corners are looked for again with tolerances from the short side.
+  const short = Math.min(bx1 - bx0, by1 - by0);
+  if (corners.length <= 3 && short > 0 && diag / short > 6 && ellErr >= 0.04) {
+    for (const k of [0.3, 0.2, 0.4]) {
+      const c = cornersOf(short * k, short * 0.3);
+      if (c.length === 4 && (corners.length < 3 || polyErrOf(c) < polyErrOf(corners))) { corners = c; break; }
+    }
+  }
   // Only for shapes that are not round (a wobbly circle must stay a circle).
   if (ellErr >= 0.04 && polyErrOf(corners) > diag * 0.035) {
     const score = (c: Pt[]) => polyErrOf(c) + c.length * diag * 0.004;

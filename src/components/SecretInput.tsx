@@ -60,7 +60,7 @@ function Pattern({ onDone, error }: { onDone: (s: string) => void; error?: strin
   return (
     <div className="secret">
       <div ref={box} className="pattern" style={{ width: DOT * 3, height: DOT * 3 }}
-        onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setSeq([]); const p = at(e); setPos(p); add(p); }}
+        onPointerDown={(e) => { try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } setSeq([]); const p = at(e); setPos(p); add(p); }}
         onPointerMove={(e) => { if (!pos) return; const p = at(e); setPos(p); add(p); }}
         onPointerUp={() => { setPos(null); if (seq.length >= 4) onDone(seq.join('-')); setTimeout(() => setSeq([]), 300); }}>
         <svg width={DOT * 3} height={DOT * 3}>

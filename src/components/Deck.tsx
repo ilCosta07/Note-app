@@ -47,7 +47,7 @@ export function InkPad({ strokes, onChange, height = 180 }: { strokes: Stroke[];
   return (
     <div className="inkpad">
       <canvas ref={cv} style={{ height, touchAction: 'none' }}
-        onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); cur.current = pt(e); draw(); }}
+        onPointerDown={(e) => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } cur.current = pt(e); draw(); }}
         onPointerMove={(e) => { if (!cur.current) return; cur.current.push(...pt(e)); draw(); }}
         onPointerUp={() => { const p = cur.current; cur.current = null; if (p) onChange([...strokes, { tool: 'pen', color: 'ink', size: 2.4, pressure: false, pts: p.length > 3 ? p : [...p, p[0] + 0.5, p[1], p[2]] }]); }} />
       <div className="inkpad-btns">
@@ -103,7 +103,7 @@ function MaskEditor({ image, masks, onChange }: { image: string; masks: Mask[]; 
   const at = (e: React.PointerEvent) => { const r = box.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
   return (
     <div ref={box} className="mask-ed" style={{ touchAction: 'none' }}
-      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.mask')) return; e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); start.current = at(e); }}
+      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.mask')) return; e.preventDefault(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } start.current = at(e); }}
       onPointerMove={(e) => { const s0 = start.current; if (!s0) return; const p = at(e); setDraft({ x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) }); }}
       onPointerUp={() => { start.current = null; if (draft && draft.w > 0.015 && draft.h > 0.015) onChange([...masks, draft]); setDraft(null); }}>
       {url && <img src={url} alt="" draggable={false} />}
@@ -596,6 +596,8 @@ function Tutor({ block, onChange, onClose }: { block: CardsBlock; onChange: (b: 
   // Spoken answers: recorded here, turned into text on the device (Whisper), then sent.
   useEffect(() => { void import('../transcribe').then(async (m) => { if ((globalThis as { __sttMock?: unknown }).__sttMock || (m.engine && await m.modelReady())) setVoice('ready'); }); }, []);
   const mr = useRef<{ r: MediaRecorder; s: MediaStream; parts: Blob[] } | null>(null);
+  // Closed while recording: the microphone is switched off and what was said is not sent.
+  useEffect(() => () => { const m = mr.current; if (!m) return; mr.current = null; m.r.onstop = null; try { m.r.stop(); } catch { /* ignore */ } m.s.getTracks().forEach((t) => t.stop()); }, []);
   const mic = async () => {
     if (voice === 'rec' && mr.current) { mr.current.r.stop(); return; }
     try {
@@ -702,6 +704,8 @@ export async function addCardsTo(pairs: { front: string; back: string }[], src: 
   const now = Date.now();
   b.cards = [...b.cards, ...pairs.map((p, k) => ({ id: uid(), kind: 'basic' as const, front: p.front, back: p.back, src, created: now + k }))];
   await saveNote(n);
+  // The deck may be open in the other half of the screen: it shows the new cards (and does not overwrite them).
+  dispatchEvent(new CustomEvent('note-updated', { detail: n.id }));
   toast($t("{0} carte aggiunte a “{1}”", [pairs.length, n.title || $t("Mazzo")]));
 }
 

@@ -73,6 +73,7 @@ function errorText(r: CasResult) {
     nosolve: $t("Non ho trovato una soluzione, né esatta né numerica."),
     nointegral: $t("Questo integrale non ha una primitiva elementare: prova con un integrale definito (risultato numerico)."),
     timeout: $t("Il calcolo era troppo lungo ed è stato interrotto."),
+    big: $t("Il numero è troppo grande per calcolarlo esattamente."),
     chem: $t("Scrivi la reazione così: H2 + O2 -> H2O"),
     matrix: $t("Scrivi la matrice così: [[1, 2], [3, 4]]"),
     plot: $t("Per il grafico scrivi una o più funzioni di x, separate da “;”."),
@@ -462,7 +463,7 @@ function HandPad({ onText }: { onText: (t: string) => void }) {
   return (
     <div className="mp-hand">
       <canvas ref={cv} className="mp-hand-cv" style={{ touchAction: 'none' }}
-        onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); clearTimeout(timer.current); cur.current = { tool: 'pen', color: '#1c1d21', size: 2.4, pressure: e.pointerType === 'pen', pts: pt(e) }; redraw(); }}
+        onPointerDown={(e) => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } clearTimeout(timer.current); cur.current = { tool: 'pen', color: '#1c1d21', size: 2.4, pressure: e.pointerType === 'pen', pts: pt(e) }; redraw(); }}
         onPointerMove={(e) => { if (!cur.current) return; cur.current.pts.push(...pt(e)); redraw(); }}
         onPointerUp={() => { if (!cur.current) return; strokes.current.push(cur.current); cur.current = null; setEmpty(false); redraw(); clearTimeout(timer.current); timer.current = window.setTimeout(() => void read(), 900); }} />
       <div className="mp-hand-bar">

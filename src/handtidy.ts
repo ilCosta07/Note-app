@@ -33,7 +33,9 @@ function measure(strokes: Stroke[]): Line {
 const moveStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => {
   const pts = s.pts.slice();
   for (let i = 0; i < pts.length; i += 3) { const [x, y] = f([pts[i], pts[i + 1]]); pts[i] = Math.round(x * 100) / 100; pts[i + 1] = Math.round(y * 100) / 100; }
-  const { shape: _s, ...rest } = s;
+  const { shape, ...rest } = s;
+  // Lines and polygons move with their corners and stay editable; an ellipse (kept unturned in v) cannot follow a turn.
+  if (shape && shape.kind !== 'ellipse' && !shape.rot) return { ...rest, pts, shape: { ...shape, v: shape.v.map((q) => { const [x, y] = f(q); return [Math.round(x * 100) / 100, Math.round(y * 100) / 100] as Pt; }) } };
   return { ...rest, pts };
 };
 
@@ -100,6 +102,8 @@ function digitalMarker(kind: Marker, cx: number, cy: number, xh: number, pen: St
  */
 export function alignWriting(strokes: Stroke[], texts?: string[]): Stroke[] {
   const groups = groupLines(strokes);
+  // Readings that do not match the lines one by one (e.g. the model joined two lines) would go on the wrong line.
+  if (texts && texts.length !== groups.length) texts = undefined;
   const used = new Set(groups.flat());
   const others = strokes.filter((s) => !used.has(s)); // shapes and big drawings stay as they are
   const lines = groups.map(measure);
@@ -148,7 +152,9 @@ export async function rewriteNeatly(strokes: Stroke[]): Promise<{ strokes: Strok
   const groups = groupLines(strokes);
   const used = new Set(groups.flat());
   const out: Stroke[] = strokes.filter((s) => !used.has(s));
-  const cands = await recognizeLines(strokes);
+  let cands = await recognizeLines(strokes);
+  // One reading per line, or none: text read for two lines must not be rewritten on the first one.
+  if (cands.length !== groups.length) cands = [];
   const missing = new Set<string>();
   let done = 0;
   const lefts: number[] = [];

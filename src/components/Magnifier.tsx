@@ -14,6 +14,7 @@ export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer,
   const m = useMag();
   const cv = useRef<HTMLCanvasElement>(null);
   const live = useRef<Stroke | null>(null);
+  const liveId = useRef(-1);
   const panelW = Math.min(innerWidth - 16, 980);
   const k = panelW / m.w; // panel px per page unit
   const h = PANEL_H / k;
@@ -21,7 +22,9 @@ export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer,
   const draw = () => {
     const c = cv.current; if (!c) return;
     const dpr = window.devicePixelRatio || 1;
-    c.width = panelW * dpr; c.height = PANEL_H * dpr;
+    // Resized only when the size changes (a new size reallocates the canvas: costly at every pen move).
+    if (c.width !== Math.round(panelW * dpr) || c.height !== Math.round(PANEL_H * dpr)) { c.width = Math.round(panelW * dpr); c.height = Math.round(PANEL_H * dpr); }
+    else { const g = c.getContext('2d')!; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); }
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr * k, 0, 0, dpr * k, -m.x * dpr * k, -m.y * dpr * k);
     drawAll(ctx, strokes, auto, layers, { x0: m.x, y0: m.y, x1: m.x + m.w, y1: m.y + h });
@@ -40,22 +43,31 @@ export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer,
   return (
     <>
       <div className="mag-target" style={{ left: m.x * scale, top: m.y * scale, width: m.w * scale, height: h * scale }}
-        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
+        onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } }}
         onPointerMove={(e) => { if (!e.buttons) return; const r = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect(); setMag({ x: Math.max(0, (e.clientX - r.left) / scale - m.w / 2), y: Math.max(0, (e.clientY - r.top) / scale - h / 2) }); }} />
       <div className="mag-panel" style={{ width: panelW }} onPointerDown={(e) => e.stopPropagation()}>
         <canvas ref={cv} style={{ width: panelW, height: PANEL_H }}
           onPointerDown={(e) => {
             if (e.pointerType === 'touch' && !getTools().fingerDraws) return;
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            if (live.current) return; // one pointer at a time (a second finger or the palm does not take over the line)
+            try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
             const t = currentTool();
             if (t.kind === 'eraser' || t.kind === 'lasso' || t.kind === 'laser') return;
             const [x, y] = toPage(e);
+            liveId.current = e.pointerId;
             live.current = { tool: t.kind as DrawKind, color: t.color, size: toolUnits(t, scale), pressure: t.pressure, ...(t.kind === 'highlighter' && t.cap === 'round' ? { cap: 'round' as const } : {}), ...(t.dash && t.kind !== 'tape' ? { dash: t.dash } : {}), pts: [x, y, e.pressure || 0.5], ...(layer !== 'base' ? { layer } : {}) };
             draw();
           }}
-          onPointerMove={(e) => { if (!live.current) return; for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) { const r = cv.current!.getBoundingClientRect(); live.current.pts.push(m.x + (ev.clientX - r.left) / k, m.y + (ev.clientY - r.top) / k, ev.pressure || 0.5); } draw(); }}
+          onPointerMove={(e) => { if (!live.current || e.pointerId !== liveId.current) return; for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) { const r = cv.current!.getBoundingClientRect(); live.current.pts.push(m.x + (ev.clientX - r.left) / k, m.y + (ev.clientY - r.top) / k, ev.pressure || 0.5); } draw(); }}
+          onPointerCancel={(e) => {
+            // Taken back by the system: what was written stays, the box does not move on.
+            if (e.pointerId !== liveId.current) return;
+            const s = live.current; live.current = null; liveId.current = -1;
+            if (s) onStroke(s);
+          }}
           onPointerUp={(e) => {
-            const s = live.current; live.current = null;
+            if (e.pointerId !== liveId.current) return;
+            const s = live.current; live.current = null; liveId.current = -1;
             if (!s) return;
             onStroke(s);
             // Writing near the right edge moves the box on, like turning to new paper.

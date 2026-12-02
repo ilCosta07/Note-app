@@ -16,7 +16,7 @@ export default function Ruler() {
   const down = (mode: 'move' | 'rot') => (e: React.PointerEvent) => {
     if (e.pointerType === 'pen' && mode === 'move') return; // the pen draws along the edges
     e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     drag.current = { mode, sx: e.clientX, sy: e.clientY, x: r.x, y: r.y, a: r.a };
   };
   const move = (e: React.PointerEvent) => {

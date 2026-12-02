@@ -5,7 +5,14 @@
 export const getLiveCalc = () => { try { return localStorage.getItem('liveCalc') !== '0'; } catch { return true; } };
 export const setLiveCalc = (on: boolean) => { try { localStorage.setItem('liveCalc', on ? '1' : '0'); } catch { /* ignore */ } };
 
-const NUM = '(-?\\d+(?:[.,]\\d+)?)';
+// A number: 3, 3,5, 3.5, or with the thousands written the Italian way (1.000, 12.500,75).
+const NUM = '(-?(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?))';
+const commaDecimal = () => (0.5).toLocaleString().includes(',');
+/** "1.000" is a thousand where the decimal separator is the comma (Italian), 1 elsewhere. */
+function parseNum(s: string): number {
+  if (/^-?\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(s) && (commaDecimal() || s.includes(','))) return parseFloat(s.replace(/\./g, '').replace(',', '.'));
+  return parseFloat(s.replace(',', '.'));
+}
 const ONE_OP = new RegExp(`^${NUM}([+\\-−–×x*·:÷/^])${NUM}(=?)$`, 'i');
 
 export interface Quick { a: number; op: string; b: number; equals: boolean; value: number }
@@ -15,15 +22,18 @@ export function quickCalc(raw: string): Quick | null {
   const t = raw.replace(/\s+/g, '').replace(/²$/, '^2');
   const m = t.match(ONE_OP);
   if (!m) return null;
-  const a = parseFloat(m[1].replace(',', '.')), b = parseFloat(m[3].replace(',', '.'));
+  const a = parseNum(m[1]), b = parseNum(m[3]);
   const op = m[2];
   let value: number;
   if (op === '+') value = a + b;
   else if ('-−–'.includes(op)) value = a - b;
   else if ('×x*·'.includes(op.toLowerCase())) value = a * b;
   else if (':÷/'.includes(op)) { if (b === 0) return null; value = a / b; }
-  else { if (Math.abs(b) > 64) return null; value = Math.pow(a, b); }
+  // −2² is −(2²) = −4, as written on paper (and as the math engine reads it).
+  else { if (Math.abs(b) > 64) return null; value = a < 0 ? -Math.pow(-a, b) : Math.pow(a, b); }
   if (!Number.isFinite(value) || Math.abs(value) > 1e12) return null;
+  // Too small to be written with 4 decimals (it would read "≈ 0"): the Solve button instead.
+  if (value !== 0 && Math.abs(value) < 1e-4) return null;
   return { a, op, b, equals: m[4] === '=', value };
 }
 
@@ -35,6 +45,8 @@ export function formatResult(v: number, decimalSep = (0.5).toLocaleString().incl
   return (exact ? '' : '≈ ') + s;
 }
 
+// ^2 / ^{2} only: ^{20} or ^25 are not squares.
+const SQ = /\^(?:\{2\}|2(?![\d.,]))/g, CU = /\^(?:\{3\}|3(?![\d.,]))/g;
 /** A result of the math engine (LaTeX) as plain text that can be written by hand; null if it is too complex. */
 export function latexToPlain(tex: string): string | null {
   let t = tex
@@ -44,13 +56,17 @@ export function latexToPlain(tex: string): string | null {
     .replace(/\\approx/g, '≈')
     .replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥')
     // Squares and cubes first, so a fraction like \frac{x^{3}}{3} has no braces left inside.
-    .replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³');
+    .replace(SQ, '²').replace(CU, '³');
   // \frac{a}{b} → a/b (with brackets when a or b has an operation), innermost first.
   for (let i = 0; i < 6 && /\\frac/.test(t); i++) {
-    t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a: string, b: string) => `${/[+\-−·]/.test(a) ? `(${a})` : a}/${/[+\-−·/]/.test(b) ? `(${b})` : b}`);
+    t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (all: string, a: string, b: string, at: number, src: string) => {
+      const f = `${/[+\-−·]/.test(a) ? `(${a})` : a}/${/[+\-−·/]/.test(b) ? `(${b})` : b}`;
+      // \frac{2}{3}x is (2/3)x, not 2/3x (which reads 2/(3x)).
+      return /^\s*[\w(√π\\]/.test(src.slice(at + all.length)) ? `(${f})` : f;
+    });
   }
   t = t.replace(/\\sqrt\{([^{}]*)\}/g, (_, a: string) => (/^[\w.,]+$/.test(a) ? `√${a}` : `√(${a})`))
-    .replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³')
+    .replace(SQ, '²').replace(CU, '³')
     .replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
   if (/\\|\^|_/.test(t) || t.length > 40) return null;
   return t.replace(/(\d)\.(\d)/g, (0.5).toLocaleString().includes(',') ? '$1,$2' : '$1.$2').replace(/-/g, '−');
@@ -59,7 +75,12 @@ export function latexToPlain(tex: string): string | null {
 /** The result lines of the math engine as one short plain text ("x = 2; x = −3"), or null if not writable. */
 export function resultPlain(lines?: string[], nums?: (string | null)[], numeric = false): string | null {
   // Only numbers in the exercise: the value as a number (7:2 → 3,5), not as a fraction.
-  if (numeric && lines?.length === 1 && nums?.[0] != null && Number.isFinite(Number(nums[0]))) return formatResult(Number(nums[0]));
+  if (numeric && lines?.length === 1 && nums?.[0] != null && Number.isFinite(Number(nums[0]))) {
+    const v = Number(nums[0]);
+    // Very large or very small numbers would be written wrong (1e+21, ≈ 0): not written by hand.
+    if (Math.abs(v) >= 1e12 || (v !== 0 && Math.abs(v) < 1e-4)) return null;
+    return formatResult(v);
+  }
   const parts = (lines ?? []).map((l) => (l.startsWith('@') ? (l.includes('|') ? l.split('|').slice(1).join('|') : null) : l)).filter((x): x is string => !!x)
     // "d/dx(…) = result", "∫… dx = result", "lim … = result": only what comes after the last "=".
     .map((l) => (/^\\(frac\{d|int|lim)/.test(l.trim()) && l.includes('=') ? l.slice(l.lastIndexOf('=') + 1).trim() : l));

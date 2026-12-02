@@ -99,14 +99,18 @@ async function pull() {
       .limit(500);
     if (error) throw error;
     if (!data.length) return;
+    const changed: string[] = [];
     await db.transaction('rw', db.notes, async () => {
       for (const row of data) {
         if (row.id === session!.user.id) { applyPrefs(row.data as PrefsData, row.updated_at); continue; }
         const local = await db.notes.get(row.id);
-        if (!local || row.updated_at > local.updatedAt) await db.notes.put({ ...(row.data as Note), dirty: 0 });
+        if (!local || row.updated_at > local.updatedAt) { await db.notes.put({ ...(row.data as Note), dirty: 0 }); changed.push(row.id); }
         else if (row.updated_at === local.updatedAt && local.dirty) await db.notes.update(row.id, { dirty: 0 });
       }
     });
+    // A note open on this screen shows the newer copy at once (and its next change is made on it,
+    // not on the old copy, which would overwrite what was written on the other device).
+    for (const nid of changed) dispatchEvent(new CustomEvent('note-updated', { detail: nid }));
     since = data[data.length - 1].modified_at;
     setCursor(since);
     if (data.length < 500) return;

@@ -46,14 +46,19 @@ async function fetchTo(url, dest, onBytes, signal) {
   const res = await fetch(url, { signal });
   if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
   const out = fs.createWriteStream(dest);
+  // A write error (disk full…) ends the download with an error instead of crashing the app.
+  let failed = null;
+  out.on('error', (err) => { failed = err; out.emit('drain'); });
   const reader = res.body.getReader();
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     onBytes(value.length);
+    if (failed) { reader.cancel().catch(() => {}); throw failed; }
     if (!out.write(value)) await new Promise((r) => out.once('drain', r));
+    if (failed) { reader.cancel().catch(() => {}); throw failed; }
   }
-  await new Promise((r) => out.end(r));
+  await new Promise((r, j) => { if (failed) return j(failed); out.once('error', j); out.end(r); });
 }
 const sha256 = (f) => new Promise((res, rej) => { const h = crypto.createHash('sha256'); fs.createReadStream(f).on('data', (d) => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
 
@@ -111,7 +116,8 @@ async function ensureServer() {
   const port = await freePort();
   const threads = Math.max(2, Math.min(8, os.cpus().length - 1));
   const proc = spawn(exe(), ['-m', file(MODEL.file), '--mmproj', file(MMPROJ.file), '--host', '127.0.0.1', '--port', String(port),
-    '-c', '4096', '-t', String(threads), '--no-webui', '-np', '1'], { windowsHide: true });
+    '-c', '4096', '-t', String(threads), '--no-webui', '-np', '1'], { windowsHide: true, stdio: 'ignore' });
+  // (stdio ignored: nobody reads the server's log, and a full pipe would stop the server mid-answer.)
   const me = { proc, port, ready: null };
   me.ready = (async () => {
     for (let i = 0; i < 240; i++) { // up to 2 minutes the first time (the model is read from disk)

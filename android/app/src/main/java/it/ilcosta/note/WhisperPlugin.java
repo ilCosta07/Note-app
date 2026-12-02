@@ -169,8 +169,10 @@ public class WhisperPlugin extends Plugin {
         final String prompt = call.getString("prompt", "");
         if (m == null) { call.reject("unknown model"); return; }
         call.setKeepAlive(true);
-        cancelled = false;
         worker.execute(() -> {
+            // Reset here, when this job really starts: reset on the caller's thread it could undo
+            // a "cancel" meant for the job still running before this one.
+            cancelled = false;
             PowerManager.WakeLock wl = ((PowerManager) getContext().getSystemService(Context.POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "note:whisper");
             wl.acquire(6 * 60 * 60 * 1000L);
             File src = new File(inDir(), name), pcm = new File(inDir(), name + ".pcm");

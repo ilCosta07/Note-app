@@ -9,7 +9,7 @@ import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
 import { KindIcon } from './icons';
-import { KINDS, type DrawKind, type Kind } from '../ink';
+import { KINDS, freshGroups, type DrawKind, type Kind } from '../ink';
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
@@ -91,7 +91,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
 
   const start = (mode: 'move' | 'scale' | 'rotate') => (e: React.PointerEvent) => {
     e.stopPropagation(); e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     drag.current = { mode, sx: e.clientX, sy: e.clientY, t: identity(cx, cy) };
   };
   const move = (e: React.PointerEvent) => {
@@ -151,7 +151,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
         <div ref={barRef} className={isLefty() ? 'sel-bar end' : 'sel-bar'} style={{ left: (isLefty() ? L + W : Math.max(0, L)) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
-          <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
+          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
           {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
           <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
@@ -307,7 +307,8 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
       const R = 12 / scale;
       if (magnet) {
         // 1. A corner nearby (of this or another shape).
-        const own = isEllipse ? [] : handles.filter((_, j) => j !== d.i);
+        // (Not with a locked shape: its other corners move with this one, it would shrink onto itself.)
+        const own = isEllipse || sh.lock ? [] : handles.filter((_, j) => j !== d.i);
         let best = R;
         for (const q of [...snapPts, ...own]) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < best) { best = dd; hit = q; } }
         // 2. Otherwise the outline of another shape: a side, a circle (an arrow sticks to what it points at).
@@ -428,7 +429,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
           title={sh.kind === 'line' && i > 0 && i < sh.v.length - 1 ? $t("Doppio tocco per togliere la curva qui") : undefined}
           onDoubleClick={() => { if (sh.kind === 'line' && i > 0 && i < sh.v.length - 1) { const n = { ...sh, v: sh.v.filter((_, j) => j !== i) }; setSh(n); onCommit(withShape(n)); } }}
-          onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { kind: 'vertex', i }; setDragging(true); }}
+          onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { kind: 'vertex', i }; setDragging(true); }}
           onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       ))}
       {/* Lines and arrows bend: drag a "+" between two points to add a bend point there (as many as you like). */}
@@ -436,12 +437,12 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         const q = sh.v[i + 1], m: Pt = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
         return (
           <span key={'m' + i} className="shape-handle bend" style={{ left: m[0] * scale, top: m[1] * scale }} title={$t("Trascina per curvare")}
-            onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const n = { ...sh, v: [...sh.v.slice(0, i + 1), m, ...sh.v.slice(i + 1)] }; setSh(n); drag.current = { kind: 'vertex', i: i + 1 }; setDragging(true); }}
+            onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } const n = { ...sh, v: [...sh.v.slice(0, i + 1), m, ...sh.v.slice(i + 1)] }; setSh(n); drag.current = { kind: 'vertex', i: i + 1 }; setDragging(true); }}
             onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>+</span>
         );
       })}
       <span className="shape-handle rotate" style={{ left: rotPos[0] * scale, top: rotPos[1] * scale }} title={$t("Ruota")}
-        onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; setDragging(true); }}
+        onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; setDragging(true); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
       {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       {angles && closed && !turn && handles.map((p, i) => (

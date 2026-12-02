@@ -174,7 +174,7 @@ async function deliver(job: Job, done: boolean) {
   const o = await openNote(n);
   let found = false;
   for (const b of o.blocks) if (b.type === 'ink') b.audio = (b.audio ?? []).map((r) => (r.id === job.recId ? (found = true, { ...r, transcript: job.segs, liveText: false }) : r));
-  if (found) await saveNote(o);
+  if (found) { await saveNote(o); dispatchEvent(new CustomEvent('note-updated', { detail: o.id })); }
 }
 
 export function transcribeLater(o: { recId: string; noteId: string; blob: Blob; prompt?: string; file?: string }) {

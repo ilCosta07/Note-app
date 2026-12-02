@@ -84,7 +84,17 @@ export async function denoise(pcm: Float32Array, onProgress?: (p: number) => voi
   for (let k = 0; k < B; k++) { const v = sample[k].subarray(0, s).sort(); noise[k] = v[Math.floor(s * 0.12)] ?? 0; }
   // 2. Each frame: gain per frequency, smoothed over time (no "musical" chirps), then put back together.
   const out = new Float32Array(pcm.length);
-  const norm = new Float32Array(pcm.length);
+  // The window overlap is the same everywhere: its weight is a small table repeating every HOP samples
+  // (no second array as long as the recording: an hour of audio is 230 MB per array).
+  const wsq = new Float32Array(HOP);
+  for (let i = 0; i < N; i++) wsq[i % HOP] += win[i] * win[i];
+  const normAt = (j: number) => {
+    const last = (frames - 1) * HOP;
+    if (j >= N - HOP && j < last + HOP) return wsq[j % HOP]; // fully covered
+    let t = 0; // the edges: only the frames that reach this sample
+    for (let f = Math.max(0, Math.ceil((j - N + 1) / HOP)); f < frames && f * HOP <= j; f++) { const w = win[j - f * HOP]; t += w * w; }
+    return t;
+  };
   const prevG = new Float32Array(B).fill(1);
   const FLOOR = 0.18, OVER = 1.8;
   for (let f = 0; f < frames; f++) {
@@ -99,25 +109,33 @@ export async function denoise(pcm: Float32Array, onProgress?: (p: number) => voi
       if (k > 0 && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; }
     }
     fft(re, im, true);
-    for (let i = 0; i < N; i++) { const j = f * HOP + i; if (j < out.length) { out[j] += re[i] * win[i]; norm[j] += win[i] * win[i]; } }
+    for (let i = 0; i < N; i++) { const j = f * HOP + i; if (j < out.length) out[j] += re[i] * win[i]; }
     if (f % 4000 === 0) { onProgress?.(f / frames); await new Promise((r) => setTimeout(r, 0)); }
   }
-  for (let i = 0; i < out.length; i++) out[i] = norm[i] > 1e-6 ? out[i] / norm[i] : 0;
+  for (let i = 0; i < out.length; i++) { const w = normAt(i); out[i] = w > 1e-6 ? out[i] / w : 0; }
   onProgress?.(1);
   return out;
 }
 
 /** A recording made clearer: decoded at 16 kHz, noise taken away, voice evened out; returned as a WAV file. */
 export async function cleanRecording(blob: Blob, onProgress?: (p: number) => void): Promise<Blob> {
-  const dec = new OfflineAudioContext(1, 1, RATE);
-  const buf = await dec.decodeAudioData(await blob.arrayBuffer());
-  const n = buf.length, ch = buf.numberOfChannels;
-  const mono = new Float32Array(n);
-  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
-  const clean = await denoise(mono, (p) => onProgress?.(p * 0.85));
+  // Each long array is let go as soon as it is not needed (long lessons: hundreds of MB each on a phone).
+  const decodeMono = async () => {
+    const dec = new OfflineAudioContext(1, 1, RATE);
+    const buf = await dec.decodeAudioData(await blob.arrayBuffer());
+    if (buf.numberOfChannels === 1) return buf.getChannelData(0); // already mono (decoded at 16 kHz mono): no copy
+    const n = buf.length, ch = buf.numberOfChannels;
+    const mono = new Float32Array(n);
+    for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / ch; }
+    return mono;
+  };
+  const cleanOf = async () => denoise(await decodeMono(), (p) => onProgress?.(p * 0.85));
+  let clean: Float32Array | null = await cleanOf();
+  const n = clean.length;
   // Then the same voice chain as while recording (rumble, hiss, compressor).
   const off = new OfflineAudioContext(1, n, RATE);
   const ab = off.createBuffer(1, n, RATE); ab.copyToChannel(clean, 0);
+  clean = null;
   const src = off.createBufferSource(); src.buffer = ab;
   chain(off, src).connect(off.destination);
   src.start();

@@ -33,7 +33,7 @@ export function SignaturePad({ onDone }: { onDone?: () => void }) {
   return (
     <div className="sig-pad">
       <canvas ref={cv} className="sig-canvas" style={{ aspectRatio: `${PAD_W} / ${PAD_H}` }}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); const [x, y] = pos(e); cur.current = { tool: 'fountain', color, size: 3, pressure: true, pts: [x, y, e.pressure || 0.5] }; paint(); }}
+        onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } const [x, y] = pos(e); cur.current = { tool: 'fountain', color, size: 3, pressure: true, pts: [x, y, e.pressure || 0.5] }; paint(); }}
         onPointerMove={(e) => { if (!cur.current) return; for (const ev of e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]) { const [x, y] = pos(ev as unknown as React.PointerEvent); cur.current.pts.push(x, y, ev.pointerType === 'pen' ? ev.pressure || 0.5 : 0.5); } paint(); }}
         onPointerUp={() => { if (cur.current) { const s = cur.current; cur.current = null; setStrokes((l) => [...l, s]); } }} />
       <span className="sig-line" aria-hidden />

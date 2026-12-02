@@ -158,6 +158,13 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
 
   const setPage = (i: number, p: InkPageT, prev?: Stroke[], lastY?: number) => {
     const b = blockRef.current;
+    // The page is found by its id: a late change (a timer of the page, e.g. the word check or straightening)
+    // must not land on another page if pages were added, moved or deleted in the meantime.
+    if (b.pages[i]?.id !== p.id) {
+      const j = b.pages.findIndex((x) => x.id === p.id);
+      if (j < 0) return;
+      i = j;
+    }
     let shift: { pageId: string; dx: number; dy: number } | undefined;
     if (infinite) {
       // Infinite canvas: writing near any edge makes room on that side (like the new page under a normal note).

@@ -105,7 +105,7 @@ export function PageScroller({ blockId, count }: { blockId: string; count: numbe
     <>
       <div ref={track} className={show ? 'page-scroller show' : 'page-scroller'}
         onPointerDown={(e) => {
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+          try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
           const r = track.current!.getBoundingClientRect(), top = r.top + frac * (r.height - THUMB);
           // Grabbing the cursor keeps it under the finger; tapping elsewhere on the track jumps there.
           grab.current = e.clientY >= top && e.clientY <= top + THUMB ? e.clientY - top : THUMB / 2;
@@ -285,7 +285,7 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
       <div className="grid-pages">
         {pages.map((p, i) => (
           <div key={p.id} data-grid-i={i} className={`grid-page${sel.has(p.id) ? ' on' : ''}${drag?.over === i ? ' over' : ''}${drag?.id === p.id ? ' dragging' : ''}`}
-            onPointerDown={(e) => { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); start.current = { id: p.id, x: e.clientX, y: e.clientY, moved: false }; }}
+            onPointerDown={(e) => { try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } start.current = { id: p.id, x: e.clientX, y: e.clientY, moved: false }; }}
             onPointerMove={(e) => {
               const s = start.current;
               if (!s) return;
