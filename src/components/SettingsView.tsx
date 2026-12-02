@@ -730,12 +730,10 @@ function FileBackup() {
       // Notes of the secure folder never go into backup files.
       const { exportBackupFile } = await import('../backup');
       const { blob, name } = await exportBackupFile(withFiles);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      setMsg('');
+      // On Android a download link saved nothing (the app has no downloads): the file is written in Documenti.
+      const { saveBigFile } = await import('../exporter');
+      const where = await saveBigFile(blob, name);
+      setMsg(where ? $t("Backup salvato in {0}: {1}", [where, name]) : '');
     } catch (e) { setMsg($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
   };
   const importAll = async (f: File) => {

@@ -19,6 +19,10 @@ Sotto la domanda (tutte facoltative; senza toccarle funziona come prima):
 - **Windows: Ctrl+Z / Ctrl+Y** (e Ctrl+Maiusc+Z) ora annullano e ripetono la scrittura a mano; nei campi di testo continuano ad annullare la digitazione.
 - **Scorrimento delle note lunghe**: ogni pagina che entrava veniva disegnata su un foglio nascosto e poi copiata (la copia era il passo più lento), e la sua copia sfocata ridisegnava di nuovo tutti i tratti. Ora la pagina che arriva si disegna direttamente e la copia sfocata si ricava dal disegno già fatto. Blocchi lunghi durante 30 scatti di rotella: da ~350–500 ms a 0–60 ms (nota da 80 pagine × 500 tratti).
 
+- **Salvataggio delle note molto lunghe**: la cronologia delle versioni non rilegge e non riscrive la copia a ogni salvataggio (una copia per finestra di 10 minuti, aggiornata dopo 20 s di pausa o uscendo); le note a mano enormi si salvano dopo una pausa più lunga (fino a 3 s). Da ~1,7 s di blocchi a ~0,6 s per pausa su una nota da 80 pagine.
+- **Anteprima delle note di testo** limitata all'inizio (un testo enorme in un paragrafo bloccava la schermata iniziale).
+- **Esporta backup su Android**: il file viene scritto a pezzi in Documenti/Note/Backup e offerto a «Condividi o salva» (prima il link di download non salvava niente).
+
 ## Prove eseguite (build `--mode test`, Chromium)
 - `ask.cjs` (17 controlli): fonti, stile, nota scelta con domanda generica, completamento, approfondita su materiale lungo (3 letture + risposta, ogni richiesta sotto il limite), stile ricordato, «Questa nota», Ferma.
 - `fix.cjs` (9 controlli): memoria lista con 3000 note, ricerca, ripristino dal cestino senza perdere tratti, nessuna copia leggera nel database, Ctrl+Z/Ctrl+Y, scorrimento senza blocchi e pagine disegnate.
