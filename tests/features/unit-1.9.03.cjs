@@ -48,7 +48,7 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(nt.off === 0, 'spento: nessun avviso');
   ok(nt.on.some((t) => t.startsWith('manca slide 13 | Chimica')) && !nt.on.some((t) => t.startsWith('fatto')), 'promemoria con orario (non quelli fatti)');
   ok(nt.on.some((t) => /Tra una settimana l’esame: Mazzo storia/.test(t)) || new Date().getHours() >= 23, 'avviso esame tra 7 giorni');
-  ok(nt.on.some((t) => /^Da ripassare oggi: 1 carte/.test(t)) || new Date().getHours() >= 23, 'avviso ripasso');
+  ok(nt.on.some((t) => /^Da ripassare oggi: una carta/.test(t)) || new Date().getHours() >= 23, 'avviso ripasso');
   ok(nt.on.some((t) => /Tra 10 minuti: Latino/.test(t)) || new Date().getHours() * 60 + new Date().getMinutes() >= 23 * 60 + 49, 'avviso lezione');
   ok(nt.ids, 'id degli avvisi tutti diversi');
   console.log(nt.on.join('\n'));

@@ -8,8 +8,8 @@ import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, t
 import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
 import RichText from './RichText';
-const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
 import { convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
