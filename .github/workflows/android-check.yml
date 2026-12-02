@@ -16,6 +16,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
@@ -46,6 +48,15 @@ jobs:
           name: note-prova-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
+      # A pre-release (never "latest") so the test app can be downloaded on the PC that installs it on the tablet.
+      - name: Test app as a pre-release
+        if: ${{ inputs.prova }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk note-prova.apk
+          gh release delete prova-1.9.03 --yes --cleanup-tag || true
+          gh release create prova-1.9.03 note-prova.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "Note prova 1.9.03 (solo per prove)" --notes "App di prova: si installa accanto a Note come «Note prova» e non tocca le note vere. Non è una versione pubblicata."
       - name: APK size
         run: |
           ls -la android/app/build/outputs/apk/debug/
