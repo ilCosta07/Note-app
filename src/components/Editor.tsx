@@ -690,7 +690,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => setPanel('export')}><Share2 size={20} /><span>{$t("Condividi")}</span></button>
               <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={20} /><span>{$t("Cerca")}</span></button>
               {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={20} /><span>{$t("Sposta")}</span></button>}
-              <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={20} /><span>{note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}</span></button>
+              <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }} className={note.pinned ? 'on' : ''} aria-pressed={!!note.pinned} title={note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /><span>{$t("Fissa")}</span></button>
             </div>
             <p className="note-menu-group">{$t("Organizza")}</p>
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>

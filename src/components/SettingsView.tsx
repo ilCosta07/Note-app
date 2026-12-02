@@ -248,7 +248,7 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
       {useful('hw') && <HwCard />}
       {useful('spot') && <CalcCard />}
       <FontCard />
-      <p className="set-group">{$t("Pagina iniziale e aiuti")}</p>
+      <p className="set-group">{$t("Altro")}</p>
       <SmallFeaturesCard />
     </>
   );
