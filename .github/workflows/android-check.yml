@@ -7,6 +7,11 @@ on:
     branches: [dev]
     paths: ['android/**', 'desktop/**', 'package.json', 'package-lock.json', '.github/workflows/android-check.yml']
   workflow_dispatch:
+    inputs:
+      prova:
+        description: 'Test app to install next to the real one ("Note prova", it.ilcosta.note.prova), kept as a download'
+        type: boolean
+        default: false
 
 jobs:
   apk:
@@ -26,11 +31,21 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      - name: Test app next to the real one
+        if: ${{ inputs.prova }}
+        run: sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">Note prova</string>#; s#<string name="title_activity_main">[^<]*</string>#<string name="title_activity_main">Note prova</string>#' android/app/src/main/res/values/strings.xml
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug ${{ inputs.prova && '-Pprova=1' || '' }}
+      - name: Keep the test app
+        if: ${{ inputs.prova }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: note-prova-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
       - name: APK size
         run: |
           ls -la android/app/build/outputs/apk/debug/

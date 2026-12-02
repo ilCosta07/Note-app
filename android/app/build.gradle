@@ -46,6 +46,8 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.notes
+            // A test app (-Pprova=1) installs next to the real one and never touches its notes.
+            if (project.findProperty("prova")) applicationIdSuffix ".prova"
         }
         release {
             signingConfig signingConfigs.notes
