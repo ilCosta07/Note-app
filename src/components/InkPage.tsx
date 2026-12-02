@@ -708,6 +708,18 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     g.box = { x0: Math.min(...bs.map((b) => b[0])), y0: Math.min(...bs.map((b) => b[1])), x1: Math.max(...bs.map((b) => b[2])), y1: Math.max(...bs.map((b) => b[3])) };
     return g;
   };
+  /** The last two strokes are an "=" (two short level bars, one above the other): the calculation is finished,
+   *  so it is read almost at once instead of after the usual pause. */
+  const equalsJustWritten = (st: Stroke[]) => {
+    if (st.length < 3) return false;
+    const [a, b] = st.slice(-2).map(strokeBox);
+    const flat = (q: number[]) => q[2] - q[0] > 4 && q[3] - q[1] < (q[2] - q[0]) * 0.35;
+    if (!flat(a) || !flat(b)) return false;
+    const wa = a[2] - a[0], wb = b[2] - b[0];
+    const overlap = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+    const gap = Math.abs((b[1] + b[3]) / 2 - (a[1] + a[3]) / 2);
+    return overlap > Math.min(wa, wb) * 0.5 && gap > 2 && gap < Math.max(wa, wb) * 1.2 && Math.max(wa, wb) < Math.min(wa, wb) * 2.2;
+  };
   const scheduleSpot = () => {
     const g = burst.current;
     clearTimeout(g.timer);
@@ -751,7 +763,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         clearTimeout(spotTimer.current);
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
       } catch (e) { if (dbg) console.log('[math] errore', String(e)); /* recognition unavailable: nothing to show */ }
-    }, hwSlow() ? 2500 : 1500);
+    }, hwSlow() ? 2500 : equalsJustWritten(g.strokes) ? 350 : 1500);
   };
   /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */
   const afterErase = (pieces: Map<Stroke, Stroke[]>) => {
