@@ -11,13 +11,18 @@ export const setLive = (on: boolean) => { try { localStorage.setItem('liveStt', 
 export const liveAvailable = () => !!engine || (import.meta.env.MODE === 'test' && !!(globalThis as { __liveMock?: unknown }).__liveMock);
 
 const RATE = 16000;
-const PIECE = 10; // seconds of sound per piece
+/** Read again every this many seconds of new sound: the text follows the voice almost word by word. */
+const STEP = 1.5;
+/** The window read each time: from the last settled sentence to now (when longer, the older sentences settle). */
+const SETTLE = 8, MAX_WIN = 20;
 let ctx: AudioContext | null = null;
 let node: ScriptProcessorNode | null = null;
 let src: MediaStreamAudioSourceNode | null = null;
-let buf: Float32Array[] = [], bufLen = 0, bufStart = 0; // samples waiting, and the recording time (ms) where they start
+let buf: Float32Array[] = [], bufLen = 0, bufStart = 0; // the window's samples, and the recording time (ms) where it starts
+let fresh = 0; // samples added since the last reading
 let timer = 0, isPaused: () => boolean = () => false, now: () => number = () => 0;
-let state: { segs: Segment[]; working: boolean; on: boolean } = { segs: [], working: false, on: false };
+/** segs: settled text; tail: the part just said, still being corrected. */
+let state: { segs: Segment[]; tail: Segment[]; working: boolean; on: boolean } = { segs: [], tail: [], working: false, on: false };
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 export const getLiveState = () => state;
@@ -48,34 +53,50 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
       if (ratio === 1) out = new Float32Array(inp);
       else { const n = Math.floor(inp.length / ratio); out = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.floor(i * ratio); j < Math.floor((i + 1) * ratio); j++) { s += inp[j]; c++; } out[i] = c ? s / c : 0; } }
       if (!bufLen) bufStart = Math.max(0, now() - (out.length / RATE) * 1000);
-      buf.push(out); bufLen += out.length;
+      buf.push(out); bufLen += out.length; fresh += out.length;
     };
     src.connect(node); node.connect(ctx.destination);
   } catch { stopLive(); return; }
   now = elapsed; isPaused = paused;
-  state = { segs: [], working: false, on: true };
+  state = { segs: [], tail: [], working: false, on: true };
+  fresh = 0;
   tell();
-  timer = window.setInterval(() => void step(), 1500);
+  timer = window.setInterval(() => void step(), 500);
 }
 
 async function step(final = false) {
-  if (state.working || (!final && bufLen < PIECE * RATE) || !bufLen) return;
-  // Behind (a slow device): only the newest 30 s are read, the rest is left to the precise transcription.
+  if (state.working || !bufLen || (!final && fresh < STEP * RATE)) return;
+  fresh = 0;
   const all = new Float32Array(bufLen);
   let o = 0; for (const b of buf) { all.set(b, o); o += b.length; }
-  const start = bufStart + Math.max(0, (all.length - 30 * RATE) / RATE) * 1000;
-  const piece = all.length > 30 * RATE ? all.subarray(all.length - 30 * RATE) : all;
-  buf = []; bufLen = 0;
-  // Silence is not sent (it would only produce invented words).
-  let peak = 0; for (let i = 0; i < piece.length; i += 16) peak = Math.max(peak, Math.abs(piece[i]));
-  if (peak < 0.01) return;
+  const dur = (all.length / RATE) * 1000, start = bufStart;
+  // Silence is not sent (it would only produce invented words); a long silence just moves the window on.
+  let peak = 0; for (let i = 0; i < all.length; i += 16) peak = Math.max(peak, Math.abs(all[i]));
+  if (peak < 0.01) { if (dur > 3000 || final) { drop(all.length); state = { ...state, tail: [] }; tell(); } return; }
   state = { ...state, working: true }; tell();
-  const p = transcribeWav(wav16k(piece)).catch(() => [] as Segment[]);
+  const p = transcribeWav(wav16k(all)).catch(() => [] as Segment[]);
   liveWork.pending = p;
-  const segs = await p;
+  const got = (await p).map((x) => ({ ...x, t0: x.t0 + start, t1: x.t1 + start }));
   if (liveWork.pending === p) liveWork.pending = null;
-  state = { ...state, working: false, segs: [...state.segs, ...segs.map((s) => ({ ...s, t0: s.t0 + start, t1: s.t1 + start }))] };
+  // Sentences that ended a while ago (the window is long) are settled; the last ones stay open to corrections.
+  let settled: Segment[] = [];
+  if (final) settled = got;
+  else if (dur >= SETTLE * 1000) {
+    const limit = start + dur - 2500;
+    settled = got.filter((x) => x.t1 <= limit);
+    if (!settled.length && dur >= MAX_WIN * 1000) settled = got.slice(0, Math.max(1, got.length - 1));
+  }
+  if (settled.length) drop(Math.round(((settled[settled.length - 1].t1 - start) / 1000) * RATE));
+  state = { ...state, working: false, segs: [...state.segs, ...settled], tail: final ? [] : got.slice(settled.length) };
   tell();
+}
+/** Forget the first n samples of the window (their text is settled). */
+function drop(n: number) {
+  const all = new Float32Array(bufLen);
+  let o = 0; for (const b of buf) { all.set(b, o); o += b.length; }
+  const rest = all.subarray(Math.min(all.length, Math.max(0, n)));
+  bufStart += ((all.length - rest.length) / RATE) * 1000;
+  buf = rest.length ? [new Float32Array(rest)] : []; bufLen = rest.length;
 }
 
 /** Stops listening; what was said last is still read. Returns the live text of the whole recording. */
@@ -83,10 +104,12 @@ export async function stopLive(): Promise<Segment[]> {
   clearInterval(timer);
   try { node?.disconnect(); src?.disconnect(); await ctx?.close(); } catch { /* ignore */ }
   node = null; src = null; ctx = null;
+  // What is still open is read once more and settled.
+  for (let i = 0; i < 50 && state.working; i++) await new Promise((r) => setTimeout(r, 100));
   if (state.on && bufLen) await step(true);
-  const segs = state.segs;
+  const segs = [...state.segs, ...state.tail];
   buf = []; bufLen = 0;
-  state = { segs: [], working: false, on: false };
+  state = { segs: [], tail: [], working: false, on: false };
   tell();
   return segs;
 }

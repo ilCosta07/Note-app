@@ -5,6 +5,7 @@ import {
   currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
   onTools,
+  shiftStrokes, shiftItems,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
@@ -30,7 +31,7 @@ import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
-import { ask, notify, toast, toastUndo } from '../dialogs';
+import { ask, choose, notify, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
@@ -38,6 +39,7 @@ import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
+import { baseCalc } from '../bases';
 import { planeFromTable, tablePoints } from '../plane';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
@@ -276,7 +278,16 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!near) { if (lo.current.has) freeLo(); return; }
     if (lo.current.dirty && !lo.current.timer) lo.current.timer = window.setTimeout(() => { lo.current.timer = 0; if (!active.current) renderLo(); else lo.current.dirty = true; }, lo.current.has ? 500 : 60);
   };
-  useEffect(() => { lo.current.dirty = true; checkLo(); }, [page.strokes, layersKeyOf(layers), auto, page.bg?.file]);
+  const loStrokes = useRef(page.strokes);
+  useEffect(() => {
+    lo.current.dirty = true;
+    // Something was erased or moved away: the blurry copy is redrawn at once, or scrolling right after would show
+    // the old writing for a moment where the sharp drawing does not reach yet.
+    const now = new Set(page.strokes), removed = loStrokes.current.some((s) => !now.has(s));
+    loStrokes.current = page.strokes;
+    if (removed && lo.current.has && !active.current) { clearTimeout(lo.current.timer); lo.current.timer = 0; renderLo(); clipLo(); return; }
+    checkLo();
+  }, [page.strokes, layersKeyOf(layers), auto, page.bg?.file]);
   useEffect(() => () => { clearTimeout(lo.current.timer); lo.current.cancel?.(); }, []);
   /** The copy is hidden where the sharp drawing is (no doubled, darker lines). */
   const clipLo = () => {
@@ -663,6 +674,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const { text, equals } = await recognizeMathInfo(strokes);
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
+        // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
+        const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
+        if (bc && (equals || /→|->/.test(text))) {
+          if (writeNear(strokes, bc, 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Conversione scritta")); return; }
+        }
         const q = quickCalc(text);
         if (q && equals && getLiveCalc()) {
           if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); return; }
@@ -883,7 +899,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       eraseAt(x, y);
     } else {
       const stroke: Stroke = {
-        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...(tool.kind === 'highlighter' && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
+        tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...((tool.kind === 'highlighter' || tool.kind === 'tape') && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.kind === 'tape' && tool.pattern ? { pattern: tool.pattern } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
         pts: [x, y, pressure(e.nativeEvent)], ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
       };
       // Near the ruler, the line follows its edge.
@@ -897,6 +913,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
         const cur = active.current;
         if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
+        // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
+        { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+          for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+          if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * 5, 16 / props.current.scale)) return; }
         let sh: Shape | null = null;
         // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
         try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
@@ -1071,7 +1091,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...(tool.fill ? { fill: tool.fill } : {}), ...(tool.dash ? { dash: tool.dash } : {}),
       ...(props.current.activeLayer !== 'base' ? { layer: props.current.activeLayer } : {}), ...(recNow() ?? {}),
     };
-    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves, ticks: tool.ticks });
+    return makeShape(id, poly[0], b, { ...base, head: tool.head, headK: tool.headK ?? 0.75, quad: tool.quad, waves: tool.waves, ticks: tool.ticks, fn: tool.fn, fnRange: tool.fnRange, fnAxes: tool.fnAxes });
   };
   useEffect(() => () => cancelAnimationFrame(laserRaf.current), []);
 
@@ -1234,9 +1254,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (d.link && linkClipboard) {
         // A link here, and a link back on the page it points to.
         const lc = linkClipboard;
-        const here = { id: uid(), type: 'link' as const, target: lc.target, text: lc.label, x: cx - 110, y: cy - 22, w: 220, h: 44 };
-        const strokes = d.excerpt ? clipboard.strokes.map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined })) : [];
-        const items = d.excerpt ? clipboard.items.map((i) => ({ ...i, id: uid() })) : [];
+        // The excerpt goes in the middle of what you see (not where it was on its own page), the link just under it.
+        const eb = d.excerpt ? boxOf(clipboard.strokes, clipboard.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) : null;
+        const dx = eb ? cx - (eb.x0 + eb.x1) / 2 : 0, dy = eb ? cy - 30 - eb.y1 : 0;
+        const strokes = d.excerpt ? shiftStrokes(clipboard.strokes, dx, dy).map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined })) : [];
+        const items = d.excerpt ? (shiftItems(clipboard.items, dx, dy) ?? []).map((i) => ({ ...i, id: uid() })) : [];
+        const here = { id: uid(), type: 'link' as const, target: lc.target, text: lc.label, x: cx - 110, y: eb ? cy - 22 : cy - 22, w: 220, h: 44 };
         onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items, here] }, pg.strokes);
         setSel({ strokes, items: [...items, here] });
         const li = linkRef.current;
@@ -1290,13 +1313,52 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
 
   /** The figure or line under a point (of the layer being written on), to adjust it again. */
+  /** Everything readable in a selection: handwriting (recognised), PDF text under it, sticky notes, pictures (OCR). */
+  const selectionText = async (sl: { strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } }) => {
+    const b = sl.area ?? boxOf(sl.strokes, sl.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+    const parts: string[] = [];
+    if (sl.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sl.strokes));
+    const pg = props.current.page;
+    if (pg.bg && b) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, b));
+    for (const it of sl.items) {
+      if (it.type === 'sticky' || it.type === 'link') { if (it.text) parts.push(it.text); continue; }
+      if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
+    }
+    return parts.filter(Boolean).join('\n').trim();
+  };
   const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
+  /**
+   * A closed figure (polygon or ellipse) the point is inside of. With the pen (onlyFree) only a figure that is
+   * filled or has nothing written inside: a tap inside a box full of notes stays a dot.
+   */
+  const shapeInside = (x: number, y: number, onlyFree = false) => {
+    const pg = props.current.page;
+    const inside = (s: Stroke) => {
+      const sh = s.shape!;
+      if (sh.kind === 'ellipse') {
+        const [[x0, y0], [x1, y1]] = sh.v, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2, r = -(sh.rot ?? 0);
+        const dx = (x - cx) * Math.cos(r) - (y - cy) * Math.sin(r), dy = (x - cx) * Math.sin(r) + (y - cy) * Math.cos(r);
+        return rx > 0 && ry > 0 && (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
+      }
+      const v = sh.v;
+      if (sh.kind !== 'polygon' || v.length < 4 || v[0][0] !== v[v.length - 1][0] || v[0][1] !== v[v.length - 1][1]) return false;
+      let c = false;
+      for (let i = 0, j = v.length - 2; i < v.length - 1; j = i++) if ((v[i][1] > y) !== (v[j][1] > y) && x < ((v[j][0] - v[i][0]) * (y - v[i][1])) / (v[j][1] - v[i][1]) + v[i][0]) c = !c;
+      return c;
+    };
+    return [...pg.strokes].reverse().find((s) => {
+      if (!s.shape || !mineLayer(s) || !inside(s)) return false;
+      if (!onlyFree || s.fill) return true;
+      const b = strokeBox(s);
+      return !pg.strokes.some((o) => o !== s && !o.shape && (() => { const q = strokeBox(o); return q[0] > b[0] && q[2] < b[2] && q[1] > b[1] && q[3] < b[3]; })());
+    });
+  };
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const ft = fingerTap.current;
     if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -1309,8 +1371,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       clearLive();
       const [[sx0, sy0], [sx1, sy1]] = a.poly!;
       if (Math.hypot(sx1 - sx0, sy1 - sy0) < 6 / props.current.scale) {
-        const hit = shapeAt(sx0, sy0);
-        if (hit) { setShapeEdit(hit); return; } // tapping a figure opens it again instead of adding one
+        const hit = shapeAt(sx0, sy0) ?? shapeInside(sx0, sy0);
+        if (hit) { setShapeEdit(hit); return; } // tapping a figure (or inside it) opens it again instead of adding one
+        // A tap on empty paper: no figure of size zero (it would be invisible and hard to find).
+        setShapeEdit(null); render(); return;
       }
       const add = shapeStrokes(a.poly!, true);
       const pg0 = props.current.page;
@@ -1332,7 +1396,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const p = a.stroke.pts;
       let ext = 0; for (let i = 3; i < p.length; i += 3) ext = Math.max(ext, Math.hypot(p[i] - p[0], p[i + 1] - p[1]));
       if (ext < 4 / props.current.scale && performance.now() - (a.t0 ?? 0) < 400) {
-        const hit = shapeAt(p[0], p[1]);
+        const hit = shapeAt(p[0], p[1]) ?? shapeInside(p[0], p[1], true);
         // (Not the dotted line being drawn: a tap next to it is its next dot.)
         if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
       }
@@ -1452,8 +1516,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
           onLink={(excerpt) => {
-            if (!linkInfo) return;
-            const b = boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+            if (!linkInfo) { notify($t("Questa pagina non si può collegare: apri la nota dall’elenco e riprova.")); return; }
+            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
             void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento."));
@@ -1475,22 +1539,28 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             newCardFrom({ kind: 'basic', back: text, imagePng, backInk: sel.strokes.map((s) => ({ ...s, pts: [...s.pts] })),
               src: linkInfo ? { note: linkInfo.note, page: linkInfo.page, x: b?.x0, y: b?.y0, label: linkInfo.label } : undefined });
           }}
+          onAssist={async (mode) => {
+            // The text of the selection (handwriting read, PDF text, notes, pictures) for Gemma.
+            toast($t("Leggo la selezione…"));
+            let text = '';
+            try { text = await selectionText(sel); } catch { /* none */ }
+            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Scrittura intelligente).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
+            dispatchEvent(new CustomEvent('ai-assist', { detail: { mode, text, note: linkRef.current?.note } }));
+          }}
           onText={async () => {
-            const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setTextRes({ busy: true, text: '' });
             try {
-              const parts: string[] = [];
-              if (sel.strokes.length && hwAvailable()) parts.push(await recognizeStrokes(sel.strokes));
-              const pg = props.current.page;
-              if (pg.bg && b) parts.push(await pdfText(pg.bg.file, pg.bg.page, props.current.bgWidth ?? props.current.width, b));
-              for (const it of sel.items) {
-                if (it.type === 'sticky' || it.type === 'link') { if (it.text) parts.push(it.text); continue; }
-                if (it.type === 'image' && it.file) { const blob = await getFile(it.file); if (blob) parts.push(await ocr(blob)); }
-              }
-              const found = parts.filter(Boolean).join('\n').trim();
+              const found = await selectionText(sel);
               setTextRes({ busy: false, text: found || (sel.strokes.length && !hwAvailable() ? $t("Il riconoscimento della scrittura a mano funziona nell’app Android (il testo riconosciuto si vede poi anche qui).") : $t("Nessun testo trovato.")) });
             } catch (e) { setTextRes({ busy: false, text: e instanceof Error ? e.message : String(e) }); }
           }}
+          onReflow={sel.strokes.length > 1 ? async () => {
+            const W = props.current.width, margin = 40;
+            const i = await choose($t("Riadatta la scrittura a una larghezza"), [{ label: $t("Tutta la pagina") }, { label: $t("Metà pagina") }, { label: $t("Un terzo di pagina") }]);
+            if (i == null) return;
+            const { reflow } = await import('../reflow');
+            showTidy(reflow(sel.strokes, (W - 2 * margin) / [1, 2, 3][i]), $t("Scrittura riadattata"));
+          } : undefined}
           onAlign={sel.strokes.length ? async () => {
             // Straighten and line up; on Android the lines are also read, so list markers become digital.
             let texts: string[] | undefined;
@@ -1507,14 +1577,30 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
               if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}
+          onOrder={(to) => {
+            // The selected writing, shapes and objects go above (drawn last) or below (drawn first) the rest.
+            const pg = props.current.page, ss = new Set(sel.strokes), si = new Set(sel.items.map((i) => i.id));
+            const inS = pg.strokes.filter((s) => ss.has(s)), outS = pg.strokes.filter((s) => !ss.has(s));
+            const its = pg.items ?? [], inI = its.filter((i) => si.has(i.id)), outI = its.filter((i) => !si.has(i.id));
+            const strokes = to === 'front' ? [...outS, ...inS] : [...inS, ...outS];
+            const items = to === 'front' ? [...outI, ...inI] : [...inI, ...outI];
+            if (strokes.every((s, i) => s === pg.strokes[i]) && items.every((x, i) => x === its[i])) return;
+            onChange({ ...pg, strokes, items: items.length ? items : pg.items }, pg.strokes);
+            undoable(to === 'front' ? $t("Portato avanti") : $t("Portato dietro"));
+          }}
           onSolve={async () => {
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             if (!b) return;
             const image = await capture(sel.strokes, b);
-            // The writing is also read as a calculation (Android), so it works without the AI too.
-            const text = sel.strokes.length && hwAvailable() ? await recognizeMath(sel.strokes).catch(() => '') : '';
+            const strokes = sel.strokes;
             setSel(null);
-            dispatchEvent(new CustomEvent('open-calc', { detail: { image, text } }));
+            // The calculator opens at once with the picture; the writing is read as a calculation meanwhile (it can
+            // take a while with Gemma, or the first time) and fills the calculation when ready.
+            const reading = strokes.length && hwAvailable() ? uid() : undefined;
+            dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: '', reading } }));
+            if (!reading) return;
+            const text = await Promise.race([recognizeMath(strokes).catch(() => ''), new Promise<string>((r) => setTimeout(() => r(''), 20000))]);
+            dispatchEvent(new CustomEvent('calc-read', { detail: { reading, text } }));
           }}
           onEditText={async (it) => {
             if (it.type === 'table') { setTableEdit(it); return; }
@@ -1534,6 +1620,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {shapeEdit && (
         <ShapeEditor scale={scale} stroke={shapeEdit}
           snapPts={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path' && s.shape.kind !== 'ellipse').flatMap((s) => s.shape!.v)}
+          snapLines={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path').map((s) => { const q: Pt[] = []; for (let i = 0; i < s.pts.length; i += 3) q.push([s.pts[i], s.pts[i + 1]]); return q; })}
           onPreview={(n) => render(props.current.page.strokes.map((s) => (s === shapeEdit ? n : s)))}
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
           onClose={() => setShapeEdit(null)} />

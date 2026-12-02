@@ -23,6 +23,9 @@ export interface Recording {
   summary?: string;
   /** Bookmarks set while recording ("Segna"): moment in the audio (ms) and an optional name. */
   marks?: { t: number; label?: string }[];
+  /** "Voce più chiara": the cleaned copy (file hash) and whether it is the one played; the original stays in `file`. */
+  clean?: string;
+  useClean?: boolean;
 }
 
 type Listener = () => void;
@@ -58,6 +61,7 @@ export function addMark() {
 }
 let media: MediaRecorder | null = null;
 let stream: MediaStream | null = null;
+let filtered: { stream: MediaStream; close: () => void } | null = null;
 let chunks: Blob[] = [];
 let mime = '';
 
@@ -79,7 +83,10 @@ export async function startRecording(noteId: string) {
 async function begin(noteId: string) {
   stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
   mime = pickMime();
-  media = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+  // The voice filter (on by default, Settings → Registrazioni): what is saved is the clearer sound.
+  const { getVoiceFilter, liveVoiceFilter } = await import('./voicefilter');
+  filtered = getVoiceFilter() ? liveVoiceFilter(stream) : null;
+  media = new MediaRecorder(filtered?.stream ?? stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
   chunks = [];
   media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   // A piece every few seconds: if the app is closed in the middle, what was recorded is not lost (see saveDraft).
@@ -120,6 +127,7 @@ export async function stopRecording(): Promise<Recording | null> {
   await done;
   const live = await (await import('./livestt')).stopLive().catch(() => []);
   stream?.getTracks().forEach((t) => t.stop());
+  filtered?.close(); filtered = null;
   clearInterval(draftTimer);
   const blob = new Blob(chunks, { type: mime || chunks[0]?.type || 'audio/webm' });
   const { addFile } = await import('./files');

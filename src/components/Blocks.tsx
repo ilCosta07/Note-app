@@ -9,7 +9,9 @@ const GROUPS: { name: string; langs: [string, string, unknown, string?][] }[] = 
   { name: $t("Scuola e scienza"), langs: [['python', $t("Python"), 0, 'py'], ['matlab', $t("MATLAB / Octave"), 0, 'octave'], ['r', 'R', 0, 'statistica'], ['latex', 'LaTeX', 0, 'tex formule'], ['arduino', $t("Arduino"), 0, 'ino elettronica']] },
   { name: $t("Pagine web"), langs: [['xml', $t("HTML / XML"), 0, 'html svg'], ['css', 'CSS', 0, 'stile'], ['javascript', 'JavaScript', 0, 'js node'], ['typescript', 'TypeScript', 0, 'ts'], ['json', 'JSON', 0], ['php', 'PHP', 0]] },
   { name: $t("Programmi e app"), langs: [['c', 'C', 0], ['cpp', 'C++', 0, 'cplusplus'], ['csharp', 'C#', 0, 'c sharp dotnet unity'], ['java', $t("Java"), 0], ['kotlin', $t("Kotlin"), 0, 'android'], ['swift', $t("Swift"), 0, 'ios'], ['dart', $t("Dart / Flutter"), 0, 'flutter'], ['go', $t("Go"), 0, 'golang'], ['rust', $t("Rust"), 0], ['vbnet', $t("Visual Basic"), 0, 'vb basic'], ['ruby', $t("Ruby"), 0], ['lua', $t("Lua"), 0]] },
-  { name: $t("Dati e sistema"), langs: [['sql', 'SQL', 0, 'database query'], ['bash', $t("Terminale (Bash)"), 0, 'shell sh linux comandi'], ['yaml', 'YAML', 0, 'yml configurazione'], ['markdown', $t("Markdown"), 0, 'md'], ['plaintext', $t("Testo semplice"), 0, 'nessuno normale']] },
+  { name: $t("Università e calcolo"), langs: [['julia', 'Julia', 0, 'calcolo numerico'], ['haskell', 'Haskell', 0, 'funzionale'], ['scala', 'Scala', 0], ['prolog', 'Prolog', 0, 'logica'], ['lisp', 'Lisp', 0, 'clojure'], ['scheme', 'Scheme / Racket', 0, 'racket'], ['fortran', 'Fortran', 0], ['delphi', $t("Pascal / Delphi"), 0, 'pascal'], ['elixir', 'Elixir', 0, 'erlang'], ['objectivec', 'Objective-C', 0, 'objc'], ['perl', 'Perl', 0]] },
+  { name: $t("Elettronica e basso livello"), langs: [['x86asm', $t("Assembly x86"), 0, 'asm assembler intel'], ['armasm', $t("Assembly ARM"), 0, 'asm assembler'], ['vhdl', 'VHDL', 0, 'fpga'], ['verilog', 'Verilog', 0, 'fpga systemverilog']] },
+  { name: $t("Dati e sistema"), langs: [['sql', 'SQL', 0, 'database query'], ['bash', $t("Terminale (Bash)"), 0, 'shell sh linux comandi'], ['powershell', 'PowerShell', 0, 'windows ps1 cmd'], ['yaml', 'YAML', 0, 'yml configurazione'], ['ini', $t("INI / TOML"), 0, 'toml configurazione'], ['dockerfile', 'Dockerfile', 0, 'docker'], ['makefile', 'Makefile', 0, 'make'], ['diff', $t("Differenze (diff)"), 0, 'patch git'], ['markdown', $t("Markdown"), 0, 'md'], ['plaintext', $t("Testo semplice"), 0, 'nessuno normale']] },
 ];
 const LANGS = GROUPS.flatMap((g) => g.langs);
 // Syntax colours (highlight.js and its grammars) are loaded the first time a code block is shown.
@@ -52,6 +54,17 @@ export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: Co
     try { if (!hl) throw new Error('loading'); return hl.highlight(block.code + '\n', block.lang); } catch { return block.code.replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]!); }
   }, [block.code, block.lang, hl]);
   const [pick, setPick] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const pickRef = useRef<HTMLDivElement>(null);
+  // The list opens where it can be seen whole, and the floating pen case steps aside meanwhile.
+  useEffect(() => {
+    if (!pick) return;
+    document.documentElement.classList.add('lang-picking');
+    requestAnimationFrame(() => pickRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    return () => document.documentElement.classList.remove('lang-picking');
+  }, [pick]);
+  const quick = recentLangs().filter((id) => id !== block.lang).slice(0, 3).map((id) => LANGS.find((l) => l[0] === id)).filter(Boolean) as (typeof LANGS)[number][];
+  const lines = block.code ? block.code.split('\n').length : 0;
   // The box grows with the code (long lines wrap, so nothing is cut at the right edge).
   useLayoutEffect(() => {
     const el = ta.current;
@@ -65,11 +78,13 @@ export function CodeEditor({ block, onChange, onRemove, autoFocus }: { block: Co
     <div className="block code-block">
       <div className="code-head">
         <button className="code-lang" onClick={() => setPick(!pick)} aria-label={$t("Linguaggio")} aria-expanded={pick}>{CODE_LANGS.find((l) => l.id === block.lang)?.label ?? block.lang}<ChevronDown size={15} /></button>
+        {!pick && quick.map((l) => <button key={l[0]} className="chip code-quick" onClick={() => { rememberLang(l[0]); onChange({ ...block, lang: l[0] }); }} title={$t("Passa a {0}", [l[1]])}>{l[1]}</button>)}
         <span className="spacer" />
-        <button className="icon small" onClick={() => navigator.clipboard?.writeText(block.code)} title={$t("Copia codice")} aria-label={$t("Copia codice")}><Copy size={15} /></button>
+        {lines > 0 && <span className="code-lines muted small">{lines === 1 ? $t("1 riga") : $t("{0} righe", [lines])}</span>}
+        <button className={copied ? 'icon small on' : 'icon small'} onClick={() => { void navigator.clipboard?.writeText(block.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }} title={copied ? $t("Copiato") : $t("Copia codice")} aria-label={copied ? $t("Copiato") : $t("Copia codice")}>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
         <button className="icon small" onClick={async () => (await confirmAsk($t("Eliminare il blocco di codice?"))) && onRemove()} title={$t("Elimina")} aria-label={$t("Elimina blocco")}><Trash2 size={15} /></button>
       </div>
-      {pick && <LangPicker value={block.lang} onClose={() => setPick(false)} onPick={(id) => { rememberLang(id); onChange({ ...block, lang: id }); setPick(false); }} />}
+      {pick && <div ref={pickRef}><LangPicker value={block.lang} onClose={() => setPick(false)} onPick={(id) => { rememberLang(id); onChange({ ...block, lang: id }); setPick(false); }} /></div>}
       <div className="code-area">
         <pre className="hljs" aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
         <textarea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder={$t("Scrivi il codice…")}

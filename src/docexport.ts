@@ -1,6 +1,6 @@
 // Export a note as a Word document (.docx) or plain text.
 import { AlignmentType, LevelFormat, ShadingType, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
-import { noteText, normInk, type InkBlock, type Note, type TextBlock } from './db';
+import { mindLines, noteText, normInk, type InkBlock, type Note, type TextBlock } from './db';
 import { pagePng } from './exporter';
 import { richParas } from './richmodel';
 import { getTextDefaults } from './textfmt';
@@ -37,6 +37,7 @@ export async function noteDocx(n: Note): Promise<Blob> {
     if (b.type === 'text') children.push(...richDocx(b));
     else if (b.type === 'checklist') b.items.forEach((i) => children.push(new Paragraph({ children: [new TextRun(`${i.done ? '☑' : '☐'} ${i.text}`)] })));
     else if (b.type === 'code') b.code.split('\n').forEach((t) => children.push(new Paragraph({ children: [new TextRun({ text: t || ' ', font: 'Consolas', size: 19 })] })));
+    else if (b.type === 'mind') mindLines(b).forEach((l) => children.push(new Paragraph({ indent: { left: l.depth * 400 }, children: [new TextRun({ text: (l.depth ? '• ' : '') + l.text, bold: l.depth === 0 })] })));
     else if (b.type === 'table') children.push(new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       rows: b.rows.map((r, ri) => new TableRow({ children: r.map((c) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: c, bold: ri === 0 && !!b.header })] })] })) })),
@@ -75,6 +76,7 @@ export async function noteHtml(n: Note): Promise<string> {
     if (b.type === 'text') out.push(`<div class="t" style="font-family:${esc(fontCss(b.font ?? d.font))};font-size:${b.size ?? d.size}px">${blockHtml(b)}</div>`);
     else if (b.type === 'checklist') out.push(`<ul class="check">${b.items.map((i) => `<li${i.done ? ' class="done"' : ''}>${i.done ? '☑' : '☐'} ${esc(i.text)}</li>`).join('')}</ul>`);
     else if (b.type === 'code') out.push(`<pre><code>${esc(b.code)}</code></pre>`);
+    else if (b.type === 'mind') out.push(mindLines(b).map((l) => `<p style="margin-left:${l.depth * 1.5}em">${l.depth ? '• ' : '<b>'}${esc(l.text)}${l.depth ? '' : '</b>'}</p>`).join(''));
     else if (b.type === 'table') out.push(`<table>${b.rows.map((r, ri) => `<tr>${r.map((c) => (ri === 0 && b.header ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</table>`);
     else if (b.type === 'link') out.push(`<p><a href="${esc(b.url ?? "")}">${esc(b.label || b.url || "")}</a></p>`);
     else if (b.type === 'web') out.push(`<p>${esc($t("Pagina web:"))} <a href="${esc(b.url)}">${esc(b.title)}</a></p>`);
@@ -103,6 +105,7 @@ export async function noteMd(n: Note): Promise<string> {
     }
     else if (b.type === 'checklist') out.push(b.items.map((i) => `- [${i.done ? 'x' : ' '}] ${i.text}`).join('\n'));
     else if (b.type === 'code') out.push('```' + (b.lang ?? '') + '\n' + b.code + '\n```');
+    else if (b.type === 'mind') out.push(mindLines(b).map((l) => (l.depth ? '  '.repeat(l.depth - 1) + '- ' + l.text : '**' + l.text + '**')).join('\n'));
     else if (b.type === 'table' && b.rows.length) {
       const cols = Math.max(...b.rows.map((r) => r.length));
       const row = (r: string[]) => '| ' + Array.from({ length: cols }, (_, i) => (r[i] ?? '').replace(/\|/g, '\\|')).join(' | ') + ' |';

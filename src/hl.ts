@@ -29,7 +29,28 @@ import lua from 'highlight.js/lib/languages/lua';
 import arduino from 'highlight.js/lib/languages/arduino';
 import vbnet from 'highlight.js/lib/languages/vbnet';
 
-const GRAMMARS = { bash, c, cpp, csharp, css, go, java, javascript, json, kotlin, php, python, rust, sql, swift, typescript, xml, matlab, r: rlang, markdown, yaml, latex, plaintext, ruby, dart, lua, arduino, vbnet };
+import x86asm from 'highlight.js/lib/languages/x86asm';
+import armasm from 'highlight.js/lib/languages/armasm';
+import delphi from 'highlight.js/lib/languages/delphi';
+import fortran from 'highlight.js/lib/languages/fortran';
+import haskell from 'highlight.js/lib/languages/haskell';
+import prolog from 'highlight.js/lib/languages/prolog';
+import lisp from 'highlight.js/lib/languages/lisp';
+import scheme from 'highlight.js/lib/languages/scheme';
+import julia from 'highlight.js/lib/languages/julia';
+import scala from 'highlight.js/lib/languages/scala';
+import perl from 'highlight.js/lib/languages/perl';
+import powershell from 'highlight.js/lib/languages/powershell';
+import vhdl from 'highlight.js/lib/languages/vhdl';
+import verilog from 'highlight.js/lib/languages/verilog';
+import makefile from 'highlight.js/lib/languages/makefile';
+import dockerfile from 'highlight.js/lib/languages/dockerfile';
+import ini from 'highlight.js/lib/languages/ini';
+import objectivec from 'highlight.js/lib/languages/objectivec';
+import elixir from 'highlight.js/lib/languages/elixir';
+import diff from 'highlight.js/lib/languages/diff';
+
+const GRAMMARS = { bash, c, cpp, csharp, css, go, java, javascript, json, kotlin, php, python, rust, sql, swift, typescript, xml, matlab, r: rlang, markdown, yaml, latex, plaintext, ruby, dart, lua, arduino, vbnet, x86asm, armasm, delphi, fortran, haskell, prolog, lisp, scheme, julia, scala, perl, powershell, vhdl, verilog, makefile, dockerfile, ini, objectivec, elixir, diff };
 for (const [id, def] of Object.entries(GRAMMARS)) hljs.registerLanguage(id, def);
 
 export const highlight = (code: string, lang: string) => hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;

@@ -4,7 +4,7 @@ import { planeDataUrl } from './plane';
 import { Capacitor } from '@capacitor/core';
 import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import { stickerSrc } from './stickers';
-import { normInk, type InkBlock, type InkPage, type Note, type PageItem } from './db';
+import { normInk, type InkBlock, type InkPage, type Note, type PageItem , mindLines } from './db';
 import { getFile, renderPdfRegion } from './files';
 import { contentBox, drawAll, layersFor, shiftItems, shiftStrokes, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, isTemplate, pageSize, pageSvg, paperIsDark, templateFor, type PaperSpec } from './paper';
@@ -331,6 +331,7 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
     else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
     else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { flow.table(b.rows, !!b.header); flow.gap(10); } }
     else if (b.type === 'code') { if (b.code.trim()) { flow.code(b.code); flow.gap(10); } }
+    else if (b.type === 'mind') { for (const l of mindLines(b)) flow.line(`${'    '.repeat(l.depth)}${l.depth ? '• ' : ''}${l.text}`, l.depth ? 11 : 13, l.depth === 0, 4); flow.gap(); }
     else if (b.type === 'link') { flow.line(b.url ? `${b.label} (${b.url})` : b.label, 11, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
     else if (b.type === 'web') { flow.line($t("Pagina web: {0}", [b.title]), 11, true); flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
     else if (b.type === 'ink') {
@@ -344,14 +345,14 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
         // Extra space added to the page makes the exported page bigger too.
         const wPt = baseW + (p.ext?.r ?? 0) * PT_PER_UNIT, hPt = baseH + (p.ext?.b ?? 0) * PT_PER_UNIT;
         const page = doc.addPage([wPt, hPt]);
-        if (p.ext) await drawPaperAny(doc, page, blk.paper, wPt, hPt, p.tpl);
+        if (p.ext) await drawPaperAny(doc, page, p.paper ?? blk.paper, wPt, hPt, p.tpl);
         if (p.bg) {
           // The original PDF page, kept as it is (vector text and images), with the writing on top.
           const src = await sourcePdf(p.bg.file);
           if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
-        } else await drawPaperAny(doc, page, blk.paper, wPt, hPt, p.tpl);
+        } else await drawPaperAny(doc, page, p.paper ?? blk.paper, wPt, hPt, p.tpl);
         if (p.items?.length) await drawItems(doc, page, p.items, hPt, font);
-        drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(blk.paper), hPt);
+        drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(p.paper ?? blk.paper), hPt);
       }
     }
   }

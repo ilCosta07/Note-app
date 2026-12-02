@@ -1,13 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
+import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
 import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
+import { KindIcon } from './icons';
+import { KINDS, type DrawKind, type Kind } from '../ink';
+const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
+const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
 
 // Clipboard shared by every page and note.
@@ -39,22 +43,29 @@ interface SelProps {
   onSolve?: () => void;
   /** Straighten and line up the writing (list markers become digital). */
   onAlign?: () => void;
+  /** Lay the handwritten words out again in a new width. */
+  onReflow?: () => void;
   /** Rewrite neatly in "Il mio carattere". */
   onNeat?: () => void;
   /** Check the hastily written words. */
   onWords?: () => void;
   /** Make a flashcard from the selection. */
   onCard?: () => void;
+  /** Summary, explanation or translation of the selection with Gemma. */
+  onAssist?: (mode: 'riassunto' | 'spiega' | 'traduci') => void;
+  /** Put the selection above everything else on the page, or below. */
+  onOrder?: (to: 'front' | 'back') => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onClose }: SelProps) {
   const [linkMenu, setLinkMenu] = useState(false);
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
+  const [aiMenu, setAiMenu] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
   // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
@@ -71,7 +82,8 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const over = r.right - nudge - (window.innerWidth - 8);
     const under = 8 - (r.left - nudge);
     const n = over > 0 ? -Math.min(over, Math.max(0, r.left - nudge - 8)) : under > 0 ? under : 0;
-    if (n !== nudge) setNudge(n);
+    // Whole pixels and a margin: a value that changes by a hair at each drawing would redraw forever (crash #185).
+    if (Math.abs(n - nudge) > 1) setNudge(Math.round(n));
   });
   if (!box) return null;
   const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
@@ -140,7 +152,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore")} aria-label={$t("Colore")}><Palette size={17} /></button>}
+          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
           {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
           <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
           <button onClick={() => resizeBy(1.2)} title={$t("Ingrandisci")} aria-label={$t("Ingrandisci la selezione")}><Plus size={17} /></button>
@@ -150,13 +162,24 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
           {onAlign && <button onClick={onAlign} title={$t("Allinea la scrittura")} aria-label={$t("Allinea la scrittura")}><AlignLeft size={17} /></button>}
+          {onReflow && <button onClick={onReflow} title={$t("Riadatta la scrittura a un’altra larghezza")} aria-label={$t("Riadatta la scrittura")}><WrapText size={17} /></button>}
           {onCard && <button onClick={onCard} title={$t("Flashcard")} aria-label={$t("Fai una flashcard")}><GraduationCap size={17} /></button>}
           {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
           {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
+          {onAssist && <button onClick={() => setAiMenu(!aiMenu)} title={$t("Intelligenza artificiale: riassunto, spiegazione, traduzione")} aria-label={$t("Intelligenza artificiale")} aria-expanded={aiMenu}><Sparkles size={17} /></button>}
           {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
           {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
+          {onOrder && <button onClick={() => onOrder('front')} title={$t("Porta avanti (sopra al resto)")} aria-label={$t("Porta avanti")}><BringToFront size={17} /></button>}
+          {onOrder && <button onClick={() => onOrder('back')} title={$t("Porta dietro (sotto al resto)")} aria-label={$t("Porta dietro")}><SendToBack size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
           <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
+          {aiMenu && onAssist && (
+            <div className="sel-colors link-menu">
+              <button onClick={() => { setAiMenu(false); onAssist('riassunto'); }}>{$t("Riassumi")}</button>
+              <button onClick={() => { setAiMenu(false); onAssist('spiega'); }}>{$t("Spiegami")}</button>
+              <button onClick={() => { setAiMenu(false); onAssist('traduci'); }}>{$t("Traduci")}</button>
+            </div>
+          )}
           {linkMenu && onLink && (
             <div className="sel-colors link-menu">
               <button onClick={() => { onLink(false); setLinkMenu(false); }}>{$t("Copia collegamento a questa parte")}</button>
@@ -164,9 +187,25 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
             </div>
           )}
           {colors && (
-            <div className="sel-colors">
-              {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
-                onClick={() => { onCommit(strokes.map((s) => ({ ...s, color: c })), items, true); setColors(false); }} />)}
+            <div className="sel-colors sel-pen">
+              {/* Like Samsung Notes: the selected writing can change colour, kind of pen and thickness. */}
+              <div className="sw-row">
+                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
+                  onClick={() => onCommit(strokes.map((s) => ({ ...s, color: c })), items, true)} />)}
+              </div>
+              <div className="sel-kinds">
+                {SEL_KINDS.map((k) => (
+                  <button key={k} title={kindLabel(k)} aria-label={kindLabel(k)} className={strokes.every((s) => s.tool === k) ? 'on' : ''}
+                    onClick={() => onCommit(strokes.map((s) => (s.tool === 'tape' ? s : { ...s, tool: k, pressure: k === 'highlighter' ? false : s.pressure, ...(k === 'highlighter' && s.tool !== 'highlighter' ? { size: Math.max(s.size, 6) } : {}) })), items, true)}>
+                    <KindIcon kind={k} size={17} />
+                  </button>
+                ))}
+              </div>
+              <div className="sel-size">
+                <span>{$t("Spessore")}</span>
+                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.max(0.2, Math.round(s.size * 0.8 * 100) / 100) })), items, true)} aria-label={$t("Più sottile")} title={$t("Più sottile")}><Minus size={15} /></button>
+                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.round(s.size * 1.25 * 100) / 100 })), items, true)} aria-label={$t("Più spesso")} title={$t("Più spesso")}><Plus size={15} /></button>
+              </div>
             </div>
           )}
         </div>
@@ -178,8 +217,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
 /** Handles on the corners of a shape: drag a corner (it snaps to nearby corners if the magnet is on), turn it with
  * the top handle (it locks to the page's horizontal and says so), see angles with their arcs and side lengths,
  * and tap a length or an angle to type the exact value. */
-export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, onClose }: {
-  scale: number; stroke: Stroke; snapPts?: Pt[]; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
+export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPreview, onCommit, onClose }: {
+  scale: number; stroke: Stroke; snapPts?: Pt[];
+  /** The outlines of the other shapes on the page (sides, circles): a dragged point can stick to them. */
+  snapLines?: Pt[][]; onPreview: (s: Stroke) => void; onCommit: (s: Stroke) => void; onClose: () => void;
 }) {
   const [sh, setSh] = useState<Shape>(stroke.shape!);
   useEffect(() => setSh(stroke.shape!), [stroke]);
@@ -187,6 +228,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const [arcs, setArcs] = useShapePref('arcs');
   const [horizon, setHorizon] = useShapePref('horizon');
   const [measures, setMeasures] = useShapePref('measures');
+  const [angles, setAngles] = useShapePref('angles');
   // The options bar stays inside the page even when the shape is near an edge.
   const toolsRef = useRef<HTMLDivElement>(null);
   const [toolsNudge, setToolsNudge] = useState(0);
@@ -195,7 +237,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
     if (!el || !page) return;
     const r = el.getBoundingClientRect(), pr = page.getBoundingClientRect();
     const left = r.left - toolsNudge, right = r.right - toolsNudge;
-    setToolsNudge(left < pr.left + 4 ? pr.left + 4 - left : right > pr.right - 4 ? pr.right - 4 - right : 0);
+    // A bar wider than the page stays aligned on the left. Whole pixels and a margin, or a value that changes by a
+    // hair at each drawing would redraw forever (crash #185).
+    const n = left < pr.left + 4 || right - left > pr.width - 8 ? pr.left + 4 - left : right > pr.right - 4 ? pr.right - 4 - right : 0;
+    if (Math.abs(n - toolsNudge) > 1) setToolsNudge(Math.round(n));
   });
   const [fill, setFill] = useState(stroke.fill);
   useEffect(() => setFill(stroke.fill), [stroke]);
@@ -204,6 +249,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const [dragging, setDragging] = useState(false);
   const toolsAt = useRef<{ left: number; top: number } | null>(null);
   const [snapped, setSnapped] = useState<Pt | null>(null);
+  const [guides, setGuides] = useState<[Pt, Pt][]>([]);
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   const isEllipse = sh.kind === 'ellipse';
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
@@ -242,20 +288,68 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
   const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
   const pageXY = (e: React.PointerEvent): Pt => { const r = (e.currentTarget as HTMLElement).closest('.ink-sheet')!.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
 
+  // Moving a handle: the newest pointer position is applied once per frame (a fast pen sends many more), so the
+  // handle and the shape never fall behind; the last one is always applied when the pen lifts.
+  const moveRaf = useRef(0);
+  const movePt = useRef<Pt | null>(null);
   const onMove = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    let p = pageXY(e);
+    if (!drag.current) return;
+    movePt.current = pageXY(e);
+    if (!moveRaf.current) moveRaf.current = requestAnimationFrame(() => { moveRaf.current = 0; applyMove(); });
+  };
+  const applyMove = () => {
+    const d = drag.current, p0 = movePt.current;
+    if (!d || !p0) return;
+    let p: Pt = p0;
     if (d.kind === 'vertex') {
-      // Magnet: the corner jumps onto a corner nearby (of this or another shape).
       let hit: Pt | null = null;
+      const lines: [Pt, Pt][] = [];
+      const R = 12 / scale;
       if (magnet) {
-        const own = handles.filter((_, j) => j !== d.i);
-        let best = 12 / scale;
+        // 1. A corner nearby (of this or another shape).
+        const own = isEllipse ? [] : handles.filter((_, j) => j !== d.i);
+        let best = R;
         for (const q of [...snapPts, ...own]) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < best) { best = dd; hit = q; } }
+        // 2. Otherwise the outline of another shape: a side, a circle (an arrow sticks to what it points at).
+        if (!hit) {
+          let bd = R * 0.85;
+          for (const L of snapLines) for (let k = 1; k < L.length; k++) {
+            const a = L[k - 1], b = L[k], vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy;
+            const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)) : 0;
+            const q: Pt = [a[0] + vx * t, a[1] + vy * t], dd = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            if (dd < bd) { bd = dd; hit = q; }
+          }
+        }
         if (hit) p = [hit[0], hit[1]];
       }
-      setSnapped(hit);
+      // 3. Direction: the sides from the neighbouring points snap level, upright or at 45°. The guide is a short
+      // segment through the two points of the side that snapped (not a line across the whole page).
+      if (!hit && horizon && !isEllipse) {
+        const nb: Pt[] = [];
+        const nV = closed ? sh.v.length - 1 : sh.v.length;
+        if (closed || d.i > 0) nb.push(sh.v[(d.i - 1 + nV) % nV]);
+        if (closed || d.i < sh.v.length - 1) nb.push(sh.v[(d.i + 1) % nV]);
+        const rays: { o: Pt; u: Pt }[] = [];
+        for (const o of nb) {
+          const a = Math.atan2(p[1] - o[1], p[0] - o[0]), q45 = Math.PI / 4, snapA = Math.round(a / q45) * q45;
+          if (Math.abs(a - snapA) < (4 * Math.PI) / 180 && Math.hypot(p[0] - o[0], p[1] - o[1]) > R) rays.push({ o, u: [Math.cos(snapA), Math.sin(snapA)] });
+        }
+        if (rays.length === 2) {
+          // Both sides snap: the corner where the two directions meet (if they are not parallel).
+          const [A, B] = rays, den = A.u[0] * B.u[1] - A.u[1] * B.u[0];
+          if (Math.abs(den) > 1e-6) {
+            const t = ((B.o[0] - A.o[0]) * B.u[1] - (B.o[1] - A.o[1]) * B.u[0]) / den;
+            const q: Pt = [A.o[0] + A.u[0] * t, A.o[1] + A.u[1] * t];
+            if (Math.hypot(q[0] - p[0], q[1] - p[1]) < R * 1.5) p = q; else rays.pop();
+          } else rays.pop();
+        }
+        if (rays.length === 1) { const { o, u } = rays[0], t = (p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1]; p = [o[0] + u[0] * t, o[1] + u[1] * t]; }
+        for (const { o } of rays) {
+          const vx = p[0] - o[0], vy = p[1] - o[1], l = Math.hypot(vx, vy) || 1, ext = 18 / scale;
+          lines.push([[o[0] - (vx / l) * ext, o[1] - (vy / l) * ext], [p[0] + (vx / l) * ext, p[1] + (vy / l) * ext]]);
+        }
+      }
+      setSnapped(hit); setGuides(lines);
       const n = setVertex(d.i, p);
       setSh(n); onPreview(withShape(n));
     } else {
@@ -272,7 +366,15 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
       setSh(n); onPreview(withShape(n));
     }
   };
-  const onUp = () => { if (drag.current) onCommit(withShape(sh)); drag.current = null; setSnapped(null); setTurn(null); setDragging(false); };
+  const onUp = () => {
+    // The last position not applied yet (the pen lifted before the next frame).
+    if (moveRaf.current) { cancelAnimationFrame(moveRaf.current); moveRaf.current = 0; applyMove(); }
+    if (drag.current) commitLater.current = true;
+    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false);
+  };
+  // The commit waits for the shape state just set by the last move (React applies it on the next render).
+  const commitLater = useRef(false);
+  useEffect(() => { if (commitLater.current) { commitLater.current = false; onCommit(withShape(sh)); } });
 
   // Exact values typed in: a side's length (the far corner moves along the side) or an angle (the next corner turns).
   const setLength = async (i: number) => {
@@ -317,8 +419,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
     <div className="shape-edit" onPointerDown={(e) => e.stopPropagation()}>
       <svg className="shape-guides" aria-hidden>
         {arcs && closed && handles.map((_, i) => <path key={i} d={arcPath(i)} />)}
-        {turn?.aligned && <line className="horizon" x1={0} x2="100%" y1={center[1] * scale} y2={center[1] * scale} />}
+        {turn?.aligned && (() => { const ext = 18; const x0 = Math.min(...handles.map((q) => q[0])) * scale - ext, x1 = Math.max(...handles.map((q) => q[0])) * scale + ext;
+          return <line className="horizon" x1={x0} x2={x1} y1={center[1] * scale} y2={center[1] * scale} />; })()}
         {snapped && <circle className="snap" cx={snapped[0] * scale} cy={snapped[1] * scale} r={12} />}
+        {guides.map(([a, b], i) => <line key={'g' + i} className="guide" x1={a[0] * scale} y1={a[1] * scale} x2={b[0] * scale} y2={b[1] * scale} />)}
       </svg>
       {handles.map(([x, y], i) => (
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
@@ -340,10 +444,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = pageXY(e); drag.current = { kind: 'rotate', base: sh, c: center, a0: Math.atan2(p[1] - center[1], p[0] - center[0]) }; setDragging(true); }}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><RotateCw size={12} /></span>
       {turn && <span className={turn.aligned ? 'shape-label turn ok' : 'shape-label turn'} style={{ left: rotPos[0] * scale, top: rotPos[1] * scale - 26 }}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
-      {measures && closed && !turn && handles.map((p, i) => (
+      {angles && closed && !turn && handles.map((p, i) => (
         <button key={'a' + i} className="shape-label" style={{ left: p[0] * scale, top: p[1] * scale - 26 }} disabled={!!sh.lock} onClick={() => void setAngle(i)} title={sh.lock ? '' : $t("Scrivi l’ampiezza esatta")}>{vertexAngle(sh.v, i).toFixed(0)}°</button>
       ))}
-      {measures && sh.kind === 'line' && sh.v.length === 2 && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
+      {angles && sh.kind === 'line' && sh.v.length === 2 && !turn && (() => { let d = (shapeOrientation(sh) * 180) / Math.PI % 180; if (d > 90) d -= 180; if (d <= -90) d += 180; return <span className="shape-label" style={{ left: sh.v[1][0] * scale, top: sh.v[1][1] * scale - 26 }}>{Math.abs(d).toFixed(0)}°</span>; })()}
       {measures && !isEllipse && !(sh.kind === 'line' && sh.v.length > 2) && sh.v.slice(0, -1).map((p, i) => {
         const q = sh.v[i + 1];
         return <button key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }} onClick={() => void setLength(i)} title={$t("Scrivi la lunghezza esatta")}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</button>;
@@ -360,8 +464,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
         {(closed || isEllipse) && (
           <span className="shape-locks" role="group" aria-label={$t("Riempimento")}>
             {([[undefined, $t("Vuota")], [true, $t("Leggera")], ['solid', $t("Piena")]] as const).map(([f, l]) => (
-              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); onCommit(withShape(sh, v)); }}>{l}</button>
+              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); const st = withShape(sh, v); if (!v) delete st.outline; onCommit(st); }}>{l}</button>
             ))}
+            {fill && <button className={stroke.outline === false ? 'on' : ''} aria-pressed={stroke.outline === false} title={$t("Tieni solo il riempimento, senza la linea intorno")}
+              onClick={() => { const st = withShape(sh); if (stroke.outline === false) delete st.outline; else st.outline = false; onCommit(st); }}>{$t("Senza contorno")}</button>}
           </span>
         )}
         {sh.kind === 'line' && sh.arrow && (
@@ -369,8 +475,17 @@ export function ShapeEditor({ scale, stroke, snapPts = [], onPreview, onCommit, 
             <HeadSlider value={sh.headK ?? 1} onChange={(k) => setSh({ ...sh, headK: k })} onDone={() => onCommit(withShape(sh))} />
           </span>
         )}
+        {closed && (
+          <span className="shape-locks" role="group" aria-label={$t("Figura regolare")}>
+            <button onClick={() => { const n = regularize(sh); if (n) { setSh(n); onCommit(withShape(n)); } }} title={$t("Tutti i lati e gli angoli uguali ({0} lati)", [handles.length])}>{$t("Regolare")}</button>
+            <button disabled={handles.length <= 3} onClick={() => { const n = regularize(sh, handles.length - 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in meno")} title={$t("Figura regolare con un lato in meno")}>−</button>
+            <span className="sides-n" aria-live="polite">{$t("{0} lati", [handles.length])}</span>
+            <button disabled={handles.length >= 12} onClick={() => { const n = regularize(sh, handles.length + 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in più")} title={$t("Figura regolare con un lato in più")}>+</button>
+          </span>
+        )}
         {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}
-        <button className={measures ? 'on' : ''} aria-pressed={measures} onClick={() => setMeasures(!measures)} title={$t("Mostra lunghezze dei lati e ampiezze degli angoli")}>{$t("Misure")}</button>
+        <button className={measures ? 'on' : ''} aria-pressed={measures} onClick={() => setMeasures(!measures)} title={$t("Mostra le lunghezze dei lati (toccane una per scriverla esatta)")}>{$t("Lati")}</button>
+        {!isEllipse && <button className={angles ? 'on' : ''} aria-pressed={angles} onClick={() => setAngles(!angles)} title={$t("Mostra le ampiezze degli angoli (toccane una per scriverla esatta)")}>{$t("Angoli")}</button>}
         <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
         <button className={horizon ? 'on' : ''} aria-pressed={horizon} onClick={() => setHorizon(!horizon)} title={$t("Ruotando, un lato qualsiasi si aggancia all’orizzontale o alla verticale della pagina")}><AlignHorizontalSpaceAround size={14} /> {$t("Orizzonte")}</button>
         {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}

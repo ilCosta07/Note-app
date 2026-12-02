@@ -1,5 +1,6 @@
 import { GraduationCap } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+const BaseConverter = lazy(() => import('./BaseConverter'));
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { SlidersHorizontal, ChevronLeft, ChevronRight, Delete, PenLine, Type, Calculator, Copy, ImagePlus, Keyboard, LineChart, MessageSquareText, Sparkles, Square, X } from 'lucide-react';
@@ -16,9 +17,10 @@ import { hwAvailable, recognizeMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
 
-type Op = CasRequest['op'];
+type Op = CasRequest['op'] | 'bases';
 const OPS: { id: Op; label: () => string }[] = [
   { id: 'auto', label: () => $t("Calcola") },
+  { id: 'bases', label: () => $t("Converti tra basi (bin, oct, dec, hex, CA2)") },
   { id: 'simplify', label: () => $t("Semplifica") },
   { id: 'factor', label: () => $t("Scomponi") },
   { id: 'expand', label: () => $t("Sviluppa") },
@@ -123,7 +125,9 @@ export function planeFromPlot(r: CasResult, x1 = 10): PlaneSpec {
  * The calculator: write an exercise, see how it was understood, pick what to do, get an exact result.
  * Everything runs on the device (SymPy in a worker): free, offline, no limits.
  */
-export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+export default function MathPanel({ onClose, onInsert, initial = '', image, learnNow, onWrite, reading: readingHand }: { onClose: () => void; onInsert?: (item: PageItem) => void; initial?: string; image?: string;
+  /** The selected writing is still being read: its text comes in a moment. */
+  reading?: boolean;
   /** Opened from "Passo per passo" on the page: one step at a time, whatever the saved choice. */
   learnNow?: boolean;
   /** Write the result on the page, in your handwriting, next to the exercise. */
@@ -203,15 +207,15 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
 
   // "I understood": the input as the engine reads it, a moment after typing stops.
   useEffect(() => {
-    if (!text.trim() || op === 'balance') { setPreview(null); return; }
+    if (!text.trim() || op === 'balance' || op === 'bases') { setPreview(null); return; }
     const t = setTimeout(async () => setPreview(await cas({ input: text, op: 'preview' }, 8000)), 300);
     return () => clearTimeout(t);
   }, [text, op]);
 
   const run = async () => {
-    if (!text.trim()) return;
+    if (!text.trim() || op === 'bases') return;
     setBusy(true); setRes(null); setSteps(false); setExplainText(''); setShown(1);
-    const req: CasRequest = { input: text, op };
+    const req: CasRequest = { input: text, op: op as CasRequest['op'] };
     if (opts.var.trim()) { req.var = opts.var.trim(); req.vars = opts.var.split(/[,\s]+/).filter(Boolean); }
     if (op === 'diff') req.order = Math.max(1, parseInt(opts.order) || 1);
     if (op === 'series') req.order = Math.max(2, parseInt(opts.order) || 6);
@@ -289,6 +293,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
           <div className="mp-shown" aria-live="polite">
             {preview?.ok && preview.tex?.length ? preview.tex.map((t, i) => <span key={i} dangerouslySetInnerHTML={tex(t, false)} />)
               : text.trim() && preview && !preview.ok ? <span className="bad">{errorText(preview)}</span>
+              : readingHand && !text.trim() ? <span className="mp-ph">{$t("Leggo la scrittura…")}</span>
               : <span className="mp-ph">{$t("Per esempio: {0}", [EXAMPLES[op] ?? ''])}</span>}
           </div>
           <textarea ref={input} dir="ltr" className="mp-input" rows={1} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
@@ -355,6 +360,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
         {setup && <p className="mp-setup">{setup}</p>}
         {engine === 'starting' && (busy || !res) && <p className="muted small">{$t("Avvio del motore di calcolo… (solo la prima volta, qualche secondo)")}</p>}
 
+        {op === 'bases' && <Suspense fallback={null}><BaseConverter text={text} /></Suspense>}
         {res && !res.ok && <p className="mp-error">{errorText(res)}</p>}
         {res?.ok && learning && (
           <div className="mp-result mp-learn">

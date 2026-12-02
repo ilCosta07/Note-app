@@ -263,22 +263,48 @@ export function recognize(raw: number[], snap = true): Shape | null {
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
   const loop = [...pts.slice(0, -1), pts[0]];
-  const s = simplify(loop, diag * 0.07);
-  // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
-  let corners = s.slice(0, -1);
-  for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
-    const keep = corners.filter((c, i) => {
-      const p0 = corners[(i - 1 + corners.length) % corners.length], p1 = corners[(i + 1) % corners.length];
-      const a1 = Math.atan2(c[1] - p0[1], c[0] - p0[0]), a2 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
-      let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
-      return d > (20 * Math.PI) / 180;
-    });
-    if (keep.length === corners.length || keep.length < 3) break;
-    corners = keep;
-  }
+  const polyErrOf = (c: Pt[]) => Math.max(...pts.map((p) => Math.min(...c.map((q, i) => segDist(p, q, c[(i + 1) % c.length])))));
+  const cornersOf = (eps: number): Pt[] => {
+    // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
+    let corners = simplify(loop, eps).slice(0, -1);
+    for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
+      const keep = corners.filter((c, i) => {
+        const p0 = corners[(i - 1 + corners.length) % corners.length], p1 = corners[(i + 1) % corners.length];
+        const a1 = Math.atan2(c[1] - p0[1], c[0] - p0[0]), a2 = Math.atan2(p1[1] - c[1], p1[0] - c[0]);
+        let d = Math.abs(a2 - a1); if (d > Math.PI) d = 2 * Math.PI - d;
+        return d > (20 * Math.PI) / 180;
+      });
+      if (keep.length === corners.length || keep.length < 3) break;
+      corners = keep;
+    }
+    // Two "corners" very close together are one corner where the hand wobbled (or the stroke closed with a hook):
+    // they become one, in the middle.
+    for (let i = 0; corners.length > 3 && i < corners.length; ) {
+      const j = (i + 1) % corners.length;
+      if (dist(corners[i], corners[j]) < diag * 0.07) {
+        const m: Pt = [(corners[i][0] + corners[j][0]) / 2, (corners[i][1] + corners[j][1]) / 2];
+        corners = j === 0 ? [m, ...corners.slice(1, -1)] : [...corners.slice(0, i), m, ...corners.slice(j + 1)];
+      } else i++;
+    }
+    return corners;
+  };
+  // The corners from the simplified stroke; when they do not fit the drawing (a real corner skipped for a wobble
+  // half-way along a side), finer simplifications are tried and the best fit wins (fewer corners when equal).
+  let corners = cornersOf(diag * 0.07);
   // How well an ellipse in the same box fits (0 = perfectly round shape).
   const ecx = (bx0 + bx1) / 2, ecy = (by0 + by1) / 2, erx = Math.max(1, (bx1 - bx0) / 2), ery = Math.max(1, (by1 - by0) / 2);
   const ellErr = pts.reduce((m, p) => m + Math.abs(Math.hypot((p[0] - ecx) / erx, (p[1] - ecy) / ery) - 1), 0) / pts.length;
+  // Only for shapes that are not round (a wobbly circle must stay a circle).
+  if (ellErr >= 0.04 && polyErrOf(corners) > diag * 0.035) {
+    const score = (c: Pt[]) => polyErrOf(c) + c.length * diag * 0.004;
+    for (const k of [0.05, 0.035]) { const c = cornersOf(diag * k); if (c.length <= 10 && score(c) < score(corners)) corners = c; }
+  }
+  // Up to 10 corners (heptagons, octagons…): with more than 6 the sides must be clearly straight and the shape
+  // clearly not round, or a hand-drawn circle would turn into an octagon.
+  if (corners.length > 6 && corners.length <= 10) {
+    const polyErr = Math.max(...pts.map((p) => Math.min(...corners.map((c, i) => segDist(p, c, corners[(i + 1) % corners.length])))));
+    if (polyErr < diag * 0.02 && ellErr >= 0.04) return { kind: 'polygon', v: [...corners, corners[0]] };
+  }
   if (corners.length >= 3 && corners.length <= 6) {
     // Compare with an ellipse: a smooth round shape keeps far from its simplified polygon. Straight sides
     // (very close to the polygon) make a polygon even with 5–6 corners; an oval with "corners" stays an oval.
@@ -310,25 +336,42 @@ export function snapLine(a: Pt, b: Pt, tolDeg = 6): Pt {
  *  spiral, kept as a curved line through bend points so it can be edited like the other curves. */
 function spiralOf(pts: Pt[]): Shape | null {
   if (pts.length < 20) return null;
-  const cx = pts.reduce((m, p) => m + p[0], 0) / pts.length, cy = pts.reduce((m, p) => m + p[1], 0) / pts.length;
-  let total = 0, prev = Math.atan2(pts[0][1] - cy, pts[0][0] - cx);
-  const th: number[] = [0], rs: number[] = [Math.hypot(pts[0][0] - cx, pts[0][1] - cy)];
-  for (let i = 1; i < pts.length; i++) {
-    const a = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
-    let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-    total += d; prev = a; th.push(total); rs.push(Math.hypot(pts[i][0] - cx, pts[i][1] - cy));
+  // Angle turned and distance from a centre, for each point; and how well the distance grows with the angle.
+  const fit = (cx: number, cy: number) => {
+    let total = 0, prev = Math.atan2(pts[0][1] - cy, pts[0][0] - cx);
+    const th: number[] = [0], rs: number[] = [Math.hypot(pts[0][0] - cx, pts[0][1] - cy)];
+    for (let i = 1; i < pts.length; i++) {
+      const a = Math.atan2(pts[i][1] - cy, pts[i][0] - cx);
+      let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+      total += d; prev = a; th.push(total); rs.push(Math.hypot(pts[i][0] - cx, pts[i][1] - cy));
+    }
+    const n = th.length, mt = th.reduce((a, b) => a + b, 0) / n, mr = rs.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { sxy += (th[i] - mt) * (rs[i] - mr); sxx += (th[i] - mt) ** 2; syy += (rs[i] - mr) ** 2; }
+    const slope = sxy / (sxx || 1), r0 = mr - slope * mt;
+    let err = 0; for (let i = 0; i < n; i++) err += (rs[i] - (r0 + slope * th[i])) ** 2;
+    return { cx, cy, total, slope, r0, mr, corr: sxy / Math.sqrt(sxx * syy || 1), err: err / n };
+  };
+  // The middle of the points is not the spiral's centre (the outer turn weighs more): the centre that makes the
+  // distance grow most evenly with the angle is searched around it.
+  let best = fit(pts.reduce((m, p) => m + p[0], 0) / pts.length, pts.reduce((m, p) => m + p[1], 0) / pts.length);
+  if (Math.abs(best.total) / (2 * Math.PI) < 1.25) return null;
+  for (let step = best.mr * 0.25; step > best.mr * 0.01; step /= 2) {
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
+        const f = fit(best.cx + dx, best.cy + dy);
+        if (f.err < best.err && Math.abs(f.total) / (2 * Math.PI) >= 1.25) { best = f; moved = true; }
+      }
+    }
   }
+  const { cx, cy, total, slope, r0, corr } = best;
   const turns = Math.abs(total) / (2 * Math.PI);
-  if (turns < 1.25) return null;
   // The radius must follow the angle (correlation close to 1 or -1), unlike a circle drawn twice.
-  const n = th.length, mt = th.reduce((a, b) => a + b, 0) / n, mr = rs.reduce((a, b) => a + b, 0) / n;
-  let sxy = 0, sxx = 0, syy = 0;
-  for (let i = 0; i < n; i++) { sxy += (th[i] - mt) * (rs[i] - mr); sxx += (th[i] - mt) ** 2; syy += (rs[i] - mr) ** 2; }
-  const corr = sxy / Math.sqrt(sxx * syy || 1);
   if (Math.abs(corr) < 0.85) return null;
-  const slope = sxy / (sxx || 1), r0 = mr - slope * mt;
   const a0 = Math.atan2(pts[0][1] - cy, pts[0][0] - cx), dir = Math.sign(total);
-  const k = Math.max(8, Math.round(turns * 8));
+  const k = Math.max(12, Math.round(turns * 12));
   const v: Pt[] = [];
   for (let i = 0; i <= k; i++) { const t = (i / k) * total, r = Math.max(0, r0 + slope * t); v.push([cx + r * Math.cos(a0 + t), cy + r * Math.sin(a0 + t)]); }
   void dir;
@@ -397,9 +440,10 @@ export function spline(v: Pt[], per = 14): Pt[] {
   const out: Pt[] = [];
   const n = v.length;
   if (n < 3) return v.slice();
-  // Virtual end points continue the first and last stretch, so the curve leaves and reaches the ends smoothly.
-  const ext = (a: Pt, b: Pt): Pt => [2 * a[0] - b[0], 2 * a[1] - b[1]];
-  const P = [ext(v[0], v[1]), ...v, ext(v[n - 1], v[n - 2])];
+  // Virtual end points continue the first and last stretch with the same bend (not straight on), so the curve
+  // keeps curving right to its ends (a spiral, a bent arrow).
+  const ext = (a: Pt, b: Pt, c: Pt): Pt => [3 * a[0] - 3 * b[0] + c[0], 3 * a[1] - 3 * b[1] + c[1]];
+  const P = [ext(v[0], v[1], v[2]), ...v, ext(v[n - 1], v[n - 2], v[n - 3])];
   const knot = (a: Pt, b: Pt) => Math.max(1e-4, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
   for (let i = 1; i < P.length - 2; i++) {
     const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
@@ -453,4 +497,22 @@ export function vertexAngle(v: Pt[], i: number) {
   let d = Math.abs(((a1 - a2) * 180) / Math.PI);
   if (d > 180) d = 360 - d;
   return d;
+}
+
+/**
+ * The regular polygon with as many sides as this closed one, in the same place and of about the same size: centre
+ * at the middle of the corners, corners at their average distance, the first corner where it was.
+ */
+export function regularize(sh: Shape, sides?: number): Shape | null {
+  const v = sh.v;
+  if (sh.kind !== 'polygon' || v.length < 4 || v[0][0] !== v[v.length - 1][0] || v[0][1] !== v[v.length - 1][1]) return null;
+  const c = v.slice(0, -1), m = c.length, n = Math.max(3, Math.min(24, sides ?? m));
+  const cx = c.reduce((a, p) => a + p[0], 0) / m, cy = c.reduce((a, p) => a + p[1], 0) / m;
+  const r = c.reduce((a, p) => a + Math.hypot(p[0] - cx, p[1] - cy), 0) / m;
+  // Keep the turning direction of the drawing.
+  let area = 0; for (let i = 0; i < m; i++) { const p = c[i], q = c[(i + 1) % m]; area += p[0] * q[1] - q[0] * p[1]; }
+  const dir = area >= 0 ? 1 : -1, a0 = Math.atan2(c[0][1] - cy, c[0][0] - cx);
+  const out: Pt[] = Array.from({ length: n }, (_, i) => [Math.round((cx + r * Math.cos(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100, Math.round((cy + r * Math.sin(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100] as Pt);
+  const { lock: _l, k: _k, ...rest } = sh;
+  return { ...rest, v: [...out, out[0]] };
 }

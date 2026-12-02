@@ -5,27 +5,28 @@
 import { recognize, shapePoints, simplify, snapLine, type Pt, type Shape } from './geometry';
 import type { Stroke } from './ink';
 import { $t } from './i18n';
+import { parseFn, plotFn } from './fnplot';
 
 export type ShapeId =
   | 'line' | 'arrow' | 'darrow' | 'rect' | 'ellipse' | 'triangle' | 'rtriangle' | 'rhombus' | 'parallelogram'
-  | 'trapezoid' | 'pentagon' | 'hexagon' | 'star' | 'cube' | 'cylinder' | 'cone' | 'pyramid' | 'axes' | 'parabola' | 'wave';
+  | 'trapezoid' | 'pentagon' | 'hexagon' | 'star' | 'cube' | 'cylinder' | 'cone' | 'pyramid' | 'axes' | 'parabola' | 'wave' | 'fn';
 
 export const SHAPE_GROUPS: { name: string; ids: ShapeId[] }[] = [
   { name: $t("Linee e frecce"), ids: ['line', 'arrow', 'darrow'] },
   { name: $t("Figure"), ids: ['rect', 'ellipse', 'triangle', 'rtriangle', 'rhombus', 'parallelogram', 'trapezoid', 'pentagon', 'hexagon', 'star'] },
   { name: $t("Solidi"), ids: ['cube', 'cylinder', 'cone', 'pyramid'] },
-  { name: $t("Grafici"), ids: ['axes', 'parabola', 'wave'] },
+  { name: $t("Grafici"), ids: ['axes', 'parabola', 'wave', 'fn'] },
 ];
 
 export const shapeLabel = (id: ShapeId): string => ({
   line: $t("Linea"), arrow: $t("Freccia"), darrow: $t("Freccia doppia"), rect: $t("Rettangolo"), ellipse: $t("Cerchio ed ellisse"),
   triangle: $t("Triangolo"), rtriangle: $t("Triangolo rettangolo"), rhombus: $t("Rombo"), parallelogram: $t("Parallelogramma"),
   trapezoid: $t("Trapezio"), pentagon: $t("Pentagono"), hexagon: $t("Esagono"), star: $t("Stella"), cube: $t("Cubo"),
-  cylinder: $t("Cilindro"), cone: $t("Cono"), pyramid: $t("Piramide"), axes: $t("Assi cartesiani"), parabola: $t("Parabola"), wave: $t("Sinusoide"),
+  cylinder: $t("Cilindro"), cone: $t("Cono"), pyramid: $t("Piramide"), axes: $t("Assi cartesiani"), parabola: $t("Parabola"), wave: $t("Sinusoide"), fn: $t("Grafico di una funzione"),
 }[id]);
 
 /** Shapes drawn from corner to corner, kept as wide as tall when you are close to it (square, circle…). */
-const BOXED = new Set<ShapeId>(['rect', 'ellipse', 'triangle', 'rtriangle', 'rhombus', 'parallelogram', 'trapezoid', 'pentagon', 'hexagon', 'star', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave']);
+const BOXED = new Set<ShapeId>(['rect', 'ellipse', 'triangle', 'rtriangle', 'rhombus', 'parallelogram', 'trapezoid', 'pentagon', 'hexagon', 'star', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn']);
 const LINES = new Set<ShapeId>(['line', 'arrow', 'darrow']);
 /** Shapes that are regular when the box is square: snap the box to a square near it. */
 const REGULAR = new Set<ShapeId>(['rect', 'ellipse', 'rhombus', 'pentagon', 'hexagon', 'star', 'cube']);
@@ -47,7 +48,9 @@ export function snapDrag(id: ShapeId, a: Pt, b: Pt): Pt {
   return b;
 }
 
-type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled'; headK?: number; quad?: 1 | 2 | 4; waves?: number; ticks?: boolean };
+type Base = Omit<Stroke, 'pts' | 'shape'> & { head?: 'open' | 'filled'; headK?: number; quad?: 1 | 2 | 4; waves?: number; ticks?: boolean; fn?: string; fnRange?: FnRange; fnAxes?: boolean };
+export type FnRange = 'pi2' | 'pi' | 'five' | 'ten';
+export const FN_RANGES: Record<FnRange, [number, number]> = { pi2: [-2 * Math.PI, 2 * Math.PI], pi: [0, 2 * Math.PI], five: [-5, 5], ten: [-10, 10] };
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Points along straight segments (dense enough to stay straight), as x, y, pressure triples. */
@@ -89,7 +92,7 @@ export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
 function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
   const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const { head: _head, headK: _hk, quad: _q, waves: _w, ticks: _t, ...plain } = base;
+  const { head: _head, headK: _hk, quad: _q, waves: _w, ticks: _t, fn: _fn, fnRange: _fr, fnAxes: _fa, ...plain } = base;
   const hk = base.headK ?? 1;
   const st = (sh: Shape, pts: number[], extra: Partial<Stroke> = {}): Stroke => ({ ...plain, pressure: false, shape: sh, pts, ...extra });
   // Figures start upright (rot 0): turning them later shows how far they are from the page's horizontal.
@@ -169,6 +172,28 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       for (let y = oy - step; y > y0 + step * 0.8; y -= step) ticks.push([[ox - ty[0], y], [ox + ty[1], y]]);
       for (let y = oy + step; y < y1 - step * 0.2; y += step) ticks.push([[ox - ty[0], y], [ox + ty[1], y]]);
       return [...out, ...ticks.map((v) => ({ ...path(v), size: base.size * 0.6 }))];
+    }
+    case 'fn': {
+      // The graph of a typed formula (sin x, arctan x, x², eˣ…) in the box, with axes and ticks if wanted.
+      const f = parseFn(base.fn ?? 'sin x');
+      if (!f) return [];
+      const [fx0, fx1] = FN_RANGES[base.fnRange ?? 'pi2'];
+      const box = { x0, y0, x1, y1 };
+      const g = plotFn(f, fx0, fx1, box);
+      const out: Stroke[] = g.pieces.map((pc) => path(pc));
+      if (base.fnAxes === false) return out;
+      const px = (x: number) => x0 + ((x - fx0) / (fx1 - fx0)) * w, py = (y: number) => y1 - ((y - g.y0) / (g.y1 - g.y0)) * h;
+      const ax = fx0 <= 0 && fx1 >= 0 ? px(0) : x0, ay = g.y0 <= 0 && g.y1 >= 0 ? py(0) : y1;
+      const X0: Pt = [x0 - 6, ay], X1: Pt = [x1 + 12, ay], Y0: Pt = [ax, y1 + 6], Y1: Pt = [ax, y0 - 12];
+      const hx = head(X0, X1, base.size * 0.8, 0.6, true), hy = head(Y0, Y1, base.size * 0.8, 0.6, true);
+      const axes = [path([X0, X1, hx[0], X1, hx[2]]), path([Y0, Y1, hy[0], Y1, hy[2]])].map((a) => ({ ...a, size: base.size * 0.7 }));
+      // Ticks: every π/2 for the π ranges, every whole number (or 2, 5…) otherwise.
+      const step = base.fnRange === 'pi' || (base.fnRange ?? 'pi2') === 'pi2' ? Math.PI / 2 : (fx1 - fx0) <= 10 ? 1 : 2;
+      const t = Math.max(1.5, base.size * 1.2), ticks: Stroke[] = [];
+      for (let v = Math.ceil(fx0 / step) * step; v <= fx1 + 1e-9; v += step) if (Math.abs(v) > 1e-9) ticks.push({ ...path([[px(v), ay - t], [px(v), ay + t]]), size: base.size * 0.6 });
+      const ys = (g.y1 - g.y0) > 12 ? 5 : (g.y1 - g.y0) > 5 ? 2 : (g.y1 - g.y0) > 2 ? 1 : 0.5;
+      for (let v = Math.ceil(g.y0 / ys) * ys; v <= g.y1 + 1e-9; v += ys) if (Math.abs(v) > 1e-9) ticks.push({ ...path([[ax - t, py(v)], [ax + t, py(v)]]), size: base.size * 0.6 });
+      return [...axes, ...ticks, ...out];
     }
     case 'parabola': {
       // Opening up from the drag direction: drawn downwards it opens down.
@@ -263,7 +288,9 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
   const unit = Math.max(Math.max(...lens, Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1])), d.size * 4, 6);
   if (off(m.a) > tol || off(m.b) > tol || gap < 0.5 || gap > Math.max(unit * 3, 40)) return fresh();
   chain.strokes.push(d); chain.last = now;
-  if (chain.strokes.length < 3) return null;
+  // Three dots are an ellipsis ("...") written with the words: they stay dots, exactly where they were put.
+  // A dotted line needs at least four; dashes (or dashes and dots) three.
+  if (chain.strokes.length < (chain.strokes.every(isDot) ? 4 : 3)) return null;
   const all = chain.strokes.map(seg);
   // Keep each mark's direction along the row.
   for (const x of all) if (!x.dot && along(x.b) < along(x.a)) { const t = x.a; x.a = x.b; x.b = t; }
@@ -341,8 +368,15 @@ export function asDot(s: Stroke, others: Stroke[]): Stroke | null {
   // At least two whole turns, roughly round, at most ~12 mm across, and not around something already written
   // (going twice round a word to underline it must stay a circle).
   // A tiny one needs only a turn and a quarter (a quick "twirl" on one spot is a dot too).
-  const minTurn = dia <= 22 ? 2.5 * Math.PI : 4 * Math.PI;
-  if (Math.abs(turnSum) < minTurn || dia > 46 || Math.min(w, h) < dia * (dia <= 22 ? 0.4 : 0.55)) return null;
+  // Small letters written quickly ("e", "o", "ee", "@") also turn a lot: a dot needs two whole turns, roughly
+  // round, and each half of the movement must go round the same spot (a word moves on to the side).
+  if (Math.abs(turnSum) < 4 * Math.PI || dia > 46 || Math.min(w, h) < dia * 0.6) return null;
+  const half = (from: number, to: number) => {
+    let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+    for (let i = from; i < to; i++) { a0 = Math.min(a0, p[i * 3]); a1 = Math.max(a1, p[i * 3]); b0 = Math.min(b0, p[i * 3 + 1]); b1 = Math.max(b1, p[i * 3 + 1]); }
+    return (a1 - a0) >= w * 0.7 && (b1 - b0) >= h * 0.7;
+  };
+  if (!half(0, n >> 1) || !half(n >> 1, n)) return null;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = dia / 2 + s.size / 2;
   if (others.some((o) => o !== s && o.pts.some((_, i) => i % 3 === 0 && Math.hypot(o.pts[i] - cx, o.pts[i + 1] - cy) < r * 0.8))) return null;
   const sh: Shape = { kind: 'ellipse', v: [[cx - r, cy - r], [cx + r, cy + r]] };

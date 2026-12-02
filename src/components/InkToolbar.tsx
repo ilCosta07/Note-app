@@ -39,7 +39,10 @@ import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Gl
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
 import { HeadSlider } from './HeadSlider';
-import { tiltSupported, HL_ALPHA } from '../ink';
+import { Slider } from './Slider';
+import { getPageView, setPageView } from '../pageview';
+import { parseFn } from '../fnplot';
+import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
@@ -141,7 +144,13 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const [calcText, setCalcText] = useState('');
   // Opened from the page: step by step ("Passo per passo") and/or with a place to write the result back.
   const [calcFrom, setCalcFrom] = useState<{ learn?: boolean; write?: object } | null>(null);
-  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  // Reading the selected writing (it may still be going on when the calculator opens).
+  const [calcReading, setCalcReading] = useState<string | null>(null);
+  useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setCalcImage(d?.image); setCalcText(d?.text ?? ''); setCalcReading(d?.reading ?? null); setCalcFrom(d?.write || d?.learn ? { learn: d.learn, write: d.write } : null); setCalc(true); }; addEventListener('open-calc', f); return () => removeEventListener('open-calc', f); }, []);
+  useEffect(() => {
+    const f = (e: Event) => { const d = (e as CustomEvent).detail as { reading: string; text: string }; setCalcReading((r) => { if (r === d.reading && d.text) setCalcText(d.text); return r === d.reading ? null : r; }); };
+    addEventListener('calc-read', f); return () => removeEventListener('calc-read', f);
+  }, []);
   // The "automatic" ink of this sheet (black on light paper, white on dark paper) and the paper colour, for
   // the colour dots and the stroke preview: they show what the pen really writes, whatever the app's theme.
   const inkAuto = sheet ? autoInk(sheet.paper) : '', paperBg = sheet?.paper.bg ?? '';
@@ -207,7 +216,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
   return (
     <>
-      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); }} onInsert={calcInsert} image={calcImage} initial={calcText}
+      {calc && <Suspense fallback={null}><MathPanel key={calcText + (calcFrom ? '1' : '0')} onClose={() => { setCalc(false); setCalcImage(undefined); setCalcText(''); setCalcFrom(null); setCalcReading(null); }} onInsert={calcInsert} image={calcImage} initial={calcText} reading={!!calcReading}
         learnNow={calcFrom?.learn} onWrite={calcFrom?.write ? (text) => dispatchEvent(new CustomEvent('calc-write', { detail: { ...calcFrom.write, text } })) : undefined} /></Suspense>}
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
@@ -295,7 +304,8 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
     const x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
     const y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
-    return x === f.x && y === f.y ? f : { ...f, x, y };
+    // Half a pixel of tolerance: a position that changes by a hair at each drawing would redraw forever.
+    return Math.abs(x - f.x) < 0.5 && Math.abs(y - f.y) < 0.5 ? f : { ...f, x, y };
   };
   useLayoutEffect(() => { const c = clamp(fl); if (c !== fl) setFl(c); });
   useEffect(() => {
@@ -314,7 +324,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   }, []);
 
   // Dragging: by the handle, or by the round button when shrunk (a short tap opens it instead).
-  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number] } | null>(null);
   const down = (e: React.PointerEvent) => {
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -327,9 +337,42 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     // A finger or pen leaving the screen can report positions outside it: keep the case at the edge it reached
     // (negative values mean "default place", so they must never come from a drag).
     const cx = Math.min(Math.max(e.clientX, 0), innerWidth), cy = Math.min(Math.max(e.clientY, 0), innerHeight);
-    if (d.moved) setFl((f) => clamp({ ...f, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+    if (!d.moved) return;
+    // It turns already while being dragged: near the left or right edge it stands up, near the bottom it lies down
+    // (with a margin, so it does not flip back and forth at the border). The point held stays under the finger.
+    const f0 = flRef.current;
+    let turn: Float | null = null;
+    if (!f0.collapsed) {
+      const near = 84, far = 150;
+      if (cx < near && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
+      else if (cx > innerWidth - near && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
+      else if (cy > innerHeight - near && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
+      else if (f0.vertical && cx > far && cx < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
+    }
+    if (turn) {
+      const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
+      // Sizes swap: hold it by the same place along its length.
+      const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
+      const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
+      const nw = h, nh = w;
+      if (turn.vertical) { d.dx = across * nw; d.dy = along * nh; } else { d.dx = along * nw; d.dy = across * nh; }
+      setFl(clamp({ ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+      return;
+    }
+    // One position per frame (pointer events come faster than the screen on tablets with a pen).
+    d.last = [cx, cy];
+    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q) return; q.raf = 0; const [x, y] = q.last!; setFl((f) => clamp({ ...f, x: Math.max(4, x - q.dx), y: Math.max(4, y - q.dy) })); });
+  };
+  /** The last position not drawn yet is applied at once when the case is let go. */
+  const flush = () => {
+    const d = drag.current;
+    if (!d?.raf || !d.last) return;
+    cancelAnimationFrame(d.raf); d.raf = 0;
+    const f = clamp({ ...flRef.current, x: Math.max(4, d.last[0] - d.dx), y: Math.max(4, d.last[1] - d.dy) });
+    flRef.current = f; setFl(f);
   };
   const up = (tapOpens: boolean) => () => {
+    flush();
     const d = drag.current;
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
@@ -347,10 +390,15 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     if (!el) return f;
     const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, near = 72;
     let n: Float = f;
-    if (r.left < near && cx < innerWidth / 3) n = { ...f, vertical: true, tips: 'right' };
-    else if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) n = { ...f, vertical: true, tips: 'left' };
-    else if (r.bottom > innerHeight - near) n = { ...f, vertical: false, tips: 'up' };
-    else if (r.top < 170) n = { ...f, vertical: false, tips: 'down' };
+    // The nearest edge wins (a case dropped at the bottom near a corner lies down along the bottom).
+    const edges: [number, Float][] = [];
+    if (r.left < near && cx < innerWidth / 3) edges.push([r.left, { ...f, vertical: true, tips: 'right' }]);
+    if (r.right > innerWidth - near && cx > (innerWidth * 2) / 3) edges.push([innerWidth - r.right, { ...f, vertical: true, tips: 'left' }]);
+    if (r.bottom > innerHeight - near) edges.push([innerHeight - r.bottom, { ...f, vertical: false, tips: 'up' }]);
+    if (!edges.length && r.top < 170) edges.push([r.top, { ...f, vertical: false, tips: 'down' }]);
+    // Already turned the right way while dragging: that edge counts first.
+    const same = edges.find(([, e]) => e.vertical === f.vertical && e.tips === f.tips);
+    if (same) n = same[1]; else if (edges.length) n = edges.sort((a, b) => a[0] - b[0])[0][1];
     if (n === f) return f;
     // Turning keeps the case against the same edge.
     if (n.vertical !== f.vertical) {
@@ -385,7 +433,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const caseUp = (e: React.PointerEvent) => {
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
-    if (drag.current) { drag.current = null; save(orient(flRef.current)); }
+    if (drag.current) { flush(); drag.current = null; save(orient(flRef.current)); }
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
@@ -426,6 +474,7 @@ function ToolButton({ t, on, onClick, ink, left, dir }: { t: PenTool; on: boolea
 
 function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: number; onZoom: (z: number) => void; onFitPage?: () => void; onFitWidth?: () => void; infinite?: boolean }) {
   const zp = useZoomPrefs();
+  const [pv, setPv] = useState(getPageView);
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
   const pct = Math.round(zoom * 100);
@@ -447,6 +496,12 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
         {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
+      {!infinite && <>
+        <p className="panel-label">{$t("Pagine visibili")}</p>
+        <div className="seg full">
+          {([1, 2, 4] as const).map((v) => <button key={v} className={pv === v ? 'on' : ''} onClick={() => { setPv(v); setPageView(v); }}>{v === 1 ? $t("Una") : v === 2 ? $t("Due affiancate") : $t("Quattro")}</button>)}
+        </div>
+      </>}
       <p className="panel-label">{$t("Preferiti")}</p>
       <div className="ink-row wrap">
         {zp.presets.map((p) => (
@@ -501,8 +556,8 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
             <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask($t("Nome del livello"), l.name); if (n) upd(l.id, { name: n }); }}>
               {l.name} <small className="muted">{l.pageId ? $t("solo pagina {0}", [pageNo(l.pageId)]) : $t("tutta la nota")} · {(counts.get(l.id) ?? 0) === 1 ? $t("1 tratto") : $t("{0} tratti", [counts.get(l.id) ?? 0])}</small>
             </button>
-            <input className="layer-opacity" type="range" min={0} max={100} value={Math.round(l.opacity * 100)} aria-label={$t("Trasparenza")}
-              onChange={(e) => upd(l.id, { opacity: +e.target.value / 100 })} title={$t("Opacità {0}%", [Math.round(l.opacity * 100)])} />
+            <Slider className="layer-opacity" label={$t("Opacità del livello")} unit="%" value={l.opacity} min={0} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
+              onChange={(opacity) => upd(l.id, { opacity })} />
             <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label={$t("Sposta sopra")} title={$t("Sposta sopra")}><ArrowUp size={15} /></button>
             <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label={$t("Sposta sotto")} title={$t("Sposta sotto")}><ArrowDown size={15} /></button>
             {layers.length > 1 && <button className="icon small" onClick={() => remove(l.id)} aria-label={$t("Elimina livello")} title={$t("Elimina livello")}><Trash2 size={15} /></button>}
@@ -586,7 +641,7 @@ function LineTypePicker({ value, onChange }: { value: LineType | undefined; onCh
 /** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
 function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
   const cur: ShapeId = tool.shape ?? 'rect';
-  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave'].includes(cur);
+  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
   return (
     <div className="shape-picker">
       <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>
@@ -621,9 +676,10 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
           <button className={tool.ticks === false ? 'on' : ''} onClick={() => set({ ticks: false })}>{$t("Senza")}</button>
         </div>
       </>}
+      {cur === 'fn' && <FnOptions tool={tool} set={set} />}
       {cur === 'wave' && <>
         <p className="set-sub">{$t("Onde: {0}", [String(tool.waves ?? 2).replace('.', ',')])}</p>
-        <input type="range" min={0.5} max={8} step={0.5} value={tool.waves ?? 2} onChange={(e) => set({ waves: Number(e.target.value) })} aria-label={$t("Numero di onde")} />
+        <Slider label={$t("Numero di onde")} value={tool.waves ?? 2} min={0.5} max={8} step={0.5} onChange={(waves) => set({ waves })} />
       </>}
       <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />
       {(cur === 'arrow' || cur === 'darrow') && <>
@@ -637,6 +693,34 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
         <HeadSlider value={tool.headK ?? 0.75} onChange={(headK) => set({ headK })} />
       </>}
     </div>
+  );
+}
+
+/** Graph of a function: the formula (with ready ones), the x range and the axes. */
+function FnOptions({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
+  const [text, setText] = useState(tool.fn ?? 'sin x');
+  const ok = !!parseFn(text);
+  return (
+    <>
+      <p className="set-sub">{$t("Funzione: y =")}</p>
+      <input className="fn-input" value={text} placeholder="sin x" aria-label={$t("Funzione")} aria-invalid={!ok}
+        onChange={(e) => { setText(e.target.value); if (parseFn(e.target.value)) set({ fn: e.target.value }); }} />
+      {!ok && <p className="muted small">{$t("Non riesco a leggerla: prova per esempio sin x, arctan(x), x^2, e^x, |x|, 1/x")}</p>}
+      <div className="ink-row wrap">
+        {['sin x', 'cos x', 'tan x', 'arctan x', 'x^2', 'x^3', 'e^x', 'ln x', '1/x', '|x|', 'sqrt x'].map((f) => (
+          <button key={f} className={tool.fn === f ? 'chip on' : 'chip'} onClick={() => { setText(f); set({ fn: f }); }}>{f}</button>
+        ))}
+      </div>
+      <p className="set-sub">{$t("Valori di x")}</p>
+      <div className="seg full">
+        {([['pi2', '−2π … 2π'], ['pi', '0 … 2π'], ['five', '−5 … 5'], ['ten', '−10 … 10']] as const).map(([id, l]) => <button key={id} className={(tool.fnRange ?? 'pi2') === id ? 'on' : ''} onClick={() => set({ fnRange: id })}>{l}</button>)}
+      </div>
+      <div className="seg full">
+        <button className={tool.fnAxes !== false ? 'on' : ''} onClick={() => set({ fnAxes: true })}>{$t("Con gli assi")}</button>
+        <button className={tool.fnAxes === false ? 'on' : ''} onClick={() => set({ fnAxes: false })}>{$t("Solo la curva")}</button>
+      </div>
+      <p className="muted small">{$t("Trascina sulla pagina il riquadro dove disegnarla: la curva è scrittura, si colora, si sposta e si cancella come il resto.")}</p>
+    </>
   );
 }
 
@@ -709,8 +793,9 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
   const opacityRow = (
             <div>
               {/* The highlighter is see-through by itself (35%): its slider shows the real opacity, up to fully covering. */}
-              <p className="set-sub">{$t("Opacità:")} <b>{Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)}%</b></p>
-              <input className="slider" type="range" min={10} max={100} step={5} value={Math.round(Math.min(1, (tool.opacity ?? 1) * hk) * 100)} onChange={(e) => set({ opacity: +e.target.value / 100 / hk })} aria-label={$t("Opacità")} />
+              <p className="set-sub">{$t("Opacità")}</p>
+              <Slider label={$t("Opacità")} unit="%" value={Math.min(1, (tool.opacity ?? 1) * hk)} min={0.1} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
+                onChange={(o) => set({ opacity: Math.round((o / hk) * 1000) / 1000 })} />
             </div>
   );
   const swatch = (c: string) => (
@@ -741,6 +826,10 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           <div className="seg full">
             <button className={(tool.eraseMode ?? 'area') === 'area' ? 'on' : ''} onClick={() => set({ eraseMode: 'area' })}>{$t("Solo dove passo")}</button>
             <button className={tool.eraseMode === 'stroke' ? 'on' : ''} onClick={() => set({ eraseMode: 'stroke' })}>{$t("Il tratto intero")}</button>
+          </div>
+          <div className="ink-row wrap clear-all">
+            <button className="chip danger" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'all' } }))}><Trash2 size={14} /> {$t("Cancella tutto")}</button>
+            <button className="chip" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'tape' } }))}><Trash2 size={14} /> {$t("Togli tutto il nastro")}</button>
           </div>
         </div>
       )}
@@ -783,9 +872,11 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
               ))}
             </div>
           )}
-          <input className="slider" type="range" min={0} max={1000}
-            value={screen ? pxToSlider(tool.px ?? 3, isEraser) : toSlider(tool.mm, max)}
-            onChange={(e) => (screen ? set({ px: pxFromSlider(+e.target.value, isEraser) }) : set({ mm: fromSlider(+e.target.value, max) }))} aria-label={$t("Spessore")} />
+          {screen
+            ? <Slider noInput label={$t("Spessore")} value={tool.px ?? 3} min={pxRange(isEraser)[0]} max={pxRange(isEraser)[1]} onChange={(px) => set({ px })}
+                toPos={(v) => pxToSlider(v, isEraser) / 1000} fromPos={(q) => pxFromSlider(q * 1000, isEraser)} />
+            : <Slider noInput label={$t("Spessore")} value={tool.mm} min={MIN_MM} max={max} onChange={(mm) => set({ mm })}
+                toPos={(v) => toSlider(v, max) / 1000} fromPos={(q) => fromSlider(q * 1000, max)} />}
         </div>
       )}
 
@@ -797,7 +888,20 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           <input type="checkbox" className="switch" checked={tool.pressure} onChange={(e) => set({ pressure: e.target.checked })} />
         </label>
       )}
-      {tool.kind === 'highlighter' && (
+      {tool.kind === 'tape' && (
+        <div>
+          <p className="set-sub">{$t("Motivo")}</p>
+          <div className="tape-pats">
+            {TAPE_PATTERNS.map((o) => (
+              <button key={o.id} className={(tool.pattern ?? 'none') === o.id ? 'tape-pat on' : 'tape-pat'} onClick={() => set({ pattern: o.id === 'none' ? undefined : o.id })} title={o.label} aria-label={o.label}>
+                <TapeSwatch color={tool.color} pattern={o.id === 'none' ? undefined : o.id} />
+                <small>{o.label}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {(tool.kind === 'highlighter' || tool.kind === 'tape') && (
         <div>
           <p className="set-sub">{$t("Punta")}</p>
           <div className="seg full">
@@ -1292,4 +1396,18 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
       <p className="set-hint">{$t("Compare al centro dello schermo, già selezionata: trascinala dove serve e ridimensionala.")}</p>
     </div>
   );
+}
+
+/** A short piece of tape with its colour and decoration (options and pen case). */
+export function TapeSwatch({ color, pattern, w = 46, h = 16, cap }: { color: string; pattern?: TapePattern; w?: number; h?: number; cap?: 'flat' | 'round' }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const k = Math.min(3, window.devicePixelRatio || 1);
+    c.width = w * k; c.height = h * k;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    ctx.scale(k, k);
+    drawStroke(ctx, { tool: 'tape', color, size: h - 4, pressure: false, pts: [h / 2, h / 2, 0.5, w - h / 2, h / 2, 0.5], ...(pattern ? { pattern } : {}), ...(cap === 'round' ? { cap } : {}) });
+  }, [color, pattern, w, h, cap]);
+  return <canvas ref={ref} style={{ width: w, height: h }} aria-hidden />;
 }

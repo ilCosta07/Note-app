@@ -1,3 +1,4 @@
+import { Slider } from './Slider';
 import { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, CornerDownLeft, X } from 'lucide-react';
 import { currentTool, drawAll, drawStroke, getTools, toolUnits, type DrawKind, type Layer, type Stroke } from '../ink';
@@ -65,7 +66,7 @@ export default function Magnifier({ pageW, pageH, scale, strokes, layers, layer,
           <button className="icon small" onClick={() => setMag({ x: Math.max(0, m.x - m.w * 0.6) })} aria-label={$t("Indietro")}><ArrowLeft size={18} /></button>
           <button className="icon small" onClick={advance} aria-label={$t("Avanti")}><ArrowRight size={18} /></button>
           <button className="icon small" onClick={newLine} aria-label={$t("A capo")}><CornerDownLeft size={18} /></button>
-          <input type="range" min={80} max={600} value={m.w} onChange={(e) => setMag({ w: Number(e.target.value) })} aria-label={$t("Ingrandimento")} title={$t("Ingrandimento")} />
+          <Slider noInput label={$t("Ingrandimento")} value={m.w} min={80} max={600} step={1} onChange={(w) => setMag({ w })} />
           <button className="icon small" onClick={() => setMag({ on: false })} aria-label={$t("Chiudi lente")}><X size={18} /></button>
         </div>
       </div>

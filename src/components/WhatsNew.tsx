@@ -1,10 +1,10 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { BookOpenCheck, Calculator, ClipboardCheck, GraduationCap, Mic, PenLine, Rows2, Search, SpellCheck, Sparkles, X } from 'lucide-react';
+import { AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.8';
+export const FEATURES_VERSION = '1.9';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -13,7 +13,21 @@ export const setNewsOn = (on: boolean) => set('newsOn', on ? '1' : '0');
 interface Item { icon: React.ReactNode; title: string; text: string; go?: () => void }
 const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-settings', { detail: section }));
 
+const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  '1.9': () => [
+    { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note"), text: $t("Fai una domanda: risponde l’intelligenza artificiale sul dispositivo usando i tuoi appunti, i PDF e le lezioni, e ti porta alla pagina o al minuto da cui viene la risposta."), go: ask },
+    { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con 👍 o 👎. Le domande coprono tutti gli appunti.") },
+    { icon: <Sparkles size={20} />, title: $t("Riassumi, spiega, traduci"), text: $t("Seleziona con il lazo e tocca le scintille. Dal menu ⋮ della nota: riassunto della nota e quiz da tenere come flashcard.") },
+    { icon: <AudioLines size={20} />, title: $t("Voce più chiara"), text: $t("Mentre registri il rumore di fondo viene attenuato; nel lettore lo stesso pulsante pulisce anche le registrazioni già fatte (l’originale resta). La trascrizione si corregge a mano e impara le tue parole."), go: settings('trascrizione') },
+    { icon: <CalendarClock size={20} />, title: $t("Orario delle lezioni"), text: $t("All’ora della lezione la schermata iniziale ti propone gli appunti del giorno nella cartella giusta e il registratore."), go: settings('orario') },
+    { icon: <Network size={20} />, title: $t("Mappe mentali"), text: $t("In fondo a una nota tocca “Mappa”: Tab per una sotto-idea, Invio per un’idea sorella.") },
+    { icon: <Columns2 size={20} />, title: $t("Due o quattro pagine insieme"), text: $t("Nel pannello dello zoom scegli quante pagine vedere; dalla barra delle pagine puoi inserire una pagina in mezzo alle altre, anche nei PDF, con il foglio che vuoi.") },
+    { icon: <Magnet size={20} />, title: $t("Forme più precise"), text: $t("Frecce che si agganciano ai bordi delle figure, lati a 0°, 45° e 90°, figure regolari da 3 a 12 lati, misure di lati e angoli separate, figure senza contorno, porta avanti e dietro.") },
+    { icon: <PenLine size={20} />, title: $t("Nastro, slider e portapenne"), text: $t("Nastro con motivi decorativi che resta aperto, “Cancella tutto” nella gomma, slider con il valore da scrivere, portapenne che si gira mentre lo trascini, registratore spostabile.") },
+    { icon: <Calculator size={20} />, title: $t("Basi numeriche e grafici di funzioni"), text: $t("Scrivi «1011₂ =» o «13 → bin»; nelle Forme c’è il grafico di sin x, arctan x e di qualsiasi funzione.") },
+    { icon: <ShieldCheck size={20} />, title: $t("Correzioni"), text: $t("Niente più chiusure scrivendo un puntino, i puntini restano dove li metti, “Torna com’era” non compare più da solo, le scritte cancellate non lampeggiano.") },
+  ],
   '1.8': () => [
     { icon: <GraduationCap size={20} />, title: $t("Flashcard e quiz"), text: $t("Pulsante + → Flashcard. Carte anche scritte a mano o fatte col lazo dagli appunti, ripasso a intervalli con la data dell’esame, quiz e “Interrogami” con l’IA.") },
     { icon: <Calculator size={20} />, title: $t("Calcoli vivi"), text: $t("Scrivi 12 × 4 = e il risultato compare scritto a mano. Per gli altri esercizi (anche derivate, integrali, limiti) scegli “Passo per passo” o “Risultato”.") },

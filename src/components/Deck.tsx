@@ -1,5 +1,7 @@
 // Flashcards and quizzes: the deck screen (inside its note), the card editor, the review and the quiz.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { toCard, toQuiz, type GenItem } from '../aigen';
+const GenPanel = lazy(() => import('./GenPanel'));
 import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, X } from 'lucide-react';
 import { db, noteText, openNote, saveNote, uid, type Note } from '../db';
 import { drawAll, type Stroke } from '../ink';
@@ -7,7 +9,7 @@ import { $t, currentLang } from '../i18n';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
-import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiCards, aiGrade, aiQuiz, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
+import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
 
 const tr = (s: string, a?: (string | number)[]) => $t(s, a);
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -247,13 +249,10 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
     const src = await openNote(all[i]);
     const text = noteText(src).trim();
     if (text.length < 40) { void notify($t("Questa nota ha poco testo riconosciuto: scrivi qualcosa in più o fai riconoscere la scrittura a mano.")); return; }
-    setBusy($t("Creo le carte…"));
-    try {
-      const made = await aiCards(text, currentLang(), 12);
-      if (!made.length) { void notify($t("Non sono riuscito a creare le carte: riprova.")); return; }
-      setPicked({ from: src, list: made.map((m) => ({ ...m, on: true })) });
-    } finally { setBusy(''); }
+    // Choices (how many, format, difficulty, focus, examples) and a quick judgement of each card first.
+    setGen({ purpose: 'cards', title: $t("Carte da: {0}", [src.title || $t("Senza titolo")]), material: text, from: src });
   };
+  const [gen, setGen] = useState<{ purpose: 'cards' | 'quiz'; title: string; material: string; from?: Note } | null>(null);
   const [picked, setPicked] = useState<{ from: Note; list: { front: string; back: string; on: boolean }[] } | null>(null);
   const startQuiz = async (withAi: boolean) => {
     setMode('none');
@@ -262,13 +261,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
       if (qs.length < 2) { void notify($t("Servono almeno due carte con la risposta per fare un quiz.")); return; }
       setQuiz(qs); return;
     }
-    setBusy($t("Preparo il quiz…"));
-    try {
-      const material = block.cards.filter(wordy).map((c) => `${askText(c)} — ${answerText(c).replace(/\*\*/g, '')}`).join('\n');
-      const qs = await aiQuiz(material, currentLang(), 6, 3);
-      if (!qs.length) { void notify($t("Non sono riuscito a preparare il quiz: riprova.")); return; }
-      setQuiz(qs);
-    } finally { setBusy(''); }
+    const material = block.cards.filter(wordy).map((c) => `${askText(c)} — ${answerText(c).replace(/\*\*/g, '')}`).join('\n\n');
+    setGen({ purpose: 'quiz', title: $t("Quiz con l’IA"), material });
   };
   const fileIn = useRef<HTMLInputElement>(null);
   const [paste, setPaste] = useState('');
@@ -291,6 +285,9 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
 
   return (
     <section className="deck">
+      {gen && <Suspense fallback={null}><GenPanel title={gen.title} material={gen.material} purpose={gen.purpose} onClose={() => setGen(null)}
+        onCards={(items: GenItem[]) => { const src = gen.from; addCards(items.map(toCard).map((c) => ({ id: uid(), kind: 'basic' as const, front: c.front, back: c.back, created: Date.now(), ...(src ? { src: { note: src.id, label: src.title || $t("Nota") } } : {}) }))); toast($t("{0} carte aggiunte", [items.length])); setGen(null); }}
+        onQuiz={(items: GenItem[]) => { setQuiz(items.map(toQuiz)); setGen(null); }} /></Suspense>}
       <div className="deck-top">
         <div className="deck-stats">
           <div><b>{st.due}</b><span>{$t("da ripassare")}</span></div>

@@ -1,3 +1,5 @@
+import { Slider } from './Slider';
+import TimetableSettings from './TimetableSettings';
 import { getCustomServer, setCustomServer, SUPABASE_URL, usingCustomServer } from '../config';
 import { rereadAllHw, testHw, useHwStatus } from '../hwindex';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -9,7 +11,7 @@ import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type Ges
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
@@ -62,6 +64,7 @@ const SECTIONS = [
   { id: 'smart', group: 'Personalizza', label: $t("Scrittura intelligente"), hint: isAndroid ? $t("Riconoscimento, calcoli, tabelle, parole poco chiare, il mio carattere") : $t("Il mio carattere, allinea la scrittura"), icon: <WandSparkles size={20} /> },
   { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
   { id: 'trascrizione', group: 'Personalizza', label: $t("Trascrizione"), hint: $t("Il testo delle registrazioni e degli audio, sul dispositivo"), icon: <AudioLines size={20} /> },
+  { id: 'orario', group: 'Personalizza', label: $t("Orario delle lezioni"), hint: $t("La lezione giusta sempre a portata di mano, con appunti e registratore"), icon: <CalendarClock size={20} /> },
   { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
   { id: 'account', group: 'I tuoi dati', label: $t("Account e sincronizzazione"), hint: $t("Le stesse note su telefono, tablet e PC"), icon: <Cloud size={20} /> },
   { id: 'backup', group: 'I tuoi dati', label: $t("Backup"), hint: $t("Copie automatiche, esporta e importa"), icon: <HardDriveDownload size={20} /> },
@@ -166,7 +169,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
                 </nav>
               ))
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.8'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><AccessCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
@@ -175,6 +178,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
         {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
         {section === 'gesti' && <GestureSection />}
         {section === 'trascrizione' && <TranscribeSettings />}
+        {section === 'orario' && <TimetableSettings />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
         {section === 'account' && <Account />}
         {section === 'backup' && <><AutoBackup /><FileBackup /></>}
@@ -206,9 +210,9 @@ function AccessCard() {
   return (
     <Card id="accesso" title={$t("Accessibilità e comodità")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
       <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
-      <input className="slider" type="range" min={85} max={160} step={5} value={a.text} onChange={(e) => setAccess({ text: +e.target.value })} aria-label={$t("Grandezza del testo")} />
+      <Slider label={$t("Grandezza del testo")} unit="%" value={a.text} min={85} max={160} step={5} onChange={() => { /* applied when let go */ }} onDone={(text) => setAccess({ text })} />
       <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
-      <input className="slider" type="range" min={85} max={150} step={5} value={a.ui} onChange={(e) => setAccess({ ui: +e.target.value })} aria-label={$t("Grandezza dell’interfaccia")} />
+      <Slider label={$t("Grandezza dell’interfaccia")} unit="%" value={a.ui} min={85} max={150} step={5} onChange={() => { /* applied when let go: the page would change size under the finger */ }} onDone={(ui) => setAccess({ ui })} />
       {sw('contrast', $t("Contrasto alto"), $t("Testi, linee e bordi più marcati con qualsiasi tema"))}
       {sw('big', $t("Pulsanti grandi"), $t("Ogni pulsante almeno 44 pixel, più facile da toccare"))}
       {sw('roomy', $t("Più spazio"), $t("Più distanza tra righe e pulsanti nei pannelli"))}
@@ -581,7 +585,8 @@ function ShapeHelpCard() {
       {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
       {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}
       {row('circleSelect', $t("Cerchia e tocca per selezionare"), $t("Fai un giro con la penna attorno a qualcosa, poi tocca il cerchio con il dito: diventa una selezione come col lazo"))}
-      {row('measures', $t("Misure di lati e angoli"), $t("Mostra lunghezze e ampiezze sulla forma che stai modificando (si accende anche dalla forma)"))}
+      {row('measures', $t("Misure dei lati"), $t("Mostra le lunghezze sulla forma che stai modificando (si accende anche dalla forma)"))}
+      {row('angles', $t("Misure degli angoli"), $t("Mostra le ampiezze sulla forma che stai modificando (si accende anche dalla forma)"))}
       {row('arrows', $t("Riconosci le frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
       {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
       <OffSheetOpt />
