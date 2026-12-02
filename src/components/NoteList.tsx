@@ -274,12 +274,12 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         {/* Phone: sort and view in one small button at the end of the row, instead of a second row of controls (1.9.03). */}
         <button className="icon list-compact" aria-label={$t("Ordine e vista")} title={$t("Ordine e vista")} onClick={async () => {
           const opts: { label: string; hint?: string; v: () => void }[] = [
-            { label: $t("Modificate di recente"), hint: sort === 'updated' ? '✓' : undefined, v: () => setSort('updated') },
-            { label: $t("Create di recente"), hint: sort === 'created' ? '✓' : undefined, v: () => setSort('created') },
-            { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? '✓' : undefined, v: () => setSort('title') },
-            { label: $t("Vista a griglia"), hint: view === 'grid' ? '✓' : undefined, v: () => setView('grid') },
-            { label: $t("Vista a elenco"), hint: view === 'list' ? '✓' : undefined, v: () => setView('list') },
-            { label: $t("Vista per data"), hint: view === 'cal' ? '✓' : undefined, v: () => setView('cal') },
+            { label: $t("Modificate di recente"), hint: sort === 'updated' ? $t("in uso") : undefined, v: () => setSort('updated') },
+            { label: $t("Create di recente"), hint: sort === 'created' ? $t("in uso") : undefined, v: () => setSort('created') },
+            { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? $t("in uso") : undefined, v: () => setSort('title') },
+            { label: $t("Vista a griglia"), hint: view === 'grid' ? $t("in uso") : undefined, v: () => setView('grid') },
+            { label: $t("Vista a elenco"), hint: view === 'list' ? $t("in uso") : undefined, v: () => setView('list') },
+            { label: $t("Vista per data"), hint: view === 'cal' ? $t("in uso") : undefined, v: () => setView('cal') },
           ];
           const i = await choose($t("Ordine e vista"), opts.map(({ label, hint }) => ({ label, hint })));
           if (i != null && i >= 0) opts[i].v();
