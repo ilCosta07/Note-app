@@ -1858,3 +1858,11 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .mr-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 8px; }
 .mr-btns .btn, .mr-btns .text-btn { white-space: nowrap; }
 .mr-btns .spacer { flex: 1; }
+
+/* 1.9.03: colours of a tool in clear groups. */
+.small-sub { font-size: 0.78rem !important; margin-top: 6px !important; }
+.palette-rows { display: flex; flex-direction: column; gap: 6px; }
+.sw-row.tight { gap: 6px; flex-wrap: nowrap; justify-content: space-between; max-width: 260px; }
+.palette-rows .sw { width: 28px; height: 28px; }
+.hex-row { display: flex; align-items: center; gap: 8px; }
+.hex-row .hex { flex: 1; min-width: 0; }

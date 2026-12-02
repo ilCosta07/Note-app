@@ -778,6 +778,7 @@ function ToolPicker({ onPick }: { onPick: (k: Kind) => void }) {
 function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) {
   const st = useTools();
   const [more, setMore] = useState(false);
+  const [wheel, setWheel] = useState(false);
   const [kinds, setKinds] = useState(false);
   const [hex, setHex] = useState(tool.color === 'ink' ? '' : tool.color);
   const set = (p: Partial<PenTool>) => updateTool({ ...tool, ...p });
@@ -851,22 +852,30 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       )}
       {!noInk && (
         <div>
+          {/* 1.9.03: tidier colours. Three clear groups: the usual colours, the ones used lately (only when there are),
+              and "Altri colori" with two tabs: the palette (one row per colour, light to dark) or the wheel. */}
           <p className="set-sub">{$t("Colore")}</p>
-          {/* The usual colours, then the ones used lately (and the current one), then "Altri colori" for everything else. */}
-          <div className="sw-row">
-            {QUICK.map(swatch)}
-            {[...new Set([...(tool.color !== 'ink' && !QUICK.includes(tool.color) ? [tool.color] : []), ...st.recentColors.filter((c) => !QUICK.includes(c))])].slice(0, 5).map(swatch)}
-          </div>
+          <div className="sw-row">{QUICK.map(swatch)}</div>
+          {(() => {
+            const recent = [...new Set([...(tool.color !== 'ink' && !QUICK.includes(tool.color) ? [tool.color] : []), ...st.recentColors.filter((c) => !QUICK.includes(c))])].slice(0, 8);
+            return recent.length ? <><p className="set-sub small-sub">{$t("Usati di recente")}</p><div className="sw-row">{recent.map(swatch)}</div></> : null;
+          })()}
           <button className={more ? 'chip more-col on' : 'chip more-col'} onClick={() => setMore(!more)} aria-expanded={more}><Palette size={14} /> {more ? $t("Meno colori") : $t("Altri colori")}</button>
           {more && (
             <div className="more-colors">
-              <p className="set-sub">{$t("Tavolozza")}</p>
-              <div className="palette">{PALETTE.flat().map(swatch)}</div>
-              <p className="set-sub">{$t("Qualsiasi colore: tocca la ruota")}</p>
-              <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
-              <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
-                onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
-                onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
+              <Seg full value={wheel ? 'w' : 'p'} options={[{ id: 'p', label: $t("Tavolozza") }, { id: 'w', label: $t("Ruota dei colori") }]} onChange={(v) => setWheel(v === 'w')} />
+              {!wheel ? (
+                <div className="palette-rows">{PALETTE.map((row, i) => <div key={i} className="sw-row tight">{row.map(swatch)}</div>)}</div>
+              ) : (
+                <>
+                  <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
+                  <label className="hex-row"><span className="sw" style={{ background: /^#[0-9a-f]{6}$/i.test(hex) ? hex : 'transparent' }} />
+                    <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
+                      onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
+                      onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
+                  </label>
+                </>
+              )}
             </div>
           )}
         </div>
