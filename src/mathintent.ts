@@ -17,14 +17,17 @@ function clean(s: string) {
 export function mathIntent(raw: string): Intent | null {
   const t = raw.trim().replace(/\s+/g, ' ').replace(/=\s*\??\s*$/, '').trim();
   // A number with its base (0b1011, 1011₂, 0x1F, 1F₁₆, "13 → bin"): the base converter.
-  if (/^(?:0[bxo][0-9a-f]+|[0-9a-f]+\s*[₂₈]|[0-9a-f]+\s*₁[06]|\(?[0-9a-f]+\)?_\(?(?:2|8|16)\)?|[-−]?\d+\s*(?:→|->)\s*(?:bin|oct|hex|dec)\w*)$/i.test(t)) return { op: 'bases', input: t.replace(/\s*(?:→|->).*$/, '') } as unknown as Intent;
+  if (/^(?:0[bxo][0-9a-f]+|[0-9a-f]+\s*[₂₈]|[0-9a-f]+\s*₁[₀₆]|\(?[0-9a-f]+\)?_\(?(?:2|8|16)\)?|[-−]?\d+\s*(?:→|->)\s*(?:bin|oct|hex|dec)\w*)$/i.test(t)) return { op: 'bases', input: t.replace(/\s*(?:→|->).*$/, '') } as unknown as Intent;
   // Derivative: d/dx f, d²/dx² f, (f)' with x
   let m = t.match(/^d\s*(?:\^?\s*([23²³]))?\s*\/\s*d\s*([a-z])\s*(?:\^?\s*[23²³])?\s*(.+)$/i);
   if (m) {
     const order = m[1] ? ({ '2': 2, '²': 2, '3': 3, '³': 3 } as Record<string, number>)[m[1]] : 1;
     return { op: 'diff', input: clean(m[3]), var: m[2].toLowerCase(), order };
   }
-  m = t.match(/^(?:derivata\s+(?:di\s+)?|D\s*)(.+)$/i);
+  // "derivata di …", "D(…)", "D[…]" or "D " + an expression with a variable and an operation (x^2, sin x…):
+  // words that just start with a D ("Domani", "Dante", "Data 12/3") are not derivatives.
+  m = t.match(/^derivata\s+(?:di\s+)?(.+)$/i) ?? t.match(/^D\s*([([].+)$/);
+  if (!m) { const d = t.match(/^D\s+(.+)$/); if (d && /[a-z]/i.test(d[1]) && /[\^+\-−*/·×()²³√]|\b(?:sin|cos|tan|ln|log|exp|sqrt)\b/i.test(d[1])) m = d; }
   if (m) return { op: 'diff', input: clean(m[1]) };
   // Integral: ∫ or "int", optional bounds (_a^b, _{a}^{b}, a^b), body, d<var>
   m = t.match(/^(?:∫|int(?:egrale)?\b)\s*(?:_?\s*\{?([^\s{}^]+?)\}?\s*\^\s*\{?([^\s{}]+?)\}?\s+)?(.+?)\s*d\s*([a-z])\s*$/i);
