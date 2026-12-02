@@ -885,7 +885,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
           <div className="size-head">
-            <p className="set-sub">{$t("Spessore:")}</p>
+            <p className="set-sub">{$t("Spessore")}</p>
             <SizeInput value={screen ? tool.px ?? 3 : tool.mm} unit={screen ? 'px' : 'mm'} min={screen ? pxRange(isEraser)[0] : MIN_MM} max={screen ? pxRange(isEraser)[1] : max}
               onChange={(v) => set(screen ? { px: v } : { mm: v })} />
           </div>

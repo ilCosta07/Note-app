@@ -155,17 +155,16 @@ function map(): Block {
   const nodes: MindNode[] = [];
   const add = (text: string, parent: string | null, color?: string) => { const id = uid(); nodes.push({ id, text, parent, color }); return id; };
   const root = add($t("Note"), null);
-  const groups: [string, string, string[]][] = [
-    [$t("Scrivere a mano"), C.blue, [$t("Portapenne"), $t("Gomma, lazo, forme"), $t("Righello e goniometro"), $t("Riscrivi in bella")]],
-    [$t("Studiare"), C.green, [$t("Flashcard e ripasso"), $t("Quiz"), $t("Timer di studio"), $t("Orario delle lezioni")]],
-    [$t("IA sul dispositivo"), C.purple, [$t("Calcoli passo per passo"), $t("Chiedi alle tue note"), $t("Riassunti"), $t("Trascrizione delle lezioni")]],
-    [$t("Organizzare"), C.orange, [$t("Cartelle e quaderni"), $t("Etichette e colori"), $t("Ricerca anche nella scrittura"), $t("Note per data")]],
-    [$t("File"), C.teal, [$t("PDF, Word, e-book"), $t("Esporta e condividi"), $t("Backup")]],
-    [$t("Personalizzare"), C.red, [$t("Tema e colori"), $t("Barra strumenti"), $t("Gesti"), $t("Lingua")]],
+  const groups: [string, string][] = [
+    [$t("Scrivere a mano"), C.blue],
+    [$t("Studiare"), C.green],
+    [$t("IA sul dispositivo"), C.purple],
+    [$t("Organizzare"), C.orange],
+    [$t("File"), C.teal],
+    [$t("Personalizzare"), C.red],
   ];
-  // Two levels only (centre + six areas, each with its two key words): short enough to read without scrolling
-  // sideways on a phone; the details are in the sections below.
-  for (const [g, col, kids] of groups) add(`${g}: ${kids.slice(0, 2).join(', ').toLowerCase()}`, root, col);
+  // Two levels only (centre + the six areas): it reads at a glance, also on a phone; the details are in the sections below.
+  for (const [g, col] of groups) add(g, root, col);
   return { id: uid(), type: 'mind', nodes };
 }
 

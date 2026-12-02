@@ -1,18 +1,18 @@
 // Mind map block: the central idea, ideas branching from it, laid out by themselves from left to right.
 // Tap an idea to select it: "Sotto-idea" (or Tab), "Idea sorella" (or Enter), colour, delete; type to change it.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownRight, Plus, Trash2 } from 'lucide-react';
 import { uid, type MindBlock, type MindNode } from '../db';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
 
 const COLORS = ['#1f6feb', '#e5484d', '#f59e0b', '#3cb371', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
-const W = 170, H = 40, GX = 46, GY = 14;
+const MAXW = 170, MINW = 110, H = 40, GX = 46, GY = 14;
 
 export const newMindBlock = (): MindBlock => ({ id: uid(), type: 'mind', nodes: [{ id: uid(), text: '', parent: null }] });
 
 /** Positions: each idea's x by depth, y in the middle of its children (leaves one under the other). */
-function layout(nodes: MindNode[]) {
+function layout(nodes: MindNode[], W: number) {
   const pos = new Map<string, { x: number; y: number; depth: number }>();
   let row = 0;
   const place = (n: MindNode, depth: number): number => {
@@ -31,7 +31,19 @@ function layout(nodes: MindNode[]) {
 export default function MindMap({ block, onChange, onRemove, autoFocus }: { block: MindBlock; onChange: (b: MindBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const [sel, setSel] = useState<string | null>(autoFocus ? block.nodes[0]?.id ?? null : null);
   const [editing, setEditing] = useState<string | null>(autoFocus ? block.nodes[0]?.id ?? null : null);
-  const { pos, w, h } = useMemo(() => layout(block.nodes), [block.nodes]);
+  // Ideas get narrower (down to MINW) when the map would not fit the width of the note, e.g. on a phone (1.9.03).
+  const scroll = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(0);
+  useEffect(() => {
+    const el = scroll.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setAvail(el.clientWidth - 16)); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const W = useMemo(() => {
+    const depthOf = (n: MindNode): number => { let d = 0; for (let p = n.parent; p && d < 50; d++) p = block.nodes.find((x) => x.id === p)?.parent ?? null; return d; };
+    const cols = 1 + Math.max(0, ...block.nodes.map(depthOf));
+    return avail > 0 ? Math.max(MINW, Math.min(MAXW, Math.floor((avail - GX * (cols - 1)) / cols))) : MAXW;
+  }, [block.nodes, avail]);
+  const { pos, w, h } = useMemo(() => layout(block.nodes, W), [block.nodes, W]);
   const input = useRef<HTMLInputElement>(null);
   const set = (nodes: MindNode[]) => onChange({ ...block, nodes });
   const add = (parent: string | null, after?: string) => {
@@ -62,7 +74,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
         <span className="spacer" />
         {cur && <button className="icon small" onClick={() => void remove(cur.id)} aria-label={$t("Elimina l’idea")} title={$t("Elimina l’idea")}><Trash2 size={15} /></button>}
       </div>}
-      <div className="mind-scroll">
+      <div className="mind-scroll" ref={scroll}>
         <div className="mind-canvas" style={{ width: w + 8, height: h + 8 }}>
           <svg width={w + 8} height={h + 8} aria-hidden>
             {block.nodes.filter((n) => n.parent).map((n) => {

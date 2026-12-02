@@ -35,7 +35,7 @@ textarea.check-text { resize: none; overflow: hidden; font: inherit; color: inhe
 
 /* tabelle: le celle crescono col testo; i comandi compaiono quando tocchi la tabella */
 .table-block td textarea { overflow: hidden; }
-.table-block:not(:focus-within) .table-tools { display: none; }
+.table-block:not(:focus-within) .table-tools { visibility: hidden; } /* nascosti ma con il loro spazio: toccando fuori niente si sposta */
 
 /* mappe: i nomi lunghi su due righe invece dei puntini; i comandi compaiono sotto la mappa solo con un'idea scelta
    (sotto, così la mappa non si sposta mentre la tocchi) */
