@@ -13,20 +13,46 @@ export interface ThemeColors {
   /** Icons of the buttons. */ icon: string;
   /** Lines between elements (optional: worked out when missing). */ border?: string;
 }
+// colour helpers
+const rgb = (h: string) => { const n = parseInt(h.replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const hex = (c: number[]) => '#' + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+export const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+export const luminance = (h: string) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** Text colour that reads well on the given background. */
+export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+export const onColor = (h: string) => (luminance(h) > 0.4 ? '#111111' : '#ffffff');
+export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
+
 export type Theme = string;
 export interface ThemeDef extends ThemeColors { id: Theme; label: string; group: 'neutri' | 'colori' }
 const T = (id: string, label: string, group: ThemeDef['group'], dark: boolean, bg: string, surface: string, text: string, accent: string, icon = text): ThemeDef =>
   ({ id, label, group, dark, bg, surface, text, accent, icon });
+// 1.9.02: the default look is "Salvia" (green-tinted grey with a sage accent).
+const SALVIA_LIGHT = T('salvia', $t("Salvia"), 'neutri', false, '#e7eae8', '#f6f8f7', '#1b2320', '#2b8a76', '#2c3632');
+const SALVIA_DARK = T('salviadark', $t("Salvia scuro"), 'neutri', true, '#191e1c', '#232a27', '#e2eae6', '#6fcfb7', '#c9d6d0');
 const NEUTRAL_LIGHT = T('light', $t("Chiaro"), 'neutri', false, '#ececee', '#fafafa', '#1d1d1f', '#3a3a3c', '#3a3a3c');
 const NEUTRAL_DARK = T('dark', $t("Scuro"), 'neutri', true, '#2f3033', '#3a3b3f', '#ededee', '#d4d4d6', '#d4d4d6');
+/** A theme from its background and accent: panels and text are worked out from them. */
+const D = (id: string, label: string, dark: boolean, bg: string, accent: string): ThemeDef =>
+  T(id, label, 'colori', dark, bg, dark ? mix(bg, '#ffffff', 0.07) : mix(bg, '#ffffff', 0.65), dark ? mix(bg, '#ffffff', 0.88) : mix(bg, '#000000', 0.86), accent);
 export const THEMES: ThemeDef[] = [
-  { ...NEUTRAL_LIGHT, id: 'system', label: $t("Automatico") },
+  { ...SALVIA_LIGHT, id: 'system', label: $t("Automatico") },
+  SALVIA_LIGHT,
+  SALVIA_DARK,
   NEUTRAL_LIGHT,
   NEUTRAL_DARK,
   T('white', $t("Bianco"), 'neutri', false, '#ffffff', '#f6f6f7', '#111111', '#111111', '#111111'),
   T('graphite', $t("Grafite"), 'neutri', true, '#1b1b1b', '#262626', '#ececec', '#e0e0e0'),
   T('black', $t("Nero"), 'neutri', true, '#000000', '#111111', '#f2f2f2', '#ffffff'),
   T('contrast', $t("Alto contrasto"), 'neutri', false, '#ffffff', '#ffffff', '#000000', '#0040c0', '#000000'),
+  D('ardesia', $t("Ardesia"), false, '#e8e7e4', '#c4862a'),
+  D('mare', $t("Mare"), false, '#e4ecee', '#0f8fa0'),
+  D('pesca', $t("Pesca"), false, '#f1e8e3', '#d4573b'),
+  D('mirtillo', $t("Mirtillo"), false, '#e8e8f1', '#4b52c4'),
+  D('rosaantico', $t("Rosa antico"), false, '#efe7ea', '#b2486c'),
+  D('ardesiadark', $t("Ardesia scuro"), true, '#252422', '#e6ac4f'),
+  D('maredark', $t("Mare scuro"), true, '#0e1e24', '#5fd0dd'),
+  D('mirtillodark', $t("Mirtillo scuro"), true, '#16172a', '#9aa2ff'),
   T('blue', $t("Blu"), 'colori', false, '#f7f7f8', '#ffffff', '#1c1d21', '#1f6feb', '#3d4250'),
   T('bluedark', $t("Blu scuro"), 'colori', true, '#141518', '#1d1f23', '#e8e9ec', '#5b9bff', '#b9c3d6'),
   T('paper', $t("Carta"), 'colori', false, '#f3ecdd', '#fbf6ea', '#3b2f23', '#9a5b2e'),
@@ -58,21 +84,11 @@ export const setTheme = (t: Theme) => { set('theme', t); applyTheme(); };
 export const getCustomTheme = (): ThemeColors => { try { return { ...CUSTOM_DEFAULT, ...JSON.parse(get('customTheme') || '{}') }; } catch { return CUSTOM_DEFAULT; } };
 export const setCustomTheme = (c: ThemeColors) => { set('customTheme', JSON.stringify(c)); applyTheme(); };
 
-// colour helpers
-const rgb = (h: string) => { const n = parseInt(h.replace('#', '').padEnd(6, '0').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const hex = (c: number[]) => '#' + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
-export const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
-export const luminance = (h: string) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-/** Text colour that reads well on the given background. */
-export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-export const onColor = (h: string) => (luminance(h) > 0.4 ? '#111111' : '#ffffff');
-export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
-
 /** The colours of a theme (the automatic one follows the system's light / dark setting). */
 export function themeColors(t: Theme = getTheme()): ThemeColors {
   if (t === 'custom') return getCustomTheme();
-  if (t === 'system') return matchMedia('(prefers-color-scheme: dark)').matches ? NEUTRAL_DARK : NEUTRAL_LIGHT;
-  return THEMES.find((x) => x.id === t) ?? NEUTRAL_LIGHT;
+  if (t === 'system') return matchMedia('(prefers-color-scheme: dark)').matches ? SALVIA_DARK : SALVIA_LIGHT;
+  return THEMES.find((x) => x.id === t) ?? SALVIA_LIGHT;
 }
 
 export function applyTheme() {
@@ -88,6 +104,12 @@ export function applyTheme() {
     '--accent': c.accent, '--accent-text': onColor(c.accent), '--icon': c.icon,
     // Accent used as text colour (links, text buttons): darkened / lightened if it would be hard to read.
     '--accent-ink': contrast(c.accent, c.surface) >= 3 ? c.accent : mix(c.accent, c.text, 0.55),
+    // 1.9.02: soft accent for selected items, side panel, paper and shadows.
+    '--accent-soft': mix(c.bg, c.accent, c.dark ? 0.22 : 0.2),
+    '--side': c.dark ? mix(c.bg, '#000000', 0.2) : mix(c.bg, '#000000', 0.04),
+    '--surface-2': c.dark ? mix(c.bg, '#ffffff', 0.13) : mix(c.bg, '#000000', 0.07),
+    '--paper': c.dark ? mix(c.bg, '#ffffff', 0.04) : mix(c.bg, '#ffffff', 0.8),
+    '--shadow': c.dark ? 'rgb(0 0 0 / 0.35)' : `color-mix(in srgb, ${c.text} 14%, transparent)`,
   };
   for (const [k, x] of Object.entries(v)) el.style.setProperty(k, x);
   el.style.colorScheme = c.dark ? 'dark' : 'light';

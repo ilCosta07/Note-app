@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ChevronRight, Folder as FolderI, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
-import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, getOrgs, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
+import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, getOrgs, isNotebook, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon, { IconPicker } from './FolderIcon';
 import { useFileUrl } from './Items';
 import { ask, confirmAsk } from '../dialogs';
@@ -15,12 +15,34 @@ function useCover(f: Folder): React.CSSProperties {
   return { background: c.css, ['--folder-color' as string]: f.color };
 }
 
-export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: number; onOpen: () => void; onEdit: () => void }) {
+/** Small mark next to a folder name: a little notebook or a little folder, in its colour. */
+export function FolderMark({ f, size = 16 }: { f: Folder; size?: number }) {
+  return isNotebook(f)
+    ? <svg className="fmark" width={size * 0.82} height={size} viewBox="0 0 14 17" aria-hidden><rect x="1" y="1" width="12" height="15" rx="2.5" fill={f.color} /><rect x="3.5" y="1" width="1.6" height="15" fill="rgb(0 0 0 / .2)" /></svg>
+    : <svg className="fmark" width={size} height={size * 0.82} viewBox="0 0 17 14" aria-hidden><path d="M1 3a2 2 0 0 1 2-2h3.5l1.5 1.5H14a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill={f.color} /></svg>;
+}
+
+/** A notebook cover (spine, optional band and name) or a folder with sheets peeking out. */
+export function FolderFace({ f, big }: { f: Folder; big?: boolean }) {
   const cover = useCover(f);
+  if (isNotebook(f)) return (
+    <div className={'nb-cover' + (f.band === false ? ' noband' : '') + (big ? ' big' : '')} style={cover}>
+      {f.showName !== false && <span className="nb-name">{f.name}</span>}
+    </div>
+  );
+  return (
+    <div className={'fold' + (big ? ' big' : '')} style={{ ['--fc' as string]: f.color }}>
+      <span className="fold-back" /><span className="fold-sheet a" /><span className="fold-sheet b" />
+      <span className="fold-front"><FolderIcon name={f.icon} size={big ? 20 : 16} /><span className="fold-name">{f.name}</span></span>
+    </div>
+  );
+}
+
+export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: number; onOpen: () => void; onEdit: () => void }) {
   const subs = childrenOf(f.id).length;
   return (
-    <article className="folder-card" onClick={onOpen}>
-      <div className="folder-cover" style={cover}><span className="folder-badge" style={{ color: f.color }}><FolderIcon name={f.icon} size={18} /></span></div>
+    <article className="folder-card look" onClick={onOpen}>
+      <FolderFace f={f} />
       <div className="folder-info">
         <b>{f.name}</b>
         <span className="muted small">{count === 1 ? $t("1 nota") : $t("{0} note", [count])}{subs ? ' · ' + (subs === 1 ? $t('1 sezione') : $t('{0} sezioni', [subs])) : ''}</span>
@@ -36,7 +58,7 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
   const [f, setF] = useState<Folder>(folder);
   const file = useRef<HTMLInputElement>(null);
   const set = (p: Partial<Folder>) => { const n = { ...f, ...p }; setF(n); saveFolder(n); };
-  const cover = useCover(f);
+  const nb = isNotebook(f);
   const inside = subtree(f.id);
   const parents = orgs.folders.filter((x) => !inside.has(x.id));
   const remove = async () => {
@@ -53,23 +75,33 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     <div className="sheet-backdrop" onPointerDown={onClose}>
       <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
-        <div className="panel-head"><b>{$t("Cartella / quaderno")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
-        <div className="folder-preview" style={cover}><span className="folder-badge" style={{ color: f.color }}><FolderIcon name={f.icon} size={22} /></span></div>
+        <div className="panel-head"><b>{nb ? $t("Quaderno") : $t("Cartella")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
+        <div className="folder-preview look"><FolderFace f={f} big /></div>
         <input className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={$t("Nome")} />
+        <div className="seg full" role="group" aria-label={$t("Tipo")}>
+          <button className={nb ? 'on' : ''} onClick={() => set({ kind: 'notebook', cover: f.cover && f.cover !== 'plain' ? f.cover : f.cover ?? 'plain' })}>{$t("Quaderno")}</button>
+          <button className={nb ? '' : 'on'} onClick={() => set({ kind: 'folder' })}>{$t("Cartella")}</button>
+        </div>
         <p className="panel-label">{$t("Colore")}</p>
-        <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={f.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set({ color: c })} />)}</div>
+        <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={f.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set({ color: c })} />)}
+          <label className="sw wheel" title={$t("Altri colori")}><input type="color" value={/^#[0-9a-f]{6}$/i.test(f.color) ? f.color : '#4f7fb8'} onChange={(e) => set({ color: e.target.value })} aria-label={$t("Altri colori")} /></label>
+        </div>
+        {nb && <>
+          <p className="panel-label">{$t("Copertina")}</p>
+          <div className="covers">
+            {COVERS.map((c) => <button key={c.id} className={(f.cover ?? 'plain') === c.id ? 'cover on' : 'cover'} title={c.label} style={{ background: c.css, ['--folder-color' as string]: f.color }} onClick={() => set({ cover: c.id })}><span>{c.label}</span></button>)}
+            <button className={f.cover?.startsWith('file:') ? 'cover on own' : 'cover own'} onClick={() => file.current?.click()}>{$t("Foto")}</button>
+          </div>
+          <label className="switch-row">{$t("Elastico")}<input type="checkbox" className="switch" checked={f.band !== false} onChange={(e) => set({ band: e.target.checked })} /></label>
+          <label className="switch-row">{$t("Nome sulla copertina")}<input type="checkbox" className="switch" checked={f.showName !== false} onChange={(e) => set({ showName: e.target.checked })} /></label>
+        </>}
         <p className="panel-label">{$t("Icona (per materia)")}</p>
         <IconPicker value={f.icon} onPick={(i) => set({ icon: i })} />
-        <p className="panel-label">{$t("Copertina")}</p>
-        <div className="covers">
-          {COVERS.map((c) => <button key={c.id} className={f.cover === c.id ? 'cover on' : 'cover'} title={c.label} style={{ background: c.css, ['--folder-color' as string]: f.color }} onClick={() => set({ cover: c.id })} />)}
-          <button className={f.cover?.startsWith('file:') ? 'cover on own' : 'cover own'} onClick={() => file.current?.click()}>{$t("Foto")}</button>
-        </div>
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => {
           const fl = e.target.files?.[0]; e.target.value = '';
           if (!fl) return;
           const { addFile } = await import('../files');
-          set({ cover: 'file:' + (await addFile(fl, fl.type || 'image/jpeg')) });
+          set({ kind: 'notebook', cover: 'file:' + (await addFile(fl, fl.type || 'image/jpeg')) });
         }} />
         <p className="panel-label">{$t("Si trova in")}</p>
         <select className="select" value={f.parent ?? ''} onChange={(e) => set({ parent: e.target.value || null })}>

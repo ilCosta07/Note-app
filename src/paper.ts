@@ -101,8 +101,10 @@ export function paperLabel(s: PaperSpec) {
 }
 
 // ---- default sheet for new handwritten notes (per device) ----
+/** 1.9.02: new handwritten notes start on dots (5 mm) until another sheet is chosen. */
+export const NEW_NOTE_PAPER: PaperSpec = { kind: 'dots', spacing: 5, bg: '#ffffff', line: 'auto', margin: false };
 export function getDefaultPaper(): PaperSpec {
-  try { return toSpec(JSON.parse(localStorage.getItem('defaultPaper') || 'null') ?? DEFAULT_PAPER); } catch { return DEFAULT_PAPER; }
+  try { return toSpec(JSON.parse(localStorage.getItem('defaultPaper') || 'null') ?? NEW_NOTE_PAPER); } catch { return NEW_NOTE_PAPER; }
 }
 export function setDefaultPaper(p: PaperSpec) {
   try { localStorage.setItem('defaultPaper', JSON.stringify(p)); } catch { /* ignore */ }
