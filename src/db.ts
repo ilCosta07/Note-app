@@ -156,12 +156,78 @@ class NotesDB extends Dexie {
       if (typeof n.title !== 'string') n.title = String(n.title ?? '');
       if (!n.color) n.color = 'none' as NoteColor;
       if (n.deletedAt === undefined) n.deletedAt = null;
+      unpackNote(n);
       return n;
     });
   }
 }
 
 export const db = new NotesDB();
+
+/**
+ * How handwriting is stored: the points of all the strokes of a page in one block of numbers, the rest of each
+ * stroke as text. Saving a note full of writing copied every point as a separate value and blocked the app for
+ * seconds at every save (a note of 20 pages × 1,500 strokes: about 3 s on a tablet); one block is copied in one go.
+ * Only the pages that changed are prepared again. Notes are read back exactly as before (older notes too).
+ */
+type Packed = { pts: Float64Array; lens: Uint32Array; meta: string };
+const packedOf = new WeakMap<Stroke[], Packed>();
+function packStrokes(strokes: Stroke[]): Packed | null {
+  let p = packedOf.get(strokes);
+  if (p) return p;
+  let total = 0;
+  for (const s of strokes) { if (!Array.isArray(s.pts)) return null; total += s.pts.length; }
+  const pts = new Float64Array(total), lens = new Uint32Array(strokes.length);
+  let o = 0;
+  const meta = strokes.map((s, i) => {
+    for (let k = 0; k < s.pts.length; k++) { const v = s.pts[k]; if (typeof v !== 'number') return null; pts[o + k] = v; }
+    o += s.pts.length; lens[i] = s.pts.length;
+    const { pts: _p, ...m } = s;
+    return m;
+  });
+  if (meta.some((m) => m === null)) return null;
+  p = { pts, lens, meta: JSON.stringify(meta) };
+  packedOf.set(strokes, p);
+  return p;
+}
+/** The stored form of a note: pages with writing packed (the note in memory is not changed). */
+function packNote(n: Note): Note {
+  if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
+  return { ...n, blocks: n.blocks.map((b) => {
+    if (b.type !== 'ink') return b;
+    const ib = b as InkBlock;
+    if (!ib.pages?.some((p) => p.strokes.length > 8)) return b;
+    return { ...ib, pages: ib.pages.map((p) => { const k = p.strokes.length > 8 ? packStrokes(p.strokes) : null; return k ? { ...p, strokes: [], packed: k } : p; }) } as Block;
+  }) };
+}
+/** Pages read packed whose strokes have not been needed yet (the list and the previews never unpack them). */
+const lazyPages = new WeakSet<object>();
+function decode(k: Packed): Stroke[] {
+  const meta = JSON.parse(k.meta) as Omit<Stroke, 'pts'>[];
+  let o = 0;
+  const strokes = meta.map((m, i) => { const len = k.lens[i], a: number[] = []; for (let j = 0; j < len; j++) a.push(k.pts[o + j]); o += len; return { ...m, pts: a } as Stroke; });
+  packedOf.set(strokes, k); // unchanged pages are not prepared again at the next save
+  return strokes;
+}
+/** Back to the usual form when a note is read from the database: each page's strokes are rebuilt the first time
+ *  they are used (the list reads every note but needs no strokes; a preview needs only the first page). */
+function unpackNote(n: Note) {
+  for (const b of n.blocks) {
+    if (b.type !== 'ink') continue;
+    for (const p of ((b as InkBlock).pages ?? []) as (InkPage & { packed?: Packed })[]) {
+      const k = p.packed;
+      if (!k) continue;
+      delete p.packed;
+      let val: Stroke[] | null = null;
+      lazyPages.add(p);
+      Object.defineProperty(p, 'strokes', {
+        configurable: true, enumerable: true,
+        get() { if (!val) { try { val = decode(k); } catch { val = []; } lazyPages.delete(p); } return val; },
+        set(v: Stroke[]) { val = v; lazyPages.delete(p); },
+      });
+    }
+  }
+}
 
 export const uid = () => crypto.randomUUID();
 
@@ -205,7 +271,7 @@ export async function saveNote(note: Note) {
     note = full ? { ...rest, blocks: full.blocks, ...(full.enc ? { enc: full.enc } : {}) } : rest;
   }
   const stored = await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 });
-  await db.notes.put(stored);
+  await db.notes.put(packNote(stored));
   await keepVersion(stored);
   onLocalChange();
 }
@@ -369,9 +435,12 @@ export function slimNote(n: Note): Note {
   const blocks = n.blocks.map((b) => {
     if (b.type !== 'ink') return b;
     const pages = (b as InkBlock).pages ?? [];
-    if (!pages.some((p) => p.strokes?.length)) return b;
+    // Pages still packed are cut without rebuilding their strokes.
+    const has = (p: InkPage) => lazyPages.has(p) || !!p.strokes?.length;
+    const cutPage = (p: InkPage) => { const o = {} as Record<string, unknown>; for (const key of Object.keys(p)) if (key !== 'strokes') o[key] = (p as unknown as Record<string, unknown>)[key]; return { ...o, strokes: [] } as unknown as InkPage; };
+    if (!pages.some(has)) return b;
     cut = true;
-    return { ...b, pages: pages.map((p) => (!p.strokes?.length ? p : { ...p, strokes: [] })) } as InkBlock;
+    return { ...b, pages: pages.map((p) => (has(p) ? cutPage(p) : p)) } as InkBlock;
   });
   return cut ? { ...n, blocks, slim: true } : n;
 }
