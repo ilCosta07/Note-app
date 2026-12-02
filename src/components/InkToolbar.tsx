@@ -611,6 +611,8 @@ const KIND_GROUPS: { name: string; kinds: Kind[] }[] = [
   { name: $t("Altro"), kinds: ['laser'] },
 ];
 const SHORT: Record<Kind, string> = { pen: $t("Sfera"), fountain: $t("Stilografica"), calligraphy: $t("Calligrafica"), brush: $t("Pennello"), marker: $t("Pennarello"), pencil: $t("Matita"), highlighter: $t("Evidenziatore"), tape: $t("Nastro"), laser: $t("Laser"), lasso: $t("Lazo"), eraser: $t("Gomma"), shapes: $t("Forme") };
+/** The kinds shown first in the pen options; the others are behind "Altri". */
+const MAIN_KINDS: Kind[] = ['pen', 'fountain', 'pencil', 'highlighter'];
 const QUICK_MM = [0.25, 0.4, 0.7, 1.2, 2];
 const QUICK_MM_WIDE = [3, 5, 8, 12, 20];
 
@@ -776,6 +778,7 @@ function ToolPicker({ onPick }: { onPick: (k: Kind) => void }) {
 function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) {
   const st = useTools();
   const [more, setMore] = useState(false);
+  const [kinds, setKinds] = useState(false);
   const [hex, setHex] = useState(tool.color === 'ink' ? '' : tool.color);
   const set = (p: Partial<PenTool>) => updateTool({ ...tool, ...p });
   const pickColor = (c: string) => { set({ color: c }); if (c !== 'ink') { rememberColor(c); setHex(c); } };
@@ -805,19 +808,32 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
     <div className="opts">
       {!noInk && tool.kind !== 'shapes' && <StrokePreview tool={tool} />}
       {extra && <div className="extra-row"><span className="muted small">{$t("Strumento al volo: non è nel portapenne.")}</span><button className="chip" onClick={() => keepExtra()}><Plus size={14} /> {$t("Aggiungi al portapenne")}</button></div>}
-      {!shared && KIND_GROUPS.map((g) => (
-        <div key={g.name}>
-          <p className="set-sub">{g.name}</p>
-          <div className="kind-row">
-            {g.kinds.map((k) => (
-              <button key={k} className={tool.kind === k ? 'kind on' : 'kind'} title={kindLabel(k)} aria-label={kindLabel(k)}
-                onClick={() => set({ kind: k, pressure: PRESSURE_KINDS.has(k) ? (tool.pressure || k === 'brush' || k === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' })}>
-                <KindIcon kind={k} size={19} /><small>{SHORT[k]}</small>
+      {/* 1.9.02: the four most used kinds (and the current one) in one row; the others one tap away. */}
+      {!shared && (() => {
+        const pickKind = (k: Kind) => set({ kind: k, pressure: PRESSURE_KINDS.has(k) ? (tool.pressure || k === 'brush' || k === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' });
+        const kindBtn = (k: Kind) => (
+          <button key={k} className={tool.kind === k ? 'kind on' : 'kind'} title={kindLabel(k)} aria-label={kindLabel(k)} onClick={() => pickKind(k)}>
+            <KindIcon kind={k} size={19} /><small>{SHORT[k]}</small>
+          </button>
+        );
+        const main = MAIN_KINDS.includes(tool.kind) ? MAIN_KINDS : [...MAIN_KINDS, tool.kind];
+        const others = KIND_GROUPS.flatMap((g) => g.kinds).filter((k) => !main.includes(k));
+        return (
+          <div>
+            <p className="set-sub">{$t("Tipo di penna")}</p>
+            <div className="kind-row">
+              {main.map(kindBtn)}
+              <button className={kinds ? 'kind more on' : 'kind more'} onClick={() => setKinds(!kinds)} aria-expanded={kinds} title={$t("Altri tipi")}>
+                <MoreHorizontal size={19} /><small>{$t("Altri {0}", [others.length])}</small>
               </button>
-            ))}
+            </div>
+            {kinds && KIND_GROUPS.map((g) => {
+              const ks = g.kinds.filter((k) => others.includes(k));
+              return ks.length ? <div key={g.name}><p className="set-sub">{g.name}</p><div className="kind-row">{ks.map(kindBtn)}</div></div> : null;
+            })}
           </div>
-        </div>
-      ))}
+        );
+      })()}
 
       {tool.kind === 'shapes' && <ShapePicker tool={tool} set={set} />}
       {isEraser && (
@@ -880,7 +896,6 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         </div>
       )}
 
-      {!noInk && tool.kind !== 'shapes' && tool.kind !== 'tape' && <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />}
       {/* Pressure: in view, not hidden among the extra options. */}
       {hasPressure && (
         <label className="opt">
@@ -913,7 +928,8 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
       {tool.kind === 'highlighter' && opacityRow}
 
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
-        <More>
+        <More label={isEraser ? $t("Altre opzioni") : $t("Altre opzioni di questa penna")}>
+          {!noInk && tool.kind !== 'shapes' && tool.kind !== 'tape' && <LineTypePicker value={tool.dash} onChange={(dash) => set({ dash })} />}
           {!isEraser && tool.kind !== 'tape' && tool.kind !== 'highlighter' && opacityRow}
           <label className="opt">
             <span className="opt-l"><span>{$t("Spessore uguale a ogni zoom")}</span><small>{screen ? $t("In pixel sullo schermo") : $t("In mm sul foglio: cresce con lo zoom")}</small></span>
@@ -1082,7 +1098,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
         <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
         <button className="btn" onClick={async () => {
           const { hasFont } = await import('../handfont');
-          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Scrittura intelligente → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
+          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Funzioni → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
           // The copied text (the system may ask permission); if it cannot be read, it is typed in.
           let t = '';
           try { t = (await navigator.clipboard?.readText()) ?? ''; } catch { /* not allowed */ }
@@ -1387,7 +1403,7 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, strokes, w: s.w * k, h: s.h * k } }));
     onDone();
   };
-  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Penna e scrittura.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
+  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Scrivere a mano.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
   return (
     <div className="opts">
       {sig && <div className="sig-saved"><SignaturePreview sig={sig} height={70} /></div>}

@@ -12,7 +12,7 @@ import { assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, ty
 import { notify } from '../dialogs';
 import { $t } from '../i18n';
 
-type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask' } | { mode: 'quiz'; note: string };
+type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string } | { mode: 'quiz'; note: string };
 const TITLES: Record<Req['mode'], string> = { riassunto: $t("Riassunto"), spiega: $t("Spiegazione"), traduci: $t("Traduzione"), ask: $t("Chiedi alle tue note"), quiz: $t("Quiz dalla nota") };
 
 export default function AssistPanel() {
@@ -30,10 +30,10 @@ export default function AssistPanel() {
     const f = async (e: Event) => {
       const d = (e as CustomEvent<Req>).detail;
       if (!(await gemmaReady())) {
-        notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
+        notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
         return;
       }
-      setReq(d); setOut(''); setSources([]); setCards([]); setQ('');
+      setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : '');
       if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
       if (d.mode === 'quiz') {
         const n = await db.notes.get(d.note);

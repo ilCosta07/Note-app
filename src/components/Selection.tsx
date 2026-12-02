@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -62,10 +62,11 @@ interface SelProps {
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
 export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onClose }: SelProps) {
-  const [linkMenu, setLinkMenu] = useState(false);
+  // 1.9.02: the less used actions are grouped; one group open at a time.
+  const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
+  const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
-  const [aiMenu, setAiMenu] = useState(false);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
   const [live, setLive] = useState<Xf | null>(null);
   // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
@@ -152,38 +153,50 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
-          {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
-          <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
-          <button onClick={() => resizeBy(1.2)} title={$t("Ingrandisci")} aria-label={$t("Ingrandisci la selezione")}><Plus size={17} /></button>
-          {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
-            onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
-            title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")} aria-label={$t("Ingrandisci anche lo spessore")}><Baseline size={17} /></button>}
+          {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
-          {onText && <button onClick={onText} title={$t("Testo")} aria-label={$t("Riconosci testo")}><ScanText size={17} /></button>}
-          {onAlign && <button onClick={onAlign} title={$t("Allinea la scrittura")} aria-label={$t("Allinea la scrittura")}><AlignLeft size={17} /></button>}
-          {onReflow && <button onClick={onReflow} title={$t("Riadatta la scrittura a un’altra larghezza")} aria-label={$t("Riadatta la scrittura")}><WrapText size={17} /></button>}
-          {onCard && <button onClick={onCard} title={$t("Flashcard")} aria-label={$t("Fai una flashcard")}><GraduationCap size={17} /></button>}
-          {onWords && <button onClick={onWords} title={$t("Controlla le parole scritte di fretta")} aria-label={$t("Controlla le parole")}><SpellCheck size={17} /></button>}
-          {onNeat && <button onClick={onNeat} title={$t("Riscrivi in bella col tuo carattere")} aria-label={$t("Riscrivi in bella")}><WandSparkles size={17} /></button>}
-          {onAssist && <button onClick={() => setAiMenu(!aiMenu)} title={$t("Intelligenza artificiale: riassunto, spiegazione, traduzione")} aria-label={$t("Intelligenza artificiale")} aria-expanded={aiMenu}><Sparkles size={17} /></button>}
-          {onSolve && <button onClick={onSolve} title={$t("Risolvi")} aria-label={$t("Risolvi l’esercizio")}><Calculator size={17} /></button>}
-          {onLink && <button onClick={() => setLinkMenu(!linkMenu)} title={$t("Collega")} aria-label={$t("Collega")}><Link2 size={17} /></button>}
-          {onOrder && <button onClick={() => onOrder('front')} title={$t("Porta avanti (sopra al resto)")} aria-label={$t("Porta avanti")}><BringToFront size={17} /></button>}
-          {onOrder && <button onClick={() => onOrder('back')} title={$t("Porta dietro (sotto al resto)")} aria-label={$t("Porta dietro")}><SendToBack size={17} /></button>}
+          <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /></button>
+          {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /></button>}
+          {(onCard || onAssist || onSolve) && <button className={grp === 'study' ? 'on' : ''} onClick={() => toggleGrp('study')} title={$t("Studia: flashcard, risolvi, riassumi, spiega, traduci")} aria-label={$t("Studia")} aria-expanded={grp === 'study'}><GraduationCap size={17} /></button>}
+          {onLink && <button className={grp === 'link' ? 'on' : ''} onClick={() => toggleGrp('link')} title={$t("Collega")} aria-label={$t("Collega")} aria-expanded={grp === 'link'}><Link2 size={17} /></button>}
           <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
           <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
-          {aiMenu && onAssist && (
-            <div className="sel-colors link-menu">
-              <button onClick={() => { setAiMenu(false); onAssist('riassunto'); }}>{$t("Riassumi")}</button>
-              <button onClick={() => { setAiMenu(false); onAssist('spiega'); }}>{$t("Spiegami")}</button>
-              <button onClick={() => { setAiMenu(false); onAssist('traduci'); }}>{$t("Traduci")}</button>
+          {grp === 'move' && (
+            <div className="sel-colors link-menu sel-group">
+              {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
+              <button onClick={() => resizeBy(1 / 1.2)}><Minus size={16} /> {$t("Rimpicciolisci")}</button>
+              <button onClick={() => resizeBy(1.2)}><Plus size={16} /> {$t("Ingrandisci")}</button>
+              {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
+                onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
+                title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")}><Baseline size={16} /> {$t("Ingrandisci anche lo spessore")}</button>}
+              {onOrder && <button onClick={() => onOrder('front')}><BringToFront size={16} /> {$t("Porta avanti")}</button>}
+              {onOrder && <button onClick={() => onOrder('back')}><SendToBack size={16} /> {$t("Porta dietro")}</button>}
             </div>
           )}
-          {linkMenu && onLink && (
+          {grp === 'write' && (
+            <div className="sel-colors link-menu sel-group">
+              {onText && <button onClick={() => { setGrp(''); onText(); }}><ScanText size={16} /> {$t("Riconosci testo")}</button>}
+              {onNeat && <button onClick={() => { setGrp(''); onNeat(); }}><WandSparkles size={16} /> {$t("Riscrivi in bella")}</button>}
+              {onAlign && <button onClick={() => { setGrp(''); onAlign(); }}><AlignLeft size={16} /> {$t("Allinea la scrittura")}</button>}
+              {onReflow && <button onClick={() => { setGrp(''); onReflow(); }}><WrapText size={16} /> {$t("Riadatta a un’altra larghezza")}</button>}
+              {onWords && <button onClick={() => { setGrp(''); onWords(); }}><SpellCheck size={16} /> {$t("Controlla le parole scritte di fretta")}</button>}
+            </div>
+          )}
+          {grp === 'study' && (
+            <div className="sel-colors link-menu sel-group">
+              {onCard && <button onClick={() => { setGrp(''); onCard(); }}><GraduationCap size={16} /> {$t("Fai una flashcard")}</button>}
+              {onSolve && <button onClick={() => { setGrp(''); onSolve(); }}><Calculator size={16} /> {$t("Risolvi l’esercizio")}</button>}
+              {onAssist && <>
+                <button onClick={() => { setGrp(''); onAssist('riassunto'); }}><Sparkles size={16} /> {$t("Riassumi")}</button>
+                <button onClick={() => { setGrp(''); onAssist('spiega'); }}><Sparkles size={16} /> {$t("Spiegami")}</button>
+                <button onClick={() => { setGrp(''); onAssist('traduci'); }}><Sparkles size={16} /> {$t("Traduci")}</button>
+              </>}
+            </div>
+          )}
+          {grp === 'link' && onLink && (
             <div className="sel-colors link-menu">
-              <button onClick={() => { onLink(false); setLinkMenu(false); }}>{$t("Copia collegamento a questa parte")}</button>
-              <button onClick={() => { onLink(true); setLinkMenu(false); }}>{$t("Copia come estratto collegato")}</button>
+              <button onClick={() => { onLink(false); setGrp(''); }}>{$t("Copia collegamento a questa parte")}</button>
+              <button onClick={() => { onLink(true); setGrp(''); }}>{$t("Copia come estratto collegato")}</button>
             </div>
           )}
           {colors && (
