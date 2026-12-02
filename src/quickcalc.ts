@@ -1,3 +1,4 @@
+import { locale } from './i18n';
 // "Calcoli vivi": a simple calculation written by hand (one operation between two numbers, like 12×4 = or 7:2 =)
 // gets its result written right after the "=" in your handwriting. Anything longer gets the Solve button instead.
 
@@ -38,7 +39,7 @@ export function quickCalc(raw: string): Quick | null {
 }
 
 /** A number as it is written by hand here: decimal comma, at most 4 decimals, no "≈". */
-export function formatResult(v: number, decimalSep = (0.5).toLocaleString().includes(',') ? ',' : '.'): string {
+export function formatResult(v: number, decimalSep = (0.5).toLocaleString(locale()).includes(',') ? ',' : '.'): string {
   const r = Math.round(v * 1e4) / 1e4;
   // 1.9.03: written without "≈" (the exact form, a fraction or a root, is given when there is one).
   return (Object.is(r, -0) ? '0' : String(r)).replace('.', decimalSep).replace('-', '−');
