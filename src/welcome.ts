@@ -139,7 +139,7 @@ function inkPages(): Block {
 }
 
 // ---------- the guide, with the text blocks ----------
-const title = (emoji: string, text: string, color: string): Block => ({ id: uid(), type: 'text', size: 24, text: `${emoji} ${text}`, html: `<div><b><span style="color: ${color}">${emoji} ${esc(text)}</span></b></div>` });
+const title = (emoji: string, text: string, color: string): Block => ({ id: uid(), type: 'text', size: 21, text: `${emoji} ${text}`, html: `<div><b><span style="color: ${color}">${emoji} ${esc(text)}</span></b></div>` });
 const para = (text: string): Block => ({ id: uid(), type: 'text', text, html: `<div>${esc(text)}</div>` });
 /** A coloured box with a tip ("Lo sapevi?"). */
 const tip = (head: string, text: string, bg: string): Block => ({ id: uid(), type: 'text', text: `${head} ${text}`, html: `<div style="background-color: ${bg}"><b>${esc(head)}</b> ${esc(text)}</div>` });
@@ -163,7 +163,9 @@ function map(): Block {
     [$t("File"), C.teal, [$t("PDF, Word, e-book"), $t("Esporta e condividi"), $t("Backup")]],
     [$t("Personalizzare"), C.red, [$t("Tema e colori"), $t("Barra strumenti"), $t("Gesti"), $t("Lingua")]],
   ];
-  for (const [g, col, kids] of groups) { const id = add(g, root, col); kids.forEach((k) => add(k, id, col)); }
+  // Two levels only (centre + six areas, each with its two key words): short enough to read without scrolling
+  // sideways on a phone; the details are in the sections below.
+  for (const [g, col, kids] of groups) add(`${g}: ${kids.slice(0, 2).join(', ').toLowerCase()}`, root, col);
   return { id: uid(), type: 'mind', nodes };
 }
 
@@ -175,7 +177,7 @@ export function welcomeNote(): Note {
     para($t("Sopra ci sono due pagine scritte a mano: sono vere, puoi scriverci, cancellare e spostare tutto. Qui sotto trovi la guida rapida: cosa sa fare l’app e dove sistemarla come piace a te. È una nota come le altre: cambiala o buttala nel cestino quando vuoi.")),
     tip('💡', $t("Tutto si può spegnere: ogni funzione ha il suo interruttore in Impostazioni → Funzioni, e quello che l’app corregge da sola nella scrittura si riporta sempre com’era con “Torna com’era”."), '#e8f5ef'),
     title('🗺️', $t("Tutto in una mappa"), C.blue),
-    para($t("Le sei aree dell’app con le cose principali di ognuna. Tocca un ramo per aprirlo o chiuderlo; più sotto sono spiegate una per una.")),
+    para($t("Le sei aree dell’app con le cose principali di ognuna; più sotto sono spiegate una per una. Tocca un’idea per aggiungerne altre: anche questa mappa è tua.")),
     map(),
     title('🚀', $t("Il primo quaderno in tre passi"), C.orange),
     steps([
@@ -251,7 +253,7 @@ export function welcomeNote(): Note {
     ] },
     tip('📚', $t("Buono studio! Se qualcosa non ti è chiaro, in Impostazioni → Aiuto c’è la guida completa con la ricerca."), '#e8f5ef'),
   ];
-  return { id: uid(), title: $t("Benvenuto in Note"), blocks, tags: [], color: 'green', pinned: true, createdAt: now, updatedAt: now, deletedAt: null, dirty: 1 } as unknown as Note;
+  return { id: uid(), title: $t("Benvenuto in Note"), blocks, tags: [], color: 'none', pinned: true, createdAt: now, updatedAt: now, deletedAt: null, dirty: 1 } as unknown as Note;
 }
 
 /** Only once, on the very first launch of the app. */
