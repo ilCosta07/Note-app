@@ -1766,3 +1766,13 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .gen-votes .on { color: #2e7d32; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- riordino 1.9.02: struttura di impostazioni e menu (l'aspetto lo decide la grafica) ---- */
+.set-adv { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.set-adv-head { display: flex; align-items: center; gap: 6px; align-self: flex-start; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: 700; padding: 6px 4px; cursor: pointer; }
+.set-adv-head small { color: var(--muted); font-weight: 400; }
+.set-adv-head svg { transform: rotate(-90deg); transition: transform .15s; }
+.set-adv.open .set-adv-head svg { transform: none; }
+.set-adv-body { display: flex; flex-direction: column; gap: 14px; }
+.settings > .set-hint { margin: 0 4px 4px; }
+.settings > .set-group:first-of-type { margin-top: 4px; }

@@ -57,64 +57,101 @@ const hasTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 
 const onPc = !!(globalThis as { desktop?: { gemma?: unknown } }).desktop?.gemma;
 const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch : card === 'spen' ? isAndroid : ['hw', 'spot', 'ia'].includes(card) ? isAndroid || onPc : card.startsWith('trascrizione') ? !!sttEngine : true);
 
+// Six areas, each with a few main choices and the rest under "Avanzate" (1.9.02).
 const SECTIONS = [
-  { id: 'aspetto', group: 'Personalizza', label: $t("Aspetto"), hint: $t("Lingua, tema e colori, filtro luce blu, caratteri del testo"), icon: <Palette size={20} /> },
-  { id: 'scrittura', group: 'Personalizza', label: $t("Penna e scrittura"), hint: isAndroid ? $t("Penna o dito, tasto S Pen, mano, nota rapida, firma") : $t("Mano con cui scrivi, nota rapida, firma"), icon: <PenLine size={20} /> },
-  { id: 'strumenti', group: 'Personalizza', label: $t("Strumenti e forme"), hint: $t("Barra strumenti, lazo, forme, linee, frecce e gesti con la penna"), icon: <Shapes size={20} /> },
-  { id: 'smart', group: 'Personalizza', label: $t("Scrittura intelligente"), hint: isAndroid ? $t("Riconoscimento, calcoli, tabelle, parole poco chiare, il mio carattere") : $t("Il mio carattere, allinea la scrittura"), icon: <WandSparkles size={20} /> },
-  { id: 'ia', group: 'Personalizza', label: $t("Intelligenza artificiale"), hint: $t("Legge gli esercizi scritti a mano e spiega i passaggi, sul dispositivo"), icon: <Sparkles size={20} /> },
-  { id: 'trascrizione', group: 'Personalizza', label: $t("Trascrizione"), hint: $t("Il testo delle registrazioni e degli audio, sul dispositivo"), icon: <AudioLines size={20} /> },
-  { id: 'orario', group: 'Personalizza', label: $t("Orario delle lezioni"), hint: $t("La lezione giusta sempre a portata di mano, con appunti e registratore"), icon: <CalendarClock size={20} /> },
-  { id: 'gesti', group: 'Personalizza', label: $t("Gesti con le dita"), hint: $t("Tocchi con due o tre dita, doppio tocco"), icon: <Hand size={20} /> },
-  { id: 'account', group: 'I tuoi dati', label: $t("Account e sincronizzazione"), hint: $t("Le stesse note su telefono, tablet e PC"), icon: <Cloud size={20} /> },
-  { id: 'backup', group: 'I tuoi dati', label: $t("Backup"), hint: $t("Copie automatiche, esporta e importa"), icon: <HardDriveDownload size={20} /> },
-  { id: 'sicurezza', group: 'I tuoi dati', label: $t("Sicurezza"), hint: $t("Cartella sicura, blocco dell’app"), icon: <ShieldCheck size={20} /> },
-  { id: 'aiuto', group: 'Aiuto', label: $t("Aiuto"), hint: $t("Tutorial e guida a tutte le funzioni"), icon: <CircleHelp size={20} /> },
-  { id: 'collaudo', group: 'Aiuto', label: $t("Collaudo"), hint: $t("Segna cosa funziona, cosa no e cosa migliorare"), icon: <ClipboardCheck size={20} /> },
+  { id: 'aspetto', label: $t("Aspetto"), hint: $t("Tema, lingua, grandezza del testo"), icon: <Palette size={20} /> },
+  { id: 'scrittura', label: $t("Scrivere a mano"), hint: isAndroid ? $t("Penna o dito, mano, tasto S Pen, gesti, nota rapida") : hasTouch ? $t("Penna o dito, mano, gesti, nota rapida") : $t("Mano con cui scrivi, nota rapida, firma"), icon: <PenLine size={20} /> },
+  { id: 'strumenti', label: $t("Strumenti e forme"), hint: $t("Barra strumenti, lazo, aiuti per le forme"), icon: <Shapes size={20} /> },
+  { id: 'funzioni', label: $t("Funzioni"), hint: $t("IA, trascrizione, orario, calcoli e le altre: ognuna si accende e si spegne"), icon: <Sparkles size={20} /> },
+  { id: 'dati', label: $t("I tuoi dati"), hint: $t("Account, backup, cartella sicura, blocco dell’app"), icon: <Cloud size={20} /> },
+  { id: 'aiuto', label: $t("Aiuto"), hint: $t("Tutorial, guida, novità, collaudo"), icon: <CircleHelp size={20} /> },
 ];
+/** Pages opened from inside an area. Their ids stay the same as before, so links from the tutorial, the news and the toolbar keep working. */
+const SUBPAGES: Record<string, { label: string; parent: string }> = {
+  ia: { label: $t("Intelligenza artificiale"), parent: 'funzioni' },
+  trascrizione: { label: $t("Trascrizione"), parent: 'funzioni' },
+  orario: { label: $t("Orario delle lezioni"), parent: 'funzioni' },
+  collaudo: { label: $t("Collaudo"), parent: 'aiuto' },
+};
+/** Old section ids (before 1.9.02) → the area that holds them now. */
+const ALIAS: Record<string, string> = { toolbar: 'strumenti', smart: 'funzioni', gesti: 'scrittura', account: 'dati', backup: 'dati', sicurezza: 'dati' };
+const labelOf = (id: string) => SECTIONS.find((s) => s.id === id)?.label ?? SUBPAGES[id]?.label ?? '';
 
 /** Every setting, to find it by name from the search at the top. */
 const INDEX: { label: string; keys: string; section: string; card: string }[] = [
   { label: $t("Lingua dell’app"), keys: $t("lingua language idioma langue sprache inglese english"), section: 'aspetto', card: 'lingua' },
   { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
-  { label: $t("Accessibilità: grandezza del testo e dei pulsanti, contrasto"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti contrasto pulsanti spazio vibrazione suggerimenti pannelli lato', section: 'aspetto', card: 'accesso' },
-  { label: $t("Prova della penna: pressione, inclinazione, ritardo, mano appoggiata"), keys: 'test penna stilo pressione inclinazione ritardo latenza palmo lento', section: 'scrittura', card: 'provapenna' },
+  { label: $t("Grandezza del testo e dei pulsanti"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti', section: 'aspetto', card: 'dimensioni' },
+  { label: $t("Contrasto alto, pulsanti grandi, più spazio"), keys: 'accessibilità contrasto pulsanti spazio ipovedenti leggibilità', section: 'aspetto', card: 'leggibilita' },
   { label: $t("Filtro luce blu"), keys: 'notte occhi caldo sera', section: 'aspetto', card: 'luce' },
-  { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza', section: 'aspetto', card: 'testo' },
+  { label: $t("Carattere e dimensione del testo"), keys: 'font scrittura testo grandezza tastiera', section: 'aspetto', card: 'testo' },
   { label: $t("Alfabeti per gli e-book"), keys: 'lingue caratteri greco russo cirillico cinese giapponese coreano arabo ebraico font scarica', section: 'aspetto', card: 'alfabeti' },
-  { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'aspetto', card: 'frase' },
-  { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'aspetto', card: 'frase' },
   { label: $t("Penna o dito"), keys: 'palmo scorrere scrivere col dito', section: 'scrittura', card: 'dito' },
-  { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
-  { label: $t("Forme e linee"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure riempimento puntini scarabocchio', section: 'strumenti', card: 'forme' },
   { label: $t("Mano con cui scrivi"), keys: 'mancino sinistra destra destrorso mano', section: 'scrittura', card: 'mano' },
-  { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'smart', card: 'carattere' },
-  { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'smart', card: 'hw' },
-  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
-  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'smart', card: 'hw' },
-  { label: $t("Collaudo"), keys: 'collaudo test prova funziona non funziona migliorare resoconto segnala', section: 'collaudo', card: 'collaudo' },
-  { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'smart', card: 'spot' },
-  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'smart', card: 'spot' },
-  { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti formato predefinito', section: 'scrittura', card: 'rapida' },
+  { label: $t("Tasto della S Pen"), keys: 'gomma pulsante penna samsung', section: 'scrittura', card: 'spen' },
+  { label: $t("Gesti con le dita"), keys: 'annulla ripeti due tre dita doppio tocco scorrimento libero', section: 'scrittura', card: 'gesti' },
+  { label: $t("Foglio della nota rapida"), keys: 'carta righe quadretti puntini formato predefinito', section: 'scrittura', card: 'rapida' },
+  { label: $t("Pannello della penna in basso o di lato"), keys: 'opzioni penna pannello lato mano libera', section: 'scrittura', card: 'pannello' },
+  { label: $t("Vibrazione leggera"), keys: 'vibra aggancio haptic', section: 'scrittura', card: 'pannello' },
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
+  { label: $t("Prova della penna: pressione, inclinazione, ritardo, mano appoggiata"), keys: 'test penna stilo pressione inclinazione ritardo latenza palmo lento', section: 'scrittura', card: 'provapenna' },
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo', section: 'strumenti', card: 'toolbar' },
+  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
+  { label: $t("Aiuti per le forme"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure puntini scarabocchio cerchia', section: 'strumenti', card: 'forme' },
+  { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'strumenti', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
-  { label: $t("Gesti con le dita"), keys: 'annulla ripeti due tre dita doppio tocco scorrimento libero', section: 'gesti', card: 'gesti' },
-  { label: $t("Account e sincronizzazione"), keys: 'accedi email password sync', section: 'account', card: 'account' },
-  { label: $t("Backup automatico"), keys: 'copia salvataggio', section: 'backup', card: 'autobackup' },
-  { label: $t("Esporta o importa tutte le note"), keys: 'backup file', section: 'backup', card: 'file' },
-  { label: $t("Cartella sicura"), keys: 'privata nascosta pin password', section: 'sicurezza', card: 'cartella' },
-  { label: $t("PIN dell’app"), keys: 'blocco codice', section: 'sicurezza', card: 'pin' },
+  { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
+  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
+  { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
+  { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
+  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'funzioni', card: 'spot' },
+  { label: $t("Proponi le tabelle"), keys: 'tabella righe colonne valori', section: 'funzioni', card: 'spot' },
+  { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'funzioni', card: 'carattere' },
+  { label: $t("Note recenti nella pagina iniziale"), keys: 'recenti home inizio ultime', section: 'funzioni', card: 'piccole' },
+  { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'funzioni', card: 'piccole' },
+  { label: $t("Suggerimenti al momento giusto"), keys: 'lo sapevi consigli aiuto', section: 'funzioni', card: 'piccole' },
+  { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'funzioni', card: 'piccole' },
+  { label: $t("Account e sincronizzazione"), keys: 'accedi email password sync', section: 'dati', card: 'account' },
+  { label: $t("Backup automatico"), keys: 'copia salvataggio', section: 'dati', card: 'autobackup' },
+  { label: $t("Esporta o importa tutte le note"), keys: 'backup file zip', section: 'dati', card: 'file' },
+  { label: $t("Cartella sicura"), keys: 'privata nascosta pin password', section: 'dati', card: 'cartella' },
+  { label: $t("PIN dell’app"), keys: 'blocco codice', section: 'dati', card: 'pin' },
   { label: $t("Tutorial"), keys: 'guida visita aiuto', section: 'aiuto', card: 'tutorial' },
   { label: $t("Guida alle funzioni"), keys: 'aiuto spiegazioni', section: 'aiuto', card: 'guida' },
+  { label: $t("Novità di questa versione"), keys: 'novità versione aggiornamento', section: 'aiuto', card: 'novita' },
+  { label: $t("Collaudo"), keys: 'collaudo test prova funziona non funziona migliorare resoconto segnala', section: 'collaudo', card: 'collaudo' },
 ];
 
-export default function SettingsView({ onBack, go, section, focus }: { onBack: () => void; go: (v: View) => void; section?: string; focus?: string }) {
-  const { config: secureCfg } = useSecure();
+/** The less common choices of an area, folded. Open by itself when the search points at one of its cards. */
+function Advanced({ ids, focus, children }: { ids: string[]; focus?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(() => !!focus && ids.includes(focus));
+  return (
+    <div className={open ? 'set-adv open' : 'set-adv'}>
+      <button className="set-adv-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <ChevronDown size={18} /> {$t("Avanzate")} <small>({ids.length})</small>
+      </button>
+      {open && <div className="set-adv-body">{children}</div>}
+    </div>
+  );
+}
+
+/** A row that opens another page of the settings. */
+function NavRow({ icon, label, hint, onClick }: { icon: React.ReactNode; label: string; hint?: string; onClick: () => void }) {
+  return (
+    <button className="set-row" onClick={onClick}>
+      <span className="set-ic">{icon}</span>
+      <span className="set-txt"><b>{label}</b>{hint && <small>{hint}</small>}</span>
+      <ChevronRight size={18} className="muted" />
+    </button>
+  );
+}
+
+export default function SettingsView({ onBack, go, section: asked, focus }: { onBack: () => void; go: (v: View) => void; section?: string; focus?: string }) {
+  const section = asked ? ALIAS[asked] ?? asked : asked;
   const [q, setQ] = useState('');
-  const cur = SECTIONS.find((x) => x.id === section);
+  const cur = section ? labelOf(section) : '';
   // Opened from the search: show the setting that was looked for.
   useEffect(() => {
     if (!focus) return;
@@ -127,14 +164,16 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
     }, 120);
     return () => clearTimeout(t);
   }, [focus]);
+
   const t = q.trim().toLowerCase();
   const found = useMemo(() => (t ? INDEX.filter((x) => useful(x.card) && (x.label + ' ' + x.keys).toLowerCase().includes(t)) : []), [t]);
+  const sub = (id: string) => go({ name: 'settings', section: id });
 
   return (
     <div className="screen">
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
-        <h1>{cur ? cur.label : $t("Impostazioni")}</h1>
+        <h1>{cur || $t("Impostazioni")}</h1>
       </header>
       <main className="page settings">
         {!cur && (
@@ -148,83 +187,152 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
               <nav className="set-menu">
                 {found.map((x) => (
                   <button key={x.label} className="set-row" onClick={() => go({ name: 'settings', section: x.section, focus: x.card })}>
-                    <span className="set-txt"><b>{x.label}</b><small>{SECTIONS.find((s) => s.id === x.section)!.label}</small></span>
+                    <span className="set-txt"><b>{x.label}</b><small>{labelOf(x.section)}</small></span>
                     <ChevronRight size={18} className="muted" />
                   </button>
                 ))}
                 {!found.length && <p className="muted small">{$t("Nessuna impostazione trovata.")}</p>}
               </nav>
             ) : (
-              // Groups are matched by their Italian id; the heading is shown in the app's language.
-              ([['Personalizza', $t("Personalizza")], ['I tuoi dati', $t("I tuoi dati")], ['Aiuto', $t("Aiuto")]] as const).map(([g, label]) => (
-                <nav key={g} className="set-menu">
-                  <p className="set-group">{label}</p>
-                  {SECTIONS.filter((x) => x.group === g && useful(x.id)).map((x) => (
-                    <button key={x.id} className="set-row" onClick={() => go({ name: 'settings', section: x.id })}>
-                      <span className="set-ic">{x.icon}</span>
-                      <span className="set-txt"><b>{x.label}</b><small>{x.id === 'sicurezza' && secureCfg && !secureCfg.access.visible ? $t("Blocco dell’app") : x.hint}</small></span>
-                      <ChevronRight size={18} className="muted" />
-                    </button>
-                  ))}
-                </nav>
-              ))
+              <nav className="set-menu">
+                {SECTIONS.map((x) => <NavRow key={x.id} icon={x.icon} label={x.label} hint={x.hint} onClick={() => sub(x.id)} />)}
+              </nav>
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.01'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.02'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
-        {section === 'aspetto' && <><LangCard /><ThemeCard /><AccessCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}
-        {section === 'scrittura' && <>{useful('dito') && <PenFingerCard />}{useful('spen') && <SPenCard />}<HandCard /><QuickNoteCard /><SignatureCard /><Suspense fallback={null}><PenTest /></Suspense></>}
-        {(section === 'strumenti' || section === 'toolbar') && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /></>}
-        {section === 'smart' && <>{useful('hw') && <HwCard />}<FontCard /></>}
-        {section === 'gesti' && <GestureSection />}
+        {section === 'aspetto' && <>
+          <ThemeCard /><LangCard /><SizeCard />
+          <Advanced ids={['leggibilita', 'luce', 'testo', 'alfabeti']} focus={focus}><ReadCard /><BlueLightCard /><TextCard /><AlphabetsCard /></Advanced>
+        </>}
+        {section === 'scrittura' && <>
+          {useful('dito') && <PenFingerCard />}<HandCard />{useful('spen') && <SPenCard />}{useful('gesti') && <GestureSection />}<QuickNoteCard />
+          <Advanced ids={['pannello', 'firma', 'provapenna']} focus={focus}><PanelCard /><SignatureCard /><Suspense fallback={null}><PenTest /></Suspense></Advanced>
+        </>}
+        {section === 'strumenti' && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /><OffSheetCard /></>}
+        {section === 'funzioni' && <FunctionsSection open={sub} />}
         {section === 'trascrizione' && <TranscribeSettings />}
         {section === 'orario' && <TimetableSettings />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
-        {section === 'account' && <Account />}
-        {section === 'backup' && <><AutoBackup /><FileBackup /></>}
-        {section === 'sicurezza' && <SecuritySection go={go} />}
+        {section === 'dati' && <><Account /><AutoBackup /><FileBackup /><SecuritySection go={go} /></>}
         {section === 'collaudo' && <div className="set-card" id="set-collaudo"><Suspense fallback={null}><Collaudo /></Suspense></div>}
         {section === 'aiuto' && <>
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
             <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>{$t("Rivedi il tutorial")}</button>
           </Card>
+          <Card id="novita" title={$t("Novità di questa versione")}>
+            <button className="btn" onClick={() => dispatchEvent(new Event('show-news'))}>{$t("Mostra le novità")}</button>
+          </Card>
           <div className="set-card" id="set-guida"><Guide /></div>
+          <nav className="set-menu"><NavRow icon={<ClipboardCheck size={20} />} label={$t("Collaudo")} hint={$t("Segna cosa funziona, cosa no e cosa migliorare")} onClick={() => sub('collaudo')} /></nav>
         </>}
       </main>
     </div>
   );
 }
 
+// ---- Funzioni ----
+
+/** Every optional feature in one page: the big ones open their own page, the small ones are a switch. */
+function FunctionsSection({ open }: { open: (id: string) => void }) {
+  return (
+    <>
+      <p className="set-hint">{$t("Ogni funzione è facoltativa: qui la accendi, la spegni e ne scegli le opzioni.")}</p>
+      <p className="set-group">{$t("Studio")}</p>
+      <nav className="set-menu">
+        {useful('ia') && <NavRow icon={<Sparkles size={20} />} label={$t("Intelligenza artificiale")} hint={$t("Gemma sul dispositivo: risolve, spiega, riassume, fa quiz")} onClick={() => open('ia')} />}
+        {useful('trascrizione') && <NavRow icon={<AudioLines size={20} />} label={$t("Trascrizione")} hint={$t("Il testo delle registrazioni, dal vivo e dopo")} onClick={() => open('trascrizione')} />}
+        <NavRow icon={<CalendarClock size={20} />} label={$t("Orario delle lezioni")} hint={$t("La lezione giusta sempre a portata di mano")} onClick={() => open('orario')} />
+      </nav>
+      <p className="set-group">{$t("Scrittura a mano")}</p>
+      {useful('hw') && <HwCard />}
+      {useful('spot') && <CalcCard />}
+      <FontCard />
+      <p className="set-group">{$t("Pagina iniziale e aiuti")}</p>
+      <SmallFeaturesCard />
+    </>
+  );
+}
+
+function Toggle({ title, hint, get, set }: { title: string; hint?: string; get: () => boolean; set: (on: boolean) => void }) {
+  const [on, setOn] = useState(get);
+  return (
+    <label className="opt">
+      <span className="opt-l"><span>{title}</span>{hint && <small>{hint}</small>}</span>
+      <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); set(e.target.checked); }} />
+    </label>
+  );
+}
+
+function SmallFeaturesCard() {
+  const a = useAccess();
+  return (
+    <Card id="piccole" title={$t("Pagina iniziale e aiuti")}>
+      <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
+      <Toggle title={$t("Frase del giorno")} hint={$t("Una frase sullo studio, la prima volta che apri l’app ogni giorno")} get={getQuoteOn} set={setQuoteOn} />
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Suggerimenti al momento giusto")}</span><small>{$t("La prima volta che usi qualcosa, un breve “Lo sapevi?”")}</small></span>
+        <input type="checkbox" className="switch" checked={a.tips} onChange={(e) => setAccess({ tips: e.target.checked })} />
+      </label>
+      <Toggle title={$t("Novità dopo gli aggiornamenti")} hint={$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")} get={getNewsOn} set={setNewsOn} />
+    </Card>
+  );
+}
+
+function CalcCard() {
+  return (
+    <Card id="spot" title={$t("Calcoli e tabelle")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo: per questo servono la lettura della scrittura o Gemma.")}>
+      <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
+      <Toggle title={$t("Risultato dei calcoli semplici scritto da solo")} hint={$t("Un’operazione tra due numeri seguita da “=” (es. 12 × 4 =): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
+      <Toggle title={$t("Proponi le tabelle")} hint={$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")} get={getTableSpot} set={setTableSpot} />
+    </Card>
+  );
+}
+
 // ---- Aspetto ----
 
-function AccessCard() {
+function SizeCard() {
   const a = useAccess();
-  const [recents, setRec] = useState(getRecentsOn);
   const pct = (v: number) => `${v}%`;
-  const sw = (k: 'contrast' | 'big' | 'roomy' | 'haptics' | 'tips', title: string, hint: string) => (
+  return (
+    <Card id="dimensioni" title={$t("Grandezza")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
+      <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
+      <Slider label={$t("Grandezza del testo")} unit="%" value={a.text} min={85} max={160} step={5} onChange={() => { /* applied when let go */ }} onDone={(text) => setAccess({ text })} />
+      <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
+      <Slider label={$t("Grandezza dell’interfaccia")} unit="%" value={a.ui} min={85} max={150} step={5} onChange={() => { /* applied when let go: the page would change size under the finger */ }} onDone={(ui) => setAccess({ ui })} />
+    </Card>
+  );
+}
+
+function ReadCard() {
+  const a = useAccess();
+  const sw = (k: 'contrast' | 'big' | 'roomy', title: string, hint: string) => (
     <label className="opt">
       <span className="opt-l"><span>{title}</span><small>{hint}</small></span>
       <input type="checkbox" className="switch" checked={a[k]} onChange={(e) => setAccess({ [k]: e.target.checked })} />
     </label>
   );
   return (
-    <Card id="accesso" title={$t("Accessibilità e comodità")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
-      <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
-      <Slider label={$t("Grandezza del testo")} unit="%" value={a.text} min={85} max={160} step={5} onChange={() => { /* applied when let go */ }} onDone={(text) => setAccess({ text })} />
-      <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
-      <Slider label={$t("Grandezza dell’interfaccia")} unit="%" value={a.ui} min={85} max={150} step={5} onChange={() => { /* applied when let go: the page would change size under the finger */ }} onDone={(ui) => setAccess({ ui })} />
+    <Card id="leggibilita" title={$t("Leggibilità")}>
       {sw('contrast', $t("Contrasto alto"), $t("Testi, linee e bordi più marcati con qualsiasi tema"))}
       {sw('big', $t("Pulsanti grandi"), $t("Ogni pulsante almeno 44 pixel, più facile da toccare"))}
       {sw('roomy', $t("Più spazio"), $t("Più distanza tra righe e pulsanti nei pannelli"))}
-      <p className="small">{$t("Opzioni della penna e degli strumenti")}</p>
-      <Seg full value={a.panel} options={[{ id: 'bottom', label: $t("Pannello in basso") }, { id: 'side', label: $t("Di lato, vicino alla mano libera") }]} onChange={(v) => setAccess({ panel: v as 'bottom' | 'side' })} />
-      {sw('haptics', $t("Vibrazione leggera"), $t("Quando una forma si aggancia, una linea si allinea o il lazo si chiude (se il dispositivo vibra)"))}
-      {sw('tips', $t("Suggerimenti al momento giusto"), $t("La prima volta che usi qualcosa, un breve “Lo sapevi?”"))}
+    </Card>
+  );
+}
+
+// ---- Scrivere a mano ----
+
+function PanelCard() {
+  const a = useAccess();
+  return (
+    <Card id="pannello" title={$t("Pannello della penna")}>
+      <p className="small">{$t("Le opzioni della penna e degli strumenti si aprono")}</p>
+      <Seg full value={a.panel} options={[{ id: 'bottom', label: $t("In basso") }, { id: 'side', label: $t("Di lato, vicino alla mano libera") }]} onChange={(v) => setAccess({ panel: v as 'bottom' | 'side' })} />
       <label className="opt">
-        <span className="opt-l"><span>{$t("Recenti nella pagina iniziale")}</span><small>{$t("In alto, le note su cui hai lavorato per ultime")}</small></span>
-        <input type="checkbox" className="switch" checked={recents} onChange={(e) => { setRec(e.target.checked); setRecentsOn(e.target.checked); }} />
+        <span className="opt-l"><span>{$t("Vibrazione leggera")}</span><small>{$t("Quando una forma si aggancia, una linea si allinea o il lazo si chiude (se il dispositivo vibra)")}</small></span>
+        <input type="checkbox" className="switch" checked={a.haptics} onChange={(e) => setAccess({ haptics: e.target.checked })} />
       </label>
-      {(a.text !== 100 || a.ui !== 100 || a.contrast || a.big || a.roomy || a.panel !== 'bottom') && <button className="text-btn" onClick={() => setAccess({ text: 100, ui: 100, contrast: false, big: false, roomy: false, panel: 'bottom' })}>{$t("Torna com’era")}</button>}
     </Card>
   );
 }
@@ -335,23 +443,6 @@ function TextCard() {
         </select>
       </Opt>
       <p className="font-sample" style={{ fontFamily: fontCss(d.font), fontSize: d.size }}>{$t("Così appariranno i tuoi appunti.")}</p>
-    </Card>
-  );
-}
-
-function QuoteCard() {
-  const [on, setOn] = useState(getQuoteOn());
-  const [news, setNews] = useState(getNewsOn());
-  return (
-    <Card id="frase" title={$t("Frase del giorno")}>
-      <label className="opt">
-        <span className="opt-l"><span>{$t("Una frase sullo studio")}</span><small>{$t("La prima volta che apri l’app ogni giorno")}</small></span>
-        <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setQuoteOn(e.target.checked); }} />
-      </label>
-      <label className="opt">
-        <span className="opt-l"><span>{$t("Novità dopo gli aggiornamenti")}</span><small>{$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")}</small></span>
-        <input type="checkbox" className="switch" checked={news} onChange={(e) => { setNews(e.target.checked); setNewsOn(e.target.checked); }} />
-      </label>
     </Card>
   );
 }
@@ -491,9 +582,6 @@ function WordCheckToggle() {
 function HwCard() {
   const st = useHwStatus();
   const [test, setTest] = useState('');
-  const [spot, setSpot] = useState(getMathSpot);
-  const [live, setLive] = useState(getLiveCalc);
-  const [tbl, setTbl] = useState(getTableSpot);
   const [eng, setEng] = useState(getHwEngine);
   useEffect(() => { const f = () => setEng(getHwEngine()); addEventListener('hw-engine', f); return () => removeEventListener('hw-engine', f); }, []);
   // Which reader: on Android a choice (Google's, or Gemma, all local); on the PC always Gemma.
@@ -522,29 +610,20 @@ function HwCard() {
       <Opt label={$t("Rileggi tutte le note scritte a mano")}>
         <button className="btn" onClick={() => { void rereadAllHw(); setTest($t("Rileggo tutte le note in sottofondo: puoi continuare a usare l’app.")); }}>{$t("Rileggi")}</button>
       </Opt>
-      <label className="opt">
-        <span className="opt-l"><span>{$t("Proponi le tabelle")}</span><small>{$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")}</small></span>
-        <input type="checkbox" className="switch" checked={tbl} onChange={(e) => { setTbl(e.target.checked); setTableSpot(e.target.checked); }} />
-      </label>
-      <label className="opt">
-        <span className="opt-l"><span>{$t("Proponi di risolvere i calcoli")}</span><small>{$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")}</small></span>
-        <input type="checkbox" className="switch" checked={spot} onChange={(e) => { setSpot(e.target.checked); setMathSpot(e.target.checked); }} />
-      </label>
-      <label className="opt">
-        <span className="opt-l"><span>{$t("Risultato dei calcoli semplici scritto da solo")}</span><small>{$t("Un’operazione tra due numeri seguita da “=” (es. 12 × 4 =): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")}</small></span>
-        <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLive(e.target.checked); setLiveCalc(e.target.checked); }} />
-      </label>
+      <WordCheckToggle />
     </Card>
   );
 }
 
-function OffSheetOpt() {
+function OffSheetCard() {
   const [on, setOn] = useState(getOffClean);
   return (
+    <Card id="fuori" title={$t("Fuori dal foglio")}>
     <label className="opt">
       <span className="opt-l"><span>{$t("Togli ciò che resta fuori dal foglio")}</span><small>{$t("Scrittura e oggetti spostati fuori dal foglio, dopo 30 secondi, vengono tolti (la parte fuori). Si può tornare indietro.")}</small></span>
       <input type="checkbox" className="switch" checked={on} onChange={(e) => { setOn(e.target.checked); setOffClean(e.target.checked); }} />
     </label>
+    </Card>
   );
 }
 
@@ -578,18 +657,21 @@ function HandCard() {
 function ShapeHelpCard() {
   const row = (p: ShapePref, title: string, hint: string) => <ShapeToggle key={p} p={p} title={title} hint={hint} />;
   return (
-    <Card id="forme" title={$t("Forme e linee")} hint={$t("Aiuti per disegnare forme precise. Ognuno si accende e si spegne anche dalla forma che stai modificando.")}>
-      {row('magnet', $t("Calamita sugli spigoli"), $t("Trascinando uno spigolo vicino a un altro, si attaccano"))}
-      {row('horizon', $t("Aggancio all’orizzonte"), $t("Ruotando, la forma si ferma in orizzontale o in verticale e te lo segnala"))}
-      {row('arcs', $t("Archi degli angoli"), $t("Mostra l’arco e l’ampiezza di ogni angolo"))}
-      {row('dashes', $t("Riconosci le linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
+    <Card id="forme" title={$t("Aiuti per le forme")} hint={$t("Ognuno si accende e si spegne anche dalla forma che stai modificando.")}>
+      <p className="set-sub">{$t("Riconosci quello che disegni")}</p>
+      {row('dashes', $t("Linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
+      {row('arrows', $t("Frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
+      {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
+      <p className="set-sub">{$t("Gesti con la penna")}</p>
       {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}
       {row('circleSelect', $t("Cerchia e tocca per selezionare"), $t("Fai un giro con la penna attorno a qualcosa, poi tocca il cerchio con il dito: diventa una selezione come col lazo"))}
-      {row('measures', $t("Misure dei lati"), $t("Mostra le lunghezze sulla forma che stai modificando (si accende anche dalla forma)"))}
-      {row('angles', $t("Misure degli angoli"), $t("Mostra le ampiezze sulla forma che stai modificando (si accende anche dalla forma)"))}
-      {row('arrows', $t("Riconosci le frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
-      {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
-      <OffSheetOpt />
+      <p className="set-sub">{$t("Aggancia")}</p>
+      {row('magnet', $t("Calamita sugli spigoli"), $t("Trascinando uno spigolo vicino a un altro, si attaccano"))}
+      {row('horizon', $t("Orizzonte"), $t("Ruotando, la forma si ferma in orizzontale o in verticale e te lo segnala"))}
+      <p className="set-sub">{$t("Mostra le misure")}</p>
+      {row('measures', $t("Lati"), $t("Le lunghezze sulla forma che stai modificando"))}
+      {row('angles', $t("Angoli"), $t("Le ampiezze sulla forma che stai modificando"))}
+      {row('arcs', $t("Archi degli angoli"), $t("L’arco e l’ampiezza di ogni angolo"))}
     </Card>
   );
 }

@@ -63,6 +63,12 @@ export default function WhatsNew() {
     const t = setTimeout(() => setItems(({ ...NEWS_OLD, ...NEWS })[FEATURES_VERSION]?.() ?? null), 1200);
     return () => clearTimeout(t);
   }, []);
+  // Settings → Aiuto → "Novità di questa versione": shown on request, even if already seen.
+  useEffect(() => {
+    const f = () => setItems(({ ...NEWS_OLD, ...NEWS })[FEATURES_VERSION]?.() ?? null);
+    addEventListener('show-news', f);
+    return () => removeEventListener('show-news', f);
+  }, []);
   if (!items) return null;
   const close = () => { set('newsSeen', FEATURES_VERSION); setItems(null); };
   return (
