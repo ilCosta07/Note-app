@@ -715,3 +715,10 @@ export function contentBox(p: { strokes: Stroke[]; items?: { x: number; y: numbe
   for (const it of p.items ?? []) { x0 = Math.min(x0, it.x); y0 = Math.min(y0, it.y); x1 = Math.max(x1, it.x + it.w); y1 = Math.max(y1, it.y + it.h); }
   return x0 === Infinity ? null : { x0, y0, x1, y1 };
 }
+
+/** Laser pointer (1.9.03): only a glowing dot that follows the pen, or a trail that fades after `trail` ms. */
+export interface LaserPrefs { mode: 'dot' | 'trail'; trail: number }
+export const getLaser = (): LaserPrefs => {
+  try { const v = JSON.parse(localStorage.getItem('laserPrefs') || '{}'); return { mode: v.mode === 'dot' ? 'dot' : 'trail', trail: Math.min(5000, Math.max(200, +v.trail || 700)) }; } catch { return { mode: 'trail', trail: 700 }; }
+};
+export const setLaser = (p: Partial<LaserPrefs>) => { try { localStorage.setItem('laserPrefs', JSON.stringify({ ...getLaser(), ...p })); } catch { /* ignore */ } dispatchEvent(new Event('laser-prefs')); };

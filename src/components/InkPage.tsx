@@ -7,6 +7,7 @@ import {
   onTools,
   shiftStrokes, shiftItems,
   freshGroups,
+  getLaser,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
@@ -853,23 +854,36 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const laserRaf = useRef(0);
   const laserLoop = () => {
     cancelAnimationFrame(laserRaf.current);
+    // Settings of the laser (tool options): only the dot, or a trail of the chosen length.
+    const lp = getLaser();
+    const life = lp.mode === 'dot' ? 300 : lp.trail;
     const tick = () => {
       const now = performance.now();
       const t = active.current?.trail ?? laser.current;
-      laser.current = t.filter((p) => now - p[2] < 700);
+      const down = active.current?.mode === 'laser';
+      // Only the dot: just the last point is kept (it fades once the pen is lifted).
+      laser.current = lp.mode === 'dot' ? t.slice(-1).filter((p) => down || now - p[2] < life) : t.filter((p) => now - p[2] < life);
       if (active.current?.trail) active.current.trail = laser.current;
       if (!region.current || !live.current) return;
       const ctx = place(live.current, region.current);
       const sc = props.current.scale;
       ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(255,0,0,0.8)'; ctx.shadowBlur = 8;
       for (let i = 1; i < laser.current.length; i++) {
         const [x0, y0, t0] = laser.current[i - 1], [x1, y1] = laser.current[i];
-        const a = Math.max(0, 1 - (now - t0) / 700);
-        ctx.strokeStyle = `rgba(255,40,40,${a})`; ctx.shadowColor = 'rgba(255,0,0,0.8)'; ctx.shadowBlur = 8;
+        const a = Math.max(0, 1 - (now - t0) / life);
+        ctx.strokeStyle = `rgba(255,40,40,${a})`;
         ctx.lineWidth = 5 / sc;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
       }
-      if (laser.current.length || active.current?.mode === 'laser') laserRaf.current = requestAnimationFrame(tick);
+      // The pointer itself: a bright dot where the pen is.
+      const p = laser.current[laser.current.length - 1];
+      if (p) {
+        const a = down ? 1 : Math.max(0, 1 - (now - p[2]) / life);
+        ctx.fillStyle = `rgba(255,50,50,${a})`; ctx.shadowBlur = 14;
+        ctx.beginPath(); ctx.arc(p[0], p[1], 6 / sc, 0, Math.PI * 2); ctx.fill();
+      }
+      if (laser.current.length || down) laserRaf.current = requestAnimationFrame(tick);
     };
     tick();
   };

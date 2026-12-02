@@ -42,7 +42,7 @@ import { HeadSlider } from './HeadSlider';
 import { Slider } from './Slider';
 import { getPageView, setPageView } from '../pageview';
 import { parseFn } from '../fnplot';
-import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern } from '../ink';
+import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern, getLaser, setLaser, type LaserPrefs } from '../ink';
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
@@ -872,6 +872,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
         </div>
       )}
 
+      {tool.kind === 'laser' && <LaserOptions />}
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
           <div className="size-head">
@@ -1426,4 +1427,19 @@ export function TapeSwatch({ color, pattern, w = 46, h = 16, cap }: { color: str
     drawStroke(ctx, { tool: 'tape', color, size: h - 4, pressure: false, pts: [h / 2, h / 2, 0.5, w - h / 2, h / 2, 0.5], ...(pattern ? { pattern } : {}), ...(cap === 'round' ? { cap } : {}) });
   }, [color, pattern, w, h, cap]);
   return <canvas ref={ref} style={{ width: w, height: h }} aria-hidden />;
+}
+
+/** Laser pointer: only the dot, or a trail whose length can be chosen (1.9.03). */
+function LaserOptions() {
+  const [lp, setLp] = useState<LaserPrefs>(getLaser);
+  const upd = (p: Partial<LaserPrefs>) => { setLaser(p); setLp(getLaser()); };
+  return (
+    <div>
+      <p className="set-sub">{$t("Puntatore laser")}</p>
+      <Seg full value={lp.mode} options={[{ id: 'dot', label: $t("Solo il puntino") }, { id: 'trail', label: $t("Con la scia") }]} onChange={(v) => upd({ mode: v as LaserPrefs['mode'] })} />
+      {lp.mode === 'trail' && (
+        <Slider label={$t("Lunghezza della scia")} value={lp.trail / 1000} min={0.2} max={5} step={0.1} unit="s" onChange={(v) => upd({ trail: Math.round(v * 1000) })} />
+      )}
+    </div>
+  );
 }
