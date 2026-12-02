@@ -596,6 +596,8 @@ function Tutor({ block, onChange, onClose }: { block: CardsBlock; onChange: (b: 
   // Spoken answers: recorded here, turned into text on the device (Whisper), then sent.
   useEffect(() => { void import('../transcribe').then(async (m) => { if ((globalThis as { __sttMock?: unknown }).__sttMock || (m.engine && await m.modelReady())) setVoice('ready'); }); }, []);
   const mr = useRef<{ r: MediaRecorder; s: MediaStream; parts: Blob[] } | null>(null);
+  // Closed while recording: the microphone is switched off and what was said is not sent.
+  useEffect(() => () => { const m = mr.current; if (!m) return; mr.current = null; m.r.onstop = null; try { m.r.stop(); } catch { /* ignore */ } m.s.getTracks().forEach((t) => t.stop()); }, []);
   const mic = async () => {
     if (voice === 'rec' && mr.current) { mr.current.r.stop(); return; }
     try {

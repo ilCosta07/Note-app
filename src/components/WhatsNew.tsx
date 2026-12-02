@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9';
+export const FEATURES_VERSION = '1.9.01';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,7 +15,15 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
-  '1.9': () => [
+  // A version of fixes: what changed for you first, then the news of 1.9 (for whoever updates from an older one).
+  '1.9.01': () => [
+    { icon: <ShieldCheck size={20} />, title: $t("Correzioni della 1.9.01"), text: $t("Una nota nuova lasciata subito dopo aver scritto non sparisce più; le registrazioni lunghe non riempiono più la memoria con copie di sicurezza e il microfono si spegne sempre; gomma più rapida sulle pagine piene; calcoli vivi corretti con −2², 1.000 e i numeri molto grandi o piccoli; i riquadri lunghi e sottili restano rettangoli; copiare una figura non la lega più all’originale.") },
+    ...NEWS_19(),
+  ],
+  '1.9': () => NEWS_19(),
+};
+function NEWS_19(): Item[] {
+  return [
     { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note"), text: $t("Fai una domanda: risponde l’intelligenza artificiale sul dispositivo usando i tuoi appunti, i PDF e le lezioni, e ti porta alla pagina o al minuto da cui viene la risposta."), go: ask },
     { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con 👍 o 👎. Le domande coprono tutti gli appunti.") },
     { icon: <Sparkles size={20} />, title: $t("Riassumi, spiega, traduci"), text: $t("Seleziona con il lazo e tocca le scintille. Dal menu ⋮ della nota: riassunto della nota e quiz da tenere come flashcard.") },
@@ -27,7 +35,9 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <PenLine size={20} />, title: $t("Nastro, slider e portapenne"), text: $t("Nastro con motivi decorativi che resta aperto, “Cancella tutto” nella gomma, slider con il valore da scrivere, portapenne che si gira mentre lo trascini, registratore spostabile.") },
     { icon: <Calculator size={20} />, title: $t("Basi numeriche e grafici di funzioni"), text: $t("Scrivi «1011₂ =» o «13 → bin»; nelle Forme c’è il grafico di sin x, arctan x e di qualsiasi funzione.") },
     { icon: <ShieldCheck size={20} />, title: $t("Correzioni"), text: $t("Niente più chiusure scrivendo un puntino, i puntini restano dove li metti, “Torna com’era” non compare più da solo, le scritte cancellate non lampeggiano.") },
-  ],
+  ];
+}
+const NEWS_OLD: Record<string, () => Item[]> = {
   '1.8': () => [
     { icon: <GraduationCap size={20} />, title: $t("Flashcard e quiz"), text: $t("Pulsante + → Flashcard. Carte anche scritte a mano o fatte col lazo dagli appunti, ripasso a intervalli con la data dell’esame, quiz e “Interrogami” con l’IA.") },
     { icon: <Calculator size={20} />, title: $t("Calcoli vivi"), text: $t("Scrivi 12 × 4 = e il risultato compare scritto a mano. Per gli altri esercizi (anche derivate, integrali, limiti) scegli “Passo per passo” o “Risultato”.") },
@@ -49,7 +59,7 @@ export default function WhatsNew() {
     // A fresh install starts from this version: nothing is "new" yet.
     if (!seen && !get('onboarded')) { set('newsSeen', FEATURES_VERSION); return; }
     if (seen === FEATURES_VERSION || !getNewsOn() || !get('tourList')) { if (!seen) set('newsSeen', FEATURES_VERSION); return; }
-    const t = setTimeout(() => setItems(NEWS[FEATURES_VERSION]?.() ?? null), 1200);
+    const t = setTimeout(() => setItems(({ ...NEWS_OLD, ...NEWS })[FEATURES_VERSION]?.() ?? null), 1200);
     return () => clearTimeout(t);
   }, []);
   if (!items) return null;

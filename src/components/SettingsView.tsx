@@ -169,7 +169,7 @@ export default function SettingsView({ onBack, go, section, focus }: { onBack: (
                 </nav>
               ))
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.01'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
         {section === 'aspetto' && <><LangCard /><ThemeCard /><AccessCard /><BlueLightCard /><TextCard /><AlphabetsCard /><QuoteCard /></>}

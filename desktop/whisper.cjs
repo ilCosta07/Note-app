@@ -44,16 +44,21 @@ ipcMain.handle('whisper-download', async (e, id) => {
     const res = await fetch(BASE + m.file, { signal: ac.signal });
     if (!res.ok || !res.body) throw new Error('HTTP ' + res.status);
     const out = fs.createWriteStream(part);
+    // A write error (disk full…) ends the download with an error instead of crashing the app.
+    let failed = null;
+    out.on('error', (err) => { failed = err; out.emit('drain'); });
     const reader = res.body.getReader();
     let last = 0;
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       d.bytes += value.length;
+      if (failed) { reader.cancel().catch(() => {}); throw failed; }
       if (!out.write(value)) await new Promise((r) => out.once('drain', r));
+      if (failed) { reader.cancel().catch(() => {}); throw failed; }
       if (Date.now() - last > 500) { last = Date.now(); send(e, 'whisper-event', { type: 'download', id, bytes: d.bytes, size: m.size }); }
     }
-    await new Promise((r) => out.end(r));
+    await new Promise((r, j) => { if (failed) return j(failed); out.once('error', j); out.end(r); });
     if (fs.statSync(part).size !== m.size) throw new Error('size');
     fs.renameSync(part, f);
     send(e, 'whisper-event', { type: 'download', id, bytes: m.size, size: m.size, done: true });
