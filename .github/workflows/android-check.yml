@@ -22,14 +22,6 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v5
-      - name: ML Kit digital ink classes (temporary, for the 16 KB update)
-        continue-on-error: true
-        run: |
-          B=https://dl.google.com/dl/android/maven2/com/google/mlkit
-          curl -sL $B/digital-ink-recognition/19.0.0/digital-ink-recognition-19.0.0.pom | grep -A2 '<artifactId>' | head -40
-          curl -sL $B/digital-ink-recognition/19.0.0/digital-ink-recognition-19.0.0.aar -o d.aar && unzip -p d.aar classes.jar > c.jar && unzip -l c.jar | grep -oE 'com/google/mlkit/vision/digitalink/[A-Za-z/]*[A-Z][A-Za-z]*\.class' | grep -v '\$' | sort -u | head -80
-          curl -sL $B/digital-ink-common/16.0.0/digital-ink-common-16.0.0.aar -o e.aar && unzip -p e.aar classes.jar > e.jar && unzip -l e.jar | grep -oE 'com/google/mlkit/vision/digitalink/[A-Za-z/]*[A-Z][A-Za-z]*\\.class' | grep -v '\\$' | sort -u | head -40
-          for a in digital-ink-recognition-common digital-ink-common; do curl -sfL $B/$a/maven-metadata.xml | grep -o '<release>[^<]*' && echo "^ $a"; done
       - uses: actions/setup-node@v5
         with:
           node-version: 22
