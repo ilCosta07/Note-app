@@ -18,6 +18,7 @@ const NEWS: Record<string, () => Item[]> = {
   // A version of fixes: what changed for you first, then the news of 1.9 (for whoever updates from an older one).
   '1.9.01': () => [
     { icon: <ShieldCheck size={20} />, title: $t("Correzioni della 1.9.01"), text: $t("Una nota nuova lasciata subito dopo aver scritto non sparisce più; le registrazioni lunghe non riempiono più la memoria con copie di sicurezza e il microfono si spegne sempre; gomma più rapida sulle pagine piene; calcoli vivi corretti con −2², 1.000 e i numeri molto grandi o piccoli; i riquadri lunghi e sottili restano rettangoli; copiare una figura non la lega più all’originale.") },
+    { icon: <ShieldCheck size={20} />, title: $t("Penna, backup e calcolatrice"), text: $t("La penna vince sempre sul palmo appoggiato; il backup in un file può includere registrazioni, PDF e immagini e riporta anche cartelle e tag; la calcolatrice accetta 3,5, i gradi (sin 30°) e le percentuali (20% di 50); quiz con tante domande senza errori."), go: settings('backup') },
     ...NEWS_19(),
   ],
   '1.9': () => NEWS_19(),
