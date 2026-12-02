@@ -17,6 +17,8 @@ const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: '
 const NEWS: Record<string, () => Item[]> = {
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
   '1.9.02': () => [
+    { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note, a modo tuo"), text: $t("Scegli da quali note rispondere (tutte, quella aperta, alcune o una cartella) e come: breve, precisa, a punti o approfondita. Se vuoi, l’IA completa con quello che sa, scritto a parte. E c’è “Ferma”."), go: ask },
+    { icon: <ShieldCheck size={20} />, title: $t("Più leggera e più fluida"), text: $t("La schermata iniziale usa molta meno memoria con tante note a mano; le note lunghe scorrono senza scatti; sul PC Ctrl+Z e Ctrl+Y annullano e ripetono la scrittura.") },
     { icon: <Settings size={20} />, title: $t("Impostazioni in sei aree"), text: $t("Aspetto, Scrivere a mano, Strumenti e forme, Funzioni, I tuoi dati e Aiuto. Prima le scelte più comuni, le altre in “Avanzate”. In Funzioni accendi e spegni tutte le funzioni facoltative."), go: settings('funzioni') },
     { icon: <MoreVertical size={20} />, title: $t("Menu più ordinati"), text: $t("Nella pagina iniziale restano Impostazioni e il menu ⋮ (nuova cartella, timer, cestino); “Chiedi all’IA” è nella ricerca. Il menu della nota ha in cima Condividi, Cerca, Sposta e Fissa, poi i gruppi. Il lazo raccoglie le azioni in Dimensione, Scrittura, Studia e Collega.") },
     { icon: <PenLine size={20} />, title: $t("Barra e penne più semplici"), text: $t("La barra parte con otto strumenti, gli altri sono in ⋯ (se l’avevi già sistemata resta com’era). Nelle opzioni della penna i quattro tipi più usati sono in vista, gli altri a un tocco.") },

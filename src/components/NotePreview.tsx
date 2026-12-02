@@ -2,7 +2,7 @@
 // slide underneath, the page items), or a small page of text for typed notes. Drawn once when the card
 // comes near the screen and kept as a picture, so scrolling through hundreds of notes stays light.
 import { useEffect, useRef, useState } from 'react';
-import { normInk, noteText, type InkBlock, type Note } from '../db';
+import { db, normInk, noteText, type InkBlock, type Note } from '../db';
 import { drawAll, strokeBox } from '../ink';
 import { autoInk, pageSize } from '../paper';
 import { layersFor } from '../ink';
@@ -77,7 +77,8 @@ export default function NotePreview({ note }: { note: Note }) {
   useEffect(() => {
     if (!near || !ink || cache.has(key)) { if (cache.has(key)) setSrc(cache.get(key)!); return; }
     let alive = true;
-    void drawInk(note, ink).then((u) => { if (u) { cache.set(key, u); if (alive) setSrc(u); } }).catch(() => {});
+    // The list keeps notes without their strokes (memory): the full note is read only for the cards on screen.
+    void (note.slim ? db.notes.get(note.id).then((f) => { const b = f?.blocks.find((x) => x.type === 'ink') as InkBlock | undefined; return f && b ? drawInk(f, b) : null; }) : drawInk(note, ink)).then((u) => { if (u) { cache.set(key, u); if (alive) setSrc(u); } }).catch(() => {});
     return () => { alive = false; };
   }, [near, key]);
 

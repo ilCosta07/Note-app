@@ -129,6 +129,8 @@ export interface Note {
   src?: { hash: string; name: string };
   /** 1 = changed locally and not yet sent to the server (used by sync). */
   dirty: 0 | 1;
+  /** Light copy made for the list (pages without their strokes): never stored as it is. */
+  slim?: boolean;
 }
 
 class NotesDB extends Dexie {
@@ -193,6 +195,12 @@ export function newNote(kind: NoteKind = 'text', paper?: PaperSpec, format?: Pag
 }
 
 export async function saveNote(note: Note) {
+  if (note.slim) {
+    // A light copy from the list (pin, colour, folder, restore…): the change is kept, the pages come from the stored note.
+    const { slim: _s, ...rest } = note;
+    const full = await db.notes.get(note.id);
+    note = full ? { ...rest, blocks: full.blocks, ...(full.enc ? { enc: full.enc } : {}) } : rest;
+  }
   const stored = await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 });
   await db.notes.put(stored);
   await keepVersion(stored);
@@ -229,7 +237,7 @@ export async function purgeNotes(notes: Note[]) {
   const now = Date.now();
   // Only an empty marker is kept (so other devices delete the note too): no title, content, tags or encrypted data.
   await db.notes.bulkPut(notes.map((n) => {
-    const { enc: _e, secure: _s, encrypt: _c, ...rest } = n;
+    const { enc: _e, secure: _s, encrypt: _c, slim: _l, ...rest } = n;
     return { ...rest, title: '', blocks: [], tags: [], color: 'none' as const, pinned: false, purged: true, deletedAt: n.deletedAt ?? now, updatedAt: now, dirty: 1 as const };
   }));
   onLocalChange();
@@ -256,4 +264,27 @@ export function matches(n: Note, q: string): boolean {
     .split(/\s+/)
     .filter(Boolean)
     .every((w) => hay.includes(w));
+}
+
+/** Goes through the stored notes one at a time (a cursor), so they are never all in memory together:
+ *  with thousands of handwritten notes, reading them all at once can close the app on a phone. */
+export async function scanNotes<T>(f: (n: Note) => T | null | undefined | false): Promise<T[]> {
+  const out: T[] = [];
+  await db.notes.each((n) => { const v = f(n); if (v !== null && v !== undefined && v !== false) out.push(v); });
+  return out;
+}
+
+/** The list's light copy of a note: every page keeps its text, items and size, but not its strokes (the card's
+ *  preview reads the whole note when it comes on screen). Saving it is safe: `saveNote` takes the pages back
+ *  from the stored note. */
+export function slimNote(n: Note): Note {
+  let cut = false;
+  const blocks = n.blocks.map((b) => {
+    if (b.type !== 'ink') return b;
+    const pages = (b as InkBlock).pages ?? [];
+    if (!pages.some((p) => p.strokes?.length)) return b;
+    cut = true;
+    return { ...b, pages: pages.map((p) => (!p.strokes?.length ? p : { ...p, strokes: [] })) } as InkBlock;
+  });
+  return cut ? { ...n, blocks, slim: true } : n;
 }

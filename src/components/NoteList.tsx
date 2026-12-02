@@ -2,7 +2,7 @@ import { openMarks } from '../marks';
 import NewSheet from './NewSheet';
 import { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, hasInk, matches, newNote, noteText, openNote, purgeNotes, saveNote, type Note, type NoteKind } from '../db';
+import { db, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
 import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, Sparkles, CalendarClock, Mic } from 'lucide-react';
@@ -38,7 +38,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
   const [secSettings, setSecSettings] = useState(false);
   const sync = useSync();
   const { config } = useSecure();
-  const stored = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+  // Light copies, read one note at a time: the list does not keep every stroke of every page in memory
+  // (thousands of handwritten notes could close the app on a phone). Saving a light copy is safe (see saveNote).
+  const stored = useLiveQuery(() => scanNotes(slimNote), []) ?? [];
   // Secure notes never appear outside the secure folder (not even in search); inside it, encrypted ones are decrypted.
   const [opened, setOpened] = useState(new Map<string, Note>());
   useEffect(() => {

@@ -1,18 +1,23 @@
 // The study assistant's panel (Gemma on the device), opened from anywhere with an 'ai-assist' event:
 //  { mode: 'riassunto' | 'spiega' | 'traduci', text, note? } — about a selection, a page or a note;
-//  { mode: 'ask' } — "Chiedi alle tue note", answered with the notes it comes from;
+//  { mode: 'ask', q?, note? } — "Chiedi alle tue note", answered with the notes it comes from: which notes
+//    (all, this note, the ones chosen or a folder) and how (short, precise, as a list, in depth) can be chosen;
 //  { mode: 'quiz', note } — questions and answers from a note, kept as flashcards.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { Copy, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, X } from 'lucide-react';
+import { Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice, gemmaCancel } from '../gemma';
-import { db } from '../db';
-import { assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type Assist, type Source } from '../aiassist';
+import { db, scanNotes } from '../db';
+import { getOrgs, pathOf, subtree } from '../orgs';
+import { ASK_STYLES, assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type AskStyle, type Assist, type Source } from '../aiassist';
 import { notify } from '../dialogs';
 import { $t } from '../i18n';
 
-type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string } | { mode: 'quiz'; note: string };
+type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string; note?: string } | { mode: 'quiz'; note: string };
+type Brief = { id: string; title: string; folder?: string; updatedAt: number };
+const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v == null ? d : (JSON.parse(v) as T); } catch { return d; } };
+const keep = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
 const TITLES: Record<Req['mode'], string> = { riassunto: $t("Riassunto"), spiega: $t("Spiegazione"), traduci: $t("Traduzione"), ask: $t("Chiedi alle tue note"), quiz: $t("Quiz dalla nota") };
 
 export default function AssistPanel() {
@@ -25,6 +30,14 @@ export default function AssistPanel() {
   const [cards, setCards] = useState<{ front: string; back: string }[]>([]);
   const runId = useRef(0);
   const [gen, setGen] = useState<{ note: string; title: string; text: string } | null>(null);
+  // "Chiedi alle tue note": which notes (none chosen = all), how to answer, and whether the AI may add what it knows.
+  const [only, setOnly] = useState<string[]>([]);
+  const [style, setStyleS] = useState<AskStyle>(() => load<AskStyle>('askStyle', 'breve'));
+  const [general, setGeneralS] = useState(() => load('askGeneral', false));
+  const [picking, setPicking] = useState(false);
+  const [status, setStatus] = useState('');
+  const setStyle = (v: AskStyle) => { setStyleS(v); keep('askStyle', v); };
+  const setGeneral = (v: boolean) => { setGeneralS(v); keep('askGeneral', v); };
 
   useEffect(() => {
     const f = async (e: Event) => {
@@ -33,7 +46,7 @@ export default function AssistPanel() {
         notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
         return;
       }
-      setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : '');
+      setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : ''); setOnly([]); setPicking(false); setStatus('');
       if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
       if (d.mode === 'quiz') {
         const n = await db.notes.get(d.note);
@@ -58,14 +71,14 @@ export default function AssistPanel() {
     const question = q.trim();
     if (!question) return;
     const id = ++runId.current;
-    setBusy(true); setOut(''); setSources([]);
+    setBusy(true); setOut(''); setSources([]); setPicking(false);
     try {
-      const r = await askNotes(question, (x) => { if (runId.current === id) setOut(x); });
+      const r = await askNotes(question, (x) => { if (runId.current === id) setOut(x); }, { notes: only, style, general, onStatus: (x) => { if (runId.current === id) setStatus(x); } });
       if (runId.current !== id) return;
-      if (!r.sources.length) setOut($t("Nelle tue note non ho trovato niente su questo. Prova con altre parole."));
+      if (!r.sources.length && !r.answer) setOut(only.length ? $t("Nelle note scelte non ho trovato niente su questo. Prova con altre parole o scegli altre note.") : $t("Nelle tue note non ho trovato niente su questo. Prova con altre parole."));
       else { setOut(r.answer); setSources(r.sources); }
-    } catch (e) { setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
-    finally { if (runId.current === id) setBusy(false); }
+    } catch (e) { if (runId.current === id) setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
+    finally { if (runId.current === id) { setBusy(false); setStatus(''); } }
   };
   const quiz = async (noteId: string) => {
     const n = await db.notes.get(noteId);
@@ -77,6 +90,8 @@ export default function AssistPanel() {
     catch (e) { setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };
+  /** "Ferma": stops the answer being written, keeping what is there. */
+  const stop = () => { if (gemmaOnDevice) void gemmaCancel(); runId.current++; setBusy(false); setStatus(''); };
   const close = () => {
     // Closing while Gemma is writing stops it: otherwise the next request would wait for an answer nobody reads.
     if (busy && gemmaOnDevice) void gemmaCancel();
@@ -114,10 +129,14 @@ export default function AssistPanel() {
         {req.mode === 'ask' && (
           <form className="assist-ask" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Per esempio: cos’è la derivata di una funzione composta?")} aria-label={$t("Domanda")} />
-            <button className="btn primary" disabled={busy || !q.trim()}>{$t("Chiedi")}</button>
+            {/* Two different buttons (keys): one reused would turn into "Chiedi" during the click and ask again. */}
+            {busy ? <button key="stop" type="button" className="btn" onClick={(e) => { e.preventDefault(); stop(); }}><Square size={14} /> {$t("Ferma")}</button> : <button key="ask" className="btn primary" disabled={!q.trim()}>{$t("Chiedi")}</button>}
           </form>
         )}
-        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{$t("Sto pensando…")}</span>}</div>}
+        {req.mode === 'ask' && !busy && (
+          <AskOptions only={only} setOnly={setOnly} here={req.note} style={style} setStyle={setStyle} general={general} setGeneral={setGeneral} picking={picking} setPicking={setPicking} />
+        )}
+        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || $t("Sto pensando…")}</span>}</div>}
         {sources.length > 0 && !busy && (
           <div className="assist-src"><span className="muted small">{$t("Dalle tue note:")}</span>
             {sources.map((s) => <button key={s.n} className="chip" onClick={() => openSource(s)}>[{s.n}] {sourceLabel(s)}</button>)}
@@ -137,6 +156,73 @@ export default function AssistPanel() {
         )}
         <p className="muted small">{$t("Fatto dall’intelligenza artificiale sul dispositivo: può sbagliare, controlla sempre.")}</p>
       </div>
+    </div>
+  );
+}
+
+/** The options of "Chiedi alle tue note": the notes it reads (all, this one, chosen ones or a folder's),
+ *  the kind of answer, and whether the AI may add what it knows (written apart). */
+function AskOptions({ only, setOnly, here, style, setStyle, general, setGeneral, picking, setPicking }: {
+  only: string[]; setOnly: (v: string[]) => void; here?: string; style: AskStyle; setStyle: (v: AskStyle) => void;
+  general: boolean; setGeneral: (v: boolean) => void; picking: boolean; setPicking: (v: boolean) => void;
+}) {
+  const [notes, setNotes] = useState<Brief[]>([]);
+  const [find, setFind] = useState('');
+  useEffect(() => {
+    let alive = true;
+    // Only titles and folders: the notes are read one at a time and their pages are not kept.
+    void scanNotes((n): Brief | null => (!n.deletedAt && !n.purged && !n.secure ? { id: n.id, title: n.title || $t("Senza titolo"), folder: n.folder, updatedAt: n.updatedAt } : null))
+      .then((l) => { if (alive) setNotes(l.sort((a, b) => b.updatedAt - a.updatedAt)); });
+    return () => { alive = false; };
+  }, []);
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  const isHere = !!here && only.length === 1 && only[0] === here;
+  const toggle = (id: string) => setOnly(only.includes(id) ? only.filter((x) => x !== id) : [...only, id]);
+  const folders = getOrgs().folders.filter((f) => notes.some((n) => n.folder && subtree(f.id).has(n.folder)));
+  const inFolder = (fid: string) => { const t = subtree(fid); return notes.filter((n) => n.folder && t.has(n.folder)).map((n) => n.id); };
+  const f = find.trim().toLowerCase();
+  const shown = notes.filter((n) => !f || n.title.toLowerCase().includes(f)).slice(0, 60);
+  return (
+    <div className="ask-opts">
+      <div className="ask-row"><span className="muted small">{$t("Fonti")}</span>
+        <div className="ink-row wrap">
+          <button className={!only.length ? 'chip on' : 'chip'} onClick={() => { setOnly([]); setPicking(false); }}>{$t("Tutte le note")}</button>
+          {here && byId.has(here) && <button className={isHere ? 'chip on' : 'chip'} onClick={() => { setOnly([here]); setPicking(false); }}>{$t("Questa nota")}</button>}
+          <button className={only.length && !isHere ? 'chip on' : 'chip'} onClick={() => setPicking(!picking)} aria-expanded={picking}>
+            {only.length && !isHere ? $t("Note scelte: {0}", [only.length]) : $t("Scegli le note…")}</button>
+        </div>
+      </div>
+      {only.length > 0 && !isHere && !picking && (
+        <div className="ink-row wrap">{only.map((id) => <button key={id} className="chip" onClick={() => toggle(id)} title={$t("Togli")}>{byId.get(id)?.title ?? '…'} <X size={12} /></button>)}</div>
+      )}
+      {picking && (
+        <div className="ask-pick">
+          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={$t("Cerca una nota")} aria-label={$t("Cerca una nota")} />
+          {folders.length > 0 && !f && (
+            <div className="ink-row wrap">{folders.map((fo) => {
+              const ids = inFolder(fo.id), all = ids.length > 0 && ids.every((id) => only.includes(id));
+              return <button key={fo.id} className={all ? 'chip on' : 'chip'} onClick={() => setOnly(all ? only.filter((x) => !ids.includes(x)) : [...new Set([...only, ...ids])])}>
+                <FolderOpen size={13} /> {pathOf(fo.id).map((x) => x.name).join(' / ')} ({ids.length})</button>;
+            })}</div>
+          )}
+          <div className="ask-list" role="list">
+            {shown.map((n) => (
+              <button key={n.id} role="listitem" className={only.includes(n.id) ? 'ask-note on' : 'ask-note'} onClick={() => toggle(n.id)} aria-pressed={only.includes(n.id)}>
+                <span className="ask-box">{only.includes(n.id) && <Check size={13} />}</span>{n.title}
+              </button>
+            ))}
+            {!shown.length && <p className="muted small">{$t("Nessuna nota con questo nome.")}</p>}
+          </div>
+          <div className="ink-row"><button className="btn primary" onClick={() => setPicking(false)}>{$t("Fatto")}</button>{only.length > 0 && <button className="btn" onClick={() => setOnly([])}>{$t("Togli tutte")}</button>}</div>
+        </div>
+      )}
+      <div className="ask-row"><span className="muted small">{$t("Risposta")}</span>
+        <div className="seg mini" role="group" aria-label={$t("Tipo di risposta")}>
+          {ASK_STYLES.map((s) => <button key={s.id} className={style === s.id ? 'on' : ''} onClick={() => setStyle(s.id)} title={s.hint}>{s.label}</button>)}
+        </div>
+      </div>
+      <p className="muted small ask-hint">{ASK_STYLES.find((s) => s.id === style)?.hint}</p>
+      <label className="check-opt"><input type="checkbox" checked={general} onChange={(e) => setGeneral(e.target.checked)} />{$t("Se negli appunti manca qualcosa, completa con quello che sa l’IA (scritto a parte)")}</label>
     </div>
   );
 }

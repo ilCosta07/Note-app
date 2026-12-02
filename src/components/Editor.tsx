@@ -73,7 +73,18 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [find, setFind] = useState(false);
   useEffect(() => {
     if (pane === 'side') return;
-    const f = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); setFind(true); } };
+    const f = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'f') { e.preventDefault(); setFind(true); return; }
+      // Ctrl+Z / Ctrl+Y (Ctrl+Maiusc+Z) on the PC: undo and redo the handwriting. In a text field the
+      // keys keep undoing the typing, as usual.
+      if (k !== 'z' && k !== 'y') return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      gestureRun.current(k === 'y' || e.shiftKey ? 'redo' : 'undo');
+    };
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   }, [pane]);
@@ -702,7 +713,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
                 else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
               <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
-              <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
+              <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', note: note.id } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>

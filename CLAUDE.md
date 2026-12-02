@@ -14,6 +14,7 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
 ## Stato al 2 dicembre 2026
+- **1.9.02** su `dev`: riordino di impostazioni e menu (PR #3) + opzioni di «Chiedi alle tue note» (fonti, stile, completamento, Ferma) e correzioni dalle prove pesanti (lista leggera `slimNote`/`scanNotes` in `db.ts`, Ctrl+Z/Ctrl+Y su PC, scorrimento note lunghe). Note: `docs/Note-1.9.02-novita.md`; prove: `docs/Verifica-1.9.02.md`.
 - **1.9.01 (correzioni) nella PR #2 verso `dev`** (ramo `claude/project-thread-yyhnl7`): verifica completa di bug/lag e correzione di tutti i punti medi e quasi tutti i minori. Rapporto `docs/Verifica-1.9.01.md` (provato, dedotto, lasciato così, da provare sul tablet); note `docs/Note-1.9.01-novita.md`. Backup in un file ora `.zip` con file, cartelle e tag (`backup.ts`); quiz a gruppi di 6 domande (`aigen.ts`); `log` = logaritmo naturale anche nei grafici.
 - **1.9 pubblicata** il 2 dicembre ~01:30 (release `v1.9-build24`: APK + Windows). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
 - Da riprovare sul tablet: crash dei puntini, flash della gomma con lo zoom, agganci delle forme, voce più chiara, Gemma (Chiedi alle note, riassunto, quiz, traduzione).
