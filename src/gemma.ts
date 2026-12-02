@@ -58,6 +58,9 @@ export const gemmaCancel = () => Gemma.cancel().catch(() => {});
 export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';
 
 let seq = 0;
+// One answer at a time: the engine on the device holds a single conversation, a second request
+// started while the first is still writing would fail or take its place (e.g. closing a panel and opening another).
+let queue: Promise<unknown> = Promise.resolve();
 /**
  * One answer from Gemma. onText receives the text so far, while it is being written.
  * image: a PNG/JPEG as base64 (no "data:" prefix).
@@ -65,6 +68,11 @@ let seq = 0;
 export async function askGemma(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }): Promise<string> {
   const m = mock();
   if (m) { const t = await m(o); o.onText?.(t); return t; }
+  const run = queue.then(() => generateOne(o), () => generateOne(o));
+  queue = run.catch(() => {});
+  return run;
+}
+async function generateOne(o: { system: string; prompt: string; image?: string; temperature?: number; maxTokens?: number; onText?: (t: string) => void }): Promise<string> {
   const id = `g${Date.now()}-${++seq}`;
   let acc = '';
   const h = await Gemma.addListener('token', (e) => { if (e.id === id) { acc += e.text; o.onText?.(acc); } });

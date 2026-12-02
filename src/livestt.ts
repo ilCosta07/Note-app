@@ -87,6 +87,9 @@ async function step(final = false) {
     if (!settled.length && dur >= MAX_WIN * 1000) settled = got.slice(0, Math.max(1, got.length - 1));
   }
   if (settled.length) drop(Math.round(((settled[settled.length - 1].t1 - start) / 1000) * RATE));
+  // Nothing came back for a long window (no model ready, the engine busy with another transcription, an error):
+  // the window must not grow for the whole lesson (memory, and a slower copy every step), the older part is let go.
+  if (!final && bufLen > MAX_WIN * 1.5 * RATE) drop(bufLen - SETTLE * RATE);
   state = { ...state, working: false, segs: [...state.segs, ...settled], tail: final ? [] : got.slice(settled.length) };
   tell();
 }

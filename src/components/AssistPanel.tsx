@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
 import { Copy, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, X } from 'lucide-react';
-import { gemmaReady, gemmaOnDevice } from '../gemma';
+import { gemmaReady, gemmaOnDevice, gemmaCancel } from '../gemma';
 import { db } from '../db';
 import { assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type Assist, type Source } from '../aiassist';
 import { notify } from '../dialogs';
@@ -77,7 +77,11 @@ export default function AssistPanel() {
     catch (e) { setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };
-  const close = () => { runId.current++; setReq(null); setBusy(false); };
+  const close = () => {
+    // Closing while Gemma is writing stops it: otherwise the next request would wait for an answer nobody reads.
+    if (busy && gemmaOnDevice) void gemmaCancel();
+    runId.current++; setReq(null); setBusy(false);
+  };
   if (gen) return (
     <Suspense fallback={null}>
       <GenPanel title={$t("Quiz e flashcard: {0}", [gen.title])} material={gen.text} purpose="cards" onClose={() => { setGen(null); setReq(null); }}

@@ -105,7 +105,7 @@ function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
   return (
     <button className={it.done ? 'mark-item done' : 'mark-item'} data-mark={it.id} style={{ left: cx + off[0], top: cy + off[1], background: info.color }}
       title={it.text || info.label} aria-label={`${info.label}: ${it.text ?? ''}`}
-      onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, ox: 0, oy: 0, moved: false }; }}
+      onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { x: e.clientX, y: e.clientY, ox: 0, oy: 0, moved: false }; }}
       onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > 6) d.moved = true; if (d.moved) setOff([dx, dy]); }}
       onPointerUp={(e) => {
         const d = drag.current; drag.current = null; setOff([0, 0]);

@@ -462,7 +462,7 @@ function HandPad({ onText }: { onText: (t: string) => void }) {
   return (
     <div className="mp-hand">
       <canvas ref={cv} className="mp-hand-cv" style={{ touchAction: 'none' }}
-        onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); clearTimeout(timer.current); cur.current = { tool: 'pen', color: '#1c1d21', size: 2.4, pressure: e.pointerType === 'pen', pts: pt(e) }; redraw(); }}
+        onPointerDown={(e) => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } clearTimeout(timer.current); cur.current = { tool: 'pen', color: '#1c1d21', size: 2.4, pressure: e.pointerType === 'pen', pts: pt(e) }; redraw(); }}
         onPointerMove={(e) => { if (!cur.current) return; cur.current.pts.push(...pt(e)); redraw(); }}
         onPointerUp={() => { if (!cur.current) return; strokes.current.push(cur.current); cur.current = null; setEmpty(false); redraw(); clearTimeout(timer.current); timer.current = window.setTimeout(() => void read(), 900); }} />
       <div className="mp-hand-bar">

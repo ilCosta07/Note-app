@@ -444,7 +444,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const startTextSel = async (e: React.PointerEvent<HTMLDivElement>) => {
     const pg = props.current.page;
     if (!pg.bg) return;
-    sheet.current!.setPointerCapture(e.pointerId);
+    try { sheet.current!.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone (quick tap): keep the stroke anyway */ }
     const { x, y } = toPage(e);
     active.current = { id: e.pointerId, mode: 'text', eraserR: 0, eraseMode: 'area', strokes: pg.strokes, before: pg.strokes };
     setSel(null);
@@ -871,7 +871,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       runSPenAction(pc.spen, onUndo);
       return;
     }
-    sheet.current!.setPointerCapture(e.pointerId);
+    try { sheet.current!.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone (quick tap): keep the stroke anyway */ }
     const { x, y } = toPage(e);
     const strokes = props.current.page.strokes;
     const sc = props.current.scale;

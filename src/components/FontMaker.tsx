@@ -87,7 +87,7 @@ export default function FontMaker({ onClose }: { onClose: () => void }) {
         <div className="fm-pad">
           <div className="fm-char">{ch === ' ' ? '␣' : ch}</div>
           <canvas ref={cv} className="fm-cv" style={{ touchAction: 'none' }}
-            onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); cur.current = pt(e); redraw(); }}
+            onPointerDown={(e) => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } cur.current = pt(e); redraw(); }}
             onPointerMove={(e) => { if (!cur.current) return; cur.current.push(...pt(e)); redraw(); }}
             onPointerUp={() => { if (!cur.current) return; strokes.current.push(cur.current.length > 2 ? cur.current : [...cur.current, cur.current[0] + 0.5, cur.current[1]]); cur.current = null; setN(n + 1); }} />
           <div className="row">

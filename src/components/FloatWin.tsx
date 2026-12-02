@@ -67,7 +67,7 @@ export default function FloatWin() {
   const start = (mode: 'move' | 'size') => (e: React.PointerEvent) => {
     if ((e.target as Element).closest('button') && mode === 'move') return;
     e.preventDefault(); e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     const s = getFloat();
     drag.current = { mode, sx: e.clientX, sy: e.clientY, x: s.x, y: s.y, w: s.w, h: s.h };
     box.current?.classList.add('dragging');

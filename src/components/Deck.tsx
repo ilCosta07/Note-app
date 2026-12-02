@@ -47,7 +47,7 @@ export function InkPad({ strokes, onChange, height = 180 }: { strokes: Stroke[];
   return (
     <div className="inkpad">
       <canvas ref={cv} style={{ height, touchAction: 'none' }}
-        onPointerDown={(e) => { e.preventDefault(); (e.target as HTMLElement).setPointerCapture(e.pointerId); cur.current = pt(e); draw(); }}
+        onPointerDown={(e) => { e.preventDefault(); try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } cur.current = pt(e); draw(); }}
         onPointerMove={(e) => { if (!cur.current) return; cur.current.push(...pt(e)); draw(); }}
         onPointerUp={() => { const p = cur.current; cur.current = null; if (p) onChange([...strokes, { tool: 'pen', color: 'ink', size: 2.4, pressure: false, pts: p.length > 3 ? p : [...p, p[0] + 0.5, p[1], p[2]] }]); }} />
       <div className="inkpad-btns">
@@ -103,7 +103,7 @@ function MaskEditor({ image, masks, onChange }: { image: string; masks: Mask[]; 
   const at = (e: React.PointerEvent) => { const r = box.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
   return (
     <div ref={box} className="mask-ed" style={{ touchAction: 'none' }}
-      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.mask')) return; e.preventDefault(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); start.current = at(e); }}
+      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.mask')) return; e.preventDefault(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } start.current = at(e); }}
       onPointerMove={(e) => { const s0 = start.current; if (!s0) return; const p = at(e); setDraft({ x: Math.min(s0.x, p.x), y: Math.min(s0.y, p.y), w: Math.abs(p.x - s0.x), h: Math.abs(p.y - s0.y) }); }}
       onPointerUp={() => { start.current = null; if (draft && draft.w > 0.015 && draft.h > 0.015) onChange([...masks, draft]); setDraft(null); }}>
       {url && <img src={url} alt="" draggable={false} />}

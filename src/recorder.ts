@@ -78,7 +78,17 @@ let starting = false;
 export async function startRecording(noteId: string) {
   if (rec.state !== 'idle' || starting) return;
   starting = true;
-  try { await begin(noteId); } finally { starting = false; }
+  try { await begin(noteId); }
+  catch (e) {
+    // Something failed after the microphone was opened: switch it off again, nothing is left running.
+    clearInterval(draftTimer); clearInterval(noticeTimer);
+    try { if (media && media.state !== 'inactive') media.stop(); } catch { /* ignore */ }
+    stream?.getTracks().forEach((t) => t.stop());
+    filtered?.close();
+    media = null; stream = null; filtered = null; chunks = [];
+    if (rec.state !== 'idle') { rec.state = 'idle'; rec.id = ''; rec.noteId = ''; keepAlive('rec', null); tell(); }
+    throw e;
+  } finally { starting = false; }
 }
 async function begin(noteId: string) {
   stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
@@ -122,25 +132,36 @@ export async function stopRecording(): Promise<Recording | null> {
   if (rec.state === 'idle' || !media) return null;
   const dur = recElapsed();
   const m = media;
-  const done = new Promise<void>((res) => { m.onstop = () => res(); });
-  m.stop();
-  await done;
-  const live = await (await import('./livestt')).stopLive().catch(() => []);
+  try {
+    const done = new Promise<void>((res) => { m.onstop = () => res(); });
+    m.stop();
+    await done;
+  } catch { /* already stopped */ }
+  const live = await import('./livestt').then((x) => x.stopLive()).catch(() => []);
   stream?.getTracks().forEach((t) => t.stop());
   filtered?.close(); filtered = null;
   clearInterval(draftTimer);
   const blob = new Blob(chunks, { type: mime || chunks[0]?.type || 'audio/webm' });
-  const { addFile } = await import('./files');
-  const file = await addFile(blob, blob.type);
-  const r: Recording = { id: rec.id, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur), ...(rec.marks.length ? { marks: rec.marks.map((t) => ({ t })) } : {}), ...(live.length ? { transcript: live, liveText: true } : {}) };
-  rec.marks = [];
-  clearDraft();
-  media = null; stream = null; chunks = [];
-  rec.state = 'idle'; rec.id = ''; rec.noteId = '';
-  clearInterval(noticeTimer);
-  keepAlive('rec', null);
-  tell();
-  return r;
+  const markList = rec.marks;
+  const recId = rec.id;
+  try {
+    const { addFile } = await import('./files');
+    const file = await addFile(blob, blob.type);
+    const r: Recording = { id: recId, file, mime: blob.type, start: Date.now() - dur, dur: Math.round(dur), ...(markList.length ? { marks: markList.map((t) => ({ t })) } : {}), ...(live.length ? { transcript: live, liveText: true } : {}) };
+    // The safety copy is not needed any more (unless it is the very same audio).
+    await dropDraftFile(file);
+    clearDraft();
+    return r;
+  } finally {
+    // Whatever happens (e.g. the storage is full), the recorder goes back to idle and the notification goes away:
+    // if saving failed the last safety copy stays, and is offered back to the note next time.
+    rec.marks = [];
+    media = null; stream = null; chunks = [];
+    rec.state = 'idle'; rec.id = ''; rec.noteId = '';
+    clearInterval(noticeTimer);
+    keepAlive('rec', null);
+    tell();
+  }
 }
 
 /**
@@ -151,6 +172,7 @@ export async function stopAndSave(): Promise<Recording | null> {
   const noteId = rec.noteId;
   const r = await stopRecording();
   if (!r) return null;
+  try {
   const detail = { noteId, r, handled: false };
   dispatchEvent(new CustomEvent('rec-saved', { detail }));
   if (!detail.handled) {
@@ -161,6 +183,10 @@ export async function stopAndSave(): Promise<Recording | null> {
       const first = o.blocks.find((b) => b.type === 'ink');
       if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); }
     }
+  }
+  } catch {
+    // The note could not take it (e.g. a locked folder): keep it as a safety copy, added back when the note is opened.
+    try { localStorage.setItem(DRAFT, JSON.stringify({ ...r, note: noteId })); } catch { /* ignore */ }
   }
   return r;
 }
@@ -175,8 +201,21 @@ async function saveDraft() {
     const { addFile } = await import('./files');
     const blob = new Blob(chunks, { type: mime || 'audio/webm' });
     const file = await addFile(blob, blob.type);
+    if ((rec.state as string) === 'idle') return;
+    // Only the newest safety copy is kept: each one holds the whole recording so far.
+    const prev = draftFile();
     localStorage.setItem(DRAFT, JSON.stringify({ id: rec.id, note: rec.noteId, file, mime: blob.type, start: Date.now() - recElapsed(), dur: Math.round(recElapsed()) }));
+    if (prev && prev !== file) { const { db } = await import('./db'); await db.files.delete(prev); }
   } catch { /* best effort */ }
+}
+function draftFile(): string | undefined {
+  try { return (JSON.parse(localStorage.getItem(DRAFT) || 'null') as { file?: string } | null)?.file; } catch { return undefined; }
+}
+/** Deletes the audio of the current safety copy (not `keep`, the file that is used now). */
+async function dropDraftFile(keep?: string) {
+  const f = draftFile();
+  if (!f || f === keep) return;
+  try { const { db } = await import('./db'); await db.files.delete(f); } catch { /* ignore */ }
 }
 function clearDraft() { try { localStorage.removeItem(DRAFT); } catch { /* ignore */ } }
 /** A recording interrupted by the app closing, to be added back to its note. */
