@@ -66,9 +66,11 @@ function pieces(n: Note, over = 200): Omit<Source, 'n'>[] {
 }
 
 /** Gemma holds 4096 tokens in all (on Android and on the PC): the notes it reads are what is left after the
- *  instructions and the answer. About 3 characters per token, on the safe side (Italian is usually ~4). */
+ *  instructions and the answer.  */
 const CTX_TOKENS = 4096;
-const budgetFor = (answerTokens: number) => Math.min(11000, (CTX_TOKENS - answerTokens - 350) * 3);
+// Kept on the safe side (2.6 characters per token) and not too long: on a tablet's processor every 1000
+// characters more is several seconds more before the answer starts.
+const budgetFor = (answerTokens: number) => Math.min(8000, (CTX_TOKENS - answerTokens - 400) * 2.6);
 
 export type AskStyle = 'breve' | 'precisa' | 'punti' | 'approfondita';
 export const ASK_STYLES: { id: AskStyle; label: string; hint: string }[] = [
