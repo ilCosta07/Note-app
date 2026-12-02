@@ -171,6 +171,9 @@ export class Series {
   readonly parts: string[];
   items: GenItem[] = [];
   private turn = 0;
+  /** Set when the panel is closed: no more questions are asked. */
+  stopped = false;
+  stop() { this.stopped = true; }
   constructor(material: string, readonly opts: GenOptions) { this.parts = splitMaterial(material); }
 
   private kindsFor(i: number): Exclude<GenFormat, 'mix'>[] {
@@ -189,6 +192,7 @@ export class Series {
   private async ask(part: number, n: number, avoid?: string): Promise<GenItem[]> {
     const got: GenItem[] = [];
     for (let left = n; left > 0; left -= PER_CALL) {
+      if (this.stopped) break;
       const batch = await this.askOnce(part, Math.min(PER_CALL, left), avoid);
       got.push(...batch.filter((g) => ![...this.items, ...got].some((x) => likeness(x.q, g.q) > 0.6)));
     }
@@ -207,6 +211,7 @@ export class Series {
     const fresh: GenItem[] = [];
     for (let i = 0; i < this.parts.length; i++) {
       if (!share[i]) continue;
+      if (this.stopped) break;
       let got = this.keep(await this.ask(i, share[i]), share[i]);
       // Too many duplicates: once more for the missing ones.
       if (got.length < share[i]) got = [...got, ...this.keep((await this.ask(i, share[i] - got.length)).filter((g) => !got.some((x) => likeness(x.q, g.q) > 0.6)), share[i] - got.length)];
@@ -216,7 +221,7 @@ export class Series {
     return fresh;
   }
 
-  /** A question judged 👎: replaced by a new one from the same part of the material. */
+  /** A question judged "replace" (thumb down): replaced by a new one from the same part of the material. */
   async replace(id: string): Promise<GenItem | null> {
     const i = this.items.findIndex((x) => x.id === id);
     if (i < 0) return null;

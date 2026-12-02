@@ -33,6 +33,7 @@ import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { getLiveCalc, setLiveCalc } from '../quickcalc';
+import { getResultForm, setResultForm, type ResultForm } from '../exactcalc';
 import { getNewsOn, setNewsOn } from './WhatsNew';
 import { getHwEngine, hasMlkit, setHwEngine, type HwEngine } from '../textrec';
 import { getTableSpot, setTableSpot } from '../tablespot';
@@ -99,18 +100,19 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo', section: 'strumenti', card: 'toolbar' },
   { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
   { label: $t("Aiuti per le forme"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure puntini scarabocchio cerchia', section: 'strumenti', card: 'forme' },
-  { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'strumenti', card: 'fuori' },
+  { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'scrittura', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
-  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'funzioni', card: 'spot' },
+  { label: $t("Risultato dei calcoli scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano frazioni potenze', section: 'funzioni', card: 'spot' },
+  { label: $t("Risultati in frazione o in numero"), keys: 'frazione decimali numero circa risultato esatto', section: 'funzioni', card: 'spot' },
   { label: $t("Proponi le tabelle"), keys: 'tabella righe colonne valori', section: 'funzioni', card: 'spot' },
   { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'funzioni', card: 'carattere' },
-  { label: $t("Note recenti nella pagina iniziale"), keys: 'recenti home inizio ultime', section: 'funzioni', card: 'piccole' },
-  { label: $t("Barra in basso sul telefono"), keys: 'navigazione barra sotto telefono', section: 'funzioni', card: 'piccole' },
+  { label: $t("Note recenti nella pagina iniziale"), keys: 'recenti home inizio ultime', section: 'aspetto', card: 'home' },
+  { label: $t("Barra in basso sul telefono"), keys: 'navigazione barra sotto telefono', section: 'aspetto', card: 'home' },
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'funzioni', card: 'piccole' },
   { label: $t("Suggerimenti al momento giusto"), keys: 'lo sapevi consigli aiuto', section: 'funzioni', card: 'piccole' },
   { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'funzioni', card: 'piccole' },
@@ -199,18 +201,19 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
                 {SECTIONS.map((x) => <NavRow key={x.id} icon={x.icon} label={x.label} hint={x.hint} onClick={() => sub(x.id)} />)}
               </nav>
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.02'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.03'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
         {section === 'aspetto' && <>
-          <ThemeCard /><LangCard /><SizeCard />
-          <Advanced ids={['leggibilita', 'luce', 'testo', 'alfabeti']} focus={focus}><ReadCard /><BlueLightCard /><TextCard /><AlphabetsCard /></Advanced>
+          {/* 1.9.03: size and readability together and in view; the home screen's look here (not in Funzioni). */}
+          <ThemeCard /><LangCard /><SizeCard /><ReadCard /><HomeLookCard />
+          <Advanced ids={['luce', 'testo', 'alfabeti']} focus={focus}><BlueLightCard /><TextCard /><AlphabetsCard /></Advanced>
         </>}
         {section === 'scrittura' && <>
-          {useful('dito') && <PenFingerCard />}<HandCard />{useful('spen') && <SPenCard />}{useful('gesti') && <GestureSection />}<QuickNoteCard />
+          {useful('dito') && <PenFingerCard />}<HandCard />{useful('spen') && <SPenCard />}{useful('gesti') && <GestureSection />}<QuickNoteCard /><OffSheetCard />
           <Advanced ids={['pannello', 'firma', 'provapenna']} focus={focus}><PanelCard /><SignatureCard /><Suspense fallback={null}><PenTest /></Suspense></Advanced>
         </>}
-        {section === 'strumenti' && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /><OffSheetCard /></>}
+        {section === 'strumenti' && <><div className="set-card" id="set-toolbar"><ToolbarSettings /></div><LassoCard /><ShapeHelpCard /></>}
         {section === 'funzioni' && <FunctionsSection open={sub} />}
         {section === 'trascrizione' && <TranscribeSettings />}
         {section === 'orario' && <TimetableSettings />}
@@ -265,12 +268,19 @@ function Toggle({ title, hint, get, set }: { title: string; hint?: string; get: 
   );
 }
 
+function HomeLookCard() {
+  return (
+    <Card id="home" title={$t("Schermata iniziale")}>
+      <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
+      <Toggle title={$t("Barra in basso sul telefono")} hint={$t("Note, Preferite, Cestino e Impostazioni sempre a portata di pollice")} get={getBottomNavOn} set={setBottomNavOn} />
+    </Card>
+  );
+}
+
 function SmallFeaturesCard() {
   const a = useAccess();
   return (
-    <Card id="piccole" title={$t("Pagina iniziale e aiuti")}>
-      <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
-      <Toggle title={$t("Barra in basso sul telefono")} hint={$t("Note, Preferite, Cestino e Impostazioni sempre a portata di pollice")} get={getBottomNavOn} set={setBottomNavOn} />
+    <Card id="piccole" title={$t("Aiuti e novità")}>
       <Toggle title={$t("Frase del giorno")} hint={$t("Una frase sullo studio, la prima volta che apri l’app ogni giorno")} get={getQuoteOn} set={setQuoteOn} />
       <label className="opt">
         <span className="opt-l"><span>{$t("Suggerimenti al momento giusto")}</span><small>{$t("La prima volta che usi qualcosa, un breve “Lo sapevi?”")}</small></span>
@@ -282,10 +292,13 @@ function SmallFeaturesCard() {
 }
 
 function CalcCard() {
+  const [form, setForm] = useState(getResultForm());
   return (
     <Card id="spot" title={$t("Calcoli e tabelle")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo: per questo servono la lettura della scrittura o Gemma.")}>
       <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
-      <Toggle title={$t("Risultato dei calcoli semplici scritto da solo")} hint={$t("Un’operazione tra due numeri seguita da “=” (es. 12 × 4 =): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
+      <Toggle title={$t("Risultato dei calcoli scritto da solo")} hint={$t("Un calcolo con soli numeri seguito da “=” (12 × 4 =, 3 · 3 =, 2³ =, una frazione come 3 sopra 6): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
+      <p className="small">{$t("Risultati che non sono numeri esatti (come 1/3)")}</p>
+      <Seg full value={form} options={[{ id: 'auto', label: $t("In frazione") }, { id: 'number', label: $t("In numero (4 decimali)") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
       <Toggle title={$t("Proponi le tabelle")} hint={$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")} get={getTableSpot} set={setTableSpot} />
     </Card>
   );
@@ -557,7 +570,7 @@ function AlphabetsCard() {
   const mb = (b: number) => (b > 1e6 ? $t("{0} MB", [(b / 1e6).toFixed(1)]) : $t("{0} KB", [Math.max(1, Math.round(b / 1e3))]));
   return (
     <Card id="alfabeti" title={$t("Alfabeti per gli e-book")} hint={$t("L’app contiene solo l’alfabeto latino. Quando apri un libro in un’altra scrittura, scarica soltanto i caratteri che servono a quel libro e li tiene qui. Arabo, ebraico, hindi, thai e scritture simili usano i caratteri già presenti nel dispositivo.")}>
-      <More label={$t("Alfabeti scaricati: {0}", [Object.keys(have).length ? Object.keys(have).length : 'nessuno'])}>
+      <More label={$t("Alfabeti scaricati: {0}", [Object.keys(have).length ? Object.keys(have).length : $t("nessuno")])}>
         {packs.map((p) => (
           <Opt key={p.id} label={p.label.split(' (')[0]} hint={have[p.id] ? $t("Sul dispositivo: {0}", [mb(have[p.id])]) : $t("Completo: circa {0}", [p.approxMB < 1 ? Math.round(p.approxMB * 1000) + $t(" KB") : p.approxMB + $t(" MB")])}>
             {have[p.id]
@@ -937,7 +950,7 @@ function GestureSection() {
     </label>
   );
   return (
-    <Card id="gesti" title={$t("Tocchi sulle pagine a mano")} hint={$t("Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.")}>
+    <Card id="gesti" title={$t("Gesti con le dita")} hint={$t("Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.")}>
       {row('two', $t("Tocco con due dita"))}
       {row('three', $t("Tocco con tre dita"))}
       {row('double', $t("Doppio tocco con un dito"))}

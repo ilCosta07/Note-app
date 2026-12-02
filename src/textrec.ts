@@ -77,6 +77,20 @@ export async function recognizeMath(strokes: Stroke[], lang = hwLang()): Promise
 }
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
 export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean }> {
+  // Fractions written as on paper, the raised dot for "times" and small raised exponents are found by their shape
+  // first, and each piece is read on its own (Google's reader sees them as separate lines or as a decimal point).
+  const lay = (hwMock || getHwEngine() === 'mlkit') ? mathLayout(strokes) : null;
+  if (lay) {
+    const raw = (await Promise.all(lay.map(async (p) => {
+      if (p.k === 'dot') return '*';
+      if (p.k === 'frac') return `(${await readPart(p.num, lang)})/(${await readPart(p.den, lang)})`;
+      if (p.k === 'sup') { const e = await readPart(p.s, lang); return /^[-−]?[\w.,()]+$/.test(e) ? `^(${e})` : e; }
+      return readPart(p.s, lang);
+    }))).join('');
+    const equals = /=\s*\??\s*$/.test(raw);
+    const text = mathText(raw).replace(/\((-?[\w.]+)\)/g, '$1');
+    if (validMath(text)) return { text, equals };
+  }
   const ls = await recognizeLines(strokes, lang);
   let equals = false;
   const pick = (cands: string[]) => {
@@ -87,6 +101,95 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   };
   const text = ls.map(pick).filter(Boolean).join('; ');
   return { text, equals };
+}
+
+/** One piece of a calculation, read as a single line: the first reading made only of maths signs. */
+async function readPart(strokes: Stroke[], lang: string): Promise<string> {
+  if (!strokes.length) return '';
+  const ls = await recognizeLines(strokes, lang);
+  return ls.map((c) => c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³]+$/i.test(x)) ?? c[0] ?? '').join('').replace(/\s+/g, '');
+}
+
+type LayPart = { k: 'run' | 'sup'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
+/** The shape of a written calculation: fraction bars (with what is above and below), dots at mid height
+ *  (times) and small raised writing (exponents), in order from left to right. Null when there is none. */
+export function mathLayout(strokes: Stroke[]): LayPart[] | null {
+  const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
+  if (ink.length < 2 || ink.length > 80) return null;
+  // The points themselves (strokeBox adds the pen's width: a dot would look as big as a letter).
+  const rawBox = (s: Stroke) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (let i = 0; i < s.pts.length; i += 3) { const x = s.pts[i], y = s.pts[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0, y0, x1, y1]; };
+  const box = new Map(ink.map((s) => [s, rawBox(s)]));
+  const B = (s: Stroke) => box.get(s)!;
+  const hs = ink.map((s) => B(s)[3] - B(s)[1]).sort((a, b) => a - b);
+  const maxH = hs[hs.length - 1];
+  const tall = hs.filter((h) => h >= maxH * 0.3);
+  const ch = Math.max(6, tall[tall.length >> 1] ?? maxH);
+  const used = new Set<Stroke>();
+  const parts: { x: number; p: LayPart }[] = [];
+  // Fraction bars: a long flat stroke with writing just above it and just below it.
+  const flat = ink.filter((s) => { const b = B(s), w = b[2] - b[0], h = b[3] - b[1]; return w >= Math.max(10, ch * 0.5) && h <= w * 0.2; })
+    .sort((a, b) => (B(b)[2] - B(b)[0]) - (B(a)[2] - B(a)[0]));
+  for (const bar of flat) {
+    if (used.has(bar)) continue;
+    const b = B(bar), w = b[2] - b[0], cy = (b[1] + b[3]) / 2;
+    const over = (s: Stroke) => { const q = B(s), cx = (q[0] + q[2]) / 2; return cx > b[0] - w * 0.1 && cx < b[2] + w * 0.1; };
+    const num = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[3] <= cy + ch * 0.15 && B(s)[3] > cy - ch * 1.2);
+    const den = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[1] >= cy - ch * 0.15 && B(s)[1] < cy + ch * 1.2);
+    if (!num.length || !den.length) continue;
+    // Grow each side with what touches it (a tall numerator 12 + 1, a two-storey exponent…).
+    const grow = (set: Stroke[], up: boolean) => {
+      let more = true;
+      while (more) {
+        more = false;
+        const x0 = Math.min(...set.map((s) => B(s)[0])), x1 = Math.max(...set.map((s) => B(s)[2]));
+        for (const s of ink) {
+          if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s)) continue;
+          const q = B(s);
+          if (q[2] < x0 - 2 || q[0] > x1 + 2) continue;
+          if (up ? q[3] <= cy + ch * 0.15 && q[3] > cy - ch * 2 : q[1] >= cy - ch * 0.15 && q[1] < cy + ch * 2) { set.push(s); more = true; }
+        }
+      }
+    };
+    grow(num, true); grow(den, false);
+    [bar, ...num, ...den].forEach((s) => used.add(s));
+    parts.push({ x: b[0], p: { k: 'frac', num, den } });
+  }
+  const rest = ink.filter((s) => !used.has(s));
+  // The line the rest is written on: its baseline and middle (a fraction alone: the bar's height).
+  const big = rest.filter((s) => B(s)[3] - B(s)[1] >= ch * 0.5);
+  const med = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1];
+  const fr = parts[0]?.p.k === 'frac' ? flat.find((s) => used.has(s)) : undefined;
+  const base = big.length ? med(big.map((s) => B(s)[3])) : fr ? (B(fr)[1] + B(fr)[3]) / 2 + ch * 0.5 : NaN;
+  const top = big.length ? med(big.map((s) => B(s)[1])) : base - ch;
+  const mid = (base + top) / 2, lh = Math.max(6, base - top);
+  const special = new Map<Stroke, 'dot' | 'sup'>();
+  if (Number.isFinite(mid)) for (const s of rest) {
+    const q = B(s), w = q[2] - q[0], h = q[3] - q[1], cy = (q[1] + q[3]) / 2;
+    // A dot at mid height (a decimal point sits on the line).
+    const tiny = (o: Stroke) => { const r = B(o); return Math.max(r[2] - r[0], r[3] - r[1]) <= Math.max(4, lh * 0.22); };
+    // Two dots one above the other are ":" or "÷" (division), not two times signs.
+    const paired = rest.some((o) => o !== s && tiny(o) && Math.abs((B(o)[0] + B(o)[2]) / 2 - (q[0] + q[2]) / 2) < lh * 0.3);
+    if (tiny(s) && !paired && Math.abs(cy - mid) < lh * 0.28 && cy < base - lh * 0.22) { special.set(s, 'dot'); continue; }
+    // Small writing whose bottom stays in the upper half, right after something written on the line.
+    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 0.8 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
+  }
+  if (!parts.length && !special.size) return null;
+  // A raised stroke touching another raised one belongs to the same exponent; runs in between are normal writing.
+  const order = rest.slice().sort((a, b) => B(a)[0] - B(b)[0]);
+  let cur: LayPart | null = null, lastX = -Infinity;
+  const fracX = parts.map((x) => x.x);
+  for (const s of order) {
+    const k = special.get(s) ?? 'run';
+    if (fracX.some((fx) => fx > lastX && fx <= B(s)[0])) cur = null;
+    lastX = B(s)[0];
+    if (k === 'dot') { parts.push({ x: B(s)[0], p: { k: 'dot' } }); cur = null; continue; }
+    if (cur && cur.k === k) { cur.s.push(s); continue; }
+    cur = { k, s: [s] };
+    parts.push({ x: B(s)[0], p: cur });
+  }
+  // A fraction sits between the pieces on its left and on its right: runs are cut where a fraction starts.
+  parts.sort((a, b) => a.x - b.x);
+  return parts.map((x) => x.p);
 }
 
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */

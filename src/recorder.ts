@@ -97,7 +97,7 @@ async function begin(noteId: string) {
   const { getVoiceFilter, liveVoiceFilter } = await import('./voicefilter');
   filtered = getVoiceFilter() ? liveVoiceFilter(stream) : null;
   media = new MediaRecorder(filtered?.stream ?? stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
-  chunks = [];
+  chunks = []; draftSaved = 0;
   media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   // A piece every few seconds: if the app is closed in the middle, what was recorded is not lost (see saveDraft).
   media.start(4000);
@@ -194,34 +194,53 @@ onNotifyAction((a) => { if (a === 'pause') pauseRecording(); else if (a === 'res
 
 // ---- safety copy while recording (the app may be closed, the battery may run out) ----
 let draftTimer = 0;
+let draftSaved = 0;
+let draftBusy = false;
 const DRAFT = 'recDraft';
+type Draft = { id: string; note: string; pieces?: string[]; file?: string; mime: string; start: number; dur: number };
+const readDraft = (): Draft | null => { try { return JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch { return null; } };
+const draftFiles = (d: Draft | null) => (d ? [...(d.pieces ?? []), ...(d.file ? [d.file] : [])] : []);
+// Only what was recorded since the last copy is saved (1.9.03): before, the whole recording was written again
+// every 20 seconds (tens of MB after an hour of lesson, slow and heavy on the tablet).
 async function saveDraft() {
-  if (rec.state === 'idle' || !chunks.length) return;
+  if (rec.state === 'idle' || draftBusy || chunks.length <= draftSaved) return;
+  draftBusy = true;
   try {
     const { addFile } = await import('./files');
-    const blob = new Blob(chunks, { type: mime || 'audio/webm' });
+    const upto = chunks.length;
+    const blob = new Blob(chunks.slice(draftSaved), { type: mime || 'audio/webm' });
     const file = await addFile(blob, blob.type);
-    if ((rec.state as string) === 'idle') return;
-    // Only the newest safety copy is kept: each one holds the whole recording so far.
-    const prev = draftFile();
-    localStorage.setItem(DRAFT, JSON.stringify({ id: rec.id, note: rec.noteId, file, mime: blob.type, start: Date.now() - recElapsed(), dur: Math.round(recElapsed()) }));
-    if (prev && prev !== file) { const { db } = await import('./db'); await db.files.delete(prev); }
-  } catch { /* best effort */ }
+    if ((rec.state as string) === 'idle') { const { db } = await import('./db'); await db.files.delete(file); return; }
+    const prev = readDraft();
+    const pieces = prev && prev.id === rec.id ? [...(prev.pieces ?? []), file] : [file];
+    if (prev && prev.id !== rec.id) { const old = draftFiles(prev).filter((f) => f !== file); if (old.length) { const { db } = await import('./db'); await db.files.bulkDelete(old); } }
+    localStorage.setItem(DRAFT, JSON.stringify({ id: rec.id, note: rec.noteId, pieces, mime: blob.type, start: Date.now() - recElapsed(), dur: Math.round(recElapsed()) }));
+    draftSaved = upto;
+  } catch { /* best effort */ } finally { draftBusy = false; }
 }
-function draftFile(): string | undefined {
-  try { return (JSON.parse(localStorage.getItem(DRAFT) || 'null') as { file?: string } | null)?.file; } catch { return undefined; }
-}
-/** Deletes the audio of the current safety copy (not `keep`, the file that is used now). */
+/** Deletes the audio of the safety copy (not `keep`, the file that is used now). */
 async function dropDraftFile(keep?: string) {
-  const f = draftFile();
-  if (!f || f === keep) return;
-  try { const { db } = await import('./db'); await db.files.delete(f); } catch { /* ignore */ }
+  const fs = draftFiles(readDraft()).filter((f) => f !== keep);
+  if (!fs.length) return;
+  try { const { db } = await import('./db'); await db.files.bulkDelete(fs); } catch { /* ignore */ }
 }
-function clearDraft() { try { localStorage.removeItem(DRAFT); } catch { /* ignore */ } }
-/** A recording interrupted by the app closing, to be added back to its note. */
-export function takeDraft(): (Recording & { note: string }) | null {
-  try { const d = JSON.parse(localStorage.getItem(DRAFT) || 'null'); if (d && rec.state === 'idle') { clearDraft(); return d; } } catch { /* ignore */ }
-  return null;
+function clearDraft() { draftSaved = 0; try { localStorage.removeItem(DRAFT); } catch { /* ignore */ } }
+/** A recording interrupted by the app closing, to be added back to its note (its pieces joined in one file). */
+export async function takeDraft(): Promise<(Recording & { note: string }) | null> {
+  const d = readDraft();
+  if (!d || rec.state !== 'idle') return null;
+  clearDraft();
+  try {
+    if (d.pieces?.length) {
+      const { addFile, getFile } = await import('./files');
+      const parts = (await Promise.all(d.pieces.map((f) => getFile(f)))).filter(Boolean) as Blob[];
+      if (!parts.length) return null;
+      const file = parts.length === 1 ? d.pieces[0] : await addFile(new Blob(parts, { type: d.mime }), d.mime);
+      if (parts.length > 1) { const { db } = await import('./db'); await db.files.bulkDelete(d.pieces); }
+      return { id: d.id, note: d.note, file, mime: d.mime, start: d.start, dur: d.dur };
+    }
+    return d.file ? { id: d.id, note: d.note, file: d.file, mime: d.mime, start: d.start, dur: d.dur } : null;
+  } catch { localStorage.setItem(DRAFT, JSON.stringify(d)); return null; }
 }
 
 // ---- playback: the clock the pages follow ----
