@@ -704,6 +704,8 @@ export async function addCardsTo(pairs: { front: string; back: string }[], src: 
   const now = Date.now();
   b.cards = [...b.cards, ...pairs.map((p, k) => ({ id: uid(), kind: 'basic' as const, front: p.front, back: p.back, src, created: now + k }))];
   await saveNote(n);
+  // The deck may be open in the other half of the screen: it shows the new cards (and does not overwrite them).
+  dispatchEvent(new CustomEvent('note-updated', { detail: n.id }));
   toast($t("{0} carte aggiunte a “{1}”", [pairs.length, n.title || $t("Mazzo")]));
 }
 

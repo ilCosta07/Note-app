@@ -639,35 +639,36 @@ function SignatureCard() {
 
 function FileBackup() {
   const [msg, setMsg] = useState('');
+  const [withFiles, setWithFiles] = useState(true);
   const exportAll = async () => {
-    // Notes of the secure folder never go into backup files.
-    const notes = (await db.notes.toArray()).filter((n) => !n.secure);
-    const blob = new Blob([JSON.stringify({ app: 'note-app', version: 1, notes }, null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `note-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    setMsg($t("Preparo il file…"));
+    try {
+      // Notes of the secure folder never go into backup files.
+      const { exportBackupFile } = await import('../backup');
+      const { blob, name } = await exportBackupFile(withFiles);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setMsg('');
+    } catch (e) { setMsg($t("Errore: ") + (e instanceof Error ? e.message : String(e))); }
   };
   const importAll = async (f: File) => {
     try {
-      const data = JSON.parse(await f.text());
-      const notes: Note[] = data.notes;
-      if (!Array.isArray(notes)) throw new Error();
-      // Keep whichever copy of a note is newer.
-      const existing = new Map((await db.notes.toArray()).map((n) => [n.id, n]));
-      const toPut = notes.filter((n) => !existing.has(n.id) || existing.get(n.id)!.updatedAt < n.updatedAt).map((n) => ({ ...n, dirty: 1 as const }));
-      await db.notes.bulkPut(toPut);
-      setMsg($t("Importate {0} note.", [toPut.length]));
+      const { importBackupFile } = await import('../backup');
+      const r = await importBackupFile(f);
+      setMsg(r.files ? $t("Importate {0} note e {1} file (audio, PDF, immagini).", [r.notes, r.files]) : $t("Importate {0} note.", [r.notes]));
     } catch {
       setMsg($t("File non valido."));
     }
   };
   return (
-    <Card id="file" title={$t("Tutte le note in un file")} hint={$t("Per conservarle a parte o spostarle. Le note della cartella sicura non vengono incluse.")}>
+    <Card id="file" title={$t("Tutte le note in un file")} hint={$t("Per conservarle a parte o spostarle, con cartelle e tag. Le note della cartella sicura non vengono incluse.")}>
+      <label className="row"><input type="checkbox" checked={withFiles} onChange={(e) => setWithFiles(e.target.checked)} /> {$t("Con registrazioni, PDF e immagini (file .zip più grande)")}</label>
       <div className="row">
         <button className="btn" onClick={exportAll}>{$t("Esporta")}</button>
-        <label className="btn">{$t("Importa")}<input type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importAll(e.target.files[0])} /></label>
+        <label className="btn">{$t("Importa")}<input type="file" accept="application/json,application/zip,.json,.zip" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importAll(f); }} /></label>
       </div>
       {msg && <p className="set-msg">{msg}</p>}
     </Card>

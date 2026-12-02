@@ -35,6 +35,7 @@ export interface GenItem {
 export const DEFAULT_GEN: GenOptions = { count: 10, format: 'mix', level: 'media', focus: '', examples: '' };
 
 const PART = 2600;
+const PER_CALL = 6;
 /** The material in parts of about PART characters, cut between paragraphs or sentences. */
 export function splitMaterial(text: string): string[] {
   const paras = text.split(/\n{2,}|\n(?=[-•*\d])/).map((p) => p.trim()).filter(Boolean);
@@ -43,7 +44,15 @@ export function splitMaterial(text: string): string[] {
   for (const p of paras) {
     if (p.length > PART) {
       // A very long paragraph: by sentences.
-      for (const s of p.split(/(?<=[.!?;])\s+/)) { if (cur.length + s.length > PART && cur) { out.push(cur); cur = ''; } cur += (cur ? ' ' : '') + s; }
+      // (A "sentence" still too long, e.g. a transcription without full stops: by words.)
+      const sentences = p.split(/(?<=[.!?;])\s+/).flatMap((s) => {
+        if (s.length <= PART) return [s];
+        const bits: string[] = []; let b = '';
+        for (const w of s.split(/\s+/)) { if (b.length + w.length + 1 > PART && b) { bits.push(b); b = ''; } b += (b ? ' ' : '') + w; }
+        if (b) bits.push(b);
+        return bits;
+      });
+      for (const s of sentences) { if (cur.length + s.length > PART && cur) { out.push(cur); cur = ''; } cur += (cur ? ' ' : '') + s; }
       continue;
     }
     if (cur.length + p.length > PART && cur) { out.push(cur); cur = ''; }
@@ -110,16 +119,32 @@ function prompt(part: string, n: number, o: GenOptions, kinds: Exclude<GenFormat
     made.length ? `NON ripetere né riformulare queste domande già fatte:\n${made.slice(-14).map((q) => '- ' + q).join('\n')}` : '',
     avoid ? `Questa domanda non è piaciuta, scrivine una diversa: ${avoid}` : '',
     // Examples: only how to ask (style, length, level), never what to ask about.
-    ex ? `Esempi di domande da imitare SOLO nello stile, nella lunghezza e nel livello (NON usarne gli argomenti, i dati o le parole: le domande devono riguardare solo il materiale sopra):\n<<<\n${ex.slice(0, 1500)}\n>>>` : '',
+    ex ? `Esempi di domande da imitare SOLO nello stile, nella lunghezza e nel livello (NON usarne gli argomenti, i dati o le parole: le domande devono riguardare solo il materiale sopra):\n<<<\n${ex.slice(0, 1000)}\n>>>` : '',
     'Rispondi solo con un array JSON: [{"tipo": "qa|mc|tf|cloze", "d": "domanda", "r": "risposta", "opzioni": ["…"] (solo mc), "giusta": 0 (indice, solo mc), "vero": true|false (solo tf)}]',
   ].filter(Boolean).join('\n\n');
 }
 
+/** The complete {…} objects of a JSON array, also when the answer was cut short before its end. */
+export function jsonObjects(t: string): unknown[] {
+  const start = t.indexOf('[');
+  if (start < 0) return [];
+  const end = t.lastIndexOf(']');
+  if (end > start) { try { const a = JSON.parse(t.slice(start, end + 1)); if (Array.isArray(a)) return a; } catch { /* below */ } }
+  const out: unknown[] = [];
+  let depth = 0, from = -1, inStr = false, esc = false;
+  for (let i = start + 1; i < t.length; i++) {
+    const c = t[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '{') { if (depth++ === 0) from = i; }
+    else if (c === '}' && depth > 0 && --depth === 0) { try { out.push(JSON.parse(t.slice(from, i + 1))); } catch { /* a broken one is skipped */ } }
+  }
+  return out;
+}
+
 function parseItems(t: string, part: number): GenItem[] {
-  const m = t.match(/\[[\s\S]*\]/);
-  if (!m) return [];
-  let arr: unknown[] = [];
-  try { arr = JSON.parse(m[0]); } catch { return []; }
+  const arr = jsonObjects(t);
+  if (!arr.length) return [];
   const out: GenItem[] = [];
   for (const x of arr as Record<string, unknown>[]) {
     if (!x || typeof x.d !== 'string' || !x.d.trim()) continue;
@@ -160,9 +185,18 @@ export class Series {
     }
     return kept;
   }
+  /** Few questions per call: the model's memory (4096 tokens) holds the part, the prompt and about 6 answers. */
   private async ask(part: number, n: number, avoid?: string): Promise<GenItem[]> {
+    const got: GenItem[] = [];
+    for (let left = n; left > 0; left -= PER_CALL) {
+      const batch = await this.askOnce(part, Math.min(PER_CALL, left), avoid);
+      got.push(...batch.filter((g) => ![...this.items, ...got].some((x) => likeness(x.q, g.q) > 0.6)));
+    }
+    return got;
+  }
+  private async askOnce(part: number, n: number, avoid?: string): Promise<GenItem[]> {
     const angle = ANGLES[(part + this.turn++) % ANGLES.length];
-    const out = await askGemma({ system: SYSTEM, prompt: prompt(this.parts[part], n, this.opts, this.kindsFor(part + this.turn), this.items.map((x) => x.q), angle, avoid), temperature: 0.55, maxTokens: 260 * n + 200 });
+    const out = await askGemma({ system: SYSTEM, prompt: prompt(this.parts[part], n, this.opts, this.kindsFor(part + this.turn), this.items.map((x) => x.q), angle, avoid), temperature: 0.55, maxTokens: 230 * n + 150 });
     return parseItems(out, part);
   }
 

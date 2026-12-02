@@ -181,7 +181,7 @@ export async function stopAndSave(): Promise<Recording | null> {
     if (n) {
       const o = await openNote(n);
       const first = o.blocks.find((b) => b.type === 'ink');
-      if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); }
+      if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); dispatchEvent(new CustomEvent('note-updated', { detail: o.id })); }
     }
   }
   } catch {
