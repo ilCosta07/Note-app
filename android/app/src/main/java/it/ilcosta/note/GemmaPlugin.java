@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -50,9 +52,19 @@ public class GemmaPlugin extends Plugin {
     static final String SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private Engine engine;
+    private volatile Engine engine;
     private String backendUsed = "";
-    private Conversation running;
+    private volatile Conversation running;
+    /** The model takes from 1 to 3 GB of memory while loaded: it is let go after 10 minutes without questions, or
+     *  1 minute after the app went to the background (Android would otherwise close the whole app sooner, and the
+     *  notes would start from scratch). It loads again by itself at the next question. */
+    static final long IDLE_MS = 10 * 60_000L, BACKGROUND_MS = 60_000L;
+    private final Handler idle = new Handler(Looper.getMainLooper());
+    private volatile boolean inBackground = false;
+    private final Runnable freeIdle = () -> worker.execute(() -> { if (running == null && engine != null) closeEngine(); });
+    private void freeLater() { idle.removeCallbacks(freeIdle); if (engine != null) idle.postDelayed(freeIdle, inBackground ? BACKGROUND_MS : IDLE_MS); }
+    @Override protected void handleOnStop() { super.handleOnStop(); inBackground = true; freeLater(); }
+    @Override protected void handleOnStart() { super.handleOnStart(); inBackground = false; freeLater(); }
     /** The engine was made with the picture reader (only needed for pictures: it is big and slow to load). */
     private boolean engineVision = false;
     /** The call waiting for the answer being written, what was written so far, and whether it was let go. */
@@ -271,6 +283,7 @@ public class GemmaPlugin extends Plugin {
                     endRunning(null); closeEngine();
                 }
                 ensureEngine(false);
+                freeLater();
                 JSObject r = new JSObject(); r.put("backend", backendUsed); call.resolve(r);
             }
             catch (Throwable t) { prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply(); call.reject(String.valueOf(t.getMessage())); }
@@ -301,6 +314,7 @@ public class GemmaPlugin extends Plugin {
                 // An answer stopped earlier and never closed by the engine would make this one fail or wait
                 // (one conversation at a time): it is let go first.
                 endRunning(null);
+                idle.removeCallbacks(freeIdle);
                 if (engine == null || (vision && !engineVision)) stage(id, "loading");
                 ensureEngine(vision);
                 SamplerConfig sampler = new SamplerConfig(temperature <= 0.01 ? 1 : 40, 0.95, Math.max(0.0, temperature), 7);
@@ -347,6 +361,7 @@ public class GemmaPlugin extends Plugin {
                 prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply();
                 call.reject(String.valueOf(t.getMessage()));
                 call.setKeepAlive(false);
+                freeLater();
             }
         });
     }
@@ -375,6 +390,7 @@ public class GemmaPlugin extends Plugin {
     private void finish(Conversation conv) {
         try { conv.close(); } catch (Exception ignored) { }
         if (running == conv) running = null;
+        freeLater();
     }
 
     @PluginMethod

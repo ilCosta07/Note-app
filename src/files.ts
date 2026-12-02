@@ -39,7 +39,7 @@ export async function addFile(blob: Blob, type: string) {
 }
 
 // ---- remote storage (used by sync.ts) ----
-type Supa = typeof import('./sync').supabase;
+type Supa = import('@supabase/supabase-js').SupabaseClient;
 
 export async function uploadPending(supabase: Supa, uid: string) {
   const pending = await db.files.where('uploaded').equals(0).toArray();
@@ -82,12 +82,43 @@ export async function getFile(hash: string): Promise<Blob | null> {
 
 // ---- PDF documents ----
 const docs = new Map<string, Promise<PdfjsT.PDFDocumentProxy | null>>();
+// An open PDF holds the whole file and what pdf.js made from it (fonts, pictures), often tens of megabytes, and
+// before it stayed open until the app was closed: also the PDFs only drawn once for the previews of the home.
+// Now a PDF nobody has used for two minutes is closed (it opens again by itself, in a moment, when needed).
+const PDF_IDLE = 120_000;
+const lastUse = new Map<string, number>();
+const busy = new Map<string, number>();
+let sweepTimer = 0;
+const touch = (hash: string) => {
+  lastUse.set(hash, Date.now());
+  if (!sweepTimer) sweepTimer = window.setTimeout(sweepPdfs, PDF_IDLE / 2);
+};
+const hold = (hash: string, d: number) => { busy.set(hash, (busy.get(hash) ?? 0) + d); touch(hash); };
+function sweepPdfs() {
+  sweepTimer = 0;
+  const now = Date.now();
+  for (const [hash, p] of [...docs]) {
+    if ((busy.get(hash) ?? 0) > 0 || now - (lastUse.get(hash) ?? 0) < PDF_IDLE) continue;
+    docs.delete(hash); lastUse.delete(hash); busy.delete(hash);
+    void p.then((d) => d?.destroy()).catch(() => {});
+  }
+  if (docs.size) sweepTimer = window.setTimeout(sweepPdfs, PDF_IDLE / 2);
+}
 export function getPdf(hash: string) {
+  touch(hash);
   let p = docs.get(hash);
   if (!p) {
-    p = getFile(hash).then(async (b) => (b ? (await loadPdfjs()).getDocument(pdfOpts(new Uint8Array(await b.arrayBuffer()))).promise : null)).catch(() => null);
+    hold(hash, 1);
+    p = getFile(hash).then(async (b) => {
+      if (!b) return null;
+      const d = await (await loadPdfjs()).getDocument(pdfOpts(new Uint8Array(await b.arrayBuffer()))).promise;
+      // Reading its pages (text, previews, import) counts as using it.
+      const page = d.getPage.bind(d);
+      d.getPage = (n: number) => { touch(hash); return page(n); };
+      return d;
+    }).catch(() => null).finally(() => hold(hash, -1));
     docs.set(hash, p);
-    p.then((d) => { if (!d) docs.delete(hash); });
+    p.then((d) => { if (!d && docs.get(hash) === p) docs.delete(hash); });
   }
   return p;
 }
@@ -109,12 +140,15 @@ export async function pdfPageSizes(doc: PdfjsT.PDFDocumentProxy) {
  */
 /** Like renderPdfRegion, but waits until the picture is drawn (for one-off captures). */
 export async function renderPdfRegionNow(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number) {
-  const doc = await getPdf(hash);
-  if (!doc) return;
-  const page = await doc.getPage(pageNo);
-  const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
-  const ctx = canvas.getContext('2d')!;
-  await page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] }).promise;
+  hold(hash, 1);
+  try {
+    const doc = await getPdf(hash);
+    if (!doc) return;
+    const page = await doc.getPage(pageNo);
+    const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
+    const ctx = canvas.getContext('2d')!;
+    await page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] }).promise;
+  } finally { hold(hash, -1); }
 }
 
 /** Free what pdf.js keeps for a page (decoded images, drawing lists) once the page is off screen. */
@@ -128,6 +162,7 @@ export function releasePdfPage(hash: string, pageNo: number) {
 export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number, onDone?: () => void) {
   let task: { cancel: () => void; promise: Promise<void> } | null = null;
   let cancelled = false;
+  hold(hash, 1);
   (async () => {
     const doc = await getPdf(hash);
     if (!doc || cancelled) return;
@@ -141,6 +176,6 @@ export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvas
     ctx.fillRect(-x0 * dpr, -y0 * dpr, vp.width, vp.height); // white only where the PDF page is
     task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
     try { await task.promise; if (!cancelled) onDone?.(); } catch { /* cancelled */ }
-  })();
+  })().catch(() => {}).finally(() => hold(hash, -1));
   return () => { cancelled = true; task?.cancel(); };
 }

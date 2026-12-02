@@ -243,6 +243,24 @@ export async function sealNote(n: Note): Promise<Note> {
   const enc = await seal({ title: n.title, blocks: n.blocks, tags: n.tags });
   return { ...n, title: '', blocks: [], tags: [], enc };
 }
+/**
+ * A note read from the database keeps every point of the handwriting as a separate number object (about 20 bytes
+ * each): copied into a fresh list the same numbers take 8 bytes. Done once when a note is opened to be shown:
+ * a note full of writing then takes about 40% less memory. Same values, nothing is saved.
+ */
+export function compactInk<T extends Note | null | undefined>(n: T): T {
+  if (!n) return n;
+  const pack = (a: number[]) => { const out: number[] = []; for (let i = 0; i < a.length; i++) out.push(a[i]); return out; };
+  for (const b of n.blocks) {
+    if (b.type !== 'ink') continue;
+    const ib = b as InkBlock;
+    for (const st of [...(ib.pages ?? []).map((p) => p.strokes), ib.strokes ?? []]) {
+      for (const s of st) if (Array.isArray(s.pts)) s.pts = pack(s.pts);
+    }
+  }
+  return n;
+}
+
 /** Readable form of a stored note (needs the secure folder unlocked if it is encrypted). */
 export async function openNote(n: Note): Promise<Note> {
   if (!n.enc) return n;

@@ -357,7 +357,9 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
     }
   }
   if (doc.getPageCount() === 0) flow.line(' ');
-  return doc.save();
+  try { return await doc.save(); }
+  // The source PDFs were kept for the whole app session (often tens of megabytes each): let go after each export.
+  finally { sources.clear(); }
 }
 
 /** The infinite canvas is exported cut to what is written on it (plus a margin), not with its empty space. */

@@ -1,4 +1,4 @@
-import { createClient, type Session } from '@supabase/supabase-js';
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { db, type Note } from './db';
@@ -34,9 +34,30 @@ function applyPrefs(d: PrefsData, updatedAt: number) {
   markPrefsSynced(updatedAt);
 }
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
-});
+// The sync library is big (about a quarter of the code read at every start) and keeps timers running: it is loaded
+// only for someone who signed in (a saved session) or when they sign in, not by everyone at every start.
+let supabase: SupabaseClient;
+let loading: Promise<SupabaseClient> | null = null;
+function client(): Promise<SupabaseClient> {
+  return (loading ??= import('@supabase/supabase-js').then(({ createClient }) => {
+    supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    });
+    supabase.auth.onAuthStateChange((_e, s) => {
+      const changed = s?.user.id !== session?.user.id;
+      session = s;
+      setRemote(s ? { supabase, uid: s.user.id } : null);
+      if (!s) emit('off');
+      else if (changed) syncNow();
+    });
+    return supabase;
+  }).catch((e) => { loading = null; throw e; }));
+}
+/** A session saved by an earlier sign-in (the library keeps it as "sb-<project>-auth-token"). */
+function savedSession() {
+  try { for (let i = 0; i < localStorage.length; i++) if (/^sb-.+-auth-token$/.test(localStorage.key(i) ?? '')) return true; } catch { /* ignore */ }
+  return false;
+}
 
 export type SyncState = 'off' | 'syncing' | 'ok' | 'offline' | 'error';
 
@@ -153,32 +174,27 @@ export function scheduleSync() {
 }
 
 export function startSync() {
-  supabase.auth.getSession().then(({ data }) => {
-    session = data.session;
-    setRemote(session ? { supabase, uid: session.user.id } : null);
-    if (session) syncNow(); else emit('off');
-  });
-  supabase.auth.onAuthStateChange((_e, s) => {
-    const changed = s?.user.id !== session?.user.id;
-    session = s;
-    setRemote(s ? { supabase, uid: s.user.id } : null);
-    if (!s) emit('off');
-    else if (changed) syncNow();
-  });
+  if (savedSession()) {
+    void client().then((c) => c.auth.getSession()).then(({ data }) => {
+      session = data.session;
+      setRemote(session ? { supabase, uid: session.user.id } : null);
+      if (session) syncNow(); else emit('off');
+    }).catch(() => emit('off'));
+  } else emit('off');
   window.addEventListener('online', () => syncNow());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
   window.setInterval(() => { if (!document.hidden) syncNow(); }, 30_000);
 }
 
 export async function signIn(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await (await client()).auth.signInWithPassword({ email, password });
   if (error) throw error;
 }
 export async function signUp(email: string, password: string) {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+  const { data, error } = await (await client()).auth.signUp({ email, password });
   if (error) throw error;
   return !!data.session; // false = email confirmation required
 }
 export async function signOut() {
-  await supabase.auth.signOut();
+  await (await client()).auth.signOut();
 }

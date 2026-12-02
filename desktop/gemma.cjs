@@ -106,7 +106,12 @@ ipcMain.handle('gemma-remove', () => {
 
 const freePort = () => new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 
-function stopServer() { if (server) { try { server.proc.kill(); } catch { /* gone */ } server = null; } }
+function stopServer() { clearTimeout(idleTimer); if (server) { try { server.proc.kill(); } catch { /* gone */ } server = null; } }
+// The model takes about 3 GB of memory while the server runs: it is stopped after 10 minutes without questions
+// and starts again by itself at the next one.
+const IDLE_MS = 10 * 60_000;
+let idleTimer;
+function stopLater() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (!jobs.size) stopServer(); else stopLater(); }, IDLE_MS); }
 app.on('before-quit', stopServer);
 
 async function ensureServer() {
@@ -134,6 +139,7 @@ async function ensureServer() {
 
 /** { id, system, prompt, image?, temperature?, maxTokens? } → { text }; pieces arrive as 'token' events. */
 ipcMain.handle('gemma-generate', async (e, o) => {
+  clearTimeout(idleTimer);
   const s = await ensureServer();
   const ac = new AbortController();
   jobs.set(o.id, ac);
@@ -164,7 +170,7 @@ ipcMain.handle('gemma-generate', async (e, o) => {
   } catch (err) {
     if (ac.signal.aborted) throw new Error('cancelled');
     throw err;
-  } finally { jobs.delete(o.id); }
+  } finally { jobs.delete(o.id); stopLater(); }
 });
 
 ipcMain.handle('gemma-cancel', () => { for (const ac of jobs.values()) ac.abort(); jobs.clear(); });
