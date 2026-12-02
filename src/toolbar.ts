@@ -55,11 +55,14 @@ export const TOOLS = TOOL_GROUPS.flatMap((g) => g.tools);
 export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 
 /** A short bar to start with; everything else is one tap away in "Altro". */
-// On a phone the bar is narrow: the page list and links wait in "Altro" there.
-const phone = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) < 600;
-export const DEFAULT_BAR = phone
-  ? ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search']
-  : ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'];
+// 1.9.02: eight tools to start with (plus "Seleziona testo", which shows only in notes with a PDF); al volo, zoom, pages,
+// calculator, link and the tool search wait in "Altro", already divided in groups.
+export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
+/** The bars that were the default before 1.9.02: a saved bar equal to one of these was never customised. */
+const OLD_DEFAULTS = [
+  ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search'],
+  ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'],
+];
 
 interface BarPrefs { items: string[]; pos: BarPos }
 function load(): BarPrefs {
@@ -87,6 +90,14 @@ function load(): BarPrefs {
         items = [...items.slice(0, i), ...add, ...items.slice(i)];
         localStorage.setItem('bar17', '1');
         localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
+      // 1.9.02: a bar saved but never changed (only the position was) takes the new, shorter default.
+      if (!localStorage.getItem('bar1902')) {
+        if (OLD_DEFAULTS.some((d) => d.length === items.length && d.every((x, i) => x === items[i]))) {
+          items = DEFAULT_BAR;
+          localStorage.setItem('toolbarItems', JSON.stringify(items));
+        }
+        localStorage.setItem('bar1902', '1');
       }
     }
     pos = (localStorage.getItem('toolbarPos') as BarPos) || 'top';
