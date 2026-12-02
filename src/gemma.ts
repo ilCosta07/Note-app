@@ -68,7 +68,8 @@ export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';
 let warming: Promise<unknown> | null = null;
 export function warmGemma() {
   if (warming || mock() || desk || Capacitor.getPlatform() !== 'android') return;
-  warming = gemmaStatus().then((st) => (st?.state === 'ready' && !st.loaded ? android.load() : null)).catch(() => { warming = null; });
+  // Free again when done: the model is let go after a while without questions, and the next panel loads it again.
+  warming = gemmaStatus().then((st) => (st?.state === 'ready' && !st.loaded ? android.load() : null)).catch(() => {}).finally(() => { warming = null; });
 }
 
 let seq = 0;
