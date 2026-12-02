@@ -21,13 +21,13 @@ Guida e novità: la riga della guida sull'IA (`src/guide.ts`) e le novità della
 
 ## Ancora da fare (ordinate per guadagno e rischio)
 
-I punti 1, 2, 3 e 5 si fanno dopo l'unione della PR 7 (toccano `InkPage.tsx`, `ink.ts`, `App.tsx`). Il punto 4 resta fermo: scaricare il motore matematico sarebbe una modalità nuova, e Ia ha chiesto di non aggiungerne per ora.
+I punti 1-4 si fanno dopo l'unione della PR 7 (toccano `InkPage.tsx`, `ink.ts`, `App.tsx`). Il punto 5 resta fermo: scaricare il motore matematico sarebbe una modalità nuova, e Ia ha chiesto di non aggiungerne per ora.
 
 1. **Fogli disegnati intorno allo schermo** (`src/components/InkPage.tsx:76` `WHOLE_PAGE_PX = 9e6`, righe 285, 301, 336-339; guadagno alto sulla memoria con lo zoom, rischio medio). Una pagina intera può arrivare a 9 milioni di pixel (36 MB per foglio, più il PDF e la copia sfocata), tenuta finché è entro uno schermo sopra e due sotto. Misurati fino a 115 MB di fogli con zoom e scorrimento. Abbassare la soglia a ~4 milioni e il margine a mezzo schermo; va provato sul tablet per la fluidità. Da fare dopo l'unione della PR 7 (tocca `InkPage.tsx`).
 2. **Avvio**: caricare dopo, solo quando servono, Impostazioni (75 KB), guida (38 KB) ed editor a mano (InkToolbar + InkPage + Selection ~240 KB) (`src/App.tsx`); all'avvio si caricano anche Deck, study, AssistPanel, aiassist, importers (~100 KB) senza che servano. Guadagno medio (~30% di codice in meno all'avvio), rischio basso. Dopo la PR 7 (tocca `App.tsx`).
 3. **Pressioni dei tratti** in `Float32Array` (`src/ink.ts:485-506`): ~10% della memoria della nota, rischio basso. Dopo la PR 7 (tocca `ink.ts`).
-5. **Batteria, piccoli risvegli**: `src/timer.ts:69` controlla ogni secondo anche senza timer attivo; `useTimer` ridisegna ogni 0,5 s. Guadagno piccolo.
-4. **Dimensione dell'APK** (40 MB): il motore matematico (Pyodide + SymPy) pesa 12,3 MB compressi, un terzo dell'APK. Si potrebbe scaricare dall'app come i modelli, la prima volta che serve il calcolo simbolico (il calcolo esatto con soli numeri della 1.9.03 non ne ha bisogno). Rischio medio (offline fino al download). Il codice Java (`classes*.dex`, 5,6 MB) si ridurrebbe con R8 (`minifyEnabled true` in `android/app/build.gradle:56`), ma con regole da scrivere per Capacitor e LiteRT-LM e prove sul tablet.
+4. **Batteria, piccoli risvegli**: `src/timer.ts:69` controlla ogni secondo anche senza timer attivo; `useTimer` ridisegna ogni 0,5 s. Guadagno piccolo.
+5. **Dimensione dell'APK** (40 MB): il motore matematico (Pyodide + SymPy) pesa 12,3 MB compressi, un terzo dell'APK. Si potrebbe scaricare dall'app come i modelli, la prima volta che serve il calcolo simbolico (il calcolo esatto con soli numeri della 1.9.03 non ne ha bisogno). Rischio medio (offline fino al download). Il codice Java (`classes*.dex`, 5,6 MB) si ridurrebbe con R8 (`minifyEnabled true` in `android/app/build.gradle:56`), ma con regole da scrivere per Capacitor e LiteRT-LM e prove sul tablet.
 
 ## Da provare sul tablet (quando è libero)
 - Memoria con la nota pesante (prima 424 → 695 MB dopo zoom e scorrimento) e con 2.000 note (~340 MB).
