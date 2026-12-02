@@ -148,7 +148,7 @@ export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: T
               <tr key={r} className={r === 0 && block.header ? 'th' : ''}>
                 {row.map((cell, c) => (
                   <td key={c}>
-                    <textarea rows={1} value={cell} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
+                    <textarea rows={1} value={cell} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
                       onChange={(e) => { setCell(r, c, e.target.value); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} />
                   </td>
                 ))}

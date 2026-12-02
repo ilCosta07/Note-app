@@ -15,7 +15,7 @@ import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkB
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Network, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -68,6 +68,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [calc, setCalc] = useState(false);
   // "Cerca nella nota": from the menu or Ctrl+F (Cmd+F) in the note shown on the left / alone.
   const [find, setFind] = useState(false);
@@ -872,8 +873,14 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
         )}
-        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && (
-          <div className="add-row">
+        {/* One quiet "+ Aggiungi" under the note; the eight kinds of block appear only when asked for (1.9.03). */}
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && !addOpen && (
+          <div className="add-row closed">
+            <button className="text-btn add-more" onClick={() => setAddOpen(true)} aria-expanded={false}><Plus size={16} /> {$t("Aggiungi")}</button>
+          </div>
+        )}
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && addOpen && (
+          <div className="add-row" onClick={(e) => { if ((e.target as HTMLElement).closest('.text-btn')) setAddOpen(false); }}>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> {$t("Testo")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> {$t("Checklist")}</button>
             <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}><PenLine size={16} /> {$t("A mano")}</button>
@@ -917,6 +924,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   );
 }
 
+/** A text box as tall as its text (long checklist items wrap instead of being cut). */
+const grow = (el: HTMLTextAreaElement | null) => { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
 function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistBlock; onChange: (b: ChecklistBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const [focusId, setFocusId] = useState<string | null>(autoFocus ? block.items[0]?.id ?? null : null);
   const setItems = (items: ChecklistBlock['items']) => onChange({ ...block, items });
@@ -928,8 +937,8 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
         <div key={it.id} className={it.done ? 'check done' : 'check'}>
           <input type="checkbox" checked={it.done} aria-label={$t("Fatto")}
             onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-          <input className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
-            onChange={(e) => setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
+          <textarea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
+            onChange={(e) => { grow(e.target); setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value.replace(/\n/g, ' ') } : x))); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
@@ -944,7 +953,7 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
                 const idx = block.items.findIndex((x) => x.id === it.id);
                 const items = block.items.filter((x) => x.id !== it.id);
                 // The cursor goes to the item above (the keyboard stays open on a phone).
-                if (items.length) { const to = items[Math.max(0, idx - 1)]; setItems(items); requestAnimationFrame(() => { const el = document.querySelector<HTMLInputElement>(`input.check-text[data-id="${to.id}"]`); el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); }); } else onRemove();
+                if (items.length) { const to = items[Math.max(0, idx - 1)]; setItems(items); requestAnimationFrame(() => { const el = document.querySelector<HTMLTextAreaElement>(`.check-text[data-id="${to.id}"]`); el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); }); } else onRemove();
               }
             }} />
           <button className="icon small" aria-label={$t("Rimuovi")} onClick={() => {

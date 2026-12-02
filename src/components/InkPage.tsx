@@ -1282,6 +1282,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
 
   /** The loop being drawn: the area it will select shows as soon as it encloses something (closed or not). */
   const lassoWasClosed = useRef(false);
+  const lassoColor = useRef('');
   const drawLasso = (poly: Pt[]) => {
     if (!region.current || !live.current) return;
     const ctx = place(live.current, region.current);
@@ -1290,14 +1291,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (closed && !lassoWasClosed.current) haptic();
     lassoWasClosed.current = closed;
     // Its dashed line must not stay set on the live canvas (the pen would then write dashed until lifted).
+    // 1.9.03: a softer loop, less "mechanical": the theme's accent, longer dashes with round ends, and a line that
+    // curves through the points instead of joining them with straight bits.
+    if (poly.length < 3 || !lassoColor.current) lassoColor.current = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2b8a76';
     ctx.save();
-    ctx.strokeStyle = '#1f6feb'; ctx.lineWidth = 1.5 / sc; ctx.setLineDash([6 / sc, 4 / sc]);
-    ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    if (closed) { ctx.closePath(); ctx.fillStyle = 'rgba(31,111,235,0.10)'; ctx.fill(); }
+    ctx.strokeStyle = lassoColor.current; ctx.fillStyle = lassoColor.current;
+    ctx.lineWidth = 2.2 / sc; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash([10 / sc, 8 / sc]);
+    ctx.beginPath();
+    ctx.moveTo(poly[0][0], poly[0][1]);
+    for (let i = 1; i < poly.length - 1; i++) ctx.quadraticCurveTo(poly[i][0], poly[i][1], (poly[i][0] + poly[i + 1][0]) / 2, (poly[i][1] + poly[i + 1][1]) / 2);
+    if (poly.length > 1) ctx.lineTo(poly[poly.length - 1][0], poly[poly.length - 1][1]);
+    if (closed) { ctx.closePath(); ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; }
     ctx.stroke();
     if (!closed) {
       // Where to come back to (to select by area); without closing, what the line touches is selected.
-      ctx.setLineDash([]); ctx.fillStyle = 'rgba(31,111,235,0.25)';
+      ctx.setLineDash([]); ctx.globalAlpha = 0.28;
       ctx.beginPath(); ctx.arc(poly[0][0], poly[0][1], 7 / sc, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
