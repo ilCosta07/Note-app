@@ -49,7 +49,7 @@ const NEWS: Record<string, () => Item[]> = {
 function NEWS_19(): Item[] {
   return [
     { icon: <MessageCircleQuestion size={20} />, title: $t("Chiedi alle tue note"), text: $t("Fai una domanda: risponde l’intelligenza artificiale sul dispositivo usando i tuoi appunti, i PDF e le lezioni, e ti porta alla pagina o al minuto da cui viene la risposta."), go: ask },
-    { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con 👍 o 👎. Le domande coprono tutti gli appunti.") },
+    { icon: <GraduationCap size={20} />, title: $t("Quiz e flashcard su misura"), text: $t("Scegli quante domande, il formato, la difficoltà e l’argomento; aggiungi domande di esempio solo per quella serie; giudica ogni domanda con il pollice in su o in giù. Le domande coprono tutti gli appunti.") },
     { icon: <Sparkles size={20} />, title: $t("Riassumi, spiega, traduci"), text: $t("Seleziona con il lazo e tocca le scintille. Dal menu ⋮ della nota: riassunto della nota e quiz da tenere come flashcard.") },
     { icon: <AudioLines size={20} />, title: $t("Voce più chiara"), text: $t("Mentre registri il rumore di fondo viene attenuato; nel lettore lo stesso pulsante pulisce anche le registrazioni già fatte (l’originale resta). La trascrizione si corregge a mano e impara le tue parole."), go: settings('trascrizione') },
     { icon: <CalendarClock size={20} />, title: $t("Orario delle lezioni"), text: $t("All’ora della lezione la schermata iniziale ti propone gli appunti del giorno nella cartella giusta e il registratore."), go: settings('orario') },

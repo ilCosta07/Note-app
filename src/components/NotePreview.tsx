@@ -91,7 +91,7 @@ export default function NotePreview({ note }: { note: Note }) {
     const first = deck.cards[0];
     return (
       <div ref={ref} className="np np-deck">
-        <div className="npd-card"><span>{first ? first.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '[…]') || '✎' : ''}</span></div>
+        <div className="npd-card"><span>{first ? first.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '[…]') || $t("scritta a mano") : ''}</span></div>
         <div className="npd-info"><b>{deck.cards.length}</b> {$t("carte")}{due + fresh > 0 && <em>{$t("{0} da studiare", [due + Math.min(fresh, deck.newPerDay ?? 20)])}</em>}</div>
       </div>
     );

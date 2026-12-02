@@ -2,6 +2,8 @@
 // risposte successive, testo lungo, immagine) e Whisper (trascrizione di un WAV), con i tempi.
 // Uso (Windows, cartella Note-prove):  node\node.exe prove-ia.mjs [gemma] [whisper] [--wav voce.wav] [--scarica]
 // --scarica: scarica i modelli che mancano (Gemma circa 2,6 GB, Whisper small circa 0,5 GB) nell'app di prova.
+// --offline: spegne Wi-Fi e dati del tablet, prova Gemma, Whisper e il riconoscimento della scrittura senza rete,
+//   poi riaccende Wi-Fi e dati (anche se la prova si ferma a metà). I modelli devono essere già scaricati.
 // Si collega solo alla pagina dell'app di prova (it.ilcosta.note.prova), mai all'app vera.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,6 +12,7 @@ import { join } from 'node:path';
 const args = process.argv.slice(2);
 const PORT = 9222, PKG = 'it.ilcosta.note.prova', OUT = 'prove-out';
 const DOWNLOAD = args.includes('--scarica');
+const OFFLINE = args.includes('--offline');
 const WAV = args.includes('--wav') ? args[args.indexOf('--wav') + 1] : null;
 const only = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--wav');
 mkdirSync(OUT, { recursive: true });
@@ -67,6 +70,61 @@ async function ask(name, o) {
   log('Gemma', name, JSON.stringify({ ...r, testo: r.testo.slice(0, 80) }));
   R.gemma[name] = r; save();
   return r;
+}
+
+// ---------- senza rete ----------
+let netOff = false;
+function network(on) {
+  adb('shell', 'svc', 'wifi', on ? 'enable' : 'disable');
+  adb('shell', 'svc', 'data', on ? 'enable' : 'disable');
+  netOff = !on;
+}
+const online = () => !/ERR|100% packet loss|unreachable/i.test(adb('shell', 'ping', '-c', '1', '-W', '3', '8.8.8.8'));
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { if (netOff) network(true); process.exit(1); });
+process.on('exit', () => { if (netOff) network(true); });
+
+async function handwriting(name) {
+  const glyphs = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]] };
+  const strokes = []; let ox = 0, tt = 0;
+  for (const ch of '12+3') { for (const l of glyphs[ch]) { const a = []; for (const [gx, gy] of l) { a.push(ox + gx, gy, tt); tt += 30; } strokes.push(a); tt += 150; } ox += 34; }
+  const r = await js(`const t = performance.now(); try { const x = await Capacitor.Plugins.Handwriting.recognize({ strokes: ${JSON.stringify(strokes)}, lang: 'it', w: 140, h: 64 }); return { ms: Math.round(performance.now() - t), testo: x.text }; } catch (e) { return { ms: Math.round(performance.now() - t), errore: String(e.message || e) }; }`, 180000).catch((e) => ({ errore: e.message }));
+  log('Scrittura', name, JSON.stringify(r));
+  return r;
+}
+
+async function offline() {
+  R.offline = {};
+  network(false); await sleep(5000);
+  R.offline.reteSpenta = !online(); log('Rete spenta:', R.offline.reteSpenta); save();
+  if (!R.offline.reteSpenta) { R.offline.nota = 'la rete risulta ancora attiva: prova non valida'; }
+  R.offline.scrittura = await handwriting('senza rete'); save();
+  const st = await js(`return await Capacitor.Plugins.Gemma.status();`);
+  R.offline.gemmaStato = st.state;
+  if (st.state === 'ready') {
+    const SYS = 'Sei un aiuto per lo studio. Rispondi in italiano, in modo chiaro e breve.';
+    R.offline.gemmaBreve = await ask('offline-breve', { system: SYS, prompt: 'In una frase: che cos’è la fotosintesi?', temperature: 0.2, maxTokens: 120 });
+    R.offline.gemmaFlashcard = await ask('offline-flashcard', { system: SYS, prompt: 'Dagli appunti scrivi 6 flashcard (domanda e risposta breve) in JSON: [{"q":"","a":""}]. Solo il JSON.\n\n' + LEZIONE, temperature: 0.55, maxTokens: 230 * 6 + 150 });
+    R.offline.gemmaQuiz = await ask('offline-quiz', { system: SYS, prompt: 'Dagli appunti scrivi 6 domande a scelta multipla (4 opzioni, indica la giusta) in JSON: [{"q":"","a":["","","",""],"ok":0}]. Solo il JSON.\n\n' + LEZIONE, temperature: 0.55, maxTokens: 230 * 6 + 150 });
+    R.offline.gemmaRiassunto = await ask('offline-riassunto', { system: SYS, prompt: 'Riassumi questi appunti in 5 punti brevi.\n\n' + LEZIONE, temperature: 0.3, maxTokens: 900 });
+  }
+  if (WAV && existsSync(WAV)) {
+    const ready = (await js(`return await Capacitor.Plugins.Whisper.models();`)).models.filter((x) => x.state === 'ready').map((x) => x.id);
+    const model = ready.includes('base') ? 'base' : ready[0];
+    if (model) {
+      const wav = readFileSync(WAV);
+      await js(`await Capacitor.Plugins.Whisper.upload({ name: 'prova.wav', data: ${JSON.stringify(wav.toString('base64'))}, append: false }); return 1;`, 300000);
+      R.offline.whisper = await js(`
+        const W = Capacitor.Plugins.Whisper; const id = 'w' + Date.now(); const segs = []; const t0 = performance.now();
+        const h = await W.addListener('segments', (e) => { if (e.id === id) segs.push(...e.segs); });
+        let err; try { await W.transcribe({ id, name: 'prova.wav', model: ${JSON.stringify(model)}, lang: 'it', prompt: '' }); } catch (e) { err = String(e.message || e); }
+        h.remove();
+        return { modello: ${JSON.stringify(model)}, totaleMs: Math.round(performance.now() - t0), errore: err, testo: segs.map((s) => s.text).join(' ').slice(0, 300) };`, 1800000);
+      log('Whisper senza rete', JSON.stringify({ ...R.offline.whisper, testo: R.offline.whisper.testo.slice(0, 80) }));
+    }
+  }
+  save();
+  network(true); await sleep(8000);
+  R.offline.reteRiaccesa = online(); log('Rete riaccesa:', R.offline.reteRiaccesa); save();
 }
 
 async function gemma() {
@@ -136,6 +194,7 @@ async function whisper() {
 (async () => {
   await connect();
   R.device = adb('shell', 'getprop', 'ro.product.model');
+  if (OFFLINE) { try { await offline(); } catch (e) { R.offline = { ...(R.offline || {}), fermo: String(e.message) }; log('Senza rete fermo', e.message); } finally { if (netOff) network(true); } R.fine = new Date().toISOString(); save(); process.exit(0); }
   if (!only.length || only.includes('gemma')) { try { await gemma(); } catch (e) { R.gemma.fermo = String(e.message); log('Gemma fermo', e.message); } }
   if (!pid()) { R.crash = adb('logcat', '-d', '-b', 'crash').slice(-4000); log('APP CHIUSA'); await connect(); }
   if (!only.length || only.includes('whisper')) { try { await whisper(); } catch (e) { R.whisper.fermo = String(e.message); log('Whisper fermo', e.message); } }
