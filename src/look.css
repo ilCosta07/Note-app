@@ -107,3 +107,20 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
 .add-row .text-btn { background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 12px; box-shadow: 0 1px 2px var(--shadow); font-weight: 600; font-size: 0.86rem; }
 .add-row .text-btn svg { color: var(--accent-ink, var(--accent)); }
 .add-row .text-btn:hover { background: var(--accent-soft); }
+
+/* 1.9.03: strumenti del portapenne più grandi (disegno 30×75 invece di 24×60) */
+.pen-btn.art { width: 42px; height: 74px; }
+.pen-btn.art .pen-art { left: 6px; top: 14px; }
+.pen-btn.art.on .pen-art { top: 3px; }
+.pencase.vertical .pen-btn.art { width: 74px; height: 42px; }
+.pencase.vertical .pen-btn.art .pen-art { top: 6px; left: 14px; }
+.pencase.vertical .pen-btn.art.on .pen-art { top: 6px; left: 3px; }
+.pencase.tips-right .pen-btn.art .pen-art { left: auto; right: 14px; }
+.pencase.tips-right .pen-btn.art.on .pen-art { left: auto; right: 3px; }
+.pencase.tips-down .pen-btn.art .pen-art { top: auto; bottom: 14px; }
+.pencase.tips-down .pen-btn.art.on .pen-art { top: auto; bottom: 3px; }
+.pencase .pen-btn.art .icon-art svg { width: 26px; height: 26px; }
+@media (max-width: 600px) {
+  .pencase:not(.vertical) .pen-btn.art { width: 34px; height: 70px; }
+  .pencase:not(.vertical) .pen-btn.art .pen-art { left: 2px; }
+}
