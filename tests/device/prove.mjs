@@ -32,7 +32,8 @@ async function forward() {
   for (let i = 0; i < 30; i++) {
     const p = pid();
     const unix = adb('shell', 'cat', '/proc/net/unix');
-    const m = unix.match(new RegExp(`@(webview_devtools_remote_${p})\\b`)) || unix.match(/@(webview_devtools_remote_\d+)/);
+    // Only the socket of the test app's own process: never another app's page (the real Note keeps the notes).
+    const m = p ? unix.match(new RegExp(`@(webview_devtools_remote_${p})\\b`)) : null;
     if (p && m) { adb('forward', `tcp:${PORT}`, `localabstract:${m[1]}`); return; }
     await sleep(1000);
   }
@@ -57,7 +58,7 @@ const pending = new Map();
 const events = [];
 async function connect() {
   const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-  const t = list.find((x) => x.type === 'page' && !/devtools/.test(x.url)) || list[0];
+  const t = list.find((x) => x.type === 'page' && !/devtools/.test(x.url));
   if (!t) throw new Error('nessuna pagina');
   ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
