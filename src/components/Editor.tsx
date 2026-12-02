@@ -887,7 +887,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <button className="text-btn" onClick={async () => {
               if (linkClipboard && await confirmAsk($t("Inserire il collegamento a \"{0}\"?", [linkClipboard.label]))) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
               const u = await ask($t("Indirizzo del sito o del video (es. youtube.com/…)"));
-              if (!u) return;
+              if (!u?.trim()) return;
               const url = normalizeUrl(u);
               addBlock({ id: uid(), type: 'link', url, label: (await ask($t("Testo del collegamento"), isVideo(url) ? $t("Guarda il video") : url.replace(/^https?:\/\//, ''))) || url });
             }}><Link2 size={16} /> {$t("Link")}</button>

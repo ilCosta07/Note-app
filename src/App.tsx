@@ -113,11 +113,16 @@ export default function App() {
   };
   // A link was tapped: open its note beside the current one (or switch to it), then show the spot.
   useEffect(() => {
-    const f = (e: Event) => {
+    const f = async (e: Event) => {
       const t = (e as CustomEvent).detail as { note: string; page?: string };
+      const { db } = await import('./db');
+      const target = await db.notes.get(t.note).catch(() => undefined);
+      if (!target || target.deletedAt || (target as { purged?: boolean }).purged) { const { toast } = await import('./dialogs'); toast($t("La nota collegata non c'è più (è stata eliminata)")); return; }
       const cur = stackRef.current[stackRef.current.length - 1];
       addTab(t.note);
-      if (cur.name === 'edit' && cur.id !== t.note) setSideId(t.note);
+      // Side by side only where there is room for two notes; on a phone the linked note simply opens.
+      if (cur.name === 'edit' && cur.id !== t.note && innerWidth >= 700) setSideId(t.note);
+      else if (cur.name === 'edit' && cur.id !== t.note) go({ name: 'edit', id: t.note });
       else if (cur.name !== 'edit') go({ name: 'edit', id: t.note });
       setTimeout(() => dispatchEvent(new CustomEvent('goto', { detail: t })), 300);
     };

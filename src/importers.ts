@@ -1,5 +1,5 @@
 // Turning files and shared content into notes (used by the + menu, "Condividi → Note" and the widget).
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { newInkBlock, newNote, uid, type Note, type NoteKind } from './db';
 import { normalizeUrl } from './links';
 import { $t } from './i18n';
@@ -42,7 +42,7 @@ export function textNote(text: string, subject?: string): Note {
 }
 
 // ---- Android: shared to the app / widget buttons ----
-const ShareIn = registerPlugin<{ take(): Promise<{ data?: { action?: string; id?: string; text?: string; subject?: string; path?: string; mime?: string; name?: string } }> }>('ShareIn');
+import { ShareIn } from './sharein';
 
 /** What a widget button asks for besides a new note: open a note, record at once, study, or just the app. */
 export type WidgetAsk = { open: string } | { record: true } | { study: true } | { home: true };

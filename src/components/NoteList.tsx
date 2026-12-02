@@ -168,7 +168,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         done++;
       } catch (e) {
         console.error('import', e instanceof Error ? e.stack : e);
-        if (!many) { setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e))); return; }
+        if (!many) { setBusy($t("Impossibile importare «{0}»: il file è danneggiato o in un formato che l'app non sa leggere.", [file.name])); return; }
         failed.push(file.name);
       }
     }

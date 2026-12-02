@@ -8,6 +8,7 @@ import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
 import { Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
+import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
 import { getOrgs, pathOf, subtree } from '../orgs';
 import { ASK_STYLES, assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type AskStyle, type Assist, type Source } from '../aiassist';
@@ -29,6 +30,8 @@ export default function AssistPanel() {
   const [sources, setSources] = useState<Source[]>([]);
   const [cards, setCards] = useState<{ front: string; back: string }[]>([]);
   const runId = useRef(0);
+  // What the AI is doing while nothing is written yet (loading the model, reading), with the seconds waited.
+  const stage = useGemmaStage();
   const [gen, setGen] = useState<{ note: string; title: string; text: string } | null>(null);
   // "Chiedi alle tue note": which notes (none chosen = all), how to answer, and whether the AI may add what it knows.
   const [only, setOnly] = useState<string[]>([]);
@@ -137,7 +140,7 @@ export default function AssistPanel() {
         {req.mode === 'ask' && !busy && (
           <AskOptions only={only} setOnly={setOnly} here={req.note} style={style} setStyle={setStyle} general={general} setGeneral={setGeneral} picking={picking} setPicking={setPicking} />
         )}
-        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || $t("Sto pensando…")}</span>}</div>}
+        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || stage || $t("Sto pensando…")}</span>}</div>}
         {sources.length > 0 && !busy && (
           <div className="assist-src"><span className="muted small">{$t("Dalle tue note:")}</span>
             {sources.map((s) => <button key={s.n} className="chip" onClick={() => openSource(s)}>[{s.n}] {sourceLabel(s)}</button>)}

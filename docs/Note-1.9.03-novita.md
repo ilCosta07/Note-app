@@ -30,3 +30,13 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 - **Avviso «pronto all'uso»** quando Gemma o un modello di trascrizione è scaricato e controllato, con un breve tutorial; si spegne con «Avvisami quando è pronta». La scelta «Scarica solo con il Wi-Fi» è ricordata.
 - Home: menu ⋮ prima, Impostazioni nell'angolo.
 - Impostazioni: Leggibilità subito sotto Grandezza; nuova scheda Aspetto → Schermata iniziale (note recenti, barra in basso); «Fuori dal foglio» in Scrivere a mano; «Gesti con le dita» al posto di «Tocchi sulle pagine a mano». Il resto delle proposte è in `docs/Opzioni-1.9.03.md`.
+
+## Stabilità e velocità (prove pesanti e prove sul tablet)
+- **Tanti blocchi di codice in una nota**: l'app non si blocca più. Ogni blocco si ridisegna solo quando cambia il suo codice, i colori della sintassi si calcolano solo per i blocchi vicini allo schermo (gli altri mostrano il testo semplice) e mentre scrivi in fretta arrivano un attimo dopo. Con 30 blocchi da 150 righe gli elementi della pagina scendono da circa 27.700 a circa 1.000 e scrivere nel primo blocco è 3 volte più rapido; sul tablet 40 blocchi non danno né crash né aumento di memoria.
+- **Gomma**: ridisegna solo la parte di pagina che cambia, invece di tutta la pagina a ogni movimento. Su una pagina con 1.500 tratti una passata passa da 30 s a 4 s (con processore rallentato ×4), e la pagina risultante è identica pixel per pixel.
+- **Registrazioni lunghe**: la copia di sicurezza ogni 20 secondi salva solo l'audio nuovo (prima riscriveva tutta la registrazione). Se l'app si chiude a metà, i pezzi vengono riuniti in un solo file che si ascolta tutto.
+- **IA**: Gemma si carica in memoria quando apri il pannello dell'IA o quello di quiz e flashcard, mentre scrivi la domanda o scegli le opzioni, non dopo aver premuto il pulsante.
+- Un plugin Android si registrava due volte a ogni avvio (avviso nei log): ora una volta sola.
+
+## Nota di benvenuto
+- Si apre con due pagine scritte a mano: una copertina («Ciao!» a penna, post-it, adesivi, il calcolo 12 × 4 con il risultato sotto il nastro, un grafico, la tabella dei gesti) e una pagina «Prova qui» con quattro esercizi. Sotto, la guida rapida: riquadri con i consigli, il primo quaderno in tre passi, la mappa dell'app, l'IA, come organizzare, la tabella di dove si sistema ogni cosa, i gesti.
