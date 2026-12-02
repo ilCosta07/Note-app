@@ -25,7 +25,9 @@ export async function pdfNote(file: Blob, name: string, progress: (s: string) =>
 export async function imageNote(file: Blob, name: string): Promise<Note> {
   const { addFile } = await import('./files');
   const hash = await addFile(file, file.type || 'image/jpeg');
-  const img = new Image(); img.src = URL.createObjectURL(file); await img.decode().catch(() => {});
+  const img = new Image(); img.src = URL.createObjectURL(file);
+  // A damaged picture is not imported as a broken image.
+  try { await img.decode(); } catch { throw new Error($t("L’immagine è danneggiata o in un formato che l’app non sa leggere.")); }
   const w = 720, h = img.naturalWidth ? (w * img.naturalHeight) / img.naturalWidth : 500;
   const blk = newInkBlock(WHITE, 'A4', false);
   blk.pages[0].items = [{ id: uid(), type: 'image', file: hash, x: 40, y: 40, w, h }];

@@ -503,7 +503,8 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
 }
 
 // ---- save / share ----
-const fileName = (title: string, ext: string) => `${(title || $t('Nota')).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || $t('Nota')}.${ext}`;
+// Emoji and symbols are left out of file names: some systems refuse them (the file would be called "download").
+const fileName = (title: string, ext: string) => `${(title || $t('Nota')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60) || $t('Nota')}.${ext}`;
 
 const MIME = { pdf: 'application/pdf', png: 'image/png', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', html: 'text/html', md: 'text/markdown', json: 'application/json' };
 export async function shareFile(data: Uint8Array | Blob, title: string, ext: keyof typeof MIME) {
