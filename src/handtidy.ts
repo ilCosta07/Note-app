@@ -100,6 +100,8 @@ function digitalMarker(kind: Marker, cx: number, cy: number, xh: number, pen: St
  */
 export function alignWriting(strokes: Stroke[], texts?: string[]): Stroke[] {
   const groups = groupLines(strokes);
+  // Readings that do not match the lines one by one (e.g. the model joined two lines) would go on the wrong line.
+  if (texts && texts.length !== groups.length) texts = undefined;
   const used = new Set(groups.flat());
   const others = strokes.filter((s) => !used.has(s)); // shapes and big drawings stay as they are
   const lines = groups.map(measure);
@@ -148,7 +150,9 @@ export async function rewriteNeatly(strokes: Stroke[]): Promise<{ strokes: Strok
   const groups = groupLines(strokes);
   const used = new Set(groups.flat());
   const out: Stroke[] = strokes.filter((s) => !used.has(s));
-  const cands = await recognizeLines(strokes);
+  let cands = await recognizeLines(strokes);
+  // One reading per line, or none: text read for two lines must not be rewritten on the first one.
+  if (cands.length !== groups.length) cands = [];
   const missing = new Set<string>();
   let done = 0;
   const lefts: number[] = [];

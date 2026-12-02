@@ -6,6 +6,7 @@ import {
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
   onTools,
   shiftStrokes, shiftItems,
+  freshGroups,
 } from '../ink';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
@@ -624,8 +625,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       undoable($t("Riga raddrizzata"));
     }, 2200);
   };
-  useEffect(() => () => clearTimeout(alignTimer.current), []);
   const wordTimer = useRef(0);
+  // Leaving the page (another note, the page rebuilt after an error, scrolled far away) stops what was pending.
+  useEffect(() => () => {
+    clearTimeout(alignTimer.current); clearTimeout(wordTimer.current);
+    const a = active.current;
+    if (a?.hold) clearInterval(a.hold);
+    cancelAnimationFrame(eraseRaf.current);
+  }, []);
   const noteStroke = (st: Stroke) => {
     recentAt.current.set(st, performance.now());
     autoStraighten(st);
@@ -1293,7 +1300,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         return;
       }
       if (d.paste) {
-        const strokes = clipboard.strokes.map((s) => ({ ...s, pts: s.pts.map((n, i) => (i % 3 === 2 ? n : n + 20)), layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
+        // Moved a little (shapes with their corners too, see shiftStrokes), each group of the copy is a new group.
+        const strokes = freshGroups(shiftStrokes(clipboard.strokes, 20, 20)).map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
         const items = clipboard.items.map((i) => ({ ...i, id: uid(), x: i.x + 20, y: i.y + 20 }));
         onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items] }, pg.strokes);
         setSel({ strokes, items });
@@ -1354,8 +1362,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     });
   };
   const onUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    // The system took the pointer back (a palm, a system gesture): what was written stays, but it is not a tap
+    // and its position may be meaningless (0, 0 on some devices), so it is never used.
+    const cancelled = e.type === 'pointercancel';
     const ft = fingerTap.current;
-    if (ft && ft.id === e.pointerId) {
+    if (ft && ft.id === e.pointerId && cancelled) fingerTap.current = null;
+    else if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
       if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
@@ -1392,7 +1404,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!active.current) clearLive(); }));
     const pg = props.current.page;
     // A short tap with the pen on a figure or line: it can be adjusted again (no dot is left).
-    if (a.mode === 'draw' && !a.shaped && a.stroke) {
+    if (a.mode === 'draw' && !a.shaped && a.stroke && !cancelled) {
       const p = a.stroke.pts;
       let ext = 0; for (let i = 3; i < p.length; i += 3) ext = Math.max(ext, Math.hypot(p[i] - p[0], p[i + 1] - p[1]));
       if (ext < 4 / props.current.scale && performance.now() - (a.t0 ?? 0) < 400) {
@@ -1401,7 +1413,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
       }
     }
-    if (a.mode === 'draw') {
+    if (a.mode === 'draw' && !cancelled) {
       // With stabilisation the line lags behind the pen: finish it exactly where the pen lifted.
       const { x, y } = toPage(e);
       const p = a.stroke!.pts;

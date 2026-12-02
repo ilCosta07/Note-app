@@ -263,8 +263,9 @@ export function recognize(raw: number[], snap = true): Shape | null {
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
   const loop = [...pts.slice(0, -1), pts[0]];
+
   const polyErrOf = (c: Pt[]) => Math.max(...pts.map((p) => Math.min(...c.map((q, i) => segDist(p, q, c[(i + 1) % c.length])))));
-  const cornersOf = (eps: number): Pt[] => {
+  const cornersOf = (eps: number, near = diag * 0.07): Pt[] => {
     // A "corner" where the side goes on almost straight is only a wobble of the hand: dropped.
     let corners = simplify(loop, eps).slice(0, -1);
     for (let pass = 0; pass < 3 && corners.length > 3; pass++) {
@@ -281,7 +282,7 @@ export function recognize(raw: number[], snap = true): Shape | null {
     // they become one, in the middle.
     for (let i = 0; corners.length > 3 && i < corners.length; ) {
       const j = (i + 1) % corners.length;
-      if (dist(corners[i], corners[j]) < diag * 0.07) {
+      if (dist(corners[i], corners[j]) < near) {
         const m: Pt = [(corners[i][0] + corners[j][0]) / 2, (corners[i][1] + corners[j][1]) / 2];
         corners = j === 0 ? [m, ...corners.slice(1, -1)] : [...corners.slice(0, i), m, ...corners.slice(j + 1)];
       } else i++;
@@ -294,6 +295,15 @@ export function recognize(raw: number[], snap = true): Shape | null {
   // How well an ellipse in the same box fits (0 = perfectly round shape).
   const ecx = (bx0 + bx1) / 2, ecy = (by0 + by1) / 2, erx = Math.max(1, (bx1 - bx0) / 2), ery = Math.max(1, (by1 - by0) / 2);
   const ellErr = pts.reduce((m, p) => m + Math.abs(Math.hypot((p[0] - ecx) / erx, (p[1] - ecy) / ery) - 1), 0) / pts.length;
+  // A long thin box (around a line of text): the tolerance, taken from the diagonal, can swallow a whole short side
+  // and leave a "triangle". Then the corners are looked for again with tolerances from the short side.
+  const short = Math.min(bx1 - bx0, by1 - by0);
+  if (corners.length <= 3 && short > 0 && diag / short > 6 && ellErr >= 0.04) {
+    for (const k of [0.3, 0.2, 0.4]) {
+      const c = cornersOf(short * k, short * 0.3);
+      if (c.length === 4 && (corners.length < 3 || polyErrOf(c) < polyErrOf(corners))) { corners = c; break; }
+    }
+  }
   // Only for shapes that are not round (a wobbly circle must stay a circle).
   if (ellErr >= 0.04 && polyErrOf(corners) > diag * 0.035) {
     const score = (c: Pt[]) => polyErrOf(c) + c.length * diag * 0.004;

@@ -62,7 +62,8 @@ export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promis
     const w = Math.max(...bs.map((b) => b[2])) - Math.min(...bs.map((b) => b[0])), h = Math.max(...bs.map((b) => b[3])) - Math.min(...bs.map((b) => b[1]));
     const r = await Handwriting.recognize({ strokes: data, lang, w: Math.max(w, h * 2), h: h * 1.6 });
     const c = (r.candidates?.length ? r.candidates : [r.text]).filter(Boolean);
-    if (c.length) out.push(c);
+    // Always one entry per line (empty when nothing was read): callers match readings to lines by index.
+    out.push(c);
   }
   return out;
 }

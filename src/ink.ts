@@ -580,6 +580,10 @@ function distToSeg(px: number, py: number, ax: number, ay: number, bx: number, b
 export function strokeHit(s: Stroke, x: number, y: number, r: number) {
   const p = s.pts;
   const reach = r + s.size / 2;
+  if (!p.length) return false;
+  // The far strokes are rejected by their (cached) box: the eraser checks every stroke of the page at each move.
+  const b = strokeBox(s);
+  if (x < b[0] - r || x > b[2] + r || y < b[1] - r || y > b[3] + r) return false;
   if (p.length === 3) return Math.hypot(x - p[0], y - p[1]) <= reach;
   for (let i = 0; i + 5 < p.length; i += 3) if (distToSeg(x, y, p[i], p[i + 1], p[i + 3], p[i + 4]) <= reach) return true;
   return false;
@@ -606,6 +610,7 @@ export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] 
   const minLen = Math.max(1.5, s.size * 1.2);
   const pieces: Stroke[] = [];
   let cur: number[] = [];
+  let cut = false;
   const flush = () => {
     if (cur.length >= 6) {
       let len = 0;
@@ -615,9 +620,12 @@ export function eraseArea(s: Stroke, x: number, y: number, r: number): Stroke[] 
     cur = [];
   };
   for (let i = 0; i < pts.length; i += 3) {
-    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) flush();
+    if (Math.hypot(pts[i] - x, pts[i + 1] - y) <= reach) { cut = true; flush(); }
     else cur.push(Math.round(pts[i] * 10) / 10, Math.round(pts[i + 1] * 10) / 10, pts[i + 2]);
   }
+  // Only grazed (near a segment, but no point of it within reach): the stroke stays as it is,
+  // not replaced by a resampled copy (which made it heavier at each pass and added useless undo steps).
+  if (!cut) return null;
   flush();
   return pieces;
 }
@@ -682,6 +690,16 @@ export function shiftStrokes(strokes: Stroke[], dx: number, dy: number): Stroke[
   // Shapes move with their corners too (their handles and edits use them, not the drawn points).
   return strokes.map((s) => ({ ...s, pts: s.pts.map((v, i) => (i % 3 === 0 ? v + dx : i % 3 === 1 ? v + dy : v)),
     ...(s.shape ? { shape: { ...s.shape, v: s.shape.v.map(([x, y]) => [x + dx, y + dy] as [number, number]) } } : {}) }));
+}
+/** A copy of strokes drawn together (a cube, axes…) gets its own group: selecting or erasing the copy leaves the original alone. */
+export function freshGroups(strokes: Stroke[]): Stroke[] {
+  const ids = new Map<string, string>();
+  return strokes.map((s) => {
+    if (!s.group) return s;
+    let g = ids.get(s.group);
+    if (!g) { g = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); ids.set(s.group, g); }
+    return { ...s, group: g };
+  });
 }
 export function shiftItems<T extends { x: number; y: number }>(items: T[] | undefined, dx: number, dy: number): T[] | undefined {
   if (!items || (!dx && !dy)) return items;

@@ -9,7 +9,7 @@ import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
 import { KindIcon } from './icons';
-import { KINDS, type DrawKind, type Kind } from '../ink';
+import { KINDS, freshGroups, type DrawKind, type Kind } from '../ink';
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
@@ -151,7 +151,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
         <div ref={barRef} className={isLefty() ? 'sel-bar end' : 'sel-bar'} style={{ left: (isLefty() ? L + W : Math.max(0, L)) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
-          <button onClick={() => onAdd(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift)), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
+          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button onClick={() => setColors(!colors)} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
           {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
           <button onClick={() => resizeBy(1 / 1.2)} title={$t("Rimpicciolisci")} aria-label={$t("Rimpicciolisci la selezione")}><Minus size={17} /></button>
