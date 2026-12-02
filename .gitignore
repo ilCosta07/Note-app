@@ -9,3 +9,7 @@ android/.gradle
 release
 public/cas/py
 desktop-bin/
+
+# file generati e screenshot di prova
+*.tsbuildinfo
+/*.png
