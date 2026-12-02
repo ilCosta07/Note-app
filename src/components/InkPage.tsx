@@ -394,7 +394,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current, b = base.current;
     if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
       const a = prev.strokes, n = page.strokes;
-      const appended = a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && b.width > 0 && !(play.replay && play.rec);
+      const appended = a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && b.width > 0 && !(play.replay && play.rec)
+        // A new highlighter goes under the writing (as drawAll draws it): drawn on top it would change look at the next full redraw.
+        // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
+        && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
+        && !a.some((s) => s.tool === 'tape');
       if (appended) {
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const ctx = b.getContext('2d')!;
@@ -405,6 +409,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     update(true);
   }, [page.strokes, width, height, scale, auto, layersKey]);
+  function topLayer() { const ls = props.current.layers; return ls.length ? ls[ls.length - 1].id : 'base'; }
   // Playing a recording: redraw only when what is "already written" changes, and follow the writing.
   useEffect(() => {
     let last = '';
