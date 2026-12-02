@@ -69,7 +69,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -501,6 +501,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     setTsel(null);
   };
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
+  // Annulla/Ripeti (or anything else) changed the page under the selection: the frame would point at writing
+  // that is no longer there, so it closes.
+  useEffect(() => {
+    if (!sel) return;
+    const on = new Set(page.strokes), ids = new Set((page.items ?? []).map((i) => i.id));
+    if (sel.strokes.some((x) => !on.has(x)) || sel.items.some((i) => !ids.has(i.id))) setSel(null);
+  }, [page.strokes, page.items]);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
@@ -1011,7 +1018,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       return;
     }
     if (erase) {
-      active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes };
+      active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes, eLast: [x, y] };
       eraseAt(x, y);
     } else {
       const stroke: Stroke = {
@@ -1216,7 +1223,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
       if (a.mode === 'lasso') { a.poly!.push([x, y]); continue; }
       if (a.mode === 'shape') { a.poly![1] = [x, y]; continue; }
-      if (a.mode === 'erase') eraseAt(x, y);
+      if (a.mode === 'erase') {
+        // A fast swipe gives points far apart: the eraser also passes over the gap between them.
+        const [lx, ly] = a.eLast ?? [x, y], d = Math.hypot(x - lx, y - ly), step = Math.max(2, a.eraserR * 0.8);
+        for (let k = Math.min(200, Math.ceil(d / step)) - 1; k > 0; k--) { const t = 1 - k / Math.ceil(d / step); eraseAt(lx + (x - lx) * t, ly + (y - ly) * t); }
+        eraseAt(x, y); a.eLast = [x, y];
+      }
       else {
         const p = a.stroke!.pts;
         // Stabilisation: each point moves only part of the way towards the pen, smoothing out the shake.
