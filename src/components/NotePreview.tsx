@@ -98,6 +98,7 @@ export default function NotePreview({ note }: { note: Note }) {
   }
   if (ink) return <div ref={ref} className="np">{src && <img src={src} alt="" draggable={false} />}</div>;
   // Typed notes: a little page with the beginning of the text.
-  const text = noteText(note).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 12).join('\n');
+  // Only what fits on the card: a long text in one paragraph was put on the card whole (megabytes in the page).
+  const text = noteText(note).slice(0, 4000).split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 12).join('\n').slice(0, 700);
   return <div ref={ref} className="np np-text"><span>{text}</span></div>;
 }

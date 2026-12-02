@@ -11,7 +11,7 @@ import RichText from './RichText';
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
-import { convertFormat, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
@@ -265,9 +265,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   };
   // Save when leaving the editor or when the app goes to the background.
   useEffect(() => {
-    const onHide = () => { if (document.hidden) void flush(); };
+    const onHide = () => { if (document.hidden) { void flush(); flushVersions(); } };
     // Closing the window (PC) or the page: saved at once, not 400 ms later.
-    const onLeave = () => void flush();
+    const onLeave = () => { void flush(); flushVersions(); };
     document.addEventListener('visibilitychange', onHide);
     addEventListener('pagehide', onLeave);
     addEventListener('beforeunload', onLeave);
@@ -513,7 +513,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
       pending.current = next;
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(flush, 400);
+      // A very long handwritten note takes long to save (it is copied whole): it is saved after a longer pause,
+      // so the copy does not stop the pen between one stroke and the next. Leaving or hiding the app saves at once.
+      let strokes = 0;
+      for (const b of next.blocks) if (b.type === 'ink') for (const pg of (b as InkBlockT).pages ?? []) strokes += pg.strokes.length;
+      timer.current = window.setTimeout(flush, Math.min(3000, 400 + strokes / 12));
       return next;
     });
   };

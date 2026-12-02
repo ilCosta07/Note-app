@@ -207,15 +207,34 @@ export async function saveNote(note: Note) {
   onLocalChange();
 }
 
-/** Version history (on this device): a copy at most every 10 minutes while editing, the last 30 per note. */
-const VERSION_EVERY = 10 * 60_000, VERSIONS_KEPT = 30;
+/** Version history (on this device): a copy at most every 10 minutes while editing, the last 30 per note.
+ *  Writing a long note is the slow part of saving (a note of 80 pages copied whole takes hundreds of ms), so
+ *  the copy is not read back nor rewritten at every save: a new window adds one copy at once, and the copy of
+ *  the current window is brought up to date once the writing pauses (20 s). */
+const VERSION_EVERY = 10 * 60_000, VERSIONS_KEPT = 30, VERSION_PAUSE = 20_000;
+const lastVer = new Map<string, { id: number; at: number }>();
+const verLater = new Map<string, { timer: number; note: Note }>();
 async function keepVersion(n: Note) {
   if (n.purged) return;
-  const last = await db.versions.where('noteId').equals(n.id).last();
-  if (last && n.updatedAt - last.at < VERSION_EVERY) { await db.versions.update(last.id!, { note: n, at: last.at }); return; }
-  await db.versions.add({ noteId: n.id, at: n.updatedAt, note: n });
+  const last = lastVer.get(n.id);
+  if (last && n.updatedAt - last.at < VERSION_EVERY) {
+    const w = verLater.get(n.id);
+    if (w) clearTimeout(w.timer);
+    const timer = window.setTimeout(() => { verLater.delete(n.id); void db.versions.update(last.id, { note: n }); }, VERSION_PAUSE);
+    verLater.set(n.id, { timer, note: n });
+    return;
+  }
+  const w = verLater.get(n.id);
+  if (w) { clearTimeout(w.timer); verLater.delete(n.id); }
+  const id = await db.versions.add({ noteId: n.id, at: n.updatedAt, note: n });
+  lastVer.set(n.id, { id, at: n.updatedAt });
   const all = await db.versions.where('noteId').equals(n.id).primaryKeys();
   if (all.length > VERSIONS_KEPT) await db.versions.bulkDelete(all.slice(0, all.length - VERSIONS_KEPT));
+}
+/** The versions waiting for a pause are written now (leaving the app, closing the window). */
+export function flushVersions() {
+  for (const [nid, w] of verLater) { clearTimeout(w.timer); const l = lastVer.get(nid); if (l) void db.versions.update(l.id, { note: w.note }); }
+  verLater.clear();
 }
 
 /** Stored form of a note: encrypted notes keep their content only in `enc`. */
