@@ -110,6 +110,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Proponi le tabelle"), keys: 'tabella righe colonne valori', section: 'funzioni', card: 'spot' },
   { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'funzioni', card: 'carattere' },
   { label: $t("Note recenti nella pagina iniziale"), keys: 'recenti home inizio ultime', section: 'funzioni', card: 'piccole' },
+  { label: $t("Barra in basso sul telefono"), keys: 'navigazione barra sotto telefono', section: 'funzioni', card: 'piccole' },
   { label: $t("Frase del giorno"), keys: 'motivazione citazione studio', section: 'funzioni', card: 'piccole' },
   { label: $t("Suggerimenti al momento giusto"), keys: 'lo sapevi consigli aiuto', section: 'funzioni', card: 'piccole' },
   { label: $t("Novità dopo gli aggiornamenti"), keys: 'novità aggiornamento nuove funzioni', section: 'funzioni', card: 'piccole' },
