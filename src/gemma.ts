@@ -52,7 +52,11 @@ export async function gemmaStatus(): Promise<GemmaStatus | null> {
   if (!gemmaOnDevice) return null;
   try { return await Gemma.status(); } catch { return null; }
 }
-export const gemmaDownload = (wifiOnly: boolean, description: string) => Gemma.download({ wifiOnly, description });
+export const gemmaDownload = (wifiOnly: boolean, description: string) => {
+  // When it is ready (downloaded and checked) a notice inside the app says so.
+  void import('./modelwatch').then((m) => m.watchModel('gemma', 'gemma'));
+  return Gemma.download({ wifiOnly, description });
+};
 export const gemmaRemove = () => Gemma.remove();
 export const gemmaCancel = () => Gemma.cancel().catch(() => {});
 export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';

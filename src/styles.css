@@ -1848,3 +1848,13 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ttw-colors button.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
 .ttw-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ttw-actions .text-btn { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 1.9.03: notice inside the app when a downloaded model is ready. */
+.model-ready { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 85; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); animation: spot-in 0.25s ease-out; }
+.model-ready p { margin: 0 0 6px; }
+.mr-title { display: flex; align-items: center; gap: 8px; font-weight: 700; padding-right: 28px; }
+.mr-title svg { color: var(--accent); flex: none; }
+.mr-x { position: absolute; top: 8px; right: 8px; }
+.mr-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 8px; }
+.mr-btns .btn, .mr-btns .text-btn { white-space: nowrap; }
+.mr-btns .spacer { flex: 1; }
