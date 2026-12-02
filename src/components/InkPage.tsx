@@ -254,6 +254,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => { offT(); offR(); offC(); document.removeEventListener('visibilitychange', vis); removeEventListener('sheet-closed', renew); };
   }, []);
   const clearLive = () => { if (region.current && live.current && liveUsed.current) place(live.current, region.current); };
+  // The drawing canvas and the hidden copy are as big as the screen (about 30 MB each on a tablet): after 20 s
+  // without writing on this page they are given back, and made again at the next line (a fresh canvas, which is
+  // also what keeps the low-latency drawing working on Android).
+  const liveIdle = useRef(0);
+  const freeLiveLater = () => {
+    clearTimeout(liveIdle.current);
+    liveIdle.current = window.setTimeout(() => {
+      if (!liveUsed.current) return;
+      if (active.current) { freeLiveLater(); return; }
+      liveUsed.current = false;
+      for (const c of [live.current, renderBuf.current]) if (c) { c.width = 0; c.height = 0; }
+      setLiveKey((k) => k + 1);
+    }, 20_000);
+  };
+  useEffect(() => () => clearTimeout(liveIdle.current), []);
 
   // ---- low-resolution copy of the whole page, under the sharp region ----
   // Shown where the sharp drawing does not reach (while zooming out or scrolling fast), so the
@@ -989,6 +1004,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     onActivate();
     if (!region.current) update(true);
     liveUsed.current = true; // a pen (or drawing finger) is on this page: it needs the drawing canvas
+    freeLiveLater();
     // Writing, erasing or starting a new loop outside the selection ends it (inside, the selection box takes the touch).
     if (sel) setSel(null);
     if (pdfSel) { startTextSel(e); return; }
@@ -1561,6 +1577,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
     active.current = null;
+    freeLiveLater();
     if (a.hold) clearInterval(a.hold);
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
