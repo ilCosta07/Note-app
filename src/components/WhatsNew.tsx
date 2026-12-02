@@ -19,6 +19,7 @@ const NEWS: Record<string, () => Item[]> = {
   '1.9.03': () => [
     { icon: <Calculator size={20} />, title: $t("Calcoli più veloci e precisi"), text: $t("I calcoli con soli numeri si risolvono subito sul dispositivo. Riconosce il puntino della moltiplicazione, le potenze scritte in piccolo e le frazioni scritte una sopra l’altra (semplificate, con anche il numero). Niente più «circa»: se il risultato non è esatto resta una frazione, e un tocco la cambia in numero."), go: settings('funzioni') },
     { icon: <CalendarClock size={20} />, title: $t("Orario come un calendario"), text: $t("L’orario delle lezioni è una settimana da toccare: tocca un’ora libera per aggiungere una lezione, trascinala per spostarla, tira il bordo per allungarla. Ogni materia ha il suo colore."), go: settings('orario') },
+    { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
     { icon: <PenLine size={20} />, title: $t("Zoom, laser e colori"), text: $t("Lo zoom diventa nitido anche mentre tieni le dita sullo schermo e, senza scorrimento libero, la pagina resta centrata da subito. Il laser può essere solo un puntino o avere una scia lunga quanto vuoi. I colori delle penne sono in gruppi chiari: soliti, recenti, tavolozza o ruota.") },
     { icon: <Sparkles size={20} />, title: $t("Avviso quando l’IA è pronta"), text: $t("Quando un modello finisce di scaricarsi ed è stato controllato, un avviso nell’app ti dice che è pronto e ti mostra in breve come usarlo."), go: settings('ia') },
     { icon: <BookOpen size={20} />, title: $t("Nota di benvenuto"), text: $t("Alla prima apertura c’è una nota di benvenuto con quattro pagine scritte a mano da provare (forme e calcoli prima e dopo, flashcard, nastro, registrazione) e una guida che spiega passo per passo le funzioni principali e in breve tutte le altre.") },
@@ -27,10 +28,6 @@ const NEWS: Record<string, () => Item[]> = {
     ...NEWS['1.9.02'](),
   ],
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
-  '1.9.03': () => [
-    { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
-    ...NEWS['1.9.02'](),
-  ],
   '1.9.02': () => [
     { icon: <Palette size={20} />, title: $t("Grafica nuova: Salvia"), text: $t("Un grigio verdino con l’accento salvia, un carattere nuovo, superfici morbide e meno bordi. Ci sono anche nuovi temi pronti (Ardesia, Mare, Pesca, Mirtillo, Rosa antico, anche scuri) e puoi sempre creare il tuo."), go: settings('aspetto') },
     { icon: <BookOpen size={20} />, title: $t("Quaderni e cartelline"), text: $t("Ogni cartella può essere un quaderno, con copertina a scelta (colore, motivo o nessuno, elastico, nome), o una cartellina con i fogli che spuntano. Le note nuove a mano partono sul foglio a puntini.") },
