@@ -37,3 +37,17 @@ Script in `tests/device/` (tablet, via adb e protocollo di Chrome sull'app di pr
 | Gomma su 1.500 tratti, 60 movimenti (CPU ×4) | 30,5 s | 4,0 s, pagina identica al pixel |
 | Copia di sicurezza della registrazione (40 s): pezzi salvati | tutto ogni volta | 2 pezzi; ripristino in un file da 36 s che si ascolta |
 | Tablet (Tab S10 FE+, Android 16): 12 prove (avvio, impostazioni con tutti gli interruttori, blocchi, 40 blocchi di codice, scrittura, nota da 20 pagine × 1.500 tratti, 2.000 note, calcoli, orario, IA, secondo piano) | — | nessun crash, nessun ANR; memoria stabile con i blocchi di codice (~340 MB) |
+
+## Giro finale sul tablet (2 dicembre, sera, app di prova da `ddae66a`)
+| Prova | Esito |
+|---|---|
+| Pagine da 16 KB: 11 librerie su 11 con segmenti allineati a 16384, `zipalign -P 16` ok, `pageSizeCompat=0`, nessun avviso all'avvio | OK |
+| Calcolo a mano «12+3=» con la penna: letto «12+3» e scritto 15 a mano dall'app, 236 ms dalla fine dell'«=» (lettura 231 ms, calcolo 3 ms, scrittura 2 ms) | OK |
+| Riconoscitore da solo su «12+3»: 23–34 ms (primo uso dopo l'installazione 1,2 s) | OK |
+| Scrivere a mano: 150 tratti salvati, annulla, ripeti, gomma, lazo | OK |
+| Gemma (rete accesa): brevi 1,9–5,3 s, riassunto 24 s, quiz 45 s, chiedi alle note 8,7 s, traduzione 11 s, immagine 33 s | OK |
+| Gemma, scrittura a mano, Whisper con Wi-Fi e dati spenti | OK |
+| Whisper base 10,5 s e small 22,8 s per 81 s di audio | OK |
+| Crash, ANR | nessuno |
+
+Nota sulle prove: un «calcolo a mano senza risultato» nei primi giri era della prova stessa (era rimasto scelto il lazo da una prova precedente); ora ogni prova sceglie la penna prima di disegnare.

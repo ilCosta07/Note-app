@@ -113,14 +113,18 @@ async function press(text, sel, must = true) {
   if (!p) { if (must) throw new Error('non trovato: ' + text); return false; }
   await tap(p.x, p.y); return true;
 }
-/** A line drawn like the pen (mouse events, which the app treats as pen). */
+/** A line drawn with the pen (CDP mouse events with pointerType "pen": the page sees a stylus, as with the S Pen). */
 async function line(pts, button = 'left') {
-  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pts[0][0], y: pts[0][1] });
-  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button, clickCount: 1 });
-  for (const [x, y] of pts.slice(1)) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1 });
+  const pen = { pointerType: 'pen', force: 0.5 };
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pts[0][0], y: pts[0][1], ...pen });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button, buttons: 1, clickCount: 1, ...pen });
+  for (const [x, y] of pts.slice(1)) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen });
   const [x, y] = pts[pts.length - 1];
-  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, ...pen });
 }
+/** Strokes saved on the first ink page of the most recently changed note (what the page really kept). */
+const SAVED = `return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = (n?.blocks || []).find((x) => x.type === 'ink'); const pg = ink?.pages?.[0]; res({ titolo: n?.title, blocchi: (n?.blocks || []).map((x) => x.type), n: pg?.strokes?.length ?? 0 }); }; }; q.onerror = () => res({ errore: String(q.error) }); });`;
+const PEHOOK = `window.__pe = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(k, (e) => { if (window.__pe.length < 60) window.__pe.push([k, e.pointerType, e.button, e.buttons, (e.target.className && String(e.target.className.baseVal ?? e.target.className)).slice(0, 40), e.target.tagName].join(' ')); }, true); return 1;`;
 async function pinch(cx, cy, from, to, steps = 12) {
   const pt = (d) => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }];
   await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(from) });
@@ -134,10 +138,15 @@ async function swipe(x, y0, y1, steps = 10) {
 }
 async function type(text) { for (const ch of text) await send('Input.dispatchKeyEvent', ch === '\n' ? { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' } : { type: 'char', text: ch }); }
 const stats = () => js(`return { nodes: document.getElementsByTagName('*').length, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, lt: Math.round(window.__lt || 0) };`);
-async function reload(ls) {
+/** Before drawing: the pen of the current pen case is the selected tool (an earlier test may have left the eraser
+ *  or the lasso selected, and the app remembers it). Returns the tool that was selected before. */
+const PENFIRST = `try { const s = JSON.parse(localStorage.getItem('penCases') || 'null'); if (!s) return 'predefinito'; const all = [...s.cases.flatMap((c) => c.tools), ...(s.shared || [])]; const before = all.find((x) => x.id === s.toolId)?.kind || '?'; const c = s.cases.find((c) => c.id === s.caseId) || s.cases[0]; const pen = c.tools.find((x) => x.kind === 'pen') || c.tools[0]; s.toolId = pen.id; localStorage.setItem('penCases', JSON.stringify(s)); return before; } catch (e) { return 'errore ' + e.message; }`;
+async function reload(ls, pen = true) {
+  if (pen) lastTool = await js(PENFIRST).catch((e) => 'errore ' + e.message);
   if (ls) await js(`const s = ${JSON.stringify(ls)}; for (const k in s) s[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, s[k]);`);
   await send('Page.reload'); await sleep(3500); await js(HELP);
 }
+let lastTool = null;
 const SKIP = { newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' };
 async function home() { for (let i = 0; i < 4; i++) { if (await where('Nuova nota')) return; if (!(await press('Indietro', undefined, false))) await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } }
 const seedJS = (cfg) => `
@@ -230,6 +239,7 @@ test('mano', 'Scrivere a mano: 150 tratti, annulla/ripeti, lazo, gomma, zoom con
   const t = Date.now();
   for (let i = 0; i < 150; i++) { const x = b.x + 40 + (i % 15) * (b.w - 80) / 15, y = b.y + 60 + Math.floor(i / 15) * 50; await line(Array.from({ length: 12 }, (_, k) => [x + k * 3, y + Math.sin(k) * 8])); }
   r.tratti150ms = Date.now() - t;
+  await sleep(1500); r.salvati = await js(SAVED);
   r.annulla = await press('Annulla', undefined, false); r.ripeti = await press('Ripeti', undefined, false);
   if (!r.annulla) r.barra = await js(`return [...document.querySelectorAll('button')].filter(__vis).map((b) => b.getAttribute('aria-label') || b.textContent.trim()).filter(Boolean).slice(0, 40);`);
   r.gomma = await press(/Gomma/, undefined, false);
@@ -286,13 +296,17 @@ test('calcoli', 'Calcolo scritto a mano (riconoscitore Google): 3·3= e 3/6=', a
   for (const k of ['prima', 'seconda']) r['riconoscitore-' + k] = await js(`const t = performance.now(); try { const x = await Capacitor.Plugins.Handwriting.recognize({ strokes: ${JSON.stringify(strokes)}, lang: 'it', w: 140, h: 64 }); return { ms: Math.round(performance.now() - t), testo: x.text, altri: (x.candidates || []).slice(0, 4) }; } catch (e) { return { ms: Math.round(performance.now() - t), errore: String(e.message || e) }; }`, 180000).catch((e) => ({ errore: e.message }));
 });
 test('calcdiag', 'Calcolo a mano, diagnosi: cosa arriva al calcolo vivo e dove finiscono i tratti', async (r) => {
-  await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+  await reload({ ...SKIP, mathDebug: '1' }); r.strumentoPrima = lastTool; await newNote('Nota rapida'); await sleep(1500);
+  await js(PEHOOK);
   await js(`window.__ml = []; const o = console.log; console.log = (...a) => { if (String(a[0]).startsWith('[math')) window.__ml.push(a.map(String).join(' ')); o.apply(console, a); }; return 1;`);
   const b2 = await pageBox(); r.pagina = b2;
   const G = { '1': [[[0, 10], [10, 0], [10, 40]]], '2': [[[0, 8], [10, 0], [22, 4], [22, 14], [0, 40], [24, 40]]], '+': [[[0, 20], [24, 20]], [[12, 8], [12, 32]]], '3': [[[0, 2], [20, 2], [8, 18], [22, 26], [18, 38], [0, 38]]], '=': [[[0, 14], [24, 14]], [[0, 26], [24, 26]]] };
   let gx = b2.x + 100;
   for (const ch of '12+3=') { for (const l of G[ch]) { const pts = []; for (let k = 0; k < l.length - 1; k++) for (let u = 0; u <= 4; u++) { const t = u / 4; pts.push([gx + (l[k][0] + (l[k + 1][0] - l[k][0]) * t) * 1.5, b2.y + 200 + (l[k][1] + (l[k + 1][1] - l[k][1]) * t) * 1.5]); } await line(pts); await sleep(150); } gx += 51; }
   await sleep(10000);
+  r.eventi = await js(`return window.__pe;`);
+  r.salvati = await js(SAVED);
+  r.disegnoAttivo = await js(`return { canvas: document.querySelectorAll('.ink-page canvas, .page-wrap canvas').length, pagine: document.querySelectorAll('.page-wrap').length };`);
   r.log = await js(`return window.__ml;`);
   r.impostazioni = await js(`return { mathSpot: localStorage.getItem('mathSpot'), liveCalc: localStorage.getItem('liveCalc'), hwEngine: localStorage.getItem('hwEngine'), fingerDraws: localStorage.getItem('fingerDraws'), fingerChosen: localStorage.getItem('fingerChosen') };`);
   r.tratti = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n?.blocks?.find((x) => x.type === 'ink'); const pg = ink?.pages?.[0]; res({ titolo: n?.title, n: pg?.strokes?.length ?? 0, box: (pg?.strokes ?? []).slice(0, 10).map((s) => { const xs = s.pts.filter((_, i) => i % 3 === 0), ys = s.pts.filter((_, i) => i % 3 === 1); return [Math.round(Math.min(...xs)), Math.round(Math.min(...ys)), Math.round(Math.max(...xs)), Math.round(Math.max(...ys)), s.tool]; }) }); }; }; });`);
