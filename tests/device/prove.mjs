@@ -138,10 +138,15 @@ async function swipe(x, y0, y1, steps = 10) {
 }
 async function type(text) { for (const ch of text) await send('Input.dispatchKeyEvent', ch === '\n' ? { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' } : { type: 'char', text: ch }); }
 const stats = () => js(`return { nodes: document.getElementsByTagName('*').length, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null, lt: Math.round(window.__lt || 0) };`);
-async function reload(ls) {
+/** Before drawing: the pen of the current pen case is the selected tool (an earlier test may have left the eraser
+ *  or the lasso selected, and the app remembers it). Returns the tool that was selected before. */
+const PENFIRST = `try { const s = JSON.parse(localStorage.getItem('penCases') || 'null'); if (!s) return 'predefinito'; const all = [...s.cases.flatMap((c) => c.tools), ...(s.shared || [])]; const before = all.find((x) => x.id === s.toolId)?.kind || '?'; const c = s.cases.find((c) => c.id === s.caseId) || s.cases[0]; const pen = c.tools.find((x) => x.kind === 'pen') || c.tools[0]; s.toolId = pen.id; localStorage.setItem('penCases', JSON.stringify(s)); return before; } catch (e) { return 'errore ' + e.message; }`;
+async function reload(ls, pen = true) {
+  if (pen) lastTool = await js(PENFIRST).catch((e) => 'errore ' + e.message);
   if (ls) await js(`const s = ${JSON.stringify(ls)}; for (const k in s) s[k] === null ? localStorage.removeItem(k) : localStorage.setItem(k, s[k]);`);
   await send('Page.reload'); await sleep(3500); await js(HELP);
 }
+let lastTool = null;
 const SKIP = { newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' };
 async function home() { for (let i = 0; i < 4; i++) { if (await where('Nuova nota')) return; if (!(await press('Indietro', undefined, false))) await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } }
 const seedJS = (cfg) => `
@@ -291,7 +296,7 @@ test('calcoli', 'Calcolo scritto a mano (riconoscitore Google): 3·3= e 3/6=', a
   for (const k of ['prima', 'seconda']) r['riconoscitore-' + k] = await js(`const t = performance.now(); try { const x = await Capacitor.Plugins.Handwriting.recognize({ strokes: ${JSON.stringify(strokes)}, lang: 'it', w: 140, h: 64 }); return { ms: Math.round(performance.now() - t), testo: x.text, altri: (x.candidates || []).slice(0, 4) }; } catch (e) { return { ms: Math.round(performance.now() - t), errore: String(e.message || e) }; }`, 180000).catch((e) => ({ errore: e.message }));
 });
 test('calcdiag', 'Calcolo a mano, diagnosi: cosa arriva al calcolo vivo e dove finiscono i tratti', async (r) => {
-  await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+  await reload({ ...SKIP, mathDebug: '1' }); r.strumentoPrima = lastTool; await newNote('Nota rapida'); await sleep(1500);
   await js(PEHOOK);
   await js(`window.__ml = []; const o = console.log; console.log = (...a) => { if (String(a[0]).startsWith('[math')) window.__ml.push(a.map(String).join(' ')); o.apply(console, a); }; return 1;`);
   const b2 = await pageBox(); r.pagina = b2;
