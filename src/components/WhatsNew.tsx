@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.02';
+export const FEATURES_VERSION = '1.9.03';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,6 +15,15 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.03: the fixes from the tests on the tablet.
+  '1.9.03': () => [
+    { icon: <Calculator size={20} />, title: $t("Calcoli più veloci e precisi"), text: $t("I calcoli con soli numeri si risolvono subito sul dispositivo. Riconosce il puntino della moltiplicazione, le potenze scritte in piccolo e le frazioni scritte una sopra l’altra (semplificate, con anche il numero). Niente più «circa»: se il risultato non è esatto resta una frazione, e un tocco la cambia in numero."), go: settings('funzioni') },
+    { icon: <CalendarClock size={20} />, title: $t("Orario come un calendario"), text: $t("L’orario delle lezioni è una settimana da toccare: tocca un’ora libera per aggiungere una lezione, trascinala per spostarla, tira il bordo per allungarla. Ogni materia ha il suo colore."), go: settings('orario') },
+    { icon: <PenLine size={20} />, title: $t("Zoom, laser e colori"), text: $t("Lo zoom diventa nitido anche mentre tieni le dita sullo schermo e, senza scorrimento libero, la pagina resta centrata da subito. Il laser può essere solo un puntino o avere una scia lunga quanto vuoi. I colori delle penne sono in gruppi chiari: soliti, recenti, tavolozza o ruota.") },
+    { icon: <Sparkles size={20} />, title: $t("Avviso quando l’IA è pronta"), text: $t("Quando un modello finisce di scaricarsi ed è stato controllato, un avviso nell’app ti dice che è pronto e ti mostra in breve come usarlo."), go: settings('ia') },
+    { icon: <ClipboardCheck size={20} />, title: $t("Tutorial più semplice"), text: $t("Primo avvio e tutorial funzionano sempre allo stesso modo: scegli e poi tocca Avanti. I pulsanti restano dentro la scheda e il portapenne parte girato nel verso giusto. Nella schermata iniziale il menu ⋮ e le Impostazioni hanno cambiato posto.") },
+    ...NEWS['1.9.02'](),
+  ],
   // 1.9.02: the same functions, put in order (menus and settings), plus the new look.
   '1.9.02': () => [
     { icon: <Palette size={20} />, title: $t("Grafica nuova: Salvia"), text: $t("Un grigio verdino con l’accento salvia, un carattere nuovo, superfici morbide e meno bordi. Ci sono anche nuovi temi pronti (Ardesia, Mare, Pesca, Mirtillo, Rosa antico, anche scuri) e puoi sempre creare il tuo."), go: settings('aspetto') },

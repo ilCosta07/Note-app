@@ -107,7 +107,8 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
-  { label: $t("Risultato dei calcoli semplici scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano', section: 'funzioni', card: 'spot' },
+  { label: $t("Risultato dei calcoli scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano frazioni potenze', section: 'funzioni', card: 'spot' },
+  { label: $t("Risultati in frazione o in numero"), keys: 'frazione decimali numero circa risultato esatto', section: 'funzioni', card: 'spot' },
   { label: $t("Proponi le tabelle"), keys: 'tabella righe colonne valori', section: 'funzioni', card: 'spot' },
   { label: $t("Il mio carattere"), keys: 'font grafia bella scrittura riscrivi allinea raddrizza elenco puntato', section: 'funzioni', card: 'carattere' },
   { label: $t("Note recenti nella pagina iniziale"), keys: 'recenti home inizio ultime', section: 'funzioni', card: 'piccole' },
@@ -200,7 +201,7 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
                 {SECTIONS.map((x) => <NavRow key={x.id} icon={x.icon} label={x.label} hint={x.hint} onClick={() => sub(x.id)} />)}
               </nav>
             )}
-            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.02'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
+            <p className="muted small set-version">{$t("Note")} {import.meta.env.VITE_APP_VERSION ?? '1.9.03'}{import.meta.env.VITE_BUILD ? $t(" (build {0})", [import.meta.env.VITE_BUILD]) : $t(" (sviluppo)")}</p>
           </>
         )}
         {section === 'aspetto' && <>
