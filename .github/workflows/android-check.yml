@@ -57,6 +57,23 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk note-prova.apk
           gh release delete prova-1.9.03 --yes --cleanup-tag || true
           gh release create prova-1.9.03 note-prova.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "Note prova 1.9.03 (solo per prove)" --notes "App di prova: si installa accanto a Note come «Note prova» e non tocca le note vere. Non è una versione pubblicata."
+      # Android 15+ devices with 16 KB memory pages need every native library aligned to 16 KB (LOAD segments).
+      - name: 16 KB pages check
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          READELF=$(ls -d $ANDROID_HOME/ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf | tail -1)
+          rm -rf so16 && mkdir so16 && unzip -q -o $APK 'lib/*' -d so16
+          bad=0
+          for f in $(find so16 -name '*.so'); do
+            al=$($READELF -lW "$f" | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')
+            ok=1; for a in $al; do [ $((a)) -lt 16384 ] && ok=0; done
+            if [ $ok = 1 ]; then echo "OK   $(basename $f) $al"; else echo "NO   $(basename $f) $al"; bad=1; fi
+          done
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/zipalign -c -P 16 -v 4 $APK | tail -3 || true
+          echo "Latest versions on Google Maven:"
+          curl -sL https://dl.google.com/dl/android/maven2/com/google/mlkit/digital-ink-recognition/maven-metadata.xml | grep -o '<latest>[^<]*\|<release>[^<]*' || true
+          curl -sL https://dl.google.com/dl/android/maven2/com/google/ai/edge/litertlm/litertlm-android/maven-metadata.xml | grep -o '<latest>[^<]*\|<release>[^<]*' || true
+          if [ $bad = 1 ]; then echo "::warning::Some native libraries are not aligned for 16 KB pages"; fi
       - name: APK size
         run: |
           ls -la android/app/build/outputs/apk/debug/

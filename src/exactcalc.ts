@@ -1,3 +1,4 @@
+import { locale } from './i18n';
 // Exact arithmetic for calculations written by hand (1.9.03): numbers, + − · : /, powers, brackets and
 // fractions are worked out at once, on the device, with whole numbers of any size (no rounding).
 // A result that is not a short decimal stays a simplified fraction (1/3), never "≈ 0,3333".
@@ -61,6 +62,9 @@ function tokens(src: string): Tok[] | null {
   let i = 0;
   while (i < t.length) {
     const c = t[i];
+    // Where the comma is the decimal mark, "1.000" and "12.500,5" are thousands with dots.
+    const th = commaDecimal() ? /^\d{1,3}(?:\.\d{3})+(?:,\d+)?(?![\d.])/.exec(t.slice(i)) : null;
+    if (th) { out.push({ k: 'num', v: parseNumber(th[0].replace(/\./g, '').replace(',', '.')) }); i += th[0].length; continue; }
     const m = /^(\d+(?:[.,]\d+)?|[.,]\d+)/.exec(t.slice(i));
     if (m) { out.push({ k: 'num', v: parseNumber(m[1].replace(',', '.')) }); i += m[1].length; continue; }
     if (t.startsWith('sqrt', i)) { out.push({ k: 'sqrt' }); i += 4; continue; }
@@ -143,7 +147,9 @@ export function decimalDigits(f: Frac): number | null {
   return k <= 6 ? k : null;
 }
 
-const sep = () => ((0.5).toLocaleString().includes(',') ? ',' : '.');
+/** The decimal mark of the app's language (not the device's): 0,5 in Italian. */
+const commaDecimal = () => { try { return (0.5).toLocaleString(locale()).includes(','); } catch { return true; } };
+const sep = () => (commaDecimal() ? ',' : '.');
 const minus = (s: string) => s.replace(/^-/, '−');
 
 /** Exact decimal text of a value that has one (0,125), with the decimal comma. */
