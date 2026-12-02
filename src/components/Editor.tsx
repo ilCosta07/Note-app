@@ -677,7 +677,6 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {note.pinned && <span className="pin-flag" title={$t("Fissata in alto")}><Pin size={15} fill="currentColor" /></span>}
             <button className={note.fav ? 'icon star-on' : 'icon'} onClick={() => update({ fav: !note.fav })} aria-pressed={!!note.fav}
               title={note.fav ? $t("Togli dalle preferite") : $t("Aggiungi alle preferite")} aria-label={note.fav ? $t("Togli dalle preferite") : $t("Aggiungi alle preferite")}><Star size={20} fill={note.fav ? 'currentColor' : 'none'} /></button>
-            <button className={panel === 'export' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'export' ? 'none' : 'export')} title={$t("Esporta e condividi")} aria-label={$t("Esporta e condividi")}><Share2 size={20} /></button>
             <button className={panel === 'menu' ? 'icon on' : 'icon'} onClick={() => setPanel(panel === 'menu' ? 'none' : 'menu')} title={$t("Altre azioni")} aria-label={$t("Altre azioni")}><MoreVertical size={20} /></button>
           </>
         )}
@@ -686,27 +685,34 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {panel === 'menu' && (
         <div className="note-menu-backdrop" onPointerDown={() => setPanel('none')}>
           <div className="note-menu" onPointerDown={(e) => e.stopPropagation()}>
-            <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={18} />{note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}</button>
-            <button onClick={() => setPanel('color')}><Palette size={18} />{$t("Colore")}</button>
+            {/* 1.9.02: the four most used actions on top, then the rest in groups; each item only where it makes sense. */}
+            <div className="note-menu-quick">
+              <button onClick={() => setPanel('export')}><Share2 size={20} /><span>{$t("Condividi")}</span></button>
+              <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={20} /><span>{$t("Cerca")}</span></button>
+              {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={20} /><span>{$t("Sposta")}</span></button>}
+              <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }}><Pin size={20} /><span>{note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}</span></button>
+            </div>
+            <p className="note-menu-group">{$t("Organizza")}</p>
             <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
-            {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={18} />{$t("Sposta in cartella")}</button>}
+            <button onClick={() => setPanel('color')}><Palette size={18} />{$t("Colore")}</button>
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
-            <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={18} />{$t("Cerca nella nota")}</button>
-            <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
-            <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
-            {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
-            {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
-            {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
+            {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {gemmaAvailable() && <>
+              <p className="note-menu-group">{$t("Studia")}</p>
               <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
                 else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
               <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
               <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
             </>}
-            {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
+            <p className="note-menu-group">{$t("In questa nota")}</p>
+            <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
+            {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
+            {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
+            {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
             {/* Handwritten notes have it in the tool bar (or in "Altro"): here only for text notes. */}
             {!(currentInk && !side) && <button onClick={() => { setPanel('none'); setCalc(true); }}><Calculator size={18} />{$t("Calcolatrice")}</button>}
-            <button className="danger" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
+            <button onClick={() => setPanel('history')}><HistoryIcon size={18} />{$t("Cronologia versioni")}</button>
+            <button className="danger note-menu-trash" onClick={toTrash}><Trash2 size={18} />{$t("Sposta nel cestino")}</button>
           </div>
         </div>
       )}
@@ -741,10 +747,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             }}><ImageDown size={16} /> {$t("Pagina {0} come immagine", [curPage + 1])}</button>
           )}
           <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo il documento Word…")); try { flush(); const { noteDocx } = await import('../docexport'); await (await exp()).shareFile(await noteDocx(note), note.title, 'docx'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Word (.docx)")}</button>
+          <details className="export-more">
+            <summary>{$t("Altri formati")}</summary>
           <button className="btn" disabled={!!exporting} onClick={async () => { setExporting($t("Creo la pagina web…")); try { flush(); const { noteHtml } = await import('../docexport'); await (await exp()).shareFile(new Blob([await noteHtml(note)], { type: 'text/html' }), note.title, 'html'); setExporting(''); } catch (e) { setExporting($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } }}><FileDown size={16} /> {$t("Pagina web (.html)")}</button>
           <button className="btn" disabled={!!exporting} onClick={async () => { flush(); const { noteMd } = await import('../docexport'); await (await exp()).shareFile(new Blob([await noteMd(note)], { type: 'text/markdown' }), note.title, 'md'); }}><FileDown size={16} /> {$t("Markdown (.md)")}</button>
           <button className="btn" disabled={!!exporting} onClick={async () => { const { noteTxt } = await import('../docexport'); await (await exp()).shareFile(new Blob([noteTxt(note)], { type: 'text/plain' }), note.title, 'txt'); }}><FileDown size={16} /> {$t("Testo semplice (.txt)")}</button>
-          <button className="btn" onClick={() => setPanel('history')}><HistoryIcon size={16} /> {$t("Cronologia versioni")}</button>
+          </details>
           <span className="muted small">{exporting || $t("PDF, Word e pagina web mantengono caratteri, colori, grassetto, allineamento ed elenchi. Le pagine a mano mantengono il formato reale (A4, A3…). Dal menu di condivisione puoi salvare, inviare o stampare.")}</span>
         </div>
       )}

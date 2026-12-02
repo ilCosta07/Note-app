@@ -1781,3 +1781,12 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ask-ai span { display: flex; flex-direction: column; min-width: 0; }
 .ask-ai small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ask-ai svg { color: var(--accent); flex: none; }
+.note-menu-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; padding: 4px 4px 8px; }
+.note-menu .note-menu-quick button { flex-direction: column; justify-content: center; gap: 4px; padding: 10px 4px; font-size: 0.78rem; text-align: center; border: 1px solid var(--border); border-radius: 12px; }
+.note-menu-group { margin: 8px 12px 2px; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.note-menu .note-menu-trash { margin-top: 6px; border-top: 1px solid var(--border); }
+.export-more { display: flex; flex-direction: column; gap: 8px; }
+.export-more summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 2px; }
+.export-more[open] { display: flex; }
+.export-more > .btn { margin-top: 6px; }
+.note-menu { max-height: calc(100vh - 80px - env(safe-area-inset-top)); overflow-y: auto; }
