@@ -307,7 +307,8 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
       const R = 12 / scale;
       if (magnet) {
         // 1. A corner nearby (of this or another shape).
-        const own = isEllipse ? [] : handles.filter((_, j) => j !== d.i);
+        // (Not with a locked shape: its other corners move with this one, it would shrink onto itself.)
+        const own = isEllipse || sh.lock ? [] : handles.filter((_, j) => j !== d.i);
         let best = R;
         for (const q of [...snapPts, ...own]) { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < best) { best = dd; hit = q; } }
         // 2. Otherwise the outline of another shape: a side, a circle (an arrow sticks to what it points at).

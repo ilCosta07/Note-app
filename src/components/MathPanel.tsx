@@ -73,6 +73,7 @@ function errorText(r: CasResult) {
     nosolve: $t("Non ho trovato una soluzione, né esatta né numerica."),
     nointegral: $t("Questo integrale non ha una primitiva elementare: prova con un integrale definito (risultato numerico)."),
     timeout: $t("Il calcolo era troppo lungo ed è stato interrotto."),
+    big: $t("Il numero è troppo grande per calcolarlo esattamente."),
     chem: $t("Scrivi la reazione così: H2 + O2 -> H2O"),
     matrix: $t("Scrivi la matrice così: [[1, 2], [3, 4]]"),
     plot: $t("Per il grafico scrivi una o più funzioni di x, separate da “;”."),

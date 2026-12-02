@@ -20,7 +20,25 @@ export function strokeInLasso(s: Stroke, poly: Pt[], partial = false) {
     n++;
     if (pointInPolygon(s.pts[i], s.pts[i + 1], poly)) { inside++; if (partial) return true; }
   }
+  // Partial: a line with few points (shapes, dashed lines) can cross the loop with none of them inside.
+  if (partial && n > 1 && boxesMeet(s.pts, poly)) for (let i = 3; i < s.pts.length; i += 3) if (segCrossesPoly(s.pts[i - 3], s.pts[i - 2], s.pts[i], s.pts[i + 1], poly)) return true;
   return n > 0 && inside / n >= 0.5;
+}
+function boxesMeet(pts: number[], poly: Pt[]) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of poly) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+  for (let i = 0; i < pts.length; i += 3) { const x = pts[i], y = pts[i + 1]; if (x < a0) a0 = x; if (x > a1) a1 = x; if (y < b0) b0 = y; if (y > b1) b1 = y; }
+  return a1 >= x0 && a0 <= x1 && b1 >= y0 && b0 <= y1;
+}
+function segsCross(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number) {
+  const d1 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), d2 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  const d3 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx), d4 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+}
+function segCrossesPoly(ax: number, ay: number, bx: number, by: number, poly: Pt[]) {
+  for (let k = 0; k < poly.length; k++) { const p = poly[k], q = poly[(k + 1) % poly.length]; if (segsCross(ax, ay, bx, by, p[0], p[1], q[0], q[1])) return true; }
+  return false;
 }
 /** A rectangle (x, y, w, h) touched by the loop: a corner or its centre inside, or a loop point inside it. */
 export function rectInLasso(x: number, y: number, w: number, h: number, poly: Pt[], partial = false) {
@@ -76,7 +94,9 @@ export function transformStroke(s: Stroke, t: Xf, keepWidth = false): Stroke {
 
 /** Centre of a shape (middle of its corners, or of the ellipse). */
 export function shapeCenter(sh: Shape): Pt {
-  const v = sh.kind === 'polygon' && sh.v.length > 3 ? sh.v.slice(0, -1) : sh.v;
+  // A closed polygon repeats its first corner at the end (counted once); an open one ("Z", a broken line) does not.
+  const closed = sh.kind === 'polygon' && sh.v.length > 3 && Math.hypot(sh.v[0][0] - sh.v[sh.v.length - 1][0], sh.v[0][1] - sh.v[sh.v.length - 1][1]) < 1e-6;
+  const v = closed ? sh.v.slice(0, -1) : sh.v;
   return [v.reduce((a, p) => a + p[0], 0) / v.length, v.reduce((a, p) => a + p[1], 0) / v.length];
 }
 /** How much the shape is turned from the page's horizontal (radians). Shapes drawn by hand: their longest side. */

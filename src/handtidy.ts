@@ -33,7 +33,9 @@ function measure(strokes: Stroke[]): Line {
 const moveStroke = (s: Stroke, f: (p: Pt) => Pt): Stroke => {
   const pts = s.pts.slice();
   for (let i = 0; i < pts.length; i += 3) { const [x, y] = f([pts[i], pts[i + 1]]); pts[i] = Math.round(x * 100) / 100; pts[i + 1] = Math.round(y * 100) / 100; }
-  const { shape: _s, ...rest } = s;
+  const { shape, ...rest } = s;
+  // Lines and polygons move with their corners and stay editable; an ellipse (kept unturned in v) cannot follow a turn.
+  if (shape && shape.kind !== 'ellipse' && !shape.rot) return { ...rest, pts, shape: { ...shape, v: shape.v.map((q) => { const [x, y] = f(q); return [Math.round(x * 100) / 100, Math.round(y * 100) / 100] as Pt; }) } };
   return { ...rest, pts };
 };
 

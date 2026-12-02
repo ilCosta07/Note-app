@@ -114,13 +114,16 @@ public class GemmaPlugin extends Plugin {
             }
         }
         if (joining) state = "verifying";
-        else if (!"downloading".equals(state) && !"verifying".equals(state) && !f.exists() && partFile(2).exists() && partFile(1).exists() && partFile(1).length() + partFile(2).length() == SIZE) { joinAsync(); state = "verifying"; }
+        else if (!"downloading".equals(state) && !"verifying".equals(state) && !f.exists() && !prefs().getBoolean("failed", false) && partFile(2).exists() && partFile(1).exists() && partFile(1).length() + partFile(2).length() == SIZE) { joinAsync(); state = "verifying"; }
         if (!"downloading".equals(state) && !"verifying".equals(state) && f.exists()) {
             if (verifying) state = "verifying";
             else if (prefs().getBoolean("verified", false) && f.length() == SIZE) state = "ready";
             else if (f.length() == SIZE) { state = "verifying"; verifyAsync(); }
             else state = "broken";
         }
+        // The pieces could not be joined (storage full) or the file was damaged: said once, not retried in a loop;
+        // "Scarica" again starts over.
+        if ("none".equals(state) && prefs().getBoolean("failed", false)) state = "broken";
         r.put("state", state);
         r.put("bytes", bytes);
         call.resolve(r);
@@ -141,7 +144,7 @@ public class GemmaPlugin extends Plugin {
                 ok = SHA256.equals(sb.toString());
             } catch (Exception ignored) { }
             if (!ok) modelFile().delete();
-            prefs().edit().putBoolean("verified", ok).apply();
+            prefs().edit().putBoolean("verified", ok).putBoolean("failed", !ok).apply();
             verifying = false;
         });
     }
@@ -151,6 +154,7 @@ public class GemmaPlugin extends Plugin {
     public void download(PluginCall call) {
         if (!supported()) { call.reject("unsupported"); return; }
         if (prefs().getLong("downloadId", -1) >= 0) { call.resolve(); return; }
+        prefs().edit().remove("failed").apply();
         File f = modelFile();
         if (f.exists() && f.length() != SIZE) f.delete();
         if (f.exists()) { call.resolve(); return; }
@@ -191,9 +195,9 @@ public class GemmaPlugin extends Plugin {
                 for (int n = 1; n <= 2; n++) {
                     try (InputStream in = new FileInputStream(partFile(n))) { int k; while ((k = in.read(buf)) > 0) os.write(buf, 0, k); }
                 }
-            } catch (Exception e) { tmp.delete(); joining = false; return; }
+            } catch (Exception e) { tmp.delete(); prefs().edit().putBoolean("failed", true).apply(); joining = false; return; }
             if (tmp.length() == SIZE && tmp.renameTo(out)) { partFile(1).delete(); partFile(2).delete(); }
-            else tmp.delete();
+            else { tmp.delete(); prefs().edit().putBoolean("failed", true).apply(); }
             joining = false;
         });
     }

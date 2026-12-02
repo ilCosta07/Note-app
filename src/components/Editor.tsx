@@ -555,6 +555,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       ? { ...e, strokes: shiftStrokes(e.strokes, shift.dx, shift.dy), items: shiftItems(e.items, shift.dx, shift.dy) } : e);
     if (shift) { setUndo((s) => s.map(mv)); setRedo((s) => s.map(mv)); }
     if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); } // u is already in the new place
+    else {
+      // Writing changed without an undo step (pages moved, a table…): "Ripeti" would put back an older page over it.
+      const old = note?.blocks.find((x) => x.id === b.id);
+      if (old && old.type === 'ink' && old.pages.some((p) => { const q = b.pages.find((x) => x.id === p.id); return !q || q.strokes !== p.strokes || q.items !== p.items; })) setRedo([]);
+    }
   };
   const swapStrokes = (from: UndoEntry[], to: (f: (e: UndoEntry[]) => UndoEntry[]) => void, setFrom: (f: (e: UndoEntry[]) => UndoEntry[]) => void) => {
     const last = from[from.length - 1];

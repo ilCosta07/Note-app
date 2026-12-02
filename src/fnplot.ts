@@ -2,17 +2,29 @@
 // "|x|", "1/x", and the curve sampled into pieces (broken where it jumps, as tan x does).
 
 type F = (x: number) => number;
+const INVERSE: Record<string, (v: number) => number> = {
+  sin: Math.asin, sen: Math.asin, cos: Math.acos, tan: Math.atan, tg: Math.atan, sinh: Math.asinh, cosh: Math.acosh, tanh: Math.atanh,
+};
+const SUP: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+/** a^b, also for a negative base with an odd root (x^(1/3) of −8 is −2, as on paper). */
+function pow(a: number, b: number): number {
+  if (a < 0 && !Number.isInteger(b)) { const q = 1 / b, r = Math.round(q); if (Math.abs(q - r) < 1e-9 && r % 2 !== 0) return -Math.pow(-a, b); }
+  return Math.pow(a, b);
+}
 const FUNCS: Record<string, (v: number) => number> = {
   sin: Math.sin, cos: Math.cos, tan: Math.tan, tg: Math.tan, cot: (v) => 1 / Math.tan(v), cotg: (v) => 1 / Math.tan(v),
   asin: Math.asin, arcsin: Math.asin, acos: Math.acos, arccos: Math.acos, atan: Math.atan, arctan: Math.atan, arctg: Math.atan,
   sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, sen: Math.sin,
-  ln: Math.log, log: Math.log10, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, floor: Math.floor, ceil: Math.ceil, sign: Math.sign, sgn: Math.sign,
+  // log = natural logarithm, as in the calculator (log10 x, log2 x, log_3 x for other bases).
+  ln: Math.log, log: Math.log, log10: Math.log10, log2: Math.log2, sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp, floor: Math.floor, ceil: Math.ceil, sign: Math.sign, sgn: Math.sign,
 };
 
 /** The formula as a function of x, or null when it cannot be read. */
 export function parseFn(src: string): F | null {
   const s = src.toLowerCase().replace(/\s+/g, ' ').replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=\s*/, '')
-    .replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/²/g, '^2').replace(/³/g, '^3').trim();
+    .replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, (m) => '^(' + [...m].map((c) => SUP[c]).join('') + ')')
+    // x^{2}, e^{-x} (as LaTeX writes them)
+    .replace(/[{]/g, '(').replace(/[}]/g, ')').trim();
   let i = 0;
   const peek = () => { while (s[i] === ' ') i++; return s[i]; };
   const word = () => { peek(); const m = /^[a-z]+/.exec(s.slice(i)); return m ? m[0] : ''; };
@@ -40,7 +52,7 @@ export function parseFn(src: string): F | null {
   const unary = (): F => { if (peek() === '-') { i++; const a = unary(); return (x) => -a(x); } if (peek() === '+') { i++; return unary(); } return power(); };
   const power = (): F => {
     const a = atom();
-    if (peek() === '^') { i++; const b = unary(); return (x) => Math.pow(a(x), b(x)); }
+    if (peek() === '^') { i++; const b = unary(); return (x) => pow(a(x), b(x)); }
     return a;
   };
   const atom = (): F => {
@@ -49,6 +61,14 @@ export function parseFn(src: string): F | null {
     if (c === '|') { i++; const f = sum(); if (peek() !== '|') throw new Error('|'); i++; return (x) => Math.abs(f(x)); }
     const num = /^\d+(?:[.,]\d+)?|^[.,]\d+/.exec(s.slice(i));
     if (num) { i += num[0].length; const v = parseFloat(num[0].replace(',', '.')); return () => v; }
+    // Logarithm in another base: log_3 x, log_(5) x, log3 x.
+    const lb = /^log_?\(?(\d+(?:[.,]\d+)?)\)?/.exec(s.slice(i));
+    if (lb) {
+      i += lb[0].length;
+      const base = parseFloat(lb[1].replace(',', '.'));
+      const arg = peek() === '(' ? atom() : power();
+      return (x) => Math.log(arg(x)) / Math.log(base);
+    }
     const w = word();
     if (!w) throw new Error('?');
     // The longest known name at this point (so "sinx" is sin(x), "xsin" is x·sin, "pix" is π·x).
@@ -56,8 +76,14 @@ export function parseFn(src: string): F | null {
       if (w.startsWith(n)) {
         i += n.length;
         const fn = FUNCS[n];
-        // sin^2 x
+        // sin^2 x; sin^-1 x is arcsin x
         let pw: F | null = null;
+        if (peek() === '^' && /^\^\s*\(?\s*-\s*1\s*\)?/.test(s.slice(i)) && INVERSE[n]) {
+          i += (/^\^\s*\(?\s*-\s*1\s*\)?/.exec(s.slice(i)) as RegExpExecArray)[0].length;
+          const inv = INVERSE[n];
+          const arg = peek() === '(' ? atom() : power();
+          return (x) => inv(arg(x));
+        }
         if (peek() === '^') { i++; pw = atom(); }
         const arg = peek() === '(' ? atom() : power();
         return pw ? (x) => Math.pow(fn(arg(x)), pw!(x)) : (x) => fn(arg(x));
@@ -83,6 +109,7 @@ export function parseFn(src: string): F | null {
  * not defined or jumps (asymptotes). y range: from the values, leaving out the extreme ones near asymptotes.
  */
 export function plotFn(f: F, x0: number, x1: number, box: { x0: number; y0: number; x1: number; y1: number }, yRange?: [number, number]) {
+  if (!(x1 > x0)) [x0, x1] = x1 < x0 ? [x1, x0] : [x0 - 1, x0 + 1]; // an empty range would give no curve (NaN)
   const n = 600, xs: number[] = [], ys: number[] = [];
   for (let k = 0; k <= n; k++) { const x = x0 + ((x1 - x0) * k) / n; xs.push(x); ys.push(f(x)); }
   let ya: number, yb: number;
