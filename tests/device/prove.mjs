@@ -216,7 +216,7 @@ test('codice', 'Il crash con molti blocchi di codice: 40 blocchi da 150 righe, p
   }
   const p = await js(`const ta = document.querySelector('.code-block textarea'); ta.scrollIntoView({ block: 'center' }); return __at(ta);`);
   await tap(p.x, p.y); const t0 = Date.now(); await type('ciao mondo'); r.scrittura10tasti = Date.now() - t0;
-  await swipe(600, 2400, 300, 20); await swipe(600, 2400, 300, 20);
+  await swipe(450, 1300, 200, 20); await swipe(450, 1300, 200, 20);
   r.fine = await stats(); r.memMB = memInfo();
   await shot('codice');
 });
@@ -242,16 +242,16 @@ test('pesante', 'Nota a mano pesante: 20 pagine da 1500 tratti, scorrere, gomma,
   const t = Date.now(); await openFirst('Pesante'); r.aperturaMs = Date.now() - t;
   r.memApertaMB = memInfo();
   const b = await pageBox();
-  const t1 = Date.now(); for (let i = 0; i < 12; i++) { await swipe(b.x + b.w - 40, 2300, 400, 8); await sleep(150); } r.scorri12ms = Date.now() - t1;
+  const t1 = Date.now(); for (let i = 0; i < 12; i++) { await swipe(b.x + b.w - 40, 1300, 250, 8); await sleep(150); } r.scorri12ms = Date.now() - t1;
   await shot('pesante-scorri');
   if (await press(/Gomma/, undefined, false)) { const b2 = await pageBox(); const t2 = Date.now(); await line(Array.from({ length: 60 }, (_, k) => [b2.x + 60 + k * 8, b2.y + 100 + (k % 10) * 10])); r.gomma60ms = Date.now() - t2; }
-  await pinch(900, 1400, 200, 500, 20); await sleep(1500); await shot('pesante-zoom'); await pinch(900, 1400, 500, 200, 20); await sleep(1000);
+  await pinch(450, 700, 120, 350, 20); await sleep(1500); await shot('pesante-zoom'); await pinch(450, 700, 350, 120, 20); await sleep(1000);
   r.stats = await stats(); r.memMB = memInfo();
 });
 test('molte-note', '2000 note: lista, scorrere, cerca', async (r) => {
   await js(seedJS({ text: 2000, words: 120 }), 300000);
   const t = Date.now(); await reload(SKIP); r.avvioMs = Date.now() - t;
-  for (let i = 0; i < 10; i++) await swipe(900, 2400, 400, 6);
+  for (let i = 0; i < 10; i++) await swipe(450, 1300, 250, 6);
   if (await press(/Cerca/, undefined, false)) { await sleep(500); const t1 = Date.now(); await type('mitocondrio'); await sleep(1500); r.cercaMs = Date.now() - t1; r.risultati = await js(`return document.querySelectorAll('article.card').length;`); }
   r.stats = await stats(); r.memMB = memInfo(); await shot('molte-note');
 });
