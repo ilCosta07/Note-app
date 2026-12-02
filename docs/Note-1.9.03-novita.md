@@ -40,3 +40,16 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 
 ## Nota di benvenuto
 - Si apre con due pagine scritte a mano: una copertina («Ciao!» a penna, post-it, adesivi, il calcolo 12 × 4 con il risultato sotto il nastro, un grafico, la tabella dei gesti) e una pagina «Prova qui» con quattro esercizi. Sotto, la guida rapida: riquadri con i consigli, il primo quaderno in tre passi, la mappa dell'app, l'IA, come organizzare, la tabella di dove si sistema ogni cosa, i gesti.
+
+## Correzioni dalla prova completa (2 dicembre, sera)
+- **Gemma non resta più appesa per 10 minuti**: la risposta si chiude appena finisce; se l'IA tace per 30 secondi la richiesta si ferma da sola. Sul tablet: risposte brevi in 2–5 s, riassunto 23 s, quiz 44 s.
+- **Tutto offline dopo il download**: scrittura a mano, Gemma (domande, flashcard, quiz, riassunto) e Whisper provati sul tablet con Wi-Fi e dati spenti.
+- **Calcoli semplici subito**: le operazioni con numeri, + − · : /, potenze e parentesi hanno il risultato senza avviare il motore matematico; dopo aver scritto «=» il calcolo parte quasi subito. Il risultato usa la virgola o il punto della lingua dell'app.
+- **Compatibilità con le pagine di memoria da 16 KB** (avviso di Android): tutte le librerie dell'app sono ora allineate (NDK 28, riconoscitore della scrittura aggiornato alla versione 19).
+- **Testo**: pulsante «Titolo» nella barra del testo (anche nell'indice e nelle esportazioni); il menu dei caratteri si apre; il testo incollato da pagine web non porta più script o stili nascosti.
+- **PDF**: le lingue con alfabeti non latini (arabo, cinese, …) si vedono invece di sparire.
+- **Link**: si aprono solo indirizzi web, email e telefono; un link a una nota eliminata lo dice invece di aprire una nota vuota.
+- **Quiz e flashcard**: chiudere il pannello ferma Gemma; una risposta che l'IA non sa valutare non viene segnata sbagliata; le flashcard importate con «;» tengono tutta la risposta.
+- **Ricerca**: trova le parole anche senza accenti; non cerca dentro il codice nascosto.
+- Gomma che non salta tratti con movimenti veloci; il lazo si chiude se la pagina cambia sotto; grafici di funzioni con tacche leggibili sull'asse y; integrali con ln|x|; campi di larghezza e altezza del foglio che si possono scrivere liberamente; orario: «Duplica» dall'ultimo giorno torna al primo.
+- Nessuna emoji nell'app: le icone e le parole le sostituiscono.
