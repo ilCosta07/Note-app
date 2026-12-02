@@ -1,7 +1,8 @@
 // Questions made by the AI, the way you want them: how many, format, difficulty, focus, example questions (for
 // this series only). Then each question can be judged at once (👍 keep, 👎 replace), more can be asked, and the
 // series becomes flashcards or a quiz.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { warmGemma } from '../gemma';
 import { RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-react';
 import { DEFAULT_GEN, Series, type GenFormat, type GenItem, type GenLevel, type GenOptions } from '../aigen';
 import { NumBox } from './Slider';
@@ -22,6 +23,8 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
   title: string; material: string; purpose: 'cards' | 'quiz';
   onCards?: (cards: GenItem[]) => void; onQuiz?: (items: GenItem[]) => void; onClose: () => void;
 }) {
+  // The model loads while the options are chosen.
+  useEffect(() => warmGemma(), []);
   const [o, setO] = useState<GenOptions>(loadOpts);
   const series = useRef<Series | null>(null);
   const [items, setItems] = useState<GenItem[]>([]);

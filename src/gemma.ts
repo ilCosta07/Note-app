@@ -60,6 +60,16 @@ export const gemmaDownload = (wifiOnly: boolean, description: string) => {
 export const gemmaRemove = () => Gemma.remove();
 export const gemmaCancel = () => Gemma.cancel().catch(() => {});
 export const gemmaReady = async () => (await gemmaStatus())?.state === 'ready';
+/**
+ * Loads the model in the background when an AI panel opens (1.9.03): it takes several seconds on the tablet, and
+ * this way it happens while the question is being written instead of after "Chiedi" is pressed. Only on Android
+ * (the PC app loads it itself), only when it is downloaded, once.
+ */
+let warming: Promise<unknown> | null = null;
+export function warmGemma() {
+  if (warming || mock() || desk || Capacitor.getPlatform() !== 'android') return;
+  warming = gemmaStatus().then((st) => (st?.state === 'ready' && !st.loaded ? android.load() : null)).catch(() => { warming = null; });
+}
 
 let seq = 0;
 // One answer at a time: the engine on the device holds a single conversation, a second request
