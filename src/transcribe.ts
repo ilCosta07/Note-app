@@ -62,6 +62,7 @@ export async function listModels(): Promise<{ models: ModelInfo[]; available: bo
   return null;
 }
 export async function downloadModel(id: string, wifiOnly = false) {
+  void import('./modelwatch').then((m) => m.watchModel('whisper', id));
   if (engine === 'android') await Native.download({ id, wifiOnly, title: $t("Modello per la trascrizione") });
   else if (engine === 'desktop') void desk!.download(id);
 }

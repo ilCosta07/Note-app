@@ -191,8 +191,10 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       const step = base.fnRange === 'pi' || (base.fnRange ?? 'pi2') === 'pi2' ? Math.PI / 2 : (fx1 - fx0) <= 10 ? 1 : 2;
       const t = Math.max(1.5, base.size * 1.2), ticks: Stroke[] = [];
       for (let v = Math.ceil(fx0 / step) * step; v <= fx1 + 1e-9; v += step) if (Math.abs(v) > 1e-9) ticks.push({ ...path([[px(v), ay - t], [px(v), ay + t]]), size: base.size * 0.6 });
-      const ys = (g.y1 - g.y0) > 12 ? 5 : (g.y1 - g.y0) > 5 ? 2 : (g.y1 - g.y0) > 2 ? 1 : 0.5;
-      for (let v = Math.ceil(g.y0 / ys) * ys; v <= g.y1 + 1e-9; v += ys) if (Math.abs(v) > 1e-9) ticks.push({ ...path([[ax - t, py(v)], [ax + t, py(v)]]), size: base.size * 0.6 });
+      // A "nice" step (1, 2, 5 × 10ⁿ) giving at most about 12 ticks, whatever the size of the values.
+      const span = g.y1 - g.y0;
+      const ys = !(span > 0) || !Number.isFinite(span) ? 0 : (() => { const raw = span / 12, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; })();
+      if (ys > 0 && Number.isFinite(ys)) for (let v = Math.ceil(g.y0 / ys) * ys, k = 0; v <= g.y1 + ys * 1e-9 && k < 30; v += ys, k++) if (Math.abs(v) > ys * 1e-6) ticks.push({ ...path([[ax - t, py(v)], [ax + t, py(v)]]), size: base.size * 0.6 });
       return [...axes, ...ticks, ...out];
     }
     case 'parabola': {

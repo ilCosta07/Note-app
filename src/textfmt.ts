@@ -34,13 +34,15 @@ export interface TextDefaults { font: string; size: number }
 export const getTextDefaults = (): TextDefaults => { try { return { font: 'system', size: 16, ...JSON.parse(localStorage.getItem('textDefaults') || '{}') }; } catch { return { font: 'system', size: 16 }; } };
 export const setTextDefaults = (d: TextDefaults) => { try { localStorage.setItem('textDefaults', JSON.stringify(d)); } catch { /* ignore */ } dispatchEvent(new Event('text-defaults')); };
 
-const OK_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DIV', 'P', 'BR', 'SPAN', 'FONT', 'UL', 'OL', 'LI', 'MARK']);
+const OK_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DIV', 'P', 'BR', 'SPAN', 'FONT', 'UL', 'OL', 'LI', 'MARK', 'H1', 'H2', 'H3']);
 const OK_STYLE = /^(color|background-color|text-align|font-weight|font-style|text-decoration(-line)?)$/;
 /** Keep only simple formatting (bold, italic, colours, alignment, lists): nothing that runs or loads. */
+const DROP_TAGS = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT', 'TITLE', 'META', 'LINK']);
 export function sanitizeHtml(html: string) {
   const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
   const walk = (el: Element) => {
     for (const c of Array.from(el.children)) {
+      if (DROP_TAGS.has(c.tagName)) { c.remove(); continue; }
       walk(c);
       if (!OK_TAGS.has(c.tagName)) { c.replaceWith(...Array.from(c.childNodes)); continue; }
       for (const a of Array.from(c.attributes)) {

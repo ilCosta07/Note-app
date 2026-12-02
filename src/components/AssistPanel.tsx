@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
 import { Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
-import { gemmaReady, gemmaOnDevice, gemmaCancel } from '../gemma';
+import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
 import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
 import { getOrgs, pathOf, subtree } from '../orgs';
@@ -49,6 +49,7 @@ export default function AssistPanel() {
         notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
         return;
       }
+      warmGemma();
       setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : ''); setOnly([]); setPicking(false); setStatus('');
       if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
       if (d.mode === 'quiz') {
@@ -66,7 +67,7 @@ export default function AssistPanel() {
     if (d.mode !== 'riassunto' && d.mode !== 'spiega' && d.mode !== 'traduci') return;
     const id = ++runId.current;
     setBusy(true); setOut('');
-    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t); }
+    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t.trim() || $t("L’IA non ha scritto niente: riprova.")); }
     catch (e) { if (runId.current === id) setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };

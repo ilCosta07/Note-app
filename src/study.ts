@@ -172,8 +172,12 @@ export function parseCards(text: string): { front: string; back: string }[] {
   const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   const tab = lines.some((l) => l.includes('\t'));
   const out: { front: string; back: string }[] = [];
+  // Semicolons when every line has one (commas may then be part of the text), commas otherwise.
+  const sep = lines.every((x) => x.includes(';')) ? ';' : ',';
   for (const l of lines) {
-    const parts = tab ? l.split('\t') : splitCsv(l, lines.some((x) => x.includes(';')) && !lines.some((x) => x.includes(',')) ? ';' : ',');
+    let parts = tab ? l.split('\t') : splitCsv(l, sep);
+    // Without tabs the answer is everything after the first separator: a comma inside it is kept.
+    if (!tab && parts.length > 2) parts = [parts[0], parts.slice(1).join(sep + ' ').replace(/\s+/g, ' ')];
     const [front, back = ''] = parts.map((p) => p.trim().replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''));
     if (front) out.push({ front, back });
   }
@@ -247,7 +251,8 @@ export async function aiGrade(question: string, expected: string, given: string,
     temperature: 0, maxTokens: 300,
   });
   const m = out.match(/\{[\s\S]*\}/);
-  try { const o = JSON.parse(m?.[0] ?? ''); return { score: Math.max(0, Math.min(1, Number(o.score) || 0)), comment: String(o.comment ?? '') }; } catch { return { score: 0, comment: '' }; }
+  // An answer that cannot be read is not a wrong answer: -1 = the student judges (with the expected answer in view).
+  try { const o = JSON.parse(m?.[0] ?? ''); const sc = Number(o.score); if (!Number.isFinite(sc)) throw 0; return { score: Math.max(0, Math.min(1, sc)), comment: String(o.comment ?? '') }; } catch { return { score: -1, comment: '' }; }
 }
 
 /** Without the AI: multiple-choice questions from the deck itself (other answers as wrong options). */

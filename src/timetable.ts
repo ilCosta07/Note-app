@@ -14,6 +14,8 @@ export interface Lesson {
   room?: string;
   /** Folder where the lesson's notes go. */
   folder?: string;
+  /** Colour in the week view (otherwise one chosen from the subject). */
+  color?: string;
 }
 
 const KEY = 'timetable';

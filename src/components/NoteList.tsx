@@ -168,7 +168,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         done++;
       } catch (e) {
         console.error('import', e instanceof Error ? e.stack : e);
-        if (!many) { setBusy($t("Impossibile importare: ") + (e instanceof Error ? e.message : String(e))); return; }
+        if (!many) { setBusy($t("Impossibile importare «{0}»: il file è danneggiato o in un formato che l'app non sa leggere.", [file.name])); return; }
         failed.push(file.name);
       }
     }
@@ -206,8 +206,9 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}
-            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
+            {/* 1.9.03: the ⋮ menu first, Settings at the corner (easier to reach). */}
             <button className="icon" onClick={() => setMenu(menu === 'more' ? 'closed' : 'more')} aria-label={$t("Altro")} title={$t("Altro")} aria-expanded={menu === 'more'}><EllipsisVertical size={20} /></button>
+            <button className="icon" onClick={() => go({ name: 'settings' })} aria-label={$t("Impostazioni")} title={$t("Impostazioni")}><Settings size={20} /></button>
           </>
         )}
       </header>
