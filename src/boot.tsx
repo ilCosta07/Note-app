@@ -22,6 +22,7 @@ import '@fontsource/plus-jakarta-sans/latin-ext-400.css';
 import '@fontsource/plus-jakarta-sans/latin-ext-700.css';
 import './styles.css';
 import './look.css';
+import './calm.css';
 
 applyTheme();
 applyAccess();

@@ -1,0 +1,44 @@
+/* 1.9.03 "più calma": meno controlli in vista insieme, nessun testo tagliato, colori delle note più tenui.
+   Caricato dopo look.css: solo ritocchi, nessuna struttura nuova. */
+
+/* home: sul telefono ordine e vista stanno in un pulsante in fondo alla riga dei filtri (una riga di comandi in meno) */
+.chips-row .list-compact { display: none; }
+@media (max-width: 760px) {
+  .chips-row { flex-wrap: nowrap; }
+  .chips-row .chips { flex: 1 1 auto; }
+  .chips-row .list-tools { display: none; }
+  .chips-row .list-compact { display: grid; flex: none; width: 38px; height: 38px; background: var(--surface); border-radius: 50%; box-shadow: 0 1px 2px var(--shadow); }
+  /* con la barra in basso, Impostazioni è già lì: niente ingranaggio doppio in alto */
+  body:has(.bnav) .list-bar button.icon[aria-label="Impostazioni"] { display: none; }
+}
+
+/* anteprime nelle schede: un solo bordo (la scheda), l'anteprima è un foglio appoggiato */
+.card .np { border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
+.card .np-text span { font-size: 0.7rem; line-height: 1.45; color: #4a4f4c; }
+.ink-thumb { border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
+
+/* note colorate: il colore resta riconoscibile ma non riempie lo schermo a piena forza */
+.editor:not(.c-none), .editor:not(.c-none) .bar, .editor:not(.c-none) > .panel { background: color-mix(in srgb, var(--note) 45%, var(--bg)); }
+
+/* nota: un solo «+ Aggiungi» al posto di otto pulsanti sempre in vista */
+.add-row.closed { padding-top: 6px; }
+.add-row .add-more { color: var(--muted); background: transparent; box-shadow: none; padding: 6px 10px 6px 6px; }
+.add-row .add-more svg { color: var(--muted); }
+.add-row .add-more:hover { color: var(--text); background: var(--accent-soft); }
+
+/* checklist: le voci lunghe vanno a capo invece di essere tagliate */
+.checklist .check { align-items: flex-start; }
+.checklist .check input[type="checkbox"] { margin-top: 8px; }
+textarea.check-text { resize: none; overflow: hidden; font: inherit; color: inherit; line-height: 1.4; display: block; min-height: 0; }
+.checklist .check .icon.small { opacity: 0.45; }
+.checklist .check:hover .icon.small, .checklist .check:focus-within .icon.small { opacity: 1; }
+
+/* tabelle: le celle crescono col testo; i comandi compaiono quando tocchi la tabella */
+.table-block td textarea { overflow: hidden; }
+.table-block:not(:focus-within) .table-tools { display: none; }
+
+/* mappe: i nomi lunghi su due righe invece dei puntini; i comandi compaiono sotto la mappa solo con un'idea scelta
+   (sotto, così la mappa non si sposta mentre la tocchi) */
+button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.86rem; padding: 0 8px; }
+.mind-block { display: flex; flex-direction: column; border: 0; box-shadow: 0 1px 2px var(--shadow); }
+.mind-block .mind-tools { order: 2; border-bottom: 0; border-top: 1px solid var(--border); margin: 6px 0 0; padding: 6px 0 0; }

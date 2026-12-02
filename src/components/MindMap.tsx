@@ -54,13 +54,14 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
   const colorOf = (n: MindNode) => n.color ?? (n.parent === null ? 'var(--accent, #1f6feb)' : '#64748b');
   return (
     <div className="block mind-block" onClick={(e) => { if (e.target === e.currentTarget) { setSel(null); setEditing(null); } }}>
-      <div className="mind-tools">
+      {/* The editing buttons only while an idea is selected: a map that is just read stays clean (1.9.03). */}
+      {cur && <div className="mind-tools">
         <button className="text-btn" disabled={!cur} onClick={() => cur && add(cur.id)} title={$t("Sotto-idea (tasto Tab)")}><CornerDownRight size={15} /> {$t("Sotto-idea")}</button>
         <button className="text-btn" disabled={!cur || cur.parent === null} onClick={() => cur && add(cur.parent, cur.id)} title={$t("Idea sorella (tasto Invio)")}><Plus size={15} /> {$t("Idea sorella")}</button>
         {cur && <span className="mind-colors">{COLORS.map((c) => <button key={c} className={cur.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set(block.nodes.map((x) => (x.id === cur.id ? { ...x, color: c } : x)))} />)}</span>}
         <span className="spacer" />
         {cur && <button className="icon small" onClick={() => void remove(cur.id)} aria-label={$t("Elimina l’idea")} title={$t("Elimina l’idea")}><Trash2 size={15} /></button>}
-      </div>
+      </div>}
       <div className="mind-scroll">
         <div className="mind-canvas" style={{ width: w + 8, height: h + 8 }}>
           <svg width={w + 8} height={h + 8} aria-hidden>

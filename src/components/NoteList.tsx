@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, Sparkles, CalendarClock, Mic } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -271,6 +271,19 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           })}
           {tags.length > 0 && !secure && <button className="chip ghost" onClick={() => setTagSheet(true)} title={$t("Colori e icone delle etichette")}><Palette size={13} /></button>}
         </div>
+        {/* Phone: sort and view in one small button at the end of the row, instead of a second row of controls (1.9.03). */}
+        <button className="icon list-compact" aria-label={$t("Ordine e vista")} title={$t("Ordine e vista")} onClick={async () => {
+          const opts: { label: string; hint?: string; v: () => void }[] = [
+            { label: $t("Modificate di recente"), hint: sort === 'updated' ? '✓' : undefined, v: () => setSort('updated') },
+            { label: $t("Create di recente"), hint: sort === 'created' ? '✓' : undefined, v: () => setSort('created') },
+            { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? '✓' : undefined, v: () => setSort('title') },
+            { label: $t("Vista a griglia"), hint: view === 'grid' ? '✓' : undefined, v: () => setView('grid') },
+            { label: $t("Vista a elenco"), hint: view === 'list' ? '✓' : undefined, v: () => setView('list') },
+            { label: $t("Vista per data"), hint: view === 'cal' ? '✓' : undefined, v: () => setView('cal') },
+          ];
+          const i = await choose($t("Ordine e vista"), opts.map(({ label, hint }) => ({ label, hint })));
+          if (i != null && i >= 0) opts[i].v();
+        }}><ArrowDownUp size={18} /></button>
         <div className="list-tools">
           <select className="select small" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label={$t("Ordina")}>
             <option value="updated">{$t("Modificate di recente")}</option>
@@ -308,7 +321,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         );
       })()}
       {/* "Recenti": the notes worked on last, one tap away (Settings → Aspetto, can be hidden). */}
-      {!trash && !folder && !q.trim() && getRecentsOn() && (() => {
+      {/* Hidden when the list itself already starts with the last modified notes (same order, no filter): it only repeated them. */}
+      {!trash && !folder && !q.trim() && getRecentsOn() && !(sort === 'updated' && view !== 'cal' && kind === 'all' && !tag) && (() => {
         const rec = all.filter((n) => !n.deletedAt && !n.purged).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
         if (rec.length < 3) return null;
         return (
