@@ -99,6 +99,8 @@ export const fmtMm = (mm: number) => (mm < 1 ? mm.toFixed(2) : mm < 10 ? mm.toFi
 // Colour table: each row is one hue, from light to dark.
 export const PALETTE: string[][] = [
   ['#ffffff', '#d0d0d0', '#9e9e9e', '#616161', '#303030', '#000000'],
+  // 1.9.02: inchiostri sobri (quelli del portapenne nuovo).
+  ['#1f2522', '#2a4a7f', '#9b3b33', '#2b7a68', '#5e4f7a', '#8a6a3c'],
   ['#ffcdd2', '#ef9a9a', '#e57373', '#e53935', '#c62828', '#8e0000'],
   ['#ffe0b2', '#ffb74d', '#ff9800', '#f57c00', '#e65100', '#a33c00'],
   ['#fff9c4', '#fff176', '#ffeb3b', '#fbc02d', '#f9a825', '#c17900'],
@@ -200,7 +202,7 @@ export function defaultCases(): PenCase[] {
   return [
     {
       id: rid(), name: $t("Appunti"), spen: 'eraser',
-      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#1e88e5', 0.4), t('pen', '#e53935', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#ffeb3b', 5)],
+      tools: [t('pen', 'ink', 0.4), t('pen', 'ink', 0.25), t('pen', '#2a4a7f', 0.4), t('pen', '#9b3b33', 0.4), t('pencil', '#616161', 0.5), t('highlighter', '#f2d35b', 5)],
     },
     {
       id: rid(), name: $t("Presentazioni"), spen: 'undo',

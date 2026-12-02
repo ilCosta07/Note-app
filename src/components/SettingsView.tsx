@@ -46,7 +46,7 @@ import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
 import { getOffClean, setOffClean } from '../offsheet';
-import { getRecentsOn, setAccess, setRecentsOn, useAccess } from '../access';
+import { getBottomNavOn, getRecentsOn, setAccess, setBottomNavOn, setRecentsOn, useAccess } from '../access';
 import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
@@ -269,6 +269,7 @@ function SmallFeaturesCard() {
   return (
     <Card id="piccole" title={$t("Pagina iniziale e aiuti")}>
       <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
+      <Toggle title={$t("Barra in basso sul telefono")} hint={$t("Note, Preferite, Cestino e Impostazioni sempre a portata di pollice")} get={getBottomNavOn} set={setBottomNavOn} />
       <Toggle title={$t("Frase del giorno")} hint={$t("Una frase sullo studio, la prima volta che apri l’app ogni giorno")} get={getQuoteOn} set={setQuoteOn} />
       <label className="opt">
         <span className="opt-l"><span>{$t("Suggerimenti al momento giusto")}</span><small>{$t("La prima volta che usi qualcosa, un breve “Lo sapevi?”")}</small></span>

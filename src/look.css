@@ -73,3 +73,31 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
 .sw.wheel { position: relative; overflow: hidden; background: conic-gradient(#e74c3c, #f1c40f, #2ecc71, #3498db, #9b59b6, #e74c3c); }
 .sw.wheel input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .fmark { flex: none; display: block; }
+
+/* portapenne "Astuccio sobrio": corpi tutti grafite, il colore dell'inchiostro solo su punta e anello */
+:root { --pen-body: #3b4440; --pen-edge: rgb(0 0 0 / 0.32); --pen-metal: #b9c1bd; --pen-wood: #d6c9b0; --pen-rubber: #e4dcd8; --pen-grip: #262c29; }
+:root[data-dark] { --pen-body: #55605b; --pen-edge: rgb(0 0 0 / 0.45); --pen-metal: #8f9a95; --pen-wood: #8f8572; --pen-rubber: #a39a96; --pen-grip: #2b322f; }
+.pencase .grip { color: var(--muted); opacity: 0.7; }
+.pc-name { border: 0; background: var(--surface-2); }
+.pen-btn.art { border-radius: 10px; }
+.pen-btn.art.on { background: var(--accent-soft); box-shadow: none; }
+.pen-btn.on { background: var(--accent-soft); }
+
+/* prossima lezione in cima alla home */
+.lesson-now { border: 0; background: var(--surface); box-shadow: 0 1px 2px var(--shadow); border-radius: 16px; padding: 10px 12px; }
+.lesson-now .lesson-l { gap: 10px; }
+.lesson-now .lesson-l small { display: block; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.lesson-now .lesson-l b { font-size: 0.92rem; }
+.lesson-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink, var(--accent)); }
+
+/* barra in basso: solo sul telefono */
+.bnav { display: none; }
+@media (max-width: 640px) {
+  .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 6%, transparent); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); justify-content: space-around; }
+  .bnav button { flex: 1; border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 4px 0; color: var(--muted); font: inherit; font-size: 0.68rem; font-weight: 600; }
+  .bnav button svg { padding: 3px 14px; box-sizing: content-box; border-radius: 999px; }
+  .bnav button.on { color: var(--text); }
+  .bnav button.on svg { background: var(--accent-soft); }
+  body:has(.bnav) .fab { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+  body:has(.bnav) .lib-main { padding-bottom: 80px; }
+}
