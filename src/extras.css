@@ -1,0 +1,39 @@
+/* 1.9.03: plan towards the exam, study statistics, reading aloud, scanner, reminders with a time. */
+.exam-plan { display: flex; flex-direction: column; gap: 8px; }
+.exam-plan > .btn { align-self: flex-start; }
+.exam-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; }
+.exam-days li { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 10px; padding: 6px 8px; border-radius: 10px; }
+.exam-days li.today { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.exam-days .exam-notes { grid-column: 2; color: var(--muted); }
+.exam-days .link { background: none; border: 0; padding: 0 2px; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+
+.stats-box { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 12px; }
+.stats-box .sb-num { display: flex; flex-direction: column; min-width: 64px; }
+.stats-box .sb-num b { font-size: 1.25rem; }
+.stats-box .sb-num span { font-size: 0.78rem; color: var(--muted); }
+.stats-box .sb-bars { display: flex; align-items: flex-end; gap: 4px; height: 36px; }
+.stats-box .sb-bars i { width: 10px; border-radius: 3px 3px 0 0; background: var(--accent); min-height: 2px; opacity: 0.85; }
+.stats-box .sb-bars i.zero { opacity: 0.25; }
+.stats-box .sb-behind { flex: 1 1 220px; font-size: 0.85rem; color: var(--muted); }
+.stats-box .sb-behind button { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 0 2px; }
+.stats-box .sb-close { margin-left: auto; }
+
+.speak-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
+.speak-bar .sp-text { max-width: min(50vw, 360px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; color: var(--muted); padding: 0 4px; }
+.speak-bar select { font: inherit; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 3px 4px; }
+
+.scan { position: fixed; inset: 0; z-index: 80; background: #111; color: #fff; display: flex; flex-direction: column; }
+.scan-top, .scan-bottom { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex-wrap: wrap; }
+.scan-top { justify-content: space-between; }
+.scan-stage { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.scan-stage canvas { max-width: 100%; max-height: 100%; }
+.scan-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scan-dot { fill: rgba(255,255,255,0.25); stroke: #fff; stroke-width: 2; cursor: grab; }
+.scan-thumbs { display: flex; gap: 6px; overflow-x: auto; }
+.scan-thumbs img { height: 56px; border-radius: 6px; border: 1px solid #555; }
+.scan .btn { background: #2a2a2a; color: #fff; border-color: #444; }
+.scan .btn.primary { background: var(--accent); color: var(--on-accent, #fff); }
+.scan .btn.on { outline: 2px solid var(--accent); }
+
+.mark-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; }
+.mark-when input { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }

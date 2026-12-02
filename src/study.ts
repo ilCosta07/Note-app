@@ -290,3 +290,43 @@ export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string)
   const judged = pick(o.judged);
   return { who: 'tutor', text: String(o.say ?? '').trim() || '…', card: pick(o.card), ...(judged && score != null ? { score, judged } : {}) };
 }
+
+// ---- plan towards the exam ----
+export interface PlanDay {
+  day: number; // midnight (ms)
+  /** Cards already studied that come back that day. */
+  reviews: number;
+  /** New cards to start that day. */
+  fresh: number;
+  /** Notes the cards come from, to read again that day (each once, spread over the days). */
+  notes: { id: string; label: string }[];
+  /** The day before the exam: everything once more, no new cards. */
+  last?: boolean;
+}
+/** Day by day until the exam (at most `max` days shown): reviews already planned, new cards spread evenly so
+ *  they all start before the last day, and the notes behind the cards to read again. */
+export function examPlan(b: CardsBlock, now = Date.now(), max = 14): PlanDay[] {
+  if (!b.exam) return [];
+  const t0 = startOfDay(now), left = Math.round((b.exam - t0) / DAY);
+  if (left < 1) return [];
+  const live = b.cards.filter((c) => !c.off);
+  const fresh = live.filter(isNew).length;
+  // New cards go in the days before the last one (the last is for a general review).
+  const work = Math.max(1, left - 1);
+  const startedToday = live.filter((c) => (c.first ?? 0) >= t0).length;
+  const notes = [...new Map(live.filter((c) => c.src?.note).map((c) => [c.src!.note, c.src!.label || ''])).entries()];
+  const days: PlanDay[] = [];
+  let toStart = fresh;
+  for (let i = 0; i < Math.min(left, max); i++) {
+    const day = t0 + i * DAY, end = day + DAY;
+    const last = i === left - 1;
+    const reviews = live.filter((c) => !isNew(c) && (i === 0 ? c.sched!.due < end : c.sched!.due >= day && c.sched!.due < end)).length;
+    const share = last ? 0 : Math.ceil(toStart / Math.max(1, work - i));
+    const n = i === 0 ? Math.max(0, share - startedToday) : share;
+    toStart = Math.max(0, toStart - n);
+    const per = Math.ceil(notes.length / work);
+    const mine = last ? [] : notes.slice(i * per, (i + 1) * per);
+    days.push({ day, reviews, fresh: n, notes: mine.map(([id, label]) => ({ id, label })), ...(last ? { last: true } : {}) });
+  }
+  return days;
+}
