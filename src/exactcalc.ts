@@ -48,7 +48,7 @@ function power(a: Frac, e: Frac): Frac {
   return out;
 }
 
-type Tok = { k: 'num'; v: Frac } | { k: 'op'; v: string } | { k: '(' } | { k: ')' } | { k: 'sqrt' };
+type Tok = { k: 'num'; v: Frac } | { k: 'op'; v: string } | { k: '(' } | { k: ')' } | { k: 'sqrt' } | { k: 'fn'; v: 'log' | 'ln' | 'exp'; b?: number } | { k: 'const'; v: 'e' | 'pi' };
 
 function parseNumber(s: string): Frac {
   const [i, f = ''] = s.split('.');
@@ -68,6 +68,13 @@ function tokens(src: string): Tok[] | null {
     const m = /^(\d+(?:[.,]\d+)?|[.,]\d+)/.exec(t.slice(i));
     if (m) { out.push({ k: 'num', v: parseNumber(m[1].replace(',', '.')) }); i += m[1].length; continue; }
     if (t.startsWith('sqrt', i)) { out.push({ k: 'sqrt' }); i += 4; continue; }
+    // Logarithms (log and ln are the natural one, as in the calculator and the graphs; log10, log_2… other bases),
+    // e and π. Sines and cosines stay with the math engine (degrees or radians).
+    const lb = /^log_?(\d+)(?=\()/i.exec(t.slice(i));
+    if (lb) { const b = +lb[1]; if (b < 2) return null; out.push({ k: 'fn', v: 'log', b }); i += lb[0].length; continue; }
+    const w = /^(log|ln|exp|pi|e)(?![a-z])/i.exec(t.slice(i));
+    if (w) { const n = w[1].toLowerCase(); out.push(n === 'pi' || n === 'e' ? { k: 'const', v: n } : { k: 'fn', v: n as 'log' | 'ln' | 'exp' }); i += n.length; continue; }
+    if (c === 'π') { out.push({ k: 'const', v: 'pi' }); i++; continue; }
     if (c === '√') { out.push({ k: 'sqrt' }); i++; continue; }
     if ('+-*/^'.includes(c)) { out.push({ k: 'op', v: c }); i++; continue; }
     if (c === '(') { out.push({ k: '(' }); i++; continue; }
@@ -78,7 +85,7 @@ function tokens(src: string): Tok[] | null {
   const res: Tok[] = [];
   for (const tk of out) {
     const prev = res[res.length - 1];
-    if (prev && (prev.k === 'num' || prev.k === ')') && (tk.k === '(' || tk.k === 'sqrt' || (tk.k === 'num' && prev.k === ')'))) res.push({ k: 'op', v: '*' });
+    if (prev && (prev.k === 'num' || prev.k === ')' || prev.k === 'const') && (tk.k === '(' || tk.k === 'sqrt' || tk.k === 'fn' || tk.k === 'const' || (tk.k === 'num' && prev.k !== 'num'))) res.push({ k: 'op', v: '*' });
     res.push(tk);
   }
   return res;
@@ -114,12 +121,52 @@ function evaluate(tk: Tok[]): Frac {
     if (!x) throw new Error('end');
     if (x.k === 'num') return x.v;
     if (x.k === 'sqrt') return power(atom(), frac(1n, 2n));
+    if (x.k === 'fn') return exactLog(x.v, atom(), x.b);
+    if (x.k === 'const') throw new Error('inexact');
     if (x.k === '(') { const v = expr(); if (tk[p++]?.k !== ')') throw new Error('bracket'); return v; }
     throw new Error('syntax');
   };
   const v = expr();
   if (p !== tk.length) throw new Error('syntax');
   return v;
+}
+
+/** log in base b of a power of b (log10(1000) = 3, log2(1/8) = −3) and ln 1 = 0 are exact; any other value is not. */
+function exactLog(f: 'log' | 'ln' | 'exp', a: Frac, b?: number): Frac {
+  if (f === 'exp') { if (a.n === 0n) return frac(1n); throw new Error('inexact'); }
+  if (a.n <= 0n) throw new Error('domain');
+  if (a.n === 1n && a.d === 1n) return frac(0n);
+  if (!b) throw new Error('inexact');
+  const B = BigInt(b);
+  const pw = (x: bigint) => { let k = 0; while (x > 1n && x % B === 0n) { x /= B; k++; } return x === 1n ? k : -1; };
+  if (a.d === 1n) { const k = pw(a.n); if (k >= 0) return frac(BigInt(k)); }
+  if (a.n === 1n) { const k = pw(a.d); if (k >= 0) return frac(BigInt(-k)); }
+  throw new Error('inexact');
+}
+
+/** The same calculations as a decimal number, for logarithms, e and π whose value is not exact (e² = 7,3891). */
+export function approxCalc(raw: string): number | null {
+  const s = raw.trim().replace(/=\s*\??\s*$/, '');
+  if (!s || s.length > 120 || s.includes('=')) return null;
+  const tk = tokens(s);
+  if (!tk || !tk.some((t) => t.k === 'fn' || t.k === 'const')) return null;
+  let p = 0;
+  const isOp = (v: string) => { const x = tk[p]; return !!x && x.k === 'op' && x.v === v; };
+  const expr = (): number => { let v = term(); while (isOp('+') || isOp('-')) { const o = (tk[p++] as { v: string }).v; const r = term(); v = o === '+' ? v + r : v - r; } return v; };
+  const term = (): number => { let v = unary(); while (isOp('*') || isOp('/')) { const o = (tk[p++] as { v: string }).v; const r = unary(); v = o === '*' ? v * r : v / r; } return v; };
+  const unary = (): number => { if (isOp('-')) { p++; return -unary(); } if (isOp('+')) { p++; return unary(); } return pw(); };
+  const pw = (): number => { const b = atom(); if (isOp('^')) { p++; return Math.pow(b, unary()); } return b; };
+  const atom = (): number => {
+    const x = tk[p++];
+    if (!x) throw new Error('end');
+    if (x.k === 'num') return Number(x.v.n) / Number(x.v.d);
+    if (x.k === 'const') return x.v === 'e' ? Math.E : Math.PI;
+    if (x.k === 'sqrt') return Math.sqrt(atom());
+    if (x.k === 'fn') { const a = atom(); return x.v === 'exp' ? Math.exp(a) : x.b ? Math.log(a) / Math.log(x.b) : Math.log(a); }
+    if (x.k === '(') { const v = expr(); if (tk[p++]?.k !== ')') throw new Error('bracket'); return v; }
+    throw new Error('syntax');
+  };
+  try { const v = expr(); return p === tk.length && Number.isFinite(v) && Math.abs(v) < 1e15 ? v : null; } catch { return null; }
 }
 
 export interface Exact { value: Frac; /** Something to do was there (not just a number copied out). */ op: boolean }
@@ -130,7 +177,7 @@ export function exactCalc(raw: string): Exact | null {
   if (!s || s.length > 120 || s.includes('=')) return null;
   const tk = tokens(s);
   if (!tk || !tk.length) return null;
-  const op = tk.some((t) => t.k === 'op' && !(t.v === '-' && tk.indexOf(t) === 0)) || tk.some((t) => t.k === 'sqrt');
+  const op = tk.some((t) => t.k === 'op' && !(t.v === '-' && tk.indexOf(t) === 0)) || tk.some((t) => t.k === 'sqrt' || t.k === 'fn');
   try { return { value: evaluate(tk), op }; } catch { return null; }
 }
 

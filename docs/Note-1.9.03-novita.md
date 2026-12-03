@@ -75,3 +75,9 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 ## Build successiva (3 dicembre)
 - **Risultati scritti a mano della grandezza giusta**: la grandezza ora segue le cifre che hai scritto (non più «+», «=» e il margine dello spessore della penna), quindi il risultato è alto come i tuoi numeri e sta sulla stessa riga. Prima poteva uscire molto più piccolo o un po' più grande.
 - Cambiando forma al risultato (1/3 ⇄ 0,3333) la grandezza resta uguale.
+- **«Torna com'era» più discreto**: non è più un avviso in basso a ogni calcolo, ma un piccolo pulsante accanto al risultato, che sparisce da solo dopo qualche secondo o appena riprendi a scrivere.
+- **Parentesi e lettere non diventano più frecce**: se l'app era occupata un attimo (per esempio leggeva il calcolo appena scritto) poteva credere la penna ferma a metà tratto e trasformare una «(» o una «l» in una forma a freccia. Ora un controllo arrivato in ritardo non conta.
+- **Radice quadrata**: riconosciuta dalla forma del segno (prima era letta come un 5), sia breve (√16) sia con la barra sopra a tutto ciò che contiene (√(9+16)).
+- **Logaritmi, e e π subito**: ln(1) = 0, log10(1000) = 3, log_2(8) = 3, e² = 7,3891, 2π = 6,2832, senza aspettare il motore matematico. Come nella calcolatrice e nei grafici, log senza base è il logaritmo naturale. Anche «lo9(», «1og(», «In(» letti male dal riconoscitore diventano log e ln.
+- 2·(3+4) con il puntino letto come virgola dà 14 (non più 14,0); 2(3) è 6 (prima le parentesi attorno a un solo numero venivano tolte e diventava 23); «:» dopo una parentesi è una divisione.
+- **Testi lunghi con l'IA**: il riassunto di un PDF o di una nota molto lunghi (anche 500 pagine) legge le frasi principali di tutte le parti, in ordine, invece del solo inizio. Le domande («Chiedi alle tue note») cercano già nei pezzi giusti di tutto il materiale.

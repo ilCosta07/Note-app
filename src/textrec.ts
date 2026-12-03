@@ -86,12 +86,14 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   if (lay) {
     const raw = (await Promise.all(lay.map(async (p) => {
       if (p.k === 'dot') return '*';
+      if (p.k === 'root') return p.s.length ? `sqrt(${await readPart(p.s, lang)})` : '√';
       if (p.k === 'frac') return `(${await readPart(p.num, lang)})/(${await readPart(p.den, lang)})`;
       if (p.k === 'sup') { const e = await readPart(p.s, lang); return /^[-−]?[\w.,()]+$/.test(e) ? `^(${e})` : e; }
       return readPart(p.s, lang);
     }))).join('');
     const equals = /=\s*\??\s*$/.test(raw);
-    const text = mathText(raw).replace(/\((-?[\w.]+)\)/g, '$1');
+    // The brackets put around each piece go ("(3)/(4)", "^(10)"); written ones stay: 2(3), log(100).
+    const text = mathText(raw).replace(/(^|[^\w.)])\((-?[\w.]+)\)/g, '$1$2');
     if (validMath(text)) return { text, equals };
   }
   const ls = await recognizeLines(strokes, lang);
@@ -113,7 +115,7 @@ async function readPart(strokes: Stroke[], lang: string): Promise<string> {
   return ls.map((c) => c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³]+$/i.test(x)) ?? c[0] ?? '').join('').replace(/\s+/g, '');
 }
 
-type LayPart = { k: 'run' | 'sup'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
+type LayPart = { k: 'run' | 'sup' | 'root'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
 /** The shape of a written calculation: fraction bars (with what is above and below), dots at mid height
  *  (times) and small raised writing (exponents), in order from left to right. Null when there is none. */
 export function mathLayout(strokes: Stroke[]): LayPart[] | null {
@@ -156,6 +158,27 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     grow(num, true); grow(den, false);
     [bar, ...num, ...den].forEach((s) => used.add(s));
     parts.push({ x: b[0], p: { k: 'frac', num, den } });
+  }
+  // The square root sign, in one stroke: a small tick on the left at mid height, down to the bottom, a long rise to
+  // the top on the right (and maybe the bar over what is under it). Google's reader takes it for a 5 or a v.
+  for (const s of ink) {
+    if (used.has(s) || s.pts.length < 12) continue;
+    const q = B(s), w = q[2] - q[0], h = q[3] - q[1];
+    if (h < ch * 0.8 || w < h * 0.35) continue;
+    const P: [number, number][] = []; for (let i = 0; i < s.pts.length; i += 3) P.push([s.pts[i], s.pts[i + 1]]);
+    const [sx, sy] = P[0];
+    let lo = 0; for (let i = 1; i < P.length; i++) if (P[i][1] > P[lo][1]) lo = i;
+    let hi = lo; while (hi < P.length - 1 && P[hi][1] > q[1] + h * 0.12) hi++; // first reaches the top (where the bar starts)
+    const [lx, ly] = P[lo], [hx, hy] = P[hi];
+    const ok = sx <= q[0] + w * 0.3 && sy > q[1] + h * 0.3 && sy < q[3] - h * 0.1 // starts on the left, at mid height
+      && ly >= q[3] - h * 0.08 && lx < hx && lo > 0 && lo < P.length - 2           // down to the bottom, then up
+      && hy <= q[1] + h * 0.15 && hx > lx && hx - lx <= h * 1.2                         // a long rise to the top, on the right
+      && P.slice(hi).every(([, y]) => y <= q[1] + h * 0.25);                          // then only the bar, flat on top
+    if (!ok) continue;
+    // What is under the bar goes inside the root; a short bar (or none): the root sign alone, before what follows.
+    const under = ink.filter((o) => { if (o === s || used.has(o)) return false; const r = B(o), cx = (r[0] + r[2]) / 2; return cx > hx && cx < q[2] + ch * 0.15 && r[1] >= q[1] - ch * 0.1 && r[3] <= q[3] + ch * 0.3; });
+    used.add(s); under.forEach((o) => used.add(o));
+    parts.push({ x: q[0], p: { k: 'root', s: under } });
   }
   const rest = ink.filter((s) => !used.has(s));
   // The line the rest is written on: its baseline and middle (a fraction alone: the bar's height).
@@ -202,12 +225,17 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
 
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */
 export function mathText(raw: string): string {
+  // "log" and "ln" before a bracket with a letter read as a digit or a capital (1og(, lo9(, In(, 1n(); "109(" stays a number.
   let t = raw.trim()
+    .replace(/(^|[^a-z])([lI1|][oO0][g9q])(?=\s*\()/g, (m, a: string, w: string) => (/^[1|]0 ?9$/.test(w) ? m : a + 'log'))
+    .replace(/(^|[^a-z])[lI1|]n(?=\s*\()/g, '$1ln')
     .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
-    .replace(/(\d)\s*:\s*(?=[\d(])/g, '$1/')
+    .replace(/(\d|\))\s*:\s*(?=[\d(])/g, '$1/')
     .replace(/(?<=\d)[oO](?=\d)/g, '0').replace(/(?<=\d)[lI|](?=\d)/g, '1')
-    .replace(/(\d),(\d)/g, '$1.$2');
+    .replace(/(\d),(\d)/g, '$1.$2')
+    // The raised dot read as a decimal point next to a bracket: 2.(3+4), (2+1).3 are products.
+    .replace(/(\d|\))\s*\.\s*(?=\()/g, '$1*').replace(/\)\s*\.\s*(?=\d)/g, ')*');
   // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
@@ -217,7 +245,7 @@ export function mathText(raw: string): string {
 }
 /** Brackets that close, no two signs in a row (except a minus), something on both sides of "=". */
 export function validMath(t: string): boolean {
-  if (!t || !/\d|x/.test(t)) return false;
+  if (!t || !/\d|x|\be\b|pi/.test(t)) return false;
   let depth = 0;
   for (const ch of t) { if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth < 0) return false; } }
   if (depth !== 0) return false;

@@ -118,7 +118,9 @@ async function line(pts, button = 'left') {
   const pen = { pointerType: 'pen', force: 0.5 };
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pts[0][0], y: pts[0][1], ...pen });
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button, buttons: 1, clickCount: 1, ...pen });
-  for (const [x, y] of pts.slice(1)) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen });
+  // The moves are sent one after the other without waiting for each answer: waiting made a stroke slow on a busy
+  // tablet, and a pause of 0.6 s inside a stroke is "pen held still", which turns the stroke into a neat shape.
+  await Promise.all(pts.slice(1).map(([x, y]) => send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen })));
   const [x, y] = pts[pts.length - 1];
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, ...pen });
 }
@@ -381,6 +383,47 @@ test('calcoli2', 'Calcoli più difficili a mano: · × : ÷ /, frazioni, potenze
     log(testo, '→', risultato || '(niente)');
   }
 });
+// Harder ones, as in real exercises: long expressions with fractions, powers, brackets, decimals and functions.
+// Each one is filmed (adb screenrecord, 30 fps) on the same note from the first stroke to 3 s after the result:
+// dark frames between "=" and the result would be the app's, not the test's (the page is reloaded only before).
+const CASI3 = [
+  ['(3+5)·(12−7):4=', '10'], ['|3/4|+|2/5|=', '23/20'], ['|3/4|·|8/9|=', '2/3'], ['2^5−3^3=', '5'], ['1,25×0,8+3=', '4'],
+  ['144:12:3=', '4'], ['(2^3+1)×|1/3|=', '3'], ['log(1000)+ln(1)=', '3'], ['3·sin(0)+cos(0)=', '1'], ['|1/2|+|1/3|+|1/6|=', '1'],
+  ['7×(8−3)^2=', '175'], ['(15−3·4)^3=', '27'], ['0,5^2+0,75=', '1'], ['|12/18|=', '2/3'], ['2^10:2^8=', '4'], ['(1−|1/4|)·(1+|1/3|)=', '1'],
+];
+function record(name) {
+  if (NO_ADB) return { stop: async () => null };
+  const dev = `/sdcard/Download/${name}.mp4`;
+  const p = spawn(ADB, ['shell', 'screenrecord', '--time-limit', '120', '--bit-rate', '6000000', dev], { stdio: 'ignore' });
+  return { stop: async () => { adb('shell', 'pkill', '-INT', 'screenrecord'); await new Promise((r) => { p.on('exit', r); setTimeout(r, 4000); }); await sleep(1500); const out = join(OUT, name + '.mp4'); adb('pull', dev, out); adb('shell', 'rm', dev); return existsSync(out) ? out : null; } };
+}
+test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali, funzioni), filmati per cercare lo schermo nero', async (r) => {
+  r.casi = [];
+  for (const [i, [testo, atteso]] of CASI3.entries()) {
+    await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+    const b = await pageBox(); mathLog.length = 0;
+    const rec = record('calc3-' + String(i + 1).padStart(2, '0')); await sleep(1200);
+    const t0 = Date.now();
+    try { await writeCalc(testo, b.x + 50, b.y + 220, 24); } catch (e) { await rec.stop(); r.casi.push({ testo, errore: e.message }); continue; }
+    const tFine = Date.now();
+    let premuto = false, risultato = null;
+    for (let k = 0; k < 120 && !risultato; k++) {
+      await sleep(500);
+      const rl = mathLog.find((l) => l.startsWith('[math] risultato'));
+      if (rl) { risultato = rl; break; }
+      if (!premuto && k > 4) { premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false); if (premuto) r.premutoAMs = Date.now() - tFine; }
+    }
+    const msDopoFine = risultato ? Date.now() - tFine : null;
+    await sleep(3000); await shot('calc3-' + (i + 1));
+    const video = await rec.stop();
+    const giusto = !!(risultato && atteso && new RegExp(`testo[^,]*\\b${atteso.replace('/', '\\/')}\\b`).test(risultato));
+    r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
+      risultato, premutoRisultato: premuto, msDopoFine, msTotale: Date.now() - t0, video });
+    log(testo, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
+    save();
+  }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + CASI3.length;
+});
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
   if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
@@ -539,6 +582,79 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('set-file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
 });
+// ---------- 500 pagine: PDF denso e note lunghe, riassunto, domande e quiz con l'IA vera ----------
+// The PDF (manuale-500-pagine.pdf, next to this script) has 10 chapters of 50 pages and five facts planted on
+// pages 3, 120, 250, 377 and 499: the questions check that the answers find them.
+const PDF = 'manuale-500-pagine.pdf';
+const FACTS = [['Quanto vale il coefficiente di Brentani?', /4[,.]73/], ['In che anno si combatté la battaglia di Ostravia?', /1412/], ['Di quanto il catalizzatore Verdelite riduce il tempo di reazione?', /\b9\b/], ['Chi scrisse la raccolta «Le ore di sale» e in che anno?', /1898/], ['Quanto vale la costante di chiusura?', /0[,.]0815/]];
+// The same facts with other names and numbers, for the copy as typed notes (so the answers must come from the notes).
+const SWAP = [['Brentani', 'Folcherini'], ['4,73', '6,12'], ['Ostravia', 'Valdrena'], ['1412', '1587'], ['Verdelite', 'Rossalite'], ['9 minuti', '13 minuti'], ['Elvio Marrasca', 'Ugo Benvenga'], ['Le ore di sale', 'I giorni di vetro'], ['1898', '1923'], ['0,0815', '0,0372']];
+const FACTS2 = [['Quanto vale il coefficiente di Folcherini?', /6[,.]12/], ['In che anno si combatté la battaglia di Valdrena?', /1587/], ['Di quanto il catalizzatore Rossalite riduce il tempo di reazione?', /\b13\b/], ['Chi scrisse la raccolta «I giorni di vetro» e in che anno?', /1923/], ['Quanto vale la costante di chiusura?', /0[,.]0372/]];
+const idbNotes = `await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { q.result.close(); res(t.result); }; }; })`;
+/** Waits for the AI panel: first words, end (the buttons under the answer appear), the answer and its sources. */
+async function waitAssist(maxMs, done = 'Copia') {
+  const t = Date.now(); let first = null, last = '', fasi = new Set();
+  while (Date.now() - t < maxMs) {
+    await sleep(2000);
+    const s = await js(`const o = document.querySelector('.assist-out'); const busy = !![...document.querySelectorAll('.assist-panel button, .panel button, button')].find((b) => __vis(b) && /^Ferma$/.test(b.textContent.trim())); return { out: o ? o.innerText : '', muted: !!o?.querySelector('.muted'), done: !![...document.querySelectorAll('button')].find((b) => __vis(b) && b.textContent.trim() === ${q(done)}), busy, src: [...document.querySelectorAll('.assist-src .chip')].map((c) => c.textContent.trim()).slice(0, 8), err: document.querySelector('.toast, .notice')?.innerText || '' };`).catch((e) => ({ err: e.message }));
+    if (s.muted && s.out) fasi.add(s.out.replace(/\d+ s/, 'N s').slice(0, 90));
+    if (!first && s.out && !s.muted) first = Date.now() - t;
+    last = s.out || last;
+    if (s.done && !s.busy) return { primaParolaMs: first, fineMs: Date.now() - t, risposta: last.slice(0, 1500), fonti: s.src, fasi: [...fasi], avviso: s.err };
+  }
+  return { primaParolaMs: first, fineMs: null, scaduto: maxMs, risposta: last.slice(0, 1500), fasi: [...fasi] };
+}
+async function askAll(r, facts, key) {
+  r[key] = [];
+  for (const [q, re] of facts) {
+    await js(`dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', q: ${JSON.stringify(q)} } }));`); await sleep(800);
+    await press(/^Chiedi$/, '.assist-ask button'); 
+    const a = await waitAssist(600000);
+    r[key].push({ domanda: q, giusta: re.test(a.risposta || ''), ...a, memMB: memInfo(), vivo: !!pid() });
+    log(key, q, re.test(a.risposta || '') ? 'GIUSTA' : 'sbagliata', a.fineMs, 'ms'); save();
+    await shot(key + '-' + r[key].length);
+    await press('Chiudi', undefined, false); await sleep(800);
+  }
+}
+async function summaryAndQuiz(r, title, pre) {
+  const t = Date.now(); await openFirst(title); r[pre + 'AperturaMs'] = Date.now() - t; r[pre + 'MemApertaMB'] = memInfo();
+  const t1 = Date.now(); for (let i = 0; i < 10; i++) { await swipe(450, 1300, 250, 8); await sleep(150); } r[pre + 'Scorri10ms'] = Date.now() - t1;
+  await shot(pre + '-nota');
+  await press('Altre azioni'); await sleep(700);
+  if (!(await press('Riassunto della nota', undefined, false))) throw new Error('Riassunto della nota non trovato (IA non scaricata?)');
+  r[pre + 'Riassunto'] = { ...(await waitAssist(900000)), memMB: memInfo(), vivo: !!pid() }; save();
+  await shot(pre + '-riassunto'); await press('Chiudi', undefined, false); await sleep(800);
+  await press('Altre azioni'); await sleep(700);
+  if (await press('Quiz dalla nota', undefined, false)) { r[pre + 'Quiz'] = { ...(await waitAssist(900000, 'Tienile come flashcard')), memMB: memInfo(), vivo: !!pid() }; save(); await shot(pre + '-quiz'); await press('Chiudi', undefined, false); await sleep(800); }
+}
+test('lungo', 'PDF denso di 500 pagine e note lunghe come 500 pagine: import, apertura, riassunto, domande e quiz con Gemma', async (r) => {
+  const { readFileSync } = await import('node:fs');
+  if (!existsSync(PDF)) throw new Error(PDF + ' mancante accanto a prove.mjs');
+  const b64 = readFileSync(PDF).toString('base64'); r.pdfKB = Math.round(b64.length * 0.75 / 1024);
+  await reload(SKIP); await home(); r.memPrimaMB = memInfo();
+  // 1) The PDF, picked as if from the files.
+  const t = Date.now();
+  r.inviato = await feedFile('input[type=file][accept*=pdf]', `async () => { const s = atob(${JSON.stringify(b64)}); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new File([b], ${q(PDF)}, { type: 'application/pdf' }); }`);
+  let st = null;
+  for (let i = 0; i < 600; i++) { await sleep(1000); st = await js(`const n = (${idbNotes}).find((x) => /manuale/i.test(x.title || '')); if (!n) return null; const ink = n.blocks.find((b) => b.type === 'ink'); return { pagine: ink?.pages?.length || 0, conTesto: (ink?.pages || []).filter((p) => (p.text || '').length > 100).length };`).catch(() => null); if (st && st.conTesto >= 500) break; }
+  r.importMs = Date.now() - t; r.import = st; r.memDopoImportMB = memInfo(); save();
+  log('lungo import', JSON.stringify(st), r.importMs, 'ms');
+  if (!st || st.pagine < 500) throw new Error('PDF non importato tutto: ' + JSON.stringify(st));
+  await sleep(3000);
+  await summaryAndQuiz(r, 'manuale', 'pdf');
+  await askAll(r, FACTS, 'pdfDomande');
+  // 2) The same text typed as notes: one long note of 500 text blocks (one per page) with other names and numbers.
+  const n = await js(`const src = (${idbNotes}).find((x) => /manuale/i.test(x.title || '')); const pages = src.blocks.find((b) => b.type === 'ink').pages.map((p) => p.text || ''); const sw = ${JSON.stringify(SWAP)}; const fix = (t) => sw.reduce((a, [x, y]) => a.split(x).join(y), t); const now = Date.now();
+    const note = { id: crypto.randomUUID(), title: 'Appunti lunghi 500 pagine', blocks: pages.map((p) => ({ id: crypto.randomUUID(), type: 'text', text: fix(p) })), tags: [], color: 'none', pinned: false, createdAt: now, updatedAt: now, deletedAt: null, dirty: 0 };
+    await new Promise((res, rej) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const tx = q.result.transaction('notes', 'readwrite'); tx.objectStore('notes').put(note); tx.oncomplete = () => { q.result.close(); res(); }; tx.onerror = () => rej(tx.error); }; });
+    return note.blocks.reduce((a, b) => a + b.text.length, 0);`, 120000);
+  r.noteCaratteri = n;
+  await reload(SKIP); await home();
+  await summaryAndQuiz(r, 'Appunti lunghi', 'note');
+  await askAll(r, FACTS2, 'noteDomande');
+  r.giustePdf = r.pdfDomande.filter((x) => x.giusta).length; r.giusteNote = r.noteDomande.filter((x) => x.giusta).length;
+  r.memFineMB = memInfo();
+});
 test('versioni', 'Cronologia versioni: tre modifiche a 11 minuti di distanza (orologio spostato), ripristino della più vecchia', async (r) => {
   await reload(SKIP); await newNote('Testo'); await press(/./, '.text-block, [contenteditable=true]', false); await sleep(400);
   // The app keeps a copy every 10 minutes of changes: Date.now is moved forward in the page between the edits.
@@ -578,7 +694,7 @@ const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(repo
   if (!NO_ADB) { adb('shell', 'svc', 'power', 'stayon', 'true'); adb('shell', 'input', 'keyevent', 'WAKEUP'); startLogcat(); if (!pid()) await launch(); }
   await forward(); await connect(); await js(HELP);
   for (const t of T.filter((t) => !only.length || only.includes(t.name))) {
-    const r = { prova: t.name, cosa: t.what }; const t0 = Date.now();
+    const r = { prova: t.name, cosa: t.what }; const t0 = Date.now(); report.prove.push(r);
     log('▶', t.name, '—', t.what);
     events.length = 0;
     try { await t.fn(r); r.esito = 'ok'; } catch (e) { r.esito = 'errore'; r.errore = String(e.message || e); await shot(t.name + '-errore'); r.bottoniVisibili = await js(`return [...document.querySelectorAll('button')].filter(__vis).map((b) => b.getAttribute('aria-label') || b.textContent.trim()).filter(Boolean).slice(0, 60);`).catch(() => null); }
@@ -588,7 +704,7 @@ const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(repo
     if (!NO_ADB && !pid()) { r.esito = 'CRASH (app chiusa)'; log('app chiusa: riavvio'); await launch(); }
     if (r.esito !== 'ok' || !ws || ws.readyState !== 1) { try { await forward(); await connect(); await js(HELP); } catch (e) { r.riconnessione = String(e.message); } }
     log(r.esito === 'ok' ? '✓' : '✗', t.name, r.errore || '', r.errori.length ? r.errori.length + ' errori' : '');
-    report.prove.push(r); save();
+    save();
   }
   report.fine = new Date().toISOString(); save();
   logcat?.kill();

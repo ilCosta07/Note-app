@@ -38,7 +38,7 @@ import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
-import { exactCalc, otherForm, resultText, type Frac } from '../exactcalc';
+import { approxCalc, exactCalc, otherForm, resultText, type Frac } from '../exactcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
@@ -69,7 +69,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; holdTick?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -766,6 +766,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           if (dbg) console.log('[math] scritto', !!w);
           if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w, ex.value, shown); return; }
         }
+        // Logarithms, e and π (log 100, ln 1, e², 2π): worked out at once too, as a decimal when it is not exact.
+        const ap = equals && getLiveCalc() && !ex ? approxCalc(text) : null;
+        if (ap !== null) {
+          const w = writeNear(strokes, formatResult(ap), 'after');
+          if (dbg) console.log('[math] decimale', ap, 'scritto', !!w);
+          if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; }
+        }
         if (q && equals && getLiveCalc()) {
           { const w = writeNear(strokes, formatResult(q.value), 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
@@ -894,6 +901,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const w = writeNear(strokes, ends ? shown : '= ' + shown, place);
         if (w) { offerResult(w, ex.value, shown); return; }
       }
+      const ap = approxCalc(input);
+      if (ap !== null) { const t = formatResult(ap); const w = writeNear(strokes, ends ? t : '= ' + t, place); if (w) { offerResult(w); return; } }
       try {
         const { cas } = await import('../cas');
         const { resultPlain } = await import('../quickcalc');
@@ -1080,7 +1089,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       // Every writing tool, the highlighter too (a straight line to highlight with); not the tape.
       if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
         const cur = active.current;
-        if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
+        if (!cur || cur !== a || cur.shaped) return;
+        // After a moment when the page was busy (reading a calculation, saving), this check can run before the
+        // pen movements that were waiting: the pen looks still while it was moving, and a bracket or a letter
+        // became a shape (an arrow). A late check is skipped, so the waiting movements are counted first.
+        const now = performance.now(), late = now - (cur.holdTick ?? now) > 250;
+        cur.holdTick = now;
+        if (late) { cur.lastMove = Math.max(cur.lastMove ?? 0, now - 300); return; }
+        if (now - (cur.lastMove ?? 0) < 600) return;
         // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
         { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
