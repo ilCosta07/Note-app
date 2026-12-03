@@ -557,7 +557,8 @@ export async function saveBigFile(blob: Blob, name: string): Promise<string> {
   let uri: string, where: string;
   try { uri = await write(Directory.Documents, `Note/Backup/${name}`); where = 'Documenti/Note/Backup'; }
   catch { uri = await write(Directory.External, `Backup/${name}`); where = 'Android/data/it.ilcosta.note/files/Backup'; }
-  await Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });
+  // Not awaited: the share sheet stays open as long as the user wants, and the app already says where the file is.
+  void Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });
   return where;
 }
 

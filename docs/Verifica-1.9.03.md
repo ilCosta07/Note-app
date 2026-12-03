@@ -63,3 +63,9 @@ Nota sulle prove: un «calcolo a mano senza risultato» nei primi giri era della
 | «Scatta una foto» nella scansione | apriva la galleria → corretto con `<queries>` IMAGE_CAPTURE |
 | Quiz di Gemma: indice della risposta giusta copiato dall'esempio (0) | corretto: vale il testo della risposta |
 | backup, versioni, pausa, statistiche, calendario | errori delle prove stesse (lettura del file, conferma «OK», pagine salvate a blocchi, Indietro che chiudeva l'app): prove corrette e da rifare |
+
+## Terzo giro sul tablet (3 dicembre, mattina)
+| Prova | Esito |
+|---|---|
+| Scansione: «Scatta una foto» apre la fotocamera Samsung; annullando si torna all'app con il pannello aperto (nessuna galleria); foto raddrizzata e nota creata | OK |
+| Backup con 2.145 note (9,3 MB): file salvato in Documenti/Note/Backup, ma il messaggio «Backup salvato» compariva solo dopo aver chiuso la finestra di condivisione | corretto: il messaggio compare subito, la condivisione resta aperta finché si vuole |
