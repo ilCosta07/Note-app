@@ -35,5 +35,8 @@ export function mathIntent(raw: string): Intent | null {
   // Limit: lim x→a f, lim_{x->a} f, lim x to a f
   m = t.match(/^lim\s*_?\s*\{?\s*([a-z])\s*(?:->|→|—>|to|tende a)\s*([^\s}]+)\s*\}?\s*(.+)$/i);
   if (m) return { op: 'limit', input: clean(m[3]), var: m[1].toLowerCase(), point: m[2].replace(/^\+?(∞|inf(inity)?|infinito)$/i, 'oo').replace(/^-(∞|inf(inity)?|infinito)$/i, '-oo') };
+  // A function to draw: "y = x^2 - 1", "f(x) = sin(x)": the graph (the calculator opens on it, ready to put in the note).
+  m = t.match(/^(?:y|f\s*\(\s*x\s*\))\s*=\s*(.+)$/i);
+  if (m && /x/i.test(m[1]) && !/y/i.test(m[1])) return { op: 'plot', input: clean(m[1]) };
   return null;
 }

@@ -336,6 +336,12 @@ const LETTERS = (() => {
     g: { w: 0.66, s: [[...ov(0.32, -0.55, 0.26, 0.42)[0]], [0.58, -0.98, 0.58, -0.3, 0.56, 0.25, 0.4, 0.48, 0.15, 0.42]] },
     s: { w: 0.56, s: [[0.5, -0.88, 0.32, -1, 0.12, -0.9, 0.12, -0.68, 0.3, -0.52, 0.48, -0.36, 0.48, -0.12, 0.3, 0, 0.06, -0.1]] },
     c: { w: 0.58, s: [[0.52, -0.86, 0.32, -1, 0.12, -0.86, 0.06, -0.5, 0.12, -0.14, 0.32, 0, 0.52, -0.12]] },
+    y: { w: 0.62, s: [[0.06, -1, 0.2, -0.6, 0.32, -0.3], [0.58, -1, 0.44, -0.4, 0.3, 0.1, 0.2, 0.42, 0.06, 0.45]] },
+    f: { w: 0.5, s: [[0.46, -1.35, 0.3, -1.45, 0.2, -1.2, 0.2, -0.4, 0.18, 0.3], [0.02, -0.9, 0.42, -0.9]] },
+    d: { w: 0.66, s: [[...ov(0.3, -0.5, 0.26, 0.5)[0]], [0.58, -1.45, 0.58, -0.7, 0.58, 0]] },
+    m: { w: 0.95, s: [[0.06, -1, 0.06, 0], [0.06, -0.75, 0.2, -0.98, 0.38, -0.95, 0.46, -0.6, 0.46, 0], [0.46, -0.7, 0.6, -0.98, 0.8, -0.95, 0.88, -0.6, 0.88, 0]] },
+    '∫': { w: 0.6, s: [[0.56, -1.6, 0.46, -1.7, 0.36, -1.6, 0.32, -1.0, 0.28, -0.1, 0.24, 0.35, 0.14, 0.45, 0.04, 0.35]] },
+    '→': { w: 1.0, s: [[0.04, -0.5, 0.5, -0.5, 0.94, -0.5], [0.72, -0.72, 0.94, -0.5, 0.72, -0.28]] },
     '÷': { w: 0.66, s: [[0.06, -0.5, 0.36, -0.51, 0.62, -0.52], [0.33, -0.84, 0.34, -0.83], [0.33, -0.18, 0.34, -0.17]] },
   };
 })();
@@ -423,6 +429,79 @@ test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali,
     save();
   }
   r.giusti = r.casi.filter((c) => c.giusto).length + '/' + CASI3.length;
+});
+// Graphs from handwriting: "y = …" written on the page, "Passo per passo" opens the calculator on the graph,
+// "Metti il grafico nella nota" puts it on the page. Checked: what was read, the curve's points, the item saved.
+const GRAFICI = [
+  ['y=x^2', [[0, 0], [1, 1], [2, 4], [-2, 4]]], ['y=2x+1', [[0, 1], [1, 3], [2, 5]]], ['y=|1/x|', [[1, 1], [2, 0.5], [-1, -1]]],
+  ['y=√x', [[0, 0], [1, 1], [4, 2]]], ['y=sin(x)', [[0, 0], [1.5708, 1]]], ['y=x^3−3x', [[0, 0], [1, -2], [2, 2]]],
+];
+test('grafici', 'Grafici di funzioni scritte a mano: lettura, punti della curva, grafico messo nella nota', async (r) => {
+  r.casi = [];
+  for (const [testo, punti] of GRAFICI) {
+    await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+    const b = await pageBox(); mathLog.length = 0;
+    const c = { testo };
+    try { await writeCalc(testo, b.x + 60, b.y + 240, 26); } catch (e) { c.errore = e.message; r.casi.push(c); continue; }
+    const t0 = Date.now();
+    let opened = false;
+    for (let k = 0; k < 30 && !opened; k++) { await sleep(500); opened = await press(/^Passo per passo$/, '.math-spot.two button', false); }
+    c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null;
+    if (!opened) { c.errore = 'nessun pulsante Passo per passo'; await shot('graf-' + r.casi.length); r.casi.push(c); continue; }
+    let img = false;
+    for (let k = 0; k < 120 && !img; k++) { await sleep(500); img = await js(`return !!document.querySelector('img.mp-plot');`); }
+    c.graficoMs = img ? Date.now() - t0 : null;
+    c.calcolatrice = await js(`return { testo: document.querySelector('.mp-input')?.value || '', op: document.querySelector('select')?.value || '', errore: document.querySelector('.mp-err, .error')?.textContent || '' };`).catch(() => null);
+    await shot('graf-' + (r.casi.length + 1) + '-calcolatrice');
+    if (!img) { c.errore = 'grafico non mostrato'; await press('Chiudi', undefined, false); r.casi.push(c); continue; }
+    c.messo = await press(/^Metti il grafico nella nota/, undefined, false); await sleep(2500);
+    // The curve saved with the note: y at the sample points, from its segments.
+    c.curva = await js(`const notes = await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => res(t.result); }; });
+      const n = notes.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n.blocks.find((x) => x.type === 'ink');
+      const it = ink.pages.flatMap((p) => p.items || []).find((i) => i.type === 'plane'); if (!it) return null;
+      const f = it.plane.fns?.[0]; if (!f) return { fns: 0 };
+      const at = (x) => { let best = null; for (const sg of f.segs) for (const [px, py] of sg) if (best === null || Math.abs(px - x) < Math.abs(best[0] - x)) best = [px, py]; return best && Math.abs(best[0] - x) < 0.15 ? Math.round(best[1] * 100) / 100 : null; };
+      return { expr: f.expr, fns: it.plane.fns.length, xMax: it.plane.xMax, yMax: it.plane.yMax, punti: ${JSON.stringify(punti.map((p) => p[0]))}.map((x) => [x, at(x)]) };`).catch((e) => ({ errore: e.message }));
+    c.giusto = !!c.curva?.punti && c.curva.punti.every(([x, y], i) => y !== null && Math.abs(y - punti[i][1]) <= 0.15 * Math.max(1, Math.abs(punti[i][1])));
+    await shot('graf-' + (r.casi.length + 1) + '-nota');
+    log(testo, c.letto, c.curva?.expr, c.giusto ? 'GIUSTO' : 'sbagliato');
+    r.casi.push(c); save();
+  }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + GRAFICI.length;
+});
+// University level, written by hand: derivatives, integrals, limits, equations, logarithms in any base, nested
+// fractions. The result is asked with «Risultato» when it does not come by itself; atteso is a pattern of the result.
+const CASI_UNI = [
+  ['|d/dx|x^3', /3\s*x/], ['|d/dx|sin(x)', /cos/], ['∫x^2 dx', /x\s*\^?\s*3|x³/], ['∫e^x dx', /e/],
+  ['lim x→0 sin(x)/x', /^\D*1\b/], ['x^2−5x+6=0', /2.*3|3.*2/], ['log2(32)=', /^5$/], ['log10(0,001)=', /^−?-?3$/],
+  ['√144+e^0=', /^13$/], ['|1/2|+|1/3|·|3/4|=', /^3\/4$|^0,75$/], ['(1+|1/2|)^2=', /^9\/4$|^2,25$/], ['|2/3|:|4/9|−|1/2|=', /^1$/],
+];
+test('universita', 'Calcoli di livello universitario scritti a mano: derivate, integrali, limiti, equazioni, logaritmi, frazioni annidate', async (r) => {
+  r.casi = [];
+  for (const [testo, atteso] of CASI_UNI) {
+    await reload({ ...SKIP, mathDebug: '1' }); await newNote('Nota rapida'); await sleep(1500);
+    const b = await pageBox(); mathLog.length = 0;
+    const t0 = Date.now(); const c = { testo };
+    try { await writeCalc(testo, b.x + 50, b.y + 260, 24); } catch (e) { c.errore = e.message; r.casi.push(c); continue; }
+    const tFine = Date.now();
+    let premuto = false, risultato = null;
+    for (let k = 0; k < 160 && !risultato; k++) {
+      await sleep(500);
+      const rl = mathLog.find((l) => l.startsWith('[math] risultato'));
+      if (rl) { risultato = rl; break; }
+      if (!premuto && k > 4) premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false);
+    }
+    const testoRis = risultato ? (JSON.parse(risultato.replace('[math] risultato ', '')).testo || '') : '';
+    Object.assign(c, { letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato: testoRis, giusto: !!testoRis && atteso.test(testoRis.replace(/^=\s*/, '')),
+      premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0,
+      forme: await js(`const n = (${idbNotes}).filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; return (n?.blocks.find((x) => x.type === 'ink')?.pages[0]?.strokes || []).filter((s) => s.shape).map((s) => s.shape.kind + (s.shape.arrow ? '+freccia' : ''));`).catch(() => null) });
+    // Nothing on the page and no answer: the calculator (if it opened) is closed for the next one.
+    await press('Chiudi', undefined, false);
+    await shot('uni-' + (r.casi.length + 1));
+    log(testo, '→', testoRis || '(niente)', c.giusto ? 'GIUSTO' : '');
+    r.casi.push(c); save();
+  }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + CASI_UNI.length;
 });
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');

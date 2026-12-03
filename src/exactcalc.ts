@@ -208,14 +208,17 @@ function exactDecimal(f: Frac, k: number): string {
 }
 
 /** "Frazione" (1/3, exact) or "numero" (0,3333: rounded to 4 decimals, written without "≈"). */
-export type ResultForm = 'auto' | 'number';
-export const getResultForm = (): ResultForm => { try { return localStorage.getItem('resultForm') === 'number' ? 'number' : 'auto'; } catch { return 'auto'; } };
+/** auto: a fraction when the exercise has one or the decimal does not end, otherwise the decimal;
+ *  fraction / number: always that one (chosen in Settings or on the result itself). */
+export type ResultForm = 'auto' | 'fraction' | 'number';
+export const getResultForm = (): ResultForm => { try { const v = localStorage.getItem('resultForm'); return v === 'number' || v === 'fraction' ? v : 'auto'; } catch { return 'auto'; } };
 export const setResultForm = (f: ResultForm) => { try { localStorage.setItem('resultForm', f); } catch { /* ignore */ } };
 
 /** How a value is written: whole or short decimal as it is, otherwise a simplified fraction (or rounded number). */
 export function formatExact(f: Frac, form: ResultForm = getResultForm()): string {
   if (f.d === 1n) return minus(f.n.toString());
   const k = decimalDigits(f);
+  if (form === 'fraction') return `${minus(f.n.toString())}/${f.d.toString()}`;
   if (k !== null) return exactDecimal(f, k);
   if (form === 'number') return formatNumber(toNumber(f));
   return `${minus(f.n.toString())}/${f.d.toString()}`;
@@ -233,10 +236,11 @@ export function formatNumber(v: number): string {
   return (Object.is(r, -0) ? '0' : String(r)).replace('.', sep()).replace('-', '−');
 }
 
-/** What is written after the "=": a fraction in the exercise (3/6) is simplified and given as a number too
- *  ("1/2 = 0,5"); other results as formatExact. */
+/** What is written after the "=": one form only (1.9.03, Ia: never "1/2 = 0,5"). A fraction in the exercise (3/6)
+ *  gives a simplified fraction, unless numbers were chosen; other results as formatExact. */
 export function resultText(f: Frac, fractionInExercise: boolean, form: ResultForm = getResultForm()): string {
-  const k = decimalDigits(f);
-  if (fractionInExercise && f.d !== 1n && k !== null && form === 'auto') return `${minus(f.n.toString())}/${f.d.toString()} = ${exactDecimal(f, k)}`;
+  if (fractionInExercise && f.d !== 1n && form === 'auto') return `${minus(f.n.toString())}/${f.d.toString()}`;
   return formatExact(f, form);
 }
+/** Is this written form the fraction (and not the number)? */
+export const isFractionForm = (shown: string) => /^−?\d+\/\d+$/.test(shown.trim());

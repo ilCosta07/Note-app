@@ -426,8 +426,9 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
     }
     if (!line) continue;
     const a = line[0], b = line[line.length - 1], L = d(a, b);
-    // The head is smaller than the line (any size, as long as it is clearly the tip).
-    if (L < size * 1.2 || size > Math.max(90, L * 0.6)) continue;
+    // The head is much smaller than the line. In handwriting a "(" or the stroke of a 5 is only a little longer
+    // than the next sign (a 3, a 1): with a looser rule "(3" became an arrow and the 3 went away.
+    if (L < size * 2.5 || size > Math.max(60, L * 0.4)) continue;
     const reach = Math.max(10, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;

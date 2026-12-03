@@ -311,7 +311,7 @@ function CalcCard() {
       <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
       <Toggle title={$t("Risultato dei calcoli scritto da solo")} hint={$t("Un calcolo con soli numeri seguito da “=” (12 × 4 =, 3 · 3 =, 2³ =, una frazione come 3 sopra 6): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
       <p className="small">{$t("Risultati che non sono numeri esatti (come 1/3)")}</p>
-      <Seg full value={form} options={[{ id: 'auto', label: $t("In frazione") }, { id: 'number', label: $t("In numero (4 decimali)") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
+      <Seg full value={form} options={[{ id: 'auto', label: $t("Automatico") }, { id: 'fraction', label: $t("In frazione") }, { id: 'number', label: $t("In numero") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
       <Toggle title={$t("Proponi le tabelle")} hint={$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")} get={getTableSpot} set={setTableSpot} />
     </Card>
   );

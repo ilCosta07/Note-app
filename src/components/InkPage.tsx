@@ -17,7 +17,7 @@ import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeM
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { ArrowLeftRight, Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
+import { Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
 import MarkPopover from './MarkPopover';
@@ -38,7 +38,7 @@ import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
-import { approxCalc, exactCalc, otherForm, resultText, type Frac } from '../exactcalc';
+import { approxCalc, exactCalc, isFractionForm, otherForm, resultText, setResultForm, type Frac } from '../exactcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
@@ -141,7 +141,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
     // Low-latency drawing only for the line being drawn: on the other canvases it could show a half-drawn
     // frame (the page cleared but not yet redrawn), which made the writing blink.
-    const ctx = c.getContext('2d', { desynchronized: true })!;
+    // A low-latency ("desynchronized") canvas draws straight to the screen, outside the page's normal frames: on
+    // the tablet the page canvas showed a black frame when it was redrawn (a result written after "="). Only the
+    // canvas of the line being drawn needs it.
+    const ctx = c.getContext('2d', c === live.current ? { desynchronized: true } : undefined)!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
@@ -225,7 +228,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const c = base.current;
     if (c.width !== buf.width || c.height !== buf.height) { c.width = buf.width; c.height = buf.height; }
     c.style.left = buf.style.left; c.style.top = buf.style.top; c.style.width = buf.style.width; c.style.height = buf.style.height;
-    const out = c.getContext('2d', { desynchronized: true })!;
+    const out = c.getContext('2d')!;
     out.setTransform(1, 0, 0, 1, 0, 0);
     out.globalCompositeOperation = 'copy';
     out.drawImage(buf, 0, 0);
@@ -811,7 +814,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
     const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
     const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length >> 1]) * 0.68);
-    const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
+    // On the line of the "=": the result's digits are centred on it (1.4 x-heights tall, so the middle is 0.7 above
+    // the baseline). Small raised exponents, brackets and fractions no longer move the result up or down.
+    const flat = (b: number[]) => b[2] - b[0] > Math.max(3, (b[3] - b[1]) * 3);
+    const byRight = bs.map((b, i) => [b, i] as const).sort((a, b) => b[0][2] - a[0][2]);
+    const eq = byRight.length >= 2 && flat(byRight[0][0]) && flat(byRight[1][0]) ? [byRight[0][0], byRight[1][0]] : null;
+    const base = place === 'after' && eq ? (eq[0][1] + eq[0][3] + eq[1][1] + eq[1][3]) / 4 + xh * 0.7
+      : [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const x0 = Math.min(...bs.map((b) => b[0])), x1 = Math.max(...bs.map((b) => b[2])), y1 = Math.max(...bs.map((b) => b[3]));
     const pen = ex.find((s) => !s.shape) ?? ex[0];
     const { pts: _p, shape: _s, group: _g, ...penProps } = pen;
@@ -819,6 +828,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const at = place === 'after' ? { x: x1 + xh * 0.5, y: base } : { x: x0, y: y1 + xh * 2.4 };
     const r = writeParagraphs(text, at.x, at.y, xh, 100000, { ...penProps, pressure: false }, f);
     if (import.meta.env.MODE === 'test') (globalThis as { __written?: string[] }).__written = [...((globalThis as { __written?: string[] }).__written ?? []), text];
+    if (import.meta.env.MODE === 'test') (globalThis as { __writtenAt?: unknown }).__writtenAt = { y: at.y, xh, exBottoms: bs.map((b) => Math.round(b[3])) };
     try { if (localStorage.getItem('mathDebug') === '1') console.log('[math] risultato', JSON.stringify({ testo: text, mancano: r.missing })); } catch { /* ignore */ }
     if (!r.strokes.length || r.missing.length) return null;
     onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
@@ -830,7 +840,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [resChip, setResChip] = useState<{ strokes: Stroke[]; value?: Frac; shown?: string; alt?: string } | null>(null);
   const resTimer = useRef(0);
   const offerResult = (written: Stroke[], value?: Frac, shown?: string) => {
-    const alt = value && shown && !shown.includes(' = ') ? otherForm(value, shown.split(' = ')[0]) ?? undefined : undefined;
+    const alt = value && shown ? otherForm(value, shown) ?? undefined : undefined;
     clearTimeout(resTimer.current);
     setResChip({ strokes: written, value, shown, alt });
     resTimer.current = window.setTimeout(() => setResChip(null), alt ? 10000 : 6000);
@@ -862,6 +872,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const r = writeParagraphs(rc.alt, x0, base, xh, 100000, { ...penProps, pressure: false }, fontWithSigns());
     if (!r.strokes.length || r.missing.length) return;
     onChange({ ...pg, strokes: [...pg.strokes.filter((x) => !gone.has(x)), ...r.strokes] }, pg.strokes);
+    // The choice is kept: the next results are written the same way (also in Settings → Funzioni).
+    setResultForm(isFractionForm(rc.alt) ? 'fraction' : 'number');
     offerResult(r.strokes, rc.value, rc.alt);
   };
   useEffect(() => () => clearTimeout(resTimer.current), []);
@@ -908,6 +920,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const { resultPlain } = await import('../quickcalc');
         const { mathIntent } = await import('../mathintent');
         const it = mathIntent(input);
+        // A function to draw goes to the calculator, which shows the graph and puts it in the note.
+        if (it?.op === 'plot') throw new Error('plot');
         const r = await cas(it ?? { input, op: 'auto' });
         const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
         const w = plain ? writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place) : null;
@@ -1150,7 +1164,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     t.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr - dx0, -reg.y0 * dpr - dy0);
     const k = dpr * sc;
     drawAll(t, strokes, props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
-    const out = c.getContext('2d', { desynchronized: true })!;
+    const out = c.getContext('2d')!;
     out.save();
     out.setTransform(1, 0, 0, 1, 0, 0);
     out.beginPath(); out.rect(dx0, dy0, w, h); out.clip();
@@ -1744,10 +1758,19 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const x1 = Math.max(...bs.map((b) => b[2])), y0 = Math.min(...bs.map((b) => b[1]));
         return (
           <div className="math-spot res-chip" role="group" aria-label={$t("Risultato scritto")}
-            style={{ left: Math.max(0, Math.min(x1 * scale + 6, cssW - (resChip.alt ? 170 : 44))), top: Math.max(0, y0 * scale - 4) }}
+            style={{ left: Math.max(0, Math.min(x1 * scale + 6, cssW - (resChip.alt ? 190 : 44))), top: Math.max(0, y0 * scale - 4) }}
             onPointerDown={(e) => e.stopPropagation()}>
             <button onClick={removeResult} title={$t("Torna com’era")} aria-label={$t("Torna com’era")}><Undo2 size={15} /></button>
-            {resChip.alt && <button onClick={swapResult} title={$t("Scrivi il risultato nell’altro modo")}><ArrowLeftRight size={15} /> {resChip.alt}</button>}
+            {resChip.alt && resChip.shown && (() => {
+              // Fraction or number: a small switch on the result; the one written is lit.
+              const fr = isFractionForm(resChip.shown) ? resChip.shown : resChip.alt, num = fr === resChip.shown ? resChip.alt : resChip.shown;
+              return (
+                <span className="res-form" role="radiogroup" aria-label={$t("Risultato come")}>
+                  <button role="radio" aria-checked={resChip.shown === fr} className={resChip.shown === fr ? 'on' : ''} onClick={resChip.shown === fr ? undefined : swapResult} title={$t("In frazione")}>{fr}</button>
+                  <button role="radio" aria-checked={resChip.shown === num} className={resChip.shown === num ? 'on' : ''} onClick={resChip.shown === num ? undefined : swapResult} title={$t("In numero")}>{num}</button>
+                </span>
+              );
+            })()}
           </div>
         );
       })()}
