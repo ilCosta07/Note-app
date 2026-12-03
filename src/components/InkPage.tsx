@@ -69,7 +69,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; holdTick?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -1083,7 +1083,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const edge = rulerEdge(e.clientX, e.clientY);
       if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
       setRuler({ pxPerMm: sc / (210 / 800) });
-      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
       // Draw and hold the pen still: the line becomes a neat shape.
       // Every writing tool, the highlighter too (a straight line to highlight with); not the tape.
@@ -1096,7 +1096,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const now = performance.now(), late = now - (cur.holdTick ?? now) > 250;
         cur.holdTick = now;
         if (late) { cur.lastMove = Math.max(cur.lastMove ?? 0, now - 300); return; }
-        if (now - (cur.lastMove ?? 0) < 600) return;
+        if (now - (cur.lastMove ?? 0) < 600) { cur.holdArmed = undefined; return; }
+        // Still for 0.6 s: checked once more a little later, after any pen movement that was still on its way.
+        if (!cur.holdArmed) { cur.holdArmed = now; return; }
+        if (now - cur.holdArmed < 180) return;
         // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
         { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
