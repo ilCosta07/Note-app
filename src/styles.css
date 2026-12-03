@@ -1812,7 +1812,10 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ask-note:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .ask-box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 5px; }
 .ask-note.on .ask-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.math-spot.res-chip { height: 30px; padding: 0 10px; font-size: 14px; }
+.math-spot.res-chip { height: 28px; padding: 0 2px; gap: 0; font-size: 13px; font-weight: 500; opacity: .8; box-shadow: 0 1px 4px rgba(0,0,0,.1); cursor: default; }
+.math-spot.res-chip:hover, .math-spot.res-chip:focus-within { opacity: 1; }
+.math-spot.res-chip button { display: inline-flex; align-items: center; gap: 4px; height: 26px; min-width: 26px; justify-content: center; padding: 0 7px; border: 0; border-radius: 13px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.math-spot.res-chip button + button { border-left: 1px solid var(--border); border-radius: 0 13px 13px 0; }
 
 /* 1.9.03: the timetable as a week calendar (Settings → Orario delle lezioni). */
 .ttw-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }

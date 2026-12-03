@@ -285,8 +285,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             { label: $t("Create di recente"), hint: sort === 'created' ? $t("in uso") : undefined, v: () => setSort('created') },
             { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? $t("in uso") : undefined, v: () => setSort('title') },
             { label: $t("Vista a griglia"), hint: view === 'grid' ? $t("in uso") : undefined, v: () => setView('grid') },
-            { label: $t("Vista a elenco"), hint: view === 'list' ? $t("in uso") : undefined, v: () => setView('list') },
-            { label: $t("Vista per data"), hint: view === 'cal' ? $t("in uso") : undefined, v: () => setView('cal') },
+            { label: $t("Vista per giorno"), hint: view === 'list' ? $t("in uso") : undefined, v: () => setView('list') },
+            { label: $t("Calendario"), hint: view === 'cal' ? $t("in uso") : undefined, v: () => setView('cal') },
           ];
           const i = await choose($t("Ordine e vista"), opts.map(({ label, hint }) => ({ label, hint })));
           if (i != null && i >= 0) opts[i].v();
@@ -299,8 +299,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </select>
           <div className="seg mini" role="group" aria-label={$t("Vista")}>
             <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label={$t("Vista a griglia")} title={$t("Griglia")}><LayoutGrid size={15} /></button>
-            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label={$t("Vista a elenco")} title={$t("Elenco")}><List size={15} /></button>
-            <button className={view === 'cal' ? 'on' : ''} onClick={() => setView('cal')} aria-label={$t("Vista per data")} title={$t("Per giorno, settimana e mese")}><CalendarDays size={15} /></button>
+            <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label={$t("Vista per giorno")} title={$t("Per giorno")}><List size={15} /></button>
+            <button className={view === 'cal' ? 'on' : ''} onClick={() => setView('cal')} aria-label={$t("Calendario")} title={$t("Calendario: giorno, settimana e mese")}><CalendarDays size={15} /></button>
           </div>
         </div>
         </div>
@@ -356,7 +356,20 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         {notes.length === 0 && (flat || childrenOf(folder).length === 0) && (
           <p className="empty">{trash ? $t("Il cestino è vuoto.") : q || tag ? $t("Nessuna nota trovata.") : secure ? $t("La cartella sicura è vuota. Tocca + per creare una nota, oppure spostaci una nota esistente dal suo menu.") : $t("Nessuna nota. Tocca + per crearne una.")}</p>
         )}
-        {notes.slice(0, shown).map((n) => <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} q={q} /></CardGuard>)}
+        {(() => {
+          // Vista per giorno (1.9.04): l'elenco diviso in «Oggi», «Ieri», «Questa settimana»…, se l'ordine è per data.
+          const byDay = view === 'list' && !trash && sort !== 'title';
+          const field = sort === 'created' ? 'createdAt' : 'updatedAt';
+          let last = '';
+          return notes.slice(0, shown).flatMap((n) => {
+            const card = <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} q={q} /></CardGuard>;
+            if (!byDay) return [card];
+            const g = n.pinned ? $t("Fissate") : dayGroup(n[field]);
+            if (g === last) return [card];
+            last = g;
+            return [<h3 key={'d-' + g} className="day-head">{g}</h3>, card];
+          });
+        })()}
         {notes.length > shown && <div ref={more} className="more-cards" aria-hidden />}
       </main>}
       </div>
@@ -441,6 +454,20 @@ const Card = memo(function Card({ note, trash, onOpen: open, q = '' }: { note: N
     </article>
   );
 });
+
+/** The group of a date in the day-by-day list: today, yesterday, this week, this month, then month by month. */
+const dayGroup = (t: number) => {
+  const d = new Date(t), now = new Date();
+  const start = new Date(now); start.setHours(0, 0, 0, 0);
+  const day = 864e5;
+  if (t >= start.getTime()) return $t("Oggi");
+  if (t >= start.getTime() - day) return $t("Ieri");
+  const monday = new Date(start); monday.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  if (t >= monday.getTime()) return $t("Questa settimana");
+  if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) return $t("Questo mese");
+  const m = d.toLocaleDateString(locale(), { month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+  return m.charAt(0).toUpperCase() + m.slice(1);
+};
 
 const fmtDate = (t: number) => {
   const d = new Date(t), now = new Date();
