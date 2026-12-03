@@ -73,6 +73,13 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(sc.err < 12, 'angoli trovati (errore max ' + sc.err.toFixed(1) + ' px)');
   ok(sc.corner.every((v) => v >= 240), 'documento: carta bianca anche nell’ombra ' + sc.corner);
   ok(sc.pdf > 1000, 'PDF di 2 pagine creato (' + sc.pdf + ' byte, ' + Math.round(sc.ms) + ' ms), pagina ' + sc.w + '×' + sc.h);
+  // Quiz: the answer written by the model wins over an index copied from the format («giusta»: 0).
+  const qz = await p.evaluate(async () => { const m = await import('/src/aigen.ts'); return m.parseItems(JSON.stringify([
+    { tipo: 'mc', d: 'Dove avviene il ciclo di Calvin?', r: 'Nello stroma', opzioni: ['Nei tilacoidi', 'Nello stroma', 'Nel nucleo', 'Nei mitocondri'], giusta: 0 },
+    { tipo: 'mc', d: 'Equazione?', r: 'B) 6 CO2 + 6 H2O + luce → C6H12O6 + 6 O2', opzioni: ['C6H12O6 → 6 CO2', '6 CO2 + 6 H2O + luce → C6H12O6 + 6 O2', 'H2O → H2 + O', 'O2 → O3'], giusta: 0 },
+    { tipo: 'mc', d: 'Senza risposta scritta', opzioni: ['a', 'b', 'c'], giusta: 2 },
+  ]), 0).map((x) => x.correct); });
+  ok(JSON.stringify(qz) === '[1,1,2]', 'quiz: vale la risposta scritta, poi l’indice ' + JSON.stringify(qz));
   ok(!errs.length, 'nessun errore nella pagina ' + errs.join(' | '));
   await b.close();
 })();
