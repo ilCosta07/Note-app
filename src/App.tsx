@@ -7,14 +7,14 @@ import { quoteOfTheDay } from './quotes';
 import NoteList from './components/NoteList';
 // Loaded when first opened, not at every start: the editor with the handwriting tools, Settings and the secure
 // folder are a large part of the app's code (the home appears sooner).
-const Editor = lazy(() => import('./components/Editor'));
-const SettingsView = lazy(() => import('./components/SettingsView'));
-const SecureView = lazy(() => import('./components/SecureView'));
 import { TimerSheet, TimerWidget } from './components/Timer';
 import FloatWin from './components/FloatWin';
 import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
 import { lazy, Suspense } from 'react';
+const Editor = lazy(() => import('./components/Editor'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
+const SecureView = lazy(() => import('./components/SecureView'));
 const AssistPanel = lazy(() => import('./components/AssistPanel'));
 const WhatsNew = lazy(() => import('./components/WhatsNew'));
 const ModelReady = lazy(() => import('./components/ModelReady'));
