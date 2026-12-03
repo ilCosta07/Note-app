@@ -7,6 +7,8 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -50,9 +52,25 @@ public class GemmaPlugin extends Plugin {
     static final String SHA256 = "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c";
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private Engine engine;
+    private volatile Engine engine;
     private String backendUsed = "";
-    private Conversation running;
+    private volatile Conversation running;
+    /** The model takes from 1 to 3 GB of memory while loaded: it is let go after 10 minutes without questions, or
+     *  1 minute after the app went to the background (Android would otherwise close the whole app sooner, and the
+     *  notes would start from scratch). It loads again by itself at the next question. */
+    static final long IDLE_MS = 10 * 60_000L, BACKGROUND_MS = 60_000L;
+    private final Handler idle = new Handler(Looper.getMainLooper());
+    private volatile boolean inBackground = false;
+    private final Runnable freeIdle = () -> worker.execute(() -> { if (running == null && engine != null) closeEngine(); });
+    private void freeLater() { idle.removeCallbacks(freeIdle); if (engine != null) idle.postDelayed(freeIdle, inBackground ? BACKGROUND_MS : IDLE_MS); }
+    @Override protected void handleOnStop() { super.handleOnStop(); inBackground = true; freeLater(); }
+    @Override protected void handleOnStart() { super.handleOnStart(); inBackground = false; freeLater(); }
+    /** The engine was made with the picture reader (only needed for pictures: it is big and slow to load). */
+    private boolean engineVision = false;
+    /** The call waiting for the answer being written, what was written so far, and whether it was let go. */
+    private PluginCall runningCall;
+    private StringBuilder runningText;
+    private java.util.concurrent.atomic.AtomicBoolean runningDone;
     private volatile boolean verifying = false;
 
     private SharedPreferences prefs() { return getContext().getSharedPreferences("gemma", Context.MODE_PRIVATE); }
@@ -80,6 +98,9 @@ public class GemmaPlugin extends Plugin {
         r.put("total", SIZE);
         r.put("loaded", engine != null);
         r.put("backend", backendUsed);
+        r.put("cpu", prefs().getBoolean("cpu", false));
+        String last = prefs().getString("lastError", "");
+        if (!last.isEmpty()) r.put("lastError", last);
         File f = modelFile();
         long id = prefs().getLong("downloadId", -1);
         String state = "none";
@@ -222,32 +243,50 @@ public class GemmaPlugin extends Plugin {
         try { if (engine != null) engine.close(); } catch (Exception ignored) { }
         engine = null;
         backendUsed = "";
+        engineVision = false;
     }
 
-    /** Load the model into memory (GPU when possible, otherwise CPU). Takes a few seconds. */
-    private void ensureEngine() throws Exception {
-        if (engine != null) return;
+    /** Load the model into memory (GPU when possible, otherwise CPU). Takes from a few seconds to a minute.
+     *  The picture reader is loaded only when a picture is asked about: for text it only cost memory and time
+     *  (with it, on some tablets the first answer never came). After a GPU that failed or got stuck, CPU only. */
+    private void ensureEngine(boolean vision) throws Exception {
+        if (engine != null && (engineVision || !vision)) return;
+        closeEngine();
         File f = modelFile();
         if (!f.exists() || !prefs().getBoolean("verified", false)) throw new IllegalStateException("model missing");
         String cache = getContext().getCacheDir().getAbsolutePath();
-        try {
-            Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.GPU(), new Backend.GPU(), null, 4096, 1, cache));
-            e.initialize();
-            engine = e;
-            backendUsed = "gpu";
-        } catch (Throwable gpuFailed) {
-            Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.CPU(), new Backend.CPU(), null, 4096, 1, cache));
-            e.initialize();
-            engine = e;
-            backendUsed = "cpu";
+        boolean cpuOnly = prefs().getBoolean("cpu", false);
+        if (!cpuOnly) {
+            try {
+                Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.GPU(), vision ? new Backend.GPU() : null, null, 4096, 1, cache));
+                e.initialize();
+                engine = e; backendUsed = "gpu"; engineVision = vision;
+                return;
+            } catch (Throwable gpuFailed) {
+                prefs().edit().putString("lastError", "GPU: " + gpuFailed.getMessage()).apply();
+            }
         }
+        Engine e = new Engine(new EngineConfig(f.getAbsolutePath(), new Backend.CPU(), vision ? new Backend.CPU() : null, null, 4096, 1, cache));
+        e.initialize();
+        engine = e; backendUsed = "cpu"; engineVision = vision;
     }
 
+    /** { cpu?: boolean } chooses the processor only (true, remembered: e.g. when the GPU got stuck) or the GPU
+     *  again (false); without it, just loads the model. */
     @PluginMethod
     public void load(PluginCall call) {
+        final Boolean cpu = call.getBoolean("cpu", null);
         worker.execute(() -> {
-            try { ensureEngine(); JSObject r = new JSObject(); r.put("backend", backendUsed); call.resolve(r); }
-            catch (Throwable t) { call.reject(String.valueOf(t.getMessage())); }
+            try {
+                if (cpu != null && cpu != prefs().getBoolean("cpu", false)) {
+                    prefs().edit().putBoolean("cpu", cpu).remove("lastError").apply();
+                    endRunning(null); closeEngine();
+                }
+                ensureEngine(false);
+                freeLater();
+                JSObject r = new JSObject(); r.put("backend", backendUsed); call.resolve(r);
+            }
+            catch (Throwable t) { prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply(); call.reject(String.valueOf(t.getMessage())); }
         });
     }
 
@@ -269,20 +308,31 @@ public class GemmaPlugin extends Plugin {
         final String image = call.getString("image");
         final double temperature = call.getDouble("temperature", 0.2);
         final Integer maxTokens = call.getInt("maxTokens", 1024);
+        final boolean vision = image != null && !image.isEmpty();
         worker.execute(() -> {
             try {
-                ensureEngine();
+                // An answer stopped earlier and never closed by the engine would make this one fail or wait
+                // (one conversation at a time): it is let go first.
+                endRunning(null);
+                idle.removeCallbacks(freeIdle);
+                if (engine == null || (vision && !engineVision)) stage(id, "loading");
+                ensureEngine(vision);
                 SamplerConfig sampler = new SamplerConfig(temperature <= 0.01 ? 1 : 40, 0.95, Math.max(0.0, temperature), 7);
                 ConversationConfig cfg = new ConversationConfig(
                     system.isEmpty() ? null : Contents.Companion.of(system),
                     new ArrayList<Message>(), new ArrayList<>(), sampler, false, null,
                     Collections.<String, Object>emptyMap(), null, false, maxTokens, null, false, null, null);
                 Conversation conv = engine.createConversation(cfg);
+                final java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean(false);
                 running = conv;
+                runningCall = call;
+                runningDone = done;
                 List<Content> parts = new ArrayList<>();
                 if (image != null && !image.isEmpty()) parts.add(new Content.ImageBytes(Base64.decode(image, Base64.DEFAULT)));
                 parts.add(new Content.Text(prompt));
                 final StringBuilder all = new StringBuilder();
+                runningText = all;
+                stage(id, "reading");
                 conv.sendMessageAsync(Contents.Companion.of(parts), new MessageCallback() {
                     @Override public void onMessage(Message m) {
                         StringBuilder piece = new StringBuilder();
@@ -292,34 +342,69 @@ public class GemmaPlugin extends Plugin {
                         JSObject ev = new JSObject(); ev.put("id", id); ev.put("text", piece.toString());
                         notifyListeners("token", ev);
                     }
+                    // Both run on the engine's own callback thread: closing the conversation there waits for
+                    // this very callback to end (LiteRT-LM gave up only after 10 minutes), so the answer is handed
+                    // back first and the conversation is closed afterwards on the worker.
                     @Override public void onDone() {
-                        finish(conv);
+                        closeLater(conv);
+                        if (!done.compareAndSet(false, true)) return; // already let go by "stop"
                         JSObject r = new JSObject(); r.put("text", all.toString()); r.put("backend", backendUsed);
                         call.resolve(r); call.setKeepAlive(false);
                         JSObject ev = new JSObject(); ev.put("id", id); ev.put("done", true); ev.put("text", all.toString());
                         notifyListeners("done", ev);
                     }
                     @Override public void onError(Throwable t) {
-                        finish(conv);
+                        closeLater(conv);
+                        if (!done.compareAndSet(false, true)) return;
+                        prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply();
                         call.reject(String.valueOf(t.getMessage())); call.setKeepAlive(false);
                     }
                 });
             } catch (Throwable t) {
+                prefs().edit().putString("lastError", String.valueOf(t.getMessage())).apply();
                 call.reject(String.valueOf(t.getMessage()));
                 call.setKeepAlive(false);
+                freeLater();
             }
         });
+    }
+
+    /** What the engine is doing for an answer: "loading" (the model into memory) or "reading" (the request). */
+    private void stage(String id, String what) {
+        JSObject ev = new JSObject(); ev.put("id", id); ev.put("stage", what); ev.put("backend", backendUsed);
+        notifyListeners("stage", ev);
+    }
+
+    /** Stops the answer being written (if any) and lets its call go with the text written so far. */
+    private synchronized void endRunning(PluginCall cancelCall) {
+        Conversation c = running;
+        PluginCall waiting = runningCall;
+        StringBuilder text = runningText;
+        java.util.concurrent.atomic.AtomicBoolean flag = runningDone;
+        runningCall = null; runningText = null; runningDone = null;
+        if (c != null) { try { c.cancelProcess(); } catch (Exception ignored) { } finish(c); }
+        if (waiting != null && flag != null && flag.compareAndSet(false, true)) {
+            JSObject r = new JSObject(); r.put("text", text == null ? "" : text.toString()); r.put("backend", backendUsed);
+            waiting.resolve(r); waiting.setKeepAlive(false);
+        }
+        if (cancelCall != null) cancelCall.resolve();
+    }
+
+    /** Closes a finished conversation off the engine's callback thread (see onDone). */
+    private void closeLater(Conversation conv) {
+        synchronized (this) { if (running == conv) running = null; }
+        worker.execute(() -> { try { conv.close(); } catch (Exception ignored) { } });
     }
 
     private void finish(Conversation conv) {
         try { conv.close(); } catch (Exception ignored) { }
         if (running == conv) running = null;
+        freeLater();
     }
 
     @PluginMethod
     public void cancel(PluginCall call) {
-        Conversation c = running;
-        if (c != null) try { c.cancelProcess(); } catch (Exception ignored) { }
-        call.resolve();
+        // Not on the worker: it may be busy loading the model; the waiting answer is let go at once.
+        endRunning(call);
     }
 }

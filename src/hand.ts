@@ -9,7 +9,9 @@ export function setHand(h: Hand) {
   try { localStorage.setItem('hand', h); } catch { /* ignore */ }
   applyHand();
   try {
-    const f = { x: h === 'left' ? 100000 : 4, y: Math.max(80, Math.round((innerHeight - 400) / 2)), vertical: true, collapsed: false };
+    const f = { x: h === 'left' ? 100000 : 4, y: Math.max(80, Math.round((innerHeight - 400) / 2)), vertical: true, collapsed: false,
+      // The tips point into the page, away from the edge it stands against (it opened turned the wrong way).
+      tips: h === 'left' ? 'left' : 'right' };
     localStorage.setItem('penCaseFloat', JSON.stringify(f));
   } catch { /* ignore */ }
   dispatchEvent(new Event('pencase-reset'));

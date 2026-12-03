@@ -142,7 +142,7 @@ export function jsonObjects(t: string): unknown[] {
   return out;
 }
 
-function parseItems(t: string, part: number): GenItem[] {
+export function parseItems(t: string, part: number): GenItem[] {
   const arr = jsonObjects(t);
   if (!arr.length) return [];
   const out: GenItem[] = [];
@@ -152,7 +152,13 @@ function parseItems(t: string, part: number): GenItem[] {
     const r = String(x.r ?? '').trim();
     if (kind === 'mc') {
       const opts = Array.isArray(x.opzioni) ? x.opzioni.map(String).filter(Boolean) : [];
-      const g = Number(x.giusta);
+      // The small model often copies the «giusta: 0» of the format: when its own answer text names exactly one
+      // option, that option is the right one (seen on the tablet: answer B written, index 0 given).
+      const norm = (v: string) => v.toLowerCase().replace(/^[a-d][).:]\s*/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const nr = norm(r);
+      const hit = nr ? opts.map((o, k) => [norm(o), k] as const).filter(([o]) => o && (o === nr || (o.length > 3 && nr.includes(o)) || (nr.length > 3 && o.includes(nr)))) : [];
+      const exact = hit.filter(([o]) => o === nr);
+      const g = exact.length === 1 ? exact[0][1] : hit.length === 1 ? hit[0][1] : Number(x.giusta);
       if (opts.length >= 2 && g >= 0 && g < opts.length) { out.push({ id: uidq(), kind, q: x.d.trim(), a: opts[g], options: opts, correct: g, part }); continue; }
       if (r) out.push({ id: uidq(), kind: 'qa', q: x.d.trim(), a: r, part });
     } else if (kind === 'tf') {
@@ -171,6 +177,9 @@ export class Series {
   readonly parts: string[];
   items: GenItem[] = [];
   private turn = 0;
+  /** Set when the panel is closed: no more questions are asked. */
+  stopped = false;
+  stop() { this.stopped = true; }
   constructor(material: string, readonly opts: GenOptions) { this.parts = splitMaterial(material); }
 
   private kindsFor(i: number): Exclude<GenFormat, 'mix'>[] {
@@ -189,6 +198,7 @@ export class Series {
   private async ask(part: number, n: number, avoid?: string): Promise<GenItem[]> {
     const got: GenItem[] = [];
     for (let left = n; left > 0; left -= PER_CALL) {
+      if (this.stopped) break;
       const batch = await this.askOnce(part, Math.min(PER_CALL, left), avoid);
       got.push(...batch.filter((g) => ![...this.items, ...got].some((x) => likeness(x.q, g.q) > 0.6)));
     }
@@ -207,6 +217,7 @@ export class Series {
     const fresh: GenItem[] = [];
     for (let i = 0; i < this.parts.length; i++) {
       if (!share[i]) continue;
+      if (this.stopped) break;
       let got = this.keep(await this.ask(i, share[i]), share[i]);
       // Too many duplicates: once more for the missing ones.
       if (got.length < share[i]) got = [...got, ...this.keep((await this.ask(i, share[i] - got.length)).filter((g) => !got.some((x) => likeness(x.q, g.q) > 0.6)), share[i] - got.length)];
@@ -216,7 +227,7 @@ export class Series {
     return fresh;
   }
 
-  /** A question judged 👎: replaced by a new one from the same part of the material. */
+  /** A question judged "replace" (thumb down): replaced by a new one from the same part of the material. */
   async replace(id: string): Promise<GenItem | null> {
     const i = this.items.findIndex((x) => x.id === id);
     if (i < 0) return null;

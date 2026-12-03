@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Hand, PenLine } from 'lucide-react';
+import { Check, Hand, PenLine } from 'lucide-react';
 import { setTools } from '../ink';
 import { engine } from '../transcribe';
 import { $t } from '../i18n';
@@ -43,6 +43,7 @@ export default function Tutorial() {
   const [live, setLive] = useState(false);
   useEffect(() => { if (!tour) { setLive(false); return; } const r = requestAnimationFrame(() => requestAnimationFrame(() => setLive(true))); return () => cancelAnimationFrame(r); }, [tour]);
   const [cardH, setCardH] = useState(240);
+  const [finger, setFinger] = useState<boolean | null>(null);
   useLayoutEffect(() => { const h = card.current?.offsetHeight; if (h && Math.abs(h - cardH) > 2) setCardH(h); });
 
   useEffect(() => {
@@ -93,10 +94,11 @@ export default function Tutorial() {
   if (!tour || !step) return null;
   const finish = () => { try { localStorage.setItem(tour.key, '1'); } catch { /* ignore */ } setTour(null); };
   const last = i === tour.steps.length - 1;
+  // A choice is only marked: every step goes on with "Avanti", the same everywhere (1.9.03).
   const pickFinger = (draws: boolean) => {
     setTools({ fingerDraws: draws });
+    setFinger(draws);
     try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-    setI(i + 1);
   };
   // The card goes below the highlighted thing, or above it, or beside it (a tall pen case at the edge),
   // and always stays inside the screen.
@@ -114,20 +116,20 @@ export default function Tutorial() {
         <p className="tour-step">{$t("{0} di {1}", [i + 1, tour.steps.length])}</p>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
-        {step.finger ? (
+        {step.finger && (
           <div className="tour-choices">
-            <button className="dlg-choice" onClick={() => pickFinger(false)}><b><PenLine size={16} /> {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
-            <button className="dlg-choice" onClick={() => pickFinger(true)}><b><Hand size={16} /> {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
-          </div>
-        ) : (
-          <div className="tour-btns">
-            <button className="text-btn" onClick={finish}>{last ? '' : $t("Salta")}</button>
-            <span className="spacer" />
-            {step.action && <button className="btn" onClick={() => { const sec = step.action!.section; finish(); dispatchEvent(new CustomEvent('open-settings', { detail: sec })); }}>{step.action.label}</button>}
-            {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>{$t("Indietro")}</button>}
-            <button className="btn primary" onClick={() => (last ? finish() : setI(i + 1))}>{last ? $t("Fine") : $t("Avanti")}</button>
+            <button className={finger === false ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={finger === false} onClick={() => pickFinger(false)}><b>{finger === false ? <Check size={16} /> : <PenLine size={16} />} {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
+            <button className={finger === true ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={finger === true} onClick={() => pickFinger(true)}><b>{finger === true ? <Check size={16} /> : <Hand size={16} />} {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
           </div>
         )}
+        {/* The extra action has its own row, so the buttons never come out of the card. */}
+        {step.action && <button className="btn tour-action" onClick={() => { const sec = step.action!.section; finish(); dispatchEvent(new CustomEvent('open-settings', { detail: sec })); }}>{step.action.label}</button>}
+        <div className="tour-btns">
+          {!last && <button className="text-btn" onClick={finish}>{$t("Salta")}</button>}
+          <span className="spacer" />
+          {i > 0 && <button className="btn" onClick={() => setI(i - 1)}>{$t("Indietro")}</button>}
+          <button className="btn primary" disabled={!!step.finger && finger === null} onClick={() => (last ? finish() : setI(i + 1))}>{last ? $t("Fine") : $t("Avanti")}</button>
+        </div>
         </div>
       </div>
     </div>

@@ -4,17 +4,20 @@ import { hasPin } from './settings';
 import { onSecureChange, isUnlocked } from './secure';
 import LockScreen from './components/LockScreen';
 import { quoteOfTheDay } from './quotes';
-const AssistPanel = lazy(() => import('./components/AssistPanel'));
 import NoteList from './components/NoteList';
-import Editor from './components/Editor';
-import SettingsView from './components/SettingsView';
-import SecureView from './components/SecureView';
+// Loaded when first opened, not at every start: the editor with the handwriting tools, Settings and the secure
+// folder are a large part of the app's code (the home appears sooner).
 import { TimerSheet, TimerWidget } from './components/Timer';
 import FloatWin from './components/FloatWin';
 import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
 import { lazy, Suspense } from 'react';
+const Editor = lazy(() => import('./components/Editor'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
+const SecureView = lazy(() => import('./components/SecureView'));
+const AssistPanel = lazy(() => import('./components/AssistPanel'));
 const WhatsNew = lazy(() => import('./components/WhatsNew'));
+const ModelReady = lazy(() => import('./components/ModelReady'));
 const CardMaker = lazy(() => import('./components/Deck').then((m) => ({ default: m.CardMaker })));
 
 export type View =
@@ -112,11 +115,16 @@ export default function App() {
   };
   // A link was tapped: open its note beside the current one (or switch to it), then show the spot.
   useEffect(() => {
-    const f = (e: Event) => {
+    const f = async (e: Event) => {
       const t = (e as CustomEvent).detail as { note: string; page?: string };
+      const { db } = await import('./db');
+      const target = await db.notes.get(t.note).catch(() => undefined);
+      if (!target || target.deletedAt || (target as { purged?: boolean }).purged) { const { toast } = await import('./dialogs'); toast($t("La nota collegata non c'è più (è stata eliminata)")); return; }
       const cur = stackRef.current[stackRef.current.length - 1];
       addTab(t.note);
-      if (cur.name === 'edit' && cur.id !== t.note) setSideId(t.note);
+      // Side by side only where there is room for two notes; on a phone the linked note simply opens.
+      if (cur.name === 'edit' && cur.id !== t.note && innerWidth >= 700) setSideId(t.note);
+      else if (cur.name === 'edit' && cur.id !== t.note) go({ name: 'edit', id: t.note });
       else if (cur.name !== 'edit') go({ name: 'edit', id: t.note });
       setTimeout(() => dispatchEvent(new CustomEvent('goto', { detail: t })), 300);
     };
@@ -192,7 +200,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <>{screen()}<RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /><Suspense fallback={null}><AssistPanel /></Suspense></>;
+  return <><Suspense fallback={<div className="screen" />}>{screen()}</Suspense><RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /><ModelReady /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /><Suspense fallback={null}><AssistPanel /></Suspense></>;
 
   function screen() {
 

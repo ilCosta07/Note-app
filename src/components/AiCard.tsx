@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Download, Trash2 } from 'lucide-react';
-import { gemmaDownload, gemmaOnDevice, gemmaOnPc, gemmaRemove, gemmaStatus, type GemmaStatus } from '../gemma';
+import { gemmaDownload, gemmaOnDevice, gemmaOnPc, gemmaRemove, gemmaStatus, gemmaUseCpu, type GemmaStatus } from '../gemma';
 import { confirmAsk } from '../dialogs';
 import { Card } from './ui';
+import { getReadyNotice, setReadyNotice } from '../modelwatch';
 import { $t, decSep } from '../i18n';
 
 const gb = (b: number) => (b / 1e9).toFixed(1).replace('.', decSep());
@@ -10,8 +11,11 @@ const gb = (b: number) => (b / 1e9).toFixed(1).replace('.', decSep());
 /** Gemma on the device: download once (about 2.6 GB), then it works offline. */
 export default function AiCard() {
   const [st, setSt] = useState<GemmaStatus | null>(null);
-  const [wifi, setWifi] = useState(true);
+  // 1.9.03: the Wi-Fi choice is remembered.
+  const [wifi, setWifiState] = useState(() => { try { return localStorage.getItem('aiWifiOnly') !== '0'; } catch { return true; } });
+  const setWifi = (v: boolean) => { setWifiState(v); try { localStorage.setItem('aiWifiOnly', v ? '1' : '0'); } catch { /* ignore */ } };
   const [err, setErr] = useState('');
+  const [notice, setNotice] = useState(getReadyNotice);
   // The handwriting reader on the PC (and, by choice, on Android) is Gemma: tell it when Gemma is ready.
   const refresh = () => void gemmaStatus().then((x) => { setSt(x); void import('../textrec').then((m) => m.setGemmaOk(x?.state === 'ready')); });
   useEffect(refresh, []);
@@ -35,6 +39,16 @@ export default function AiCard() {
       ) : st.state === 'ready' ? (
         <>
           <p className="ai-ok">{$t("Gemma è pronta e funziona senza internet.")}{st.backend && <span className="muted small"> · {st.backend === 'gpu' ? $t("usa la GPU") : $t("usa il processore")}</span>}</p>
+          {!gemmaOnPc && (
+            // Some tablets' graphics chips never answer: the processor is slower but works everywhere.
+            // Chosen by itself when the GPU gets stuck; it can be changed here.
+            <label className="opt">
+              <span className="opt-l"><span>{$t("Usa solo il processore")}</span><small>{$t("Più lento ma funziona su tutti i dispositivi. Si attiva da solo se la scheda grafica non risponde.")}</small></span>
+              <input type="checkbox" className="switch" checked={!!st.cpu} onChange={async (e) => { setErr(''); try { await gemmaUseCpu(e.target.checked); } catch (x) { setErr(x instanceof Error ? x.message : String(x)); } refresh(); }} />
+            </label>
+          )}
+          {st.lastError && <p className="muted small">{$t("Ultimo errore dell’IA: {0}", [st.lastError])}</p>}
+          {err && <p className="mp-error small">{err}</p>}
           <button className="btn" onClick={async () => { if (await confirmAsk($t("Eliminare Gemma da questo dispositivo? Potrai scaricarla di nuovo quando vuoi."), { ok: $t("Elimina") })) { await gemmaRemove(); refresh(); } }}>
             <Trash2 size={16} /> {$t("Elimina (libera {0} GB)", [gb(st.total)])}</button>
         </>
@@ -50,6 +64,10 @@ export default function AiCard() {
       ) : (
         <>
           {st.state === 'broken' && <p className="mp-error small">{$t("Il download non è riuscito o il file era danneggiato: riprova.")}</p>}
+          <label className="opt">
+            <span className="opt-l"><span>{$t("Avvisami quando è pronta")}</span><small>{$t("Finito il download e il controllo, un avviso nell’app con un breve tutorial")}</small></span>
+            <input type="checkbox" className="switch" checked={notice} onChange={(e) => { setNotice(e.target.checked); setReadyNotice(e.target.checked); }} />
+          </label>
           {!gemmaOnPc && <label className="opt">
             <span className="opt-l"><span>{$t("Scarica solo con il Wi-Fi")}</span></span>
             <input type="checkbox" className="switch" checked={wifi} onChange={(e) => setWifi(e.target.checked)} />

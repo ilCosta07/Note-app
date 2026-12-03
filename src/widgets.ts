@@ -1,10 +1,10 @@
 // Android home screen widgets: the app tells them what to show (recent notes, open reminders, cards to study
 // today) whenever notes change. The widgets themselves are in android/.../NoteWidget.java and ListWidgets.java.
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { scanNotes, type InkBlock, type Note } from './db';
 import { $t } from './i18n';
 
-const ShareIn = registerPlugin<{ setWidgets(o: { data: string }): Promise<void> }>('ShareIn');
+import { ShareIn } from './sharein';
 let timer = 0;
 
 export function scheduleWidgets() {
@@ -20,7 +20,7 @@ export async function pushWidgets() {
   // Open reminders ("da fare" marks on the pages), newest notes first.
   const todo: { id: string; t: string }[] = [];
   for (const n of [...all].sort((a, b) => b.updatedAt - a.updatedAt)) {
-    for (const m of n.marks) todo.push({ id: n.id, t: `☐ ${m || $t("Da fare")} · ${n.title || $t("Senza titolo")}` });
+    for (const m of n.marks) todo.push({ id: n.id, t: `${m || $t("Da fare")} · ${n.title || $t("Senza titolo")}` });
     if (todo.length >= 5) break;
   }
   // Cards due today, from every deck.
@@ -32,7 +32,7 @@ export async function pushWidgets() {
   const data = {
     recentTitle: $t("Note recenti"), recentEmpty: $t("Ancora nessuna nota"), recent,
     todoTitle: $t("Da fare"), todoEmpty: $t("Niente da fare"), todo: todo.slice(0, 5),
-    study: due ? $t("🎓 Da studiare oggi: {0} carte", [due]) : '',
+    study: due ? $t("Da studiare oggi: {0} carte", [due]) : '',
   };
   await ShareIn.setWidgets({ data: JSON.stringify(data) }).catch(() => {});
 }

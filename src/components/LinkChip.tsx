@@ -20,8 +20,12 @@ export function LinkChip({ label, url, target, onRemove, compact }: { label: str
 }
 
 /** Open notes as tabs (like a browser); a tab can also be shown beside the current one. */
-export function Tabs({ ids, current, onTab, onClose, onSplit }: { ids: string[]; current: string; onTab?: (id: string) => void; onClose?: (id: string) => void; onSplit?: (id: string) => void }) {
-  const loaded = useLiveQuery(() => db.notes.bulkGet(ids), [ids.join()]);
+export function Tabs({ ids, current, currentTitle, onTab, onClose, onSplit }: { ids: string[]; current: string; currentTitle?: string; onTab?: (id: string) => void; onClose?: (id: string) => void; onSplit?: (id: string) => void }) {
+  // Only the title of the other tabs is kept. Before, every open note was read whole (all its handwriting) and
+  // again after every change, also the one being written on: a second copy of it in memory, read again at every stroke.
+  const others = ids.filter((x) => x !== current);
+  const got = useLiveQuery(async () => (await db.notes.bulkGet(others)).map((n) => (n ? { title: n.title, enc: !!n.enc, deletedAt: n.deletedAt, purged: n.purged } : undefined)), [others.join()]);
+  const loaded = got && ids.map((x) => (x === current ? (currentTitle === undefined ? undefined : { title: currentTitle, enc: false, deletedAt: null, purged: false }) : got[others.indexOf(x)]));
   const notes = loaded ?? [];
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => { bar.current?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [current, ids.length]);

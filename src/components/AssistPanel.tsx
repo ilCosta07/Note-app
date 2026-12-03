@@ -6,12 +6,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
-import { gemmaReady, gemmaOnDevice, gemmaCancel } from '../gemma';
+import { Volume2, Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
+import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
+import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
 import { getOrgs, pathOf, subtree } from '../orgs';
 import { ASK_STYLES, assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type AskStyle, type Assist, type Source } from '../aiassist';
 import { notify } from '../dialogs';
+import { canSpeak, speak } from '../speak';
 import { $t } from '../i18n';
 
 type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string; note?: string } | { mode: 'quiz'; note: string };
@@ -29,6 +31,8 @@ export default function AssistPanel() {
   const [sources, setSources] = useState<Source[]>([]);
   const [cards, setCards] = useState<{ front: string; back: string }[]>([]);
   const runId = useRef(0);
+  // What the AI is doing while nothing is written yet (loading the model, reading), with the seconds waited.
+  const stage = useGemmaStage();
   const [gen, setGen] = useState<{ note: string; title: string; text: string } | null>(null);
   // "Chiedi alle tue note": which notes (none chosen = all), how to answer, and whether the AI may add what it knows.
   const [only, setOnly] = useState<string[]>([]);
@@ -46,6 +50,7 @@ export default function AssistPanel() {
         notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
         return;
       }
+      warmGemma();
       setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : ''); setOnly([]); setPicking(false); setStatus('');
       if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
       if (d.mode === 'quiz') {
@@ -63,7 +68,7 @@ export default function AssistPanel() {
     if (d.mode !== 'riassunto' && d.mode !== 'spiega' && d.mode !== 'traduci') return;
     const id = ++runId.current;
     setBusy(true); setOut('');
-    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t); }
+    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t.trim() || $t("L’IA non ha scritto niente: riprova.")); }
     catch (e) { if (runId.current === id) setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };
@@ -136,7 +141,7 @@ export default function AssistPanel() {
         {req.mode === 'ask' && !busy && (
           <AskOptions only={only} setOnly={setOnly} here={req.note} style={style} setStyle={setStyle} general={general} setGeneral={setGeneral} picking={picking} setPicking={setPicking} />
         )}
-        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || $t("Sto pensando…")}</span>}</div>}
+        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || stage || $t("Sto pensando…")}</span>}</div>}
         {sources.length > 0 && !busy && (
           <div className="assist-src"><span className="muted small">{$t("Dalle tue note:")}</span>
             {sources.map((s) => <button key={s.n} className="chip" onClick={() => openSource(s)}>[{s.n}] {sourceLabel(s)}</button>)}
@@ -152,6 +157,7 @@ export default function AssistPanel() {
             {cards.length > 0 && note && <button className="btn primary" onClick={() => void import('./Deck').then(async (m) => { const n = await db.notes.get(note); await m.addCardsTo(cards, { note, label: n?.title || $t("Nota") }, $t("Quiz: {0}", [n?.title || $t("Nota")])); })}><GraduationCap size={16} /> {$t("Tienile come flashcard")}</button>}
             {note && cards.length === 0 && <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('append-text', { detail: { note, text: out } })); close(); }}><ListPlus size={16} /> {$t("Aggiungi alla nota")}</button>}
             <button className="btn" onClick={() => void navigator.clipboard?.writeText(cards.length ? cards.map((c) => `D: ${c.front}\nR: ${c.back}`).join('\n\n') : out)}><Copy size={16} /> {$t("Copia")}</button>
+            {canSpeak() && !busy && <button className="btn" onClick={() => void speak(cards.length ? cards.map((c) => `${c.front}\n${c.back}`).join('\n\n') : out.replace(/\[\d+\]/g, ''), { title: $t("Risposta dell’IA") })}><Volume2 size={16} /> {$t("Ascolta")}</button>}
           </div>
         )}
         <p className="muted small">{$t("Fatto dall’intelligenza artificiale sul dispositivo: può sbagliare, controlla sempre.")}</p>

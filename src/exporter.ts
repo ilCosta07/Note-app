@@ -22,6 +22,7 @@ function hex(c: string) {
   const n = m ? parseInt(m[1], 16) : 0;
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
+const rgbHex = (c: ReturnType<typeof rgb>) => '#' + [c.red, c.green, c.blue].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 
 // ---- ink ----
 function strokePath(p: number[]) {
@@ -129,6 +130,41 @@ async function drawPaperAny(doc: PDFDocument, page: PDFPage, spec: PaperSpec, wP
 /** Standard PDF fonts only know Western characters: replace anything else. */
 const SUBST: Record<string, string> = { '→': '->', '←': '<-', '⇒': '=>', '′': "'", '″': '"', '✓': 'v', '≤': '<=', '≥': '>=', '≠': '!=', '\t': '    ' };
 const safe = (t: string) => t.replace(/[→←⇒′″✓≤≥≠\t]/g, (c) => SUBST[c]).replace(/[^\x0a\x20-\x7e\xa0-\xff€‘’“”–—•…]/gu, '?');
+/** Text the PDF fonts cannot write (emoji, Greek, Cyrillic, Arabic, Hebrew, Chinese…): it is drawn as a picture instead. */
+const foreign = (t: string) => /[^\x0a\x20-\x7e\xa0-\xff€‘’“”–—•…→←⇒′″✓≤≥≠\t]/u.test(t);
+const RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u;
+/** Lines of text drawn by the browser (it knows every script and emoji), as PNGs one line high. */
+async function pictureLines(text: string, sizePt: number, maxW: number, o: { bold?: boolean; italic?: boolean; color?: string; css?: string; align?: string } = {}) {
+  const k = 4; // pixels per point
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d')!;
+  const font = `${o.italic ? 'italic ' : ''}${o.bold ? '700 ' : ''}${sizePt * k}px ${o.css ?? 'Helvetica, Arial, "Noto Sans", sans-serif'}`;
+  g.font = font;
+  // Direction from the first letter, as the app's text does (dir=auto).
+  const rtl = RTL.test(/\p{L}/u.exec(text)?.[0] ?? '');
+  const lines: string[] = [];
+  for (const para of text.replace(/\t/g, '    ').split('\n')) {
+    let cur = '';
+    // Words where there are spaces; one character at a time for scripts written without them.
+    for (const w of para.match(/\s+|[\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff]|[^\s\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff]+/gu) ?? ['']) {
+      if (g.measureText(cur + w).width / k > maxW && cur.trim()) { lines.push(cur); cur = w.trimStart(); } else cur += w;
+    }
+    lines.push(cur);
+  }
+  const out: { png: Uint8Array; w: number; h: number }[] = [];
+  const lh = sizePt * 1.42;
+  for (const l of lines) {
+    c.width = Math.max(1, Math.ceil(maxW * k)); c.height = Math.ceil(lh * k);
+    g.font = font; g.fillStyle = o.color ?? '#1c1c21'; g.textBaseline = 'alphabetic';
+    g.direction = rtl ? 'rtl' : 'ltr';
+    const align = o.align === 'center' ? 'center' : o.align === 'right' || (rtl && o.align !== 'left') ? 'right' : 'left';
+    g.textAlign = align;
+    g.fillText(l, align === 'center' ? c.width / 2 : align === 'right' ? c.width : 0, sizePt * 1.08 * k);
+    const b = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+    if (b) out.push({ png: new Uint8Array(await b.arrayBuffer()), w: maxW, h: lh });
+  }
+  return out;
+}
 
 class TextFlow {
   page: PDFPage | null = null;
@@ -153,21 +189,32 @@ class TextFlow {
     return out;
   }
   private room(h: number) { if (!this.page || this.y - h < this.M) this.newPage(); }
-  line(text: string, size = 11, bold = false, indent = 0, color = rgb(0.11, 0.11, 0.13)) {
+  async line(text: string, size = 11, bold = false, indent = 0, color = rgb(0.11, 0.11, 0.13)) {
     const f = bold ? this.bold : this.font;
+    if (foreign(text)) { await this.picture(text, size, indent, { bold, color: rgbHex(color) }); return; }
     for (const l of this.wrap(text, f, size, this.W - 2 * this.M - indent)) {
       this.room(size * 1.4);
       this.y -= size * 1.4;
       this.page!.drawText(l, { x: this.M + indent, y: this.y, size, font: f, color });
     }
   }
+  /** Text in pictures, one line at a time (see pictureLines). */
+  async picture(text: string, size: number, indent: number, o: Parameters<typeof pictureLines>[3] = {}) {
+    for (const l of await pictureLines(text, size, this.W - 2 * this.M - indent, o)) {
+      this.room(l.h);
+      this.y -= l.h;
+      this.page!.drawImage(await this.doc.embedPng(l.png), { x: this.M + indent, y: this.y - size * 0.42, width: l.w, height: l.h });
+    }
+  }
   /** A table with borders; each cell wraps its text. */
-  table(rows: string[][], header: boolean) {
+  async table(rows: string[][], header: boolean) {
     const cols = Math.max(1, ...rows.map((r) => r.length));
     const cw = (this.W - 2 * this.M) / cols, size = 10, lh = size * 1.35, pad = 4;
-    rows.forEach((r, ri) => {
+    for (let ri = 0; ri < rows.length; ri++) {
+      const r = rows[ri];
       const f = header && ri === 0 ? this.bold : this.font;
-      const cells = Array.from({ length: cols }, (_, ci) => this.wrap(r[ci] ?? '', f, size, cw - 2 * pad));
+      const pics = await Promise.all(Array.from({ length: cols }, (_, ci) => (foreign(r[ci] ?? '') ? pictureLines(r[ci], size, cw - 2 * pad, { bold: header && ri === 0 }) : null)));
+      const cells = Array.from({ length: cols }, (_, ci) => (pics[ci] ? pics[ci]!.map(() => '') : this.wrap(r[ci] ?? '', f, size, cw - 2 * pad)));
       const h = Math.max(...cells.map((c) => c.length)) * lh + 2 * pad;
       this.room(h);
       const top = this.y;
@@ -175,14 +222,19 @@ class TextFlow {
       cells.forEach((c, ci) => {
         const x = this.M + ci * cw;
         this.page!.drawRectangle({ x, y: top - h, width: cw, height: h, borderColor: rgb(0.75, 0.77, 0.8), borderWidth: 0.6 });
-        c.forEach((l, li) => this.page!.drawText(l, { x: x + pad, y: top - pad - (li + 1) * lh + 3, size, font: f, color: rgb(0.11, 0.11, 0.13) }));
+        if (!pics[ci]) c.forEach((l, li) => this.page!.drawText(l, { x: x + pad, y: top - pad - (li + 1) * lh + 3, size, font: f, color: rgb(0.11, 0.11, 0.13) }));
       });
+      for (let ci = 0; ci < cols; ci++) {
+        const pl = pics[ci];
+        if (pl) for (let li = 0; li < pl.length; li++) this.page!.drawImage(await this.doc.embedPng(pl[li].png), { x: this.M + ci * cw + pad, y: top - pad - (li + 1) * lh + 3 - size * 0.42, width: pl[li].w, height: lh });
+      }
       this.y = top - h;
-    });
+    }
   }
   /** Code: monospaced on a light grey band. */
-  code(text: string) {
+  async code(text: string) {
     const f = this.mono!, size = 9.5, lh = size * 1.4;
+    if (foreign(text)) { await this.picture(text, size, 6, { css: '"Courier New", monospace', color: '#262633' }); return; }
     const lines = this.wrap(text.replace(/\t/g, '    '), f, size, this.W - 2 * this.M - 12);
     for (const l of lines) {
       this.room(lh);
@@ -194,10 +246,21 @@ class TextFlow {
   gap(h = 6) { this.y -= h; }
   /** Formatted paragraphs: fonts, bold/italic, colours, highlight, underline, strike, alignment and lists. */
   async rich(paras: Para[], fonts: PdfFonts, family: string, sizePx: number) {
-    const size = sizePx * 0.7, lh = size * 1.42;
+    const base = sizePx * 0.7;
     const maxW = this.W - 2 * this.M;
     for (const p of paras) {
+      const size = p.h ? base * (p.h === 1 ? 1.5 : 1.3) : base, lh = size * 1.42;
+      if (p.h) this.gap(size * 0.3);
       const indent = p.list ? size * 1.6 : 0;
+      const all = p.runs.map((r) => r.text).join('');
+      if (foreign(all)) {
+        // Mixed styles are kept only where the PDF can write them: here the paragraph keeps its font, size, colour and alignment.
+        const r0 = p.runs[0];
+        const { fontCss } = await import('./textfmt');
+        const mark = p.list ? (p.list === 'ul' ? '• ' : `${p.n ?? 1}. `) : '';
+        await this.picture(mark + all, size, p.list ? size * 0.6 : 0, { bold: !!r0?.b && p.runs.every((r) => r.b), italic: !!r0?.i && p.runs.every((r) => r.i), color: p.runs.length === 1 ? r0?.color : undefined, css: fontCss(family), align: p.align });
+        continue;
+      }
       // Words (with the spaces after them) in their own style and font.
       type Piece = { t: string; r: Run; f: PDFFont; w: number; space: boolean };
       const pieces: Piece[] = [];
@@ -324,16 +387,16 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   const defs = getTextDefaults();
   // The title goes on the first text page; notes made only of handwriting (or an imported PDF) get no extra page.
   let titled = !note.title;
-  const title = () => { if (!titled) { titled = true; flow.line(note.title, 18, true); flow.gap(); } };
+  const title = async () => { if (!titled) { titled = true; await flow.line(note.title, 18, true); flow.gap(); } };
   for (const b of note.blocks) {
-    if (b.type !== 'ink') title();
+    if (b.type !== 'ink') await title();
     if (b.type === 'text') { if (b.text.trim()) { await flow.rich(richParas(b), fonts, b.font ?? defs.font, b.size ?? defs.size); flow.gap(); } }
-    else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
-    else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { flow.table(b.rows, !!b.header); flow.gap(10); } }
-    else if (b.type === 'code') { if (b.code.trim()) { flow.code(b.code); flow.gap(10); } }
-    else if (b.type === 'mind') { for (const l of mindLines(b)) flow.line(`${'    '.repeat(l.depth)}${l.depth ? '• ' : ''}${l.text}`, l.depth ? 11 : 13, l.depth === 0, 4); flow.gap(); }
-    else if (b.type === 'link') { flow.line(b.url ? `${b.label} (${b.url})` : b.label, 11, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
-    else if (b.type === 'web') { flow.line($t("Pagina web: {0}", [b.title]), 11, true); flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
+    else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) await flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
+    else if (b.type === 'table') { if (b.rows.some((r) => r.some((c) => c.trim()))) { await flow.table(b.rows, !!b.header); flow.gap(10); } }
+    else if (b.type === 'code') { if (b.code.trim()) { await flow.code(b.code); flow.gap(10); } }
+    else if (b.type === 'mind') { for (const l of mindLines(b)) await flow.line(`${'    '.repeat(l.depth)}${l.depth ? '• ' : ''}${l.text}`, l.depth ? 11 : 13, l.depth === 0, 4); flow.gap(); }
+    else if (b.type === 'link') { await flow.line(b.url ? `${b.label} (${b.url})` : b.label, 11, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
+    else if (b.type === 'web') { await flow.line($t("Pagina web: {0}", [b.title]), 11, true); await flow.line(b.url, 10, false, 0, rgb(0.12, 0.43, 0.92)); flow.gap(); }
     else if (b.type === 'ink') {
       flow.end(); // handwritten pages start on their own page, at their real size
       const blk = normInk(b as InkBlock);
@@ -356,8 +419,10 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
       }
     }
   }
-  if (doc.getPageCount() === 0) flow.line(' ');
-  return doc.save();
+  if (doc.getPageCount() === 0) await flow.line(' ');
+  try { return await doc.save(); }
+  // The source PDFs were kept for the whole app session (often tens of megabytes each): let go after each export.
+  finally { sources.clear(); }
 }
 
 /** The infinite canvas is exported cut to what is written on it (plus a margin), not with its empty space. */
@@ -440,7 +505,8 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
 }
 
 // ---- save / share ----
-const fileName = (title: string, ext: string) => `${(title || $t('Nota')).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || $t('Nota')}.${ext}`;
+// Emoji and symbols are left out of file names: some systems refuse them (the file would be called "download").
+const fileName = (title: string, ext: string) => `${(title || $t('Nota')).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60) || $t('Nota')}.${ext}`;
 
 const MIME = { pdf: 'application/pdf', png: 'image/png', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', html: 'text/html', md: 'text/markdown', json: 'application/json' };
 export async function shareFile(data: Uint8Array | Blob, title: string, ext: keyof typeof MIME) {
@@ -491,7 +557,8 @@ export async function saveBigFile(blob: Blob, name: string): Promise<string> {
   let uri: string, where: string;
   try { uri = await write(Directory.Documents, `Note/Backup/${name}`); where = 'Documenti/Note/Backup'; }
   catch { uri = await write(Directory.External, `Backup/${name}`); where = 'Android/data/it.ilcosta.note/files/Backup'; }
-  await Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });
+  // Not awaited: the share sheet stays open as long as the user wants, and the app already says where the file is.
+  void Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });
   return where;
 }
 

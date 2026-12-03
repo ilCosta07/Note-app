@@ -92,4 +92,16 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reminders at the exact time (Impostazioni → Funzioni → Promemoria e avvisi). From Android 13 USE_EXACT_ALARM is
+         given at install: SCHEDULE_EXACT_ALARM starts denied on Android 14+ and the reminders arrived late or not at all. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- «Scatta una foto» (scansione di fogli): without this the camera app is not visible to the app (Android 11+)
+         and the WebView opened the gallery instead of the camera. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

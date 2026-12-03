@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { History as HistoryIcon, X } from 'lucide-react';
-import { db, noteText, openNote, type Note } from '../db';
+import { db, fullVersion, noteText, openNote, type Note } from '../db';
 import { confirmAsk } from '../dialogs';
 import { $t, locale } from '../i18n';
 
@@ -21,7 +21,7 @@ export default function History({ noteId, onRestore, onClose }: { noteId: string
                 <b>{new Date(v.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}</b>{i === 0 && <span className="muted small"> {$t("· più recente")}</span>}
                 <br /><span className="muted small">{v.note.enc ? $t("Nota cifrata") : (noteText(v.note).trim().slice(0, 80) || v.note.title || '—')}</span>
               </span>
-              {i > 0 && <button className="btn" onClick={async () => { if (await confirmAsk($t("Ripristinare questa versione? Quella attuale resta nella cronologia."))) onRestore(await openNote(v.note)); }}>{$t("Ripristina")}</button>}
+              {i > 0 && <button className="btn" onClick={async () => { if (await confirmAsk($t("Ripristinare questa versione? Quella attuale resta nella cronologia."))) onRestore(await openNote(await fullVersion(v.note))); }}>{$t("Ripristina")}</button>}
             </div>
           ))}
         </div>

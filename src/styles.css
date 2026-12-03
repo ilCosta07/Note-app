@@ -413,7 +413,8 @@ html, body { overflow-x: clip; }
 .seg.full { display: flex; } .seg.full button { flex: 1; }
 .seg.mini button { padding: 6px 10px; font-size: 0.85rem; }
 .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.95rem; }
-.switch { appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--border); position: relative; transition: background 0.2s; }
+.switch { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; min-width: 44px; flex: none; margin: 0; padding: 0; box-sizing: border-box; border: 0; border-radius: 13px; background: var(--border); position: relative; transition: background 0.2s; cursor: pointer; }
+/* 1.9.03: next to a long description the switch was squeezed and its knob came out of the track. */
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left 0.2s; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
 .switch:checked { background: var(--accent); } .switch:checked::after { left: 21px; }
 .opts-foot { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 8px; }
@@ -713,7 +714,12 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .tour-card h3 { margin: 2px 0 6px; font-size: 1.1rem; }
 .tour-card p { margin: 0 0 10px; line-height: 1.45; font-size: 0.95rem; }
 .tour-step { color: var(--muted); font-size: 0.8rem !important; margin-bottom: 2px !important; }
-.tour-btns { display: flex; align-items: center; gap: 8px; }
+.tour-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 8px; }
+.tour-btns .btn, .tour-btns .text-btn { white-space: nowrap; flex: 0 0 auto; }
+.tour-card { box-sizing: border-box; }
+.tour-card .tour-action { display: block; width: 100%; margin: 2px 0 10px; white-space: normal; }
+.tour-choices { margin-bottom: 10px; }
+.tour-choices .dlg-choice.on, .ob-choices .dlg-choice.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .tour-choices { display: flex; flex-direction: column; gap: 8px; }
 .tour-choices b { display: inline-flex; align-items: center; gap: 6px; }
 .m-tools { background: rgb(255 255 255 / 0.92); border: 1px solid #8aa4d6; border-radius: 16px; padding: 3px 6px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.12); }
@@ -802,6 +808,8 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .rich-text { min-height: 1.6em; outline: none; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
 .rich-text:empty::before { content: attr(data-placeholder); color: var(--muted); pointer-events: none; }
 .rich-text ul, .rich-text ol { margin: 0.2em 0; padding-left: 1.4em; }
+.rich-text h1, .rich-text h2, .rich-text h3 { font-size: 1.3em; font-weight: 700; margin: 0.5em 0 0.2em; line-height: 1.3; }
+.rich-text h1 { font-size: 1.5em; }
 .fmt-bar { position: sticky; top: calc(env(safe-area-inset-top) + 62px); z-index: 4; display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 6px; margin: 0 0 8px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.08); }
 .fmt-bar > button, .fmt-size button { flex: none; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--icon, var(--text)); display: grid; place-items: center; }
@@ -1558,7 +1566,7 @@ b.cz { color: var(--accent); }
 .ol-ic { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 7%, transparent); }
 .ol-ic.mark { background: color-mix(in srgb, #e0a03a 20%, transparent); color: #a8701c; }
 /* Notes by date */
-.nbd { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; padding: 0 16px 90px; align-items: start; }
+.nbd { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 16px; padding: 18px 16px 90px; align-items: start; }
 @media (max-width: 720px) { .nbd { grid-template-columns: 1fr; } }
 .nbd-cal { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); position: sticky; top: 8px; }
 .nbd-head { display: flex; align-items: center; justify-content: space-between; text-transform: capitalize; }
@@ -1804,3 +1812,59 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ask-note:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .ask-box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border: 1.5px solid var(--border); border-radius: 5px; }
 .ask-note.on .ask-box { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.math-spot.res-chip { height: 30px; padding: 0 10px; font-size: 14px; }
+
+/* 1.9.03: the timetable as a week calendar (Settings → Orario delle lezioni). */
+.ttw-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.ttw-bar .btn { margin-left: auto; }
+.ttw-we { display: inline-flex; align-items: center; font-size: 0.9rem; }
+.ttw { --gut: 44px; border: 1px solid var(--border); border-radius: 12px; overflow: auto; max-height: 62vh; background: var(--surface); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ttw-head { display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+.ttw-head span { text-align: center; padding: 6px 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.ttw-body { position: relative; display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); }
+.ttw-hours { position: relative; }
+.ttw-hours span { position: absolute; right: 6px; transform: translateY(-50%); font-size: 0.7rem; color: var(--muted); }
+.ttw-hours span:first-child { transform: none; }
+.ttw-col { position: relative; border-left: 1px solid var(--border); cursor: copy; }
+.ttw-line { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent); pointer-events: none; }
+.ttw-ev { position: absolute; left: 2px; right: 2px; border-radius: 8px; color: #fff; padding: 3px 6px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 1px; cursor: grab; touch-action: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); z-index: 1; }
+.ttw-ev.dragging { opacity: 0.85; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); z-index: 3; cursor: grabbing; }
+.ttw-ev b { font-size: 0.8rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ttw-ev small { font-size: 0.7rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttw-size { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
+.ttw-size::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: rgb(255 255 255 / 0.7); }
+.ttw-list { margin-top: 10px; }
+.ttw-list summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; padding: 4px 0; }
+.ttw-sheet-back { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / 0.35); display: grid; place-items: center; padding: 16px; }
+.ttw-sheet { width: min(400px, 100%); box-sizing: border-box; background: var(--surface); color: var(--text); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.35); }
+.ttw-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.ttw-sheet input, .ttw-sheet select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); min-width: 0; box-sizing: border-box; width: 100%; }
+.ttw-subject { font-size: 1.1rem !important; font-weight: 600; }
+.ttw-days { display: flex; gap: 4px; flex-wrap: wrap; }
+.ttw-days button { flex: 1; min-width: 40px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 999px; padding: 6px 0; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.ttw-days button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text, #fff); }
+.ttw-time { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ttw-time label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--muted); }
+.ttw-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.ttw-colors button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.ttw-colors button.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface) inset; }
+.ttw-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ttw-actions .text-btn { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 1.9.03: notice inside the app when a downloaded model is ready. */
+.model-ready { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 85; width: min(380px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 12px 36px rgb(0 0 0 / 0.3); animation: spot-in 0.25s ease-out; }
+.model-ready p { margin: 0 0 6px; }
+.mr-title { display: flex; align-items: center; gap: 8px; font-weight: 700; padding-right: 28px; }
+.mr-title svg { color: var(--accent); flex: none; }
+.mr-x { position: absolute; top: 8px; right: 8px; }
+.mr-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 8px; }
+.mr-btns .btn, .mr-btns .text-btn { white-space: nowrap; }
+.mr-btns .spacer { flex: 1; }
+
+/* 1.9.03: colours of a tool in clear groups. */
+.small-sub { font-size: 0.78rem !important; margin-top: 6px !important; }
+.palette-rows { display: flex; flex-direction: column; gap: 6px; }
+.sw-row.tight { gap: 6px; flex-wrap: nowrap; justify-content: space-between; max-width: 260px; }
+.palette-rows .sw { width: 28px; height: 28px; }
+.hex-row { display: flex; align-items: center; gap: 8px; }
+.hex-row .hex { flex: 1; min-width: 0; }

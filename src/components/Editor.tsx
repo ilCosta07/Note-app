@@ -8,14 +8,15 @@ import { engine as sttEngine, getAuto as sttAuto, modelReady, transcribeLater, t
 import { addFile, getFile } from '../files';
 import { openMarks } from '../marks';
 import RichText from './RichText';
-const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
-import { convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { canSpeak, speak } from '../speak';
+import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Network, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -68,6 +69,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [calc, setCalc] = useState(false);
   // "Cerca nella nota": from the menu or Ctrl+F (Cmd+F) in the note shown on the left / alone.
   const [find, setFind] = useState(false);
@@ -187,7 +189,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     db.notes.get(id).then(async (n) => {
       if (!n) return setNote(null);
-      try { setNote(await openNote(n)); } catch { onBack(); } // encrypted and the folder is locked
+      try { setNote(compactInk(await openNote(n))); } catch { onBack(); } // encrypted and the folder is locked
     });
   }, [id]);
 
@@ -195,7 +197,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const f = (e: Event) => {
       if ((e as CustomEvent).detail !== id || pending.current) return;
-      db.notes.get(id).then(async (n) => { if (n) setNote(await openNote(n)); });
+      db.notes.get(id).then(async (n) => { if (n) setNote(compactInk(await openNote(n))); });
     };
     addEventListener('note-updated', f);
     return () => removeEventListener('note-updated', f);
@@ -292,7 +294,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   /** Zoom keeping the page point under (cx, cy) on screen where it is. */
   // The anchor is measured on the page under the point (not on the whole strip of pages): the gaps between
   // pages and the side margins do not grow with the zoom, the page itself does, exactly.
-  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ref: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean } | null>(null);
+  const anchor = useRef<{ inner: HTMLElement; pages: HTMLElement; ref: HTMLElement; ox: number; oy: number; cx: number; cy: number; k: number; pinch?: boolean; after?: () => void } | null>(null);
   const pageAtY = (pages: HTMLElement, cy: number) => {
     let best: HTMLElement | null = null, bd = Infinity;
     pages.querySelectorAll<HTMLElement>('.page-wrap').forEach((w) => { const r = w.getBoundingClientRect(); const d = cy < r.top ? r.top - cy : cy > r.bottom ? cy - r.bottom : 0; if (d < bd) { bd = d; best = w; } });
@@ -350,6 +352,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const sc = scrollerOf(a.pages);
     if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
     releaseZoomGate();
+    a.after?.();
   }, [zoom]);
 
   // Without free scrolling a page that fits the screen must not move sideways at all (a few pixels of
@@ -437,8 +440,21 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const el = mainRef.current;
     if (!el) return;
     type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
-      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number };
+      l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number;
+      /** Pages' box on screen and the page's left / width inside the pages (for keeping it centred). */
+      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number };
     let g: G | null = null;
+    /** Start (or start again, after a sharp redraw in the middle of the gesture) from the layout as it is now. */
+    const seed = (pages: HTMLElement, inner: HTMLElement, mx: number, my: number, d: number, old?: G): G => {
+      const r = inner.getBoundingClientRect();
+      const sc = scrollerOf(pages);
+      const ref = pageAtY(pages, my), rr = ref.getBoundingClientRect();
+      const sheet = (ref.querySelector<HTMLElement>('.ink-sheet') ?? ref).getBoundingClientRect();
+      const pr = pages.getBoundingClientRect();
+      return { d, z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
+        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top,
+        pl: pr.left, pw: pages.clientWidth, qx: sheet.left - r.left, qw: sheet.width, last: old?.last ?? performance.now(), timer: 0 };
+    };
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     const mid = (t: TouchList) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
     const paint = () => {
@@ -447,7 +463,16 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       // Where the pages are laid out now (the browser may still be scrolling them a little).
       const sl = g.pages.scrollLeft - g.sl0, st = (g.sc ? g.sc.scrollTop : scrollY) - (g.sc ? g.st0 : g.sy0);
       const left = g.l0 - sl, top = g.t0 - st;
-      const tx = g.mx - g.px * g.k - left, ty = g.my - g.py * g.k - top;
+      let tx = g.mx - g.px * g.k - left;
+      const ty = g.my - g.py * g.k - top;
+      // Without free scrolling the page stays centred from the start (not around the fingers, then moved):
+      // narrower than the screen it sits in the middle; wider, its edges never leave the screen's edges.
+      if (!freeScrollRef.current) {
+        const W = g.qw * g.k;
+        const atFingers = g.mx - (g.px - g.qx) * g.k;
+        const want = W <= g.pw ? g.pl + (g.pw - W) / 2 : Math.min(g.pl, Math.max(g.pl + g.pw - W, atFingers));
+        tx = want - left - g.qx * g.k;
+      }
       g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
     };
     const onStart = (e: TouchEvent) => {
@@ -459,30 +484,60 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!pages || !inner) return;
       e.preventDefault(); // the browser must not scroll the page while we zoom it
       const [mx, my] = mid(e.touches);
-      const r = inner.getBoundingClientRect();
-      const sc = scrollerOf(pages);
-      const ref = pageAtY(pages, my), rr = ref.getBoundingClientRect();
-      g = { d: dist(e.touches), z: zoomRef.current, pages, inner, sc, px: mx - r.left, py: my - r.top, l0: r.left, t0: r.top,
-        sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top };
+      g = seed(pages, inner, mx, my, dist(e.touches));
       zoomGate.busy = true;
       dispatchEvent(new Event('ink-pinch'));
       inner.style.transformOrigin = '0 0';
       // Only while the fingers move: keeping this on all the time made huge zoomed pages run out of graphics memory.
       inner.style.willChange = 'transform';
     };
+    /** Where the page is painted now, as the anchor of a layout at the new zoom (no jump when it is redrawn). */
+    const anchorNow = (cur: G, nz: number, after?: () => void) => {
+      const rr = cur.ref.getBoundingClientRect(); // includes the temporary enlargement
+      anchor.current = { inner: cur.inner, pages: cur.pages, ref: cur.ref, ox: cur.wx, oy: cur.wy, cx: rr.left + cur.wx * cur.k, cy: rr.top + cur.wy * cur.k, k: nz / cur.z, pinch: true, after };
+    };
+    // While the fingers are still on the screen the pages are laid out and redrawn sharp at the zoom reached,
+    // when the fingers pause a moment and every half second of movement: no long blurry stretch until release.
+    const midCommit = () => {
+      const cur = g;
+      if (!cur || cur.busy) return;
+      if (cur.raf) { cancelAnimationFrame(cur.raf); paint(); }
+      const nz = clampZoom(cur.z * cur.k);
+      if (nz === cur.z) return;
+      cur.busy = true;
+      anchorNow(cur, nz, () => {
+        if (g !== cur) return; // fingers lifted meanwhile: the layout above already finished everything
+        const d = cur.d * cur.k;
+        g = seed(cur.pages, cur.inner, cur.mx, cur.my, d, cur);
+        g.last = performance.now();
+        cur.inner.style.transformOrigin = '0 0';
+        cur.inner.style.willChange = 'transform';
+      });
+      setZoom(nz);
+    };
     const onMove = (e: TouchEvent) => {
       if (!g || e.touches.length !== 2) return;
       e.preventDefault();
-      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
       [g.mx, g.my] = mid(e.touches);
+      if (g.busy) return;
+      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      if (Math.abs(g.k - 1) > 0.01) zoomGate.busy = true;
       if (!g.raf) g.raf = requestAnimationFrame(paint);
+      clearTimeout(g.timer);
+      if (Math.abs(g.k - 1) > 0.02) {
+        if (performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
+        else g.timer = window.setTimeout(midCommit, 140);
+      }
     };
     const onEnd = (e: TouchEvent) => {
       if (!g || e.touches.length >= 2) return;
       // The last finger position may not be painted yet: paint it now, so the page ends where the fingers are.
-      if (g.raf) { cancelAnimationFrame(g.raf); paint(); }
+      clearTimeout(g.timer);
       const done = g;
       g = null;
+      // A sharp redraw is under way: it already puts the pages where the fingers left them.
+      if (done.busy) return;
+      if (done.raf) { cancelAnimationFrame(done.raf); g = done; paint(); g = null; }
       const nz = clampZoom(done.z * done.k);
       if (nz === done.z) {
         // Only moved: keep the pages where the fingers left them, as a scroll.
@@ -493,7 +548,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         return;
       }
       // Lay out at the new zoom: the point (px, py) of the old layout must end under the fingers' last midpoint.
-      anchor.current = { inner: done.inner, pages: done.pages, ref: done.ref, ox: done.wx, oy: done.wy, cx: done.mx, cy: done.my, k: nz / done.z, pinch: true };
+      anchorNow(done, nz);
       setZoom(nz);
     };
     el.addEventListener('touchstart', onStart, { passive: false });
@@ -560,6 +615,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const blocks = note.blocks.filter((_, j) => j !== i);
     update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
   };
+  // By id on the latest note: right even for a block that was not drawn again (code blocks, tables).
+  const setBlockById = (b: Block) => update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
+  const removeById = (id: string) => update((n) => {
+    const blocks = n.blocks.filter((x) => x.id !== id);
+    return { blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] };
+  });
   const addBlock = (b: Block) => { setJustAdded(b.id); update({ blocks: [...note.blocks, b] }); };
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
@@ -655,12 +716,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   // A recording cut short by the app closing: it is put back in its note.
   if (!recoveredRef.current) {
     recoveredRef.current = true;
-    const d = takeDraft();
-    if (d) {
+    void takeDraft().then((d) => {
+      if (!d) return;
       const { note: nid, ...r } = d;
-      if (nid === note.id) queueMicrotask(() => addRec(r));
-      else db.notes.get(nid).then(async (n) => { if (!n) return; const o = await openNote(n); const first = o.blocks.find((b) => b.type === 'ink'); if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); } });
-    }
+      if (nid === note.id) addRec(r);
+      else void db.notes.get(nid).then(async (n) => { if (!n) return; const o = await openNote(n); const first = o.blocks.find((b) => b.type === 'ink'); if (first && first.type === 'ink') { first.audio = [...(first.audio ?? []), r]; await saveNote(o); } });
+    });
   }
 
   const toTrash = async () => {
@@ -681,7 +742,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
-        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
+        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>
@@ -721,6 +782,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>
             <button onClick={() => setPanel('outline')}><ListTree size={18} />{$t("Indice")}</button>
+            {canSpeak() && !note.enc && <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = [note.title, m.noteText(note)].filter((x) => x.trim()).join('.\n\n');
+              if (t.trim().length < 2) notify($t("In questa nota non c’è ancora testo da leggere (la scrittura a mano viene letta dopo qualche secondo)."));
+              else void speak(t, { title: note.title || $t("Senza titolo") }); }); }}><Volume2 size={18} />{$t("Leggi ad alta voce")}</button>}
             {recs.length > 0 && <button onClick={() => { setPanel('none'); setPlayer(true); }}><AudioLines size={18} />{$t("Registrazioni")}<span className="menu-count">{recs.length}</span></button>}
             {currentInk && <button onClick={() => { setPanel('none'); importAudio(); }}><FileAudio size={18} />{$t("Importa audio o video")}</button>}
             {currentInk && hwAvailable() && <button onClick={() => { setPanel('none'); dispatchEvent(new Event('word-check-all')); }}><SpellCheck size={18} />{$t("Controlla le parole scritte")}</button>}
@@ -800,7 +864,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           ) : b.type === 'table' ? (
             <TableEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ) : b.type === 'code' ? (
-            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
+            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={setBlockById} onRemove={() => removeById(b.id)} />
           ) : b.type === 'web' ? (
             <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
           ) : b.type === 'cards' ? (
@@ -813,15 +877,21 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
           ),
         )}
-        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && (
-          <div className="add-row">
+        {/* One quiet "+ Aggiungi" under the note; the eight kinds of block appear only when asked for (1.9.03). */}
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && !addOpen && (
+          <div className="add-row closed">
+            <button className="text-btn add-more" onClick={() => setAddOpen(true)} aria-expanded={false}><Plus size={16} /> {$t("Aggiungi")}</button>
+          </div>
+        )}
+        {!inTrash && !note.blocks.some((b) => b.type === 'cards') && addOpen && (
+          <div className="add-row" onClick={(e) => { if ((e.target as HTMLElement).closest('.text-btn')) setAddOpen(false); }}>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'text', text: '' })}><Type size={16} /> {$t("Testo")}</button>
             <button className="text-btn" onClick={() => addBlock({ id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] })}><ListChecks size={16} /> {$t("Checklist")}</button>
             <button className="text-btn" onClick={() => { const b = newInkBlock(); addBlock(b); setActiveInk(b.id); }}><PenLine size={16} /> {$t("A mano")}</button>
             <button className="text-btn" onClick={async () => {
               if (linkClipboard && await confirmAsk($t("Inserire il collegamento a \"{0}\"?", [linkClipboard.label]))) { addBlock({ id: uid(), type: 'link', target: linkClipboard.target, label: linkClipboard.label }); return; }
               const u = await ask($t("Indirizzo del sito o del video (es. youtube.com/…)"));
-              if (!u) return;
+              if (!u?.trim()) return;
               const url = normalizeUrl(u);
               addBlock({ id: uid(), type: 'link', url, label: (await ask($t("Testo del collegamento"), isVideo(url) ? $t("Guarda il video") : url.replace(/^https?:\/\//, ''))) || url });
             }}><Link2 size={16} /> {$t("Link")}</button>
@@ -858,6 +928,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   );
 }
 
+/** A text box as tall as its text (long checklist items wrap instead of being cut). */
+const grow = (el: HTMLTextAreaElement | null) => { if (!el) return; el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; };
 function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistBlock; onChange: (b: ChecklistBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const [focusId, setFocusId] = useState<string | null>(autoFocus ? block.items[0]?.id ?? null : null);
   const setItems = (items: ChecklistBlock['items']) => onChange({ ...block, items });
@@ -869,8 +941,8 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
         <div key={it.id} className={it.done ? 'check done' : 'check'}>
           <input type="checkbox" checked={it.done} aria-label={$t("Fatto")}
             onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-          <input className="check-text" value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
-            onChange={(e) => setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value } : x)))}
+          <textarea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
+            onChange={(e) => { grow(e.target); setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value.replace(/\n/g, ' ') } : x))); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 e.preventDefault();
@@ -882,8 +954,10 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
                 setItems(items);
               } else if (e.key === 'Backspace' && !it.text) {
                 e.preventDefault();
+                const idx = block.items.findIndex((x) => x.id === it.id);
                 const items = block.items.filter((x) => x.id !== it.id);
-                items.length ? setItems(items) : onRemove();
+                // The cursor goes to the item above (the keyboard stays open on a phone).
+                if (items.length) { const to = items[Math.max(0, idx - 1)]; setItems(items); requestAnimationFrame(() => { const el = document.querySelector<HTMLTextAreaElement>(`.check-text[data-id="${to.id}"]`); el?.focus(); el?.setSelectionRange(el.value.length, el.value.length); }); } else onRemove();
               }
             }} />
           <button className="icon small" aria-label={$t("Rimuovi")} onClick={() => {

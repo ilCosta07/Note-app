@@ -172,8 +172,12 @@ export function parseCards(text: string): { front: string; back: string }[] {
   const lines = text.replace(/\r/g, '').split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   const tab = lines.some((l) => l.includes('\t'));
   const out: { front: string; back: string }[] = [];
+  // Semicolons when every line has one (commas may then be part of the text), commas otherwise.
+  const sep = lines.every((x) => x.includes(';')) ? ';' : ',';
   for (const l of lines) {
-    const parts = tab ? l.split('\t') : splitCsv(l, lines.some((x) => x.includes(';')) && !lines.some((x) => x.includes(',')) ? ';' : ',');
+    let parts = tab ? l.split('\t') : splitCsv(l, sep);
+    // Without tabs the answer is everything after the first separator: a comma inside it is kept.
+    if (!tab && parts.length > 2) parts = [parts[0], parts.slice(1).join(sep + ' ').replace(/\s+/g, ' ')];
     const [front, back = ''] = parts.map((p) => p.trim().replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''));
     if (front) out.push({ front, back });
   }
@@ -247,7 +251,8 @@ export async function aiGrade(question: string, expected: string, given: string,
     temperature: 0, maxTokens: 300,
   });
   const m = out.match(/\{[\s\S]*\}/);
-  try { const o = JSON.parse(m?.[0] ?? ''); return { score: Math.max(0, Math.min(1, Number(o.score) || 0)), comment: String(o.comment ?? '') }; } catch { return { score: 0, comment: '' }; }
+  // An answer that cannot be read is not a wrong answer: -1 = the student judges (with the expected answer in view).
+  try { const o = JSON.parse(m?.[0] ?? ''); const sc = Number(o.score); if (!Number.isFinite(sc)) throw 0; return { score: Math.max(0, Math.min(1, sc)), comment: String(o.comment ?? '') }; } catch { return { score: -1, comment: '' }; }
 }
 
 /** Without the AI: multiple-choice questions from the deck itself (other answers as wrong options). */
@@ -289,4 +294,44 @@ export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string)
   const score = o.score == null || o.score === '' || Number.isNaN(Number(o.score)) ? undefined : Math.max(0, Math.min(1, Number(o.score)));
   const judged = pick(o.judged);
   return { who: 'tutor', text: String(o.say ?? '').trim() || '…', card: pick(o.card), ...(judged && score != null ? { score, judged } : {}) };
+}
+
+// ---- plan towards the exam ----
+export interface PlanDay {
+  day: number; // midnight (ms)
+  /** Cards already studied that come back that day. */
+  reviews: number;
+  /** New cards to start that day. */
+  fresh: number;
+  /** Notes the cards come from, to read again that day (each once, spread over the days). */
+  notes: { id: string; label: string }[];
+  /** The day before the exam: everything once more, no new cards. */
+  last?: boolean;
+}
+/** Day by day until the exam (at most `max` days shown): reviews already planned, new cards spread evenly so
+ *  they all start before the last day, and the notes behind the cards to read again. */
+export function examPlan(b: CardsBlock, now = Date.now(), max = 14): PlanDay[] {
+  if (!b.exam) return [];
+  const t0 = startOfDay(now), left = Math.round((b.exam - t0) / DAY);
+  if (left < 1) return [];
+  const live = b.cards.filter((c) => !c.off);
+  const fresh = live.filter(isNew).length;
+  // New cards go in the days before the last one (the last is for a general review).
+  const work = Math.max(1, left - 1);
+  const startedToday = live.filter((c) => (c.first ?? 0) >= t0).length;
+  const notes = [...new Map(live.filter((c) => c.src?.note).map((c) => [c.src!.note, c.src!.label || ''])).entries()];
+  const days: PlanDay[] = [];
+  let toStart = fresh;
+  for (let i = 0; i < Math.min(left, max); i++) {
+    const day = t0 + i * DAY, end = day + DAY;
+    const last = i === left - 1;
+    const reviews = live.filter((c) => !isNew(c) && (i === 0 ? c.sched!.due < end : c.sched!.due >= day && c.sched!.due < end)).length;
+    const share = last ? 0 : Math.ceil(toStart / Math.max(1, work - i));
+    const n = i === 0 ? Math.max(0, share - startedToday) : share;
+    toStart = Math.max(0, toStart - n);
+    const per = Math.ceil(notes.length / work);
+    const mine = last ? [] : notes.slice(i * per, (i + 1) * per);
+    days.push({ day, reviews, fresh: n, notes: mine.map(([id, label]) => ({ id, label })), ...(last ? { last: true } : {}) });
+  }
+  return days;
 }

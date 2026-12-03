@@ -13,7 +13,7 @@ import { $t, decSep } from '../i18n';
 import { ask } from '../dialogs';
 import { resultPlain } from '../quickcalc';
 import { mathIntent } from '../mathintent';
-import { hwAvailable, recognizeMath } from '../textrec';
+import { hwAvailable, recognizeMath, validMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
 
@@ -195,9 +195,11 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
   const autoRun = useRef(false);
   useEffect(() => {
     if (!initial || !image || started.current) return;
-    if (!gemmaOnDevice || (ai && !aiReady)) { started.current = true; void run(); }
+    // 1.9.03: an exercise already read well from the page is solved at once, without waiting for the AI to read
+    // the picture again (that took several seconds); the picture is read only when the text is not usable.
+    if (!gemmaOnDevice || (ai && !aiReady) || validMath(initial.replace(/=\s*$/, ''))) { started.current = true; void run(); }
   }, [ai]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (image && aiReady && !started.current) { started.current = true; void readImage(); } }, [image, aiReady]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (image && aiReady && !started.current) { started.current = true; if (validMath(initial.replace(/=\s*$/, ''))) void run(); else void readImage(); } }, [image, aiReady]); // eslint-disable-line react-hooks/exhaustive-deps
   const explainSteps = async () => {
     if (!res?.ok || !lastReq.current) return;
     setExplaining(true); setExplainText('');

@@ -22,6 +22,7 @@ import '@fontsource/plus-jakarta-sans/latin-ext-400.css';
 import '@fontsource/plus-jakarta-sans/latin-ext-700.css';
 import './styles.css';
 import './look.css';
+import './calm.css';
 
 applyTheme();
 applyAccess();
@@ -32,7 +33,9 @@ setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
 // A transcription cut short when the app was closed starts again by itself.
 setTimeout(() => void import('./transcribe').then((m) => m.resumeTranscriptions()), 8000);
 // Every local change: sync, and the Android widgets show the news.
-setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); });
+setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); void import('./notify').then((m) => m.scheduleNotify()); });
+// Reminders and notices (if turned on in Impostazioni → Funzioni).
+setTimeout(() => void import('./notify').then((m) => m.startNotify()), 3000);
 setTimeout(() => void import('./widgets').then((m) => m.scheduleWidgets()), 4000);
 setPrefsChangeHandler(scheduleSync);
 startSync();
@@ -64,6 +67,14 @@ function FirstRun() {
   return show ? <Onboarding onDone={() => setShow(false)} /> : null;
 }
 
+// 1.9.03: a button touched with the finger or the pen does not keep the keyboard focus. Otherwise the space bar of a
+// keyboard (e.g. on the tablet) "pressed" it again: it reopened the last tool, switched finger/pen and so on.
+// Buttons reached with Tab keep their focus, so the keyboard still works as before.
+window.addEventListener('click', (e) => {
+  if (e.detail === 0) return; // a click made with the keyboard (Space / Enter)
+  const b = (e.target as Element | null)?.closest?.('button, [role="button"]') as HTMLElement | null;
+  if (b) requestAnimationFrame(() => { if (document.activeElement === b) b.blur(); });
+}, true);
 createRoot(document.getElementById('root')!).render(
   <><Guard><App /></Guard><DialogHost /><ToastHost /><Tutorial /><FirstRun /></>,
 );

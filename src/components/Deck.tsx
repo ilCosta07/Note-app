@@ -2,14 +2,17 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toCard, toQuiz, type GenItem } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, X } from 'lucide-react';
+import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import { db, noteText, openNote, saveNote, uid, type Note } from '../db';
 import { drawAll, type Stroke } from '../ink';
-import { $t, currentLang } from '../i18n';
+import { logCard } from '../studylog';
+import '../extras.css';
+import { canSpeak, sayNow, stopSpeak } from '../speak';
+import { $t, currentLang, locale } from '../i18n';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
-import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
+import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, examPlan, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
 
 const tr = (s: string, a?: (string | number)[]) => $t(s, a);
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -313,6 +316,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
           }} aria-label={$t("Data dell’esame")} />
           {block.exam && <button className="icon" onClick={() => onChange({ ...block, exam: undefined })} aria-label={$t("Togli la data")}><X size={14} /></button>}
         </label>
+        {block.exam && days != null && days > 0 && <ExamPlan block={block} now={now} />}
         {busy && <p className="muted small deck-busy"><Sparkles size={14} /> {busy}</p>}
         {!!block.quizzes?.length && <p className="muted small">{$t("Ultimo quiz: {0}%", [Math.round(block.quizzes.at(-1)!.score * 100)])}</p>}
       </div>
@@ -325,8 +329,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <li key={c.id} className={c.off ? 'deck-card off' : 'deck-card'}>
               <div className="dc-main" onClick={() => setEdit(c)}>
                 {c.kind === 'image' && <ImageCard card={{ ...c, mask: -1 }} shown={false} small />}
-                <div className="dc-front" dangerouslySetInnerHTML={{ __html: c.kind === 'cloze' ? rich(c.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '**$1**')) : rich(c.front) || (c.kind === 'image' ? '' : '✎') }} />
-                {c.kind === 'basic' && <div className="dc-back" dangerouslySetInnerHTML={{ __html: rich(c.back) || (c.backInk ? '✎' : '') }} />}
+                <div className="dc-front" dangerouslySetInnerHTML={{ __html: c.kind === 'cloze' ? rich(c.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '**$1**')) : rich(c.front) || (c.kind === 'image' ? '' : `<i>${$t("scritta a mano")}</i>`) }} />
+                {c.kind === 'basic' && <div className="dc-back" dangerouslySetInnerHTML={{ __html: rich(c.back) || (c.backInk ? `<i>${$t("scritta a mano")}</i>` : '') }} />}
                 <div className="dc-meta">
                   {c.kind === 'cloze' && <span className="chip mini">{$t("{0} parole nascoste", [n])}</span>}
                   {c.kind === 'image' && <span className="chip mini">{$t("{0} parti coperte", [n])}</span>}
@@ -344,8 +348,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
         {!block.cards.length && <li className="deck-empty"><GraduationCap size={28} /><p>{$t("Il mazzo è vuoto. Aggiungi una carta, importala da Anki o Quizlet, oppure crea le carte dagli appunti: col lazo cerchia una parte della pagina e tocca “Flashcard”.")}</p></li>}
       </ul>
 
-      {mode === 'tutor' && <Tutor block={block} onChange={onChange} onClose={() => setMode('none')} />}
-      {mode === 'review' && <Review block={block} onChange={onChange} onClose={() => setMode('none')} />}
+      {mode === 'tutor' && <Tutor block={block} folder={note.folder} onChange={onChange} onClose={() => setMode('none')} />}
+      {mode === 'review' && <Review block={block} folder={note.folder} onChange={onChange} onClose={() => setMode('none')} />}
       {quiz && <Quiz questions={quiz} block={block} ai={ai} onChange={onChange} onClose={() => setQuiz(null)} />}
       {(mode === 'add' || edit) && (
         <CardEditor title={edit ? $t("Modifica la carta") : $t("Nuova carta")} onClose={() => { setMode('none'); setEdit(null); }}
@@ -404,10 +408,34 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
   );
 }
 
+// ---------- plan towards the exam ----------
+function ExamPlan({ block, now }: { block: CardsBlock; now: number }) {
+  const [open, setOpen] = useState(false);
+  const plan = useMemo(() => examPlan(block, now), [block, now]);
+  if (!plan.length) return null;
+  const day = (t: number, i: number) => (i === 0 ? $t("Oggi") : i === 1 ? $t("Domani") : new Date(t).toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }));
+  return (
+    <div className="exam-plan">
+      <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}><ListChecks size={16} /> {open ? $t("Chiudi il piano") : $t("Piano verso l’esame")}</button>
+      {open && (
+        <ol className="exam-days">
+          {plan.map((d, i) => (
+            <li key={d.day} className={i === 0 ? 'today' : ''}>
+              <b>{day(d.day, i)}</b>
+              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? $t("{0} ripassi", [d.reviews]) : '', d.fresh ? $t("{0} carte nuove", [d.fresh]) : ''].filter(Boolean).join(' · ') || $t("Riposo")}</span>
+              {!!d.notes.length && <span className="exam-notes">{$t("Rileggi:")} {d.notes.map((n, k) => <button key={n.id} className="link" onClick={() => goSrc({ note: n.id })}>{n.label || $t("Nota")}{k < d.notes.length - 1 ? ',' : ''}</button>)}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 // ---------- review ----------
 const ANSWER_LABEL: Record<Answer, () => string> = { 1: () => $t("Di nuovo"), 2: () => $t("Difficile"), 3: () => $t("Bene"), 4: () => $t("Facile") };
 
-function Review({ block, onChange, onClose }: { block: CardsBlock; onChange: (b: CardsBlock) => void; onClose: () => void }) {
+function Review({ block, folder, onChange, onClose }: { block: CardsBlock; folder?: string; onChange: (b: CardsBlock) => void; onClose: () => void }) {
   // The queue is fixed when the review starts; cards answered "di nuovo" come back at the end of it.
   const [queue, setQueue] = useState<string[]>(() => dueList(block).map((c) => c.id));
   const [shown, setShown] = useState(false);
@@ -419,6 +447,7 @@ function Review({ block, onChange, onClose }: { block: CardsBlock; onChange: (b:
     if (!card) return;
     const now = Date.now();
     const nc = answer(card, a, block.exam, now);
+    logCard(a >= 3, folder, now);
     onChange({ ...latest.current, cards: latest.current.cards.map((c) => (c.id === card.id ? nc : c)) });
     setDone((d) => d + 1);
     setShown(false);
@@ -433,11 +462,21 @@ function Review({ block, onChange, onClose }: { block: CardsBlock; onChange: (b:
     };
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   });
+  // Reading aloud: the question when the card comes, the answer when it is shown (turned on with the speaker).
+  const [aloud, setAloud] = useState(() => { try { return localStorage.getItem('reviewAloud') === '1'; } catch { return false; } });
+  const voice = canSpeak();
+  useEffect(() => {
+    if (!aloud || !voice || !card || card.kind === 'image') return;
+    void sayNow(shown ? answerText(card) : askText(card));
+  }, [aloud, card?.id, shown]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => stopSpeak(), []);
+  const toggleAloud = () => { const v = !aloud; setAloud(v); if (!v) stopSpeak(); try { localStorage.setItem('reviewAloud', v ? '1' : '0'); } catch { /* ignore */ } };
   const total = done + queue.length;
   return (
     <div className="study-screen" role="dialog" aria-label={$t("Ripasso")}>
       <header className="study-head">
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
+        {voice && <button className={aloud ? 'icon on' : 'icon'} onClick={toggleAloud} aria-pressed={aloud} aria-label={aloud ? $t("Smetti di leggere ad alta voce") : $t("Leggi le carte ad alta voce")}>{aloud ? <Volume2 size={20} /> : <VolumeX size={20} />}</button>}
         <div className="study-bar"><i style={{ width: `${total ? (done / total) * 100 : 100}%` }} /></div>
         <span className="muted small">{card ? `${done + 1} / ${total}` : ''}</span>
       </header>
@@ -497,7 +536,9 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
     if (!q || !text.trim()) return;
     if (!ai) { setJudged({ score: -1, comment: '' }); return; }
     setChecking(true);
-    try { const r = await aiGrade(q.q, q.answer ?? '', text, currentLang()); setJudged(r); mark(r.score); } finally { setChecking(false); }
+    try { const r = await aiGrade(q.q, q.answer ?? '', text, currentLang()); setJudged(r); if (r.score >= 0) mark(r.score); }
+    catch { setJudged({ score: -1, comment: $t("L’IA non è riuscita a correggere: confronta tu con la risposta.") }); }
+    finally { setChecking(false); }
   };
   const self = (ok: boolean) => { setJudged({ score: ok ? 1 : 0, comment: '' }); mark(ok ? 1 : 0); };
   const nextQ = () => { setPicked(null); setText(''); setJudged(null); setI(i + 1); };
@@ -558,7 +599,7 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
 }
 
 // ---------- "Interrogami": a conversation with the AI about the cards, typed or spoken ----------
-function Tutor({ block, onChange, onClose }: { block: CardsBlock; onChange: (b: CardsBlock) => void; onClose: () => void }) {
+function Tutor({ block, folder, onChange, onClose }: { block: CardsBlock; folder?: string; onChange: (b: CardsBlock) => void; onClose: () => void }) {
   const [turns, setTurns] = useState<TutorTurn[]>([]);
   const [text, setText] = useState('');
   const [thinking, setThinking] = useState(false);
@@ -583,6 +624,7 @@ function Tutor({ block, onChange, onClose }: { block: CardsBlock; onChange: (b: 
         if (c && (!c.sched || c.sched.state === 0 || c.sched.due <= now)) {
           const a: Answer = t.score >= 0.85 ? 3 : t.score >= 0.5 ? 2 : 1;
           const nc = answer(c, a, latest.current.exam, now);
+          logCard(a >= 3, folder, now);
           onChange({ ...latest.current, cards: latest.current.cards.map((x) => (x.id === c.id ? nc : x)) });
         }
       }
