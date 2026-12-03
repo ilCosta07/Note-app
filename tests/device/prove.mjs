@@ -459,13 +459,21 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800);
   const t = Date.now(); await js(`const c = document.getElementById('file'); c?.scrollIntoView({ block: 'center' }); return 1;`);
   r.esporta = await press('Esporta', '#file button, button', false);
-  for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Backup salvato|Errore/.test(m)) { r.messaggio = m.match(/(Backup salvato|Errore)[^\n]*/)?.[0]; break; } }
-  r.esportaMs = Date.now() - t; r.memMB = memInfo();
-  await back(); await sleep(800); // the share sheet, if it opened
+  // When the file is saved the share sheet opens over the app (the page is paused under it): close it with Back, then read the message.
+  for (let i = 0; i < 90; i++) {
+    await sleep(1000);
+    if (!NO_ADB && !topActivity().includes(PKG)) { r.condivisione = true; r.esportaMs = Date.now() - t; adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1500); continue; }
+    const m = await js(`return document.getElementById('file')?.innerText || '';`, 15000).catch(() => '');
+    if (/Backup salvato|Errore/.test(m)) { r.messaggio = m.match(/(Backup salvato|Errore)[^\n]*/)?.[0]; break; }
+  }
+  r.esportaMs ??= Date.now() - t; r.memMB = memInfo();
+  await back(); await sleep(800);
   const name = (r.messaggio || '').split(': ').pop();
   if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note/Backup/').split('\n').slice(-3);
   const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
   r.noteprima = before;
+  // If Back also left the settings page, go back to «I tuoi dati».
+  if (!(await js(`return !!document.querySelector('#file input[type=file]');`))) { r.riapertoDati = true; await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800); }
   r.reimporta = await feedFile('#file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
   for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
