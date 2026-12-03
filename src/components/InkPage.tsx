@@ -17,7 +17,7 @@ import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeM
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { ArrowLeftRight, Calculator, LineChart, Table2, X } from 'lucide-react';
+import { ArrowLeftRight, Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
 import MarkPopover from './MarkPopover';
@@ -753,7 +753,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
         const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
         if (bc && (equals || /→|->/.test(text))) {
-          if (writeNear(strokes, bc, 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Conversione scritta")); return; }
+          { const w = writeNear(strokes, bc, 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         const q = quickCalc(text);
         // Numbers only (powers, brackets, fractions, the dot for "times"): worked out exactly and at once, without
@@ -764,10 +764,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           const shown = resultText(ex.value, /\//.test(text));
           const w = writeNear(strokes, shown, 'after');
           if (dbg) console.log('[math] scritto', !!w);
-          if (w) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); offerOtherForm(w, ex.value, shown); return; }
+          if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w, ex.value, shown); return; }
         }
         if (q && equals && getLiveCalc()) {
-          if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); return; }
+          { const w = writeNear(strokes, formatResult(q.value), 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above
         // and below still counts as math (on tap the picture is read by the AI when the text is not usable).
@@ -812,23 +812,33 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const at = place === 'after' ? { x: x1 + xh * 0.5, y: base } : { x: x0, y: y1 + xh * 2.4 };
     const r = writeParagraphs(text, at.x, at.y, xh, 100000, { ...penProps, pressure: false }, f);
     if (import.meta.env.MODE === 'test') (globalThis as { __written?: string[] }).__written = [...((globalThis as { __written?: string[] }).__written ?? []), text];
+    try { if (localStorage.getItem('mathDebug') === '1') console.log('[math] risultato', JSON.stringify({ testo: text, mancano: r.missing })); } catch { /* ignore */ }
     if (!r.strokes.length || r.missing.length) return null;
     onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
     return r.strokes;
   };
-  // After a result is written: a small button changes it into the other form (1/3 ⇄ 0,3333) for a few seconds.
-  const [resChip, setResChip] = useState<{ strokes: Stroke[]; value: Frac; shown: string; alt: string } | null>(null);
+  // After a result is written: a small chip next to it, for a few seconds and only until you write again, instead of
+  // a message at the edge of the screen. It takes the result away ("Torna com'era") and, when there is one, changes
+  // it into the other form (1/3 ⇄ 0,3333).
+  const [resChip, setResChip] = useState<{ strokes: Stroke[]; value?: Frac; shown?: string; alt?: string } | null>(null);
   const resTimer = useRef(0);
-  const offerOtherForm = (written: Stroke[], value: Frac, shown: string) => {
-    const alt = otherForm(value, shown.split(' = ')[0]);
+  const offerResult = (written: Stroke[], value?: Frac, shown?: string) => {
+    const alt = value && shown && !shown.includes(' = ') ? otherForm(value, shown.split(' = ')[0]) ?? undefined : undefined;
     clearTimeout(resTimer.current);
-    if (!alt || shown.includes(' = ')) { setResChip(null); return; }
     setResChip({ strokes: written, value, shown, alt });
-    resTimer.current = window.setTimeout(() => setResChip(null), 10000);
+    resTimer.current = window.setTimeout(() => setResChip(null), alt ? 10000 : 6000);
+  };
+  const removeResult = () => {
+    const rc = resChip;
+    setResChip(null);
+    if (!rc) return;
+    const pg = props.current.page, gone = new Set(rc.strokes);
+    if (!rc.strokes.some((x) => pg.strokes.includes(x))) return;
+    onChange({ ...pg, strokes: pg.strokes.filter((x) => !gone.has(x)) }, pg.strokes);
   };
   const swapResult = () => {
     const rc = resChip;
-    if (!rc) return;
+    if (!rc?.alt || !rc.value) return;
     setResChip(null);
     const pg = props.current.page;
     const gone = new Set(rc.strokes);
@@ -845,8 +855,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const r = writeParagraphs(rc.alt, x0, base, xh, 100000, { ...penProps, pressure: false }, fontWithSigns());
     if (!r.strokes.length || r.missing.length) return;
     onChange({ ...pg, strokes: [...pg.strokes.filter((x) => !gone.has(x)), ...r.strokes] }, pg.strokes);
-    undoable($t("Risultato cambiato"));
-    offerOtherForm(r.strokes, rc.value, rc.alt);
+    offerResult(r.strokes, rc.value, rc.alt);
   };
   useEffect(() => () => clearTimeout(resTimer.current), []);
   const exprRef = useRef<{ strokes: Stroke[]; place: 'after' | 'below' } | null>(null);
@@ -883,7 +892,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (ex) {
         const shown = resultText(ex.value, /\//.test(input));
         const w = writeNear(strokes, ends ? shown : '= ' + shown, place);
-        if (w) { undoable($t("Risultato scritto")); offerOtherForm(w, ex.value, shown); return; }
+        if (w) { offerResult(w, ex.value, shown); return; }
       }
       try {
         const { cas } = await import('../cas');
@@ -892,7 +901,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const it = mathIntent(input);
         const r = await cas(it ?? { input, op: 'auto' });
         const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
-        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place)) { undoable($t("Risultato scritto")); return; }
+        const w = plain ? writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place) : null;
+        if (w) { offerResult(w); return; }
       } catch { /* the calculator shows what went wrong */ }
     }
     dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: input, learn: mode === 'steps', write: { pageId: props.current.page.id } } }));
@@ -988,6 +998,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     if (spot) setSpot(null);
+    if (resChip) setResChip(null);
     if (tableSpot) setTableSpotState(null);
     if (shapeEdit) setShapeEdit(null); // writing elsewhere puts the shape's handles away
     clearTimeout(burst.current.timer);
@@ -1713,10 +1724,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const bs = resChip.strokes.map(strokeBox);
         const x1 = Math.max(...bs.map((b) => b[2])), y0 = Math.min(...bs.map((b) => b[1]));
         return (
-          <button className="math-spot res-chip" style={{ left: Math.max(0, Math.min(x1 * scale + 8, cssW - 140)), top: Math.max(0, y0 * scale - 6) }}
-            onPointerDown={(e) => e.stopPropagation()} onClick={swapResult} title={$t("Scrivi il risultato nell’altro modo")}>
-            <ArrowLeftRight size={15} /> {resChip.alt}
-          </button>
+          <div className="math-spot res-chip" role="group" aria-label={$t("Risultato scritto")}
+            style={{ left: Math.max(0, Math.min(x1 * scale + 6, cssW - (resChip.alt ? 170 : 44))), top: Math.max(0, y0 * scale - 4) }}
+            onPointerDown={(e) => e.stopPropagation()}>
+            <button onClick={removeResult} title={$t("Torna com’era")} aria-label={$t("Torna com’era")}><Undo2 size={15} /></button>
+            {resChip.alt && <button onClick={swapResult} title={$t("Scrivi il risultato nell’altro modo")}><ArrowLeftRight size={15} /> {resChip.alt}</button>}
+          </div>
         );
       })()}
       {spot && (
