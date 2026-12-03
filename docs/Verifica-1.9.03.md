@@ -69,3 +69,4 @@ Nota sulle prove: un «calcolo a mano senza risultato» nei primi giri era della
 |---|---|
 | Scansione: «Scatta una foto» apre la fotocamera Samsung; annullando si torna all'app con il pannello aperto (nessuna galleria); foto raddrizzata e nota creata | OK |
 | Backup con 2.145 note (9,3 MB): file salvato in Documenti/Note/Backup, ma il messaggio «Backup salvato» compariva solo dopo aver chiuso la finestra di condivisione | corretto: il messaggio compare subito, la condivisione resta aperta finché si vuole |
+| Quarto e quinto giro (app con la correzione del backup): avvio, scansione, calendario, prima nota, backup (esportato in 1,6 s, «Backup salvato» subito, reimportato: 0 note doppie, com'è giusto) | OK |
