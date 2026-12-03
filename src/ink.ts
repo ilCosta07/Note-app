@@ -482,12 +482,13 @@ export function width(s: Stroke, pressure: number, usePressure: boolean) {
 
 /** Pressure along the stroke: the pen's own, or for fountain pen and brush without one, made from speed and ends. */
 // Keyed by stroke and length: the stroke being drawn grows, so its cached values must follow.
-const pressCache = new WeakMap<Stroke, { n: number; r: number[] }>();
-function effectivePressure(s: Stroke): number[] {
+// Kept as 4-byte numbers: one value per point of every stroke on screen (a full page holds tens of thousands).
+const pressCache = new WeakMap<Stroke, { n: number; r: Float32Array }>();
+function effectivePressure(s: Stroke): Float32Array {
   const p = s.pts, n = p.length / 3;
   const c = pressCache.get(s);
   if (c && c.n === n) return c.r;
-  const r: number[] = new Array(n);
+  const r = new Float32Array(n);
   let flat = true;
   for (let i = 0; i < n; i++) { r[i] = p[i * 3 + 2]; if (i && Math.abs(r[i] - r[0]) > 0.02) flat = false; }
   if (flat && n > 2 && (s.tool === 'fountain' || s.tool === 'brush')) {
