@@ -161,6 +161,13 @@ const seedJS = (cfg) => `
   for (let i = 0; i < (cfg.ink || 0); i++) notes.push({ id: crypto.randomUUID(), title: (cfg.title || 'Prova mano ') + i, blocks: [ink(cfg.pages || 1, cfg.spp || 100, cfg.pts || 40)], tags: [], color: 'none', pinned: false, createdAt: now + 1e6, updatedAt: now + 1e6 + i, deletedAt: null, dirty: 0 });
   await new Promise((res, rej) => { const q = indexedDB.open('note-app'); q.onerror = () => rej(q.error); q.onsuccess = () => { const tx = q.result.transaction('notes', 'readwrite'); const st = tx.objectStore('notes'); for (const n of notes) st.put(n); tx.oncomplete = () => { q.result.close(); res(); }; tx.onerror = () => rej(tx.error); }; });
   return notes.length;`;
+/** 1.9.03: block types are behind «+ Aggiungi» under the note. */
+const addMore = async () => { await js(`const b = [...document.querySelectorAll('.add-more')].filter(__vis).pop(); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } return !!b;`); await sleep(300); };
+/** System screens opened by the app (share sheet, camera, settings): what is in front, then Back. */
+const topActivity = () => (NO_ADB ? '' : (adb('shell', 'dumpsys', 'activity', 'activities').match(/topResumedActivity[^\n]*|mResumedActivity[^\n]*/) || [''])[0]);
+const back = async () => { if (!NO_ADB) adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1200); };
+/** A file handed to a hidden <input type=file> as if picked from the gallery (the WebView picker cannot be driven). */
+const feedFile = (sel, make) => js(`const f = await (${make})(); const dt = new DataTransfer(); dt.items.add(f); const i = [...document.querySelectorAll(${JSON.stringify(sel)})].pop(); if (!i) return false; i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return f.size;`, 120000);
 const newNote = async (kind = 'Testo') => { await home(); await press('Nuova nota'); await sleep(600); await press(new RegExp('^' + kind), '.fab-menu button'); await sleep(1800); };
 const openFirst = async (title) => { await home(); await sleep(400); if (title) { const p = await where(new RegExp(title), 'article.card'); if (!p) throw new Error('nota non trovata: ' + title); await tap(p.x, p.y); } else await press(/./, 'article.card'); await sleep(2500); };
 const pageBox = () => js(`const c = [...document.querySelectorAll('.ink-page, .inkpage, .ink-block canvas, canvas')].filter(__vis).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; if (!c) return null; const r = c.getBoundingClientRect(); return { x: r.left, y: Math.max(r.top, 0), w: r.width, h: Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) };`);
@@ -207,7 +214,7 @@ test('blocchi', 'Nota con testo, checklist, tabella, mappa, link', async (r) => 
   await reload(SKIP); await home(); await newNote('Testo');
   await press(/./, '.text-block, [contenteditable=true]', false); await sleep(400);
   await type('Prova di testo con parole ');
-  for (const b of ['Checklist', 'Tabella', 'Codice', 'Mappa']) { r[b] = await press(b, undefined, false); await sleep(600); }
+  for (const b of ['Checklist', 'Tabella', 'Codice', 'Mappa']) { await addMore(); r[b] = await press(b, undefined, false); await sleep(600); }
   await type('ciao');
   r.stats = await stats();
   await shot('blocchi');
@@ -219,6 +226,7 @@ test('codice', 'Il crash con molti blocchi di codice: 40 blocchi da 150 righe, p
   for (let i = 0; i < 40; i++) {
     const t = Date.now();
     const before = await js(`return document.querySelectorAll('.code-block').length;`);
+    await addMore();
     if (!(await press('Codice', undefined, false))) throw new Error('bottone Codice non trovato');
     await sleep(300);
     if ((await js(`return document.querySelectorAll('.code-block').length;`)) === before) { r.tocchiPersi = (r.tocchiPersi || 0) + 1; await js(`__find('Codice').click();`); await sleep(300); }
@@ -340,11 +348,147 @@ test('sfondo', 'App in secondo piano e di nuovo davanti; memoria scarsa', async 
   await launch(); r.vivo = !!pid(); await shot('sfondo');
 });
 
+// ---------- 1.9.03: functions added after the first rounds ----------
+test('notifiche', 'Promemoria: permesso negato e concesso, notifica che arriva con l’app in secondo piano e con l’app chiusa dal sistema', async (r) => {
+  await reload(SKIP); await home();
+  // Denied: the switch says the notifications are blocked.
+  if (!NO_ADB) adb('shell', 'pm', 'revoke', PKG, 'android.permission.POST_NOTIFICATIONS');
+  await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(800);
+  const sw = await js(`const c = document.getElementById('avvisi') || [...document.querySelectorAll('section, .card')].find((e) => /Promemoria e avvisi/.test(e.textContent)); if (!c) return null; c.scrollIntoView({ block: 'center' }); const s = c.querySelector('[role=switch], input[type=checkbox]'); return s ? { on: s.getAttribute('aria-checked') ?? String(s.checked) } : 'senza interruttore';`);
+  r.interruttore = sw;
+  r.permessoNegato = await js(`return await Capacitor.Plugins.LocalNotifications.checkPermissions().then((x) => x.display).catch((e) => 'errore ' + e.message);`);
+  // Granted (the system dialog cannot be tapped from here: the permission is given with adb, as a tap on «Consenti» would).
+  if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS');
+  r.permesso = await js(`return await Capacitor.Plugins.LocalNotifications.checkPermissions().then((x) => x.display).catch((e) => 'errore ' + e.message);`);
+  r.sveglieEsatte = await js(`return await Capacitor.Plugins.LocalNotifications.checkExactNotificationSetting().then((x) => x.exact_alarm).catch((e) => 'errore ' + e.message);`);
+  r.canale = await js(`await Capacitor.Plugins.LocalNotifications.createChannel({ id: 'promemoria', name: 'Promemoria e avvisi', importance: 4, visibility: 1 }); return 'ok';`).catch((e) => 'errore ' + e.message);
+  // Same native path the app uses (notify.ts): two notifications 50 and 110 s from now.
+  const at = (s) => `new Date(Date.now() + ${s} * 1000)`;
+  r.programmate = await js(`await Capacitor.Plugins.LocalNotifications.schedule({ notifications: [
+    { id: 990001, title: 'Prova promemoria 1', body: 'App in secondo piano', schedule: { at: ${at(50)}, allowWhileIdle: true }, channelId: 'promemoria', smallIcon: 'ic_stat_note' },
+    { id: 990002, title: 'Prova promemoria 2', body: 'App chiusa dal sistema', schedule: { at: ${at(110)}, allowWhileIdle: true }, channelId: 'promemoria', smallIcon: 'ic_stat_note' } ] });
+    return (await Capacitor.Plugins.LocalNotifications.getPending()).notifications.map((n) => n.id);`);
+  if (NO_ADB) return;
+  adb('shell', 'input', 'keyevent', 'HOME'); await sleep(60000);
+  r.arrivata1 = /Prova promemoria 1/.test(adb('shell', 'dumpsys', 'notification', '--noredact'));
+  adb('shell', 'am', 'kill', PKG); await sleep(1500); r.chiusa = !pid();
+  await sleep(65000);
+  r.arrivata2 = /Prova promemoria 2/.test(adb('shell', 'dumpsys', 'notification', '--noredact'));
+  await launch(); await forward(); await connect(); await js(HELP);
+  await js(`await Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications().catch(() => {}); return 1;`);
+  // The app's own planner with the switch on: no error, its notices are pending.
+  await js(`localStorage.setItem('notifyPrefs', JSON.stringify({ on: true, marks: true, review: true, reviewHour: 18, exam: true, lessons: true, lessonMin: 10 })); return 1;`);
+  await reload(SKIP); await sleep(9000);
+  r.inAttesaDellApp = await js(`return (await Capacitor.Plugins.LocalNotifications.getPending()).notifications.length;`);
+  if (!(r.arrivata1 && r.arrivata2)) throw new Error('notifica non arrivata: ' + JSON.stringify({ a1: r.arrivata1, a2: r.arrivata2 }));
+});
+test('voce', 'Leggi ad alta voce: voce del sistema, barra con pausa, frase dopo, stop', async (r) => {
+  await reload({ ...SKIP, speakPrefs: JSON.stringify({ on: true, rate: 1, lang: 'auto' }) });
+  r.voce = await js(`return await Capacitor.Plugins.Tts.hasVoice({ lang: 'it-IT' }).catch((e) => 'errore ' + e.message);`);
+  const t = Date.now();
+  r.frase = await js(`return await Capacitor.Plugins.Tts.speak({ text: 'Prova della voce.', lang: 'it-IT', rate: 1 }).then(() => 'ok').catch((e) => 'errore ' + e.message);`, 60000);
+  r.fraseMs = Date.now() - t;
+  await newNote('Testo'); await press(/./, '.text-block, [contenteditable=true]', false); await sleep(400);
+  await type('Prima frase della prova. Seconda frase della prova. Terza frase, un po più lunga, della prova di lettura.');
+  await sleep(1500);
+  await press('Altre azioni'); await sleep(600);
+  r.voceNelMenu = await press('Leggi ad alta voce', undefined, false); await sleep(2500);
+  r.barra = !!(await where('Pausa')) || !!(await where('Continua'));
+  r.pausa = await press('Pausa', undefined, false); await sleep(800);
+  r.continua = await press('Continua', undefined, false); await sleep(800);
+  r.fraseDopo = await press('Frase dopo', undefined, false); await sleep(800);
+  r.stop = await press(/Ferma|Chiudi la lettura|Stop/, '.speak-bar button', false); await sleep(800);
+  r.barraChiusa = !(await js(`return [...document.querySelectorAll('.speak-bar')].some(__vis);`));
+  if (!r.voceNelMenu || !r.barra) throw new Error('lettura non partita');
+});
+test('scansione', 'Scansione: la fotocamera si apre; foto dalla galleria raddrizzata e messa in una nota', async (r) => {
+  await reload({ ...SKIP, scanOn: '1' }); await home();
+  await press('Nuova nota'); await sleep(600);
+  r.nelMenu = await press('Scansiona fogli', undefined, false); await sleep(1200);
+  // The real camera: the app asks for it and the camera opens; then Back.
+  if (await press('Scatta una foto', undefined, false)) { await sleep(3500); r.fotocamera = topActivity(); await back(); await sleep(1000); }
+  // A "photo": a white sheet with dark writing, tilted, on a dark desk.
+  const made = await feedFile('.scan input[type=file]:not([capture])', `async () => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d');
+    g.fillStyle = '#3a3229'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#f4f1ea'; g.beginPath(); g.moveTo(330, 140); g.lineTo(1290, 210); g.lineTo(1230, 1090); g.lineTo(260, 1010); g.closePath(); g.fill();
+    g.fillStyle = '#222'; g.font = '48px sans-serif'; for (let i = 0; i < 9; i++) g.fillText('Riga di appunti numero ' + (i + 1), 400, 290 + i * 80);
+    const b = await new Promise((q) => c.toBlob(q, 'image/jpeg', 0.9)); return new File([b], 'foglio.jpg', { type: 'image/jpeg' }); }`);
+  r.fotoKB = Math.round(made / 1024); await sleep(4000);
+  r.angoli = await js(`return document.querySelectorAll('.scan-dot').length;`);
+  r.raddrizza = await press('Raddrizza', undefined, false); await sleep(4000);
+  r.tieni = await press('Tieni la pagina', undefined, false); await sleep(1500);
+  const t = Date.now(); r.fine = await press(/^Fine/, '.scan button', false); await sleep(6000); r.creaMs = Date.now() - t;
+  r.nota = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt && /Scansione/.test(x.title || '')).sort((a, b) => b.updatedAt - a.updatedAt)[0]; res(n ? { titolo: n.title, blocchi: n.blocks.map((b) => b.type) } : null); }; }; });`);
+  if (!r.nota) throw new Error('nota della scansione non creata');
+});
+test('statistiche', 'Statistiche di studio nella pagina iniziale: compaiono, si nascondono con la X', async (r) => {
+  await reload({ ...SKIP, statsOn: null }); await home(); await sleep(800);
+  r.visibili = await js(`return [...document.querySelectorAll('.stats-box')].some(__vis);`);
+  r.testo = await js(`return document.querySelector('.stats-box')?.innerText.slice(0, 200) || '';`);
+  r.nascoste = await press('Nascondi le statistiche', undefined, false); await sleep(600);
+  r.sparite = !(await js(`return [...document.querySelectorAll('.stats-box')].some(__vis);`));
+  await js(`localStorage.removeItem('statsOn'); return 1;`);
+});
+test('calendario', 'Orario ed esami nel calendario: file .ics consegnato al foglio di condivisione', async (r) => {
+  await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
+  await press(/Orario/, undefined, false); await sleep(1200);
+  const cell = await js(`return __at(document.querySelector('.ttw-grid, .ttw-col, .ttw-day'));`);
+  if (cell) { await tap(cell.x, cell.y + 100); await sleep(800); await press(/^Salva|^Aggiungi|^Fatto/, undefined, false); await sleep(800); }
+  r.esporta = await press('Esporta (.ics)', undefined, false); await sleep(3500);
+  r.davanti = topActivity(); r.condivisione = /Chooser|Resolver|sharesheet|IntentForwarder/i.test(r.davanti);
+  await back();
+});
+test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimporta lo stesso file', async (r) => {
+  await js(seedJS({ text: 40, words: 80, ink: 3, pages: 2, spp: 200 }), 120000);
+  await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800);
+  const t = Date.now(); await js(`const c = document.getElementById('file'); c?.scrollIntoView({ block: 'center' }); return 1;`);
+  r.esporta = await press('Esporta', '#file button, button', false);
+  for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Backup salvato|Errore/.test(m)) { r.messaggio = m.match(/(Backup salvato|Errore)[^\n]*/)?.[0]; break; } }
+  r.esportaMs = Date.now() - t; r.memMB = memInfo();
+  await back(); await sleep(800); // the share sheet, if it opened
+  const name = (r.messaggio || '').split(': ').pop();
+  if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note/Backup/').split('\n').slice(-3);
+  const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
+  r.noteprima = before;
+  r.reimporta = await feedFile('#file input[type=file]', `async () => { const x = await Capacitor.Plugins.Filesystem.readFile({ path: 'Note/Backup/${name}', directory: 'DOCUMENTS' }); const bin = atob(x.data); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], ${JSON.stringify(name)}, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
+  for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
+  if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
+});
+test('versioni', 'Cronologia versioni: tre modifiche a 11 minuti di distanza (orologio spostato), ripristino della più vecchia', async (r) => {
+  await reload(SKIP); await newNote('Testo'); await press(/./, '.text-block, [contenteditable=true]', false); await sleep(400);
+  // The app keeps a copy every 10 minutes of changes: Date.now is moved forward in the page between the edits.
+  await js(`window.__off = 0; if (!window.__dn) { window.__dn = Date.now; Date.now = () => window.__dn() + window.__off; } return 1;`);
+  for (const [i, w] of ['Versione uno.', ' Versione due.', ' Versione tre.'].entries()) { await type(w); await sleep(2500); await js(`window.__off += 11 * 60000; return 1;`); }
+  await type(' Fine.'); await sleep(2500);
+  await press('Altre azioni'); await sleep(600); await press('Cronologia versioni'); await sleep(1200);
+  r.versioni = await js(`return document.querySelectorAll('.panel li, .history li, .ver').length;`);
+  const restore = await js(`const b = [...document.querySelectorAll('button')].filter(__vis).filter((b) => /Ripristina/.test(b.textContent)); const x = b.pop(); if (!x) return null; return __at(x);`);
+  if (restore) { await tap(restore.x, restore.y); await sleep(800); await press(/^(Sì|Ripristina|OK)$/, undefined, false); await sleep(2000); }
+  r.testoDopo = await js(`return document.querySelector('.text-block, [contenteditable=true]')?.innerText.slice(0, 80) || '';`);
+  if (!restore) throw new Error('nessuna versione da ripristinare');
+});
+test('pausa', 'Scrivere a mano dopo 25 s di pausa (fogli liberati): il tratto si vede e si salva subito', async (r) => {
+  await reload(SKIP); await newNote('Nota rapida');
+  const b = await pageBox(); if (!b) throw new Error('pagina a mano non trovata');
+  await line(Array.from({ length: 12 }, (_, k) => [b.x + 80 + k * 8, b.y + 120 + Math.sin(k) * 10]));
+  await sleep(26000);
+  const t = Date.now(); await line(Array.from({ length: 12 }, (_, k) => [b.x + 80 + k * 8, b.y + 220 + Math.sin(k) * 10])); r.trattoMs = Date.now() - t;
+  r.pixel = await js(`const c = [...document.querySelectorAll('canvas')].filter(__vis); let n = 0; for (const cv of c) { try { const d = cv.getContext('2d')?.getImageData(0, 0, cv.width, cv.height).data; if (d) for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; } catch {} } return n;`);
+  await sleep(2000); r.salvati = await js(SAVED);
+  if ((r.salvati?.n ?? 0) < 2) throw new Error('secondo tratto non salvato');
+});
+test('prima-nota', 'App chiusa e riaperta: apertura della prima nota (editor caricato in quel momento)', async (r) => {
+  if (NO_ADB) return;
+  adb('shell', 'am', 'force-stop', PKG); await sleep(1500);
+  const t = Date.now(); await launch(); await forward(); await connect(); await js(HELP); r.avvioMs = Date.now() - t;
+  await reload(SKIP, false); await home();
+  const t1 = Date.now(); await press(/./, 'article.card'); for (let i = 0; i < 40; i++) { if (await js(`return !!document.querySelector('.editor, .note-editor, [contenteditable=true], .ink-page');`)) break; await sleep(100); } r.primaNotaMs = Date.now() - t1;
+});
+
 // ---------- run ----------
 const report = { inizio: new Date().toISOString(), device: NO_ADB ? 'locale' : adb('shell', 'getprop', 'ro.product.model'), prove: [] };
 const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(report, null, 2));
 (async () => {
-  if (!NO_ADB) { startLogcat(); if (!pid()) await launch(); }
+  if (!NO_ADB) { adb('shell', 'svc', 'power', 'stayon', 'true'); adb('shell', 'input', 'keyevent', 'WAKEUP'); startLogcat(); if (!pid()) await launch(); }
   await forward(); await connect(); await js(HELP);
   for (const t of T.filter((t) => !only.length || only.includes(t.name))) {
     const r = { prova: t.name, cosa: t.what }; const t0 = Date.now();
@@ -361,6 +505,7 @@ const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(repo
   }
   report.fine = new Date().toISOString(); save();
   logcat?.kill();
+  if (!NO_ADB) adb('shell', 'svc', 'power', 'stayon', 'false');
   log('Rapporto in', join(OUT, 'rapporto.json'));
   process.exit(0);
 })().catch((e) => { console.error('FERMO:', e); report.fermo = String(e); save(); logcat?.kill(); process.exit(1); });
