@@ -2,11 +2,12 @@
 // a lesson there, tap a lesson to change or remove it, drag it to another hour or day, drag its lower edge to
 // make it longer or shorter (steps of 15 minutes). The old list stays below, for reading at a glance.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Plus, Trash2, X } from 'lucide-react';
+import { CalendarPlus, Copy, Plus, Trash2, X } from 'lucide-react';
 import { Card } from './ui';
 import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
 import { $t } from '../i18n';
+import '../extras.css';
 
 const STEP = 15; // minutes
 const COLORS = ['#5b8def', '#e0795a', '#3fa780', '#b07ad8', '#d9a23c', '#d0607f', '#4fa9b8', '#8c9a4f'];
@@ -166,6 +167,33 @@ export default function TimetableSettings() {
           </div>
         </div>
       )}
+      <ExportCal />
     </Card>
+  );
+}
+
+/** Lessons (every week) and exam dates of the decks as a .ics file, for Google Calendar, Outlook or the phone calendar. */
+function ExportCal() {
+  const [lessons, setL] = useState(true);
+  const [exams, setE] = useState(true);
+  const [alarm, setAlarm] = useState(true);
+  const [msg, setMsg] = useState('');
+  const go = async () => {
+    setMsg('');
+    try {
+      const { exportCalendar } = await import('../ics');
+      const n = await exportCalendar({ lessons, exams, alarmMin: alarm ? 10 : undefined });
+      setMsg(n === 1 ? $t("Pronto: un evento. Aprilo con il calendario per aggiungerlo.") : n ? $t("Pronto: {0} eventi. Aprilo con il calendario per aggiungerli.", [n]) : $t("Non c’è nulla da esportare: aggiungi una lezione o una data d’esame a un mazzo."));
+    } catch { setMsg($t("Esportazione non riuscita.")); }
+  };
+  return (
+    <div className="ttw-export">
+      <p className="small"><CalendarPlus size={16} aria-hidden /> <b>{$t("Esporta nel calendario")}</b></p>
+      <label className="ttw-we"><input type="checkbox" checked={lessons} onChange={(e) => setL(e.target.checked)} /> {$t("Lezioni (ogni settimana)")}</label>
+      <label className="ttw-we"><input type="checkbox" checked={exams} onChange={(e) => setE(e.target.checked)} /> {$t("Date degli esami dei mazzi")}</label>
+      <label className="ttw-we"><input type="checkbox" checked={alarm} onChange={(e) => setAlarm(e.target.checked)} /> {$t("Avviso 10 minuti prima")}</label>
+      <button className="btn" disabled={!lessons && !exams} onClick={() => void go()}>{$t("Esporta (.ics)")}</button>
+      {msg && <p className="set-hint">{msg}</p>}
+    </div>
   );
 }

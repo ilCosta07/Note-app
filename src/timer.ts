@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { markPrefsChanged } from './prefs';
 import { $t } from './i18n';
+import { logMinutes } from './studylog';
 
 export interface Step { label: string; min: number; kind: 'study' | 'break' }
 export interface Sequence { id: string; name: string; steps: Step[]; repeat: number; preset?: boolean }
@@ -47,13 +48,22 @@ export function useTimer() {
   return run;
 }
 export function start(seq: Sequence) { run = { seq, i: 0, endsAt: Date.now() + allSteps(seq)[0].min * 60_000 }; persist(); }
-export function stop() { run = null; persist(); }
+/** Minutes of study done in the current step (breaks do not count), for the statistics. */
+function logStep() {
+  if (!run) return;
+  const st = allSteps(run.seq)[run.i];
+  if (st?.kind !== 'study') return;
+  const left = run.pausedLeft ?? Math.max(0, run.endsAt - Date.now());
+  logMinutes((st.min * 60_000 - left) / 60_000);
+}
+export function stop() { logStep(); run = null; persist(); }
 export function pause() { if (run && !run.pausedLeft) { run = { ...run, pausedLeft: run.endsAt - Date.now() }; persist(); } }
 export function resume() { if (run?.pausedLeft) { run = { ...run, endsAt: Date.now() + run.pausedLeft, pausedLeft: undefined }; persist(); } }
 export function next() {
   if (!run) return;
+  logStep();
   const steps = allSteps(run.seq);
-  if (run.i + 1 >= steps.length) { stop(); chime(3); return; }
+  if (run.i + 1 >= steps.length) { run = null; persist(); chime(3); return; }
   run = { ...run, i: run.i + 1, endsAt: Date.now() + steps[run.i + 1].min * 60_000, pausedLeft: undefined };
   persist();
 }

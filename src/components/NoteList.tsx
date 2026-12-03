@@ -1,11 +1,11 @@
 import { openMarks } from '../marks';
 import NewSheet from './NewSheet';
-import { Component, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -20,8 +20,11 @@ import type { InkBlock } from '../db';
 import type { View } from '../App';
 import { ask, choose, confirmAsk, toast } from '../dialogs';
 import { getBottomNavOn, getRecentsOn } from '../access';
+import { getScanOn } from '../scan';
+import { getStatsOn } from '../studylog';
 import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
+const StatsBox = lazy(() => import('./StatsBox'));
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
   const orgs = useOrgs();
@@ -324,6 +327,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </button>
         );
       })()}
+      {/* Statistiche di studio (Impostazioni → Funzioni): only on the home page, once something was studied. */}
+      {!trash && !secure && !folder && !tag && !q.trim() && kind === 'all' && getStatsOn() && <Suspense fallback={null}><StatsBox /></Suspense>}
       {/* "Recenti": the notes worked on last, one tap away (Settings → Aspetto, can be hidden). */}
       {/* Hidden when the list itself already starts with the last modified notes (same order, no filter): it only repeated them. */}
       {!trash && !folder && !q.trim() && getRecentsOn() && !(sort === 'updated' && view !== 'cal' && kind === 'all' && !tag) && (() => {
@@ -378,6 +383,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
                 <button onClick={() => create('text')}><Type size={20} /><span className="mi">{$t("Testo")}<small>{$t("Scritto con la tastiera, con tabelle, codice e link")}</small></span></button>
                 <button onClick={() => create('checklist')}><ListChecks size={20} /><span className="mi">{$t("Checklist")}</span></button>
                 <button onClick={async () => { const { newDeck } = await import('./Deck'); void create('text', undefined, newDeck()); }}><GraduationCap size={20} /><span className="mi">{$t("Flashcard")}<small>{$t("Un mazzo da ripassare, con quiz e data dell’esame")}</small></span></button>
+                {getScanOn() && <button onClick={() => { setMenu('closed'); dispatchEvent(new Event('open-scan')); }}><ScanLine size={20} /><span className="mi">{$t("Scansiona fogli")}<small>{$t("Con la fotocamera: raddrizzati e puliti, per scriverci sopra")}</small></span></button>}
                 <button onClick={() => fileInput.current?.click()}><FileUp size={20} /><span className="mi">{$t("Importa file")}<small>{$t("PDF, e-book (EPUB, Kindle), Word, PowerPoint, immagini, testo")}</small></span></button>
                 <button onClick={() => setMenu('paper')}><Plus size={20} /><span className="mi">{$t("Altro foglio o modello…")}<small>{$t("Formati, righe e quadretti, modelli, agenda dell’anno")}</small></span></button>
               </>

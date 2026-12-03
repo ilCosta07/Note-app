@@ -6,13 +6,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
+import { Volume2, Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
 import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
 import { getOrgs, pathOf, subtree } from '../orgs';
 import { ASK_STYLES, assistText, askNotes, noteText, quizFrom, sourceLabel, TRANSLATE_TO, type AskStyle, type Assist, type Source } from '../aiassist';
 import { notify } from '../dialogs';
+import { canSpeak, speak } from '../speak';
 import { $t } from '../i18n';
 
 type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string; note?: string } | { mode: 'quiz'; note: string };
@@ -156,6 +157,7 @@ export default function AssistPanel() {
             {cards.length > 0 && note && <button className="btn primary" onClick={() => void import('./Deck').then(async (m) => { const n = await db.notes.get(note); await m.addCardsTo(cards, { note, label: n?.title || $t("Nota") }, $t("Quiz: {0}", [n?.title || $t("Nota")])); })}><GraduationCap size={16} /> {$t("Tienile come flashcard")}</button>}
             {note && cards.length === 0 && <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('append-text', { detail: { note, text: out } })); close(); }}><ListPlus size={16} /> {$t("Aggiungi alla nota")}</button>}
             <button className="btn" onClick={() => void navigator.clipboard?.writeText(cards.length ? cards.map((c) => `D: ${c.front}\nR: ${c.back}`).join('\n\n') : out)}><Copy size={16} /> {$t("Copia")}</button>
+            {canSpeak() && !busy && <button className="btn" onClick={() => void speak(cards.length ? cards.map((c) => `${c.front}\n${c.back}`).join('\n\n') : out.replace(/\[\d+\]/g, ''), { title: $t("Risposta dell’IA") })}><Volume2 size={16} /> {$t("Ascolta")}</button>}
           </div>
         )}
         <p className="muted small">{$t("Fatto dall’intelligenza artificiale sul dispositivo: può sbagliare, controlla sempre.")}</p>
