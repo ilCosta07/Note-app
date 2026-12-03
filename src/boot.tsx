@@ -12,17 +12,21 @@ import { applyAccess } from './access';
 import { setLocalChangeHandler } from './db';
 import { scheduleSync, startSync } from './sync';
 import { setPrefsChangeHandler } from './prefs';
-// Carattere dell'interfaccia (1.9.02), incluso nell'app perché funzioni offline.
-import '@fontsource/plus-jakarta-sans/latin-400.css';
-import '@fontsource/plus-jakarta-sans/latin-500.css';
-import '@fontsource/plus-jakarta-sans/latin-600.css';
-import '@fontsource/plus-jakarta-sans/latin-700.css';
-import '@fontsource/plus-jakarta-sans/latin-800.css';
-import '@fontsource/plus-jakarta-sans/latin-ext-400.css';
-import '@fontsource/plus-jakarta-sans/latin-ext-700.css';
+// Caratteri dell'interfaccia (1.9.04: Figtree per il testo, Bricolage Grotesque per titoli e nomi), inclusi nell'app perché funzioni offline.
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-500.css';
+import '@fontsource/figtree/latin-600.css';
+import '@fontsource/figtree/latin-700.css';
+import '@fontsource/figtree/latin-ext-400.css';
+import '@fontsource/figtree/latin-ext-600.css';
+import '@fontsource/bricolage-grotesque/latin-700.css';
+import '@fontsource/bricolage-grotesque/latin-800.css';
+import '@fontsource/bricolage-grotesque/latin-ext-700.css';
+import '@fontsource/bricolage-grotesque/latin-ext-800.css';
 import './styles.css';
 import './look.css';
 import './calm.css';
+import './type.css';
 
 applyTheme();
 applyAccess();
