@@ -9,6 +9,7 @@ require('./gemma.cjs');
 const backupDir = () => { const d = path.join(app.getPath('documents'), 'Note', 'Backup'); fs.mkdirSync(d, { recursive: true }); return d; };
 const safeName = (n) => path.basename(String(n)).replace(/[^A-Za-z0-9._-]/g, '_');
 ipcMain.handle('backup-save', (_e, name, text) => { const f = path.join(backupDir(), safeName(name)); fs.writeFileSync(f, text, 'utf8'); return f; });
+ipcMain.handle('backup-append', (_e, name, text) => { fs.appendFileSync(path.join(backupDir(), safeName(name)), text, 'utf8'); return true; });
 ipcMain.handle('backup-list', () => fs.readdirSync(backupDir()).filter((f) => f.endsWith('.json')).sort());
 ipcMain.handle('backup-remove', (_e, name) => { fs.rmSync(path.join(backupDir(), safeName(name)), { force: true }); return true; });
 

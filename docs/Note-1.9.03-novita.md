@@ -1,6 +1,16 @@
 # Note 1.9.03 — novità e correzioni
+- **Portapenne**: strumenti più grandi (disegno 30×75 invece di 24×60, pulsanti 42×74) e simmetrici: niente fermaglio di lato sulla penna a sfera, pennino calligrafico, punta dell'evidenziatore e nastro centrati.
 
 Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
+
+## Funzioni nuove per studiare (ognuna si spegne in Impostazioni → Funzioni)
+- **Promemoria con notifica** (`src/notify.ts`): un segno sulla pagina può avere un'ora («Stasera alle 20», «Domani alle 9» o a scelta); notifica anche ad app chiusa, toccandola si apre la pagina. In più, a scelta: carte da ripassare all'ora scelta, esami 7 giorni e 1 giorno prima, lezioni 5–30 minuti prima. Spento finché non lo accendi (chiede il permesso).
+- **Piano verso l'esame** (`examPlan` in `study.ts`): nel mazzo con la data d'esame, giorno per giorno carte da ripassare, carte nuove e note da rileggere; l'ultimo giorno ripasso generale.
+- **Leggi ad alta voce** (`src/speak.ts`, `SpeakBar.tsx`, plugin Android `TtsPlugin.java`): dal menu ⋮ della nota (anche la scrittura a mano), sotto le risposte dell'IA e nel ripasso delle flashcard. Barra con frase prima/dopo, pausa, velocità; lingua della voce nelle impostazioni.
+- **Scansiona fogli** (`src/scan.ts`, `ScanPanel.tsx`): pulsante + → Scansiona fogli. Angoli trovati da soli e spostabili, raddrizzamento, filtri Documento / Bianco e nero / Colori originali, più pagine in una nota su cui scrivere.
+- **Statistiche di studio** (`src/studylog.ts`, `StatsBox.tsx`): nella pagina iniziale dopo il primo ripasso o Timer; giorni di fila, carte e percentuale di giuste, minuti, 7 barre, materie rimaste indietro. Si azzerano nelle impostazioni.
+- **Orario ed esami nel calendario** (`src/ics.ts`): nell'orario, «Esporta nel calendario» crea un file .ics (lezioni settimanali, date d'esame dei mazzi, avviso 10 minuti prima).
+- **Backup grandi**: esportazione e importazione del .zip a pezzi; con molte registrazioni e PDF la memoria in più passa da circa 1,8 GB a 36 MB.
 
 ## Calcoli
 - **Calcolo esatto e immediato** (`src/exactcalc.ts`): numeri, + − · : /, potenze, parentesi, radici esatte e frazioni sono calcolati sul dispositivo con interi senza limiti, senza aspettare il motore SymPy.

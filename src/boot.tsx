@@ -33,7 +33,9 @@ setTimeout(() => void import('./hwindex').then((m) => m.catchUpHw()), 5000);
 // A transcription cut short when the app was closed starts again by itself.
 setTimeout(() => void import('./transcribe').then((m) => m.resumeTranscriptions()), 8000);
 // Every local change: sync, and the Android widgets show the news.
-setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); });
+setLocalChangeHandler(() => { scheduleSync(); void import('./widgets').then((m) => m.scheduleWidgets()); void import('./notify').then((m) => m.scheduleNotify()); });
+// Reminders and notices (if turned on in Impostazioni → Funzioni).
+setTimeout(() => void import('./notify').then((m) => m.startNotify()), 3000);
 setTimeout(() => void import('./widgets').then((m) => m.scheduleWidgets()), 4000);
 setPrefsChangeHandler(scheduleSync);
 startSync();

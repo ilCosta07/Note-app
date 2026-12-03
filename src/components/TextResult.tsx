@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Copy, X } from 'lucide-react';
+import { Copy, Volume2, X } from 'lucide-react';
+import { canSpeak, speak } from '../speak';
 import { $t } from '../i18n';
 
 /** Text read from the selection: edit it, copy it, or put it in the note. */
@@ -18,6 +19,7 @@ export default function TextResult({ res, onClose, onSticky, onAppend }: { res: 
               <button className="btn" onClick={() => navigator.clipboard?.writeText(t)}><Copy size={15} /> {$t("Copia")}</button>
               <button className="btn" onClick={() => onSticky(t)}>{$t("Metti in un post-it")}</button>
               <button className="btn" onClick={() => onAppend(t)}>{$t("Aggiungi alla nota come testo")}</button>
+              {canSpeak() && <button className="btn" onClick={() => void speak(t, { title: $t("Testo riconosciuto") })}><Volume2 size={15} /> {$t("Leggi ad alta voce")}</button>}
             </div>
           </>
         )}

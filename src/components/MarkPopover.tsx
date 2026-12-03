@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Check, Trash2, X } from 'lucide-react';
+import { Bell, Check, Trash2, X } from 'lucide-react';
+import { getNotifyPrefs } from '../notify';
+import '../extras.css';
 import type { PageItem } from '../db';
 import { MARK_KINDS } from '../marks';
 import { $t } from '../i18n';
@@ -37,12 +39,29 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
           <button key={k.id} className={(item.mark ?? 'todo') === k.id ? 'on' : ''} onClick={() => onChange({ mark: k.id })}><i style={{ background: k.color }} /> {k.label}</button>
         ))}
       </div>
+      {getNotifyPrefs().on && <When at={item.at} onChange={(at) => onChange({ at })} />}
       <textarea autoFocus value={text} placeholder={$t("Per esempio: manca la slide 13")} onChange={(e) => setText(e.target.value)} onBlur={save} />
       <div className="row">
         <button className={item.done ? 'btn on' : 'btn'} onClick={() => { save(); onChange({ done: !item.done }); }}><Check size={15} /> {item.done ? $t("Fatto") : $t("Segna come fatto")}</button>
         <button className="btn" onClick={onDelete} aria-label={$t("Elimina")}><Trash2 size={15} /></button>
         <button className="btn" onClick={() => { save(); onClose(); }} aria-label={$t("Chiudi")}><X size={15} /></button>
       </div>
+    </div>
+  );
+}
+
+/** Day and time of the reminder, with two quick choices. */
+function When({ at, onChange }: { at?: number; onChange: (at: number | undefined) => void }) {
+  const local = (t: number) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+  const quick = (days: number, h: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const tonight = quick(0, 20), tomorrow = quick(1, 9);
+  return (
+    <div className="mark-when">
+      <Bell size={15} />
+      <input type="datetime-local" value={at ? local(at) : ''} aria-label={$t("Ricordamelo il")} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).getTime() : undefined)} />
+      {!at && tonight > Date.now() && <button className="chip" onClick={() => onChange(tonight)}>{$t("Stasera alle 20")}</button>}
+      {!at && <button className="chip" onClick={() => onChange(tomorrow)}>{$t("Domani alle 9")}</button>}
+      {!!at && <button className="icon" onClick={() => onChange(undefined)} aria-label={$t("Nessun promemoria")}><X size={14} /></button>}
     </div>
   );
 }

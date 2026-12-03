@@ -2,6 +2,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktop', {
   saveBackup: (name, text) => ipcRenderer.invoke('backup-save', name, text),
+  // Big backups are written a piece at a time.
+  appendBackup: (name, text) => ipcRenderer.invoke('backup-append', name, text),
   listBackups: () => ipcRenderer.invoke('backup-list'),
   removeBackup: (name) => ipcRenderer.invoke('backup-remove', name),
   // Files opened with the app from Windows ("Apri con").
