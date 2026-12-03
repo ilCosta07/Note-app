@@ -51,3 +51,15 @@ Script in `tests/device/` (tablet, via adb e protocollo di Chrome sull'app di pr
 | Crash, ANR | nessuno |
 
 Nota sulle prove: un «calcolo a mano senza risultato» nei primi giri era della prova stessa (era rimasto scelto il lazo da una prova precedente); ora ogni prova sceglie la penna prima di disegnare.
+
+## Giro completo sul tablet (3 dicembre, mattina, app di prova da `5f97f02`)
+22 prove dell'app, poi Gemma e Whisper con e senza rete. Nessun crash, nessun ANR.
+
+| Prova | Esito |
+|---|---|
+| avvio, impostazioni (65 interruttori), blocchi, 40 blocchi di codice, scrittura a mano, nota da 20 × 1.500 tratti, 2.000 note, calcoli («12+3» → scritto 15), registrazione 60 s, orario, IA, secondo piano, voce, scansione dalla galleria, prima nota dopo il riavvio (624 ms) | OK |
+| Gemma online e offline: brevi 1,8–5,2 s, riassunto 22 s, quiz 43 s, chiedi alle note 8,6 s, traduzione 10 s, immagine 31 s; Whisper base 1,69× e small 1,34× il tempo reale | OK |
+| Promemoria con l'app in secondo piano e chiusa dal sistema | non arrivati: sveglie esatte negate → corretto con `USE_EXACT_ALARM` |
+| «Scatta una foto» nella scansione | apriva la galleria → corretto con `<queries>` IMAGE_CAPTURE |
+| Quiz di Gemma: indice della risposta giusta copiato dall'esempio (0) | corretto: vale il testo della risposta |
+| backup, versioni, pausa, statistiche, calendario | errori delle prove stesse (lettura del file, conferma «OK», pagine salvate a blocchi, Indietro che chiudeva l'app): prove corrette e da rifare |
