@@ -34,6 +34,9 @@ export interface PageItem {
   rows?: string[][];
   x: number; y: number; w: number; h: number; rot?: number;
   text?: string; color?: string;   // sticky notes
+  /** Sticky notes used as plain writing on the page (the guide): font (see textfmt FONTS), size and weight in page units,
+   *  text colour, phrases shown highlighted, and `plain` = no paper, no shadow, no padding. */
+  font?: string; fs?: number; fw?: number; tc?: string; hl?: string[]; plain?: boolean;
   file?: string;                   // images (file id)
   sticker?: string;                // built-in sticker name
   url?: string;                    // web / video links

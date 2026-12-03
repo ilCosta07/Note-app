@@ -230,6 +230,9 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
             <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>{$t("Rivedi il tutorial")}</button>
           </Card>
+          <Card id="guida-avvio" title={$t("Guida di avvio")} hint={$t("Il quaderno con una pagina per ogni funzione e un riquadro «Prova qui». Se l’hai buttata nel cestino, ne prepara una nuova.")}>
+            <button className="btn" onClick={() => { onBack(); void import('../welcome').then((m) => m.openGuide(true)); }}>{$t("Apri la guida")}</button>
+          </Card>
           <Card id="novita" title={$t("Novità di questa versione")}>
             <button className="btn" onClick={() => dispatchEvent(new Event('show-news'))}>{$t("Mostra le novità")}</button>
           </Card>

@@ -237,7 +237,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       setTimeout(() => {
         const el = t.page ? document.querySelector<HTMLElement>(`[data-page-id="${t.page}"]`) : null;
         if (!el) return;
-        el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        // Only the note's own scroller moves (scrollIntoView also scrolled the whole app up, out of the screen).
+        let sc: HTMLElement | null = el.parentElement;
+        while (sc && sc !== document.body && !(/(auto|scroll)/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight)) sc = sc.parentElement;
+        if (sc && sc !== document.body) sc.scrollTo({ top: sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 8, behavior: 'smooth' });
+        else {
+          // The app scrolls as a whole: the page goes just under the bars that stay at the top.
+          const bars = [...document.querySelectorAll<HTMLElement>('.screen > .bar, .editor > .panel, .ink-topbar.at-top')].map((b) => b.getBoundingClientRect().bottom).filter((b) => b > 0 && b < innerHeight / 2);
+          const top = Math.max(0, ...bars) + 8;
+          const se = document.scrollingElement || document.documentElement;
+          se.scrollTo({ top: se.scrollTop + el.getBoundingClientRect().top - top, behavior: 'smooth' });
+        }
         el.classList.add('flash');
         setTimeout(() => el.classList.remove('flash'), 1600);
       }, 250);
