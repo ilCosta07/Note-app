@@ -142,7 +142,7 @@ export function jsonObjects(t: string): unknown[] {
   return out;
 }
 
-function parseItems(t: string, part: number): GenItem[] {
+export function parseItems(t: string, part: number): GenItem[] {
   const arr = jsonObjects(t);
   if (!arr.length) return [];
   const out: GenItem[] = [];

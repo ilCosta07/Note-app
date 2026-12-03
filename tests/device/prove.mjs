@@ -407,7 +407,19 @@ test('scansione', 'Scansione: la fotocamera si apre; foto dalla galleria raddriz
   await press('Nuova nota'); await sleep(600);
   r.nelMenu = await press('Scansiona fogli', undefined, false); await sleep(1200);
   // The real camera: the app asks for it and the camera opens; then Back.
-  if (await press('Scatta una foto', undefined, false)) { await sleep(3500); r.fotocamera = topActivity(); r.fotocameraAperta = /camera/i.test(r.fotocamera) && !/photopicker|documentsui/i.test(r.fotocamera); await back(); await sleep(1000); }
+  // The click goes from inside the page without waiting: while the camera is in front the WebView is paused and would not answer.
+  r.bottone = await js(`if (!window.__find) { ${HELP} } const b = __find('Scatta una foto'); if (!b) return false; setTimeout(() => b.click(), 50); return true;`);
+  if (r.bottone && !NO_ADB) {
+    for (let i = 0; i < 16; i++) { await sleep(500); r.fotocamera = topActivity(); if (!r.fotocamera.includes(PKG)) break; }
+    r.fotocameraAperta = /camera/i.test(r.fotocamera) && !/photopicker|documentsui/i.test(r.fotocamera);
+    await sleep(1500); adb('shell', 'input', 'keyevent', 'BACK');
+    // After cancelling, the app must come back (no gallery or other picker opening on its own).
+    for (let i = 0; i < 10; i++) { await sleep(500); r.dopoAnnulla = topActivity(); if (r.dopoAnnulla.includes(PKG)) break; }
+    await sleep(3000); r.dopoAnnulla = topActivity(); r.tornaApp = r.dopoAnnulla.includes(PKG);
+    if (!r.tornaApp) { adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1500); }
+    if (!ws || ws.readyState !== 1) await connect().catch(() => {});
+    r.pannelloAncoraAperto = await js(`return [...document.querySelectorAll('.scan')].some(__vis);`).catch(() => null);
+  }
   // A "photo": a white sheet with dark writing, tilted, on a dark desk.
   const made = await feedFile('.scan input[type=file]:not([capture])', `async () => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d');
     g.fillStyle = '#3a3229'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#f4f1ea'; g.beginPath(); g.moveTo(330, 140); g.lineTo(1290, 210); g.lineTo(1230, 1090); g.lineTo(260, 1010); g.closePath(); g.fill();
@@ -421,6 +433,7 @@ test('scansione', 'Scansione: la fotocamera si apre; foto dalla galleria raddriz
   r.nota = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt && /Scansione/.test(x.title || '')).sort((a, b) => b.updatedAt - a.updatedAt)[0]; res(n ? { titolo: n.title, blocchi: n.blocks.map((b) => b.type) } : null); }; }; });`);
   if (!r.nota) throw new Error('nota della scansione non creata');
   if (!NO_ADB && !r.fotocameraAperta) throw new Error('«Scatta una foto» non apre la fotocamera: ' + r.fotocamera);
+  if (!NO_ADB && !r.tornaApp) throw new Error('dopo «annulla» nella fotocamera non si torna all\'app: ' + r.dopoAnnulla);
 });
 test('statistiche', 'Statistiche di studio nella pagina iniziale: compaiono, si nascondono con la X', async (r) => {
   const d = (k) => new Date(Date.now() - k * 864e5).toLocaleDateString('sv-SE');
@@ -453,7 +466,7 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note/Backup/').split('\n').slice(-3);
   const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
   r.noteprima = before;
-  r.reimporta = await feedFile('#file input[type=file]', `async () => { const { uri } = await Capacitor.Plugins.Filesystem.getUri({ path: 'Note/Backup/${name}', directory: 'DOCUMENTS' }); const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], ${JSON.stringify(name)}, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
+  r.reimporta = await feedFile('#file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
   for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
 });
