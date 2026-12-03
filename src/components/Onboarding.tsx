@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Hand, PenLine, Search } from 'lucide-react';
+import { BookOpen, Check, Hand, PenLine, Search } from 'lucide-react';
 import { LANGS, currentLang, deviceLang, hasPack, setLangPref } from '../i18n';
 import { setTools, starterCases, type Use } from '../ink';
 import { PAPER_PRESETS, getDefaultSheet, paperStyle, setDefaultSheet, type PageFormat } from '../paper';
@@ -10,8 +10,8 @@ import { setHand, type Hand as WhichHand } from '../hand';
  * First launch, before the tour: language (the app restarts in it), how you write, what you will
  * mostly do (it fills the pen case) and the sheet of the quick note. Skippable; all changeable later.
  */
-type Stage = 'lang' | 'write' | 'hand' | 'case' | 'sheet';
-const STAGES: Stage[] = ['lang', 'write', 'hand', 'case', 'sheet'];
+type Stage = 'lang' | 'write' | 'hand' | 'case' | 'sheet' | 'guide';
+const STAGES: Stage[] = ['lang', 'write', 'hand', 'case', 'sheet', 'guide'];
 const stage = (): Stage => { try { return (localStorage.getItem('onboardStage') as Stage) || 'lang'; } catch { return 'lang'; } };
 const setStage = (s: Stage) => { try { localStorage.setItem('onboardStage', s); } catch { /* ignore */ } };
 
@@ -23,12 +23,13 @@ export function needsOnboarding() {
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [s, setS] = useState<Stage>(stage);
   const go = (n: Stage) => { setStage(n); setS(n); };
-  const finish = () => {
+  /** `guide`: open the start guide now (otherwise it waits at the top of the list and the tour of the list starts). */
+  const finish = (guide = false) => {
     try { localStorage.setItem('onboarded', '1'); localStorage.removeItem('onboardStage'); } catch { /* ignore */ }
-    // The very first launch: a "Benvenuto" note that shows everything the app can do (1.9.03).
-    void import('../welcome').then((m) => m.makeWelcomeNote()).catch(() => {});
+    // The very first launch: the start guide ("Guida di Note"), a notebook with a page for each function (1.9.03).
+    void import('../welcome').then(async (m) => { await m.makeWelcomeNote(); if (guide) await m.openGuide(true); }).catch(() => {});
     onDone();
-    setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
+    if (!guide) setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
   };
   const idx = STAGES.indexOf(s);
 
@@ -40,8 +41,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         {s === 'write' && <WriteStep onNext={() => go('hand')} />}
         {s === 'hand' && <HandStep onNext={() => go('case')} />}
         {s === 'case' && <CaseStep onNext={() => go('sheet')} />}
-        {s === 'sheet' && <SheetStep onNext={finish} />}
-        {s !== 'lang' && <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>}
+        {s === 'sheet' && <SheetStep onNext={() => go('guide')} />}
+        {s === 'guide' && <GuideStep onOpen={() => finish(true)} onLater={() => finish(false)} />}
+        {s !== 'lang' && s !== 'guide' && <button className="text-btn ob-skip" onClick={() => finish()}>{$t("Salta")}</button>}
       </div>
     </div>
   );
@@ -165,7 +167,20 @@ function SheetStep({ onNext }: { onNext: () => void }) {
         <button className={format === 'A4' ? 'on' : ''} onClick={() => setFormat('A4')}>{$t("Pagine A4")}</button>
         <button className={format === 'infinite' ? 'on' : ''} onClick={() => setFormat('infinite')}>{$t("Pagina infinita")}</button>
       </div>
-      <button className="btn primary ob-next" onClick={next}>{$t("Inizia")}</button>
+      <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
+    </>
+  );
+}
+
+/** Last step: the start guide is ready; open it now or find it later at the top of the list. */
+function GuideStep({ onOpen, onLater }: { onOpen: () => void; onLater: () => void }) {
+  return (
+    <>
+      <BookOpen size={40} strokeWidth={1.6} style={{ color: 'var(--accent)', alignSelf: 'center' }} aria-hidden />
+      <h2>{$t("La tua guida è pronta")}</h2>
+      <p className="muted small">{$t("Un quaderno con una pagina per ogni funzione, da sfogliare e da provare: ogni pagina ha un riquadro «Prova qui». Resta in cima alla schermata iniziale finché vuoi.")}</p>
+      <button className="btn primary ob-next" onClick={onOpen}>{$t("Apri la guida")}</button>
+      <button className="btn ob-later" onClick={onLater}>{$t("Più tardi")}</button>
     </>
   );
 }

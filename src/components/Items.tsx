@@ -9,6 +9,15 @@ import { Table2 } from 'lucide-react';
 import { planeDataUrl } from '../plane';
 import { openTarget, openUrl } from '../links';
 import { $t } from '../i18n';
+import { FONTS } from '../textfmt';
+
+/** The text with some phrases marked like a highlighter pen (the guide's key words). */
+function highlighted(text: string, hl?: string[]) {
+  const words = (hl ?? []).filter((w) => w && text.includes(w));
+  if (!words.length) return text;
+  const re = new RegExp(`(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  return text.split(re).map((part, i) => (i % 2 ? <mark key={i} className="hl-mark" style={{ background: 'linear-gradient(transparent 52%, #f3e3a3 52%, #f3e3a3 92%, transparent 92%)', color: 'inherit', padding: '0 1px' }}>{part}</mark> : part));
+}
 
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
@@ -53,7 +62,7 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
   }
   if (it.type === 'link') {
     const open = (e: React.MouseEvent) => { e.stopPropagation(); if (it.url) openUrl(it.url, it.text); else if (it.target) openTarget(it.target); };
-    const fs = Math.max(8, 13 * scale);
+    const fs = Math.max(8, (it.fs ?? 13) * scale);
     if (it.linkStyle === 'card') {
       return (
         <div className="item link-card" style={{ ...style, height: 'auto', fontSize: fs }} onPointerDown={(e) => e.stopPropagation()} onClick={open} role="link" title={it.url}>
@@ -62,7 +71,7 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
         </div>
       );
     }
-    if (it.linkStyle === 'button') return <div className="item link-btn-item" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><button onPointerDown={(e) => e.stopPropagation()} onClick={open}>{it.text}</button></div>;
+    if (it.linkStyle === 'button') return <div className="item link-btn-item" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><button style={it.color ? { background: it.color, boxShadow: 'none', fontWeight: it.fw } : undefined} onPointerDown={(e) => e.stopPropagation()} onClick={open}>{it.text}</button></div>;
     if (it.linkStyle === 'short') return <div className="item link-short" style={{ ...style, width: 'auto', height: 'auto', fontSize: fs }}><a href={it.url ?? '#'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); open(e); }}>{it.text}</a></div>;
     return <div className="item link-item" style={{ ...style, height: 'auto', fontSize: fs }}><LinkChip compact label={it.linkStyle === 'full' && it.url ? it.url.replace(/^https?:\/\//, '') : it.text ?? $t("Collegamento")} url={it.url} target={it.target} /></div>;
   }
@@ -76,9 +85,12 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     );
   }
   if (it.type === 'sticky') {
+    const font = it.font ? FONTS.find((f) => f.id === it.font)?.css : undefined;
+    const look: React.CSSProperties = it.plain ? { background: 'transparent', boxShadow: 'none', padding: 0, overflow: 'visible' } : { background: it.color ?? STICKY_COLORS[0] };
     return (
-      <div className="item sticky" style={{ ...style, background: it.color ?? STICKY_COLORS[0], fontSize: 13 * scale }}>
-        {it.text || <span className="sticky-empty">{$t("Post-it")}</span>}
+      <div className="item sticky" style={{ ...style, ...look, fontSize: (it.fs ?? 13) * scale, fontFamily: font, fontWeight: it.fw, color: it.tc,
+        lineHeight: it.font === 'hand' ? 1.05 : undefined }}>
+        {it.text ? highlighted(it.text, it.hl) : <span className="sticky-empty">{$t("Post-it")}</span>}
       </div>
     );
   }
