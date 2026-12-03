@@ -31,8 +31,11 @@ export function groupLines(strokes: Stroke[]) {
   const typical = Math.max(12, hs0[Math.floor(hs0.length / 2)] ?? 20);
   const ink = all.filter((s) => { if (!s.shape) return true; const b = strokeBox(s); return Math.max(b[2] - b[0], b[3] - b[1]) < typical * 3; });
   const boxes = ink.map((s) => ({ s, b: strokeBox(s) }));
+  // The height of the writing from its tall strokes: "=", "+", "−", ":" and dots are short, and when they were the
+  // majority ("56 : 7 =") the line looked a few units high and every dot became a line of its own.
   const hs = boxes.map(({ b }) => b[3] - b[1]).sort((a, b) => a - b);
-  const lineH = Math.max(12, hs[Math.floor(hs.length / 2)] ?? 20);
+  const tallH = hs.filter((h) => h >= (hs[hs.length - 1] ?? 0) * 0.4);
+  const lineH = Math.max(12, tallH[tallH.length >> 1] ?? 20);
   boxes.sort((a, b) => (a.b[1] + a.b[3]) - (b.b[1] + b.b[3]));
   const out: { y: number; items: typeof boxes }[] = [];
   for (const it of boxes) {
@@ -156,7 +159,12 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   }
   const rest = ink.filter((s) => !used.has(s));
   // The line the rest is written on: its baseline and middle (a fraction alone: the bar's height).
-  const big = rest.filter((s) => B(s)[3] - B(s)[1] >= ch * 0.5);
+  // Writing on the line: tall enough, and not clearly raised (an exponent of two digits, "2¹⁰", must not move the
+  // baseline up to its own).
+  const restMax = Math.max(0, ...rest.map((s) => B(s)[3] - B(s)[1]));
+  const big0 = rest.filter((s) => B(s)[3] - B(s)[1] >= Math.max(ch * 0.5, restMax * 0.55));
+  const lowest = Math.max(...big0.map((s) => B(s)[3]));
+  const big = big0.filter((s) => B(s)[3] >= lowest - restMax * 0.45);
   const med = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1];
   const fr = parts[0]?.p.k === 'frac' ? flat.find((s) => used.has(s)) : undefined;
   const base = big.length ? med(big.map((s) => B(s)[3])) : fr ? (B(fr)[1] + B(fr)[3]) / 2 + ch * 0.5 : NaN;
@@ -171,7 +179,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const paired = rest.some((o) => o !== s && tiny(o) && Math.abs((B(o)[0] + B(o)[2]) / 2 - (q[0] + q[2]) / 2) < lh * 0.3);
     if (tiny(s) && !paired && Math.abs(cy - mid) < lh * 0.28 && cy < base - lh * 0.22) { special.set(s, 'dot'); continue; }
     // Small writing whose bottom stays in the upper half, right after something written on the line.
-    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 0.8 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
+    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 1.0 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
   }
   if (!parts.length && !special.size) return null;
   // A raised stroke touching another raised one belongs to the same exponent; runs in between are normal writing.

@@ -372,7 +372,7 @@ test('calcoli2', 'Calcoli più difficili a mano: · × : ÷ /, frazioni, potenze
       await sleep(500);
       const rl = mathLog.find((l) => l.startsWith('[math] risultato'));
       if (rl) { risultato = rl; break; }
-      if (!premuto && k > 4) { premuto = await press(/^Risultato$/, undefined, false); }
+      if (!premuto && k > 4) { premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false); }
     }
     r.casi.push({ testo, atteso, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
       risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0,
