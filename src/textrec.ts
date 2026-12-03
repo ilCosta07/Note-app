@@ -112,7 +112,9 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
 async function readPart(strokes: Stroke[], lang: string): Promise<string> {
   if (!strokes.length) return '';
   const ls = await recognizeLines(strokes, lang);
-  return ls.map((c) => c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³]+$/i.test(x)) ?? c[0] ?? '').join('').replace(/\s+/g, '');
+  // Readings without stray letters first ("+" read as "t", "5" as "b"): only digits, signs and function names.
+  const signs = (x: string) => /^[\s\d+\-−–*×·:÷/^=().,√π²³|]+$/.test(x.replace(/sqrt|sin|cos|tan|log|ln|exp|pi|\be\b|x/g, ''));
+  return ls.map((c) => c.find(signs) ?? c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³]+$/i.test(x)) ?? c[0] ?? '').join('').replace(/\s+/g, '');
 }
 
 type LayPart = { k: 'run' | 'sup' | 'root'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
@@ -137,7 +139,9 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   for (const bar of flat) {
     if (used.has(bar)) continue;
     const b = B(bar), w = b[2] - b[0], cy = (b[1] + b[3]) / 2;
-    const over = (s: Stroke) => { const q = B(s), cx = (q[0] + q[2]) / 2; return cx > b[0] - w * 0.1 && cx < b[2] + w * 0.1; };
+    // A small dot at the bar's height is a "times" between two fractions, not part of either.
+    const dotHere = (s: Stroke) => { const q = B(s); return Math.max(q[2] - q[0], q[3] - q[1]) <= ch * 0.3 && Math.abs((q[1] + q[3]) / 2 - cy) < ch * 0.3; };
+    const over = (s: Stroke) => { const q = B(s), cx = (q[0] + q[2]) / 2; return !dotHere(s) && cx > b[0] - w * 0.1 && cx < b[2] + w * 0.1; };
     const num = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[3] <= cy + ch * 0.15 && B(s)[3] > cy - ch * 1.2);
     const den = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[1] >= cy - ch * 0.15 && B(s)[1] < cy + ch * 1.2);
     if (!num.length || !den.length) continue;
@@ -148,7 +152,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
         more = false;
         const x0 = Math.min(...set.map((s) => B(s)[0])), x1 = Math.max(...set.map((s) => B(s)[2]));
         for (const s of ink) {
-          if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s)) continue;
+          if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s) || dotHere(s)) continue;
           const q = B(s);
           if (q[2] < x0 - 2 || q[0] > x1 + 2) continue;
           if (up ? q[3] <= cy + ch * 0.15 && q[3] > cy - ch * 2 : q[1] >= cy - ch * 0.15 && q[1] < cy + ch * 2) { set.push(s); more = true; }
