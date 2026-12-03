@@ -152,7 +152,13 @@ function parseItems(t: string, part: number): GenItem[] {
     const r = String(x.r ?? '').trim();
     if (kind === 'mc') {
       const opts = Array.isArray(x.opzioni) ? x.opzioni.map(String).filter(Boolean) : [];
-      const g = Number(x.giusta);
+      // The small model often copies the «giusta: 0» of the format: when its own answer text names exactly one
+      // option, that option is the right one (seen on the tablet: answer B written, index 0 given).
+      const norm = (v: string) => v.toLowerCase().replace(/^[a-d][).:]\s*/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const nr = norm(r);
+      const hit = nr ? opts.map((o, k) => [norm(o), k] as const).filter(([o]) => o && (o === nr || (o.length > 3 && nr.includes(o)) || (nr.length > 3 && o.includes(nr)))) : [];
+      const exact = hit.filter(([o]) => o === nr);
+      const g = exact.length === 1 ? exact[0][1] : hit.length === 1 ? hit[0][1] : Number(x.giusta);
       if (opts.length >= 2 && g >= 0 && g < opts.length) { out.push({ id: uidq(), kind, q: x.d.trim(), a: opts[g], options: opts, correct: g, part }); continue; }
       if (r) out.push({ id: uidq(), kind: 'qa', q: x.d.trim(), a: r, part });
     } else if (kind === 'tf') {

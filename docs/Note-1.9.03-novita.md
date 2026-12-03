@@ -65,3 +65,8 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 - **Ricerca**: trova le parole anche senza accenti; non cerca dentro il codice nascosto.
 - Gomma che non salta tratti con movimenti veloci; il lazo si chiude se la pagina cambia sotto; grafici di funzioni con tacche leggibili sull'asse y; integrali con ln|x|; campi di larghezza e altezza del foglio che si possono scrivere liberamente; orario: «Duplica» dall'ultimo giorno torna al primo.
 - Nessuna emoji nell'app: le icone e le parole le sostituiscono.
+
+## Correzioni dal giro completo sul tablet (3 dicembre, mattina)
+- **Promemoria puntuali**: su Android 14 e successivi il permesso delle sveglie esatte parte negato, e le notifiche dei promemoria arrivavano in ritardo o non arrivavano. Ora l'app usa il permesso che Android concede all'installazione per i promemoria (`USE_EXACT_ALARM`).
+- **Scansione: «Scatta una foto» apre la fotocamera**. Prima, su Android 11 e successivi, si apriva la galleria perché l'app non «vedeva» l'app della fotocamera.
+- **Quiz a scelta multipla**: quando l'IA scrive la risposta giusta ma sbaglia il numero dell'opzione (capitava spesso con la prima), vale la risposta scritta.

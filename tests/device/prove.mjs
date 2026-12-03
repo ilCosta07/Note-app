@@ -87,7 +87,7 @@ async function js(expr, timeout) {
   if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 300));
   return r.result.value;
 }
-async function shot(name) { try { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }, 60000); writeFileSync(join(OUT, name + '.jpg'), Buffer.from(r.data, 'base64')); } catch (e) { log('schermata non riuscita', name, e.message); } }
+async function shot(name) { try { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 70 }, 8000); writeFileSync(join(OUT, name + '.jpg'), Buffer.from(r.data, 'base64')); } catch (e) { log('schermata non riuscita', name, e.message); } }
 
 // Helpers in the page: find an element by label/title/text and give its centre.
 const HELP = `
@@ -123,7 +123,7 @@ async function line(pts, button = 'left') {
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, ...pen });
 }
 /** Strokes saved on the first ink page of the most recently changed note (what the page really kept). */
-const SAVED = `return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = (n?.blocks || []).find((x) => x.type === 'ink'); const pg = ink?.pages?.[0]; res({ titolo: n?.title, blocchi: (n?.blocks || []).map((x) => x.type), n: pg?.strokes?.length ?? 0 }); }; }; q.onerror = () => res({ errore: String(q.error) }); });`;
+const SAVED = `return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt && (x.blocks || []).some((b) => b.type === 'ink')).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = (n?.blocks || []).find((x) => x.type === 'ink'); const pg = ink?.pages?.[0]; res({ titolo: n?.title, blocchi: (n?.blocks || []).map((x) => x.type), n: pg?.packed ? pg.packed.lens.length : (pg?.strokes?.length ?? 0) }); }; }; q.onerror = () => res({ errore: String(q.error) }); });`;
 const PEHOOK = `window.__pe = []; for (const k of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(k, (e) => { if (window.__pe.length < 60) window.__pe.push([k, e.pointerType, e.button, e.buttons, (e.target.className && String(e.target.className.baseVal ?? e.target.className)).slice(0, 40), e.target.tagName].join(' ')); }, true); return 1;`;
 async function pinch(cx, cy, from, to, steps = 12) {
   const pt = (d) => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }];
@@ -165,7 +165,7 @@ const seedJS = (cfg) => `
 const addMore = async () => { await js(`const b = [...document.querySelectorAll('.add-more')].filter(__vis).pop(); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } return !!b;`); await sleep(300); };
 /** System screens opened by the app (share sheet, camera, settings): what is in front, then Back. */
 const topActivity = () => (NO_ADB ? '' : (adb('shell', 'dumpsys', 'activity', 'activities').match(/topResumedActivity[^\n]*|mResumedActivity[^\n]*/) || [''])[0]);
-const back = async () => { if (!NO_ADB) adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1200); };
+const back = async () => { if (!NO_ADB && !topActivity().includes(PKG)) { adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1200); } };
 /** A file handed to a hidden <input type=file> as if picked from the gallery (the WebView picker cannot be driven). */
 const feedFile = (sel, make) => js(`const f = await (${make})(); const dt = new DataTransfer(); dt.items.add(f); const i = [...document.querySelectorAll(${JSON.stringify(sel)})].pop(); if (!i) return false; i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return f.size;`, 120000);
 const newNote = async (kind = 'Testo') => { await home(); await press('Nuova nota'); await sleep(600); await press(new RegExp('^' + kind), '.fab-menu button'); await sleep(1800); };
@@ -352,7 +352,8 @@ test('sfondo', 'App in secondo piano e di nuovo davanti; memoria scarsa', async 
 test('notifiche', 'Promemoria: permesso negato e concesso, notifica che arriva con l’app in secondo piano e con l’app chiusa dal sistema', async (r) => {
   await reload(SKIP); await home();
   // Denied: the switch says the notifications are blocked.
-  if (!NO_ADB) adb('shell', 'pm', 'revoke', PKG, 'android.permission.POST_NOTIFICATIONS');
+  // Revoking a permission makes Android close the app (as when the user does it in the settings): reconnect.
+  if (!NO_ADB) { adb('shell', 'pm', 'revoke', PKG, 'android.permission.POST_NOTIFICATIONS'); await sleep(1500); if (!pid()) await launch(); await forward(); await connect(); await reload(SKIP); await home(); }
   await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(800);
   const sw = await js(`const c = document.getElementById('avvisi') || [...document.querySelectorAll('section, .card')].find((e) => /Promemoria e avvisi/.test(e.textContent)); if (!c) return null; c.scrollIntoView({ block: 'center' }); const s = c.querySelector('[role=switch], input[type=checkbox]'); return s ? { on: s.getAttribute('aria-checked') ?? String(s.checked) } : 'senza interruttore';`);
   r.interruttore = sw;
@@ -369,18 +370,18 @@ test('notifiche', 'Promemoria: permesso negato e concesso, notifica che arriva c
     { id: 990002, title: 'Prova promemoria 2', body: 'App chiusa dal sistema', schedule: { at: ${at(110)}, allowWhileIdle: true }, channelId: 'promemoria', smallIcon: 'ic_stat_note' } ] });
     return (await Capacitor.Plugins.LocalNotifications.getPending()).notifications.map((n) => n.id);`);
   if (NO_ADB) return;
-  adb('shell', 'input', 'keyevent', 'HOME'); await sleep(60000);
-  r.arrivata1 = /Prova promemoria 1/.test(adb('shell', 'dumpsys', 'notification', '--noredact'));
+  adb('shell', 'input', 'keyevent', 'HOME');
+  const until = async (re, s) => { for (let i = 0; i < s; i += 5) { if (re.test(adb('shell', 'dumpsys', 'notification', '--noredact'))) return i; await sleep(5000); } return false; };
+  r.arrivata1 = await until(/Prova promemoria 1/, 100);
   adb('shell', 'am', 'kill', PKG); await sleep(1500); r.chiusa = !pid();
-  await sleep(65000);
-  r.arrivata2 = /Prova promemoria 2/.test(adb('shell', 'dumpsys', 'notification', '--noredact'));
+  r.arrivata2 = await until(/Prova promemoria 2/, 100);
   await launch(); await forward(); await connect(); await js(HELP);
   await js(`await Capacitor.Plugins.LocalNotifications.removeAllDeliveredNotifications().catch(() => {}); return 1;`);
   // The app's own planner with the switch on: no error, its notices are pending.
   await js(`localStorage.setItem('notifyPrefs', JSON.stringify({ on: true, marks: true, review: true, reviewHour: 18, exam: true, lessons: true, lessonMin: 10 })); return 1;`);
   await reload(SKIP); await sleep(9000);
   r.inAttesaDellApp = await js(`return (await Capacitor.Plugins.LocalNotifications.getPending()).notifications.length;`);
-  if (!(r.arrivata1 && r.arrivata2)) throw new Error('notifica non arrivata: ' + JSON.stringify({ a1: r.arrivata1, a2: r.arrivata2 }));
+  if (r.arrivata1 === false || r.arrivata2 === false) throw new Error('notifica non arrivata: ' + JSON.stringify({ a1: r.arrivata1, a2: r.arrivata2 }));
 });
 test('voce', 'Leggi ad alta voce: voce del sistema, barra con pausa, frase dopo, stop', async (r) => {
   await reload({ ...SKIP, speakPrefs: JSON.stringify({ on: true, rate: 1, lang: 'auto' }) });
@@ -397,16 +398,16 @@ test('voce', 'Leggi ad alta voce: voce del sistema, barra con pausa, frase dopo,
   r.pausa = await press('Pausa', undefined, false); await sleep(800);
   r.continua = await press('Continua', undefined, false); await sleep(800);
   r.fraseDopo = await press('Frase dopo', undefined, false); await sleep(800);
-  r.stop = await press(/Ferma|Chiudi la lettura|Stop/, '.speak-bar button', false); await sleep(800);
+  r.stop = await press('Chiudi', '.speak-bar button', false); await sleep(800);
   r.barraChiusa = !(await js(`return [...document.querySelectorAll('.speak-bar')].some(__vis);`));
-  if (!r.voceNelMenu || !r.barra) throw new Error('lettura non partita');
+  if (!r.voceNelMenu || !r.barra || !r.barraChiusa) throw new Error('lettura non partita o barra non chiusa');
 });
 test('scansione', 'Scansione: la fotocamera si apre; foto dalla galleria raddrizzata e messa in una nota', async (r) => {
   await reload({ ...SKIP, scanOn: '1' }); await home();
   await press('Nuova nota'); await sleep(600);
   r.nelMenu = await press('Scansiona fogli', undefined, false); await sleep(1200);
   // The real camera: the app asks for it and the camera opens; then Back.
-  if (await press('Scatta una foto', undefined, false)) { await sleep(3500); r.fotocamera = topActivity(); await back(); await sleep(1000); }
+  if (await press('Scatta una foto', undefined, false)) { await sleep(3500); r.fotocamera = topActivity(); r.fotocameraAperta = /camera/i.test(r.fotocamera) && !/photopicker|documentsui/i.test(r.fotocamera); await back(); await sleep(1000); }
   // A "photo": a white sheet with dark writing, tilted, on a dark desk.
   const made = await feedFile('.scan input[type=file]:not([capture])', `async () => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const g = c.getContext('2d');
     g.fillStyle = '#3a3229'; g.fillRect(0, 0, 1600, 1200); g.fillStyle = '#f4f1ea'; g.beginPath(); g.moveTo(330, 140); g.lineTo(1290, 210); g.lineTo(1230, 1090); g.lineTo(260, 1010); g.closePath(); g.fill();
@@ -419,23 +420,26 @@ test('scansione', 'Scansione: la fotocamera si apre; foto dalla galleria raddriz
   const t = Date.now(); r.fine = await press(/^Fine/, '.scan button', false); await sleep(6000); r.creaMs = Date.now() - t;
   r.nota = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt && /Scansione/.test(x.title || '')).sort((a, b) => b.updatedAt - a.updatedAt)[0]; res(n ? { titolo: n.title, blocchi: n.blocks.map((b) => b.type) } : null); }; }; });`);
   if (!r.nota) throw new Error('nota della scansione non creata');
+  if (!NO_ADB && !r.fotocameraAperta) throw new Error('«Scatta una foto» non apre la fotocamera: ' + r.fotocamera);
 });
 test('statistiche', 'Statistiche di studio nella pagina iniziale: compaiono, si nascondono con la X', async (r) => {
-  await reload({ ...SKIP, statsOn: null }); await home(); await sleep(800);
+  const d = (k) => new Date(Date.now() - k * 864e5).toLocaleDateString('sv-SE');
+  await reload({ ...SKIP, statsOn: null, studyLog: JSON.stringify({ [d(0)]: { cards: 12, right: 9, min: 25 }, [d(1)]: { cards: 8, right: 6, min: 15 }, [d(2)]: { cards: 5, right: 5, min: 10 } }) }); await home(); await sleep(1200);
   r.visibili = await js(`return [...document.querySelectorAll('.stats-box')].some(__vis);`);
   r.testo = await js(`return document.querySelector('.stats-box')?.innerText.slice(0, 200) || '';`);
   r.nascoste = await press('Nascondi le statistiche', undefined, false); await sleep(600);
   r.sparite = !(await js(`return [...document.querySelectorAll('.stats-box')].some(__vis);`));
-  await js(`localStorage.removeItem('statsOn'); return 1;`);
+  await js(`localStorage.removeItem('statsOn'); localStorage.removeItem('studyLog'); return 1;`);
+  if (!r.visibili || !r.sparite) throw new Error('statistiche non visibili o non nascoste');
 });
 test('calendario', 'Orario ed esami nel calendario: file .ics consegnato al foglio di condivisione', async (r) => {
-  await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
+  await reload({ ...SKIP, timetable: JSON.stringify([{ id: 'prova1', day: 2, start: '10:00', end: '11:00', subject: 'Biologia', room: 'A2' }]) }); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
   await press(/Orario/, undefined, false); await sleep(1200);
-  const cell = await js(`return __at(document.querySelector('.ttw-grid, .ttw-col, .ttw-day'));`);
-  if (cell) { await tap(cell.x, cell.y + 100); await sleep(800); await press(/^Salva|^Aggiungi|^Fatto/, undefined, false); await sleep(800); }
   r.esporta = await press('Esporta (.ics)', undefined, false); await sleep(3500);
   r.davanti = topActivity(); r.condivisione = /Chooser|Resolver|sharesheet|IntentForwarder/i.test(r.davanti);
   await back();
+  await js(`localStorage.removeItem('timetable'); return 1;`);
+  if (!NO_ADB && !r.condivisione) throw new Error('foglio di condivisione non aperto: ' + r.davanti);
 });
 test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimporta lo stesso file', async (r) => {
   await js(seedJS({ text: 40, words: 80, ink: 3, pages: 2, spp: 200 }), 120000);
@@ -449,7 +453,7 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note/Backup/').split('\n').slice(-3);
   const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
   r.noteprima = before;
-  r.reimporta = await feedFile('#file input[type=file]', `async () => { const x = await Capacitor.Plugins.Filesystem.readFile({ path: 'Note/Backup/${name}', directory: 'DOCUMENTS' }); const bin = atob(x.data); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new File([u], ${JSON.stringify(name)}, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
+  r.reimporta = await feedFile('#file input[type=file]', `async () => { const { uri } = await Capacitor.Plugins.Filesystem.getUri({ path: 'Note/Backup/${name}', directory: 'DOCUMENTS' }); const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], ${JSON.stringify(name)}, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
   for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
 });
@@ -460,11 +464,12 @@ test('versioni', 'Cronologia versioni: tre modifiche a 11 minuti di distanza (or
   for (const [i, w] of ['Versione uno.', ' Versione due.', ' Versione tre.'].entries()) { await type(w); await sleep(2500); await js(`window.__off += 11 * 60000; return 1;`); }
   await type(' Fine.'); await sleep(2500);
   await press('Altre azioni'); await sleep(600); await press('Cronologia versioni'); await sleep(1200);
-  r.versioni = await js(`return document.querySelectorAll('.panel li, .history li, .ver').length;`);
-  const restore = await js(`const b = [...document.querySelectorAll('button')].filter(__vis).filter((b) => /Ripristina/.test(b.textContent)); const x = b.pop(); if (!x) return null; return __at(x);`);
-  if (restore) { await tap(restore.x, restore.y); await sleep(800); await press(/^(Sì|Ripristina|OK)$/, undefined, false); await sleep(2000); }
+  r.versioni = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('versions').objectStore('versions').count(); t.onsuccess = () => res(t.result); }; });`);
+  // The second oldest: the note with only «Versione uno.» (the oldest is the empty new note).
+  const restore = await js(`const b = [...document.querySelectorAll('button')].filter(__vis).filter((b) => /^Ripristina$/.test(b.textContent.trim())); const x = b[b.length - 2] || b[0]; if (!x) return null; return __at(x);`);
+  if (restore) { await tap(restore.x, restore.y); await sleep(800); await press('OK', 'button', false); await sleep(2000); }
   r.testoDopo = await js(`return document.querySelector('.text-block, [contenteditable=true]')?.innerText.slice(0, 80) || '';`);
-  if (!restore) throw new Error('nessuna versione da ripristinare');
+  if (!restore || r.versioni < 3 || /Fine/.test(r.testoDopo)) throw new Error('versioni non salvate o non ripristinate');
 });
 test('pausa', 'Scrivere a mano dopo 25 s di pausa (fogli liberati): il tratto si vede e si salva subito', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
