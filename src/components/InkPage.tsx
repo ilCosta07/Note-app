@@ -797,9 +797,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const writeNear = (ex: Stroke[], text: string, place: 'after' | 'below', pageId = props.current.page.id) => {
     const pg = props.current.page;
     if (pg.id !== pageId || !ex.length) return false;
-    const bs = ex.map(strokeBox);
+    // strokeBox adds a margin for the pen's width: take it off, the result must match the drawn line itself.
+    const bs = ex.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
+    // Size from the tall strokes (digits, letters), not from all of them: "+", "=" and "-" are short and made the
+    // result much smaller than the numbers it answers. The ready-made digits are 1.4 x-heights tall.
     const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const xh = Math.max(5, hs[hs.length >> 1] * 0.62);
+    const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
+    const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length >> 1]) * 0.68);
     const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const x0 = Math.min(...bs.map((b) => b[0])), x1 = Math.max(...bs.map((b) => b[2])), y1 = Math.max(...bs.map((b) => b[3]));
     const pen = ex.find((s) => !s.shape) ?? ex[0];
@@ -829,11 +833,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const pg = props.current.page;
     const gone = new Set(rc.strokes);
     if (!rc.strokes.every((x) => pg.strokes.includes(x))) return;
-    const bs = rc.strokes.map(strokeBox);
     // The new text starts where the old one started, on the same line, at the same size, with the same pen.
+    // (Box without the pen-width margin; the ready-made digits are 1.4 x-heights tall.)
+    const bs = rc.strokes.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
     const x0 = Math.min(...bs.map((b) => b[0]));
     const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const xh = Math.max(5, hs[hs.length >> 1] * 0.62);
+    const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
+    const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length - 1]) / 1.4);
     const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const { pts: _p, shape: _s, group: _g, ...penProps } = rc.strokes[0];
     const r = writeParagraphs(rc.alt, x0, base, xh, 100000, { ...penProps, pressure: false }, fontWithSigns());

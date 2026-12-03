@@ -70,3 +70,8 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 - **Promemoria puntuali**: su Android 14 e successivi il permesso delle sveglie esatte parte negato, e le notifiche dei promemoria arrivavano in ritardo o non arrivavano. Ora l'app usa il permesso che Android concede all'installazione per i promemoria (`USE_EXACT_ALARM`).
 - **Scansione: «Scatta una foto» apre la fotocamera**. Prima, su Android 11 e successivi, si apriva la galleria perché l'app non «vedeva» l'app della fotocamera.
 - **Quiz a scelta multipla**: quando l'IA scrive la risposta giusta ma sbaglia il numero dell'opzione (capitava spesso con la prima), vale la risposta scritta.
+
+
+## Build successiva (3 dicembre)
+- **Risultati scritti a mano della grandezza giusta**: la grandezza ora segue le cifre che hai scritto (non più «+», «=» e il margine dello spessore della penna), quindi il risultato è alto come i tuoi numeri e sta sulla stessa riga. Prima poteva uscire molto più piccolo o un po' più grande.
+- Cambiando forma al risultato (1/3 ⇄ 0,3333) la grandezza resta uguale.
