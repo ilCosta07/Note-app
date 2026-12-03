@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ShareInPlugin.class);
         registerPlugin(WhisperPlugin.class);
         registerPlugin(KeepAlivePlugin.class);
+        registerPlugin(TtsPlugin.class);
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
     }

@@ -28,6 +28,8 @@ export interface PageItem {
   /** A word written in a hurry: what was read, the word probably meant, where it is, how it was found. */
   word?: { written: string; suggested: string; box: [number, number, number, number]; source: 'audio' | 'ia' };
   done?: boolean;
+  /** Reminder marks: when to be reminded (ms), with a notification (Impostazioni → Funzioni → Promemoria e avvisi). */
+  at?: number;
   /** Table on a handwritten page: rows of cells (the first row can be the header). */
   rows?: string[][];
   x: number; y: number; w: number; h: number; rot?: number;

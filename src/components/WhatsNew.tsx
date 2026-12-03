@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X } from 'lucide-react';
+import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload } from 'lucide-react';
 import { $t } from '../i18n';
 
 export const FEATURES_VERSION = '1.9.03';
@@ -17,8 +17,16 @@ const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: '
 const NEWS: Record<string, () => Item[]> = {
   // 1.9.03: the fixes from the tests on the tablet.
   '1.9.03': () => [
+    { icon: <Bell size={20} />, title: $t("Promemoria con notifica"), text: $t("Un segno sulla pagina può avere un’ora: “Stasera alle 20”, “Domani alle 9” o quando vuoi, e arriva la notifica anche ad app chiusa. Se vuoi, anche il ripasso del giorno, gli esami in arrivo e le lezioni. Da accendere in Impostazioni → Funzioni."), go: settings('funzioni') },
+    { icon: <GraduationCap size={20} />, title: $t("Piano verso l’esame"), text: $t("Nel mazzo con la data d’esame, “Piano verso l’esame” divide le carte nuove e le note da rileggere nei giorni che restano, con l’ultimo giorno per il ripasso generale.") },
+    { icon: <Volume2 size={20} />, title: $t("Leggi ad alta voce"), text: $t("Dal menu ⋮ della nota, con la voce del sistema e senza internet: anche il testo scritto a mano. Pausa, frase prima e dopo, velocità. Anche le risposte dell’IA e, nel ripasso, domanda e risposta delle carte.") },
+    { icon: <ScanLine size={20} />, title: $t("Scansiona fogli"), text: $t("Pulsante + → Scansiona fogli: fotografa un foglio o la lavagna, l’app trova i bordi, lo raddrizza e toglie le ombre. Più pagine di fila diventano una nota su cui scrivere.") },
+    { icon: <BarChart3 size={20} />, title: $t("Statistiche di studio"), text: $t("Nella pagina iniziale: giorni di studio di fila, carte ripassate con le giuste, minuti del Timer e le materie rimaste indietro. Si nascondono con la X.") },
+    { icon: <CalendarPlus size={20} />, title: $t("Orario ed esami nel calendario"), text: $t("Nell’orario delle lezioni, “Esporta nel calendario” prepara un file per Google Calendar, Outlook o il calendario del telefono, con le lezioni di ogni settimana e le date degli esami."), go: settings('orario') },
+    { icon: <HardDriveDownload size={20} />, title: $t("Backup grandi senza problemi"), text: $t("Esportare e importare tutte le note in un file .zip ora usa pochissima memoria anche con tante registrazioni e PDF.") },
     { icon: <Calculator size={20} />, title: $t("Calcoli più veloci e precisi"), text: $t("I calcoli con soli numeri si risolvono subito sul dispositivo. Riconosce il puntino della moltiplicazione, le potenze scritte in piccolo e le frazioni scritte una sopra l’altra (semplificate, con anche il numero). Niente più «circa»: se il risultato non è esatto resta una frazione, e un tocco la cambia in numero."), go: settings('funzioni') },
     { icon: <CalendarClock size={20} />, title: $t("Orario come un calendario"), text: $t("L’orario delle lezioni è una settimana da toccare: tocca un’ora libera per aggiungere una lezione, trascinala per spostarla, tira il bordo per allungarla. Ogni materia ha il suo colore."), go: settings('orario') },
+    { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
     { icon: <PenLine size={20} />, title: $t("Zoom, laser e colori"), text: $t("Lo zoom diventa nitido anche mentre tieni le dita sullo schermo e, senza scorrimento libero, la pagina resta centrata da subito. Il laser può essere solo un puntino o avere una scia lunga quanto vuoi. I colori delle penne sono in gruppi chiari: soliti, recenti, tavolozza o ruota.") },
     { icon: <Sparkles size={20} />, title: $t("Avviso quando l’IA è pronta"), text: $t("Quando un modello finisce di scaricarsi ed è stato controllato, un avviso nell’app ti dice che è pronto e ti mostra in breve come usarlo."), go: settings('ia') },
     { icon: <BookOpen size={20} />, title: $t("Nota di benvenuto"), text: $t("Alla prima apertura c’è una nota di benvenuto con quattro pagine scritte a mano da provare (forme e calcoli prima e dopo, flashcard, nastro, registrazione) e una guida che spiega passo per passo le funzioni principali e in breve tutte le altre.") },

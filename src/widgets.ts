@@ -20,7 +20,7 @@ export async function pushWidgets() {
   // Open reminders ("da fare" marks on the pages), newest notes first.
   const todo: { id: string; t: string }[] = [];
   for (const n of [...all].sort((a, b) => b.updatedAt - a.updatedAt)) {
-    for (const m of n.marks) todo.push({ id: n.id, t: `☐ ${m || $t("Da fare")} · ${n.title || $t("Senza titolo")}` });
+    for (const m of n.marks) todo.push({ id: n.id, t: `${m || $t("Da fare")} · ${n.title || $t("Senza titolo")}` });
     if (todo.length >= 5) break;
   }
   // Cards due today, from every deck.
