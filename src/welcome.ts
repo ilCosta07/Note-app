@@ -134,6 +134,7 @@ interface Chapter {
   /** Something already on the page inside the "Prova qui" box (x, y = top left of the box, w = its width). */
   ready?: (x: number, y: number, w: number, h: number) => { strokes?: Stroke[]; items?: PageItem[] };
   /** No picture: a table instead (the gestures). */ table?: string[][];
+  /** No picture: a drawing made with the pen instead (x, y = top left, w × h). */ art?: (x: number, y: number, w: number, h: number) => { strokes: Stroke[]; items: PageItem[] };
 }
 
 const CHAPTERS: Chapter[] = [
@@ -150,12 +151,12 @@ const CHAPTERS: Chapter[] = [
   { part: 0, shot: 'gomma', title: $t("Gomma e gesti con la penna"),
     text: $t("La gomma cancella solo dove passi; toccala di nuovo per cancellare il tratto intero. Ancora più veloce: scarabocchia a zig-zag sopra una parola e sparisce. Un tocco con due dita annulla, con tre ripete."),
     hl: [$t("gomma"), $t("scarabocchia a zig-zag"), $t("due dita annulla")], prova: $t("Cancella questo «Ciao» con lo zig-zag, poi riportalo con due dita."),
-    ready: (x, y) => ({ strokes: write('Ciao', x + 40, y + 70, 54, INK, 3).strokes }),
+    ready: (x, y, w, h) => ({ strokes: write('Ciao', x + 30, y + Math.max(4, h * 0.12), Math.min(54, h * 0.55), INK, 3).strokes }),
     where: $t("Dove: barra della nota · Si spegne: gesti con la penna in Impostazioni → Scrivere a mano; gesti con le dita in Impostazioni → Scrivere a mano → Gesti con le dita") },
   { part: 0, shot: 'lazo', title: $t("Il lazo"),
     text: $t("Disegna un giro attorno a ciò che vuoi prendere. Poi spostalo, copialo o cambiagli colore. Dal gruppo Scrittura puoi allineare le righe storte o riscriverle in bella con il tuo carattere."),
     hl: [$t("spostalo, copialo o cambiagli colore"), $t("allineare"), $t("riscriverle in bella")], prova: $t("Cerchia questo «Ciao» con il lazo e spostalo."),
-    ready: (x, y) => ({ strokes: write('Ciao', x + 40, y + 70, 54, '#6b4fa0', 3).strokes }),
+    ready: (x, y, w, h) => ({ strokes: write('Ciao', x + 30, y + Math.max(4, h * 0.12), Math.min(54, h * 0.55), '#6b4fa0', 3).strokes }),
     where: $t("Dove: lazo nella barra della nota · Si regola: «Il mio carattere» in Impostazioni → Funzioni. Dopo ogni riscrittura c’è «Torna com’era».") },
   { part: 0, shot: 'forme', title: $t("Forme e frecce"),
     text: $t("Disegna una forma e tieni ferma la penna un attimo: diventa precisa. Un cerchio tremolante diventa un cerchio, una linea con la punta una freccia, una fila di trattini una linea tratteggiata. Per misurare ci sono righello, squadra e goniometro."),
@@ -197,7 +198,16 @@ const CHAPTERS: Chapter[] = [
     text: $t("Tocca il microfono e scrivi come sempre: ogni tratto ricorda il suo momento. Tocca «Segna» per i punti importanti. Riascoltando, tocca una parola e senti cosa si diceva mentre la scrivevi."),
     hl: [$t("microfono"), $t("«Segna»"), $t("tocca una parola")], prova: $t("Registra cinque secondi mentre scrivi il tuo nome, poi toccalo."),
     where: $t("Dove: microfono nella barra della nota · Si regola: qualità e voce più chiara in Impostazioni → Funzioni → Registrazioni") },
-  { part: 2, shot: 'trascrizione', title: $t("Trascrizione e riassunto"),
+  { part: 2, title: $t("Trascrizione e riassunto"),
+    art: (x, y, w, h) => {
+      // The sound of the lesson → the text, written by the app.
+      const ww = w * (w > 500 ? 0.38 : 0.26), cy = y + h / 2;
+      const wav: P[] = Array.from({ length: 70 }, (_, i) => [x + 10 + (i * ww) / 70, cy + Math.sin(i * 1.3) * (4 + 34 * Math.abs(Math.sin(i * 0.09) * Math.cos(i * 0.27)))]);
+      const tx = x + ww + (w > 500 ? 110 : 76), tw = w - (tx - x);
+      return { strokes: [stroke(wav, '#9b3b33', 2, 'pen', false), ...arrow([x + ww + 14, cy], [tx - 14, cy], -14, '#a86f12')],
+        items: [item({ type: 'sticky', x: tx, y: y + 10, w: tw, h: h - 20, color: '#fdf6f4', fs: w > 500 ? 15 : 11.5, tc: INK,
+          text: $t("«La mitosi è la divisione della cellula in due cellule figlie uguali…»\n\nRiassunto: mitosi = due cellule uguali; meiosi = gameti.") })] };
+    },
     text: $t("La registrazione diventa testo, anche dal vivo mentre registri. Poi un tocco fa il riassunto della lezione. Tutto sul dispositivo: il modello si scarica una volta sola."),
     hl: [$t("testo"), $t("dal vivo"), $t("riassunto")], prova: $t("Leggi ad alta voce questa frase mentre registri e guarda il testo comparire."),
     where: $t("Dove: lettore della registrazione · Si scarica e si spegne: Impostazioni → Funzioni → Trascrizione") },
@@ -213,8 +223,8 @@ const CHAPTERS: Chapter[] = [
   { part: 2, shot: 'flashcard', title: $t("Flashcard, nastro e ripasso"),
     text: $t("Cerchia una parte degli appunti e tocca «Fai una flashcard». Il nastro copre una risposta sulla pagina: toccalo per scoprirla. «Ripassa» ti mostra le carte poco prima che tu le dimentichi; con la data dell’esame i ripassi si concentrano prima di quel giorno."),
     hl: [$t("«Fai una flashcard»"), $t("nastro"), $t("data dell’esame")], prova: $t("Tocca il nastro arancione per vedere il risultato."),
-    ready: (x, y) => { const t = write('6 × 8 = ', x + 40, y + 64, 46, INK, 3); const a = write('48', x + 40 + t.w, y + 64, 46, INK, 3);
-      return { strokes: [...t.strokes, ...a.strokes, stroke([[x + 28 + t.w, y + 89], [x + 56 + t.w + a.w, y + 89]], '#f6b26b', 48, 'tape', false)] }; },
+    ready: (x, y, w, h) => { const z = Math.min(46, h * 0.5), yy = y + Math.max(4, h * 0.12); const t = write('6 × 8 = ', x + 30, yy, z, INK, 3); const a = write('48', x + 30 + t.w, yy, z, INK, 3);
+      return { strokes: [...t.strokes, ...a.strokes, stroke([[x + 18 + t.w, yy + z * 0.55], [x + 46 + t.w + a.w, yy + z * 0.55]], '#f6b26b', z * 1.05, 'tape', false)] }; },
     where: $t("Dove: pulsante + → Flashcard; il nastro nel portapenne · Si spegne: Impostazioni → Funzioni → Studio") },
   { part: 2, shot: 'quiz', title: $t("Quiz su misura"),
     text: $t("Dalle tue carte, subito, oppure con l’IA da una nota intera. Scegli quante domande, il formato, la difficoltà e su cosa concentrarti. Le domande sbagliate tornano nel ripasso."),
@@ -261,22 +271,22 @@ const MAPS: { shot: string; title: string; text: string; legend: [string, number
 ];
 
 // ---- the pictures (made by scripts/guida-shots.cjs; a missing one simply leaves its place to the text) ----
-interface Shot { w: number; h: number; mark?: [number, number, number, number]; pins?: [number, number][] }
+interface Shot { w: number; h: number; mark?: [number, number, number, number]; pins?: ([number, number] | null)[] }
 type Device = 'tablet' | 'phone';
-const SHOT_URLS = import.meta.glob('./assets/guida/*/*.webp', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
+const SHOT_URLS = import.meta.glob('./assets/guida/*/*.jpg', { query: '?url', import: 'default', eager: true }) as Record<string, string>;
 const SHOT_INFO = import.meta.glob('./assets/guida/shots.json', { import: 'default', eager: true }) as Record<string, Record<Device, Record<string, Shot>>>;
 function shotOf(dev: Device, id?: string): { url: string; info: Shot } | null {
   if (!id) return null;
   const info = Object.values(SHOT_INFO)[0] ?? ({} as Record<Device, Record<string, Shot>>);
   for (const d of dev === 'phone' ? (['phone', 'tablet'] as Device[]) : (['tablet'] as Device[])) {
-    const url = SHOT_URLS[`./assets/guida/${d}/${id}.webp`], i = info[d]?.[id];
+    const url = SHOT_URLS[`./assets/guida/${d}/${id}.jpg`], i = info[d]?.[id];
     if (url && i) return { url, info: i };
   }
   return null;
 }
 /** Stores the picture in the app's files, so the note keeps it like any image the user puts on a page. */
 async function storeShot(url: string): Promise<string | null> {
-  try { const { addFile } = await import('./files'); const b = await (await fetch(url)).blob(); return await addFile(b, 'image/webp'); } catch { return null; }
+  try { const { addFile } = await import('./files'); const b = await (await fetch(url)).blob(); return await addFile(b, 'image/jpeg'); } catch { return null; }
 }
 
 // ---- page layout ----
@@ -347,8 +357,13 @@ function chapterPage(c: Chapter, n: number, first: boolean, L: Layout, shot: { s
     const th = c.table.length * (L.text * 1.9);
     items.push(item({ type: 'table', x, y, w, h: th, rows: c.table })); y += th + 20;
   } else {
-    const pic = picture(shot.s, shot.file, x, y, w, Math.max(0, Math.min(L.shotH, free)));
-    strokes.push(...pic.strokes); items.push(...pic.items); if (pic.h) y += pic.h + 18;
+    if (c.art) {
+      const ah = Math.min(L.dev === 'tablet' ? 220 : 150, Math.max(0, free)), r = c.art(x, y, w, ah);
+      strokes.push(...r.strokes); items.push(...r.items); y += ah + 18;
+    } else {
+      const pic = picture(shot.s, shot.file, x, y, w, Math.max(0, Math.min(L.shotH, free)));
+      strokes.push(...pic.strokes); items.push(...pic.items); if (pic.h) y += pic.h + 18;
+    }
     body.y = y; items.push(body); y += body.h + 16;
   }
   const box = provaBox(c, L, y, Math.max(minBox * 0.7, footY - 24 - y), P.ink);
@@ -373,7 +388,7 @@ function mapPage(m: (typeof MAPS)[number], L: Layout, shot: { s: ReturnType<type
     strokes.push(...write(String(n), cx - d.w / 2 + r * 0.05, cy - r * 0.58, r * 1.15, '#ffffff', L.dev === 'tablet' ? 2.6 : 2).strokes);
   };
   const r = L.dev === 'tablet' ? 15 : 11;
-  pins.forEach(([px, py], i) => { if (i < m.legend.length && pic.k) pin(i + 1, pic.x + px * pic.k, pic.y + py * pic.k, r); });
+  pins.forEach((pt, i) => { if (pt && i < m.legend.length && pic.k) pin(i + 1, pic.x + pt[0] * pic.k, pic.y + pt[1] * pic.k, r); });
   y += (pic.h || 0) + 22;
   m.legend.forEach(([label, ch], i) => {
     const cy = y + i * rowH;
@@ -404,6 +419,9 @@ function coverPage(L: Layout, noteId: string, partPage: (p: number) => string, p
     text: $t("La penna, il dito o il mouse: funziona con tutti e tre. Su ogni pagina c’è un riquadro «Prova qui».") });
   items.push(note);
   strokes.push(...doodle.bulb(x, y + 6, L.dev === 'tablet' ? 70 : 46));
+  // A notebook drawn with the pen at the top right: it is also what the guide's card shows in the list.
+  const bd = L.dev === 'tablet' ? 150 : 84;
+  strokes.push(...doodle.book(L.W - L.m - bd, L.m + 6, bd, SAGE), ...doodle.star(L.W - L.m - bd * 0.35, L.m - 4, bd * 0.3));
   return { id: uid(), strokes, items, paper: tinted('#fffdf7'), title: $t("Iniziamo!") };
 }
 
