@@ -67,7 +67,7 @@ async function connect() {
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     else if (d.method === 'Runtime.exceptionThrown') events.push('ECCEZIONE ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
     else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
-    else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') events.push('console.error ' + d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
+    else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') events.push('console.error ' + d.params.args.map((a) => a.value ?? (a.preview?.properties ? JSON.stringify(Object.fromEntries(a.preview.properties.map((p) => [p.name, p.value]))) : a.description) ?? '').join(' ').slice(0, 400));
   };
   ws.onclose = () => { for (const p of pending.values()) p.rej(new Error('collegamento chiuso (crash?)')); pending.clear(); };
   await send('Runtime.enable'); await send('Page.enable');
@@ -457,13 +457,13 @@ test('calendario', 'Orario ed esami nel calendario: file .ics consegnato al fogl
 test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimporta lo stesso file', async (r) => {
   await js(seedJS({ text: 40, words: 80, ink: 3, pages: 2, spp: 200 }), 120000);
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800);
-  const t = Date.now(); await js(`const c = document.getElementById('file'); c?.scrollIntoView({ block: 'center' }); return 1;`);
-  r.esporta = await press('Esporta', '#file button, button', false);
+  const t = Date.now(); await js(`const c = document.getElementById('set-file'); c?.scrollIntoView({ block: 'center' }); return 1;`);
+  r.esporta = await press('Esporta', '#set-file button, button', false);
   // When the file is saved the share sheet opens over the app (the page is paused under it): close it with Back, then read the message.
   for (let i = 0; i < 90; i++) {
     await sleep(1000);
     if (!NO_ADB && !topActivity().includes(PKG)) { r.condivisione = true; r.esportaMs = Date.now() - t; adb('shell', 'input', 'keyevent', 'BACK'); await sleep(1500); continue; }
-    const m = await js(`return document.getElementById('file')?.innerText || '';`, 15000).catch(() => '');
+    const m = await js(`return document.getElementById('set-file')?.innerText || '';`, 15000).catch(() => '');
     if (/Backup salvato|Errore/.test(m)) { r.messaggio = m.match(/(Backup salvato|Errore)[^\n]*/)?.[0]; break; }
   }
   r.esportaMs ??= Date.now() - t; r.memMB = memInfo();
@@ -473,9 +473,9 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
   r.noteprima = before;
   // If Back also left the settings page, go back to «I tuoi dati».
-  if (!(await js(`return !!document.querySelector('#file input[type=file]');`))) { r.riapertoDati = true; await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800); }
-  r.reimporta = await feedFile('#file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
-  for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
+  if (!(await js(`return !!document.querySelector('#set-file input[type=file]');`))) { r.riapertoDati = true; await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800); }
+  r.reimporta = await feedFile('#set-file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
+  for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('set-file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
 });
 test('versioni', 'Cronologia versioni: tre modifiche a 11 minuti di distanza (orologio spostato), ripristino della più vecchia', async (r) => {
