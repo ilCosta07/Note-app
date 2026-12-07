@@ -445,7 +445,7 @@ test('grafici', 'Grafici di funzioni scritte a mano: lettura, punti della curva,
     try { await writeCalc(testo, b.x + 60, b.y + 240, 26); } catch (e) { c.errore = e.message; r.casi.push(c); continue; }
     const t0 = Date.now();
     let opened = false;
-    for (let k = 0; k < 30 && !opened; k++) { await sleep(500); opened = await press(/^Passo per passo$/, '.math-spot.two button', false); }
+    for (let k = 0; k < 30 && !opened; k++) { await sleep(500); opened = await press(/^Un passaggio alla volta/, '.math-spot.two button', false); }
     c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null;
     if (!opened) { c.errore = 'nessun pulsante Passo per passo'; await shot('graf-' + r.casi.length); r.casi.push(c); continue; }
     let img = false;

@@ -86,9 +86,14 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   if (lay) {
     const rawParts = (await Promise.all(lay.map(async (p) => {
       if (p.k === 'dot') return '*';
-      if (p.k === 'sym') return p.t;
+      if (p.k === 'sym') return p.t === '∫' ? '∫ ' : p.t;
       if (p.k === 'root') return p.s.length ? `sqrt(${await readPart(p.s, lang)})` : '√';
-      if (p.k === 'frac') return `(${await readPart(p.num, lang)})/(${await readPart(p.den, lang)})`;
+      if (p.k === 'frac') {
+        const [n, d] = [await readPart(p.num, lang), await readPart(p.den, lang)];
+        // d/dx written as a fraction (the d often read as a 0 or a ∂).
+        if (/^[d∂0o]$/i.test(n) && /^[d∂0o][a-z]$/i.test(d)) return `d/d${d.slice(1)} `;
+        return `(${n})/(${d})`;
+      }
       if (p.k === 'sup') { const e = await readPart(p.s, lang); return /^[-−]?[\w.,()]+$/.test(e) ? `^(${e})` : e; }
       return readPart(p.s, lang);
     })));
@@ -193,12 +198,21 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     parts.push({ x: q[0], p: { k: 'root', s: under } });
   }
   const rest = ink.filter((s) => !used.has(s));
-  const special = new Map<Stroke, 'dot' | 'sup' | '(' | ')'>();
+  const special = new Map<Stroke, 'dot' | 'sup' | '(' | ')' | '∫'>();
   // Brackets by their shape: one tall, narrow curve, its ends on one side and its middle on the other. Google's
   // reader alone takes "(" for a 1 or a l (so "(2+3)" became "12+3)" and the calculation was wrong or missing).
+  // The integral sign: a tall S, from the top on the right to the bottom on the left, its middle in the middle.
   for (const s of rest) {
     const q = B(s), w = q[2] - q[0], h = q[3] - q[1];
-    if (h < ch * 1.05 || w > h * 0.45 || w < h * 0.06 || s.pts.length < 15) continue;
+    if (h < ch * 1.3 || w > h * 0.5 || w < h * 0.1 || s.pts.length < 8) continue;
+    const P: [number, number][] = []; for (let i = 0; i < s.pts.length; i += 3) P.push([s.pts[i], s.pts[i + 1]]);
+    const [a, z] = [P[0], P[P.length - 1]], rel = (x: number) => (x - q[0]) / w;
+    const m = P.reduce((b, p) => (Math.abs(p[1] - (q[1] + q[3]) / 2) < Math.abs(b[1] - (q[1] + q[3]) / 2) ? p : b), P[0]);
+    if (a[1] <= q[1] + h * 0.25 && rel(a[0]) >= 0.5 && z[1] >= q[3] - h * 0.25 && rel(z[0]) <= 0.5 && rel(m[0]) > 0.25 && rel(m[0]) < 0.75) special.set(s, '∫');
+  }
+  for (const s of rest) {
+    const q = B(s), w = q[2] - q[0], h = q[3] - q[1];
+    if (special.has(s) || h < ch * 1.05 || w > h * 0.45 || w < h * 0.06 || s.pts.length < 15) continue;
     const P: [number, number][] = []; for (let i = 0; i < s.pts.length; i += 3) P.push([s.pts[i], s.pts[i + 1]]);
     const [a, z] = [P[0], P[P.length - 1]];
     if (Math.min(a[1], z[1]) > q[1] + h * 0.2 || Math.max(a[1], z[1]) < q[3] - h * 0.2) continue; // top to bottom
@@ -255,7 +269,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     if (fracX.some((fx) => fx > lastX && fx <= B(s)[0])) cur = null;
     lastX = B(s)[0];
     if (k === 'dot') { parts.push({ x: B(s)[0], p: { k: 'dot' } }); cur = null; continue; }
-    if (k === '(' || k === ')') { parts.push({ x: B(s)[0], p: { k: 'sym', t: k } }); cur = null; continue; }
+    if (k === '(' || k === ')' || k === '∫') { parts.push({ x: B(s)[0], p: { k: 'sym', t: k } }); cur = null; continue; }
     if (cur && cur.k === k) { cur.s.push(s); continue; }
     cur = { k, s: [s] };
     parts.push({ x: B(s)[0], p: cur });
@@ -294,8 +308,9 @@ export function validMath(t: string): boolean {
   for (const ch of t) { if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth < 0) return false; } }
   if (depth !== 0) return false;
   if (/[+*/^.]\s*[+*/^=.)]|[=(]\s*[+*/^)]|^\s*[*/^=]|[+\-*/^=(]\s*$/.test(t)) return false;
-  if (/[^0-9a-z+\-*/^=<>().,;\s!|\[\]]/i.test(t)) return false;
-  const letters = t.replace(/sqrt|pi|sin|cos|tan|log|ln|oo/g, '').replace(/[^a-z]/gi, '');
+  if (/[^0-9a-z+\-*/^=<>().,;\s!|\[\]∫→]/i.test(t)) return false;
+  // Derivatives, integrals and limits: d/dx, ∫ … dx, lim x→0 are signs, not unknowns.
+  const letters = t.replace(/d\/d[a-z]|\bd[a-z]\s*$|lim\s*[a-z]|sqrt|pi|sin|cos|tan|log|ln|exp|oo/g, '').replace(/[^a-z]/gi, '');
   return letters.length <= 3;
 }
 
