@@ -537,6 +537,32 @@ test('calcoli3', 'Calcoli piccoli e disordinati: integrali, primitive, f′, Tay
     log(testo, xh, '→', risultato || '(niente)');
   }
 });
+test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due trattini, curve; e scritte che restano scritte', async (r) => {
+  await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);
+  const b = await pageBox(); const X = b.x + 60, Y = b.y + 160;
+  const seg = (a, c, n = 8) => Array.from({ length: n + 1 }, (_, i) => [a[0] + ((c[0] - a[0]) * i) / n + (i % 2 ? 0.6 : -0.4), a[1] + ((c[1] - a[1]) * i) / n + (i % 3 ? 0.5 : -0.5)]);
+  const casi = [
+    ['un tratto, dritta', true, [[...seg([X, Y], [X + 180, Y + 4]), ...seg([X + 180, Y + 4], [X + 164, Y - 9], 3).slice(1), ...seg([X + 164, Y - 9], [X + 180, Y + 4], 3).slice(1), ...seg([X + 180, Y + 4], [X + 163, Y + 16], 3).slice(1)]]],
+    ['linea + V', true, [seg([X, Y + 70], [X + 160, Y + 60]), [...seg([X + 146, Y + 49], [X + 161, Y + 60], 3), ...seg([X + 161, Y + 60], [X + 147, Y + 74], 3).slice(1)]]],
+    ['linea + due trattini', true, [seg([X, Y + 140], [X + 150, Y + 160]), seg([X + 136, Y + 143], [X + 151, Y + 160], 3), seg([X + 151, Y + 160], [X + 132, Y + 165], 3)]],
+    ['curva in un tratto', true, [[...Array.from({ length: 16 }, (_, i) => [X + i * 12, Y + 230 - Math.sin((i / 15) * Math.PI) * 40]), ...seg([X + 180, Y + 230], [X + 168, Y + 214], 3).slice(1), ...seg([X + 168, Y + 214], [X + 180, Y + 230], 3).slice(1), ...seg([X + 180, Y + 230], [X + 162, Y + 236], 3).slice(1)]]],
+    ['piccola (2 cm)', true, [[...seg([X + 260, Y], [X + 330, Y]), ...seg([X + 330, Y], [X + 322, Y - 7], 2).slice(1), ...seg([X + 322, Y - 7], [X + 330, Y], 2).slice(1), ...seg([X + 330, Y], [X + 322, Y + 7], 2).slice(1)]]],
+    ['L (non freccia)', false, [[...seg([X + 260, Y + 60], [X + 260, Y + 130]), ...seg([X + 260, Y + 130], [X + 320, Y + 130]).slice(1)]]],
+    ['sottolineatura (non freccia)', false, [seg([X + 260, Y + 180], [X + 400, Y + 182])]],
+  ];
+  const count = `const q = indexedDB.open('note-app'); const notes = await new Promise((res) => { q.onsuccess = () => { const g = q.result.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => { q.result.close(); res(g.result); }; }; }); const n = notes.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n && n.blocks.find((x) => x.type === 'ink'); const all = ink ? ink.pages.flatMap((p) => p.strokes) : []; return { tratti: all.length, frecce: all.filter((s) => s.shape && s.shape.arrow).length };`;
+  r.casi = [];
+  for (const [nome, freccia, tratti] of casi) {
+    const prima = await js(count).catch(() => null);
+    for (const t of tratti) { await line(t); await sleep(250); }
+    await sleep(2500);
+    const dopo = await js(count).catch(() => null);
+    const diventata = !!(prima && dopo && dopo.frecce > prima.frecce);
+    r.casi.push({ nome, atteso: freccia ? 'freccia' : 'scrittura', esito: diventata === freccia ? 'OK' : 'SBAGLIATO', prima, dopo });
+    log('freccia', nome, diventata === freccia ? 'OK' : 'SBAGLIATO');
+  }
+  await shot('frecce');
+});
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
   if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
