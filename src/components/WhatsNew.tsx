@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.03';
+export const FEATURES_VERSION = '1.9.04';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,6 +15,14 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.04: the fixes from the tests on the tablet (second round).
+  '1.9.04': () => [
+    { icon: <Search size={20} />, title: $t("Zoom e scorrimento libero nella barra"), text: $t("Lo zoom è di nuovo nella barra strumenti: − e + lo cambiano un passo alla volta, la percentuale apre tutte le opzioni con la spiegazione dei gesti. Accanto c’è il pulsante con le quattro frecce per lo scorrimento libero. Sul PC: Ctrl e rotella del mouse, Ctrl + e Ctrl −.") },
+    { icon: <Settings size={20} />, title: $t("Barra strumenti più chiara"), text: $t("Sotto ogni icona c’è il suo nome (si toglie in Impostazioni → Barra strumenti). Sul telefono «Altro» resta sempre in vista anche quando gli strumenti sono tanti."), go: settings('toolbar') },
+    { icon: <Search size={20} />, title: $t("Cerca nella nota più precisa"), text: $t("Il riquadro giallo segna solo la parola trovata, sottile, e resta al suo posto anche se cambi lo zoom.") },
+    { icon: <Calculator size={20} />, title: $t("Piano cartesiano"), text: $t("Le figure per scegliere i quadranti sono pulite, con frecce sottili; nei grafici piccoli le frecce e i numeri sono in proporzione.") },
+    ...NEWS['1.9.03'](),
+  ],
   // 1.9.03: the fixes from the tests on the tablet.
   '1.9.03': () => [
     { icon: <Bell size={20} />, title: $t("Promemoria con notifica"), text: $t("Un segno sulla pagina può avere un’ora: “Stasera alle 20”, “Domani alle 9” o quando vuoi, e arriva la notifica anche ad app chiusa. Se vuoi, anche il ripasso del giorno, gli esami in arrivo e le lezioni. Da accendere in Impostazioni → Funzioni."), go: settings('funzioni') },
@@ -31,7 +39,6 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Sparkles size={20} />, title: $t("Avviso quando l’IA è pronta"), text: $t("Quando un modello finisce di scaricarsi ed è stato controllato, un avviso nell’app ti dice che è pronto e ti mostra in breve come usarlo."), go: settings('ia') },
     { icon: <BookOpen size={20} />, title: $t("Nota di benvenuto"), text: $t("Alla prima apertura c’è una nota di benvenuto con quattro pagine scritte a mano da provare (forme e calcoli prima e dopo, flashcard, nastro, registrazione) e una guida che spiega passo per passo le funzioni principali e in breve tutte le altre.") },
     { icon: <ShieldCheck size={20} />, title: $t("Più stabile e più veloce"), text: $t("Tanti blocchi di codice in una nota non bloccano più l’app; la gomma è molto più veloce sulle pagine piene; le registrazioni lunghe salvano la copia di sicurezza senza riscrivere tutto ogni volta; l’IA si prepara mentre apri il pannello, così risponde prima. Interfaccia più calma: meno pulsanti in vista, niente testo tagliato in tabelle e checklist.") },
-    { icon: <PenLine size={20} />, title: $t("Penne più grandi"), text: $t("Gli strumenti del portapenne sono più grandi e simmetrici: si riconoscono meglio a colpo d’occhio.") },
     { icon: <MessageCircleQuestion size={20} />, title: $t("IA più rapida, anche offline"), text: $t("Gemma chiude la risposta appena ha finito (prima a volte restava in attesa a lungo) e si ferma da sola se non scrive più niente. Dopo il download, scrittura a mano, Gemma e trascrizione funzionano anche senza internet. Nel testo c’è il pulsante «Titolo»."), go: settings('ia') },
     { icon: <ClipboardCheck size={20} />, title: $t("Tutorial più semplice"), text: $t("Primo avvio e tutorial funzionano sempre allo stesso modo: scegli e poi tocca Avanti. I pulsanti restano dentro la scheda e il portapenne parte girato nel verso giusto. Nella schermata iniziale il menu ⋮ e le Impostazioni hanno cambiato posto.") },
     ...NEWS['1.9.02'](),

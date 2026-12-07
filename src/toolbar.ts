@@ -14,6 +14,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'undo', label: $t("Annulla"), short: $t("Annulla"), group: '' },
     { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
     { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },
+    { id: 'freescroll', label: $t("Scorrimento libero"), short: $t("Sposta libero"), group: '' },
   ] },
   { name: $t("Strumenti"), tools: [
     { id: 'eraser', label: $t("Gomma"), short: $t("Gomma"), group: '' },
@@ -57,16 +58,20 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 /** A short bar to start with; everything else is one tap away in "Altro". */
 // 1.9.02: eight tools to start with (plus "Seleziona testo", which shows only in notes with a PDF); al volo, zoom, pages,
 // calculator, link and the tool search wait in "Altro", already divided in groups.
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
+// 1.9.04: the zoom (with − and +) and free scrolling are back in view: in "Altro" nobody found them.
+export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'freescroll', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
 /** The bars that were the default before 1.9.02: a saved bar equal to one of these was never customised. */
 const OLD_DEFAULTS = [
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search'],
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'],
 ];
 
-interface BarPrefs { items: string[]; pos: BarPos }
+interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean }
 function load(): BarPrefs {
   let items = DEFAULT_BAR, pos: BarPos = 'top';
+  // Names under the icons: on by default where there is room (tablet, PC), off on a phone.
+  let labels = typeof innerWidth === 'number' ? innerWidth >= 700 : true;
+  try { const l = localStorage.getItem('toolbarLabels'); if (l) labels = l === '1'; } catch { /* ignore */ }
   try {
     const b = JSON.parse(localStorage.getItem('toolbarItems') || 'null');
     if (Array.isArray(b)) {
@@ -99,10 +104,18 @@ function load(): BarPrefs {
         }
         localStorage.setItem('bar1902', '1');
       }
+      // 1.9.04: zoom and free scrolling join every saved bar, after Annulla / Ripeti (they can be taken off).
+      if (!localStorage.getItem('bar1904')) {
+        const add = ['zoom', 'freescroll'].filter((x) => !items.includes(x));
+        const i = items.indexOf('redo') >= 0 ? items.indexOf('redo') + 1 : items.indexOf('undo') >= 0 ? items.indexOf('undo') + 1 : Math.min(1, items.length);
+        items = [...items.slice(0, i), ...add, ...items.slice(i)];
+        localStorage.setItem('bar1904', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
     }
     pos = (localStorage.getItem('toolbarPos') as BarPos) || 'top';
   } catch { /* ignore */ }
-  return { items, pos };
+  return { items, pos, labels };
 }
 let prefs = load();
 const subs = new Set<() => void>();
@@ -112,6 +125,7 @@ export function setBar(p: Partial<BarPrefs>) {
   try {
     localStorage.setItem('toolbarItems', JSON.stringify(prefs.items));
     localStorage.setItem('toolbarPos', prefs.pos);
+    localStorage.setItem('toolbarLabels', prefs.labels ? '1' : '0');
   } catch { /* ignore */ }
   subs.forEach((f) => f());
 }

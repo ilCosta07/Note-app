@@ -1,0 +1,23 @@
+# 1.9.04 — zoom, ricerca, scorrimento libero, barra più chiara, logo dei grafici
+
+Dalla prova sul tablet del 7 dicembre 2026 (punti 1, 6, 7, 8, 11 della segnalazione).
+
+| Punto | Cosa è cambiato | Dove |
+|---|---|---|
+| 1 Zoom nei tre puntini | Lo zoom torna nella barra: «− percentuale +». La percentuale apre il pannello, riordinato: − numero +, 100% / Adatta alla larghezza / Pagina intera, interruttori «Blocca lo zoom» e «Scorrimento libero», pagine visibili, preferiti, «Come si usa». Sul PC Ctrl + rotella (dal puntatore), Ctrl +, Ctrl −, Ctrl 0. | `InkToolbar.tsx` (ZoomPanel, barra), `Editor.tsx` (Ctrl+rotella), `toolbar.ts` |
+| 6 Riquadro di «Cerca» | La riga letta viene divisa in parole ai vuoti più larghi tra i tratti: il riquadro sta solo attorno alla parola (o alle lettere) trovata, alto quanto quei tratti, con bordo di 1 px. Anche nei PDF solo le lettere trovate. Il riquadro è in percentuale del foglio: resta sulla parola anche cambiando lo zoom. | `FindBar.tsx` (`wordBox`), `styles.css` (`.find-mark.ink`) |
+| 7 Scorrimento libero | Nuovo pulsante «Scorrimento libero» (quattro frecce) nella barra, anche nel pannello dello zoom; resta in Impostazioni → Gesti. | `InkToolbar.tsx`, `toolbar.ts`, `ToolbarSettings.tsx` |
+| 8 Comandi poco intuitivi | Nome sotto ogni icona della barra (interruttore «Nomi sotto le icone», acceso su tablet e PC, spento sul telefono). Sul telefono gli strumenti scorrono di lato e «Altro» / «Nascondi» restano sempre visibili. Il pulsante penna/dito dice «Dito scrive» o «Dito scorre». Gesti spiegati in Impostazioni. Nuovo passo del tutorial. | `InkToolbar.tsx`, `styles.css`, `SettingsView.tsx`, `Tutorial.tsx` |
+| 11 Logo dei grafici | Le figure dei quadranti sono disegni puliti (frecce sottili, niente numeri ammassati). Nei piani piccoli frecce e numeri sono in proporzione. | `plane.ts` (`planeIconSvg`, `planeSvg`) |
+
+Le barre salvate ricevono zoom e scorrimento libero una volta (`bar1904`), dopo Annulla/Ripeti; si possono togliere.
+
+Trovato durante il lavoro: nelle novità della 1.9.03 «Penne più grandi» compariva due volte (chiave React doppia): tolta.
+
+## Prove (Playwright, build `--mode test`)
+- `find.cjs`: «mondo» riquadrato solo sulla parola (x 156–258 su una parola 160–260), «bel» solo le lettere di «bello», seconda riga, il riquadro resta sulla parola dopo lo zoom.
+- `shot1.cjs` (tablet 1280×800 e telefono 390×844): + e − nella barra, scorrimento libero acceso e spento dalla barra, Ctrl+rotella, Ctrl+0.
+- `left.cjs`: barra a sinistra, «Altro» visibile. `news.cjs`: novità 1.9.04, barra salvata riceve zoom e scorrimento, passo del tutorial.
+- Di nuovo verdi: `ui.cjs`, `zoom.cjs`, `zoom2.cjs`, `lasso.cjs` della 1.9.03.
+
+Da provare sul tablet: larghezza della barra con i nomi, riquadro di «Cerca» su scrittura vera (corsivo unito: se le parole non si separano usa la posizione delle lettere).
