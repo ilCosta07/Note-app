@@ -274,6 +274,9 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const d = sideDev(p, top, bot);
     // It bends both ways (a long S, or a straight stroke with a hook at each end), not one way like ( or ).
     if (!(d.pos > h * 0.03 && d.neg > h * 0.03)) continue;
+    // A "2" or a "z" written tall: a long flat run along the bottom (the tail of ∫ only curls a little).
+    const low = p.filter((q) => q[1] > B(s)[3] - h * 0.15).map((q) => q[0]);
+    if (Math.max(...low) - Math.min(...low) > h * 0.45) continue;
     // An "f": a short bar across the middle.
     const b = B(s);
     if (ink.some((o) => o !== s && isFlat(o) && W(o) < h * 0.6 && B(o)[0] < CX(s) && B(o)[2] > CX(s) && CY(o) > b[1] + h * 0.15 && CY(o) < b[3] - h * 0.3)) continue;
