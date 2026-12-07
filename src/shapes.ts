@@ -406,6 +406,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
   const a1 = Math.atan2(p[1] - apex[1], p[0] - apex[0]), a2 = Math.atan2(q[1] - apex[1], q[0] - apex[0]);
   let open = Math.abs(a1 - a2); if (open > Math.PI) open = 2 * Math.PI - open;
   if (open < (20 * Math.PI) / 180 || open > (140 * Math.PI) / 180) return null;
+  // Both arms really drawn (not the wobble of a small minus sign).
+  if (Math.min(Math.hypot(p[0] - apex[0], p[1] - apex[1]), Math.hypot(q[0] - apex[0], q[1] - apex[1])) < Math.max(3, size * 0.25)) return null;
   // The line: one of the last few strokes, straight or gently curved, with an end at the V's point.
   for (const s of others.slice(-4).reverse()) {
     if (s.tool === 'tape') continue;
@@ -427,8 +429,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
     if (!line) continue;
     const a = line[0], b = line[line.length - 1], L = d(a, b);
     // The head is much smaller than the line. In handwriting a "(" or the stroke of a 5 is only a little longer
-    // than the next sign (a 3, a 1): with a looser rule "(3" became an arrow and the 3 went away.
-    if (L < size * 2.5 || size > Math.max(60, L * 0.4)) continue;
+    // than the next sign (a 3, a 1): with a looser rule "(3" or "log(1" became an arrow and the 3 went away.
+    if (L < 16 || L < size * 2.5 || size > Math.max(60, L * 0.4)) continue;
     const reach = Math.max(10, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;
