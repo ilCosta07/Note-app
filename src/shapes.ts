@@ -75,8 +75,8 @@ function arc(cx: number, cy: number, rx: number, ry: number, t0: number, t1: num
 function head(a: Pt, b: Pt, size: number, k = 1, fixed = false): Pt[] {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   // Axes: the same head whatever their length (only the size chosen with the slider changes it).
-  const L = (fixed ? Math.max(size * 3, 14) : Math.max(size * 3, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3))) * k;
-  return [[b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], b, [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)]];
+  const L = (fixed ? Math.max(size * 2.5, 12) : Math.max(size * 2.5, Math.min(14, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.16))) * k;
+  return [[b[0] - L * Math.cos(ang - 0.4), b[1] - L * Math.sin(ang - 0.4)], b, [b[0] - L * Math.cos(ang + 0.4), b[1] - L * Math.sin(ang + 0.4)]];
 }
 const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot = -Math.PI / 2): Pt[] =>
   Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(rot + (i * 2 * Math.PI) / n), cy + ry * Math.sin(rot + (i * 2 * Math.PI) / n)] as Pt);
