@@ -46,6 +46,8 @@ import { baseCalc } from '../bases';
 import { planeFromTable, tablePoints } from '../plane';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
+import { scrollerOf } from '../scroll';
+import { dropInWorker, inkWorkerOn, renderInWorker } from '../inkrender';
 
 interface Props {
   page: InkPageT;
@@ -101,6 +103,7 @@ async function addBackLink(to: LinkTarget, from: LinkTarget, label: string) {
   dispatchEvent(new CustomEvent('note-updated', { detail: to.note }));
 }
 
+type Region = { x0: number; y0: number; x1: number; y1: number };
 const layersKeyOf = (l: Layer[]) => l.map((x) => `${x.id}:${x.visible ? 1 : 0}:${x.opacity}`).join(',');
 
 export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
@@ -121,7 +124,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const undoable = (msg: string) => toastUndo(msg, () => undoRef.current());
   useEffect(() => () => cancelPdf.current?.(), []);
   /** Region currently rendered, in CSS px of this page. */
-  const region = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const region = useRef<Region | null>(null);
 
   const visible = () => {
     const r = sheet.current!.getBoundingClientRect();
@@ -164,7 +167,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (now) drawBg(); else bgTimer.current = window.setTimeout(drawBg, 70);
   };
   const drawBg = () => {
-    const reg = region.current, c = pdf.current, bg = props.current.page.bg;
+    const reg = want(), c = pdf.current, bg = props.current.page.bg;
     cancelPdf.current?.();
     if (!reg || !c || !bg) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -199,11 +202,100 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     clearTimeout(bgTimer.current);
     cancelPdf.current?.();
     freeCanvases(true);
+    gen.current++; loGen.current++;
+    dropInWorker(wkey.current);
     const bg = props.current.page.bg;
     if (bg) releasePdfPage(bg.file, bg.page);
   }, []);
 
-  const render = (strokes = props.current.page.strokes) => {
+  // ---- drawing the sharp picture in the drawing worker (inkworker.ts) ----
+  // While it is being drawn, the old picture stays (enlarged or shrunk with the page after a zoom, the blurry copy
+  // where it does not reach) and the app keeps moving; region.current is still what the ink canvas shows.
+  const wkey = useRef('');
+  if (!wkey.current) wkey.current = uid();
+  /** Drawings asked for: a newer one (or a zoom, or the page leaving the screen) makes the older ones useless. */
+  const gen = useRef(0);
+  const pend = useRef<{ gen: number; reg: Region; strokes: Stroke[] } | null>(null);
+  /** The region the ink canvas will show once what was asked for is drawn. */
+  const want = () => pend.current?.reg ?? region.current;
+  const prioOf = () => {
+    const r = sheet.current?.getBoundingClientRect();
+    if (!r) return 9;
+    const dy = r.bottom < 0 ? -r.bottom : r.top > innerHeight ? r.top - innerHeight : 0;
+    return dy / innerHeight;
+  };
+  const useWorker = () => inkWorkerOn() && !(play.replay && play.rec);
+  const tapesOn = (strokes: Stroke[]) => strokes.filter((s) => s.tool === 'tape' && revealedTapes.has(s));
+  /** The drawing asked for is needed now (a pen touches the page): drawn here at once. */
+  const finishPending = () => {
+    const p = pend.current;
+    if (!p) return;
+    gen.current++; pend.current = null;
+    region.current = p.reg;
+    renderHere(props.current.page.strokes);
+    clearLive(); clipLo();
+  };
+  const render = (strokes = props.current.page.strokes, target?: Region) => {
+    const reg = target ?? want();
+    if (!reg || !base.current) return;
+    const g = ++gen.current;
+    pend.current = null;
+    if (!strokes.length || !useWorker()) { region.current = reg; renderHere(strokes); return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), sc = props.current.scale;
+    const w = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr)), h = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
+    pend.current = { gen: g, reg, strokes };
+    void renderInWorker(wkey.current, 'ink', strokes, {
+      w, h, m: [dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr, -reg.y0 * dpr], auto: props.current.auto, layers: props.current.layers,
+      view: { x0: reg.x0 / sc, y0: reg.y0 / sc, x1: reg.x1 / sc, y1: reg.y1 / sc }, tapes: tapesOn(strokes), prio: prioOf(),
+    }).then((bmp) => {
+      if (gen.current !== g || !base.current) { bmp?.close(); return; }
+      pend.current = null;
+      if (active.current) {
+        // A pen went down meanwhile (finishPending already drew it): nothing to do. Otherwise try again after.
+        bmp?.close();
+        const again = () => { if (gen.current === g) { if (active.current) setTimeout(again, 150); else render(); } };
+        setTimeout(again, 150);
+        return;
+      }
+      region.current = reg;
+      if (!bmp) { renderHere(strokes); clearLive(); clipLo(); return; } // the worker could not draw it
+      const c = base.current;
+      if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
+      c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
+      c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
+      const out = c.getContext('2d', { desynchronized: true })!;
+      out.setTransform(1, 0, 0, 1, 0, 0);
+      out.globalCompositeOperation = 'copy';
+      out.drawImage(bmp, 0, 0);
+      out.globalCompositeOperation = 'source-over';
+      bmp.close();
+      baseFor.current = strokes;
+      clearLive(); clipLo();
+      // Written (or changed) while it was being drawn: only the new lines are added, or it is asked for again.
+      const now = props.current.page.strokes;
+      if (now !== strokes) {
+        if (appendedTo(strokes, now)) { drawOnTop(now.slice(strokes.length)); baseFor.current = now; }
+        else render(now);
+      }
+      checkLo();
+    });
+  };
+  /** n is a with strokes added at the end, that can simply be drawn over the picture of a. */
+  const appendedTo = (a: Stroke[], n: Stroke[]) => a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && !(play.replay && play.rec)
+    // A new highlighter goes under the writing (as drawAll draws it): drawn on top it would change look at the next full redraw.
+    // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
+    && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
+    && !a.some((s) => s.tool === 'tape');
+  const drawOnTop = (add: Stroke[]) => {
+    const reg = region.current, b = base.current;
+    if (!reg || !b || b.width <= 0) return;
+    const dpr = b.width / (reg.x1 - reg.x0), sc = props.current.scale;
+    const ctx = b.getContext('2d')!;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr, -reg.y0 * dpr);
+    drawAll(ctx, add, props.current.auto, props.current.layers, view());
+  };
+  /** Drawn on the main thread (no worker, replaying a recording, or needed this very moment). */
+  const renderHere = (strokes = props.current.page.strokes) => {
     const reg = region.current;
     if (!reg || !base.current) return;
     // A page with nothing written on it (most slides) needs no ink canvas at all.
@@ -276,6 +368,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const loWrap = useRef<HTMLDivElement>(null);
   const loInk = useRef<HTMLCanvasElement>(null);
   const loPdf = useRef<HTMLCanvasElement>(null);
+  const loGen = useRef(0);
   const lo = useRef({ dirty: true, has: false, timer: 0, cancel: undefined as undefined | (() => void) });
   const renderLo = () => {
     const c = loInk.current;
@@ -283,17 +376,32 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const { width, height, page, auto, layers, bgWidth } = props.current;
     const k = Math.min(1.25, Math.sqrt(2.4e6 / (width * height)));
     const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
-    c.width = w; c.height = h;
     const ctx = c.getContext('2d')!;
     const b = base.current, reg = region.current, sc = props.current.scale;
+    loGen.current++;
     if (b && b.width > 0 && baseFor.current === page.strokes && !(play.replay && play.rec) && reg && reg.x0 <= 0 && reg.y0 <= 0 && reg.x1 >= width * sc - 1 && reg.y1 >= height * sc - 1) {
       // The whole page is already drawn sharp: the blurry copy is that picture made smaller (one copy instead of
       // drawing every stroke again, which doubled the work for each page that scrolls in).
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const dpr = b.width / (reg.x1 - reg.x0);
       ctx.drawImage(b, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
+    } else if (page.strokes.length && useWorker()) {
+      // Drawn in the worker: the old copy stays until the new one is ready.
+      const g = loGen.current, strokes = page.strokes;
+      void renderInWorker(wkey.current, 'lo', strokes, { w, h, m: [k, 0, 0, k, 0, 0], auto, layers, tapes: tapesOn(strokes), prio: prioOf() + 0.5 }).then((bmp) => {
+        if (loGen.current !== g || !loInk.current) { bmp?.close(); return; }
+        const lc = loInk.current;
+        if (!bmp) { lc.width = w; lc.height = h; const x = lc.getContext('2d')!; x.setTransform(k, 0, 0, k, 0, 0); drawAll(x, strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height }); return; }
+        if (lc.width !== w || lc.height !== h) { lc.width = w; lc.height = h; }
+        const x = lc.getContext('2d')!;
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalCompositeOperation = 'copy'; x.drawImage(bmp, 0, 0); x.globalCompositeOperation = 'source-over';
+        bmp.close();
+      });
     } else {
+      c.width = w; c.height = h;
       ctx.setTransform(k, 0, 0, k, 0, 0);
       drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
     }
@@ -308,6 +416,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   const freeLo = () => {
     lo.current.cancel?.();
+    loGen.current++;
     for (const c of [loInk.current, loPdf.current]) if (c) { c.width = 1; c.height = 1; }
     lo.current.has = false; lo.current.dirty = true;
   };
@@ -355,9 +464,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         ? sr0.bottom < -innerHeight || sr0.top > 2 * innerHeight || sr0.right < -innerWidth || sr0.left > 2 * innerWidth
         : sr0.bottom < -0.5 * innerHeight || sr0.top > 1.5 * innerHeight || sr0.right < 0 || sr0.left > innerWidth)
       : v.x1 <= v.x0 || v.y1 <= v.y0;
-    const reg = region.current;
+    const reg = want();
     if (empty) {
       if (reg) {
+        gen.current++; pend.current = null;
         region.current = null;
         clearTimeout(bgTimer.current); cancelPdf.current?.();
         freeCanvases();
@@ -372,8 +482,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const sr = sr0;
     if (wholeOk) {
       if (!force && reg && reg.x0 === 0 && reg.y0 === 0 && reg.x1 === sr.width && reg.y1 === sr.height) return;
-      region.current = { x0: 0, y0: 0, x1: sr.width, y1: sr.height };
-      render();
+      render(undefined, { x0: 0, y0: 0, x1: sr.width, y1: sr.height });
       renderBg(!reg);
       clearLive();
       clipLo();
@@ -385,8 +494,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // zoom or scroll near the edge of the page was slow (they are tens of megabytes each).
     const r = sheet.current.getBoundingClientRect();
     const sx0 = Math.floor(-r.left - BUFFER), sy0 = Math.floor(-r.top - BUFFER);
-    region.current = { x0: sx0, y0: sy0, x1: sx0 + innerWidth + 2 * BUFFER, y1: sy0 + innerHeight + 2 * BUFFER };
-    render();
+    render(undefined, { x0: sx0, y0: sy0, x1: sx0 + innerWidth + 2 * BUFFER, y1: sy0 + innerHeight + 2 * BUFFER });
     renderBg();
     clearLive();
     clipLo();
@@ -409,6 +517,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       c.style.width = `${px(c.style.width) * k}px`; c.style.height = `${px(c.style.height) * k}px`;
     }
     if (region.current) { const r = region.current; region.current = { x0: r.x0 * k, y0: r.y0 * k, x1: r.x1 * k, y1: r.y1 * k }; }
+    // A drawing asked for at the old zoom is of no use now (the page is asked for again at the new one).
+    if (pend.current) { gen.current++; pend.current = null; }
   }, [scale]);
   // What was left outside the sheet for a while is removed (Settings → Penna e scrittura; "Torna com'era").
   const offTimer = useRef(0);
@@ -434,18 +544,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current, b = base.current;
     if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
       const a = prev.strokes, n = page.strokes;
-      const appended = a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && b.width > 0 && !(play.replay && play.rec)
-        // A new highlighter goes under the writing (as drawAll draws it): drawn on top it would change look at the next full redraw.
-        // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
-        && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
-        && !a.some((s) => s.tool === 'tape');
-      if (appended) {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const ctx = b.getContext('2d')!;
-        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
-        drawAll(ctx, n.slice(a.length), props.current.auto, props.current.layers, view());
-        if (baseFor.current === a) baseFor.current = n;
-      } else render();
+      if (appendedTo(a, n) && b.width > 0) { drawOnTop(n.slice(a.length)); if (baseFor.current === a) baseFor.current = n; }
+      else render();
       return;
     }
     update(true);
@@ -473,7 +573,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
   useEffect(() => {
     let raf = 0;
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
+    // The page moved: where it is on screen is read again at the next point of a line.
+    const onScroll = () => { rectCache.current = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
     addEventListener('scroll', onScroll, { capture: true, passive: true });
     addEventListener('resize', onScroll);
     const relayout = () => update(true);
@@ -1020,6 +1121,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (layer && !layer.visible) { void notify($t("Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.", [layer.name])); return; }
     onActivate();
     if (!region.current) update(true);
+    finishPending();
+    // A page still gliding after a scroll stops under the pen: it went on moving under the line and broke it in two.
+    const pg = sheet.current?.closest<HTMLElement>('.ink-pages');
+    if (pg) {
+      const sc = scrollerOf(pg) ?? document.scrollingElement;
+      sc?.scrollTo({ top: sc.scrollTop, behavior: 'instant' });
+      pg.scrollTo({ left: pg.scrollLeft, behavior: 'instant' });
+    }
     liveUsed.current = true; // a pen (or drawing finger) is on this page: it needs the drawing canvas
     freeLiveLater();
     // Writing, erasing or starting a new loop outside the selection ends it (inside, the selection box takes the touch).
