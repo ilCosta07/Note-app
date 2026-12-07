@@ -393,7 +393,9 @@ export function curveOf(pts: Pt[], diag: number): { v: Pt[]; err: number } | nul
   const L = cum[cum.length - 1];
   if (L < 20) return null;
   const at = (s: number): number => { let i = 0; while (i < cum.length - 1 && cum[i + 1] < s) i++; return i; };
-  const tol = Math.max(2.5, diag * 0.03);
+  // The first curve that follows the stroke closely; otherwise the closest one, if it is close enough.
+  const tol = Math.max(2.5, diag * 0.03), tight = Math.max(2, diag * 0.012);
+  let best: { v: Pt[]; err: number } | null = null;
   for (let n = 2; n <= 6; n++) {
     const v: Pt[] = [pts[0]];
     for (let k = 1; k < n; k++) {
@@ -405,9 +407,10 @@ export function curveOf(pts: Pt[], diag: number): { v: Pt[]; err: number } | nul
     }
     v.push(pts[pts.length - 1]);
     const err = pathErr(pts, spline(v, 10));
-    if (err < tol) return { v, err };
+    if (err < tight) return { v, err };
+    if (err < tol && (!best || err < best.err)) best = { v, err };
   }
-  return null;
+  return best;
 }
 
 /**
