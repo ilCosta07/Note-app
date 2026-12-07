@@ -406,6 +406,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
   const a1 = Math.atan2(p[1] - apex[1], p[0] - apex[0]), a2 = Math.atan2(q[1] - apex[1], q[0] - apex[0]);
   let open = Math.abs(a1 - a2); if (open > Math.PI) open = 2 * Math.PI - open;
   if (open < (20 * Math.PI) / 180 || open > (140 * Math.PI) / 180) return null;
+  // Both arms really drawn (not the wobble of a small minus sign).
+  if (Math.min(Math.hypot(p[0] - apex[0], p[1] - apex[1]), Math.hypot(q[0] - apex[0], q[1] - apex[1])) < Math.max(3, size * 0.25)) return null;
   // The line: one of the last few strokes, straight or gently curved, with an end at the V's point.
   for (const s of others.slice(-4).reverse()) {
     if (s.tool === 'tape') continue;
@@ -427,7 +429,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
     if (!line) continue;
     const a = line[0], b = line[line.length - 1], L = d(a, b);
     // The head is smaller than the line (any size, as long as it is clearly the tip).
-    if (L < size * 1.2 || size > Math.max(90, L * 0.6)) continue;
+    // The line at least 2.5 times the head: a "(" with the flag of a "1", or a "5", is not an arrow.
+    if (L < 16 || L < size * 2.5 || size > Math.max(90, L * 0.6)) continue;
     const reach = Math.max(10, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;

@@ -120,6 +120,16 @@ const STILI = ['uno', 'uno-ritorno', 'linea+V', 'linea+V-rovescia', 'mezza+stang
     lettere += st.length; frecce.push(...out.map((c) => `${c} (x ${xh})`));
   }
   console.log(`${frecce.length ? 'FAIL' : 'OK  '} lettere e segni scritti che restano scrittura: ${lettere - frecce.length}/${lettere}${frecce.length ? ' — diventati frecce: ' + frecce.join(', ') : ''}`);
+  // Whole formulas written by hand, as on the tablet: brackets, 5, log(...) must never turn into arrows.
+  const FORM = ['(3+4)', '5', '5+5=', 'log(100)', '(5+2)·3', 'f(x)=5x', '(x-5)^{2}', 'ln(5)-(2)', '[[5//(3)]]', '55(5)'];
+  let fFrecce = [], fTot = 0;
+  for (const f of FORM) for (const xh of [6, 9, 14, 22]) for (const mess of [0.6, 1, 1.4]) for (const seed of [1, 2]) {
+    const st = write(f, { x: 40, y: 300, xh, mess, seed: seed * 97 + xh + mess * 10 + f.length });
+    const out = await p.evaluate((list) => window.__pipe(list), st.map((s) => s.pts));
+    fTot++; if (out.some((o) => o.arrow)) fFrecce.push(`${f} (x ${xh}, disordine ${mess})`);
+  }
+  console.log(`${fFrecce.length ? 'FAIL' : 'OK  '} formule a mano senza frecce: ${fTot - fFrecce.length}/${fTot}${fFrecce.length ? ' — ' + fFrecce.slice(0, 8).join(', ') : ''}`);
+  fp += fFrecce.length;
   fp += frecce.length;
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));
   if (good < tot * 0.9 || fp) process.exitCode = 1;
