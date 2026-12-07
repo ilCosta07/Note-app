@@ -46,8 +46,9 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
     return (
       <div className="item plane-item" style={style}>
         <img src={planeDataUrl(it)} alt={$t("Piano cartesiano")} draggable={false} />
-        {it.plane.data && <button className="plane-edit" style={{ fontSize: Math.max(9, 12 * scale) }} onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('plane-edit', { detail: it.id })); }}><Table2 size={Math.max(10, 13 * scale)} /> {$t("Dati")}</button>}
+        {/* 1.9.04: every plane can be changed (data, functions, axes), not only the ones with a table. */}
+        {<button className="plane-edit" style={{ fontSize: Math.max(9, 12 * scale) }} onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); dispatchEvent(new CustomEvent('plane-edit', { detail: it.id })); }}><Table2 size={Math.max(10, 13 * scale)} /> {it.plane.data ? $t("Dati") : $t("Modifica")}</button>}
       </div>
     );
   }

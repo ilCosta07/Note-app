@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -53,6 +53,8 @@ interface SelProps {
   onCard?: () => void;
   /** Summary, explanation or translation of the selection with Gemma. */
   onAssist?: (mode: 'riassunto' | 'spiega' | 'traduci') => void;
+  /** The selection is one graph of the Shapes tool: open its options. */
+  onGraph?: () => void;
   /** Put the selection above everything else on the page, or below. */
   onOrder?: (to: 'front' | 'back') => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
@@ -61,7 +63,7 @@ interface SelProps {
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onGraph, onClose }: SelProps) {
   // 1.9.02: the less used actions are grouped; one group open at a time.
   const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
@@ -154,6 +156,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
+          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /></button>}
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /></button>
           {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /></button>}
@@ -265,6 +268,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   const [guides, setGuides] = useState<[Pt, Pt][]>([]);
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   const isEllipse = sh.kind === 'ellipse';
+  // An ellipse being adjusted that is caught at the circle (shows "Cerchio" and buzzes once).
+  const [circle, setCircleState] = useState(false);
+  const circleRef = useRef(false);
+  const setCircle = (v: boolean) => { if (v && !circleRef.current) haptic(); circleRef.current = v; setCircleState(v); };
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
   const ell = () => { const [[x0, y0], [x1, y1]] = sh.v; return { c: [(x0 + x1) / 2, (y0 + y1) / 2] as Pt, rx: Math.abs(x1 - x0) / 2, ry: Math.abs(y1 - y0) / 2, r: sh.rot ?? 0 }; };
   const turnPt = (p: Pt, c: Pt, a: number): Pt => [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
@@ -275,14 +282,18 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   const center = shapeCenter(sh);
   const setVertex = (i: number, p: Pt): Shape => {
     if (isEllipse) {
-      // Along the ellipse's own axis (it may be turned): the point on the other side stays where it is.
-      const e = ell(), o = handles[i ^ 1], horiz = i < 2;
+      // 1.9.04: the centre and the axes stay where they are; the ellipse grows or shrinks the same on both
+      // sides of its axis (it may be turned), so it does not wander off while it is adjusted.
+      const e = ell(), horiz = i < 2;
       const ax: Pt = horiz ? [Math.cos(e.r), Math.sin(e.r)] : [-Math.sin(e.r), Math.cos(e.r)];
-      const sign = i % 2 === 0 ? 1 : -1;
-      const len = Math.max(2, sign * ((p[0] - o[0]) * ax[0] + (p[1] - o[1]) * ax[1])); // never through the other side
-      const c: Pt = [o[0] + (ax[0] * sign * len) / 2, o[1] + (ax[1] * sign * len) / 2];
-      const rx = horiz ? len / 2 : e.rx, ry = horiz ? e.ry : len / 2;
-      return { ...sh, v: [[c[0] - rx, c[1] - ry], [c[0] + rx, c[1] + ry]] };
+      let r = Math.max(1, Math.abs((p[0] - e.c[0]) * ax[0] + (p[1] - e.c[1]) * ax[1]));
+      const other = horiz ? e.ry : e.rx;
+      let round = sh.lock === 'circle';
+      // A small catch at the circle: close to it, the two radii become equal (and the pen feels it).
+      if (!round && Math.abs(r - other) < Math.max(2, other * 0.05)) { r = other; round = true; }
+      setCircle(round && sh.lock !== 'circle');
+      const rx = round ? r : horiz ? r : e.rx, ry = round ? r : horiz ? e.ry : r;
+      return { ...sh, v: [[e.c[0] - rx, e.c[1] - ry], [e.c[0] + rx, e.c[1] + ry]] };
     }
     if (closed && sh.lock) return dragLocked(sh, i, p);
     const v = sh.v.map((q) => [...q] as Pt);
@@ -292,7 +303,9 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   };
   // Kind of figure kept while dragging corners: triangles and quadrilaterals.
   const nCorners = closed ? sh.v.length - 1 : 0;
-  const locks: { id: ShapeLock | undefined; label: string }[] = nCorners === 3
+  const locks: { id: ShapeLock | undefined; label: string }[] = isEllipse
+    ? [{ id: undefined, label: $t("Libera") }, { id: 'circle', label: $t("Cerchio") }]
+    : nCorners === 3
     ? [{ id: undefined, label: $t("Libero") }, { id: 'right', label: $t("Rettangolo") }, { id: 'iso', label: $t("Isoscele") }, { id: 'equi', label: $t("Equilatero") }]
     : nCorners === 4 ? [{ id: undefined, label: $t("Libero") }, { id: 'rect', label: $t("Rettangolo") }, { id: 'square', label: $t("Quadrato") }] : [];
   const setLock = (l: ShapeLock | undefined) => { const n = lockShape(sh, l); setSh(n); onCommit(withShape(n)); };
@@ -384,7 +397,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     // The last position not applied yet (the pen lifted before the next frame).
     if (moveRaf.current) { cancelAnimationFrame(moveRaf.current); moveRaf.current = 0; applyMove(); }
     if (drag.current) commitLater.current = true;
-    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false);
+    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false); setCircle(false);
   };
   // The commit waits for the shape state just set by the last move (React applies it on the next render).
   const commitLater = useRef(false);
@@ -466,6 +479,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         const q = sh.v[i + 1];
         return <button key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }} onClick={() => void setLength(i)} title={$t("Scrivi la lunghezza esatta")}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</button>;
       })}
+      {circle && (() => { const e = ell(); return <span className="shape-label turn ok" style={{ left: e.c[0] * scale, top: (e.c[1] - e.ry) * scale - 22 }}>{$t("Cerchio")}</span>; })()}
       {measures && isEllipse && (() => { const e = ell(); return (
         <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
       ); })()}

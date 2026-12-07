@@ -1871,3 +1871,12 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .palette-rows .sw { width: 28px; height: 28px; }
 .hex-row { display: flex; align-items: center; gap: 8px; }
 .hex-row .hex { flex: 1; min-width: 0; }
+
+/* 1.9.04: graphs of the Shapes tool opened again with a tap */
+.graph-box { position: absolute; border: 1.5px dashed var(--accent, #1f6feb); border-radius: 6px; background: color-mix(in srgb, var(--accent, #1f6feb) 4%, transparent); pointer-events: auto; touch-action: none; cursor: move; box-sizing: border-box; }
+.graph-box .graph-size { left: 100%; top: 100%; cursor: nwse-resize; }
+.graph-title { align-self: center; padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+.graph-fn { align-items: center; gap: 4px; }
+.graph-fn .graph-y { font-size: 12px; color: var(--muted); }
+.graph-fn input { width: 9em; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg, #fff); color: var(--text); }
+.graph-fn input[aria-invalid="true"] { border-color: #e53935; }
