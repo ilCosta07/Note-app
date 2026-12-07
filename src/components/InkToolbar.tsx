@@ -324,39 +324,105 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const [fl, setFl] = useState<Float>(loadFloat);
   const box = useRef<HTMLDivElement>(null);
   const flRef = useRef(fl);
-  flRef.current = fl;
+  // While it is dragged the case is moved directly on screen (no redraw of its tools at every frame):
+  // flRef holds the live position, the state catches up when it is let go.
+  const dragging = useRef(false);
+  if (!dragging.current) flRef.current = fl;
 
-  // Keep it fully on screen (also after expanding, rotating or turning the tablet).
+  /**
+   * The case never covers the note's header or the tool bar (wherever the bar is: top, bottom, left, right),
+   * nor the tab that shows the bar again: it is pushed just outside them, on the nearest free side.
+   */
+  const avoidBars = (x: number, y: number, w: number, h: number): [number, number] => {
+    for (let pass = 0; pass < 2; pass++) {
+      document.querySelectorAll<HTMLElement>('.editor > header.bar, .ink-topbar, .bar-show').forEach((el) => {
+        const b = el.getBoundingClientRect();
+        if (b.width < 1 || b.height < 1) return; // hidden (reading mode)
+        if (x >= b.right || x + w <= b.left || y >= b.bottom || y + h <= b.top) return;
+        const opts: [number, number][] = [];
+        if (b.bottom + 4 + h <= innerHeight - 4) opts.push([x, b.bottom + 4]);
+        if (b.top - 4 - h >= 4) opts.push([x, b.top - 4 - h]);
+        if (b.right + 4 + w <= innerWidth - 4) opts.push([b.right + 4, y]);
+        if (b.left - 4 - w >= 4) opts.push([b.left - 4 - w, y]);
+        if (opts.length) [x, y] = opts.sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y))[0];
+      });
+    }
+    return [x, y];
+  };
+  // Keep it fully on screen (also after expanding, rotating or turning the tablet), and off the bars.
   const clamp = (f: Float): Float => {
     const el = box.current;
     const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
-    const x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
-    const y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
+    let x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
+    let y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
+    [x, y] = avoidBars(x, y, w, h);
     // Half a pixel of tolerance: a position that changes by a hair at each drawing would redraw forever.
     return Math.abs(x - f.x) < 0.5 && Math.abs(y - f.y) < 0.5 ? f : { ...f, x, y };
   };
-  useLayoutEffect(() => { const c = clamp(fl); if (c !== fl) setFl(c); });
+  // Only when its tools do not fit (narrow phone) does a sideways swipe scroll them; otherwise any swipe on the
+  // case moves it (before, a sideways swipe was taken by the browser and the case stopped halfway).
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const sc = !!el && !fl.vertical && !fl.collapsed && el.scrollWidth > el.clientWidth + 1;
+    if (sc !== scrolls) setScrolls(sc);
+    if (dragging.current) { place(flRef.current.x, flRef.current.y); return; }
+    const c = clamp(fl);
+    if (c !== fl) setFl(c);
+  });
   useEffect(() => {
     const onResize = () => setFl((f) => clamp(f));
     // The hand was chosen (Settings or first launch): the pen case moved to the free hand's side.
     const onReset = () => setFl(clamp(loadFloat()));
     addEventListener('resize', onResize);
     addEventListener('pencase-reset', onReset);
-    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); };
+    // The bar was shown, hidden or moved to another side: step out of its way.
+    const obs = new MutationObserver(() => { if (!dragging.current) setFl((f) => clamp(f)); });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); obs.disconnect(); };
   }, []);
-  const save = (f: Float) => { setFl(f); saveFloat(f); };
+  const save = (f: Float) => { flRef.current = f; setFl(f); saveFloat(f); };
   useEffect(() => {
     const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical, tips: undefined });
     addEventListener('pencase-rotate', rot);
     return () => removeEventListener('pencase-rotate', rot);
   }, []);
 
+  // Turning is shown as a short rotation (from the old direction of the tips to the new one) around the point
+  // held, instead of a jump from one shape to the other.
+  const tipsOf = (f: Float) => (f.tips && (f.vertical ? f.tips === 'left' || f.tips === 'right' : f.tips === 'up' || f.tips === 'down') ? f.tips : f.vertical ? 'left' : 'up');
+  const prevTips = useRef<string>(tipsOf(fl) + (fl.collapsed ? 'c' : ''));
+  const turnOrigin = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const now = tipsOf(fl) + (fl.collapsed ? 'c' : '');
+    const before = prevTips.current;
+    prevTips.current = now;
+    if (before === now || fl.collapsed || before.endsWith('c') || !box.current?.animate) return;
+    const ang: Record<string, number> = { up: 0, right: 90, down: 180, left: 270 };
+    let delta = ang[now] - ang[before];
+    if (delta > 180) delta -= 360;
+    if (delta <= -180) delta += 360;
+    if (!delta) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.current.style.transformOrigin = turnOrigin.current ?? 'center';
+    box.current.animate([{ transform: `rotate(${-delta}deg) scale(0.94)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }],
+      { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    turnOrigin.current = null;
+  });
+
   // Dragging: by the handle, or by the round button when shrunk (a short tap opens it instead).
-  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number] } | null>(null);
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number]; turned?: number } | null>(null);
   const down = (e: React.PointerEvent) => {
     e.stopPropagation();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     drag.current = { dx: e.clientX - flRef.current.x, dy: e.clientY - flRef.current.y, sx: e.clientX, sy: e.clientY, moved: false };
+  };
+  /** Puts the case at the finger's place now, on screen only (no redraw). */
+  const place = (x: number, y: number) => {
+    const f = clamp({ ...flRef.current, x: Math.max(4, x), y: Math.max(4, y) });
+    flRef.current = f;
+    const el = box.current;
+    if (el) { el.style.left = `${f.x}px`; el.style.top = `${f.y}px`; }
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -366,38 +432,48 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     // (negative values mean "default place", so they must never come from a drag).
     const cx = Math.min(Math.max(e.clientX, 0), innerWidth), cy = Math.min(Math.max(e.clientY, 0), innerHeight);
     if (!d.moved) return;
+    dragging.current = true;
     // It turns already while being dragged: near the left or right edge it stands up, near the bottom it lies down
-    // (with a margin, so it does not flip back and forth at the border). The point held stays under the finger.
+    // (with a margin, so it does not flip back and forth at the border). In a corner (near a side and the bottom
+    // together) it keeps the way it is, and it never turns twice within a moment: no flapping back and forth.
     const f0 = flRef.current;
     let turn: Float | null = null;
-    if (!f0.collapsed) {
+    const now = performance.now();
+    if (!f0.collapsed && now - (d.turned ?? 0) > 350) {
       const near = 84, far = 150;
-      if (cx < near && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
-      else if (cx > innerWidth - near && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
-      else if (cy > innerHeight - near && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
+      const nearL = cx < near, nearR = cx > innerWidth - near, nearB = cy > innerHeight - near;
+      if ((nearL || nearR) && nearB) turn = null;
+      else if (nearL && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
+      else if (nearR && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
+      else if (nearB && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
       else if (f0.vertical && cx > far && cx < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
     }
     if (turn) {
+      if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
+      d.turned = now;
       const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
       // Sizes swap: hold it by the same place along its length.
       const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
       const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
       const nw = h, nh = w;
       if (turn.vertical) { d.dx = across * nw; d.dy = along * nh; } else { d.dx = along * nw; d.dy = across * nh; }
-      setFl(clamp({ ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+      turnOrigin.current = `${Math.round(d.dx)}px ${Math.round(d.dy)}px`;
+      const f = { ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) };
+      flRef.current = f;
+      setFl(f); // the layout effect keeps it on screen once it has its new size
       return;
     }
     // One position per frame (pointer events come faster than the screen on tablets with a pen).
     d.last = [cx, cy];
-    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q) return; q.raf = 0; const [x, y] = q.last!; setFl((f) => clamp({ ...f, x: Math.max(4, x - q.dx), y: Math.max(4, y - q.dy) })); });
+    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q?.last) return; q.raf = 0; place(q.last[0] - q.dx, q.last[1] - q.dy); });
   };
   /** The last position not drawn yet is applied at once when the case is let go. */
   const flush = () => {
     const d = drag.current;
-    if (!d?.raf || !d.last) return;
-    cancelAnimationFrame(d.raf); d.raf = 0;
-    const f = clamp({ ...flRef.current, x: Math.max(4, d.last[0] - d.dx), y: Math.max(4, d.last[1] - d.dy) });
-    flRef.current = f; setFl(f);
+    dragging.current = false;
+    if (!d) return;
+    if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
+    if (d.last) place(d.last[0] - d.dx, d.last[1] - d.dy);
   };
   const up = (tapOpens: boolean) => () => {
     flush();
@@ -405,10 +481,10 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
     else if (d?.moved && !flRef.current.collapsed) save(orient(flRef.current));
-    else saveFloat(flRef.current);
+    else save(flRef.current);
   };
 
-  const tips = fl.tips && (fl.vertical ? fl.tips === 'left' || fl.tips === 'right' : fl.tips === 'up' || fl.tips === 'down') ? fl.tips : fl.vertical ? 'left' : 'up';
+  const tips = tipsOf(fl);
   /**
    * Dropped near an edge, the pen case turns by itself: along the left or right edge it stands up, along the top
    * or bottom it lies down, and the tips always point into the page (away from the edge).
@@ -462,13 +538,14 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
     if (drag.current) { flush(); drag.current = null; save(orient(flRef.current)); }
+    else dragging.current = false;
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
 
   if (fl.collapsed) {
     return (
-      <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
+      <div ref={box} className="pencase mini" style={{ left: flRef.current.x, top: flRef.current.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title={$t("Portapenne: tocca per aprire, trascina per spostare")}>
         <KindIcon kind={tool.kind} size={22} />
         {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : tool.color }} />}
@@ -476,7 +553,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     );
   }
   return (
-    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}`} style={{ left: fl.x, top: fl.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>

@@ -1055,7 +1055,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       return;
     }
     else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) {
-      if (e.isPrimary) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
+      // A finger tap (uncover tape, pick a figure, end the selection) works also with the wrist resting on the
+      // screen: then the finger is not the "primary" touch, the wrist is. A large contact (palm) never taps.
+      const palm = Math.max(e.width || 0, e.height || 0) > 44;
+      if (!palm && (e.isPrimary || !(st.fingerDraws || pdfSel))) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
       return;
     } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
