@@ -71,7 +71,7 @@ const SECTIONS = [
 /** Pages opened from inside an area. Their ids stay the same as before, so links from the tutorial, the news and the toolbar keep working. */
 const SUBPAGES: Record<string, { label: string; parent: string }> = {
   ia: { label: $t("Intelligenza artificiale"), parent: 'funzioni' },
-  trascrizione: { label: $t("Trascrizione"), parent: 'funzioni' },
+  trascrizione: { label: $t("Registrazioni e trascrizione"), parent: 'funzioni' },
   orario: { label: $t("Orario delle lezioni"), parent: 'funzioni' },
   collaudo: { label: $t("Collaudo"), parent: 'aiuto' },
 };
@@ -103,6 +103,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Aiuti per le forme"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure puntini scarabocchio cerchia', section: 'strumenti', card: 'forme' },
   { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'scrittura', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
+  { label: $t("Microfono: voce lontana"), keys: 'microfono registra registrazione sensibilità volume piano debole lontano professore aula voce più chiara', section: 'trascrizione', card: 'microfono' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
   { label: $t("Promemoria e avvisi"), keys: 'notifiche notifica sveglia promemoria ripasso esame lezione avviso ricorda', section: 'funzioni', card: 'avvisi' },
@@ -251,7 +252,7 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
       <p className="set-group">{$t("Studio")}</p>
       <nav className="set-menu">
         {useful('ia') && <NavRow icon={<Sparkles size={20} />} label={$t("Intelligenza artificiale")} hint={$t("Gemma sul dispositivo: risolve, spiega, riassume, fa quiz")} onClick={() => open('ia')} />}
-        {useful('trascrizione') && <NavRow icon={<AudioLines size={20} />} label={$t("Trascrizione")} hint={$t("Il testo delle registrazioni, dal vivo e dopo")} onClick={() => open('trascrizione')} />}
+        <NavRow icon={<AudioLines size={20} />} label={$t("Registrazioni e trascrizione")} hint={useful('trascrizione') ? $t("Microfono per la voce lontana, voce più chiara, il testo delle lezioni") : $t("Microfono per la voce lontana e voce più chiara")} onClick={() => open('trascrizione')} />
         <NavRow icon={<CalendarClock size={20} />} label={$t("Orario delle lezioni")} hint={$t("La lezione giusta sempre a portata di mano")} onClick={() => open('orario')} />
       </nav>
       <NotifyCard />

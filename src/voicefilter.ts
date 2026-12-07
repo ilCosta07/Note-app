@@ -1,6 +1,6 @@
 // Clearer voice in lessons, all on the device.
-// - While recording: low rumble (desks, air conditioning, traffic) and hiss are cut, and a gentle compressor
-//   brings a far voice (the teacher at the front) closer to a near one. Turned off in Settings → Registrazioni.
+// - While recording: low rumble (desks, air conditioning, traffic) and hiss are cut, and the voice is lifted to a
+//   normal level even when the teacher is far away (see "microphone sensitivity" below). Settings → Registrazioni.
 // - Recordings already made: "Voce più chiara" learns the background noise from the quiet moments and takes it
 //   away (spectral gating), then evens out the voice. A cleaned copy is saved; the original is kept, so the
 //   recording can always go back as it was.
@@ -9,17 +9,131 @@ const get = (k: string, d: string) => { try { return localStorage.getItem(k) ?? 
 export const getVoiceFilter = () => get('voiceFilter', '1') === '1';
 export const setVoiceFilter = (on: boolean) => { try { localStorage.setItem('voiceFilter', on ? '1' : '0'); } catch { /* ignore */ } };
 
-/** The microphone's sound through the voice filter: record `stream`, and call `close` when done. */
-export function liveVoiceFilter(input: MediaStream): { stream: MediaStream; close: () => void } | null {
+// ---- microphone sensitivity (1.9.04) ----
+// The teacher speaks from the desk, without a microphone, metres away from the tablet. The browser's own
+// processing is made for a voice close to the device: its noise suppression takes a far, echoing voice for noise
+// and lowers it, and its gain control lifts only a little. So in "Aula" (default) and "Aula grande" the microphone
+// is opened without that processing and the app lifts the voice itself: it measures how loud the speech is (not the
+// pauses) and brings it to a normal level, slowly upwards and quickly downwards, with a limiter so a near, loud sound
+// is never distorted. In the pauses the gain is kept, so the background noise is not pumped up. "Normale" is the
+// microphone exactly as before.
+export type MicMode = 'normal' | 'room' | 'far';
+export const getMicMode = (): MicMode => { const v = get('micMode', 'room'); return v === 'normal' || v === 'far' ? v : 'room'; };
+export const setMicMode = (m: MicMode) => { try { localStorage.setItem('micMode', m); } catch { /* ignore */ } };
+/** How much the voice can be lifted (dB), the gain to start from, and how loud the background may become. */
+const BOOST: Record<Exclude<MicMode, 'normal'>, { maxDb: number; startDb: number; noiseCap: number }> = {
+  room: { maxDb: 30, startDb: 12, noiseCap: 0.03 },
+  far: { maxDb: 42, startDb: 18, noiseCap: 0.045 },
+};
+/** What to ask the microphone for. */
+export const micConstraints = (m = getMicMode()): MediaTrackConstraints => m === 'normal'
+  ? { echoCancellation: false, noiseSuppression: true, autoGainControl: true }
+  : { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+
+// The gain runs on the sound thread (it keeps working with the screen off, where timers slow down).
+const AGC_SRC = `class NoteAgc extends AudioWorkletProcessor {
+  constructor(o) {
+    super(); const p = o.processorOptions;
+    this.maxG = Math.pow(10, p.maxDb / 20); this.g = Math.pow(10, p.startDb / 20); this.gs = this.g;
+    this.target = 0.1; this.noiseCap = p.noiseCap; this.noise = 0.003; this.speech = 0;
+    this.len = Math.round(sampleRate * 0.02); this.sum = 0; this.n = 0; this.lim = 1;
+    this.limRel = 1 - Math.exp(-1 / (sampleRate * 0.15)); this.gRel = 1 - Math.exp(-1 / (sampleRate * 0.01)); this.frames = 0;
+  }
+  frame(r) {
+    // Background: follows the quietest moments (down at once, up slowly, about 3 dB a second).
+    this.noise = r < this.noise ? Math.max(1e-6, this.noise * 0.6 + r * 0.4) : this.noise * 1.0035;
+    this.frames++;
+    if (r < this.noise * 2.5 || r < 3e-5) return; // a pause: the gain stays where it is
+    this.speech = this.speech ? this.speech * 0.96 + r * 0.04 : r;
+    let want = this.target / this.speech;
+    want = Math.min(want, this.maxG, this.noiseCap / this.noise);
+    want = Math.max(want, 0.25);
+    // Up slowly (about a second), down quickly (a tenth of a second); faster in the first two seconds.
+    const k = want > this.g ? (this.frames < 100 ? 0.08 : 0.02) : 0.18;
+    this.g = Math.exp(Math.log(this.g) + (Math.log(want) - Math.log(this.g)) * k);
+  }
+  process(inputs, outputs) {
+    const inp = inputs[0], out = outputs[0];
+    if (!inp || !inp[0] || !out || !out[0]) return true;
+    const x = inp[0], y = out[0];
+    for (let i = 0; i < x.length; i++) {
+      this.sum += x[i] * x[i];
+      if (++this.n >= this.len) { this.frame(Math.sqrt(this.sum / this.n)); this.sum = 0; this.n = 0; }
+      this.gs += (this.g - this.gs) * this.gRel;
+      let v = x[i] * this.gs;
+      const a = Math.abs(v) * this.lim;
+      if (a > 0.89) this.lim = 0.89 / Math.abs(v); else this.lim += (1 - this.lim) * this.limRel;
+      v *= this.lim;
+      y[i] = v > 1 ? 1 : v < -1 ? -1 : v;
+    }
+    for (let c = 1; c < out.length; c++) out[c].set(y);
+    return true;
+  }
+}
+registerProcessor('note-agc', NoteAgc);`;
+
+export interface LiveMic {
+  /** The sound to record (null: record the microphone as it is). */
+  stream: MediaStream | null;
+  /** How loud the sound is now, 0–1 (for the meter on the recording bar). */
+  level: () => number;
+  close: () => void;
+}
+/** The microphone's sound made ready to record: the voice lifted (Aula, Aula grande) and/or the voice filter. */
+export async function liveMic(input: MediaStream, mode = getMicMode(), filter = getVoiceFilter()): Promise<LiveMic | null> {
+  let ctx: AudioContext | null = null;
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AC();
+    ctx = new AC();
+    // Opened after the microphone (not in the tap itself): it may start paused, and a paused one records silence.
+    if (ctx.state === 'suspended') await ctx.resume().catch(() => undefined);
     const src = ctx.createMediaStreamSource(input);
-    const out = chain(ctx, src);
-    const dest = ctx.createMediaStreamDestination();
-    out.connect(dest);
-    return { stream: dest.stream, close: () => { try { src.disconnect(); void ctx.close(); } catch { /* ignore */ } } };
-  } catch { return null; }
+    let out: AudioNode = src;
+    if (mode !== 'normal') {
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85; hp.Q.value = 0.7;
+      out.connect(hp); out = hp;
+      if (filter) out = voiceBands(ctx, out);
+      out = await lift(ctx, out, BOOST[mode]);
+    } else if (filter) out = chain(ctx, src);
+    const an = ctx.createAnalyser(); an.fftSize = 2048;
+    out.connect(an);
+    let dest: MediaStreamAudioDestinationNode | null = null;
+    if (out !== src) { dest = ctx.createMediaStreamDestination(); out.connect(dest); }
+    const buf = new Float32Array(an.fftSize);
+    const c = ctx;
+    return {
+      stream: dest?.stream ?? null,
+      level: () => { an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; return Math.sqrt(s / buf.length); },
+      close: () => { try { src.disconnect(); void c.close(); } catch { /* ignore */ } },
+    };
+  } catch { try { void ctx?.close(); } catch { /* ignore */ } return null; }
+}
+/** The voice made louder: the gain on the sound thread, or (where that is missing) a fixed lift with a limiter. */
+async function lift(ctx: AudioContext, input: AudioNode, b: { maxDb: number; startDb: number; noiseCap: number }): Promise<AudioNode> {
+  try {
+    if (!ctx.audioWorklet) throw new Error('no worklet');
+    const url = URL.createObjectURL(new Blob([AGC_SRC], { type: 'application/javascript' }));
+    try { await ctx.audioWorklet.addModule(url); } finally { URL.revokeObjectURL(url); }
+    const node = new AudioWorkletNode(ctx, 'note-agc', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: b });
+    input.connect(node);
+    return node;
+  } catch {
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -45; comp.knee.value = 10; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.3;
+    const g = ctx.createGain(); g.gain.value = Math.pow(10, b.startDb / 20);
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+    input.connect(comp); comp.connect(g); g.connect(lim);
+    return lim;
+  }
+}
+
+/** Hiss cut and consonants a touch clearer (the voice filter, before the voice is lifted). */
+function voiceBands(ctx: BaseAudioContext, src: AudioNode): AudioNode {
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7800; lp.Q.value = 0.7;
+  const pr = ctx.createBiquadFilter(); pr.type = 'peaking'; pr.frequency.value = 2800; pr.Q.value = 0.9; pr.gain.value = 3;
+  src.connect(lp); lp.connect(pr);
+  return pr;
 }
 
 /** High-pass (rumble), low-pass (hiss), a gentle compressor and a little gain: speech stays, noise goes down. */

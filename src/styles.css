@@ -1282,6 +1282,10 @@ button.shape-label:disabled { cursor: default; }
 .rec-dot.paused { animation: none; background: var(--muted, #888); }
 @keyframes rec-blink { 50% { opacity: 0.3; } }
 .rec-time { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.2em; }
+.rec-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; margin: 0 2px; }
+.rec-meter i { width: 3px; border-radius: 2px; background: var(--border); transition: background 0.12s; }
+.rec-meter i:nth-child(1) { height: 5px; } .rec-meter i:nth-child(2) { height: 8px; } .rec-meter i:nth-child(3) { height: 11px; } .rec-meter i:nth-child(4) { height: 14px; } .rec-meter i:nth-child(5) { height: 16px; }
+.rec-meter i.on { background: var(--accent, #3a7); }
 .rec-player { position: fixed; z-index: 39; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 76px); width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 96px); box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.22); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .rec-player .rp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rec-player .rp-time { font-variant-numeric: tabular-nums; font-size: 0.9em; margin-right: auto; }

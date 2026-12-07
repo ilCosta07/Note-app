@@ -61,7 +61,7 @@ export function addMark() {
 }
 let media: MediaRecorder | null = null;
 let stream: MediaStream | null = null;
-let filtered: { stream: MediaStream; close: () => void } | null = null;
+let filtered: import('./voicefilter').LiveMic | null = null;
 let chunks: Blob[] = [];
 let mime = '';
 
@@ -70,6 +70,8 @@ export function recNow(): { rec: string; t: number } | null {
   if (rec.state !== 'recording') return null;
   return { rec: rec.id, t: Math.round(performance.now() - rec.startedAt - rec.pausedTotal) };
 }
+/** How loud the microphone is now (0–1, after the voice is lifted), for the meter on the recording bar. */
+export const micLevel = () => (rec.state === 'recording' ? filtered?.level() ?? 0 : 0);
 export const recElapsed = () => rec.state === 'idle' ? 0 : (rec.state === 'paused' ? rec.pausedAt : performance.now()) - rec.startedAt - rec.pausedTotal;
 
 const pickMime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) ?? '';
@@ -91,12 +93,14 @@ export async function startRecording(noteId: string) {
   } finally { starting = false; }
 }
 async function begin(noteId: string) {
-  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } });
+  // Microphone sensitivity and voice filter (Settings → Registrazioni): what is saved is the lifted, clearer sound.
+  // The recording works on its own: no model or AI is needed (those only turn it into text later).
+  const { micConstraints, liveMic } = await import('./voicefilter');
+  stream = await navigator.mediaDevices.getUserMedia({ audio: micConstraints() });
   mime = pickMime();
-  // The voice filter (on by default, Settings → Registrazioni): what is saved is the clearer sound.
-  const { getVoiceFilter, liveVoiceFilter } = await import('./voicefilter');
-  filtered = getVoiceFilter() ? liveVoiceFilter(stream) : null;
-  media = new MediaRecorder(filtered?.stream ?? stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+  filtered = await liveMic(stream);
+  const sound = filtered?.stream ?? stream;
+  media = new MediaRecorder(sound, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
   chunks = []; draftSaved = 0;
   media.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   // A piece every few seconds: if the app is closed in the middle, what was recorded is not lost (see saveDraft).
@@ -108,8 +112,8 @@ async function begin(noteId: string) {
   rec.pausedTotal = 0;
   rec.marks = [];
   draftTimer = window.setInterval(() => void saveDraft(), 20000);
-  // Live transcription (Settings → Trascrizione): text while the lesson goes on.
-  const st = stream;
+  // Live transcription (Settings → Trascrizione): text while the lesson goes on, from the same lifted sound.
+  const st = sound;
   void import('./livestt').then((m) => m.startLive(st, recElapsed, () => rec.state !== 'recording'));
   await askNotify();
   showNotice();
