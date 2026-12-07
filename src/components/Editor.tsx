@@ -313,6 +313,30 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     }
     setZoom(nz);
   };
+  // PC: Ctrl + mouse wheel (or touchpad pinch) zooms the handwritten pages at the pointer; Ctrl + / Ctrl − / Ctrl 0
+  // from the middle of the screen. Without this the browser zoomed the whole app instead.
+  const zoomAtRef = useRef(zoomAt);
+  zoomAtRef.current = zoomAt;
+  useEffect(() => {
+    if (pane === 'side') return;
+    const wheel = (e: WheelEvent) => {
+      if (!e.ctrlKey || !document.querySelector(`[data-note="${id}"] .ink-pages`)) return;
+      e.preventDefault();
+      if (getZoomPrefs().locked) return;
+      zoomAtRef.current(zoomRef.current * Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) / 300), e.clientX, e.clientY);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || !document.querySelector(`[data-note="${id}"] .ink-pages`)) return;
+      const k = e.key;
+      if (k !== '+' && k !== '=' && k !== '-' && k !== '0') return;
+      e.preventDefault();
+      if (getZoomPrefs().locked) return;
+      zoomAtRef.current(k === '0' ? 1 : zoomRef.current * (k === '-' ? 1 / 1.25 : 1.25));
+    };
+    addEventListener('wheel', wheel, { passive: false });
+    addEventListener('keydown', key);
+    return () => { removeEventListener('wheel', wheel); removeEventListener('keydown', key); };
+  }, [pane, id]);
   /** The whole page on screen (height and width), centred: for reading a page or a PDF slide at a glance. */
   const fitPage = () => {
     const pages = document.querySelector<HTMLElement>('.ink-pages');

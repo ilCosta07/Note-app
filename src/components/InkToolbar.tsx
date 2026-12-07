@@ -1,4 +1,5 @@
-import { Mic, LockOpen as Unlock, Palette } from 'lucide-react';
+import { Mic, LockOpen as Unlock, Palette, Move } from 'lucide-react';
+import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -26,7 +27,7 @@ import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
-import { FN_COLORS, newPlane, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '../plane';
+import { FN_COLORS, newPlane, niceStep, planeIconSvg, planeRange, type PlaneSpec } from '../plane';
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKERS } from '../stickers';
@@ -115,7 +116,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // "Dati" on a cartesian plane opens its table here.
   const [planeId, setPlaneId] = useState<string | null>(null);
   useEffect(() => { const f = (e: Event) => { setPlaneId((e as CustomEvent).detail); setOpen('planeData'); }; addEventListener('plane-edit', f); return () => removeEventListener('plane-edit', f); }, []);
-  const { items: bar, pos } = useBar();
+  const { items: bar, pos, labels } = useBar();
+  // Free scrolling (the page can go past its edges): a switch in the bar, the same as in Settings → Gesti.
+  const [free, setFree] = useState(() => getGestures().freeScroll);
+  useEffect(() => { const f = () => setFree(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
+  const freeToggle = () => {
+    const on = !getGestures().freeScroll;
+    setGestures({ ...getGestures(), freeScroll: on });
+    toast(on ? $t("Scorrimento libero attivo: sposta il foglio in ogni direzione, anche oltre i bordi") : $t("Scorrimento libero spento: il foglio resta centrato"));
+  };
   const ruler = useRuler();
   const rulerOn = ruler.on && ruler.kind === 'ruler';
   const squareOn = ruler.on && ruler.kind.startsWith('square');
@@ -180,7 +189,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'signature', label: $t("Firma"), icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
     { id: 'undo', label: $t("Annulla"), icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
     { id: 'redo', label: $t("Ripeti"), icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
-    { id: 'zoom', label: $t("Zoom"), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'zoom', label: $t("Zoom {0}%: tocca per le opzioni", [Math.round(zoom * 100)]), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'freescroll', label: free ? $t("Scorrimento libero: attivo (tocca per spegnerlo)") : $t("Scorrimento libero: spento (tocca per attivarlo)"), icon: <Move size={19} />, run: freeToggle, on: free, show: true },
     { id: 'layers', label: $t("Livelli"), icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
     { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
@@ -221,15 +231,27 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
-        <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
+        <div className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => e.stopPropagation()}>
+          {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
+          <div className="tb-scroll">
           {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
             <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+          ) : it.id === 'zoom' ? (
+            // The zoom in view: − and + a step at a time, the percentage opens all the zoom options.
+            <span key="zoom" className="tb-zoom" role="group" aria-label={$t("Zoom")}>
+              <button className="tb zstep" disabled={getZoomPrefs().locked} onClick={() => onZoom(zoom / 1.25)} title={$t("Riduci zoom")} aria-label={$t("Riduci zoom")}><Minus size={16} /></button>
+              <button className={`tb zoom${it.on ? ' on' : ''}`} onClick={it.run} title={it.label} aria-label={it.label}><span className="tb-ic">{it.icon}</span>{labels && <span className="tb-l">{$t("Zoom")}</span>}</button>
+              <button className="tb zstep" disabled={getZoomPrefs().locked} onClick={() => onZoom(zoom * 1.25)} title={$t("Aumenta zoom")} aria-label={$t("Aumenta zoom")}><Plus size={16} /></button>
+            </span>
           ) : (
-            <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
+            <button key={it.id} className={`tb${it.on ? ' on' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+              {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
+            </button>
           ))}
+          </div>
           <span className="spacer" />
-          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altro")} aria-label={$t("Altro")}><MoreHorizontal size={19} /></button>
-          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}><ChevronUp size={19} /></button>
+          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
+          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}>{labels ? <><span className="tb-ic"><ChevronUp size={19} /></span><span className="tb-l">{$t("Nascondi")}</span></> : <ChevronUp size={19} />}</button>
         </div>
       )}
 
@@ -288,6 +310,12 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 }
 
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
+
+/** The short name under a bar icon (the pen / finger switch says what the finger does now). */
+function barName(id: string, fingerDraws: boolean, label: string) {
+  if (id === 'finger') return fingerDraws ? $t("Dito scrive") : $t("Dito scorre");
+  return toolInfo(id)?.short ?? label;
+}
 
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
 
@@ -477,25 +505,35 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
   const [pv, setPv] = useState(getPageView);
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
+  const [free, setFree] = useState(() => getGestures().freeScroll);
   const pct = Math.round(zoom * 100);
   const favNum = parseInt(fav, 10);
   const favOk = favNum >= MIN_PCT && favNum <= MAX_PCT;
+  // 1.9.04: in order of use — how big (−, number, +), quick sizes, how the page moves, then the rest; and how the fingers work.
   return (
     <>
-      <div className="ink-row">
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label={$t("Riduci zoom")}><Minus size={18} /></button>
-        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label={$t("Zoom in percentuale")}
-          onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
-        <span>%</span>
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
-        <button className={zp.locked ? 'tool on' : 'tool'} onClick={() => setZoomPrefs({ locked: !zp.locked })} aria-pressed={zp.locked}
-          aria-label={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")} title={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")}>{zp.locked ? <Lock size={18} /> : <Unlock size={18} />}</button>
+      <div className="zoom-main">
+        <button className="tool zbig" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label={$t("Riduci zoom")}><Minus size={22} /></button>
+        <label className="zoom-num">
+          <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label={$t("Zoom in percentuale")}
+            onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
+          <span>%</span>
+        </label>
+        <button className="tool zbig" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={22} /></button>
       </div>
-      {zp.locked && <p className="muted small">{$t("Zoom bloccato: con due dita la pagina si sposta soltanto. Tocca il lucchetto per sbloccarlo.")}</p>}
-      <div className="ink-row wrap">
+      <div className="ink-row wrap zoom-quick">
+        <button className={pct === 100 ? 'chip on' : 'chip'} disabled={zp.locked} onClick={() => onZoom(1)}>100%</button>
         <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
         {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Blocca lo zoom")}</span><small>{zp.locked ? $t("Bloccato: con due dita la pagina si sposta soltanto") : $t("Con due dita la pagina non si ingrandisce per sbaglio")}</small></span>
+        <input type="checkbox" className="switch" checked={zp.locked} onChange={() => setZoomPrefs({ locked: !zp.locked })} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("Il foglio si sposta in ogni direzione, anche oltre i bordi")}</small></span>
+        <input type="checkbox" className="switch" checked={free} onChange={(e) => { setFree(e.target.checked); setGestures({ ...getGestures(), freeScroll: e.target.checked }); }} />
+      </label>
       {!infinite && <>
         <p className="panel-label">{$t("Pagine visibili")}</p>
         <div className="seg full">
@@ -519,7 +557,15 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
           <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
       </div>}
-      <p className="muted small">{$t("Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.", [MIN_PCT, MAX_PCT])}</p>
+      <div className="how-to">
+        <p className="panel-label">{$t("Come si usa")}</p>
+        <ul>
+          <li>{$t("Due dita sul foglio: allargale per ingrandire, avvicinale per rimpicciolire.")}</li>
+          <li>{$t("Nella barra: − e + cambiano lo zoom un passo alla volta; tocca la percentuale per questo pannello.")}</li>
+          <li>{$t("Ctrl e rotella del mouse (o Ctrl + e Ctrl −) sul PC.")}</li>
+          <li>{$t("Zoom dal {0}% al {1}%.", [MIN_PCT, MAX_PCT])}</li>
+        </ul>
+      </div>
     </>
   );
 }
@@ -1305,7 +1351,7 @@ function PlanePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) 
         <div className="plane-pick">
           {([1, 2, 4] as const).map((q) => (
             <button key={q} className={quad === q ? 'on' : ''} onClick={() => setQuad(q)} aria-pressed={quad === q}>
-              <img alt="" src={planeDataUrl({ id: 'demo', type: 'plane', x: 0, y: 0, w: q === 2 ? 150 : 110, h: q === 2 ? 90 : 110, plane: { ...newPlane(q, false), xMax: 4, yMax: 4, xLabel: '', yLabel: '' } })} />
+              <img alt="" src={planeIconSvg(q)} />
               {q === 1 ? $t("1 quadrante") : q === 2 ? $t("2 quadranti") : $t("4 quadranti")}
             </button>
           ))}

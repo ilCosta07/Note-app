@@ -951,9 +951,9 @@ function ResetSecure() {
 function GestureSection() {
   const [g, setG] = useState<GestureSettings>(getGestures());
   const upd = (p: Partial<GestureSettings>) => { const v = { ...g, ...p }; setG(v); setGestures(v); };
-  const row = (key: 'two' | 'three' | 'double', label: string) => (
+  const row = (key: 'two' | 'three' | 'double', label: string, how: string) => (
     <label className="opt">
-      <span className="opt-l"><span>{label}</span></span>
+      <span className="opt-l"><span>{label}</span><small>{how}</small></span>
       <select className="select" value={g[key]} onChange={(e) => upd({ [key]: e.target.value as GestureAction })}>
         {GESTURE_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
       </select>
@@ -961,12 +961,12 @@ function GestureSection() {
   );
   return (
     <Card id="gesti" title={$t("Gesti con le dita")} hint={$t("Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.")}>
-      {row('two', $t("Tocco con due dita"))}
-      {row('three', $t("Tocco con tre dita"))}
-      {row('double', $t("Doppio tocco con un dito"))}
+      {row('two', $t("Tocco con due dita"), $t("Appoggia due dita e alzale subito"))}
+      {row('three', $t("Tocco con tre dita"), $t("Appoggia tre dita e alzale subito"))}
+      {row('double', $t("Doppio tocco con un dito"), $t("Due tocchi veloci nello stesso punto"))}
       <p className="set-hint">{$t("Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).")}</p>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi")}</small></span>
+        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi. Si accende e si spegne anche dal pulsante con le quattro frecce nella barra.")}</small></span>
         <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
       </label>
     </Card>
