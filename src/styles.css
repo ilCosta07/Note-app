@@ -1871,3 +1871,11 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .palette-rows .sw { width: 28px; height: 28px; }
 .hex-row { display: flex; align-items: center; gap: 8px; }
 .hex-row .hex { flex: 1; min-width: 0; }
+
+/* Dettagli del file importato */
+.import-sheet { max-height: 86vh; }
+.import-sheet input[type=text], .import-sheet select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
+.import-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.import-tags .chip { display: inline-flex; align-items: center; gap: 4px; }
+.import-tags .import-tag-in { flex: 1 1 120px; width: auto; }
+.import-fav { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }

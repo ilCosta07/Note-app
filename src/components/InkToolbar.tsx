@@ -1,4 +1,4 @@
-import { Mic, LockOpen as Unlock, Palette } from 'lucide-react';
+import { FilePlus2, Mic, LockOpen as Unlock, Palette } from 'lucide-react';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -1081,6 +1081,13 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
+      {block.format !== 'infinite' && <>
+        <p className="panel-label">{$t("Pagina")}</p>
+        <div className="row ins-page-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('insert-page', { detail: 'before' })); onDone(); }}><FilePlus2 size={16} /> {$t("Pagina prima di questa")}</button>
+          <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('insert-page', { detail: 'after' })); onDone(); }}><FilePlus2 size={16} /> {$t("Pagina dopo questa")}</button>
+        </div>
+      </>}
       <p className="panel-label">{$t("Promemoria")}</p>
       <div className="mark-kinds ins-marks">
         {MARK_KINDS.map((k) => (

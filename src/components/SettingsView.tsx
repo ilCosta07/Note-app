@@ -296,6 +296,7 @@ function SmallFeaturesCard() {
         <span className="opt-l"><span>{$t("Suggerimenti al momento giusto")}</span><small>{$t("La prima volta che usi qualcosa, un breve “Lo sapevi?”")}</small></span>
         <input type="checkbox" className="switch" checked={a.tips} onChange={(e) => setAccess({ tips: e.target.checked })} />
       </label>
+      <Toggle title={$t("Chiedi dove mettere i file importati")} hint={$t("Appena importato un file: titolo, cartella, etichette e preferiti")} get={() => localStorage.getItem('importAsk') !== '0'} set={(on) => localStorage.setItem('importAsk', on ? '1' : '0')} />
       <Toggle title={$t("Novità dopo gli aggiornamenti")} hint={$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")} get={getNewsOn} set={setNewsOn} />
     </Card>
   );

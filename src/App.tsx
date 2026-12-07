@@ -144,8 +144,9 @@ export default function App() {
   // Android: something shared to the app, or a widget button → open it as a new note.
   useEffect(() => {
     const check = async () => {
-      const { takeShared, takeWidgetAsk } = await import('./importers');
+      const { takeShared, takeWidgetAsk, takeSharedFile } = await import('./importers');
       const n = await takeShared().catch(() => null);
+      const fileName = takeSharedFile();
       const ask = takeWidgetAsk();
       if (ask && 'open' in ask) { go({ name: 'edit', id: ask.open }); return; }
       if (ask && 'study' in ask) {
@@ -158,8 +159,11 @@ export default function App() {
       }
       if (!n) return;
       const { saveNote } = await import('./db');
-      await saveNote(n);
-      go({ name: 'edit', id: n.id });
+      // A file opened with the app: ask where to put it before it opens.
+      const { askImportDetails } = await import('./importask');
+      const m = fileName ? await askImportDetails({ note: n, fileName }) : n;
+      await saveNote(m);
+      go({ name: 'edit', id: m.id });
       // "Registra" from the widget: the recording starts as soon as the note is open.
       if (ask && 'record' in ask) setTimeout(() => dispatchEvent(new Event('rec-start')), 900);
     };
@@ -174,8 +178,10 @@ export default function App() {
         const n = await importFileNote(new File([f.data], f.name)).catch(() => null);
         if (!n) continue;
         const { saveNote } = await import('./db');
-        await saveNote(n);
-        go({ name: 'edit', id: n.id });
+        const { askImportDetails } = await import('./importask');
+        const m = await askImportDetails({ note: n, fileName: f.name });
+        await saveNote(m);
+        go({ name: 'edit', id: m.id });
       }
     };
     if (desk?.takeOpened) { void openDesk(); desk.onOpened?.(() => void openDesk()); }
