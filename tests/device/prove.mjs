@@ -925,7 +925,24 @@ async function summaryAndQuiz(r, title, pre) {
   r[pre + 'Riassunto'] = { ...(await waitAssist(900000)), memMB: memInfo(), vivo: !!pid() }; save();
   await shot(pre + '-riassunto'); await press('Chiudi', undefined, false); await sleep(800);
   await press('Altre azioni'); await sleep(700);
-  if (await press('Quiz dalla nota', undefined, false)) { r[pre + 'Quiz'] = { ...(await waitAssist(900000, 'Tienile come flashcard')), memMB: memInfo(), vivo: !!pid() }; save(); await shot(pre + '-quiz'); await press('Chiudi', undefined, false); await sleep(800); }
+  // «Quiz dalla nota» opens the choices first (how many, which kind, level): the questions start with «Prepara le domande».
+  if (await press('Quiz dalla nota', undefined, false)) {
+    await sleep(1500); await shot(pre + '-quiz-scelte');
+    const t2 = Date.now();
+    if (!(await press(/^Prepara le domande/, undefined, false))) throw new Error('«Prepara le domande» non trovato');
+    const q = { fasi: [] }; let primaMs = null;
+    while (Date.now() - t2 < 1200000) {
+      await sleep(3000);
+      const s = await js(`const b = [...document.querySelectorAll('button')].find((x) => __vis(x) && /^Tienile come flashcard/.test(x.textContent.trim())); const busy = [...document.querySelectorAll('*')].find((x) => x.children.length === 0 && /^Preparo le domande/.test(x.textContent.trim()))?.textContent.trim() || ''; return { pronto: !!b && !busy, busy, n: document.querySelectorAll('.gen-list > li').length, domande: [...document.querySelectorAll('.gen-list .gen-q')].slice(0, 12).map((x) => x.innerText.slice(0, 220)), err: document.querySelector('.gen-list ~ .err, p.err.small')?.textContent || '' };`).catch((e) => ({ err: e.message }));
+      if (s.busy && !q.fasi.includes(s.busy)) q.fasi.push(s.busy);
+      if (s.n && primaMs === null) primaMs = Date.now() - t2;
+      Object.assign(q, { domande: s.domande, n: s.n, errore: s.err });
+      if (s.pronto || s.err) break;
+    }
+    r[pre + 'Quiz'] = { ...q, primaDomandaMs: primaMs, fineMs: Date.now() - t2, memMB: memInfo(), vivo: !!pid() }; save();
+    log(pre, 'quiz', q.n, 'domande in', Date.now() - t2, 'ms');
+    await shot(pre + '-quiz'); await press('Chiudi', undefined, false); await sleep(800);
+  }
 }
 test('lungo', 'PDF denso di 500 pagine e note lunghe come 500 pagine: import, apertura, riassunto, domande e quiz con Gemma', async (r) => {
   const { readFileSync } = await import('node:fs');
