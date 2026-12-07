@@ -72,6 +72,8 @@ async function connect() {
   ws.onclose = () => { for (const p of pending.values()) p.rej(new Error('collegamento chiuso (crash?)')); pending.clear(); };
   await send('Runtime.enable'); await send('Page.enable');
   if (NO_ADB) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  // Local dry run (a --mode test build in a browser): a fake handwriting reader, so «cerca» can run end to end.
+  if (NO_ADB && process.env.HWMOCK) await send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.__hwMock = () => ${JSON.stringify(process.env.HWMOCK)};` });
 }
 const mathLog = [];
 function send(method, params = {}, timeout = 120000) {
@@ -147,7 +149,8 @@ async function reload(ls, pen = true) {
   await send('Page.reload'); await sleep(3500); await js(HELP);
 }
 let lastTool = null;
-const SKIP = { newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' };
+// newsOn '0': the «Novità» sheet never covers the page, whatever version the test app is.
+const SKIP = { newsOn: '0', newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' };
 async function home() { for (let i = 0; i < 4; i++) { if (await where('Nuova nota')) return; if (!(await press('Indietro', undefined, false))) await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } }
 const seedJS = (cfg) => `
   const cfg = ${JSON.stringify(cfg)};
@@ -568,6 +571,119 @@ test('prima-nota', 'App chiusa e riaperta: apertura della prima nota (editor car
   const t = Date.now(); await launch(); await forward(); await connect(); await js(HELP); r.avvioMs = Date.now() - t;
   await reload(SKIP, false); await home();
   const t1 = Date.now(); await press(/./, 'article.card'); for (let i = 0; i < 40; i++) { if (await js(`return !!document.querySelector('.editor, .note-editor, [contenteditable=true], .ink-page');`)) break; await sleep(100); } r.primaNotaMs = Date.now() - t1;
+});
+
+// 1.9.04: the tool bar with the names under the icons (zoom − % +, free scrolling) on the real screen, both ways round.
+test('barra', 'Barra strumenti con i nomi: tutto in vista o scorrevole, «Altro» sempre visibile, nomi non tagliati; in verticale e in orizzontale', async (r) => {
+  const rot = (v) => { if (!NO_ADB) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0'); adb('shell', 'settings', 'put', 'system', 'user_rotation', String(v)); } };
+  const before = NO_ADB ? null : { auto: adb('shell', 'settings', 'get', 'system', 'accelerometer_rotation'), rot: adb('shell', 'settings', 'get', 'system', 'user_rotation') };
+  await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, bar1904: null });
+  await js(seedJS({ ink: 1, pages: 2, spp: 20, pts: 30, title: 'Prova barra ' })); await reload(SKIP);
+  r.versione = {};
+  try {
+    for (const [nome, v] of [['orizzontale', 1], ['verticale', 0]]) {
+      rot(v); await sleep(2500); await js(HELP);
+      await openFirst('Prova barra 0');
+      const m = await js(`const bar = document.querySelector('.ink-topbar'); if (!bar) return null; const sc = bar.querySelector('.tb-scroll');
+        const bs = [...bar.querySelectorAll('.tb')].filter(__vis); const R = (e) => e.getBoundingClientRect();
+        const altro = bar.querySelector('[aria-label="Altro"]'), ar = altro && R(altro);
+        return { schermo: [innerWidth, innerHeight], nomi: bar.classList.contains('labels'), zoom: !!bar.querySelector('.tb-zoom'), scorrimento: !!bar.querySelector('[aria-label^="Scorrimento libero"]'),
+          pulsanti: bs.length, scorre: sc ? sc.scrollWidth > sc.clientWidth + 1 : null, larghezzaStrumenti: sc ? [sc.scrollWidth, sc.clientWidth] : null,
+          altroInVista: !!ar && ar.left >= 0 && ar.right <= innerWidth && ar.width > 20,
+          fuoriSchermo: bs.filter((b) => !b.closest('.tb-scroll') && (R(b).right > innerWidth + 1 || R(b).left < -1)).map((b) => b.getAttribute('aria-label')),
+          nomiTagliati: [...bar.querySelectorAll('.tb-l')].filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent),
+          altezza: Math.round(R(bar).height), piccoli: bs.filter((b) => R(b).width < 30 || R(b).height < 30).map((b) => b.getAttribute('aria-label')) };`);
+      r.versione[nome] = m;
+      await shot('barra-' + nome);
+      // − and + in the bar change the zoom; the percentage opens the panel.
+      const z0 = await js(`return document.querySelector('.tb.zoom')?.textContent || ''`);
+      await press('Aumenta zoom'); await sleep(1500);
+      const z1 = await js(`return document.querySelector('.tb.zoom')?.textContent || ''`);
+      await press('Riduci zoom'); await sleep(1500);
+      m.zoomPiu = [z0, z1, await js(`return document.querySelector('.tb.zoom')?.textContent || ''`)];
+      await press(/^Scorrimento libero/); await sleep(600);
+      m.liberoAcceso = await js(`return !!document.querySelector('.editor.free-scroll')`);
+      await press(/^Scorrimento libero/); await sleep(600);
+      m.liberoSpento = !(await js(`return !!document.querySelector('.editor.free-scroll')`));
+      await press(/^Zoom \d+%/); await sleep(800); await shot('zoom-pannello-' + nome);
+      m.pannello = await js(`return !!document.querySelector('.zoom-main') && !!document.querySelector('.how-to');`);
+      await js(`document.querySelector('.sheet-backdrop')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return 1;`); await sleep(400);
+    }
+  } finally { if (before && !before.auto.startsWith('ERR')) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', before.auto); if (!before.rot.startsWith('ERR') && before.rot !== 'null') adb('shell', 'settings', 'put', 'system', 'user_rotation', before.rot); } }
+  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.scorrimento || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
+  if (bad.length) throw new Error('barra: ' + bad.map(([k]) => k).join(', '));
+});
+
+// 1.9.04: «Cerca nella nota» on handwriting read by the real recogniser: the box sits on the word drawn, not on the
+// whole line. Line 1 printed letters; line 2 the same words "in corsivo" (each word one stroke, letters joined).
+test('cerca', 'Cerca nella nota sulla scrittura a mano letta da Google: riquadro sulla parola, stampato e corsivo, anche dopo lo zoom', async (r) => {
+  await reload(SKIP); await newNote('Nota rapida'); await sleep(1200);
+  const b = await pageBox(); const xh = 30;
+  const S0 = await js(`const r = document.querySelector('.ink-sheet').getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width };`);
+  const fx = (x) => +((x - S0.l) / S0.w).toFixed(4), fy = (y) => +((y - S0.t) / S0.w).toFixed(4);
+  const F = { ...GL, ...LETTERS };
+  const words = ['sogno', 'ciglio', 'leggo'];
+  const drawn = [];
+  const glyphPts = (ch, cx, by) => F[ch].s.map((st) => { const pts = []; for (let i = 0; i < st.length; i += 2) pts.push([cx + st[i] * xh, by + st[i + 1] * xh]); return pts; });
+  for (const [riga, joined] of [[0, false], [1, true]]) {
+    let cx = b.x + 70; const by = b.y + 160 + riga * 110;
+    for (const w of words) {
+      const all = []; const x0 = cx;
+      for (const ch of w) { const ss = glyphPts(ch, cx, by); if (joined) { const main = ss.reduce((a, s2) => (s2.length > a.length ? s2 : a)); all.push(main); ss.filter((s2) => s2 !== main).forEach((s2) => all.push({ extra: s2 })); } else ss.forEach((s2) => all.push(s2)); cx += (F[ch].w + 0.12) * xh; }
+      if (joined) { await line(all.filter((x) => Array.isArray(x)).flat()); await sleep(90); for (const e of all.filter((x) => !Array.isArray(x))) { await line(e.extra.length > 1 ? e.extra : [e.extra[0], [e.extra[0][0] + 1, e.extra[0][1]]]); await sleep(90); } }
+      else for (const pts of all) { await line(pts.length > 1 ? pts : [pts[0], [pts[0][0] + 1, pts[0][1]]]); await sleep(90); }
+      const ys = all.flatMap((x) => (Array.isArray(x) ? x : x.extra)).map((p) => p[1]);
+      // In fractions of the sheet's width (the page scrolls and zooms afterwards).
+      drawn.push({ parola: w, riga, x0: fx(x0), x1: fx(cx - 0.12 * xh), y0: fy(Math.min(...ys)), y1: fy(Math.max(...ys)) });
+      cx += 1.6 * xh;
+    }
+  }
+  r.disegnate = drawn;
+  // The open note is read by the editor; leaving it queues it too. Wait for page.hw.
+  const hw = async () => js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').getAll(); t.onsuccess = () => { const n = t.result.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = (n?.blocks || []).find((x) => x.type === 'ink'); res({ id: n?.id, titolo: n?.title, hw: ink?.pages?.[0]?.hw ?? null }); }; }; });`);
+  let h = null;
+  for (let i = 0; i < 30; i++) { h = await hw(); if (h.hw) break; await sleep(2000); }
+  // Closed, the note is read in the background: wait there, then open it again.
+  if (!h?.hw) { await home(); for (let i = 0; i < 30; i++) { await sleep(2000); h = await hw(); if (h.hw) break; } await press(/./, 'article.card'); await sleep(2500); }
+  r.letto = h?.hw;
+  if (!h?.hw) throw new Error('scrittura non letta dal riconoscitore');
+  // Menu ⋮ → Cerca (as with the finger); Ctrl+F if the menu item is not found.
+  await press('Altre azioni'); await sleep(600);
+  if (!(await press('Cerca', undefined, false))) await js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true })); return 1;`);
+  await sleep(800);
+  r.barraCerca = await js(`return !!document.querySelector('.find-input')`);
+  if (!r.barraCerca) throw new Error('barra di ricerca non aperta');
+  const lines = h.hw.split('\n').map((l) => l.trim().split(/\s+/));
+  r.casi = [];
+  for (const [ri, ws] of lines.entries()) for (const [wi, w] of ws.entries()) {
+    if (!w || w.length < 3) continue;
+    const d = drawn.find((x) => x.riga === ri && words.indexOf(x.parola) === wi);
+    await js(`const i = document.querySelector('.find-input'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${JSON.stringify(w)}); i.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
+    await sleep(1500);
+    // Every hit of the word, in fractions of the sheet width; the one on this line is compared with the word drawn.
+    const n = +(await js(`return (document.querySelector('.find-count')?.textContent || '').split('/')[1] || 0`)) || 1;
+    let m = null;
+    for (let k = 0; k < n; k++) {
+      const c = await js(`const e = document.querySelector('.find-mark'), s = document.querySelector('.ink-sheet'); if (!e) return null; const a = e.getBoundingClientRect(), p = s.getBoundingClientRect(); const f = (v) => +v.toFixed(4); return { x0: f((a.left - p.left) / p.width), x1: f((a.right - p.left) / p.width), y0: f((a.top - p.top) / p.width), y1: f((a.bottom - p.top) / p.width) };`);
+      if (c && d && c.y1 > d.y0 && c.y0 < d.y1) { m = c; break; }
+      if (!m) m = c;
+      await press('Successivo', undefined, false); await sleep(700);
+    }
+    if (m && d) {
+      const ov = Math.max(0, Math.min(m.x1, d.x1) - Math.max(m.x0, d.x0)) / (d.x1 - d.x0);
+      m.copre = +ov.toFixed(2); m.larghezzaRapporto = +((m.x1 - m.x0) / (d.x1 - d.x0)).toFixed(2); m.altezzaRapporto = +((m.y1 - m.y0) / (d.y1 - d.y0)).toFixed(2);
+      m.buono = ov >= 0.8 && m.larghezzaRapporto <= 1.4 && m.altezzaRapporto <= 1.5;
+    }
+    r.casi.push({ letta: w, riga: ri, disegnata: d, riquadro: m });
+  }
+  await shot('cerca-riquadro');
+  // The box follows the zoom.
+  const before = await js(`const e = document.querySelector('.find-mark'); const s = document.querySelector('.ink-sheet'); if (!e) return null; const a = e.getBoundingClientRect(), p = s.getBoundingClientRect(); return [(a.left - p.left) / p.width, (a.right - p.left) / p.width];`);
+  await press('Aumenta zoom', undefined, false); await sleep(1500);
+  const after = await js(`const e = document.querySelector('.find-mark'); const s = document.querySelector('.ink-sheet'); if (!e) return null; const a = e.getBoundingClientRect(), p = s.getBoundingClientRect(); return [(a.left - p.left) / p.width, (a.right - p.left) / p.width];`);
+  r.zoom = { prima: before, dopo: after };
+  await press('Riduci zoom', undefined, false); await sleep(800);
+  await shot('cerca-dopo-zoom');
 });
 
 // ---------- run ----------
