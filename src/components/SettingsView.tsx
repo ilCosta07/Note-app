@@ -689,7 +689,7 @@ function ShapeHelpCard() {
     <Card id="forme" title={$t("Aiuti per le forme")} hint={$t("Ognuno si accende e si spegne anche dalla forma che stai modificando.")}>
       <p className="set-sub">{$t("Riconosci quello che disegni")}</p>
       {row('dashes', $t("Linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
-      {row('arrows', $t("Frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
+      {row('arrows', $t("Frecce"), $t("Una linea con la punta disegnata a mano diventa una freccia precisa: in un tratto o a pezzi, dritta o curva"))}
       {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
       <p className="set-sub">{$t("Gesti con la penna")}</p>
       {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}

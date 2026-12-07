@@ -13,9 +13,10 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, snapLine, strokeInLasso, type Pt, type Shape } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { groupLines, hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
-import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
+import { mathIntent } from '../mathintent';
+import { asDot, handArrow, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
 import { Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
@@ -749,7 +750,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        const { text, equals } = await recognizeMathInfo(strokes);
+        let { text, equals } = await recognizeMathInfo(strokes);
+        // f′(x) =, y′ =, F(x) = alone: what f (or y) is was written on the line above. That line is read too.
+        if (/^[a-zA-Z]\s*(?:['’′]+|[1l/,]{1,2})\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(text.trim())) {
+          const above = lineAbove(strokes, box);
+          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) text = t2.text; }
+        }
         if (dbg) console.log('[math] letto', JSON.stringify({ text, equals }));
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
@@ -789,6 +795,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
       } catch (e) { if (dbg) console.log('[math] errore', String(e)); /* recognition unavailable: nothing to show */ }
     }, hwSlow() ? 2500 : equalsJustWritten(g.strokes) ? 350 : 1500);
+  };
+  /** The line of writing just above an exercise (where f(x) = … is, over f′(x) =): its strokes, or none. */
+  const lineAbove = (ex: Stroke[], box: { x0: number; y0: number; x1: number; y1: number }) => {
+    const hs = ex.map((x) => { const q = strokeBox(x); return q[3] - q[1]; }).sort((a, b) => a - b);
+    const ch = Math.max(8, hs[hs.length >> 1] ?? 20);
+    const mine = new Set(ex);
+    const cand = props.current.page.strokes.filter((x) => {
+      if (mine.has(x) || x.tool === 'highlighter' || x.tool === 'tape') return false;
+      const q = strokeBox(x);
+      return q[3] <= box.y0 + ch * 0.3 && q[3] > box.y0 - ch * 4 && q[2] > box.x0 - ch * 2 && q[0] < box.x1 + ch * 25;
+    });
+    if (!cand.length || cand.length > 80) return [];
+    const rows = groupLines(cand);
+    return rows[rows.length - 1] ?? [];
   };
   /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */
   const afterErase = (pieces: Map<Stroke, Stroke[]>) => {
@@ -1686,8 +1706,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni → Strumenti e forme.")); return; }
       }
       if (getShapePref('arrows')) {
-        const ah = arrowHead(a.stroke!, pg.strokes.filter(mineLayer));
-        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return; }
+        // An arrow in one go, a line and then its head (a V, or two short strokes), straight or curved.
+        const ah = handArrow(a.stroke!, pg.strokes.filter(mineLayer));
+        if (ah) {
+          const gone = new Set(ah.remove), at = pg.strokes.findIndex((x) => gone.has(x));
+          const kept = pg.strokes.filter((x) => !gone.has(x));
+          // The arrow takes the place of the line it came from (same layer order), or goes on top.
+          const next = at >= 0 ? [...kept.slice(0, at), ah.add, ...kept.slice(at)] : [...kept, ah.add];
+          onChange({ ...pg, strokes: next }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return;
+        }
       }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);
