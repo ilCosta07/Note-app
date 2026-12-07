@@ -1,0 +1,119 @@
+// Calcoli scritti a mano piccoli e disordinati (punti 2 e 16): integrali, primitive, derivate con l'apice,
+// Taylor e MacLaurin, frazioni, potenze. Ogni esercizio è scritto in molte varianti (3 grandezze × 3 livelli di
+// disordine × 2 mani), letto con un riconoscitore finto che sbaglia come quello vero (∫ letto S, f o J; l'apice
+// letto 1 o /; il punto del per letto come punto…) e risolto come fa l'app; il risultato si confronta con l'atteso.
+// Servono: `npx vite --mode test --port 5199` (e `node scripts/copy-cas.mjs` per il motore matematico).
+// Avvio: node tests/features/calcoli-a-mano.cjs [--solo testo] [--vedi]
+const { chromium } = require('playwright');
+const { write } = require('./handgen.cjs');
+
+const CASI = [
+  // Aritmetica, scritta piccola e storta
+  { r: ['7·8='], want: '56' }, { r: ['56:7='], want: '8' }, { r: ['[[3//4]]+[[1//6]]='], want: '11/12' },
+  { r: ['2^{10}-24='], want: '1000' }, { r: ['(3+4)·2^{3}='], want: '56' }, { r: ['1,5×4='], want: '6' },
+  { r: ['√16+3^{2}='], want: '13' }, { r: ['[[12//18]]='], want: '2/3' }, { r: ['(2-5)^{2}='], want: '9' },
+  { r: ['[[2//3]]·[[9//4]]='], want: '3/2', alt: ['3/2 = 1,5'] },
+  // Integrali e primitive
+  { r: ['∫x^{2}dx'], want: 'x³/3+C' }, { r: ['∫x^{2}dx='], want: 'x³/3+C' },
+  { r: ['∫_{0}^{1}x^{2}dx='], want: '1/3' }, { r: ['∫_{1}^{2}3x^{2}dx='], want: '7' },
+  { r: ['∫(2x+1)dx='], want: 'x²+x+C' }, { r: ['∫sin(x)dx='], want: '−cos(x)+C' },
+  { r: ['∫_{0}^{2}(x+1)dx='], want: '4' }, { r: ['∫e^{x}dx='], want: 'eˣ+C', alt: ['e^x+C'] },
+  { r: ['∫[[1//x]]dx='], want: 'ln|x|+C', alt: ['ln(|x|)+C'] },
+  { r: ['f(x)=2x', 'F(x)='], want: 'x²+C' },
+  { r: ['primitiva di 3x^{2}'], want: 'x³+C' },
+  // Derivate con l'apice
+  { r: ['f(x)=x^{3}+2x', "f'(x)="], want: '3x²+2' }, { r: ["(x^{3}-x)'="], want: '3x²−1' },
+  { r: ['y=x^{2}+5x', "y'="], want: '2x+5' }, { r: ['f(x)=x^{4}', "f''(x)="], want: '12x²' },
+  { r: ['[[d//dx]]x^{3}='], want: '3x²' },
+  // Taylor e MacLaurin
+  { r: ['MacLaurin e^{x}'], want: '1+x+x²/2+x³/6+x⁴/24+o(x⁴)' },
+  { r: ['Taylor sin(x)'], want: 'x−x³/6+o(x⁴)', alt: ['x−x³/6+o(x⁴)'] },
+  { r: ['MacLaurin cos(x) ordine 2'], want: '1−x²/2+o(x²)' },
+  { r: ['Taylor e^{x} in x=1 ordine 2'], want: 'e+e(x−1)+e(x−1)²/2+o((x−1)²)', alt: ['e+e(x−1)+(e(x−1)²)/2+o((x−1)²)'] },
+];
+
+const norm = (s) => (s ?? '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·⋅]/g, '*');
+const args = process.argv.slice(2);
+const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
+
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  await p.addInitScript(() => {
+    for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v);
+    // Il riconoscitore finto: legge i segni dei tratti da sinistra a destra e sbaglia come quello vero.
+    let seed = 1;
+    const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const pick = (opts) => { let x = r(); for (const [v, w] of opts) { if ((x -= w) < 0) return v; } return opts[0][0]; };
+    window.__mockSeed = (s) => { seed = s; };
+    window.__hwMock = (n, strokes) => {
+      if (!strokes) return '';
+      const gs = new Map();
+      for (const s of strokes) {
+        const xs = s.pts.filter((_, i) => i % 3 === 0), ys = s.pts.filter((_, i) => i % 3 === 1);
+        const g = gs.get(s.g) ?? { x: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, ch: s.ch, bar: s.bar };
+        g.x = Math.min(g.x, ...xs); g.x1 = Math.max(g.x1, ...xs); g.y0 = Math.min(g.y0, ...ys); g.y1 = Math.max(g.y1, ...ys); gs.set(s.g, g);
+      }
+      const chars = [...gs.values()].sort((a, b) => a.x - b.x);
+      // A space where the gap between two signs is wide (the reader writes words apart).
+      const hs = chars.map((c) => c.y1 - c.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 1;
+      chars.forEach((c, i) => { c.sp = i > 0 && c.x - chars[i - 1].x1 > mh * 0.55 && /[a-z]/i.test(c.ch + chars[i - 1].ch); });
+      const read = () => chars.map((c) => (c.sp ? ' ' : '') + (() => {
+        if (c.bar) return '-';
+        if (c.ch === '∫') return pick([['S', 0.4], ['f', 0.25], ['J', 0.15], ['∫', 0.2]]);
+        if (c.ch === "'") return pick([["'", 0.5], ['1', 0.2], ['/', 0.1], [',', 0.1], ['l', 0.1]]);
+        if (c.ch === '·') return pick([['.', 0.5], ['·', 0.5]]);
+        if (c.ch === 'x') return pick([['x', 0.85], ['X', 0.1], ['×', 0.05]]);
+        if (c.ch === '1') return pick([['1', 0.85], ['l', 0.1], ['|', 0.05]]);
+        if (c.ch === '0') return pick([['0', 0.85], ['o', 0.15]]);
+        return c.ch;
+      })()).join('');
+      const out = [read(), read(), read()]; (window.__reads ??= []).push(out[0]); return out.join('||');
+    };
+  });
+  await p.goto('http://localhost:5199/'); await p.waitForTimeout(3000);
+  await p.evaluate(async () => {
+    const tr = await import('/src/textrec.ts'), ec = await import('/src/exactcalc.ts'), mi = await import('/src/mathintent.ts'),
+      ms = await import('/src/mathspot.ts'), qc = await import('/src/quickcalc.ts'), cas = await import('/src/cas/index.ts');
+    // Come il bottone «Risultato» accanto al calcolo (InkPage solveSpot): calcolo esatto, altrimenti il motore.
+    window.__solve = async (raw, seed) => {
+      window.__mockSeed(seed); window.__reads = [];
+      const strokes = raw.map((s) => ({ tool: 'pen', color: '#000', size: 1.2, pressure: false, pts: s.pts, ch: s.ch, g: s.g, bar: s.bar }));
+      const { text, equals } = await tr.recognizeMathInfo(strokes);
+      const input = text.replace(/=\s*$/, '');
+      let out = null, how = '';
+      const ex = ec.exactCalc(input);
+      if (ex?.op || (ex && equals)) { out = ec.resultText(ex.value, /\//.test(input)); how = 'esatto'; }
+      else {
+        const it = mi.mathIntent(input);
+        if (!it && !ms.looksLikeMath(text)) return { text, equals, out: null, how: 'non è matematica' };
+        const r = await cas.cas(it ?? { input, op: 'auto' }, 60000);
+        out = r.ok ? qc.resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
+        how = (it?.op ?? 'auto') + (r.ok ? '' : ' ' + r.error) + (out ? '' : ' ' + JSON.stringify(r.lines));
+      }
+      return { text, equals, out, how: how + ' letture ' + JSON.stringify(window.__reads) };
+    };
+  });
+  let tot = 0, okN = 0;
+  const per = [];
+  for (const c of CASI) {
+    if (solo && !c.r.join(' ').includes(solo)) continue;
+    let good = 0, n = 0; const bad = [];
+    for (const xh of [6, 8, 11]) for (const mess of [0.6, 1, 1.4]) for (const hand of [1, 2]) {
+      const seed = xh * 100 + Math.round(mess * 10) * 7 + hand * 13 + c.r[0].length;
+      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li }).map((s) => ({ ...s, g: s.g + li * 1000 })));
+      const res = await p.evaluate(([s, sd]) => window.__solve(s, sd), [strokes, seed]);
+      n++;
+      const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));
+      if (ok) good++; else bad.push(`xh ${xh} disordine ${mess}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
+    }
+    tot += n; okN += good;
+    per.push([c.r.join(' / '), good, n]);
+    console.log(`${good === n ? 'OK  ' : 'FAIL'} ${String(good).padStart(2)}/${n}  ${c.r.join(' / ')}  → ${c.want}`);
+    if (args.includes('--vedi') || good < n) bad.slice(0, args.includes('--vedi') ? 20 : 3).forEach((x) => console.log('        ' + x));
+  }
+  console.log(`\nTotale: ${okN}/${tot} (${Math.round((okN / tot) * 100)}%)`);
+  if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));
+  if (okN < tot) process.exitCode = 1;
+  await b.close();
+})();
