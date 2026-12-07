@@ -947,7 +947,7 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
   .pencase:not(.vertical) { gap: 1px; padding-left: 4px; padding-right: 4px; }
   .pencase .pc-name { width: 26px; height: 26px; }
 }
-.pencase:not(.vertical):not(.mini) { touch-action: pan-x; }
+.pencase.scrolls:not(.vertical):not(.mini) { touch-action: pan-x; }
 .pencase .grip { touch-action: none; }
 .opts > input.search { flex: none; height: 46px; }
 
@@ -1218,6 +1218,9 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .shape-picker .shape-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .shape-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--border); background: var(--surface, transparent); color: var(--text); cursor: pointer; }
 .shape-btn.on { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); background: var(--chip, rgba(0,0,0,.05)); }
+.shape-body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.shape-body path { fill: none; stroke: transparent; stroke-width: 24px; stroke-linecap: round; stroke-linejoin: round; pointer-events: stroke; touch-action: none; }
+.shape-body path.area { pointer-events: all; }
 .shape-guides { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .shape-guides path { fill: none; stroke: #1f6feb; stroke-width: 1.5; }
 .shape-guides .horizon { stroke: #2e7d32; stroke-width: 1.5; stroke-dasharray: 6 4; }

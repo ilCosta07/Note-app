@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, CircleAlert, CircleHelp, ListTodo, Star } from 'lucide-react';
 import { markInfo } from '../marks';
 import type { PageItem } from '../db';
@@ -98,18 +98,32 @@ function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
     );
   }
   const info = markInfo(it.mark);
-  const drag = useRef<{ x: number; y: number; ox: number; oy: number; moved: boolean } | null>(null);
-  const [off, setOff] = useState<[number, number]>([0, 0]);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  // While dragged, the mark is moved on screen directly (a translate, no redraw): it stays under the pen
+  // instead of trailing behind it; the page gets the new place when the pen lifts.
+  const shift = (el: HTMLElement, dx: number, dy: number) => { el.style.translate = dx || dy ? `${dx}px ${dy}px` : ''; };
+  const btn = useRef<HTMLButtonElement>(null);
+  // The new place arrived from the page: the temporary shift is no longer needed (no jump back in between).
+  useLayoutEffect(() => { if (btn.current && !drag.current) shift(btn.current, 0, 0); }, [it.x, it.y, scale]);
   const cx = (it.x + it.w / 2) * scale, cy = (it.y + it.h / 2) * scale;
   const Icon = it.mark === 'important' ? Star : it.mark === 'question' ? CircleHelp : it.mark === 'missing' ? CircleAlert : ListTodo;
   return (
-    <button className={it.done ? 'mark-item done' : 'mark-item'} data-mark={it.id} style={{ left: cx + off[0], top: cy + off[1], background: info.color }}
+    <button ref={btn} className={it.done ? 'mark-item done' : 'mark-item'} data-mark={it.id} style={{ left: cx, top: cy, background: info.color }}
       title={it.text || info.label} aria-label={`${info.label}: ${it.text ?? ''}`}
-      onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { x: e.clientX, y: e.clientY, ox: 0, oy: 0, moved: false }; }}
-      onPointerMove={(e) => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.hypot(dx, dy) > 6) d.moved = true; if (d.moved) setOff([dx, dy]); }}
+      onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
+      onPointerMove={(e) => {
+        const d = drag.current; if (!d) return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (Math.hypot(dx, dy) > 6) d.moved = true;
+        if (d.moved) shift(e.currentTarget as HTMLElement, dx, dy);
+      }}
+      onPointerCancel={(e) => { drag.current = null; shift(e.currentTarget as HTMLElement, 0, 0); }}
       onPointerUp={(e) => {
-        const d = drag.current; drag.current = null; setOff([0, 0]);
+        const d = drag.current; drag.current = null;
+        const el = e.currentTarget as HTMLElement;
         if (!d) return;
+        // Moved: it stays where the pen left it until the page puts it there for good.
+        if (d.moved) { shift(el, e.clientX - d.x, e.clientY - d.y); setTimeout(() => { if (!drag.current) shift(el, 0, 0); }, 600); }
         if (d.moved) dispatchEvent(new CustomEvent('mark-move', { detail: { id: it.id, dx: (e.clientX - d.x) / scale, dy: (e.clientY - d.y) / scale } }));
         else dispatchEvent(new CustomEvent('mark-open', { detail: it.id }));
       }}>

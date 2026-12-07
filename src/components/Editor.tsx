@@ -55,12 +55,32 @@ export interface EditorPaneProps {
 
 /** On Android the S Pen also produces touch events: those are the pen, not fingers. */
 const isStylus = (t: Touch) => (t as Touch & { touchType?: string }).touchType === 'stylus';
-/** When the pen last touched or hovered (any pane): the hand resting while writing must not move the page. */
+/** When the pen last touched the page (any pane): the hand resting while writing must not move the page.
+ * Hovering does not count: the pen is held just above the screen while the other hand pinches or taps. */
 let lastPenAt = -1e9;
+/** When and where each touch on the screen started, to tell a resting hand from the fingers of a gesture. */
+const touchStarts = new Map<number, { t: number; x: number; y: number }>();
 if (typeof window !== 'undefined') {
-  const mark = (e: PointerEvent) => { if (e.pointerType === 'pen') lastPenAt = performance.now(); };
+  const mark = (e: PointerEvent) => { if (e.pointerType === 'pen' && (e.type !== 'pointermove' || e.buttons)) lastPenAt = performance.now(); };
   addEventListener('pointerdown', mark, true); addEventListener('pointermove', mark, true);
+  addEventListener('touchstart', (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) touchStarts.set(t.identifier, { t: performance.now(), x: t.clientX, y: t.clientY }); }, { capture: true, passive: true });
+  const gone = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) touchStarts.delete(t.identifier); };
+  addEventListener('touchend', gone, { capture: true, passive: true }); addEventListener('touchcancel', gone, { capture: true, passive: true });
 }
+/**
+ * The fingers of a gesture among the touches on the screen: not the pen, not a large contact (palm, wrist),
+ * and not a contact that was already resting, still, well before the last finger came down.
+ */
+const gestureFingers = (list: TouchList): Touch[] => {
+  const all = Array.from(list).filter((t) => !isStylus(t) && Math.max(t.radiusX || 0, t.radiusY || 0) <= 22);
+  if (all.length < 2) return all;
+  const t0 = (t: Touch) => touchStarts.get(t.identifier)?.t ?? 0;
+  const newest = Math.max(...all.map(t0));
+  return all.filter((t) => {
+    const s = touchStarts.get(t.identifier);
+    return !s || newest - s.t < 500 || Math.hypot(t.clientX - s.x, t.clientY - s.y) > 14;
+  });
+};
 
 /** Where each open note was left (zoom and scroll), so going back to its tab shows the same place at once. */
 const placeOf = new Map<string, { zoom: number; top: number; left: number }>();
@@ -375,50 +395,85 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
-    let start = 0, max = 0, moved = false, sx = 0, sy = 0, lastTap = 0, lx = 0, ly = 0, palm = false, lastPen = -1e9;
-    // Palm rejection: while writing, the hand rests on the screen and lifts again. Those touches are
-    // ignored when the pen was used or hovering in the last second, or when the contact is large (a palm).
-    const onPen = (e: PointerEvent) => { if (e.pointerType === 'pen') lastPen = performance.now(); };
+    // Every touch is followed on its own, so a hand resting on the screen (the wrist while holding the pen)
+    // does not spoil the taps of the other fingers: a tap is made of the fingers that came down together
+    // and lifted soon without moving; resting contacts (large, or already down before) are simply left out.
+    type T = { t0: number; x: number; y: number; moved: boolean; rest: boolean; end?: number };
+    const live = new Map<number, T>();
+    let group: number[] = [], lastTap = 0, lx = 0, ly = 0, penDown = false, penAt = -1e9;
+    // Only the pen touching the screen counts (not hovering: the pen is held above the page while tapping).
+    const onPen = (e: PointerEvent) => {
+      if (e.pointerType !== 'pen') return;
+      if (e.type === 'pointerdown') penDown = true;
+      if (e.type === 'pointerup' || e.type === 'pointercancel') penDown = false;
+      if (penDown || e.type !== 'pointermove') penAt = performance.now();
+    };
     const big = (t: Touch) => Math.max(t.radiusX || 0, t.radiusY || 0) > 22;
+    const resting = () => Array.from(live.values()).some((v) => v.rest);
     const onStart = (e: TouchEvent) => {
       if (!(e.target as Element).closest?.('.ink-pages')) return;
-      if (e.touches.length === 1 || !start) { start = performance.now(); max = 0; moved = false; palm = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
-      max = Math.max(max, e.touches.length);
-      for (const t of Array.from(e.touches)) if (big(t)) palm = true;
-    };
-    const onMove = (e: TouchEvent) => {
-      if (!start) return;
-      if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 14) moved = true;
-      for (const t of Array.from(e.touches)) if (big(t)) palm = true;
-      // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
-      // one large contact, or one finger right after the pen was used, does not move the page.
-      const pen = Array.from(e.touches).some(isStylus);
-      if (e.cancelable && (pen || (e.touches.length === 1 && (palm || performance.now() - lastPen < 700)))) e.preventDefault();
-    };
-    const onEnd = (e: TouchEvent) => {
-      if (!start || e.touches.length > 0) return;
       const now = performance.now();
-      const quick = now - start < 250 && !moved && !palm && now - lastPen > 1000;
-      const n = max;
-      start = 0;
-      if (!quick) { lastTap = 0; return; }
-      const g = getGestures();
-      if (n === 2) gestureRun.current(g.two);
-      // Reading / concentration mode: a tap with three fingers brings the bars back.
-      else if (n === 3 && document.documentElement.classList.contains('reading')) document.documentElement.classList.remove('reading');
-      else if (n === 3) gestureRun.current(g.three);
-      else if (n === 1 && !getTools().fingerDraws) {
-        // Double tap with one finger (only when the finger does not draw): two short taps, close in time and place.
-        if (lastTap && now - lastTap < 300 && Math.hypot(sx - lx, sy - ly) < 40) { lastTap = 0; gestureRun.current(g.double); }
-        else { lastTap = now; lx = sx; ly = sy; }
+      // A finger that stays down longer than a tap becomes a resting contact.
+      for (const [id, v] of live) if (!v.rest && now - v.t0 > 250) { v.rest = true; group = group.filter((g) => g !== id); }
+      for (const t of Array.from(e.changedTouches)) {
+        const rest = isStylus(t) || big(t);
+        live.set(t.identifier, { t0: now, x: t.clientX, y: t.clientY, moved: false, rest });
+        if (rest) continue;
+        // A new tap starts when no tap finger is down; fingers landing within a moment join it.
+        if (group.length && now - (live.get(group[0])?.t0 ?? 0) > 200) group = [];
+        group.push(t.identifier);
       }
     };
-    addEventListener('pointerdown', onPen, true);
-    addEventListener('pointermove', onPen, true);
+    const onMove = (e: TouchEvent) => {
+      for (const t of Array.from(e.changedTouches)) {
+        const v = live.get(t.identifier);
+        if (!v) continue;
+        if (Math.hypot(t.clientX - v.x, t.clientY - v.y) > 14) v.moved = true;
+        if (big(t)) v.rest = true;
+      }
+      if (!live.size) return;
+      // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
+      // a large contact alone, or one finger right after the pen was used, does not move the page.
+      const pen = Array.from(e.touches).some(isStylus);
+      const one = e.touches.length === 1 && (resting() || performance.now() - penAt < 700);
+      if (e.cancelable && (pen || one)) e.preventDefault();
+    };
+    const onEnd = (e: TouchEvent) => {
+      const now = performance.now();
+      for (const t of Array.from(e.changedTouches)) { const v = live.get(t.identifier); if (v) v.end = now; }
+      const fingers = group.map((id) => live.get(id)).filter((v): v is T => !!v);
+      // Clean up the contacts that lifted (resting ones too) once the tap is decided.
+      const forget = () => { for (const t of Array.from(e.changedTouches)) if (!group.includes(t.identifier)) live.delete(t.identifier); };
+      if (!fingers.length || fingers.some((v) => v.end === undefined)) { forget(); return; }
+      // All the tap's fingers lifted: was it a tap? Short, not moved, not a resting contact, not with the pen on the page.
+      const quick = fingers.every((v) => !v.rest && !v.moved && v.end! - v.t0 < 300) && now - fingers[0].t0 < 350 && !penDown && now - penAt > 250;
+      const n = fingers.length, x = fingers[0].x, y = fingers[0].y;
+      for (const id of group) live.delete(id);
+      group = [];
+      forget();
+      if (!quick) { lastTap = 0; return; }
+      const g = getGestures();
+      if (n === 2) { lastTap = 0; gestureRun.current(g.two); }
+      // Reading / concentration mode: a tap with three fingers brings the bars back.
+      else if (n === 3 && document.documentElement.classList.contains('reading')) document.documentElement.classList.remove('reading');
+      else if (n === 3) { lastTap = 0; gestureRun.current(g.three); }
+      else if (n === 1 && !getTools().fingerDraws) {
+        // Double tap with one finger (only when the finger does not draw): two short taps, close in time and place.
+        if (lastTap && now - lastTap < 350 && Math.hypot(x - lx, y - ly) < 48) { lastTap = 0; gestureRun.current(g.double); }
+        else { lastTap = now; lx = x; ly = y; }
+      }
+    };
+    const onCancel = (e: TouchEvent) => { for (const t of Array.from(e.changedTouches)) live.delete(t.identifier); group = group.filter((id) => live.has(id)); };
+    const penEvents = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
+    for (const k of penEvents) addEventListener(k, onPen, true);
     el.addEventListener('touchstart', onStart, { passive: true });
     el.addEventListener('touchmove', onMove, { passive: false });
     el.addEventListener('touchend', onEnd);
-    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); removeEventListener('pointerdown', onPen, true); removeEventListener('pointermove', onPen, true); };
+    el.addEventListener('touchcancel', onCancel);
+    return () => {
+      el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); el.removeEventListener('touchcancel', onCancel);
+      for (const k of penEvents) removeEventListener(k, onPen, true);
+    };
   }, [hasNoteG]);
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
   freeScrollRef.current = freeScroll;
@@ -455,8 +510,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         sl0: pages.scrollLeft, st0: sc?.scrollTop ?? 0, sy0: scrollY, mx, my, k: 1, raf: 0, ref, wx: mx - rr.left, wy: my - rr.top,
         pl: pr.left, pw: pages.clientWidth, qx: sheet.left - r.left, qw: sheet.width, last: old?.last ?? performance.now(), timer: 0 };
     };
-    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const mid = (t: TouchList) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
+    const dist = (t: Touch[]) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mid = (t: Touch[]) => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
     const paint = () => {
       if (!g) return;
       g.raf = 0;
@@ -476,15 +531,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       g.inner.style.transform = `translate(${tx}px, ${ty}px) scale(${g.k})`;
     };
     const onStart = (e: TouchEvent) => {
-      if (e.touches.length !== 2) return; // zoom locked: two fingers still move the page (k stays 1)
+      // Two fingers, also with the wrist resting on the screen (it is left out); zoom locked: they still move the page.
+      const f = gestureFingers(e.touches);
+      if (f.length !== 2 || g) return;
       // The pen plus the resting hand is not a two-finger gesture; nor are two touches right after writing.
       if (Array.from(e.touches).some(isStylus) || performance.now() - lastPenAt < 500) return;
       const pages = (e.target as Element).closest?.('.ink-pages') as HTMLElement | null;
       const inner = pages?.querySelector<HTMLElement>('.ink-pages-inner');
       if (!pages || !inner) return;
       e.preventDefault(); // the browser must not scroll the page while we zoom it
-      const [mx, my] = mid(e.touches);
-      g = seed(pages, inner, mx, my, dist(e.touches));
+      const [mx, my] = mid(f);
+      g = seed(pages, inner, mx, my, dist(f));
       zoomGate.busy = true;
       dispatchEvent(new Event('ink-pinch'));
       inner.style.transformOrigin = '0 0';
@@ -516,11 +573,12 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       setZoom(nz);
     };
     const onMove = (e: TouchEvent) => {
-      if (!g || e.touches.length !== 2) return;
+      const f = g ? gestureFingers(e.touches) : [];
+      if (!g || f.length !== 2) return;
       e.preventDefault();
-      [g.mx, g.my] = mid(e.touches);
+      [g.mx, g.my] = mid(f);
       if (g.busy) return;
-      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(e.touches) / g.d)) / g.z;
+      g.k = getZoomPrefs().locked ? 1 : clampZoom(g.z * (dist(f) / g.d)) / g.z;
       if (Math.abs(g.k - 1) > 0.01) zoomGate.busy = true;
       if (!g.raf) g.raf = requestAnimationFrame(paint);
       clearTimeout(g.timer);
@@ -530,7 +588,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       }
     };
     const onEnd = (e: TouchEvent) => {
-      if (!g || e.touches.length >= 2) return;
+      if (!g || gestureFingers(e.touches).length >= 2) return;
       // The last finger position may not be painted yet: paint it now, so the page ends where the fingers are.
       clearTimeout(g.timer);
       const done = g;
