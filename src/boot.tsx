@@ -4,6 +4,7 @@ import { applyHand } from './hand';
 import { $t } from './i18n';
 import App from './App';
 import { DialogHost, ToastHost } from './dialogs';
+import ImportSheet from './components/ImportSheet';
 import Tutorial from './components/Tutorial';
 import Onboarding, { needsOnboarding } from './components/Onboarding';
 import { useState } from 'react';
@@ -80,5 +81,5 @@ window.addEventListener('click', (e) => {
   if (b) requestAnimationFrame(() => { if (document.activeElement === b) b.blur(); });
 }, true);
 createRoot(document.getElementById('root')!).render(
-  <><Guard><App /></Guard><DialogHost /><ToastHost /><Tutorial /><FirstRun /></>,
+  <><Guard><App /></Guard><DialogHost /><ImportSheet /><ToastHost /><Tutorial /><FirstRun /></>,
 );

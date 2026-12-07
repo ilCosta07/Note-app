@@ -36,7 +36,7 @@ import { hwAvailable } from '../textrec';
 import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
-import { PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
+import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
 import { $t, locale } from '../i18n';
 
@@ -512,6 +512,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
   freeScrollRef.current = freeScroll;
   const [grid, setGrid] = useState(false);
+  const [insPage, setInsPage] = useState<'before' | 'after' | null>(null);
+  useEffect(() => { const f = (e: Event) => setInsPage((e as CustomEvent).detail === 'before' ? 'before' : 'after'); addEventListener('insert-page', f); return () => removeEventListener('insert-page', f); }, []);
   useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
   useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
   // With free scrolling the pages start centred; you can then move them in any direction.
@@ -1006,6 +1008,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {currentInk && !side && <Ruler />}
       {currentInk && !side && currentInk.pages.length > 1 && <PageScroller blockId={currentInk.id} count={currentInk.pages.length} />}
       {currentInk && grid && <PageGrid block={currentInk} onChange={(b) => setInk(b)} onClose={() => setGrid(false)} />}
+      {currentInk && insPage && currentInk.format !== 'infinite' && <InsertPageSheet block={currentInk} where={insPage} onChange={(b) => setInk(b)} onClose={() => setInsPage(null)} />}
       {currentInk && sidebar && <PageSidebar block={currentInk} onChange={(b) => setInk(b)} onClose={toggleSidebar} />}
       {!inTrash && currentInk && !side && (
         <InkToolbar sheet={currentInk}
