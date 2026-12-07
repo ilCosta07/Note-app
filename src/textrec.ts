@@ -142,7 +142,7 @@ async function composeLayout(lay: LayPart[], lang: string): Promise<string> {
     }
     // A tick after a letter: a prime, whatever it looked like to the reader (' ’ 1 l / ,), unless it is clearly a digit.
     if (p.k === 'prime') { const d = await readPart(p.s, lang); return /^[02-9]$/.test(d) ? `^${d}` : "'"; }
-    if (p.k === 'sup') { const e = await readPart(p.s, lang); return /^[-−]?[\w.,()]+$/.test(e) ? `^${wrap(e)}` : e; }
+    if (p.k === 'sup') { const e = (await readPart(p.s, lang)).replace(/^[×✕✖]$/, 'x'); return /^[-−]?[\w.,()]+$/.test(e) ? `^${wrap(e)}` : e; }
     return readPart(p.s, lang, true);
   }));
   // The letters before a bracket found by its shape: "1og10", "10910", "lo9" are log (with its base), "en", "In" ln.
@@ -204,6 +204,8 @@ async function readPart(strokes: Stroke[], lang: string, words = false): Promise
   const c = await readLine(strokes, lang);
   // Readings without stray letters first ("+" read as "t", "5" as "b"): only digits, signs and function names.
   const signs = (x: string) => /^[\s\d+\-−–*×·:÷/^=().,√π²³|]+$/.test(x.replace(/sqrt|sin|cos|tan|log|ln|exp|pi|\be\b|x/g, ''));
+  // (A lone letter x read also as "×": the letter, a times sign alone is never a piece.)
+  if (!words && c.some((x) => /^\s*[xX]\s*$/.test(x)) && c.some((x) => /^\s*[×✕✖]\s*$/.test(x))) return 'x';
   const t = (words ? undefined : c.find(signs)) ?? c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³'’∫|<>]+$/i.test(x)) ?? c[0] ?? '';
   if (words) return t.replace(/\s+/g, ' ').trim();
   // A small piece (exponent, bound, numerator…) is mostly a number: l, I, | are 1 and o, O are 0 there.
@@ -350,7 +352,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const tiny = (s: Stroke) => Math.max(W(s), H(s)) <= Math.max(2.5, ref * 0.26);
   const tall = (s: Stroke) => !isFlat(s) && !tiny(s) && H(s) >= ref * 0.5;
   /** Something written right under this stroke (the dot of an i, the bar of a 5): it is part of that letter. */
-  const onTopOf = (s: Stroke) => rest.some((o) => o !== s && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * 0.15 && CX(s) < B(o)[2] + ref * 0.15 && B(o)[1] < B(s)[3] + ref * 0.6);
+  const onTopOf = (s: Stroke) => rest.some((o) => o !== s && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * 0.15 && CX(s) < B(o)[2] + ref * 0.15 && B(o)[1] < B(s)[3] + ref * 0.9);
   const kind = new Map<Stroke, 'sup' | 'dot' | 'prime'>();
   // Brackets by their shape: one tall, narrow curve, its ends on one side and its middle on the other. Google's
   // reader alone takes "(" for a 1 or a l (so "(2+3)" became "12+3)" and the calculation was wrong or missing).
@@ -366,6 +368,12 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     let len = 0; const seg: number[] = [0]; for (let i = 1; i < P.length; i++) { len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(len); }
     const m = P[seg.findIndex((d) => d >= len / 2)];
     const rel = (x: number) => (x - q[0]) / w;
+    // Inside a word (the stem of a small t, an l): writing close on both sides and not clearly taller than it.
+    const side = (left: boolean) => rest.filter((o) => o !== s && !isFlat(o) && !tiny(o) && (left ? B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - ref * 1.2 : B(o)[0] >= q[2] - w * 0.5 && B(o)[0] < q[2] + ref * 1.2));
+    const L = side(true), R = side(false);
+    const gapL = Math.min(...L.map((o) => q[0] - B(o)[2])), gapR = Math.min(...R.map((o) => B(o)[0] - q[2]));
+    const nh = median([...L, ...R].map(H));
+    if (L.length && R.length && gapL < ref * 0.3 && gapR < ref * 0.3 && h < nh * 1.3) continue;
     if (rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) brk.set(s, '(');
     else if (rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) brk.set(s, ')');
   }
