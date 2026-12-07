@@ -15,7 +15,7 @@ import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, 
 import { linkClipboard, setLinkClipboard } from '../links';
 import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
-import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
+import { asDot, handArrow, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
 import { ArrowLeftRight, Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
@@ -1653,8 +1653,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni → Strumenti e forme.")); return; }
       }
       if (getShapePref('arrows')) {
-        const ah = arrowHead(a.stroke!, pg.strokes.filter(mineLayer));
-        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return; }
+        // An arrow in one go, a line and then its head (a V, or two short strokes), straight or curved.
+        const ah = handArrow(a.stroke!, pg.strokes.filter(mineLayer));
+        if (ah) {
+          const gone = new Set(ah.remove), at = pg.strokes.findIndex((x) => gone.has(x));
+          const kept = pg.strokes.filter((x) => !gone.has(x));
+          // The arrow takes the place of the line it came from (same layer order), or goes on top.
+          const next = at >= 0 ? [...kept.slice(0, at), ah.add, ...kept.slice(at)] : [...kept, ah.add];
+          onChange({ ...pg, strokes: next }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return;
+        }
       }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);

@@ -94,7 +94,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
       return { text, equals, out, how: how + ' letture ' + JSON.stringify(window.__reads) };
     };
   });
-  let tot = 0, okN = 0;
+  let tot = 0, okN = 0; const bySize = {}, byMess = {};
   const per = [];
   for (const c of CASI) {
     if (solo && !c.r.join(' ').includes(solo)) continue;
@@ -105,6 +105,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
       const res = await p.evaluate(([s, sd]) => window.__solve(s, sd), [strokes, seed]);
       n++;
       const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));
+      const k1 = 'xh ' + xh, k2 = 'disordine ' + mess; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; }
       if (ok) good++; else bad.push(`xh ${xh} disordine ${mess}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
     }
     tot += n; okN += good;
@@ -113,6 +114,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     if (args.includes('--vedi') || good < n) bad.slice(0, args.includes('--vedi') ? 20 : 3).forEach((x) => console.log('        ' + x));
   }
   console.log(`\nTotale: ${okN}/${tot} (${Math.round((okN / tot) * 100)}%)`);
+  for (const [k, [g, n]] of [...Object.entries(bySize), ...Object.entries(byMess)]) console.log(`  ${k}: ${g}/${n} (${Math.round((g / n) * 100)}%)`);
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));
   if (okN < tot) process.exitCode = 1;
   await b.close();

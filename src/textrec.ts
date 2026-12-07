@@ -236,8 +236,10 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const b = B(bar), w = W(bar), cy = CY(bar);
     // Above or below the bar: (almost) all of it within the bar's length (a "+" or "=" next to it is not).
     const over = (s: Stroke) => { const cx = CX(s), q = B(s); return cx > b[0] - w * 0.1 && cx < b[2] + w * 0.1 && Math.min(q[2], b[2] + w * 0.12) - Math.max(q[0], b[0] - w * 0.12) >= W(s) * 0.6; };
-    const num = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[3] <= cy + ref * 0.15 && B(s)[3] > cy - ref * 1.2);
-    const den = ink.filter((s) => s !== bar && !used.has(s) && over(s) && B(s)[1] >= cy - ref * 0.15 && B(s)[1] < cy + ref * 1.2);
+    // A dot at the bar's height, beside it, is a times sign between fractions, not part of them.
+    const dotBeside = (s: Stroke) => Math.max(W(s), H(s)) <= Math.max(2.5, ref * 0.26) && Math.abs(CY(s) - cy) < ref * 0.45;
+    const num = ink.filter((s) => s !== bar && !used.has(s) && !dotBeside(s) && over(s) && B(s)[3] <= cy + ref * 0.15 && B(s)[3] > cy - ref * 1.2);
+    const den = ink.filter((s) => s !== bar && !used.has(s) && !dotBeside(s) && over(s) && B(s)[1] >= cy - ref * 0.15 && B(s)[1] < cy + ref * 1.2);
     if (!num.length || !den.length) continue;
     // A "=" is two bars of the same length, one over the other, with nothing else between them.
     if (num.length === 1 && den.length === 1 && [num[0], den[0]].every((o) => isFlat(o))) continue;
@@ -251,7 +253,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
           if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s)) continue;
           const q = B(s);
           if (Math.min(q[2], x1 + ref * 0.15) - Math.max(q[0], x0 - ref * 0.15) < W(s) * 0.5) continue;
-          if (isFlat(s) && Math.abs(CY(s) - cy) < ref * 0.5) continue; // a "=" or "−" next to the bar
+          if ((isFlat(s) || dotBeside(s)) && Math.abs(CY(s) - cy) < ref * 0.5) continue; // a "=", "−" or "·" next to the bar
           if (up ? q[3] <= cy + ref * 0.15 && q[3] > cy - ref * 2 : q[1] >= cy - ref * 0.15 && q[1] < cy + ref * 2) { set.push(s); more = true; }
         }
       }
@@ -322,6 +324,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const straight = (s: Stroke) => { const p = rawPts(s); if (p.length < 2) return true; const d = sideDev(p, p[0], p[p.length - 1]); return d.L > 0 && Math.max(d.pos, d.neg) <= Math.max(0.8, d.L * 0.14); };
   for (const s of rest) {
     if (isFlat(s)) continue;
+    // Joined to a stroke that goes on lower down: a piece of that letter (the short arm of a y, of a 4).
+    if (rest.some((n) => n !== s && B(n)[3] > B(s)[3] + ref * 0.3 && Math.min(B(n)[2], B(s)[2]) - Math.max(B(n)[0], B(s)[0]) > W(s) * 0.3 && (touches(s, n) || touches(n, s)))) continue;
     const o = baseOf(s);
     const q = B(s);
     // A tick high up after a letter or a bracket: a prime (f′, y′, (…)′). A straight short line, steep, with nothing under it.
@@ -395,7 +399,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
 export function mathText(raw: string): string {
   let t = raw.trim()
     // An x read as a times sign where only a letter fits: before an exponent, after the d of dx, at the start.
-    .replace(/[×✕✖]\s*(?=\^)/g, 'x').replace(/(?<=\bd|∫\s*.*\sd)\s*[×✕✖](?=\s*(?:=|$))/g, 'x').replace(/^[×✕✖]/, 'x')
+    .replace(/[×✕✖]\s*(?=\^)/g, 'x').replace(/\^\(?\s*[×✕✖]\s*\)?/g, '^x').replace(/(?<=\bd|∫\s*.*\sd)\s*[×✕✖](?=\s*(?:=|$))/g, 'x').replace(/^[×✕✖]/, 'x')
     .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
     .replace(/(\d)\s*:\s*(?=[\d(])/g, '$1/')

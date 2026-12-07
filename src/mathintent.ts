@@ -114,7 +114,7 @@ export function mathIntent(raw: string): Intent | null {
     if (om) { order = Math.min(12, Math.max(1, parseInt(om[1]))); body = body.slice(0, om.index); }
     const pm2 = /\s*,?\s*(?:in|centrat[oa]\s+in|attorno\s+a|intorno\s+a|per)\s+(?:([a-z])\s*(?:_?0|₀)?\s*=\s*)?(-?[\w.,/π]+)\s*$/i.exec(body)
       ?? /\s*,?\s*([a-z])\s*(?:_?0|₀)\s*=\s*(-?[\w.,/π]+)\s*$/i.exec(body);
-    if (pm2 && !/^mac|^mc/i.test(m[1])) { point = pm2[2].replace(',', '.'); body = body.slice(0, pm2.index); }
+    if (pm2 && !/^mac|^mc/i.test(m[1])) { point = pm2[2].replace(',', '.').replace(/^[lI|]$/, '1').replace(/^[oO]$/, '0'); body = body.slice(0, pm2.index); }
     else if (pm2) body = body.slice(0, pm2.index);
     body = body.trim();
     if (!body) return null;
