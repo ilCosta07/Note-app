@@ -20,6 +20,17 @@ public class ShareInPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The WebView's own scrollbar on the right, off where the page shows its own cursor (two cursors otherwise). */
+    @PluginMethod
+    public void scrollbars(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", true));
+        getActivity().runOnUiThread(() -> {
+            android.webkit.WebView w = getBridge().getWebView();
+            if (w != null) { w.setVerticalScrollBarEnabled(on); w.setHorizontalScrollBarEnabled(on); }
+        });
+        call.resolve();
+    }
+
     @PluginMethod
     public void take(PluginCall call) {
         JSObject r = new JSObject();

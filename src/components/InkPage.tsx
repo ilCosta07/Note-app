@@ -109,6 +109,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const pdf = useRef<HTMLCanvasElement>(null);
   const cancelPdf = useRef<() => void>();
   const live = useRef<HTMLCanvasElement>(null);
+  /** PDF pages: the highlighter on a canvas of its own, blended with the PDF (multiply) so the text stays sharp
+   *  and black under it, as with a real highlighter on paper. On the other pages it is drawn with the ink. */
+  const hl = useRef<HTMLCanvasElement>(null);
   const cssW = width * scale;
   const cssH = height * scale;
   const auto = autoInk(paper);
@@ -190,7 +193,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const baseFor = useRef<Stroke[] | null>(null);
   /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
   const freeCanvases = (all = false) => {
-    for (const c of [base.current, live.current, pdf.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    for (const c of [base.current, live.current, pdf.current, hl.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    hlDrawn.current = null;
     liveUsed.current = false;
     baseFor.current = null;
     if (pdf.current) pdf.current.style.visibility = 'hidden';
@@ -203,9 +207,28 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (bg) releasePdfPage(bg.file, bg.page);
   }, []);
 
-  const render = (strokes = props.current.page.strokes) => {
+  // ---- the highlighter under the PDF text ----
+  const hlDrawn = useRef<{ list: Stroke[]; key: string } | null>(null);
+  /** What goes on the ink canvas: on a PDF page everything but the highlighter (that has its own canvas). */
+  const inkOf = (strokes: Stroke[]) => (props.current.page.bg && strokes.some((s) => s.tool === 'highlighter') ? strokes.filter((s) => s.tool !== 'highlighter') : strokes);
+  const renderHl = (strokes = props.current.page.strokes) => {
+    const c = hl.current, reg = region.current;
+    if (!c) return;
+    const list = reg && props.current.page.bg ? strokes.filter((s) => s.tool === 'highlighter') : [];
+    if (!list.length) { if (c.width > 0) { c.width = 0; c.height = 0; c.style.width = '0px'; } hlDrawn.current = null; return; }
+    const { scale: sc, auto: au } = props.current;
+    const key = `${reg!.x0},${reg!.y0},${reg!.x1},${reg!.y1}|${sc}|${au}|${layersKeyOf(props.current.layers)}`;
+    const was = hlDrawn.current;
+    // Only redrawn when the highlighter strokes (or the place, zoom, layers) change: the eraser calls this at every move.
+    if (was && c.width > 0 && was.key === key && was.list.length === list.length && was.list.every((s, i) => s === list[i])) return;
+    drawAll(place(c, reg!), list, au, props.current.layers, view());
+    hlDrawn.current = { list, key };
+  };
+  const render = (all = props.current.page.strokes) => {
     const reg = region.current;
     if (!reg || !base.current) return;
+    renderHl(all);
+    const strokes = inkOf(all);
     // A page with nothing written on it (most slides) needs no ink canvas at all.
     const fresh = baseFor.current === null;
     baseFor.current = null;
@@ -214,7 +237,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // could blink, and the copy from the hidden canvas was the slowest step of every page that scrolls in.
     if (fresh && !liveUsed.current) {
       drawAll(place(base.current, reg), strokes, props.current.auto, props.current.layers, view());
-      baseFor.current = strokes;
+      baseFor.current = all;
       return;
     }
     // Drawn on a hidden canvas first, then copied over in one go: the screen never shows the page cleared
@@ -230,7 +253,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     out.globalCompositeOperation = 'copy';
     out.drawImage(buf, 0, 0);
     out.globalCompositeOperation = 'source-over';
-    baseFor.current = strokes;
+    baseFor.current = all;
     // The hidden copy stays only on the page being written on (it is as big as the page).
     if (!liveUsed.current) { buf.width = 0; buf.height = 0; }
   };
@@ -292,6 +315,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const dpr = b.width / (reg.x1 - reg.x0);
+      const hc = hl.current; // PDF pages: the highlighter is on its own canvas, under the ink
+      if (hc && hc.width > 0 && page.bg) ctx.drawImage(hc, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
       ctx.drawImage(b, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
     } else {
       ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -402,7 +427,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const k = scale / lastScale.current;
     lastScale.current = scale;
     if (!(k > 0) || k === 1) return;
-    for (const c of [pdf.current, base.current, live.current]) {
+    for (const c of [pdf.current, hl.current, base.current, live.current]) {
       if (!c || !c.style.width) continue;
       const px = (v: string) => parseFloat(v) || 0;
       c.style.left = `${px(c.style.left) * k}px`; c.style.top = `${px(c.style.top) * k}px`;
@@ -443,7 +468,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const ctx = b.getContext('2d')!;
         ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
-        drawAll(ctx, n.slice(a.length), props.current.auto, props.current.layers, view());
+        drawAll(ctx, inkOf(n.slice(a.length)), props.current.auto, props.current.layers, view());
         if (baseFor.current === a) baseFor.current = n;
       } else render();
       return;
@@ -985,6 +1010,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => removeEventListener('ink-pinch', cancel);
   }, []);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!active.current && live.current?.style.mixBlendMode) live.current.style.mixBlendMode = '';
     // The pen always wins over a finger: a palm (or finger) that touched first, with "the finger writes" on,
     // does not block the pen; what the palm was doing is dropped, nothing of it stays on the page.
     if (active.current && e.pointerType === 'pen' && byTouch.current) {
@@ -1076,6 +1102,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       setRuler({ pxPerMm: sc / (210 / 800) });
       const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
+      // On a PDF the highlighter shows under the text while it is drawn too (see hl); the laser, the lasso and the
+      // other tools on this canvas stay as they are.
+      if (live.current) live.current.style.mixBlendMode = props.current.page.bg && tool.kind === 'highlighter' ? 'multiply' : '';
       // Draw and hold the pen still: the line becomes a neat shape.
       // Every writing tool, the highlighter too (a straight line to highlight with); not the tape.
       if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
@@ -1130,7 +1159,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     t.clearRect(0, 0, w, h);
     t.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr - dx0, -reg.y0 * dpr - dy0);
     const k = dpr * sc;
-    drawAll(t, strokes, props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
+    renderHl(strokes);
+    drawAll(t, inkOf(strokes), props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
     const out = c.getContext('2d', { desynchronized: true })!;
     out.save();
     out.setTransform(1, 0, 0, 1, 0, 0);
@@ -1691,6 +1721,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         <canvas ref={loInk} className="lo-ink" />
       </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
+      {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />

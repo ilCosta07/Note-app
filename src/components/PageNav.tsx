@@ -8,6 +8,7 @@ import { newPage } from './InkBlock';
 import { confirmAsk, notify } from '../dialogs';
 import { $t } from '../i18n';
 import { scrollerOf } from '../scroll';
+import { nativeScrollbar } from '../sharein';
 
 const pageEls = (blockId: string) =>
   Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${blockId}"] .page-wrap`));
@@ -90,6 +91,8 @@ export function PageScroller({ blockId, count }: { blockId: string; count: numbe
     addEventListener('resize', on);
     return () => { removeEventListener('scroll', on, { capture: true }); removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, [blockId]);
+  // One cursor only: Android's own scrollbar on the side of the app goes away while this one is there.
+  useEffect(() => { nativeScrollbar(false); return () => nativeScrollbar(true); }, []);
   if (count < 2) return null;
   const THUMB = 48;
   const moveTo = (clientY: number) => {

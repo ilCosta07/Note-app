@@ -169,6 +169,8 @@ button { cursor: pointer; }
 }
 .ink-canvas { position: absolute; inset: 0; display: block; }
 .ink-canvas.live { cursor: crosshair; }
+/* PDF pages: the highlighter is blended with the page (like ink on paper), so the text under it stays black. */
+.ink-canvas.hl { mix-blend-mode: multiply; }
 .ink-foot { display: flex; justify-content: space-between; }
 .ink-thumb { display: block; width: 100%; margin-top: 4px; }
 

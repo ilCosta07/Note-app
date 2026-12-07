@@ -2,7 +2,7 @@ import { tableSvgUrl } from './tablespot';
 // Export a note as PDF (real page sizes, vector ink) or a page as PNG, then share / save it.
 import { planeDataUrl } from './plane';
 import { Capacitor } from '@capacitor/core';
-import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
+import { BlendMode, degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import { stickerSrc } from './stickers';
 import { normInk, type InkBlock, type InkPage, type Note, type PageItem , mindLines } from './db';
 import { getFile, renderPdfRegion } from './files';
@@ -48,7 +48,9 @@ function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: numbe
   const cap = s.tool === 'highlighter' || s.tool === 'tape' ? LineCapStyle.Butt : LineCapStyle.Round;
   const usePressure = s.pressure !== false && PRESSURE_KINDS.has(s.tool) && s.tool !== 'pencil';
   const segmented = usePressure || s.tool === 'calligraphy';
-  const opts = { x: 0, y: top, scale: PT_PER_UNIT, borderColor: color, borderOpacity: alpha, borderLineCap: cap };
+  // The highlighter is blended with what is under it (multiply), like on screen: the text of an imported PDF stays
+  // black under it instead of being covered by the colour.
+  const opts = { x: 0, y: top, scale: PT_PER_UNIT, borderColor: color, borderOpacity: alpha, borderLineCap: cap, ...(s.tool === 'highlighter' ? { blendMode: BlendMode.Multiply } : {}) };
   const p = s.pts;
   if (segmented && p.length > 6) {
     // Variable width: one short curved piece per point (same smoothing as on screen).
