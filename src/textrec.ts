@@ -183,7 +183,8 @@ export function mathRows(strokes: Stroke[]): Stroke[][] {
     if ((A.flatOnly || Bi.flatOnly) && gap < hx * 1.2) return true;
     // A fraction bar in one row with its other side in the other: under (or over) most of that writing, and close to it.
     const isBar = (q: number[]) => q[2] - q[0] >= hx * 0.45 && q[3] - q[1] <= (q[2] - q[0]) * 0.22;
-    const spans = (q: number[], r: typeof A) => Math.min(q[2], r.x1) - Math.max(q[0], r.x0) >= (r.x1 - r.x0) * 0.5;
+    // (Over most of that writing, or most of the bar over it: two fractions side by side, each with its own bar.)
+    const spans = (q: number[], r: typeof A) => Math.min(q[2], r.x1) - Math.max(q[0], r.x0) >= Math.min(r.x1 - r.x0, q[2] - q[0]) * 0.5;
     if (A.bs.some((q) => isBar(q) && spans(q, Bi) && Bi.top - q[3] < hx * 0.9 && Bi.top > q[1])) return true;
     if (Bi.bs.some((q) => isBar(q) && spans(q, A) && q[1] - A.bot < hx * 0.9 && A.bot < q[3])) return true;
     // Smaller writing just over or under bigger writing (an exponent or a bound written a little apart).
@@ -352,7 +353,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const tiny = (s: Stroke) => Math.max(W(s), H(s)) <= Math.max(2.5, ref * 0.26);
   const tall = (s: Stroke) => !isFlat(s) && !tiny(s) && H(s) >= ref * 0.5;
   /** Something written right under this stroke (the dot of an i, the bar of a 5): it is part of that letter. */
-  const onTopOf = (s: Stroke) => rest.some((o) => o !== s && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * 0.15 && CX(s) < B(o)[2] + ref * 0.15 && B(o)[1] < B(s)[3] + ref * 0.9);
+  const onTopOf = (s: Stroke, side = 0.15) => rest.some((o) => o !== s && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * side && CX(s) < B(o)[2] + ref * side && B(o)[1] < B(s)[3] + ref * 0.9);
   const kind = new Map<Stroke, 'sup' | 'dot' | 'prime'>();
   // Brackets by their shape: one tall, narrow curve, its ends on one side and its middle on the other. Google's
   // reader alone takes "(" for a 1 or a l (so "(2+3)" became "12+3)" and the calculation was wrong or missing).
@@ -373,6 +374,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const L = side(true), R = side(false);
     const gapL = Math.min(...L.map((o) => q[0] - B(o)[2])), gapR = Math.min(...R.map((o) => B(o)[0] - q[2]));
     const nh = median([...L, ...R].map(H));
+    // A bar across it: the stem of a t or an f.
+    if (rest.some((o) => o !== s && isFlat(o) && B(o)[0] < CX(s) && B(o)[2] > CX(s) && CY(o) > q[1] - h * 0.1 && CY(o) < q[3] - h * 0.3)) continue;
     if (L.length && R.length && gapL < ref * 0.3 && gapR < ref * 0.3 && h < nh * 1.3) continue;
     if (rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) brk.set(s, '(');
     else if (rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) brk.set(s, ')');
@@ -430,7 +433,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   for (const s of rest) {
     if (kind.get(s) || !tiny(s) || isFlat(s)) continue;
     if (rest.some((o) => o !== s && tiny(o) && Math.abs(CX(o) - CX(s)) < ref * 0.35)) continue; // ":" and "÷"
-    if (onTopOf(s)) continue; // the dot of an i or a j
+    if (onTopOf(s, 0.4)) continue; // the dot of an i or a j (slanted: a little to the left of its stem)
     if (rest.some((o) => o !== s && touches(s, o))) continue; // a small piece of a letter (the bar of an F or an f)
     const left = [...rest].reverse().find((o) => tall(o) && !kind.get(o) && B(o)[2] <= CX(s) && B(o)[2] > CX(s) - ref * 1.6);
     const right = rest.find((o) => tall(o) && !kind.get(o) && B(o)[0] >= CX(s) && B(o)[0] < CX(s) + ref * 1.6);
@@ -441,7 +444,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       if (cy < bot - hh * 0.2 && cy > top + hh * 0.05) kind.set(s, 'dot');
     } else {
       // Between two fractions: at the height of their bars.
-      const bar = bars.find((f) => Math.abs(CY(f) - cy) < ref * 0.6 && (B(f)[2] < CX(s) + ref * 1.5 && B(f)[0] > CX(s) - ref * 1.5));
+      const bar = bars.find((f) => Math.abs(CY(f) - cy) < ref * 0.6 && Math.max(B(f)[0] - CX(s), CX(s) - B(f)[2], 0) < ref * 1.5);
       if (bar) kind.set(s, 'dot');
     }
   }
