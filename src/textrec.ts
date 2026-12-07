@@ -84,13 +84,21 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   // first, and each piece is read on its own (Google's reader sees them as separate lines or as a decimal point).
   const lay = (hwMock || getHwEngine() === 'mlkit') ? mathLayout(strokes) : null;
   if (lay) {
-    const raw = (await Promise.all(lay.map(async (p) => {
+    const rawParts = (await Promise.all(lay.map(async (p) => {
       if (p.k === 'dot') return '*';
+      if (p.k === 'sym') return p.t;
       if (p.k === 'root') return p.s.length ? `sqrt(${await readPart(p.s, lang)})` : '√';
       if (p.k === 'frac') return `(${await readPart(p.num, lang)})/(${await readPart(p.den, lang)})`;
       if (p.k === 'sup') { const e = await readPart(p.s, lang); return /^[-−]?[\w.,()]+$/.test(e) ? `^(${e})` : e; }
       return readPart(p.s, lang);
-    }))).join('');
+    })));
+    // The letters before a bracket found by its shape: "1og10", "10910", "lo9" are log (with its base), "en", "In" ln.
+    for (let i = 0; i + 1 < lay.length; i++) if (lay[i + 1].k === 'sym' && (lay[i + 1] as { t: string }).t === '(' && lay[i].k === 'run') {
+      const t = rawParts[i], m = /^(.*?)([lI1|][oO0][g9q])(\d*)$/.exec(t);
+      if (m && !/[a-z]$/i.test(m[1])) rawParts[i] = m[1] + 'log' + m[3];
+      else rawParts[i] = t.replace(/(^|[^a-z])[lI1|eé][nh]$/, '$1ln');
+    }
+    const raw = rawParts.join('');
     const equals = /=\s*\??\s*$/.test(raw);
     // The brackets put around each piece go ("(3)/(4)", "^(10)"); written ones stay: 2(3), log(100).
     const text = mathText(raw).replace(/(^|[^\w.)])\((-?[\w.]+)\)/g, '$1$2');
@@ -117,7 +125,7 @@ async function readPart(strokes: Stroke[], lang: string): Promise<string> {
   return ls.map((c) => c.find(signs) ?? c.find((x) => /^[\s\da-z+\-−–*×·:÷/^=().,√π²³]+$/i.test(x)) ?? c[0] ?? '').join('').replace(/\s+/g, '');
 }
 
-type LayPart = { k: 'run' | 'sup' | 'root'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
+type LayPart = { k: 'run' | 'sup' | 'root'; s: Stroke[] } | { k: 'dot' } | { k: 'sym'; t: string } | { k: 'frac'; num: Stroke[]; den: Stroke[] };
 /** The shape of a written calculation: fraction bars (with what is above and below), dots at mid height
  *  (times) and small raised writing (exponents), in order from left to right. Null when there is none. */
 export function mathLayout(strokes: Stroke[]): LayPart[] | null {
@@ -185,11 +193,29 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     parts.push({ x: q[0], p: { k: 'root', s: under } });
   }
   const rest = ink.filter((s) => !used.has(s));
+  const special = new Map<Stroke, 'dot' | 'sup' | '(' | ')'>();
+  // Brackets by their shape: one tall, narrow curve, its ends on one side and its middle on the other. Google's
+  // reader alone takes "(" for a 1 or a l (so "(2+3)" became "12+3)" and the calculation was wrong or missing).
+  for (const s of rest) {
+    const q = B(s), w = q[2] - q[0], h = q[3] - q[1];
+    if (h < ch * 1.05 || w > h * 0.45 || w < h * 0.06 || s.pts.length < 15) continue;
+    const P: [number, number][] = []; for (let i = 0; i < s.pts.length; i += 3) P.push([s.pts[i], s.pts[i + 1]]);
+    const [a, z] = [P[0], P[P.length - 1]];
+    if (Math.min(a[1], z[1]) > q[1] + h * 0.2 || Math.max(a[1], z[1]) < q[3] - h * 0.2) continue; // top to bottom
+    // The point half way along the line.
+    let len = 0; const seg: number[] = [0]; for (let i = 1; i < P.length; i++) { len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(len); }
+    const m = P[seg.findIndex((d) => d >= len / 2)];
+    const rel = (x: number) => (x - q[0]) / w;
+    if (rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) special.set(s, '(');
+    else if (rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) special.set(s, ')');
+  }
   // The line the rest is written on: its baseline and middle (a fraction alone: the bar's height).
   // Writing on the line: tall enough, and not clearly raised (an exponent of two digits, "2¹⁰", must not move the
   // baseline up to its own).
-  const restMax = Math.max(0, ...rest.map((s) => B(s)[3] - B(s)[1]));
-  const big0 = rest.filter((s) => B(s)[3] - B(s)[1] >= Math.max(ch * 0.5, restMax * 0.55));
+  // Brackets reach above and below the writing: they do not count for the line.
+  const line = rest.filter((s) => !special.has(s));
+  const restMax = Math.max(0, ...line.map((s) => B(s)[3] - B(s)[1]));
+  const big0 = line.filter((s) => B(s)[3] - B(s)[1] >= Math.max(ch * 0.5, restMax * 0.55));
   const lowest = Math.max(...big0.map((s) => B(s)[3]));
   const big = big0.filter((s) => B(s)[3] >= lowest - restMax * 0.45);
   const med = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1];
@@ -197,8 +223,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const base = big.length ? med(big.map((s) => B(s)[3])) : fr ? (B(fr)[1] + B(fr)[3]) / 2 + ch * 0.5 : NaN;
   const top = big.length ? med(big.map((s) => B(s)[1])) : base - ch;
   const mid = (base + top) / 2, lh = Math.max(6, base - top);
-  const special = new Map<Stroke, 'dot' | 'sup'>();
   if (Number.isFinite(mid)) for (const s of rest) {
+    if (special.has(s)) continue;
     const q = B(s), w = q[2] - q[0], h = q[3] - q[1], cy = (q[1] + q[3]) / 2;
     // A dot at mid height (a decimal point sits on the line).
     const tiny = (o: Stroke) => { const r = B(o); return Math.max(r[2] - r[0], r[3] - r[1]) <= Math.max(4, lh * 0.22); };
@@ -206,7 +232,18 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const paired = rest.some((o) => o !== s && tiny(o) && Math.abs((B(o)[0] + B(o)[2]) / 2 - (q[0] + q[2]) / 2) < lh * 0.3);
     if (tiny(s) && !paired && Math.abs(cy - mid) < lh * 0.28 && cy < base - lh * 0.22) { special.set(s, 'dot'); continue; }
     // Small writing whose bottom stays in the upper half, right after something written on the line.
-    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 1.0 && q[3] <= mid + lh * 0.08 && big.some((o) => o !== s && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
+    // (After anything written on the line, a letter too: "e²".)
+    const onLine = (o: Stroke) => o !== s && !special.has(o) && B(o)[3] >= mid && B(o)[3] - B(o)[1] >= lh * 0.3;
+    if (h >= lh * 0.12 && !tiny(s) && h <= lh * 1.0 && q[3] <= mid + lh * 0.08 && line.some((o) => onLine(o) && B(o)[2] <= q[0] + w * 0.5 && B(o)[2] > q[0] - lh * 1.2)) special.set(s, 'sup');
+  }
+  // Small pieces touching a raised digit are part of it (the flag of a 5, the bar of a 7): read alone they became
+  // a minus ("2⁵−3³" was read "2^5--3^3").
+  if (Number.isFinite(mid)) for (const s of rest) {
+    if (special.has(s)) continue;
+    const q = B(s);
+    if ((q[1] + q[3]) / 2 >= mid - lh * 0.15) continue;
+    const near = rest.find((o) => special.get(o) === 'sup' && q[0] <= B(o)[2] + 2 && q[2] >= B(o)[0] - 2 && q[1] <= B(o)[3] + 2 && q[3] >= B(o)[1] - 2);
+    if (near) special.set(s, 'sup');
   }
   if (!parts.length && !special.size) return null;
   // A raised stroke touching another raised one belongs to the same exponent; runs in between are normal writing.
@@ -218,6 +255,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     if (fracX.some((fx) => fx > lastX && fx <= B(s)[0])) cur = null;
     lastX = B(s)[0];
     if (k === 'dot') { parts.push({ x: B(s)[0], p: { k: 'dot' } }); cur = null; continue; }
+    if (k === '(' || k === ')') { parts.push({ x: B(s)[0], p: { k: 'sym', t: k } }); cur = null; continue; }
     if (cur && cur.k === k) { cur.s.push(s); continue; }
     cur = { k, s: [s] };
     parts.push({ x: B(s)[0], p: cur });
@@ -232,7 +270,9 @@ export function mathText(raw: string): string {
   // "log" and "ln" before a bracket with a letter read as a digit or a capital (1og(, lo9(, In(, 1n(); "109(" stays a number.
   let t = raw.trim()
     .replace(/(^|[^a-z])([lI1|][oO0][g9q])(?=\s*\()/g, (m, a: string, w: string) => (/^[1|]0 ?9$/.test(w) ? m : a + 'log'))
-    .replace(/(^|[^a-z])[lI1|]n(?=\s*\()/g, '$1ln')
+    .replace(/(^|[^a-z])[lI1|eé]n(?=\s*\()/g, '$1ln')
+    // One minus read as two ("2^5--3^3"): a double minus is never written by hand without a bracket.
+    .replace(/[-−–—]\s*[-−–—]/g, '-')
     .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
     .replace(/(\d|\))\s*:\s*(?=[\d(])/g, '$1/')
