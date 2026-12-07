@@ -438,6 +438,21 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
 
+  // While writing with the pen under the case (or a finger/mouse drawing), the case turns half transparent so the page shows through.
+  useEffect(() => {
+    let down = false;
+    const set = (on: boolean) => box.current?.classList.toggle('under', on);
+    const over = (e: PointerEvent) => {
+      const r = box.current?.getBoundingClientRect();
+      return !!r && e.clientX > r.left - 10 && e.clientX < r.right + 10 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10;
+    };
+    const d = (e: PointerEvent) => { down = !box.current?.contains(e.target as Node); if (down) set(over(e)); };
+    const m = (e: PointerEvent) => { if (down) set(over(e)); };
+    const u = () => { down = false; set(false); };
+    addEventListener('pointerdown', d, true); addEventListener('pointermove', m, true);
+    addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true);
+    return () => { removeEventListener('pointerdown', d, true); removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true); removeEventListener('pointercancel', u, true); };
+  }, []);
   if (fl.collapsed) {
     return (
       <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
