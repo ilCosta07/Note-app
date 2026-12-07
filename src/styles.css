@@ -1240,7 +1240,6 @@ button.shape-label:disabled { cursor: default; }
 .mp-learn .mp-steps > div.new { animation: spot-in .2s ease-out; }
 .mp-learn .mp-steps > div { padding: 6px 0; border-bottom: 1px dashed var(--border); }
 /* Left-handed: the menu of a selection ends at the selection's right edge, the page list sits on the right. */
-.sel-bar.end { transform: translateX(-100%); }
 .lefty .page-sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
 .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-left: 0; margin-right: 160px; }
 @media (max-width: 600px) { .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-right: 0; } .lefty .page-sidebar { box-shadow: -4px 0 20px rgb(0 0 0 / 0.2); } }
@@ -1871,3 +1870,13 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .palette-rows .sw { width: 28px; height: 28px; }
 .hex-row { display: flex; align-items: center; gap: 8px; }
 .hex-row .hex { flex: 1; min-width: 0; }
+
+/* 1.9.04: the lasso's bar and menus stay inside the page (Selection.tsx places them; see fitbox.ts). */
+.sel-bar { flex-wrap: wrap; box-sizing: border-box; }
+.sel-bar > .sel-colors { top: calc(100% + 6px); bottom: auto; overflow-y: auto; max-width: calc(100vw - 16px); box-sizing: border-box; z-index: 5; }
+.sel-bar > .sel-colors.up { top: auto; bottom: calc(100% + 6px); }
+.sel-handle.scale.in { right: 2px; bottom: 2px; }
+.sel-handle.rotate.in { top: 6px; }
+.sel-turn.in { top: 34px; }
+/* Their width must not depend on where they are (the placement measures them): as wide as their content, up to the max-width set by the code. */
+.sel-bar, .shape-tools { width: max-content; }
