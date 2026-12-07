@@ -570,6 +570,142 @@ test('prima-nota', 'App chiusa e riaperta: apertura della prima nota (editor car
   const t1 = Date.now(); await press(/./, 'article.card'); for (let i = 0; i < 40; i++) { if (await js(`return !!document.querySelector('.editor, .note-editor, [contenteditable=true], .ink-page');`)) break; await sleep(100); } r.primaNotaMs = Date.now() - t1;
 });
 
+// ---------- 1.9.04: penna, polso appoggiato, portapenne, promemoria, righello, gomma ----------
+const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+/** Finger-free setup: the finger scrolls (as with the S Pen), the pen of the case is selected. */
+const FINGER_OFF = `const s = JSON.parse(localStorage.getItem('penCases') || 'null'); if (s) { s.fingerDraws = false; localStorage.setItem('penCases', JSON.stringify(s)); } return !!s;`;
+const toolId = () => js(`return JSON.parse(localStorage.getItem('penCases') || '{}').toolId;`);
+const rectOf = (sel) => js(`const e = [...document.querySelectorAll(${JSON.stringify(sel)})].filter(__vis)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom };`);
+/** Frame gaps while something is dragged: the longest gap and how many frames took over 50 ms. */
+const FRAMES_ON = `window.__fg = []; let last = performance.now(); window.__fgOn = true; const f = (t) => { window.__fg.push(t - last); last = t; if (window.__fgOn) requestAnimationFrame(f); }; requestAnimationFrame(f); return 1;`;
+const FRAMES_OFF = `window.__fgOn = false; const g = window.__fg.slice(1).sort((a, b) => a - b); return { fotogrammi: g.length, mediana: Math.round(g[g.length >> 1] || 0), peggiore: Math.round(g[g.length - 1] || 0), sopra50: g.filter((x) => x > 50).length };`;
+
+test('polso', 'Polso appoggiato mentre si tiene la penna: tocco con due dita (annulla) e doppio tocco (strumento di prima) funzionano', async (r) => {
+  await reload(SKIP); await js(FINGER_OFF); await reload(null, false);
+  await newNote('Nota rapida');
+  const b = await pageBox(); if (!b) throw new Error('pagina a mano non trovata');
+  for (let k = 0; k < 2; k++) await line(Array.from({ length: 14 }, (_, i) => [b.x + 100 + i * 12, b.y + 150 + k * 80]));
+  await sleep(1500); r.prima = (await js(SAVED)).n;
+  const X = b.x + b.w * 0.5, Y = b.y + Math.min(b.h - 60, 700);
+  const wrist = { x: X + 150, y: Y, radiusX: 40, radiusY: 40, id: 9 };
+  // Wrist down, then two fingers tap and lift while the wrist stays.
+  await touch('touchStart', [wrist]); await sleep(500);
+  const f1 = { x: X - 120, y: Y - 250, radiusX: 6, radiusY: 6, id: 1 }, f2 = { x: X - 50, y: Y - 250, radiusX: 6, radiusY: 6, id: 2 };
+  await touch('touchStart', [wrist, f1, f2]); await sleep(80);
+  await touch('touchEnd', [f1, f2]); await sleep(500);
+  await touch('touchEnd', [wrist]); await sleep(1500);
+  r.dopoDueDita = (await js(SAVED)).n;
+  // Double tap with one finger while the wrist rests: back to the tool used before (default setting).
+  const t0 = await toolId();
+  await press(/^Gomma/, '.pencase button', false) || await press(/./, '.pencase .pen-btn.art:not(.on)');
+  await sleep(400); await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300);
+  const t1 = await toolId();
+  await touch('touchStart', [wrist]); await sleep(500);
+  const f = { x: X - 100, y: Y - 300, radiusX: 6, radiusY: 6, id: 1 };
+  for (let k = 0; k < 2; k++) { await touch('touchStart', [wrist, f]); await sleep(60); await touch('touchEnd', [f]); await sleep(130); }
+  await touch('touchEnd', [wrist]); await sleep(800);
+  const t2 = await toolId();
+  r.strumenti = { prima: t0, cambiato: t1, dopoDoppioTocco: t2 };
+  await shot('polso');
+  if (r.dopoDueDita !== r.prima - 1) throw new Error('il tocco con due dita col polso appoggiato non ha annullato');
+  if (t1 === t0 || t2 !== t0) throw new Error('il doppio tocco col polso appoggiato non ha cambiato strumento');
+});
+test('portapenne', 'Portapenne: trascinato di lato preso dalle penne, verso l’alto (mai sopra la barra), al bordo sinistro (in piedi); fotogrammi durante il trascinamento', async (r) => {
+  const keep = await js(`return localStorage.getItem('penCaseFloat');`);
+  await reload(SKIP); await newNote('Nota rapida'); await sleep(800);
+  const c0 = await rectOf('.pencase'); if (!c0) throw new Error('portapenne non trovato');
+  r.inizio = c0;
+  await js(FRAMES_ON);
+  const sx = c0.x + c0.w / 2, sy = c0.y + c0.h / 2;
+  await touch('touchStart', [{ x: sx, y: sy, id: 1 }]);
+  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: sx - i * 12, y: sy - i * 4, id: 1 }]); await sleep(16); }
+  await touch('touchEnd', [{ x: sx - 300, y: sy - 100, id: 1 }]); await sleep(500);
+  r.fotogrammi = await js(FRAMES_OFF);
+  const c1 = await rectOf('.pencase'); r.diLato = c1;
+  if (Math.abs(c1.x - c0.x + 300) > 40) throw new Error('non segue il dito di lato');
+  // Up onto the bar, holding the grip.
+  const g = await rectOf('.pencase .grip');
+  await touch('touchStart', [{ x: g.x + g.w / 2, y: g.y + g.h / 2, id: 1 }]);
+  let minY = 1e9;
+  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: g.x + g.w / 2, y: g.y + g.h / 2 - i * 40, id: 1 }]); await sleep(16); if (i % 5 === 0) minY = Math.min(minY, (await rectOf('.pencase')).y); }
+  await touch('touchEnd', [{ x: g.x, y: 0, id: 1 }]); await sleep(500);
+  const bar = await rectOf('.ink-topbar'), head = await rectOf('.editor > header.bar');
+  const c2 = await rectOf('.pencase'); r.inAlto = { case: c2, barra: bar, testata: head, piuAlto: minY };
+  await shot('portapenne-alto');
+  if (Math.min(minY, c2.y) < Math.max(bar?.b ?? 0, head?.b ?? 0) - 1) throw new Error('il portapenne è andato sopra la barra');
+  // To the left edge: it stands up.
+  const g2 = await rectOf('.pencase .grip');
+  await touch('touchStart', [{ x: g2.x + g2.w / 2, y: g2.y + g2.h / 2, id: 1 }]);
+  for (let i = 1; i <= 20; i++) { await touch('touchMove', [{ x: g2.x + g2.w / 2 + (20 - g2.x) * i / 20, y: g2.y + 400 * i / 20, id: 1 }]); await sleep(20); }
+  await touch('touchEnd', [{ x: 20, y: g2.y + 400, id: 1 }]); await sleep(600);
+  r.sinistra = await js(`return document.querySelector('.pencase').className;`);
+  await shot('portapenne-sinistra');
+  await js(`${keep ? `localStorage.setItem('penCaseFloat', ${JSON.stringify(keep)})` : `localStorage.removeItem('penCaseFloat')`}; return 1;`);
+  if (!/vertical/.test(r.sinistra)) throw new Error('al bordo sinistro non si è girato');
+});
+test('promemoria', 'Promemoria trascinato con la penna: resta sotto la punta e resta dove lo si lascia', async (r) => {
+  await reload(SKIP); await newNote('Nota rapida'); await sleep(800);
+  // A reminder put on the page of this note (as from Inserisci → Promemoria).
+  await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const tx = q.result.transaction('notes', 'readwrite'); const st = tx.objectStore('notes'); const g = st.getAll(); g.onsuccess = () => { const n = g.result.filter((x) => !x.deletedAt && (x.blocks || []).some((b) => b.type === 'ink')).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n.blocks.find((b) => b.type === 'ink'); ink.pages[0].items = [{ id: 'prova-m1', type: 'mark', mark: 'todo', x: 120, y: 140, w: 20, h: 20, text: 'prova' }]; st.put(n); }; tx.oncomplete = () => res(1); }; });`);
+  await reload(SKIP); await openFirst(); await sleep(800);
+  const m0 = await rectOf('.mark-item'); if (!m0) throw new Error('promemoria non visibile');
+  const sx = m0.x + m0.w / 2, sy = m0.y + m0.h / 2, pen = { pointerType: 'pen', force: 0.5 };
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: sx, y: sy, button: 'left', buttons: 1, clickCount: 1, ...pen });
+  let lag = 0;
+  for (let i = 1; i <= 20; i++) { const x = sx + i * 10, y = sy + i * 6; await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1, ...pen }); if (i % 4 === 0) { await sleep(20); const m = await rectOf('.mark-item'); lag = Math.max(lag, Math.hypot(m.x + m.w / 2 - x, m.y + m.h / 2 - y)); } }
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: sx + 200, y: sy + 120, button: 'left', buttons: 0, clickCount: 1, ...pen });
+  await sleep(1500);
+  const m1 = await rectOf('.mark-item');
+  r.ritardoMassimoPx = Math.round(lag); r.spostato = { dx: Math.round(m1.x - m0.x), dy: Math.round(m1.y - m0.y) };
+  if (lag > 4) throw new Error('il promemoria resta indietro rispetto alla penna');
+  if (Math.abs(m1.x - m0.x - 200) > 4 || Math.abs(m1.y - m0.y - 120) > 4) throw new Error('il promemoria non è rimasto dove è stato lasciato');
+});
+test('righello', 'Righello spostato con la penna dal primo tocco, e linea dritta trascinata subito presa in un punto qualsiasi', async (r) => {
+  await reload(SKIP); await newNote('Nota rapida'); await sleep(800);
+  await press('Altro', '.ink-topbar button'); await sleep(500);
+  if (!(await press(/Righello/, '.sheet .tile', false))) throw new Error('Righello non trovato in Altro');
+  await sleep(500);
+  const r0 = await rectOf('.ruler'); if (!r0) throw new Error('righello non visibile');
+  const sx = r0.x + 120, sy = r0.y + 28;
+  await line([[sx, sy], ...Array.from({ length: 10 }, (_, i) => [sx + (i + 1) * 10, sy + (i + 1) * 8])]);
+  await sleep(400);
+  const r1 = await rectOf('.ruler'); r.righello = { dx: Math.round(r1.x - r0.x), dy: Math.round(r1.y - r0.y) };
+  if (Math.abs(r1.x - r0.x - 100) > 6 || Math.abs(r1.y - r0.y - 80) > 6) throw new Error('il righello non si è spostato con la penna');
+  await js(`const b = [...document.querySelectorAll('.r-close')].filter(__vis)[0]; b?.click(); return 1;`); await sleep(300);
+  // Straight line made by holding the pen still, then dragged at once from a quarter of its length.
+  const b = await pageBox(); const pen = { pointerType: 'pen', force: 0.5 };
+  const x0 = b.x + 100, y0 = b.y + 300;
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x0, y: y0, button: 'left', buttons: 1, clickCount: 1, ...pen });
+  for (let i = 1; i <= 30; i++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + i * 10, y: y0 + (i % 2), button: 'left', buttons: 1, ...pen });
+  await sleep(1100);
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x0 + 300, y: y0, button: 'left', buttons: 0, clickCount: 1, ...pen });
+  await sleep(1200);
+  r.maniglie = !!(await rectOf('.shape-edit'));
+  const before = await js(`return document.querySelectorAll('.shape-handle').length;`);
+  await line([[x0 + 70, y0], ...Array.from({ length: 10 }, (_, i) => [x0 + 70, y0 + (i + 1) * 10])]);
+  await sleep(1500);
+  r.salvati = await js(SAVED);
+  r.manigliePrimaDopo = [before, await js(`return document.querySelectorAll('.shape-handle').length;`)];
+  await shot('righello-linea');
+  if (!r.maniglie) throw new Error('la linea dritta non è pronta da modificare');
+  if (r.salvati.n !== 1) throw new Error('trascinando la linea si è scritto un altro tratto');
+});
+test('gomma', 'Gomma: la riga cancellata sparisce dai dati, Annulla e Ripeti la riportano e la tolgono', async (r) => {
+  await reload(SKIP); await newNote('Nota rapida');
+  const b = await pageBox(); if (!b) throw new Error('pagina a mano non trovata');
+  for (let k = 0; k < 3; k++) await line(Array.from({ length: 25 }, (_, i) => [b.x + 100 + i * 10, b.y + 150 + k * 80]));
+  await sleep(1500); r.prima = (await js(SAVED)).n;
+  if (!(await press(/^Gomma/, '.ink-topbar button', false))) await press(/^Gomma/, '.pencase button');
+  await sleep(400); await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300);
+  await line(Array.from({ length: 70 }, (_, i) => [b.x + 95 + i * 4, b.y + 150 + Math.sin(i / 1.5) * 6]));
+  await sleep(1500); r.dopoGomma = (await js(SAVED)).n;
+  await press('Annulla', '.ink-topbar button'); await sleep(1500); r.dopoAnnulla = (await js(SAVED)).n;
+  await press('Ripeti', '.ink-topbar button'); await sleep(1500); r.dopoRipeti = (await js(SAVED)).n;
+  r.lavoroLungoMs = await js(`return Math.round(window.__lt || 0);`);
+  await js(PENFIRST);
+  if (r.prima !== 3 || r.dopoGomma !== 2 || r.dopoAnnulla !== 3 || r.dopoRipeti !== 2) throw new Error('gomma o annulla non corretti');
+});
+
 // ---------- run ----------
 const report = { inizio: new Date().toISOString(), device: NO_ADB ? 'locale' : adb('shell', 'getprop', 'ro.product.model'), prove: [] };
 const save = () => writeFileSync(join(OUT, 'rapporto.json'), JSON.stringify(report, null, 2));
