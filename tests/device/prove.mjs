@@ -6,6 +6,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const NO_ADB = args.includes('--no-adb');
@@ -389,6 +390,43 @@ test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await press(/Registrazione in corso|Ferma/, undefined, false); await sleep(1500); await press(/^Ferma|Stop|Salva/, undefined, false); await sleep(3000);
   await shot('reg-fine');
   r.stats = await stats();
+});
+// 1.9.04: the microphone with a voice from a distance. The PC plays a sentence (tests/device/voce.wav) from its
+// speakers while the tablet records, once per sensitivity: Normale (as before), Aula, Aula grande. For each one:
+// the bars on the recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the
+// background and how much is clipped. Aula should be clearly louder than Normale, with no clipping.
+const VOICE = [fileURLToPath(new URL('./voce.wav', import.meta.url)), 'voce.wav'].find((f) => existsSync(f)) || 'voce.wav';
+function playVoice() {
+  if (process.platform !== 'win32' || !existsSync(VOICE)) return null;
+  return spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+}
+const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promise((res) => { r.onsuccess = () => res(r.result); });
+  const notes = await new Promise((res) => { const q = db.transaction('notes').objectStore('notes').getAll(); q.onsuccess = () => res(q.result); });
+  const a = notes.flatMap((n) => (n.blocks || []).flatMap((b) => b.audio || [])).sort((x, y) => x.start - y.start); const last = a[a.length - 1]; if (!last) return null;
+  const f = await new Promise((res) => { const q = db.transaction('files').objectStore('files').get(last.file); q.onsuccess = () => res(q.result); });
+  const blob = f.blob || f.data; const ac = new AudioContext(); const buf = await ac.decodeAudioData(await blob.arrayBuffer()); void ac.close();
+  const x = buf.getChannelData(0), n = Math.round(buf.sampleRate * 0.02), db20 = []; let peak = 0, clip = 0;
+  for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += x[j] * x[j]; const v = Math.abs(x[j]); if (v > peak) peak = v; if (v > 0.99) clip++; } db20.push(10 * Math.log10(s / n + 1e-12)); }
+  db20.sort((p, q) => p - q); const pc = (p) => Math.round(db20[Math.floor((db20.length - 1) * p)] * 10) / 10;
+  return { secondi: Math.round(buf.duration), voce: pc(0.85), fondo: pc(0.1), picco: Math.round(20 * Math.log10(peak + 1e-9) * 10) / 10, clippingPerc: Math.round((clip / x.length) * 10000) / 100 };`;
+test('microfono', 'Voce dagli altoparlanti del PC: Normale, Aula, Aula grande', async (r) => {
+  if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
+  r.voce = existsSync(VOICE) ? VOICE : 'voce.wav non trovato: misura solo l’aula';
+  for (const mode of ['normal', 'room', 'far']) {
+    await reload({ ...SKIP, micMode: mode }); await newNote('Nota rapida');
+    if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
+    await sleep(1500);
+    const p = playVoice();
+    const barre = [];
+    for (let i = 0; i < 16; i++) { await sleep(1000); barre.push(await js(`const m = document.querySelector('.rec-meter'); return m ? +(m.dataset.level || -99) : null;`).catch(() => null)); }
+    if (mode === 'room') await shot('microfono-aula');
+    try { p?.kill(); } catch { /* ignore */ }
+    await press('Ferma e salva'); await sleep(3000);
+    r[mode] = { barreDb: barre, audio: await js(LEVELS, 60000).catch((e) => ({ errore: e.message })) };
+    log('microfono', mode, JSON.stringify(r[mode].audio));
+  }
+  const n = r.normal?.audio?.voce, a = r.room?.audio?.voce;
+  if (n != null && a != null) r.aulaPiuForteDiDb = Math.round((a - n) * 10) / 10;
 });
 test('orario', 'Orario delle lezioni: apri, aggiungi una lezione', async (r) => {
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
