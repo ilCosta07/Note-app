@@ -89,7 +89,7 @@ Java_it_ilcosta_note_WhisperLib_requestAbort(JNIEnv *, jobject, jboolean value) 
 JNIEXPORT jint JNICALL
 Java_it_ilcosta_note_WhisperLib_transcribe(JNIEnv *env, jobject, jlong ptr,
                                                            jfloatArray samples, jstring language,
-                                                           jstring prompt, jint threads, jint beamSize, jstring vadModel) {
+                                                           jstring prompt, jint threads, jint beamSize, jstring vadModel, jint audioCtx) {
     auto *ctx = reinterpret_cast<whisper_context *>(ptr);
     if (!ctx) return -1;
 
@@ -125,6 +125,9 @@ Java_it_ilcosta_note_WhisperLib_transcribe(JNIEnv *env, jobject, jlong ptr,
     params.suppress_blank = true;
     params.suppress_nst = true;
     params.initial_prompt = promptStr.empty() ? nullptr : promptStr.c_str();
+    // Short pieces (live text while recording): the encoder works only on the length of the piece instead of always
+    // 30 s, two to three times faster (whisper.cpp "stream" does the same). 0 = the whole 30 s.
+    if (audioCtx > 0) params.audio_ctx = audioCtx;
     params.abort_callback = abort_cb;
     params.abort_callback_user_data = nullptr;
     std::string vadPath;

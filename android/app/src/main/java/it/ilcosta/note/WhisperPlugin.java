@@ -167,6 +167,8 @@ public class WhisperPlugin extends Plugin {
         final String[] m = model(call.getString("model", "small"));
         final String lang = call.getString("lang", "it");
         final String prompt = call.getString("prompt", "");
+        // Live text while recording: short pieces, the encoder sized to the piece (see audioCtx in whisper_jni.cpp).
+        final boolean live = Boolean.TRUE.equals(call.getBoolean("live", false));
         if (m == null) { call.reject("unknown model"); return; }
         call.setKeepAlive(true);
         worker.execute(() -> {
@@ -215,7 +217,7 @@ public class WhisperPlugin extends Plugin {
                         float[] b = len == x.length ? x : java.util.Arrays.copyOf(x, len);
                         block[0] = pos; block[1] = len;
                         String pr = (prompt + " " + tail).trim();
-                        int n = rms(b, 0, b.length) <= 0.0001f ? 0 : WhisperLib.transcribe(ctx, b, lang, pr.isEmpty() ? null : pr, threads, beam, vad);
+                        int n = rms(b, 0, b.length) <= 0.0001f ? 0 : WhisperLib.transcribe(ctx, b, lang, pr.isEmpty() ? null : pr, threads, beam, vad, live && b.length < RATE * 28 ? Math.min(1500, b.length / 320 + 64) : 0);
                         if (n < 0 && cancelled) break;
                         if (n < 0) throw new IllegalStateException("whisper failed");
                         JSArray segs = new JSArray();

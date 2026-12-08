@@ -21,7 +21,7 @@ interface WhisperNative {
   download(o: { id: string; wifiOnly?: boolean; title?: string }): Promise<void>;
   remove(o: { id: string }): Promise<void>;
   upload(o: { name: string; data: string; append: boolean }): Promise<void>;
-  transcribe(o: { id: string; name: string; model: string; lang: string; prompt: string }): Promise<{ dur: number }>;
+  transcribe(o: { id: string; name: string; model: string; lang: string; prompt: string; live?: boolean }): Promise<{ dur: number }>;
   cancel(): Promise<void>;
   addListener(ev: 'segments', f: (e: { id: string; segs: Segment[] }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'progress', f: (e: { id: string; phase: string; p: number }) => void): Promise<PluginListenerHandle>;
@@ -30,7 +30,7 @@ interface DesktopWhisper {
   models(): Promise<{ available: boolean; models: ModelInfo[]; cores: number }>;
   download(id: string): Promise<void>;
   remove(id: string): Promise<void>;
-  transcribe(o: { id: string; wav: Uint8Array; model: string; lang: string; prompt: string }): Promise<unknown>;
+  transcribe(o: { id: string; wav: Uint8Array; model: string; lang: string; prompt: string; live?: boolean }): Promise<unknown>;
   cancel(): Promise<void>;
   onEvent(cb: (d: { type: string; id: string; segs?: Segment[]; p?: number; phase?: string; bytes?: number; size?: number; done?: boolean; error?: string }) => void): () => void;
 }
@@ -197,8 +197,9 @@ export async function cancelTranscription(recId?: string) {
 export const liveWork = { pending: null as Promise<unknown> | null };
 
 /**
- * A short piece of sound (16 kHz mono WAV) to text, with the fastest model on the device ('base' when it is
- * there): used for the live transcription while recording. Times are in ms from the start of the piece.
+ * A short piece of sound (16 kHz mono WAV) to text: used for the live transcription while recording. Times are in
+ * ms from the start of the piece. Since 1.9.04 the encoder is sized to the piece ("live"), which makes Small as fast
+ * as Base was, so Small (much more precise in Italian) is used when it is there; then Base, then the chosen model.
  */
 export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
   const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
@@ -206,7 +207,7 @@ export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
   if (!engine || current) return [];
   const list = await listModels();
   const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
-  const model = ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
+  const model = ready('small') ? 'small' : ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
   if (!model) return [];
   const id = `l${Date.now()}`;
   const out: Segment[] = [];
@@ -216,10 +217,10 @@ export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
       hs.push(await Native.addListener('segments', (e) => { if (e.id === id) out.push(...e.segs); }).then((h) => () => void h.remove()));
       const name = `live.wav`;
       await Native.upload({ name, data: await b64(new Blob([wav], { type: 'audio/wav' })), append: false });
-      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords() });
+      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords(), live: true });
     } else {
       hs.push(desk!.onEvent((d) => { if (d.id === id && d.type === 'segments' && d.segs) out.push(...d.segs); }));
-      await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords() });
+      await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords(), live: true });
     }
   } finally { hs.forEach((f) => f()); }
   return clean(out);

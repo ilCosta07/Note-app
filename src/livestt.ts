@@ -12,7 +12,7 @@ export const liveAvailable = () => !!engine || (import.meta.env.MODE === 'test' 
 
 const RATE = 16000;
 /** Read again every this many seconds of new sound: the text follows the voice almost word by word. */
-const STEP = 1.5;
+const STEP = 1;
 /** The window read each time: from the last settled sentence to now (when longer, the older sentences settle). */
 const SETTLE = 8, MAX_WIN = 20;
 let ctx: AudioContext | null = null;
@@ -61,7 +61,7 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   state = { segs: [], tail: [], working: false, on: true };
   fresh = 0;
   tell();
-  timer = window.setInterval(() => void step(), 500);
+  timer = window.setInterval(() => void step(), 200);
 }
 
 async function step(final = false) {

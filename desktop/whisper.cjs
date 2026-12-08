@@ -95,6 +95,8 @@ ipcMain.handle('whisper-transcribe', (e, o) => new Promise((resolve, reject) => 
   const vad = path.join(binDir(), 'ggml-silero-v5.1.2.bin');
   if (fs.existsSync(vad)) args.push('--vad', '-vm', vad);
   if (o.prompt) args.push('--prompt', o.prompt);
+  // Live text while recording: the encoder sized to the short piece (two to three times faster).
+  if (o.live && o.wav.length < 16000 * 2 * 28) args.push('-ac', String(Math.min(1500, Math.floor((o.wav.length - 44) / 640) + 64)));
   const proc = spawn(exe(), args, { windowsHide: true });
   job = { proc, cancelled: false };
   const me = job;
