@@ -397,7 +397,12 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const brk = new Map<Stroke, '(' | ')'>();
   for (const s of rest) {
     const q = B(s), w = W(s), h = H(s);
-    if (h < ref * 1.05 || w > h * 0.45 || w < h * 0.06 || s.pts.length < 15) continue;
+    if (w < h * 0.06 || s.pts.length < 15) continue;
+    // The writing around it: a bracket written in a hurry is hardly taller than the digits, but it reaches as high as
+    // they do and goes down below their line (square brackets and braces too). A 1, a 7 or a 3 stay on the line.
+    const nb = rest.filter((o) => o !== s && !isFlat(o) && H(o) >= ref * 0.6 && H(o) <= ref * 1.4 && Math.abs(CX(o) - CX(s)) < ref * 3);
+    const out = nb.length >= 2 && q[1] <= median(nb.map((o) => B(o)[1])) + ref * 0.05 && q[3] >= median(nb.map((o) => B(o)[3])) + ref * 0.12;
+    if (h < ref * (out ? 0.85 : 1.05) || w > h * (out ? 0.55 : 0.45)) continue;
     const P = rawPts(s);
     const [a, z] = [P[0], P[P.length - 1]];
     if (Math.min(a[1], z[1]) > q[1] + h * 0.2 || Math.max(a[1], z[1]) < q[3] - h * 0.2) continue; // top to bottom
@@ -412,9 +417,11 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const nh = median([...L, ...R].map(H));
     // A bar across it: the stem of a t or an f.
     if (rest.some((o) => o !== s && isFlat(o) && B(o)[0] < CX(s) && B(o)[2] > CX(s) && CY(o) > q[1] - h * 0.1 && CY(o) < q[3] - h * 0.3)) continue;
-    if (L.length && R.length && gapL < ref * 0.3 && gapR < ref * 0.3 && h < nh * 1.3) continue;
-    if (rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) brk.set(s, '(');
-    else if (rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) brk.set(s, ')');
+    if (!out && L.length && R.length && gapL < ref * 0.3 && gapR < ref * 0.3 && h < nh * 1.3) continue;
+    // Slanted writing: the middle measured against the line from one end to the other ([ and ] written leaning).
+    const cx = a[0] + ((z[0] - a[0]) * (m[1] - a[1])) / ((z[1] - a[1]) || 1), dev = (m[0] - cx) / h;
+    if ((rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) || (out && dev <= -0.1)) brk.set(s, '(');
+    else if ((rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) || (out && dev >= 0.1)) brk.set(s, ')');
   }
   /** The letter or digit a stroke follows: the nearest tall stroke ending just before it. */
   const baseOf = (s: Stroke) => {
@@ -517,7 +524,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */
 export function mathText(raw: string): string {
   // "log" and "ln" before a bracket with a letter read as a digit or a capital (1og(, lo9(, In(, 1n(); "109(" stays a number.
-  let t = raw.trim()
+  let t = fixBrackets(roundBrackets(raw.trim()))
     .replace(/(^|[^a-z])([lI1|][oO0][g9q])(?=\s*\()/g, (m, a: string, w: string) => (/^[1|]0 ?9$/.test(w) ? m : a + 'log'))
     .replace(/(^|[^a-z])[lI1|eé]n(?=\s*\()/g, '$1ln')
     // One minus read as two ("2^5--3^3"): a double minus is never written by hand without a bracket.
@@ -535,18 +542,42 @@ export function mathText(raw: string): string {
   if ((t.match(/\|/g) ?? []).length % 2) t = t.replace(/(?<![\w)])\|(?=[.,]?\d)/, '1');
   t = t.replace(/(\d),(\d)/g, '$1.$2')
     // The raised dot read as a decimal point next to a bracket: 2.(3+4), (2+1).3 are products.
-    .replace(/(\d|\))\s*\.\s*(?=\()/g, '$1*').replace(/\)\s*\.\s*(?=\d)/g, ')*');
+    .replace(/(\d|\))\s*\.\s*(?=\()/g, '$1*').replace(/\)\s*\.\s*(?=[\d(a-z])/g, ')*');
   // The integral sign read as a letter (S, J, ʃ, an f not followed by a bracket) when the line ends with d + a variable.
   if (/d\s*[a-z]\s*(?:=\s*\??)?\s*$/.test(t)) t = t.replace(/^(?:[SJ∫]|f(?!\s*\())\s*(?=[\w(_√-])/, '∫ ').replace(/^∫\s*_/, '∫_');
   // An exponent read on the line (written low, in a hurry): a variable followed by a digit, as in ∫ x2 dx, y = x2 + 5x,
   // is x². Only after a sign or at the start (3x2 = stays a product, log2 and x1 in a word stay as they are).
-  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=)]|$))/g, '$1^$2');
+  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=)]|$))/g, '$1^$2')
+    // The same after a bracket: (2+1)2 is (2+1)² (a product is written 2(2+1), never with the number after).
+    .replace(/\)([2-9])(?=\s*(?:[+\-*/=)]|$))/g, ')^$1');
     // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
   t = t.replace(/X/g, 'x');
   if (question) t = t.replace(/=\s*\??\s*$/, '');
   return t.replace(/\s+/g, ' ').trim();
+}
+/** Square brackets and braces as round ones, [2+(3−1)]·4, {…}: the same for the calculation. The braces of the
+ *  bounds of an integral (∫_{0}^{1}) stay. */
+function roundBrackets(t: string): string {
+  const keep: boolean[] = [];
+  let out = '';
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === '[') out += '(';
+    else if (c === ']') out += ')';
+    else if (c === '{') { const k = /[_^]\s*$/.test(out); keep.push(k); out += k ? '{' : '('; }
+    else if (c === '}') out += keep.pop() ?? true ? '}' : ')';
+    else out += c;
+  }
+  return out;
+}
+/** A bracket read as a capital letter (L, E for "(" or "[" or "{", J for ")" or "]"), only where a bracket is missing. */
+function fixBrackets(t: string): string {
+  const bal = (x: string) => (x.match(/\(/g) ?? []).length - (x.match(/\)/g) ?? []).length;
+  for (let i = 0; i < 3 && bal(t) < 0; i++) { const u = t.replace(/(^|[-+*/(=·.×:\s])[LE](?=\s*[\d(])/, '$1('); if (u === t) break; t = u; }
+  for (let i = 0; i < 3 && bal(t) > 0; i++) { const u = t.replace(/(?<=[\d)])\s*J(?=\s*(?:[)+\-*/.=·:^]|$))/, ')'); if (u === t) break; t = u; }
+  return t;
 }
 /** Brackets that close, no two signs in a row (except a minus), something on both sides of "=". */
 export function validMath(t: string): boolean {
