@@ -183,7 +183,7 @@ const pageBox = () => js(`const c = [...document.querySelectorAll('.ink-page, .i
 const T = [];
 const test = (name, what, fn) => T.push({ name, what, fn });
 
-test('avvio', 'Primo avvio: presentazione, nota di benvenuto', async (r) => {
+test('avvio', 'Primo avvio: presentazione (senza lingua), ultimo passo «Apri la guida», guida aperta', async (r) => {
   // Like a new install: no notes, no settings.
   await js(`localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('note-app'); q.onsuccess = q.onerror = q.onblocked = () => r(); });`);
   await send('Page.reload'); await sleep(4000); await js(HELP);
@@ -194,12 +194,13 @@ test('avvio', 'Primo avvio: presentazione, nota di benvenuto', async (r) => {
   for (let i = 0; i < 14; i++) {
     const opt = await where(/./, '.ob-choices button, .ob-papers button');
     if (opt) await tap(opt.x, opt.y);
-    const b = await where(/^(Next|Avanti|Inizia|Fine|Ho capito|Iniziamo|Comincia)/);
+    const b = await where(/^(Next|Avanti|Inizia|Fine|Ho capito|Iniziamo|Comincia|Apri la guida)/);
     const h = await js(`return document.querySelector('h1,h2,h3')?.textContent || ''`);
     if (!b || r.passi.filter((x) => x === h).length >= 2) break; r.passi.push(h); await tap(b.x, b.y); await sleep(700);
   }
   await sleep(1500); await shot('avvio-dopo');
   r.benvenutoSubito = !!(await where(/benvenut/i, 'article.card, h1, .title, input'));
+  r.guidaAperta = !!(await where(/Guida di Note/));
   await reload(SKIP);
   r.benvenuto = !!(await where(/benvenut/i, 'article.card'));
   await shot('avvio-home');
