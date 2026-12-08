@@ -971,7 +971,7 @@ function GestureSection() {
       {row('double', $t("Doppio tocco con un dito"), $t("Due tocchi veloci nello stesso punto"))}
       <p className="set-hint">{$t("Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).")}</p>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi. Si accende e si spegne anche dal pulsante con le quattro frecce nella barra.")}</small></span>
+        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi. Si accende e si spegne anche nel pannello dello zoom (la percentuale nella barra).")}</small></span>
         <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
       </label>
     </Card>

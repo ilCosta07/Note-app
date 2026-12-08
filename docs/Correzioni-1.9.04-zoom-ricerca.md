@@ -21,3 +21,10 @@ Trovato durante il lavoro: nelle novità della 1.9.03 «Penne più grandi» comp
 - Di nuovo verdi: `ui.cjs`, `zoom.cjs`, `zoom2.cjs`, `lasso.cjs` della 1.9.03.
 
 Da provare sul tablet: larghezza della barra con i nomi, riquadro di «Cerca» su scrittura vera (corsivo unito: se le parole non si separano usa la posizione delle lettere).
+
+## 8 dicembre: barra più calma (richiesta di Ia: «troppo piena e caotica», niente nomi sotto le icone)
+- Niente nomi sotto le icone (`labels` spento di base; si accende in Impostazioni → Barra strumenti; le prove della 1.9.04 lo avevano acceso da sole: `barCalm` lo spegne una volta).
+- Lo zoom nella barra è solo la percentuale: − e + e lo scorrimento libero sono nel suo pannello (lo scorrimento è anche in «Altro»). `freescroll` non è più nella barra di partenza.
+- Icone in piccoli gruppi con una linea sottile (`barCluster` in `toolbar.ts`): penna/dito · annulla e ripeti · zoom · gomma, lazo, forme · il resto.
+- Dito tenuto mezzo secondo su un'icona: compare il suo nome (quel tocco non fa altro).
+- Prove: `shot1.cjs` (gruppi, niente nomi, nome col dito tenuto, − e + nel pannello, scorrimento dal pannello, Ctrl+rotella, Ctrl+0; tablet e telefono), `find`, `left`, `news`, `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermata `barra-prima-dopo.png`.

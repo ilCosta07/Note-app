@@ -1175,7 +1175,7 @@ test('gomma', 'Gomma: la riga cancellata sparisce dai dati, Annulla e Ripeti la 
   if (r.prima !== 3 || r.dopoGomma !== 2 || r.dopoAnnulla !== 3 || r.dopoRipeti !== 2) throw new Error('gomma o annulla non corretti');
 });
 // 1.9.04: the tool bar with the names under the icons (zoom − % +, free scrolling) on the real screen, both ways round.
-test('barra', 'Barra strumenti con i nomi: tutto in vista o scorrevole, «Altro» sempre visibile, nomi non tagliati; in verticale e in orizzontale', async (r) => {
+test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro» sempre visibile; pannello dello zoom con − + e scorrimento libero; in verticale e in orizzontale', async (r) => {
   const rot = (v) => { if (!NO_ADB) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0'); adb('shell', 'settings', 'put', 'system', 'user_rotation', String(v)); } };
   const before = NO_ADB ? null : { auto: adb('shell', 'settings', 'get', 'system', 'accelerometer_rotation'), rot: adb('shell', 'settings', 'get', 'system', 'user_rotation') };
   await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, bar1904: null });
@@ -1188,7 +1188,7 @@ test('barra', 'Barra strumenti con i nomi: tutto in vista o scorrevole, «Altro�
       const m = await js(`const bar = document.querySelector('.ink-topbar'); if (!bar) return null; const sc = bar.querySelector('.tb-scroll');
         const bs = [...bar.querySelectorAll('.tb')].filter(__vis); const R = (e) => e.getBoundingClientRect();
         const altro = bar.querySelector('[aria-label="Altro"]'), ar = altro && R(altro);
-        return { schermo: [innerWidth, innerHeight], nomi: bar.classList.contains('labels'), zoom: !!bar.querySelector('.tb-zoom'), scorrimento: !!bar.querySelector('[aria-label^="Scorrimento libero"]'),
+        return { schermo: [innerWidth, innerHeight], nomi: bar.classList.contains('labels'), zoom: !!bar.querySelector('.tb.zoom'), seps: bar.querySelectorAll('.tb-sep').length,
           pulsanti: bs.length, scorre: sc ? sc.scrollWidth > sc.clientWidth + 1 : null, larghezzaStrumenti: sc ? [sc.scrollWidth, sc.clientWidth] : null,
           altroInVista: !!ar && ar.left >= 0 && ar.right <= innerWidth && ar.width > 20,
           fuoriSchermo: bs.filter((b) => !b.closest('.tb-scroll') && (R(b).right > innerWidth + 1 || R(b).left < -1)).map((b) => b.getAttribute('aria-label')),
@@ -1196,22 +1196,21 @@ test('barra', 'Barra strumenti con i nomi: tutto in vista o scorrevole, «Altro�
           altezza: Math.round(R(bar).height), piccoli: bs.filter((b) => R(b).width < 30 || R(b).height < 30).map((b) => b.getAttribute('aria-label')) };`);
       r.versione[nome] = m;
       await shot('barra-' + nome);
-      // − and + in the bar change the zoom; the percentage opens the panel.
+      // The percentage in the bar opens the zoom panel: − and +, free scrolling.
       const z0 = await js(`return document.querySelector('.tb.zoom')?.textContent || ''`);
+      await press(/^Zoom \d+%/); await sleep(800); await shot('zoom-pannello-' + nome);
+      m.pannello = await js(`return !!document.querySelector('.zoom-main') && !!document.querySelector('.how-to');`);
       await press('Aumenta zoom'); await sleep(1500);
       const z1 = await js(`return document.querySelector('.tb.zoom')?.textContent || ''`);
       await press('Riduci zoom'); await sleep(1500);
       m.zoomPiu = [z0, z1, await js(`return document.querySelector('.tb.zoom')?.textContent || ''`)];
-      await press(/^Scorrimento libero/); await sleep(600);
-      m.liberoAcceso = await js(`return !!document.querySelector('.editor.free-scroll')`);
-      await press(/^Scorrimento libero/); await sleep(600);
-      m.liberoSpento = !(await js(`return !!document.querySelector('.editor.free-scroll')`));
-      await press(/^Zoom \d+%/); await sleep(800); await shot('zoom-pannello-' + nome);
-      m.pannello = await js(`return !!document.querySelector('.zoom-main') && !!document.querySelector('.how-to');`);
+      const sw = () => js(`const l = [...document.querySelectorAll('.sheet label.opt')].find((x) => x.textContent.startsWith('Scorrimento libero')); const i = l?.querySelector('input'); if (!i) return null; i.click(); return i.checked;`);
+      await sw(); await sleep(600); m.liberoAcceso = await js(`return !!document.querySelector('.editor.free-scroll')`);
+      await sw(); await sleep(600); m.liberoSpento = !(await js(`return !!document.querySelector('.editor.free-scroll')`));
       await js(`document.querySelector('.sheet-backdrop')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return 1;`); await sleep(400);
     }
   } finally { if (before && !before.auto.startsWith('ERR')) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', before.auto); if (!before.rot.startsWith('ERR') && before.rot !== 'null') adb('shell', 'settings', 'put', 'system', 'user_rotation', before.rot); } }
-  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.scorrimento || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
+  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
   if (bad.length) throw new Error('barra: ' + bad.map(([k]) => k).join(', '));
 });
 
@@ -1280,10 +1279,10 @@ test('cerca', 'Cerca nella nota sulla scrittura a mano letta da Google: riquadro
   await shot('cerca-riquadro');
   // The box follows the zoom.
   const before = await js(`const e = document.querySelector('.find-mark'); const s = document.querySelector('.ink-sheet'); if (!e) return null; const a = e.getBoundingClientRect(), p = s.getBoundingClientRect(); return [(a.left - p.left) / p.width, (a.right - p.left) / p.width];`);
-  await press('Aumenta zoom', undefined, false); await sleep(1500);
+  await press(/^Zoom \d+%/, undefined, false); await sleep(800); await press('Aumenta zoom', undefined, false); await sleep(1500);
+  await js(`document.querySelector('.sheet-backdrop')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return 1;`); await sleep(500);
   const after = await js(`const e = document.querySelector('.find-mark'); const s = document.querySelector('.ink-sheet'); if (!e) return null; const a = e.getBoundingClientRect(), p = s.getBoundingClientRect(); return [(a.left - p.left) / p.width, (a.right - p.left) / p.width];`);
   r.zoom = { prima: before, dopo: after };
-  await press('Riduci zoom', undefined, false); await sleep(800);
   await shot('cerca-dopo-zoom');
 });
 

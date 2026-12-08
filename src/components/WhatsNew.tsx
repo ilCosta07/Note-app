@@ -17,8 +17,8 @@ const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: '
 const NEWS: Record<string, () => Item[]> = {
   // 1.9.04: the fixes from the tests on the tablet (second round).
   '1.9.04': () => [
-    { icon: <Search size={20} />, title: $t("Zoom e scorrimento libero nella barra"), text: $t("Lo zoom è di nuovo nella barra strumenti: − e + lo cambiano un passo alla volta, la percentuale apre tutte le opzioni con la spiegazione dei gesti. Accanto c’è il pulsante con le quattro frecce per lo scorrimento libero. Sul PC: Ctrl e rotella del mouse, Ctrl + e Ctrl −.") },
-    { icon: <Settings size={20} />, title: $t("Barra strumenti più chiara"), text: $t("Sotto ogni icona c’è il suo nome (si toglie in Impostazioni → Barra strumenti). Sul telefono «Altro» resta sempre in vista anche quando gli strumenti sono tanti."), go: settings('toolbar') },
+    { icon: <Search size={20} />, title: $t("Zoom di nuovo nella barra"), text: $t("La percentuale dello zoom è di nuovo nella barra strumenti: toccala per − e +, 100%, Adatta alla larghezza, Pagina intera, la spiegazione dei gesti e lo scorrimento libero (anche in Altro). Sul PC: Ctrl e rotella del mouse, Ctrl + e Ctrl −.") },
+    { icon: <Settings size={20} />, title: $t("Barra strumenti più ordinata"), text: $t("Le icone sono in piccoli gruppi separati da una linea sottile. Sul telefono «Altro» resta sempre in vista anche quando gli strumenti sono tanti. Se vuoi, i nomi sotto le icone si accendono in Impostazioni → Barra strumenti."), go: settings('toolbar') },
     { icon: <Search size={20} />, title: $t("Cerca nella nota più precisa"), text: $t("Il riquadro giallo segna solo la parola trovata, sottile, e resta al suo posto anche se cambi lo zoom.") },
     { icon: <Calculator size={20} />, title: $t("Piano cartesiano"), text: $t("Le figure per scegliere i quadranti sono pulite, con frecce sottili; nei grafici piccoli le frecce e i numeri sono in proporzione.") },
     ...NEWS['1.9.03'](),
