@@ -1,4 +1,5 @@
 // Text from handwriting (Android, ML Kit on the device), from imported PDFs (exact text) and from images (OCR).
+import { readMine } from './myhand';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { Stroke } from './ink';
 import { strokeBox } from './ink';
@@ -242,6 +243,8 @@ const wrap = (t: string) => (/^-?(?:[\d.,]+|[a-z])$/i.test(t) ? t : `(${t})`);
  *  run of writing: "primitiva di", "Taylor"), without spaces inside small pieces (exponents, bounds). */
 async function readPart(strokes: Stroke[], lang: string, words = false): Promise<string> {
   if (!strokes.length) return '';
+  // «Impara la mia scrittura»: when every sign is clearly one of the person's own samples, that is the reading.
+  if (!words) { const mine = readMine(strokes); if (mine) return mine; }
   const c = await readLine(strokes, lang);
   // Readings without stray letters first ("+" read as "t", "5" as "b"): only digits, signs and function names.
   const signs = (x: string) => /^[\s\d+\-−–*×·:÷/^=().,√π²³|]+$/.test(x.replace(/sqrt|sin|cos|tan|log|ln|exp|pi|\be\b|x/g, ''));
@@ -604,7 +607,7 @@ function hurried(t0: string): string {
   // (x³ − x)1 =, y1 =, y / =: the prime read as a 1, an l, a slash.
   t = t.replace(/\)\s*[1l|/,](?=\s*(?:=|;|$))/g, ")'").replace(/(^|;\s*)([yf])\s*[1l|/,](?=\s*(?:=|;|$))/g, "$1$2'");
   // e x, ex: e to the x where a product would be odd (MacLaurin ex, ∫ ex dx, lim (ex − 1)/x).
-  t = t.replace(/(?<![a-z\d])e\s?x(?=\s*(?:d[a-z]\b|[+\-*/)=;]|\s+in\b|in\s|$))/g, 'e^x');
+  t = t.replace(/(?<![a-z\d])e\s?x(?=\s*(?:d[a-z]\b|[+\-*/)=;]|\s+in\b|in\s|in\s*[a-z]\s*=|$))/g, 'e^x');
   // An integral: 3x2 is 3x² (no one writes 3·x·2 under ∫), and its bounds read on the line: ∫ 01 x² dx, 0∫2 …, ∫ 1 2 3x² dx.
   if ((/[∫]/.test(t) && /d\s*[a-z]\s*=?\s*$/.test(t.split(';')[0])) || /primitiv|derivat/i.test(t)) {
     t = t.replace(/(\d)([xyt])\s?([2-9])(?=\s*(?:d[a-z]|[+\-*/)=]|$))/g, '$1$2^$3');
@@ -625,7 +628,7 @@ function joinRows(rows: string[]): string {
 
 export function mathText(raw: string): string {
   // "log" and "ln" before a bracket with a letter read as a digit or a capital (1og(, lo9(, In(, 1n(); "109(" stays a number.
-  let t = fixBrackets(roundBrackets(raw.trim()))
+  let t = guessBrackets(fixBrackets(roundBrackets(misread(raw.trim()))))
     .replace(/(^|[^a-z])([lI1|][oO0][g9q])(?=\s*\()/g, (m, a: string, w: string) => (/^[1|]0 ?9$/.test(w) ? m : a + 'log'))
     .replace(/(^|[^a-z])[lI1|eé]n(?=\s*\()/g, '$1ln')
     // One minus read as two ("2^5--3^3"): a double minus is never written by hand without a bracket.
@@ -658,6 +661,72 @@ export function mathText(raw: string): string {
   t = hurried(t);
   if (question) t = t.replace(/=\s*\??\s*$/, '');
   return t.replace(/\s+/g, ' ').trim();
+}
+/**
+ * Signs the reader on the tablet gets wrong in small, fast handwriting (its readings of 8 December 2026): "=" read as ñ or
+ * as a minus at the end of a row or after f(x), f read as t before its bracket, r and y in place of the x of a calculus
+ * row, a product dot read as a decimal point in "7.8 =".
+ */
+function misread(t0: string): string {
+  const rows = t0.split(/\s*;\s*/).map((r) => {
+    let t = r.replace(/ñ/g, '=');
+    // A row asking for something ends with "=": a minus at its very end is the equals sign (one bar lost).
+    t = t.replace(/([\w)'²³])\s*[-−–]\s*$/, '$1=');
+    // f(x) − x⁴: a function being defined (no other "=" in the row).
+    if (!t.includes('=')) t = t.replace(/^([fFgyh]\s*['’1l|/,]*\s*\(\s*[a-z]\s*\))\s*[-−–]\s*(?=[\w(√])/, '$1=');
+    // t'(x), t(x) =: an f with a short crossbar.
+    t = t.replace(/^t(?=\s*['’′1l|/,]*\s*\(\s*[a-z]\s*\))/, 'f');
+    // 7.8 = alone: nobody asks for a decimal number on its own, the raised dot was read low.
+    t = t.replace(/^(\d+)\s*\.\s*(\d+)\s*=\s*$/, '$1·$2=');
+    return t;
+  });
+  let t = rows.join('; ');
+  // A calculus row (∫ … dx, d/dx, f′, lim, primitiva, Taylor): one variable. A stray r or y where x is used is an x.
+  const calc = /∫|\bd\s*\/\s*d|\bd[a-z]\s*=?\s*$|['’′]|(?:^|;\s*)[fFy]\s*[1l|/,]+\s*\(|lim|primitiv|derivat|taylor|maclaurin/i.test(t);
+  const bare = (c: string) => new RegExp(`(?<![a-z])${c}(?![a-z])`, 'g');
+  const dv = /\bd\s*([a-z])\s*=?\s*$/.exec(t.split(';')[0])?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
+  if (calc) {
+    const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length;
+    // ∫ r² dx, ∫ x² dr: x wins when it is written anywhere else (the variable is never the only odd one).
+    if (xs > 0 || dv === 'x') {
+      t = t.replace(/(?<![a-z])d\s*[ry](?=\s*=?\s*$)/, 'dx').replace(/(d\s*\/\s*d)\s*[ry]\b/, '$1x');
+      // y stays when it names a function (y = …, y′ =).
+      t = t.replace(bare('r'), 'x').replace(/(?<![a-z])y(?![a-z'’′\s=]|\s*=)/g, 'x');
+    }
+  }
+  return t;
+}
+/** An opening bracket read as s, c, l, 1 or | and a closing one read as 1, l or | (3-s1+1), (3-11+1)…): only where a
+ *  bracket is missing, at the place that makes a group with a sign in it. */
+function guessBrackets(t: string): string {
+  for (let k = 0; k < 3; k++) {
+    let depth = 0, bad = -1;
+    for (let i = 0; i < t.length; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') { if (--depth < 0) { bad = i; break; } } }
+    if (bad >= 0) {
+      // The nearest letter-like mark after a sign, with a sign between it and the lone ")".
+      let at = -1;
+      for (let i = bad - 1; i >= 0; i--) {
+        if (t[i] === '(' || t[i] === ')') break;
+        if (/[scl1|LE]/.test(t[i]) && (i === 0 || /[-+*/=(:·\s]/.test(t[i - 1])) && /[\d(a-z]/.test(t[i + 1] ?? '') && /[-+*/]/.test(t.slice(i + 1, bad))) { at = i; break; }
+      }
+      if (at < 0) break;
+      t = t.slice(0, at) + '(' + t.slice(at + 1);
+      continue;
+    }
+    if (depth > 0) {
+      const open = t.lastIndexOf('(');
+      let at = -1;
+      for (let i = open + 2; i < t.length; i++) {
+        if (t[i] === ')' || t[i] === '(') break;
+        if (/[1l|J]/.test(t[i]) && /[\da-z)]/i.test(t[i - 1]) && /[-+*/]/.test(t.slice(open + 1, i)) && (i + 1 >= t.length || /[-+*/=)^;\s]/.test(t[i + 1]))) { at = i; break; }
+      }
+      if (at < 0) break;
+      t = t.slice(0, at) + ')' + t.slice(at + 1);
+      continue;
+    }
+    break;
+  }
+  return t;
 }
 /** Square brackets and braces as round ones, [2+(3−1)]·4, {…}: the same for the calculation. The braces of the
  *  bounds of an integral (∫_{0}^{1}) stay. */

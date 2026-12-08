@@ -60,16 +60,20 @@ function parse(s) {
 // tremor: a shaky hand (the line wobbles, it does not just jitter); fast: written quickly (corners rounded, the ends
 // of strokes trail off or hook, letters bounce off the line).
 // crooked: the line climbs or drops (up to about 10°), the writing grows or shrinks along it and letters vary in size.
-function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0, crooked = 0 } = {}) {
+// slant: the writer's own slant (a person always leans the same way); without it each line leans at random.
+function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0, crooked = 0, slant: slant0 } = {}) {
   const r = rng(seed), J = (k) => (r() * 2 - 1) * k * mess;
-  const strokes = []; let gid = 0; let role = '';
+  // lastDy: how far the last sign bounced off the line. An exponent is written against the sign it goes with,
+  // wherever that one ended up, not against the line.
+  const strokes = []; let gid = 0; let role = ''; let lastDy = 0, lastSc = 1;
   const lineTilt = J(0.06) + (crooked ? (r() < 0.5 ? -1 : 1) * (0.08 + r() * 0.1) * crooked : 0); // the whole line climbs or drops
   const drift = crooked ? (r() * 2 - 1) * 0.3 * crooked : 0;
-  const slant = 0.12 + J(0.18);
+  const slant = slant0 !== undefined ? slant0 + J(0.04) : 0.12 + J(0.18);
   const ox = x;
   const put = (ch, cx, by, k) => {
     const g = G[ch] ?? fallback(ch);
-    const sc = k * (1 + J(0.2)), sx = sc * (1 + J(0.12)), rot = J(0.12), dy = J(0.13 + 0.1 * fast) * xh * k;
+    const sc = k * (1 + J(0.2)), sx = sc * (1 + J(0.12)), rot = J(0.12), dy = J(0.13 + 0.1 * fast) * xh * k * (role === 'sup' ? 0.4 : 1);
+    lastDy = dy; lastSc = sc;
     const id = gid++;
     for (const st0 of g.s) {
       const pts = [];
@@ -135,7 +139,19 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0,
         continue;
       }
       if (it.k === 'ch') { cx += put(it.v, cx, by, k); continue; }
-      if (it.k === 'sup') { const r0 = role; role = 'sup'; cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by - (0.8 + J(0.18)) * xh * k, k * (0.62 + J(0.12))); role = r0; continue; }
+      if (it.k === 'sup') {
+        const r0 = role, from = strokes.length, base = strokes.filter((q) => q.g === gid - 1);
+        role = 'sup'; cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by + (r0 === 'sup' ? 0 : lastDy) - (0.8 + J(0.18)) * xh * (r0 === 'sup' ? k : lastSc), (r0 === 'sup' ? k : lastSc) * (0.62 + J(0.12))); role = r0;
+        // However hurried, a person writes the exponent so that it can be told: its bottom at least a third of the sign
+        // it goes with above that sign's bottom (the whole exponent moved up when the bounces put it lower).
+        if (base.length && r0 !== 'sup') {
+          const ys = (qs) => qs.flatMap((q) => q.pts.filter((_, i) => i % 3 === 1));
+          const by0 = Math.min(...ys(base)), by1 = Math.max(...ys(base)), sy1 = Math.max(...ys(strokes.slice(from)));
+          const need = by1 - (by1 - by0) * (0.35 + Math.abs(J(0.05))) - sy1;
+          if (need < 0) for (const q of strokes.slice(from)) for (let i = 1; i < q.pts.length; i += 3) q.pts[i] = Math.round((q.pts[i] + need) * 100) / 100;
+        }
+        continue;
+      }
       if (it.k === 'sub') { cx = run(it.v, cx, by + 0.35 * xh * k, k * 0.6); continue; }
       if (it.k === 'frac') {
         const wa = width(it.a, k), wb = width(it.b, k), w = Math.max(wa, wb) * (1.05 + J(0.15));
