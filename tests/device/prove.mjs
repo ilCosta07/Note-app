@@ -809,6 +809,31 @@ test('microfono', 'Frase in italiano mentre il tablet registra: Normale, Aula, A
 // second and at the end, and the transcript saved with the recording. Then Whisper (when a model is on the tablet)
 // on the same sentence as a file, for each model ready. The texts go in the report as they are, to be compared
 // with the sentence.
+// Reference text of voce.wav, to measure the words read correctly and how late the live text is.
+const FRASE = 'Buongiorno ragazzi, oggi parliamo delle derivate. La derivata di una funzione ci dice quanto velocemente cambia la funzione in un punto. Scrivete sul quaderno: la derivata è il limite del rapporto incrementale quando h tende a zero. Per esempio, la derivata di x al quadrato è due x. La prossima settimana vedremo gli integrali, le primitive e lo sviluppo di Taylor e di Mac Laurin.';
+const NUM = { '0': 'zero', '2': 'due', '2x': 'due x', mcloran: 'mac laurin', maclaurin: 'mac laurin' };
+const parole = (t) => (t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).flatMap((w) => (NUM[w] || w).split(' '));
+// Share of the reference words found in order (1 − word error rate, on the words of the reference).
+function giuste(testo, ref = FRASE) {
+  const a = parole(ref), b = parole(testo); const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return Math.max(0, Math.round((1 - d[a.length][b.length] / a.length) * 100));
+}
+// Delay of the live text: for each sample, the furthest reference word reached by its last 3 words, against when that word was said
+// (word times spread evenly over the voice by letters: an estimate, the pauses are not counted).
+function ritardi(campioni, durMs) {
+  const a = parole(FRASE), pos = []; let c = 0; for (const w of a) { c += w.length + 1; pos.push(c); }
+  const tw = (i) => (pos[i] / c) * durMs; let fin = -1; const out = [];
+  for (const { ms, testo } of campioni) {
+    const b = parole(testo); if (b.length < 2) continue; const coda = b.slice(-3);
+    let best = -1, bs = 0;
+    for (let i = Math.max(0, fin - 3); i < a.length; i++) { let s = 0; for (let k = 0; k < coda.length; k++) if (a[i - coda.length + 1 + k] === coda[k]) s++; if (s > bs || (s === bs && s > 0 && i < best)) { bs = s; best = i; } if (bs === coda.length) break; }
+    if (bs < 2 || best <= fin) continue; fin = best; out.push(Math.round(ms - tw(best)));
+  }
+  return out.length ? { medioMs: Math.round(out.reduce((x, y) => x + y, 0) / out.length), misure: out.length } : null;
+}
+function durataWav(buf) { const rate = buf.readUInt32LE(24), bps = buf.readUInt32LE(28); let o = 12; while (o < buf.length - 8) { const id = buf.toString('ascii', o, o + 4), n = buf.readUInt32LE(o + 4); if (id === 'data') return Math.round((n / bps) * 1000); o += 8 + n; } return (buf.length / bps) * 1000 * (rate ? 1 : 0); }
 function wav16k(buf) {
   // voce.wav (PCM 16 bit, mono, any rate) → 16 kHz mono, what the Whisper plugin wants.
   const rate = buf.readUInt32LE(24), ch = buf.readUInt16LE(22); let off = 12, data = null;
@@ -827,18 +852,20 @@ test('trascrizione', 'Lezione in italiano: testo dal vivo mentre registra (Aula)
     if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
     await sleep(1500);
     const p = await playVoice().catch((e) => { r.erroreVoce = String(e.message || e); return null; });
-    const t0 = Date.now(); let primo = null; const nelTempo = [];
-    for (let i = 0; i < 30; i++) {
+    const t0 = Date.now(); let primo = null; const nelTempo = [], campioni = [];
+    for (let i = 0; i < 40; i++) {
       await sleep(1000);
       const t = await js(`const e = document.querySelector('.rec-live'); return e ? e.innerText : null;`).catch(() => null);
-      if (t && !/Ascolto|Il testo compare qui/.test(t) && primo == null) primo = Date.now() - t0;
+      const vero = t && !/Ascolto|Il testo compare qui/.test(t);
+      if (vero && primo == null) primo = Date.now() - t0;
+      if (vero) campioni.push({ ms: Date.now() - t0, testo: t });
       if (i % 5 === 4) nelTempo.push(t);
     }
     await p?.stop(); await sleep(2500);
     const fine = await js(`const e = document.querySelector('.rec-live'); if (e && !e.classList.contains('open')) e.click(); await new Promise((res) => setTimeout(res, 600)); return document.querySelector('.rec-live')?.innerText ?? null;`).catch(() => null);
     await press('Ferma e salva'); await sleep(4000);
     const salvato = await js(`const q = indexedDB.open('note-app'); const db = await new Promise((res) => { q.onsuccess = () => res(q.result); }); const notes = await new Promise((res) => { const g = db.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => res(g.result); }); const a = notes.flatMap((n) => (n.blocks || []).flatMap((b) => b.audio || [])).sort((x, y) => x.start - y.start).pop(); return a ? { secondi: Math.round(a.dur / 1000), dalVivo: !!a.liveText, testo: (a.transcript || []).map((x) => x.text).join(' ') } : null;`, 60000).catch((e) => ({ errore: e.message }));
-    r[mode] = { primoTestoMs: primo, nelTempo, testoFinale: fine, salvato };
+    r[mode] = { primoTestoMs: primo, ritardo: ritardi(campioni, durataWav(readFileSync(VOICE))), giusteDalVivo: giuste(fine), giusteSalvato: giuste(salvato?.testo), nelTempo, testoFinale: fine, salvato };
     log('trascrizione', mode, JSON.stringify(r[mode]).slice(0, 400));
   }
   // Whisper on the sentence as a file (the precise transcription), for each model already on the tablet.
@@ -855,6 +882,7 @@ test('trascrizione', 'Lezione in italiano: testo dal vivo mentre registra (Aula)
       let err; try { await W.transcribe({ id, name: 'prova.wav', model: ${JSON.stringify(model)}, lang: 'it', prompt: '' }); } catch (e) { err = String(e.message || e); }
       h.remove();
       return { primoPezzoMs: first ? Math.round(first - t0) : null, totaleMs: Math.round(performance.now() - t0), errore: err, testo: segs.map((s) => s.text).join(' ') };`, 1800000).catch((e) => ({ errore: e.message }));
+    r.whisper[model].giuste = giuste(r.whisper[model].testo);
     log('trascrizione whisper', model, JSON.stringify(r.whisper[model]).slice(0, 300));
   }
 });
