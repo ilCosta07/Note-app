@@ -14,6 +14,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'undo', label: $t("Annulla"), short: $t("Annulla"), group: '' },
     { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
     { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },
+    { id: 'freescroll', label: $t("Scorrimento libero"), short: $t("Sposta libero"), group: '' },
   ] },
   { name: $t("Strumenti"), tools: [
     { id: 'eraser', label: $t("Gomma"), short: $t("Gomma"), group: '' },
@@ -57,16 +58,33 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 /** A short bar to start with; everything else is one tap away in "Altro". */
 // 1.9.02: eight tools to start with (plus "Seleziona testo", which shows only in notes with a PDF); al volo, zoom, pages,
 // calculator, link and the tool search wait in "Altro", already divided in groups.
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
+// 1.9.04: the zoom percentage is back in view (in "Altro" nobody found it); free scrolling is in its panel.
+// Few icons, in small groups: the bar must look calm.
+// 1.9.04, after a look at GoodNotes and Notability: undo and redo on the left, a few tools in the middle, the zoom on
+// the right; the pen / finger switch is chosen once (first opening, Settings) and waits in "Altro".
+/** In the list of the bar, the tools after this mark sit on the right end of the bar (it can be moved like a tool). */
+export const BAR_SPLIT = '|';
+export const DEFAULT_BAR = ['undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel', BAR_SPLIT, 'zoom', 'search'];
+/** The default of 1.9.02 and 1.9.03. */
+const BAR_1902 = ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
 /** The bars that were the default before 1.9.02: a saved bar equal to one of these was never customised. */
 const OLD_DEFAULTS = [
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search'],
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'],
 ];
 
-interface BarPrefs { items: string[]; pos: BarPos }
+interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean; /** On wide screens, the tools in the same row as the note's title (one row instead of two). */ merge: boolean }
 function load(): BarPrefs {
   let items = DEFAULT_BAR, pos: BarPos = 'top';
+  // Names under the icons: off unless chosen in Settings (with them the bar looked crowded).
+  let labels = false;
+  let merge = false;
+  try { const m = localStorage.getItem('toolbarMerge'); if (m) merge = m === '1'; } catch { /* ignore */ }
+  try {
+    // Test builds of 1.9.04 turned the names on by themselves: back off once, then the choice in Settings counts.
+    if (!localStorage.getItem('barCalm')) { localStorage.removeItem('toolbarLabels'); localStorage.setItem('barCalm', '1'); }
+    const l = localStorage.getItem('toolbarLabels'); if (l) labels = l === '1';
+  } catch { /* ignore */ }
   try {
     const b = JSON.parse(localStorage.getItem('toolbarItems') || 'null');
     if (Array.isArray(b)) {
@@ -99,10 +117,37 @@ function load(): BarPrefs {
         }
         localStorage.setItem('bar1902', '1');
       }
+      // 1.9.04: a bar never changed takes the new, calmer default; a customised one only gets the zoom (it can be taken off).
+      if (!localStorage.getItem('bar1904')) {
+        const same = (d: string[]) => d.length === items.length && d.every((x, i) => x === items[i]);
+        if (same(BAR_1902) || OLD_DEFAULTS.some(same)) items = DEFAULT_BAR;
+        else if (!items.includes('zoom')) items = [...items, 'zoom'];
+        localStorage.setItem('bar1904', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
+      // Test builds of 1.9.04 had busier defaults: those bars, never changed, take the calmer one too.
+      if (!localStorage.getItem('bar1904b')) {
+        const same = (d: string[]) => d.length === items.length && d.every((x, i) => x === items[i]);
+        const tried = [['finger', 'undo', 'redo', 'zoom', 'freescroll', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'], ['finger', 'undo', 'redo', 'zoom', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel']];
+        if (tried.some(same)) items = DEFAULT_BAR;
+        localStorage.setItem('bar1904b', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
+      // 1.9.04, Ia: a real bar again, the tools on the left and the zoom and the tool search on the right.
+      if (!localStorage.getItem('bar1904c')) {
+        const prev = ['undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel', 'zoom'];
+        if (prev.length === items.length && prev.every((x, i) => x === items[i])) items = DEFAULT_BAR;
+        // A customised bar keeps its look: the tools that were on the right go after the mark.
+        else if (!items.includes(BAR_SPLIT)) items = [...items.filter((x) => barZone(x) !== 'end'), BAR_SPLIT, ...items.filter((x) => barZone(x) === 'end')];
+        localStorage.setItem('bar1904c', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
     }
+    // The one-row layout of the test builds is off again: the bar is its own row under the open notes.
+    if (!localStorage.getItem('bar1904c-row')) { localStorage.removeItem('toolbarMerge'); merge = false; localStorage.setItem('bar1904c-row', '1'); }
     pos = (localStorage.getItem('toolbarPos') as BarPos) || 'top';
   } catch { /* ignore */ }
-  return { items, pos };
+  return { items, pos, labels, merge };
 }
 let prefs = load();
 const subs = new Set<() => void>();
@@ -112,6 +157,8 @@ export function setBar(p: Partial<BarPrefs>) {
   try {
     localStorage.setItem('toolbarItems', JSON.stringify(prefs.items));
     localStorage.setItem('toolbarPos', prefs.pos);
+    localStorage.setItem('toolbarLabels', prefs.labels ? '1' : '0');
+    localStorage.setItem('toolbarMerge', prefs.merge ? '1' : '0');
   } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
@@ -120,3 +167,6 @@ export function useBar() {
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);
   return prefs;
 }
+
+/** Where a tool sits in the bar: 'start' (undo, redo, pen / finger), 'end' (zoom, tool search) or the middle. */
+export function barZone(id: string): 'start' | 'mid' | 'end' { return id === 'finger' || id === 'undo' || id === 'redo' ? 'start' : id === 'zoom' || id === 'freescroll' || id === 'search' ? 'end' : 'mid'; }

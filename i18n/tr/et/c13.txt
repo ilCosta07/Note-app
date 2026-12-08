@@ -1,4 +1,0 @@
-0	1 jaotis
-1	{0} jaotist
-2	Nimeta „{0}” ümber
-3	Aadressita viib link kopeeritud märkmeni: „{0}”.

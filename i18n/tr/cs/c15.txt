@@ -1,2 +1,0 @@
-0	{0} · uloženo {1}
-1	Písma se nepodařilo stáhnout ({0}). Kniha se otevře i tak, ale některá písmena budou nahrazena znakem „?“.

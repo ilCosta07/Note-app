@@ -1,7 +1,0 @@
-0	Épaisseur :
-2	y
-3	 Ko
-4	 Mo
-6	Attention :
-8	min
-11	Sujet :

@@ -75,8 +75,8 @@ function arc(cx: number, cy: number, rx: number, ry: number, t0: number, t1: num
 function head(a: Pt, b: Pt, size: number, k = 1, fixed = false): Pt[] {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   // Axes: the same head whatever their length (only the size chosen with the slider changes it).
-  const L = (fixed ? Math.max(size * 3, 14) : Math.max(size * 3, Math.min(26, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.3))) * k;
-  return [[b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], b, [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)]];
+  const L = (fixed ? Math.max(size * 2.5, 12) : Math.max(size * 2.5, Math.min(14, Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.16))) * k;
+  return [[b[0] - L * Math.cos(ang - 0.4), b[1] - L * Math.sin(ang - 0.4)], b, [b[0] - L * Math.cos(ang + 0.4), b[1] - L * Math.sin(ang + 0.4)]];
 }
 const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot = -Math.PI / 2): Pt[] =>
   Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(rot + (i * 2 * Math.PI) / n), cy + ry * Math.sin(rot + (i * 2 * Math.PI) / n)] as Pt);
@@ -406,6 +406,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
   const a1 = Math.atan2(p[1] - apex[1], p[0] - apex[0]), a2 = Math.atan2(q[1] - apex[1], q[0] - apex[0]);
   let open = Math.abs(a1 - a2); if (open > Math.PI) open = 2 * Math.PI - open;
   if (open < (20 * Math.PI) / 180 || open > (140 * Math.PI) / 180) return null;
+  // Both arms really drawn (not the wobble of a small minus sign).
+  if (Math.min(Math.hypot(p[0] - apex[0], p[1] - apex[1]), Math.hypot(q[0] - apex[0], q[1] - apex[1])) < Math.max(3, size * 0.25)) return null;
   // The line: one of the last few strokes, straight or gently curved, with an end at the V's point.
   for (const s of others.slice(-4).reverse()) {
     if (s.tool === 'tape') continue;
@@ -426,8 +428,9 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
     }
     if (!line) continue;
     const a = line[0], b = line[line.length - 1], L = d(a, b);
-    // The head is smaller than the line (any size, as long as it is clearly the tip).
-    if (L < size * 1.2 || size > Math.max(90, L * 0.6)) continue;
+    // The head is much smaller than the line. In handwriting a "(" or the stroke of a 5 is only a little longer
+    // than the next sign (a 3, a 1): with a looser rule "(3" or "log(1" became an arrow and the 3 went away.
+    if (L < 16 || L < size * 2.5 || size > Math.max(60, L * 0.4)) continue;
     const reach = Math.max(10, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;
@@ -459,4 +462,168 @@ function smoothTurn(sp: Pt[]) {
     if (sg) sign = sg;
   }
   return true;
+}
+
+// ---- arrows drawn by hand (1.9.04): in one go, line + V, line + two short strokes, line with one barb + the other ----
+const P = (s: Stroke): Pt[] => { const o: Pt[] = []; for (let i = 0; i < s.pts.length; i += 3) o.push([s.pts[i], s.pts[i + 1]]); return o; };
+const dd = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const plen = (p: Pt[]) => p.reduce((t, q, i) => (i ? t + dd(p[i - 1], q) : 0), 0);
+/** A line-like stroke: straight → its two ends; bending gently one way → ends and the farthest point; else null. */
+function shaftLine(sp: Pt[]): Pt[] | null {
+  if (sp.length < 2) return null;
+  const a0 = sp[0], b0 = sp[sp.length - 1], L0 = dd(a0, b0);
+  if (L0 < 8) return null;
+  let far = 0, fi = 0;
+  for (let i = 0; i < sp.length; i++) { const o = segOff(sp[i], a0, b0); if (o > far) { far = o; fi = i; } }
+  if (far < L0 * 0.1) return [a0, b0];
+  if (far < L0 * 0.6 && smoothTurn(sp) && !sharpTurn(sp)) return [a0, sp[fi], b0];
+  return null;
+}
+/** Somewhere the stroke turns back sharply (more than ~100°): a corner, not an arc. */
+function sharpTurn(sp: Pt[]) {
+  const s = simplify(sp, Math.max(1, dd(sp[0], sp[sp.length - 1]) * 0.04));
+  for (let i = 1; i < s.length - 1; i++) {
+    const a = [s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]], b = [s[i + 1][0] - s[i][0], s[i + 1][1] - s[i][1]];
+    const c = (a[0] * b[0] + a[1] * b[1]) / ((Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1])) || 1);
+    if (c < -0.17) return true;
+  }
+  return false;
+}
+/** A short, almost straight stroke (one barb of a head): its two ends. */
+function barb(s: Stroke): [Pt, Pt] | null {
+  if (s.shape || s.tool === 'tape' || s.tool === 'highlighter') return null;
+  const p = P(s);
+  if (p.length < 2) return null;
+  const a = p[0], b = p[p.length - 1], l = dd(a, b);
+  if (l < 2.5) return null;
+  if (Math.max(...p.map((q) => segOff(q, a, b))) > Math.max(1.2, l * 0.22)) return null;
+  return [a, b];
+}
+/** Do these points make the head of an arrow whose tip is T, coming along u: each goes back from the tip, at an
+ *  angle, one on each side, not too far and not too close. */
+function headOk(T: Pt, u: Pt, pts: Pt[], shaftLen: number) {
+  let left = false, right = false;
+  for (const q of pts) {
+    const vx = q[0] - T[0], vy = q[1] - T[1], d = Math.hypot(vx, vy);
+    if (d < Math.max(2.5, shaftLen * 0.05) || d > Math.max(12, shaftLen * 0.7)) return false;
+    const along = (vx * u[0] + vy * u[1]) / d;
+    if (along > -0.25 || along < -0.9995) return false;
+    if (u[0] * vy - u[1] * vx > 0) left = true; else right = true;
+  }
+  return left && right;
+}
+/** The direction at the end of a shaft (from the line's last stretch). */
+const dirAt = (line: Pt[]): Pt => { const a = line[line.length - 2], b = line[line.length - 1], l = dd(a, b) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+/** The arrow made from a shaft (tip last), as an editable line with its head. */
+function arrowFrom(line: Pt[], like: Stroke): Stroke {
+  const shape: Shape = { kind: 'line', v: line.length === 2 ? [line[0], snapLine(line[0], line[1])] : line, arrow: 1 };
+  const { shape: _s, ...rest } = like;
+  return { ...rest, shape, pts: shapePoints(shape), pressure: false };
+}
+/** For a curved shaft the direction near the tip: from the bend point would be too far back; use the stroke's last part. */
+function tipDir(sp: Pt[], tip: Pt, L: number): Pt {
+  let k = sp.length - 1;
+  while (k > 0 && dd(sp[k], tip) < L * 0.2) k--;
+  const a = sp[k], l = dd(a, tip) || 1;
+  return [(tip[0] - a[0]) / l, (tip[1] - a[1]) / l];
+}
+/** An arrow drawn without lifting the pen: the shaft, then the head at its end (one barb, back to the tip, the other). */
+export function arrowStroke(s: Stroke): Shape | null {
+  if (s.shape || s.tool === 'tape' || s.tool === 'highlighter') return null;
+  const pts = P(s);
+  if (pts.length < 6) return null;
+  const total = plen(pts);
+  if (total < 22) return null;
+  for (const seq of [pts, [...pts].reverse()]) {
+    // The tip: the last point of the shaft, after which the pen stays near it (the head).
+    const simp = simplify(seq, Math.max(1.2, total * 0.025));
+    for (let ti = 1; ti <= simp.length - 3; ti++) {
+      const T = simp[ti];
+      const headPts = simp.slice(ti + 1);
+      const ti0 = seq.findIndex((q) => q[0] === T[0] && q[1] === T[1]);
+      if (ti0 < 3) continue;
+      const shaftPts = seq.slice(0, ti0 + 1);
+      const line = shaftLine(shaftPts);
+      if (!line) continue;
+      const sl = plen(shaftPts);
+      if (sl < 18) continue;
+      const u = line.length === 2 ? dirAt(line) : tipDir(shaftPts, T, sl);
+      // The barbs: the head points farthest from the tip on each side (the returns to the tip are skipped).
+      // At the tip the pen turns back sharply into the first barb.
+      { const h0 = headPts[0], l0 = dd(h0, T) || 1; if (((h0[0] - T[0]) * u[0] + (h0[1] - T[1]) * u[1]) / l0 > -0.2) continue; }
+      // A head is a few straight strokes (barb, back, barb), not a loop (the round part of a 9 or a 6).
+      if (headPts.length > 5 || plen(seq.slice(ti0)) > Math.max(...headPts.map((q) => dd(q, T))) * 5) continue;
+      const far0 = headPts.filter((q) => dd(q, T) >= Math.max(2.5, sl * 0.05));
+      if (far0.length < 2) continue;
+      const hs = Math.max(...far0.map((q) => dd(q, T)));
+      // The ends of the barbs: the farthest point on each side of the shaft (returns to the tip are not barbs).
+      const side = (q: Pt) => u[0] * (q[1] - T[1]) - u[1] * (q[0] - T[0]) > 0;
+      const pickFar = (want: boolean) => far0.filter((q) => side(q) === want).sort((a, b) => dd(b, T) - dd(a, T))[0];
+      const far = [pickFar(true), pickFar(false)].filter((q): q is Pt => !!q);
+      if (far.length < 2) continue;
+      if (hs > sl * 0.4) continue; // the shaft at least 2.5 times the head (the loop of a 9 and its tail are not an arrow)
+      if (!headOk(T, u, far, sl)) continue;
+      return { kind: 'line', v: line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T], arrow: 1 };
+    }
+  }
+  return null;
+}
+/**
+ * The pen was lifted: is the last stroke (with the one or two before it) a hand-drawn arrow? Returns the strokes to
+ * take away and the neat arrow to put in their place, or null. Handled: an arrow in one stroke; a line and then a V;
+ * a line and then two short strokes; a line ending with one barb and then the other barb. Lines may be curved.
+ */
+export function handArrow(s: Stroke, others: Stroke[]): { remove: Stroke[]; add: Stroke } | null {
+  if (s.tool === 'tape' || s.tool === 'highlighter' || s.shape) return null;
+  const ah = arrowHead(s, others);
+  if (ah) return { remove: [ah.line], add: ah.arrow };
+  const one = arrowStroke(s);
+  if (one) { const { shape: _s, ...rest } = s; return { remove: [], add: { ...rest, shape: one, pts: shapePoints(one), pressure: false } }; }
+  const bb = barb(s);
+  if (!bb) return null;
+  const recent = others.slice(-4).reverse().filter((o) => o.tool !== 'tape');
+  const reach = (L: number) => Math.max(4, L * 0.12);
+  for (const o of recent) {
+    // A line with one barb already at its end, and now the other one.
+    if (!o.shape) {
+      const sp = P(o);
+      const simp = simplify(sp, Math.max(1.2, plen(sp) * 0.025));
+      if (simp.length >= 3) {
+        const T = simp[simp.length - 2], b1 = simp[simp.length - 1];
+        const ti0 = sp.findIndex((q) => q[0] === T[0] && q[1] === T[1]);
+        const shaftPts = sp.slice(0, ti0 + 1);
+        const line = ti0 > 2 ? shaftLine(shaftPts) : null;
+        if (line) {
+          const sl = plen(shaftPts), u = line.length === 2 ? dirAt(line) : tipDir(shaftPts, T, sl);
+          const [e0, e1] = dd(bb[0], T) < dd(bb[1], T) ? bb : [bb[1], bb[0]];
+          if (sl >= 18 && dd(e0, T) <= reach(sl) && dd(b1, T) <= sl * 0.6 && headOk(T, u, [b1, e1], sl)) {
+            const v = line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T];
+            return { remove: [o], add: arrowFrom(v, o) };
+          }
+        }
+      }
+    }
+    // A line, one short stroke at its end, and now the other: the head in two pieces.
+    const ob = barb(o);
+    if (!ob) continue;
+    for (const l of recent) {
+      if (l === o) continue;
+      let line: Pt[] | null = null;
+      if (l.shape && l.shape.kind === 'line' && !l.shape.arrow) line = l.shape.v;
+      else if (!l.shape) line = shaftLine(P(l));
+      if (!line) continue;
+      const L = plen(line);
+      for (const [ord, rev] of [[line, false], [[...line].reverse(), true]] as [Pt[], boolean][]) {
+        const T = ord[ord.length - 1];
+        const near = (e: [Pt, Pt]) => (dd(e[0], T) < dd(e[1], T) ? e : [e[1], e[0]] as [Pt, Pt]);
+        const [s0, s1] = near(bb), [o0, o1] = near(ob);
+        if (dd(s0, T) > reach(L) || dd(o0, T) > reach(L)) continue;
+        if (Math.max(dd(s1, T), dd(o1, T)) > L * 0.6) continue;
+        const u = l.shape || ord.length === 2 ? dirAt(ord) : tipDir(rev ? P(l).reverse() : P(l), T, L);
+        if (!headOk(T, u, [s1, o1], L)) continue;
+        return { remove: [o, l], add: arrowFrom(ord, l) };
+      }
+    }
+  }
+  return null;
 }

@@ -45,6 +45,7 @@ export function formatResult(v: number, decimalSep = (0.5).toLocaleString(locale
   return (Object.is(r, -0) ? '0' : String(r)).replace('.', decimalSep).replace('-', '−');
 }
 
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 // ^2 / ^{2} only: ^{20} or ^25 are not squares.
 const SQ = /\^(?:\{2\}|2(?![\d.,]))/g, CU = /\^(?:\{3\}|3(?![\d.,]))/g;
 /** A result of the math engine (LaTeX) as plain text that can be written by hand; null if it is too complex. */
@@ -53,10 +54,12 @@ export function latexToPlain(tex: string): string | null {
     .replace(/\\left|\\right|\\,|\\;|\\!|\\displaystyle/g, '')
     .replace(/\\cdot|\\times/g, '·')
     .replace(/\\pi/g, 'π')
+    .replace(/\\(?:operatorname\{)?(arcsin|arccos|arctan|sinh|cosh|tanh|sin|cos|tan|cot|ln|log|exp)\}?/g, '$1')
     .replace(/\\approx/g, '≈')
     .replace(/\\leq?/g, '≤').replace(/\\geq?/g, '≥')
-    // Squares and cubes first, so a fraction like \frac{x^{3}}{3} has no braces left inside.
-    .replace(SQ, '²').replace(CU, '³');
+    // Squares, cubes and other raised numbers first, so a fraction like \frac{x^{3}}{3} has no braces left inside.
+    .replace(SQ, '²').replace(CU, '³')
+    .replace(/\^\{(\d+)\}|\^(\d)/g, (_, d: string, d1: string) => [...(d ?? d1)].map((c) => SUP[+c]).join('')).replace(/\^\{x\}/g, 'ˣ');
   // \frac{a}{b} → a/b (with brackets when a or b has an operation), innermost first.
   for (let i = 0; i < 6 && /\\frac/.test(t); i++) {
     t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (all: string, a: string, b: string, at: number, src: string) => {
@@ -67,8 +70,8 @@ export function latexToPlain(tex: string): string | null {
   }
   t = t.replace(/\\sqrt\{([^{}]*)\}/g, (_, a: string) => (/^[\w.,]+$/.test(a) ? `√${a}` : `√(${a})`))
     .replace(SQ, '²').replace(CU, '³')
-    .replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
-  if (/\\|\^|_/.test(t) || t.length > 40) return null;
+    .replace(/[{}]/g, '').replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim();
+  if (/\\|\^|_/.test(t) || t.length > 64) return null;
   return t.replace(/(\d)\.(\d)/g, (0.5).toLocaleString().includes(',') ? '$1,$2' : '$1.$2').replace(/-/g, '−');
 }
 
@@ -88,10 +91,16 @@ export function resultPlain(lines?: string[], nums?: (string | null)[], numeric 
   }
   const parts = (lines ?? []).map((l) => (l.startsWith('@') ? (l.includes('|') ? l.split('|').slice(1).join('|') : null) : l)).filter((x): x is string => !!x)
     // "d/dx(…) = result", "∫… dx = result", "lim … = result": only what comes after the last "=".
-    .map((l) => (/^\\(frac\{d|int|lim)/.test(l.trim()) && l.includes('=') ? l.slice(l.lastIndexOf('=') + 1).trim() : l));
+    // A Taylor or MacLaurin polynomial (with its o(…)): what comes after the "=" too.
+    .map((l) => ((/^\\(frac\{d|int|lim)/.test(l.trim()) || /o\\left\(/.test(l)) && l.includes('=') ? l.slice(l.lastIndexOf('=') + 1).trim() : l))
+    // "= 14" (a derivative at a point): the value only.
+    .map((l) => l.replace(/^=\s*/, ''));
   if (!parts.length || parts.length > 3) return null;
+  // The value of a derivative at a point comes last and is what is asked.
+  if (parts.length === 2 && (lines ?? [])[0]?.startsWith('\\frac{d') && (lines ?? [])[1]?.startsWith('=')) parts.splice(0, 1);
+  const series = (lines ?? []).some((l) => /o\\left\(/.test(l));
   const p = parts.map(latexToPlain);
   if (p.some((x) => !x)) return null;
   const out = p.join('; ');
-  return out.length > 40 ? null : out;
+  return out.length > (series ? 64 : 40) ? null : out;
 }

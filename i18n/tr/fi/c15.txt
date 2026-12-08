@@ -1,2 +1,0 @@
-0	{0} · tallennettu {1}
-1	Fontteja ei voi ladata ({0}). Kirja avautuu silti, mutta jotkin kirjaimet korvataan merkillä ”?”.

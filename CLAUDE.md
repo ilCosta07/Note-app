@@ -4,7 +4,7 @@ App di note personali (Android telefono + tablet con penna, Windows), gratuita, 
 Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Android), Electron (Windows).
 
 ## Regole dell'utente (sempre)
-- Rispondere **sempre in italiano**. Testi nuovi dell'app solo in italiano; le traduzioni nelle 54 lingue solo quando lo chiede.
+- Rispondere **sempre in italiano**. L'app è **solo in italiano** dal 1.9.04 (scelta dell'utente): niente traduzioni. Il lavoro sulle 54 lingue è nel ramo `archivio/lingue`; come reintegrarlo in `docs/Lingue-archivio.md`. Scrivere comunque i testi come `$t('…')`.
 - **Lavorare in autonomia** (non chiedere conferma passo per passo); se ci sono dubbi o proposte, chiedere/proporre.
 - **Ogni funzione è facoltativa** (si attiva/disattiva) e **tutto ciò che l'app trasforma si riporta com'era** ("Torna com'era").
 - **IA tutta locale e offline**, scaricabile dall'app (Whisper, Gemma 4 E2B: Android LiteRT-LM, PC llama.cpp GGUF). Nessuna piattaforma esterna.
@@ -14,12 +14,13 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
 ## Stato al 2 dicembre 2026
+- **1.9.04** (ramo `claude/project-thread-v9dpff`, PR verso `dev`): barra vera a tutta larghezza sotto le note aperte (strumenti a sinistra; zoom, Altro e campo «Cerca strumento» a destra; nella lista della barra il segno `BAR_SPLIT` '|' divide sinistra e destra, si sposta in Impostazioni; `bar-merge` spento di base e senza interruttore; penna/dito in Altro; tutorial nota di 4 passi), zoom solo come percentuale (− + e scorrimento libero nel pannello), nome col dito tenuto, niente nomi sotto le icone di base, riquadro di «Cerca» preciso (`wordBox` in `FindBar.tsx`), logo dei quadranti (`planeIconSvg`). `FEATURES_VERSION='1.9.04'`. Rapporto `docs/Correzioni-1.9.04-zoom-ricerca.md`.
 - **1.9.03** (ramo `claude/project-thread-yif7se`, PR verso `dev`): correzioni dalla prova sul tablet. Calcolo esatto `src/exactcalc.ts` + lettura per forma (puntino, esponenti, frazioni: `mathLayout` in `textrec.ts`), zoom nitido a metà gesto e centrato (`Editor.tsx`), tutorial uniforme, orario come settimana (`TimetableSettings.tsx`), laser con scia (`getLaser` in `ink.ts`), avviso modello pronto (`modelwatch.ts`, `ModelReady.tsx`), nota di benvenuto (`welcome.ts`), colori delle penne riordinati, primi riordini delle opzioni. Note `docs/Note-1.9.03-novita.md`, prove `docs/Verifica-1.9.03.md`, proposte opzioni `docs/Opzioni-1.9.03.md`. Nelle prove `newsSeen='1.9.03'`.
 - **1.9.02** su `dev`: riordino di impostazioni e menu (PR #3) + opzioni di «Chiedi alle tue note» (fonti, stile, completamento, Ferma) e correzioni dalle prove pesanti (lista leggera `slimNote`/`scanNotes` in `db.ts`, Ctrl+Z/Ctrl+Y su PC, scorrimento note lunghe). Note: `docs/Note-1.9.02-novita.md`; prove: `docs/Verifica-1.9.02.md`.
 - **1.9.01 (correzioni) nella PR #2 verso `dev`** (ramo `claude/project-thread-yyhnl7`): verifica completa di bug/lag e correzione di tutti i punti medi e quasi tutti i minori. Rapporto `docs/Verifica-1.9.01.md` (provato, dedotto, lasciato così, da provare sul tablet); note `docs/Note-1.9.01-novita.md`. Backup in un file ora `.zip` con file, cartelle e tag (`backup.ts`); quiz a gruppi di 6 domande (`aigen.ts`); `log` = logaritmo naturale anche nei grafici.
 - **1.9 pubblicata** il 2 dicembre ~01:30 (release `v1.9-build24`: APK + Windows). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
 - Da riprovare sul tablet: crash dei puntini, flash della gomma con lo zoom, agganci delle forme, voce più chiara, Gemma (Chiedi alle note, riassunto, quiz, traduzione).
-- Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle); traduzioni dei testi nuovi solo quando le chiede.
+- Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle).
 - Rimandati dall'utente: plugin Everything Claude Code e spostamento nel progetto app-unti.
 
 ## Mappa del codice (principali)
@@ -33,5 +34,5 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 
 ## Test
 - Build di prova: `npx vite build --mode test --outDir <cartella>` servita con `vite preview` (le prove usano mock: `__hwMock`, `__gemmaMock`, `__sttMock`, `__liveMock`, `__wordAsk`).
-- Negli script di prova impostare in localStorage `newsSeen='1.9.03'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
+- Negli script di prova impostare in localStorage `newsOn='0'` (le Novità non coprono mai la pagina, qualunque sia la versione), `newsSeen='1.9.04'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
 - `npx tsc --noEmit -p .` prima di ogni commit.

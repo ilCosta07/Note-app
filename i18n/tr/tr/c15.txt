@@ -1,2 +1,0 @@
-0	{0} · {1} tarihinde kaydedildi
-1	Yazı tipleri indirilemiyor ({0}). Kitap yine de açılır, ancak bazı harflerin yerine “?” görünür.

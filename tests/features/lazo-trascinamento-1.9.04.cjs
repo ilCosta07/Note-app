@@ -19,7 +19,7 @@ const { open, ok } = require('./base.cjs'); const { seed } = require('./seed.cjs
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return { sync: Math.round(sync), total: Math.round(performance.now() - t0) };
   }, [sx, sy]);
-  await page.mouse.up(); await page.waitForTimeout(600);
+  await page.mouse.move(sx + 225, sy + 75); await page.mouse.up(); await page.waitForTimeout(600);
   const after = await page.locator('.sel-box').boundingBox();
   console.log('150 mosse in un colpo: ' + JSON.stringify(r) + ' ms; spostato di ' + Math.round(after.x - sb.x) + ',' + Math.round(after.y - sb.y));
   await browser.close();

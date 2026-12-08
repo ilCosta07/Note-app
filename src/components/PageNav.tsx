@@ -245,6 +245,16 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   const set = (ps: InkPage[]) => onChange({ ...block, pages: ps });
   const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
   const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
+  /** A blank page next to the selected page(s), same size as the one next to it. */
+  const addNear = (after: boolean) => {
+    const idx = pages.map((p, i) => (sel.has(p.id) ? i : -1)).filter((i) => i >= 0);
+    if (!idx.length) return;
+    const refP = pages[after ? Math.max(...idx) : Math.min(...idx)];
+    const np: InkPage = { ...newPage(false), ...(refP.w || refP.h ? { w: refP.w, h: refP.h } : {}) };
+    const out = [...pages];
+    out.splice((after ? Math.max(...idx) + 1 : Math.min(...idx)), 0, np);
+    set(out); setSel(new Set());
+  };
   const del = async () => {
     if (selected.length >= pages.length) return void notify($t("Non puoi eliminare tutte le pagine."));
     if (!(await confirmAsk(selected.length === 1 ? $t("Eliminare la pagina selezionata?") : $t("Eliminare {0} pagine?", [selected.length])))) return;
@@ -275,6 +285,10 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
         <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} selezionate", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} pagine", [pages.length]))}</h1>
         {sel.size > 0 && <>
+          {block.format !== 'infinite' && <>
+            <button className="text-btn grid-add-before" onClick={() => addNear(false)}>{$t("Nuova prima")}</button>
+            <button className="text-btn grid-add-after" onClick={() => addNear(true)}>{$t("Nuova dopo")}</button>
+          </>}
           <button className="text-btn" onClick={() => moveTo(true)}>{$t("All'inizio")}</button>
           <button className="text-btn" onClick={() => moveTo(false)}>{$t("Alla fine")}</button>
           <button className="icon" onClick={dup} title={$t("Duplica")} aria-label={$t("Duplica")}><Copy size={19} /></button>
@@ -298,6 +312,65 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
             <span className="grid-no">{i + 1}</span>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+/** "Inserisci pagina": new blank pages before or after the page on screen (or at a chosen number), with the sheet and size to use. */
+export function InsertPageSheet({ block, onChange, onClose, where = 'after' }: { block: InkBlock; onChange: (b: InkBlock) => void; onClose: () => void; where?: 'before' | 'after' }) {
+  const { page: cur0 } = useCurrentPage(block.id);
+  const total = block.pages.length;
+  const [ref0] = useState(() => Math.min(cur0, total - 1));
+  const [w, setW] = useState<'before' | 'after'>(where);
+  const [count, setCount] = useState(1);
+  const [kind, setKind] = useState<PaperKind | 'note'>('note');
+  const ref = block.pages[ref0];
+  const odd = !!(ref.w || ref.h || ref.bg);
+  const [sameSize, setSameSize] = useState(true);
+  const go = () => {
+    const at = w === 'before' ? ref0 : ref0 + 1;
+    const k = PAPER_KINDS.find((x) => x.id === kind);
+    const made: InkPage[] = Array.from({ length: count }, () => ({
+      ...newPage(false),
+      ...(odd && sameSize && (ref.w || ref.h) ? { w: ref.w, h: ref.h } : {}),
+      ...(kind !== 'note' && k ? { paper: { ...block.paper, kind: k.id, spacing: k.spacings[1] ?? k.spacings[0] ?? block.paper.spacing } } : {}),
+    }));
+    const pages = [...block.pages];
+    pages.splice(at, 0, ...made);
+    onChange({ ...block, pages });
+    onClose();
+    setTimeout(() => goToPage(block.id, at), 80);
+  };
+  return (
+    <div className="sheet-backdrop" style={{ zIndex: 55 }} onPointerDown={onClose}>
+      <div className="sheet insert-page-sheet" role="dialog" aria-label={$t("Inserisci pagina")} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="sheet-handle" />
+        <div className="panel-head"><b>{$t("Inserisci pagina")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
+        <p className="muted small" style={{ margin: 0 }}>{$t("Pagina di riferimento: la {0} di {1}", [ref0 + 1, total])}</p>
+        <div className="seg full" role="group" aria-label={$t("Dove")}>
+          <button className={w === 'before' ? 'on' : ''} onClick={() => setW('before')}>{$t("Prima della {0}", [ref0 + 1])}</button>
+          <button className={w === 'after' ? 'on' : ''} onClick={() => setW('after')}>{$t("Dopo la {0}", [ref0 + 1])}</button>
+        </div>
+        <span className="muted small">{$t("Quante pagine")}</span>
+        <div className="row" style={{ gap: 10, alignItems: 'center' }}>
+          <button className="btn" onClick={() => setCount((c) => Math.max(1, c - 1))} aria-label={$t("Meno pagine")}>−</button>
+          <b className="ins-count" style={{ minWidth: 28, textAlign: 'center' }}>{count}</b>
+          <button className="btn" onClick={() => setCount((c) => Math.min(50, c + 1))} aria-label={$t("Più pagine")}>+</button>
+        </div>
+        <span className="muted small">{$t("Foglio")}</span>
+        <select value={kind} onChange={(e) => setKind(e.target.value as PaperKind | 'note')} aria-label={$t("Foglio")} style={{ font: 'inherit', padding: 8, borderRadius: 10, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)' }}>
+          <option value="note">{$t("Come la nota")}</option>
+          {PAPER_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+        </select>
+        {odd && <>
+          <span className="muted small">{$t("Misura")}</span>
+          <div className="seg full">
+            <button className={sameSize ? 'on' : ''} onClick={() => setSameSize(true)}>{$t("Come questa pagina")}</button>
+            <button className={!sameSize ? 'on' : ''} onClick={() => setSameSize(false)}>{$t("Formato della nota")}</button>
+          </div>
+        </>}
+        <button className="btn primary ins-go" onClick={go}><FilePlus2 size={16} /> {count === 1 ? $t("Inserisci la pagina") : $t("Inserisci {0} pagine", [count])}</button>
       </div>
     </div>
   );

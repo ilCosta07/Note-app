@@ -162,7 +162,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const d = drag.current;
     if (!d) return;
     e.stopPropagation();
-    if (frame.current) { cancelAnimationFrame(frame.current); applyMove(); }
+    // The last position counts: the selection ends exactly where the pen lifted.
+    if (frame.current) cancelAnimationFrame(frame.current);
+    if (e.type !== 'pointercancel') lastPt.current = [e.clientX, e.clientY];
+    applyMove();
     drag.current = null; lastPt.current = null;
     setLive(null); setTurn(null);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
@@ -280,7 +283,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   const toolsRef = useRef<HTMLDivElement>(null);
   const [fill, setFill] = useState(stroke.fill);
   useEffect(() => setFill(stroke.fill), [stroke]);
-  const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | null>(null);
+  const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | { kind: 'move'; base: Shape; p0: Pt } | null>(null);
   // While a handle is dragged, the options bar stays where it was (faded) instead of following the shape.
   const [dragging, setDragging] = useState(false);
   const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null);
@@ -338,6 +341,13 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     const d = drag.current, p0 = movePt.current;
     if (!d || !p0) return;
     let p: Pt = p0;
+    if (d.kind === 'move') {
+      // The whole figure or line follows the pen, from the first touch on it.
+      const dx = p[0] - d.p0[0], dy = p[1] - d.p0[1];
+      const n = { ...d.base, v: d.base.v.map((q) => [q[0] + dx, q[1] + dy] as Pt) };
+      setSh(n); onPreview(withShape(n));
+      return;
+    }
     if (d.kind === 'vertex') {
       let hit: Pt | null = null;
       const lines: [Pt, Pt][] = [];
@@ -476,6 +486,13 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
           return <line className="horizon" x1={x0} x2={x1} y1={center[1] * scale} y2={center[1] * scale} />; })()}
         {snapped && <circle className="snap" cx={snapped[0] * scale} cy={snapped[1] * scale} r={12} />}
         {guides.map(([a, b], i) => <line key={'g' + i} className="guide" x1={a[0] * scale} y1={a[1] * scale} x2={b[0] * scale} y2={b[1] * scale} />)}
+      </svg>
+      {/* The figure itself (its line, or its inside when closed) can be dragged to move it, at once. */}
+      <svg className="shape-body" aria-hidden>
+        {(() => { const q = shapePoints(sh); let d = ''; for (let i = 0; i < q.length; i += 3) d += `${i ? 'L' : 'M'}${(q[i] * scale).toFixed(1)} ${(q[i + 1] * scale).toFixed(1)}`;
+          return <path d={d} className={closed || isEllipse ? 'area' : undefined} style={{ cursor: 'move' }}
+            onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { kind: 'move', base: sh, p0: pageXY(e) }; setDragging(true); }}
+            onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />; })()}
       </svg>
       {handles.map(([x, y], i) => (
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
