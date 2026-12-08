@@ -106,6 +106,9 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         eq = /=\s*\??\s*$/.test(raw);
         t = mathText(raw);
         if (!validMath(t)) t = '';
+        // A row of words (Taylor, MacLaurin, ordine, primitiva, lim) where letters came out raised: a bouncing hand,
+        // not exponents. The row read as one line is better there (e x is put back as eˣ afterwards).
+        if (t && /taylor|maclaurin|ordine|primitiv|derivat|\blim/i.test(t.replace(/\s+/g, '')) && /\^\(?[a-df-wyz]/i.test(raw)) t = '';
       }
       if (!t) {
         const joined = await readLine(row, lang);
@@ -116,7 +119,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
       }
       if (t) { out.push(t); equals = eq; any = true; }
     }
-    if (any) return { text: out.join('; '), equals };
+    if (any) return { text: joinRows(out), equals };
   }
   const ls = await recognizeLines(strokes, lang);
   let equals = false;
@@ -316,7 +319,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     };
     grow(num, true); grow(den, false);
     [bar, ...num, ...den].forEach((s) => used.add(s));
-    parts.push({ x: b[0], p: { k: 'frac', num, den } });
+    // (Placed a little in from the bar's left end: a bar drawn in a hurry starts under the sign before it, the dot of ·.)
+    parts.push({ x: Math.min(b[0] + ref * 0.4, ...[...num, ...den].map((o) => B(o)[0])), p: { k: 'frac', num, den } });
   }
   // ---- integral signs: a tall stroke shaped like a long S (not a bracket, not a straight slash, no crossbar as an f) ----
   for (const s of ink) {
@@ -331,6 +335,10 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const d = sideDev(p, top, bot);
     // It bends both ways (a long S, or a straight stroke with a hook at each end), not one way like ( or ).
     if (!(d.pos > h * 0.03 && d.neg > h * 0.03)) continue;
+    // Its middle between its ends (a bracket bulges out at the middle: "(" is leftmost there, ")" rightmost).
+    { const bb = B(s), mid = p.reduce((m, q) => (Math.abs(q[1] - (bb[1] + bb[3]) / 2) < Math.abs(m[1] - (bb[1] + bb[3]) / 2) ? q : m));
+      const rx = (mid[0] - bb[0]) / Math.max(1, w);
+      if (rx < 0.15 || rx > 0.85) continue; }
     // A "2" or a "z" written tall: a long flat run along the bottom (the tail of ∫ only curls a little).
     const low = p.filter((q) => q[1] > B(s)[3] - h * 0.15).map((q) => q[0]);
     if (Math.max(...low) - Math.min(...low) > h * 0.45) continue;
@@ -413,14 +421,30 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // A bar across it: the stem of a t or an f.
     if (rest.some((o) => o !== s && isFlat(o) && B(o)[0] < CX(s) && B(o)[2] > CX(s) && CY(o) > q[1] - h * 0.1 && CY(o) < q[3] - h * 0.3)) continue;
     if (L.length && R.length && gapL < ref * 0.3 && gapR < ref * 0.3 && h < nh * 1.3) continue;
+    // One bulge (a bracket), not two with a notch between them (a 3, a written B or E).
+    { const t = Math.max(w * 0.3, 1.2); let turns = 0, dir = 0, ext = P[0][0];
+      for (const [x] of P) {
+        if (dir === 0) { if (Math.abs(x - ext) > t) { dir = x > ext ? 1 : -1; ext = x; } continue; }
+        if (dir > 0 ? x > ext : x < ext) ext = x;
+        else if (Math.abs(x - ext) > t) { turns++; dir = -dir; ext = x; }
+      }
+      if (turns >= 2) continue; }
     if (rel(m[0]) <= 0.25 && Math.min(rel(a[0]), rel(z[0])) >= 0.35 && Math.max(rel(a[0]), rel(z[0])) >= 0.65) brk.set(s, '(');
     else if (rel(m[0]) >= 0.75 && Math.max(rel(a[0]), rel(z[0])) <= 0.65 && Math.min(rel(a[0]), rel(z[0])) <= 0.35) brk.set(s, ')');
   }
+  /** Shaped like "(" even when the bracket test above was not sure: narrow, its middle at the left, its ends at the right. */
+  const openLike = (o: Stroke) => {
+    if (W(o) > H(o) * 0.55 || H(o) < ref * 0.9) return false;
+    const P = rawPts(o), bb = B(o), w = Math.max(1, W(o)), ym = (bb[1] + bb[3]) / 2;
+    const mid = P.reduce((m, q) => (Math.abs(q[1] - ym) < Math.abs(m[1] - ym) ? q : m));
+    const r = (q: number[]) => (q[0] - bb[0]) / w;
+    return r(mid) < 0.3 && r(P[0]) > 0.55 && r(P[P.length - 1]) > 0.55;
+  };
   /** The letter or digit a stroke follows: the nearest tall stroke ending just before it. */
   const baseOf = (s: Stroke) => {
     let best: Stroke | null = null;
     for (const o of rest) {
-      if (o === s || !tall(o) || kind.get(o)) continue;
+      if (o === s || !tall(o) || kind.get(o) || brk.get(o) === '(' || openLike(o)) continue; // nothing is raised after "("
       if (B(o)[2] > B(s)[0] + W(s) * 0.5 || B(o)[0] >= B(s)[0] || B(o)[2] < B(s)[0] - ref * 1.1) continue;
       if (!best || B(o)[2] > B(best)[2]) best = o;
     }
@@ -438,7 +462,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     }
     return false;
   };
-  const straight = (s: Stroke) => { const p = rawPts(s); if (p.length < 2) return true; const d = sideDev(p, p[0], p[p.length - 1]); return d.L > 0 && Math.max(d.pos, d.neg) <= Math.max(0.8, d.L * 0.14); };
+  const straight = (s: Stroke) => { const p = rawPts(s); if (p.length < 2) return true; const d = sideDev(p, p[0], p[p.length - 1]); return d.L > 0 && Math.max(d.pos, d.neg) <= Math.max(0.8, d.L * 0.22); }; // (a shaky hand bends a tick a little)
   for (const s of rest) {
     if (isFlat(s) || brk.has(s)) continue;
     // Joined to a stroke that goes on lower down: a piece of that letter (the short arm of a y, of a 4).
@@ -453,13 +477,15 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       if (!next || !(H(next) <= H(o) * 0.85 && B(next)[3] <= B(o)[1] + H(o) * 0.55 && !straight(next))) { kind.set(s, 'prime'); continue; }
     }
     if (tiny(s)) continue;
+    // Part of a sign drawn across a flat stroke: the upright of a "+", the head of an arrow "→".
+    if (rest.some((n) => n !== s && isFlat(n) && (crosses(s, n) || ((touches(s, n) || touches(n, s)) && CX(n) < CX(s))))) continue;
     // Small raised writing right after a letter or a digit: an exponent.
     // (Clearly raised: it may be almost as tall as a small letter, x², e².)
     const raise = (B(o ?? s)[3] - q[3]) / Math.max(1, H(o ?? s));
     // (It starts after the letter: the arm of an r or a k starts on its stem.)
     // Or as big as the letter but written well above it: its top much higher, its bottom over the letter's middle.
-    const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5;
-    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * 0.58 && q[1] <= B(o)[1] + H(o) * 0.22)) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
+    const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5 && B(o)[3] - q[3] >= H(o) * 0.45;
+    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)) && !onTopOf(s)) { kind.set(s, 'sup'); (globalThis as any).__supdbg?.push({ s, o, raise, ratio: H(s) / H(o), high: !!high, chain: 0 }); continue; }
   }
   // More of the same exponent: the stroke right next to a raised one, at its height (2¹⁰, x⁻¹, e^(2x)). A bar joins
   // only when more raised writing follows it (x⁻¹), never after it (the "=" after x² stays on the line).
@@ -472,7 +498,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       const t = B(sup), th = Math.max(H(sup), ref * 0.35);
       if (!(q[3] <= t[3] + th * 0.35 && q[1] >= t[1] - th * 0.6 && H(s) <= th * 1.4) || (tiny(s) && !isFlat(s))) continue;
       if (isFlat(s) && !(B(sup)[0] > q[0] && !isFlat(sup))) continue;
-      kind.set(s, 'sup'); break;
+      kind.set(s, 'sup'); (globalThis as any).__supdbg?.push({ s, o: sup, chain: 1 }); break;
     }
   }
   // Dots for "times": small round marks clearly above the line next to them (a decimal point sits on it).
@@ -515,6 +541,46 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
 }
 
 /** A written calculation as the engine reads it: × · → *, ÷ : → /, − → -, ² → ^2, 3,5 → 3.5, "o" between digits → 0… */
+/**
+ * Readings of writing done in a hurry, put right by what can only make sense (each rule names the case it fixes).
+ * These are mistakes of the reader on small, shaky or fast handwriting, measured with tests/features/calcoli-a-mano.cjs.
+ */
+function hurried(t0: string): string {
+  let t = t0
+    // "y == x²": one equals sign read twice.
+    .replace(/={2,}/g, '=')
+    // Function names split by the reader: "s in(x)", "si n(x)", "c os(x)".
+    .replace(/(?<![a-z])(s\s*i\s*n|c\s*o\s*s|t\s*a\s*n|l\s*o\s*g|e\s*x\s*p)\s*(?=\()/g, (q) => q.replace(/\s+/g, ''))
+    // "2×+1": a times sign where only the letter x fits (before +, −, ), =, / or at the end).
+    .replace(/(\d)\s*\*\s*(?=[+\-)=/]|$)/g, '$1x');
+  // Primes read as 1, l, |, /, a comma, a star or a raised mark: f1(x), f'1(x), f(,x), f'('x), f^,'(x).
+  t = t.replace(/(?<![a-z])([fFgy])\s*((?:\^?\s*[’'′1l|/,*]\s*){0,3})\(\s*([’'′,]?)\s*([a-z])\s*\)/g, (_m, f: string, ticks: string, inner: string, v: string) => {
+    const n = Math.min(3, (ticks.match(/[’'′1l|/,*]/g) ?? []).length + (inner ? 1 : 0));
+    return `${f}${"'".repeat(n)}(${v})`;
+  });
+  t = t.replace(/(?<![a-z])([fy]'+)\s*\^\s*\(\s*(?=\()/g, '$1'); // f''^((x)…: a stray raised mark before the bracket
+  // (x³ − x)1 =, y1 =, y / =: the prime read as a 1, an l, a slash.
+  t = t.replace(/\)\s*[1l|/,](?=\s*(?:=|;|$))/g, ")'").replace(/(^|;\s*)([yf])\s*[1l|/,](?=\s*(?:=|;|$))/g, "$1$2'");
+  // e x, ex: e to the x where a product would be odd (MacLaurin ex, ∫ ex dx, lim (ex − 1)/x).
+  t = t.replace(/(?<![a-z\d])e\s?x(?=\s*(?:d[a-z]\b|[+\-*/)=;]|\s+in\b|in\s|$))/g, 'e^x');
+  // An integral: 3x2 is 3x² (no one writes 3·x·2 under ∫), and its bounds read on the line: ∫ 01 x² dx, 0∫2 …, ∫ 1 2 3x² dx.
+  if ((/[∫]/.test(t) && /d\s*[a-z]\s*=?\s*$/.test(t.split(';')[0])) || /primitiv|derivat/i.test(t)) {
+    t = t.replace(/(\d)([xyt])\s?([2-9])(?=\s*(?:d[a-z]|[+\-*/)=]|$))/g, '$1$2^$3');
+    t = t.replace(/^(\d)\s*∫\s*\^?\s*(\d)\s*/, '∫_{$1}^{$2} ').replace(/^∫\s*([0-9])\s*([0-9])\s*(?=[a-z(√\d])/, '∫_{$1}^{$2} ');
+  }
+  // In a row of words (Taylor, MacLaurin, ordine, primitiva, lim): letters raised by a bouncing hand are not exponents.
+  if (/taylor|maclaurin|ordine|primitiv|derivat|\blim/i.test(t.replace(/\s+/g, ''))) t = t.replace(/\^\(?([a-df-wz][a-z]*)\)?/gi, '$1');
+  return t;
+}
+/** The rows of a calculation put together: an integral's lower bound read as a row of its own ("∫ 2 (x+1) dx; 0"). */
+function joinRows(rows: string[]): string {
+  if (rows.length === 2 && /^\d$/.test(rows[1].trim())) {
+    const m = /^∫\s*(\d)\s*(?=[a-z(√\d])(.*)$/.exec(rows[0]);
+    if (m && /d\s*[a-z]\s*$/.test(m[2])) return `∫_{${rows[1].trim()}}^{${m[1]}} ${m[2]}`;
+  }
+  return rows.join('; ');
+}
+
 export function mathText(raw: string): string {
   // "log" and "ln" before a bracket with a letter read as a digit or a capital (1og(, lo9(, In(, 1n(); "109(" stays a number.
   let t = raw.trim()
@@ -545,6 +611,7 @@ export function mathText(raw: string): string {
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
   t = t.replace(/X/g, 'x');
+  t = hurried(t);
   if (question) t = t.replace(/=\s*\??\s*$/, '');
   return t.replace(/\s+/g, ' ').trim();
 }

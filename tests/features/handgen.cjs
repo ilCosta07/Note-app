@@ -57,7 +57,7 @@ function parse(s) {
 // of strokes trail off or hook, letters bounce off the line).
 function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0 } = {}) {
   const r = rng(seed), J = (k) => (r() * 2 - 1) * k * mess;
-  const strokes = []; let gid = 0;
+  const strokes = []; let gid = 0; let role = '';
   const lineTilt = J(0.06); // the whole line climbs or drops a little
   const slant = 0.12 + J(0.18);
   const ox = x;
@@ -102,7 +102,7 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0,
       const lx = st[st.length - 2], ly = st[st.length - 1];
       { let px = lx - ly * slant, py = ly; const qx = px * Math.cos(rot) - py * Math.sin(rot), qy = px * Math.sin(rot) + py * Math.cos(rot); pts.push(Math.round((cx + qx * xh * sx) * 100) / 100, Math.round((by + dy + qy * xh * sc + (cx - ox) * lineTilt) * 100) / 100, 0.5); }
       if (pts.length === 3) pts.push(pts[0] + 0.3, pts[1] + 0.2, 0.5);
-      strokes.push({ pts, ch, g: id });
+      strokes.push({ pts, ch, g: id, role });
     }
     // Spacing: sometimes touching or overlapping, sometimes wide.
     return (g.w + 0.3 + J(0.14)) * xh * sx;
@@ -128,7 +128,7 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0,
         continue;
       }
       if (it.k === 'ch') { cx += put(it.v, cx, by, k); continue; }
-      if (it.k === 'sup') { cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by - (0.8 + J(0.18)) * xh * k, k * (0.62 + J(0.12))); continue; }
+      if (it.k === 'sup') { const r0 = role; role = 'sup'; cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by - (0.8 + J(0.18)) * xh * k, k * (0.62 + J(0.12))); role = r0; continue; }
       if (it.k === 'sub') { cx = run(it.v, cx, by + 0.35 * xh * k, k * 0.6); continue; }
       if (it.k === 'frac') {
         const wa = width(it.a, k), wb = width(it.b, k), w = Math.max(wa, wb) * (1.05 + J(0.15));
