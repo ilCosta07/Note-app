@@ -804,6 +804,60 @@ test('microfono', 'Frase in italiano mentre il tablet registra: Normale, Aula, A
   const n = r.normal?.audio?.voce, a = r.room?.audio?.voce;
   if (n != null && a != null) r.aulaPiuForteDiDb = Math.round((a - n) * 10) / 10;
 });
+// Ia: the lessons are in Italian, and what matters most is what the app understands of them. The tablet plays the
+// lesson sentence (voce.wav) quietly while it records in «Aula»: the live text under the recording bar, second by
+// second and at the end, and the transcript saved with the recording. Then Whisper (when a model is on the tablet)
+// on the same sentence as a file, for each model ready. The texts go in the report as they are, to be compared
+// with the sentence.
+function wav16k(buf) {
+  // voce.wav (PCM 16 bit, mono, any rate) → 16 kHz mono, what the Whisper plugin wants.
+  const rate = buf.readUInt32LE(24), ch = buf.readUInt16LE(22); let off = 12, data = null;
+  while (off < buf.length - 8) { const id = buf.toString('ascii', off, off + 4), len = buf.readUInt32LE(off + 4); if (id === 'data') { data = buf.subarray(off + 8, off + 8 + len); break; } off += 8 + len; }
+  const n = Math.floor(data.length / 2 / ch), src = new Float32Array(n); for (let i = 0; i < n; i++) src[i] = data.readInt16LE(i * 2 * ch) / 32768;
+  const m = Math.floor((n * 16000) / rate), out = Buffer.alloc(44 + m * 2);
+  for (let i = 0; i < m; i++) { const x = (i * rate) / 16000, j = Math.floor(x), f = x - j; const v = (src[j] ?? 0) * (1 - f) + (src[j + 1] ?? 0) * f; out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32767))), 44 + i * 2); }
+  out.write('RIFF', 0); out.writeUInt32LE(36 + m * 2, 4); out.write('WAVEfmt ', 8); out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(1, 22); out.writeUInt32LE(16000, 24); out.writeUInt32LE(32000, 28); out.writeUInt16LE(2, 32); out.writeUInt16LE(16, 34); out.write('data', 36); out.writeUInt32LE(m * 2, 40);
+  return out;
+}
+test('trascrizione', 'Lezione in italiano: testo dal vivo mentre registra (Aula), testo salvato con la registrazione, Whisper sul file', async (r) => {
+  if (!existsSync(VOICE)) throw new Error('voce.wav mancante accanto a prove.mjs');
+  if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
+  for (const mode of ['room', 'far']) {
+    await reload({ ...SKIP, micMode: mode, liveStt: '1' }); await newNote('Nota rapida');
+    if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
+    await sleep(1500);
+    const p = await playVoice().catch((e) => { r.erroreVoce = String(e.message || e); return null; });
+    const t0 = Date.now(); let primo = null; const nelTempo = [];
+    for (let i = 0; i < 30; i++) {
+      await sleep(1000);
+      const t = await js(`const e = document.querySelector('.rec-live'); return e ? e.innerText : null;`).catch(() => null);
+      if (t && !/Ascolto|Il testo compare qui/.test(t) && primo == null) primo = Date.now() - t0;
+      if (i % 5 === 4) nelTempo.push(t);
+    }
+    await p?.stop(); await sleep(2500);
+    const fine = await js(`const e = document.querySelector('.rec-live'); if (e && !e.classList.contains('open')) e.click(); await new Promise((res) => setTimeout(res, 600)); return document.querySelector('.rec-live')?.innerText ?? null;`).catch(() => null);
+    await press('Ferma e salva'); await sleep(4000);
+    const salvato = await js(`const q = indexedDB.open('note-app'); const db = await new Promise((res) => { q.onsuccess = () => res(q.result); }); const notes = await new Promise((res) => { const g = db.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => res(g.result); }); const a = notes.flatMap((n) => (n.blocks || []).flatMap((b) => b.audio || [])).sort((x, y) => x.start - y.start).pop(); return a ? { secondi: Math.round(a.dur / 1000), dalVivo: !!a.liveText, testo: (a.transcript || []).map((x) => x.text).join(' ') } : null;`, 60000).catch((e) => ({ errore: e.message }));
+    r[mode] = { primoTestoMs: primo, nelTempo, testoFinale: fine, salvato };
+    log('trascrizione', mode, JSON.stringify(r[mode]).slice(0, 400));
+  }
+  // Whisper on the sentence as a file (the precise transcription), for each model already on the tablet.
+  const ms = await js(`return await Capacitor.Plugins.Whisper.models();`).catch((e) => ({ errore: e.message }));
+  r.whisperModelli = ms.models?.map((x) => x.id + ':' + x.state) ?? ms;
+  const ready = (ms.models || []).filter((x) => x.state === 'ready').map((x) => x.id);
+  if (!ready.length) { r.whisper = 'nessun modello Whisper scaricato nella Note prova'; return; }
+  const wav = wav16k(readFileSync(VOICE)); r.whisper = {};
+  for (const model of ready) {
+    await js(`await Capacitor.Plugins.Whisper.upload({ name: 'prova.wav', data: ${JSON.stringify(wav.toString('base64'))}, append: false }); return 1;`, 300000);
+    r.whisper[model] = await js(`
+      const W = Capacitor.Plugins.Whisper; const id = 'w' + Date.now(); const segs = []; let first = 0; const t0 = performance.now();
+      const h = await W.addListener('segments', (e) => { if (e.id === id) { if (!first) first = performance.now(); segs.push(...e.segs); } });
+      let err; try { await W.transcribe({ id, name: 'prova.wav', model: ${JSON.stringify(model)}, lang: 'it', prompt: '' }); } catch (e) { err = String(e.message || e); }
+      h.remove();
+      return { primoPezzoMs: first ? Math.round(first - t0) : null, totaleMs: Math.round(performance.now() - t0), errore: err, testo: segs.map((s) => s.text).join(' ') };`, 1800000).catch((e) => ({ errore: e.message }));
+    log('trascrizione whisper', model, JSON.stringify(r.whisper[model]).slice(0, 300));
+  }
+});
 test('orario', 'Orario delle lezioni: apri, aggiungi una lezione', async (r) => {
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
   r.aperto = await press(/Orario/, undefined, false); await sleep(1200); await shot('orario');
