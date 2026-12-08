@@ -35,3 +35,9 @@ Guardate GoodNotes e Notability (strumenti al centro in una sola fila, annulla/r
 - Barre mai cambiate (predefinita 1.9.02/1.9.03 e quelle delle build di prova 1.9.04) prendono la nuova; quelle personalizzate ricevono solo lo zoom. Tutto resta personalizzabile da «Modifica la barra».
 - Prima apertura di una nota: tutorial da 9 a 4 passi (Scrivi, Penna o dito, La barra, Tutto il resto).
 - Prove: `shot1.cjs` (tre zone, penna/dito fuori, niente nomi, nome col dito, pannello zoom, scorrimento, Ctrl+rotella) su tablet e telefono, `find`, `left`, `news` (tutorial corto), `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermate `barra-prima-dopo-2.png`, `dopo-first-1.png`.
+
+## 8 dicembre, mezzogiorno: ancora più leggera (Ia: «meglio di prima, ma ancora un po' piena e caotica»)
+- Su schermi larghi (≥ 1000 px: tablet in orizzontale, PC) la barra sta nella riga del titolo, al centro: una riga sola invece di due, come GoodNotes. Interruttore «Una sola riga in alto» in Impostazioni → Barra strumenti (`merge`, classe `bar-merge`, larghezza della barra in `--tbw` per fermare le schede prima). Sotto i 1000 px restano due righe.
+- «Nascondi la barra» non è più un'icona fissa: è in Altro. Più spazio tra gli strumenti centrali.
+- Inserisci ha in cima «Registra audio» e «Immagine».
+- Prove: `merge.cjs` (4 schede aperte non finiscono sotto la barra, barra dentro la riga del titolo, Nascondi da Altro e ritorno, Registra in Inserisci), `shot1` a 1280×800, 800×1280 e 390×844, `find`, `left`, `news`, `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermate `barra-una-riga.png`.

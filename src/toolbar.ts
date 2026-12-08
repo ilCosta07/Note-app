@@ -71,11 +71,13 @@ const OLD_DEFAULTS = [
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'],
 ];
 
-interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean }
+interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean; /** On wide screens, the tools in the same row as the note's title (one row instead of two). */ merge: boolean }
 function load(): BarPrefs {
   let items = DEFAULT_BAR, pos: BarPos = 'top';
   // Names under the icons: off unless chosen in Settings (with them the bar looked crowded).
   let labels = false;
+  let merge = true;
+  try { const m = localStorage.getItem('toolbarMerge'); if (m) merge = m === '1'; } catch { /* ignore */ }
   try {
     // Test builds of 1.9.04 turned the names on by themselves: back off once, then the choice in Settings counts.
     if (!localStorage.getItem('barCalm')) { localStorage.removeItem('toolbarLabels'); localStorage.setItem('barCalm', '1'); }
@@ -132,7 +134,7 @@ function load(): BarPrefs {
     }
     pos = (localStorage.getItem('toolbarPos') as BarPos) || 'top';
   } catch { /* ignore */ }
-  return { items, pos, labels };
+  return { items, pos, labels, merge };
 }
 let prefs = load();
 const subs = new Set<() => void>();
@@ -143,6 +145,7 @@ export function setBar(p: Partial<BarPrefs>) {
     localStorage.setItem('toolbarItems', JSON.stringify(prefs.items));
     localStorage.setItem('toolbarPos', prefs.pos);
     localStorage.setItem('toolbarLabels', prefs.labels ? '1' : '0');
+    localStorage.setItem('toolbarMerge', prefs.merge ? '1' : '0');
   } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
