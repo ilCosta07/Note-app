@@ -1,4 +1,0 @@
-0	1 hluti
-1	one:{0} hluti|other:{0} hlutar
-2	Endurnefna „{0}“
-3	Án vistfangs vísar tengillinn á afrituðu glósuna: „{0}“.

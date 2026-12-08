@@ -1,2 +1,0 @@
-0	{0} · guardada a {1}
-1	Não consigo transferir os tipos de letra ({0}). O livro abre na mesma, mas algumas letras serão substituídas por «?».

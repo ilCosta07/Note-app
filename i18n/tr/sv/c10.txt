@@ -1,7 +1,0 @@
-0	Tjocklek:
-2	y
-3	 kB
-4	 MB
-6	Obs!
-8	min
-11	Ämne:

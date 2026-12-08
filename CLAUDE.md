@@ -4,7 +4,7 @@ App di note personali (Android telefono + tablet con penna, Windows), gratuita, 
 Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Android), Electron (Windows).
 
 ## Regole dell'utente (sempre)
-- Rispondere **sempre in italiano**. Testi nuovi dell'app solo in italiano; le traduzioni nelle 54 lingue solo quando lo chiede.
+- Rispondere **sempre in italiano**. L'app è **solo in italiano** dal 1.9.04 (scelta dell'utente): niente traduzioni. Il lavoro sulle 54 lingue è nel ramo `archivio/lingue`; come reintegrarlo in `docs/Lingue-archivio.md`. Scrivere comunque i testi come `$t('…')`.
 - **Lavorare in autonomia** (non chiedere conferma passo per passo); se ci sono dubbi o proposte, chiedere/proporre.
 - **Ogni funzione è facoltativa** (si attiva/disattiva) e **tutto ciò che l'app trasforma si riporta com'era** ("Torna com'era").
 - **IA tutta locale e offline**, scaricabile dall'app (Whisper, Gemma 4 E2B: Android LiteRT-LM, PC llama.cpp GGUF). Nessuna piattaforma esterna.
@@ -20,7 +20,7 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - **1.9.01 (correzioni) nella PR #2 verso `dev`** (ramo `claude/project-thread-yyhnl7`): verifica completa di bug/lag e correzione di tutti i punti medi e quasi tutti i minori. Rapporto `docs/Verifica-1.9.01.md` (provato, dedotto, lasciato così, da provare sul tablet); note `docs/Note-1.9.01-novita.md`. Backup in un file ora `.zip` con file, cartelle e tag (`backup.ts`); quiz a gruppi di 6 domande (`aigen.ts`); `log` = logaritmo naturale anche nei grafici.
 - **1.9 pubblicata** il 2 dicembre ~01:30 (release `v1.9-build24`: APK + Windows). Novità: `docs/Note-1.9-novita.md`; piano tutto spuntato: `docs/Piano-1.9.md`.
 - Da riprovare sul tablet: crash dei puntini, flash della gomma con lo zoom, agganci delle forme, voce più chiara, Gemma (Chiedi alle note, riassunto, quiz, traduzione).
-- Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle); traduzioni dei testi nuovi solo quando le chiede.
+- Prossimo: revisione dell'interfaccia insieme all'utente (chiedergli prima cosa non lo convince; nuova forma delle penne e dello spessore, gruppi degli strumenti); cartelle condivise in sola lettura (servono server e scelta Supabase/Oracle).
 - Rimandati dall'utente: plugin Everything Claude Code e spostamento nel progetto app-unti.
 
 ## Mappa del codice (principali)

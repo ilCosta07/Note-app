@@ -31,7 +31,6 @@ import { useSignature, setSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
-import { currentLang, deviceLang, getLangPref, hasPack, LANGS, setLangPref, type Lang } from '../i18n';
 import { getMathSpot, setMathSpot } from '../mathspot';
 import { getLiveCalc, setLiveCalc } from '../quickcalc';
 import { getResultForm, setResultForm, type ResultForm } from '../exactcalc';
@@ -61,7 +60,7 @@ const useful = (card: string) => (card === 'dito' || card === 'gesti' ? hasTouch
 
 // Six areas, each with a few main choices and the rest under "Avanzate" (1.9.02).
 const SECTIONS = [
-  { id: 'aspetto', label: $t("Aspetto"), hint: $t("Tema, lingua, grandezza del testo"), icon: <Palette size={20} /> },
+  { id: 'aspetto', label: $t("Aspetto"), hint: $t("Tema, grandezza del testo"), icon: <Palette size={20} /> },
   { id: 'scrittura', label: $t("Scrivere a mano"), hint: isAndroid ? $t("Penna o dito, mano, tasto S Pen, gesti, nota rapida") : hasTouch ? $t("Penna o dito, mano, gesti, nota rapida") : $t("Mano con cui scrivi, nota rapida, firma"), icon: <PenLine size={20} /> },
   { id: 'strumenti', label: $t("Strumenti e forme"), hint: $t("Barra strumenti, lazo, aiuti per le forme"), icon: <Shapes size={20} /> },
   { id: 'funzioni', label: $t("Funzioni"), hint: $t("IA, trascrizione, orario, calcoli e le altre: ognuna si accende e si spegne"), icon: <Sparkles size={20} /> },
@@ -81,7 +80,6 @@ const labelOf = (id: string) => SECTIONS.find((s) => s.id === id)?.label ?? SUBP
 
 /** Every setting, to find it by name from the search at the top. */
 const INDEX: { label: string; keys: string; section: string; card: string }[] = [
-  { label: $t("Lingua dell’app"), keys: $t("lingua language idioma langue sprache inglese english"), section: 'aspetto', card: 'lingua' },
   { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
   { label: $t("Grandezza del testo e dei pulsanti"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti', section: 'aspetto', card: 'dimensioni' },
@@ -213,7 +211,7 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
         )}
         {section === 'aspetto' && <>
           {/* 1.9.03: size and readability together and in view; the home screen's look here (not in Funzioni). */}
-          <ThemeCard /><LangCard /><SizeCard /><ReadCard /><HomeLookCard />
+          <ThemeCard /><SizeCard /><ReadCard /><HomeLookCard />
           <Advanced ids={['luce', 'testo', 'alfabeti']} focus={focus}><BlueLightCard /><TextCard /><AlphabetsCard /></Advanced>
         </>}
         {section === 'scrittura' && <>
@@ -524,52 +522,6 @@ function LassoCard() {
     <Card id="lazo" title={$t("Lazo")} hint={$t("Il lazo seleziona quando chiudi il giro.")}>
       <Seg full value={m} options={[{ id: 'partial', label: $t("Anche ciò che tocca in parte") }, { id: 'full', label: $t("Solo ciò che è dentro") }]}
         onChange={(v) => { setLassoMode(v); setM(v); }} />
-    </Card>
-  );
-}
-
-function LangCard() {
-  const pref = getLangPref();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const dev = LANGS.find((l) => l.code === deviceLang());
-  const cur = LANGS.find((l) => l.code === currentLang());
-  const n = q.trim().toLowerCase();
-  const list = LANGS.filter((l) => hasPack(l.code) && (!n || `${l.name} ${l.it} ${$t(l.it)} ${l.code}`.toLowerCase().includes(n)));
-  const pick = async (code: string) => {
-    if (code === pref) { setOpen(false); return; }
-    if (await confirmAsk($t('Cambiare lingua? L’app si riavvia (le note non cambiano).'), { ok: $t('Cambia') })) setLangPref(code);
-  };
-  const regions: Lang['region'][] = ['Europa', 'Americhe', 'Asia e Medio Oriente'];
-  return (
-    <Card id="lingua" title={$t('Lingua dell’app')} hint={$t('Ogni lingua è un piccolo file a parte, caricato solo quando la scegli. Le tue note restano come le hai scritte.')}>
-      <Opt label={pref === 'auto' ? $t('Automatica: {0}', [dev?.name ?? $t("Italiano")]) : cur?.name ?? $t("Italiano")}>
-        <button className="btn" onClick={() => setOpen(!open)}>{open ? $t('Fatto') : $t('Cambia')}</button>
-      </Opt>
-      {open && (
-        <div className="lang-choose">
-          <input className="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t('Cerca una lingua')} aria-label={$t('Cerca una lingua')} />
-          <button className={pref === 'auto' ? 'lang-item on' : 'lang-item'} onClick={() => void pick('auto')}>
-            <span><b>{$t('Automatica')}</b><small>{$t('La lingua del dispositivo: {0}', [dev?.name ?? $t("Italiano")])}</small></span>{pref === 'auto' && <Check size={16} />}
-          </button>
-          {regions.map((r) => {
-            const ls = list.filter((l) => l.region === r);
-            if (!ls.length) return null;
-            return (
-              <div key={r}>
-                <p className="panel-label">{$t(r)}</p>
-                <div className="lang-grid">
-                  {ls.map((l) => (
-                    <button key={l.code} className={pref === l.code ? 'lang-item on' : 'lang-item'} onClick={() => void pick(l.code)} lang={l.code} dir={l.rtl ? 'rtl' : 'ltr'}>
-                      <span><b>{l.name}</b><small dir="auto">{$t(l.it)}</small></span>{pref === l.code && <Check size={16} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
     </Card>
   );
 }

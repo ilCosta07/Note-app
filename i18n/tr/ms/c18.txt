@@ -1,4 +1,0 @@
-0	Sesuatu tidak kena
-1	Nota anda selamat. Cuba kembali atau mulakan semula apl.
-2	Kembali
-3	Mulakan semula
