@@ -204,7 +204,8 @@ export const liveWork = { pending: null as Promise<unknown> | null };
 export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
   const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
   if (mock) { const ms = Math.round((wav.length - 44) / 32), out: Segment[] = []; for (let t = 0; t < ms; t += 3000) out.push({ t0: t, t1: Math.min(ms, t + 3000), text: mock(t) }); return out; }
-  if (!engine || current) return [];
+  if (!engine || current) { liveTimes.push({ ms: 0, busy: !!current }); return []; }
+  const t0 = performance.now();
   const list = await listModels();
   const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
   const model = ready('small') ? 'small' : ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
@@ -223,8 +224,14 @@ export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
       await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords(), live: true });
     }
   } finally { hs.forEach((f) => f()); }
+  liveTimes.push({ ms: Math.round(performance.now() - t0), audioMs: Math.round((wav.length - 44) / 32), model });
   return clean(out);
 }
+/** How long the last live readings took (for the tablet tests: what each piece costs). */
+export const liveTimes: { ms: number; audioMs?: number; model?: string; busy?: boolean }[] = [];
+(globalThis as { __liveTimes?: typeof liveTimes }).__liveTimes = liveTimes;
+const _push = liveTimes.push.bind(liveTimes);
+liveTimes.push = (...a) => { const n = _push(...a); if (liveTimes.length > 60) liveTimes.splice(0, liveTimes.length - 60); return n; };
 
 /** 16 kHz mono samples (-1..1) as a WAV file. */
 export function wav16k(pcm: Float32Array): Uint8Array {
