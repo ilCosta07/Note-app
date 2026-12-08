@@ -1020,7 +1020,11 @@ test('lungo', 'PDF denso di 500 pagine e note lunghe come 500 pagine: import, ap
   const { readFileSync } = await import('node:fs');
   if (!existsSync(PDF)) throw new Error(PDF + ' mancante accanto a prove.mjs');
   const b64 = readFileSync(PDF).toString('base64'); r.pdfKB = Math.round(b64.length * 0.75 / 1024);
-  await reload(SKIP); await home(); r.memPrimaMB = memInfo();
+  // Without the "details of the imported file" sheet (1.9.04), and the PDF of an earlier run in the trash: otherwise
+  // the app asks «already imported: open that note?» and nothing new is saved.
+  await reload({ ...SKIP, importAsk: '0' }); await home(); r.memPrimaMB = memInfo();
+  r.vecchiNelCestino = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const tx = q.result.transaction('notes', 'readwrite'); const os = tx.objectStore('notes'); const g = os.getAll(); let k = 0; g.onsuccess = () => { for (const n of g.result) if (!n.deletedAt && (/manuale|Appunti lunghi/i.test(n.title || '') || /manuale/i.test(n.src?.name || ''))) { n.deletedAt = Date.now(); os.put(n); k++; } }; tx.oncomplete = () => { q.result.close(); res(k); }; }; });`);
+  await reload({ ...SKIP, importAsk: '0' }); await home();
   // 1) The PDF, picked as if from the files.
   const t = Date.now();
   r.inviato = await feedFile('input[type=file][accept*=pdf]', `async () => { const s = atob(${JSON.stringify(b64)}); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new File([b], ${q(PDF)}, { type: 'application/pdf' }); }`);
