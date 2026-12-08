@@ -41,3 +41,10 @@ Guardate GoodNotes e Notability (strumenti al centro in una sola fila, annulla/r
 - «Nascondi la barra» non è più un'icona fissa: è in Altro. Più spazio tra gli strumenti centrali.
 - Inserisci ha in cima «Registra audio» e «Immagine».
 - Prove: `merge.cjs` (4 schede aperte non finiscono sotto la barra, barra dentro la riga del titolo, Nascondi da Altro e ritorno, Registra in Inserisci), `shot1` a 1280×800, 800×1280 e 390×844, `find`, `left`, `news`, `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermate `barra-una-riga.png`.
+
+## Giro 4 (8 dicembre, pomeriggio): una barra vera
+Ia: «la vuole come una barra vera, come prima», «non voglio siano allineati con le note aperte», personalizzazione totale anche su cosa sta a sinistra e a destra.
+- La barra torna una riga a sé sotto le note aperte, a tutta larghezza (la «riga sola» col titolo è spenta e l'interruttore tolto; chi l'aveva accesa nelle prove torna alla barra a sé).
+- A sinistra annulla, ripeti e gli strumenti; a destra la percentuale dello zoom, Altro (⋯) e il campo «Cerca strumento» (sul telefono un'icona).
+- In Impostazioni → Barra strumenti la riga «A destra» divide la lista: tutto quello che sta sotto va a destra, si sposta con le frecce. Gli strumenti aggiunti vanno a sinistra. Le barre personalizzate tengono l'aspetto di prima.
+- Prove: `verifica/1.9.04/real.cjs` (tablet orizzontale e verticale, PC, telefono, sinistra/destra personalizzate) e la prova «barra» sul tablet aggiornata. Schermate `verifica/1.9.04/schermate/barra-vera-*.png`.

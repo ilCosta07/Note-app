@@ -574,10 +574,10 @@ test('prima-nota', 'App chiusa e riaperta: apertura della prima nota (editor car
 });
 
 // 1.9.04: the tool bar with the names under the icons (zoom − % +, free scrolling) on the real screen, both ways round.
-test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro» sempre visibile; pannello dello zoom con − + e scorrimento libero; in verticale e in orizzontale', async (r) => {
+test('barra', 'Barra strumenti vera a tutta larghezza sotto le note aperte: strumenti a sinistra, zoom, «Altro» e ricerca a destra; percentuale dello zoom, «Altro» sempre visibile; pannello dello zoom con − + e scorrimento libero; in verticale e in orizzontale', async (r) => {
   const rot = (v) => { if (!NO_ADB) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0'); adb('shell', 'settings', 'put', 'system', 'user_rotation', String(v)); } };
   const before = NO_ADB ? null : { auto: adb('shell', 'settings', 'get', 'system', 'accelerometer_rotation'), rot: adb('shell', 'settings', 'get', 'system', 'user_rotation') };
-  await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, bar1904: null });
+  await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, toolbarMerge: null, bar1904: null, bar1904c: null, 'bar1904c-row': null });
   await js(seedJS({ ink: 1, pages: 2, spp: 20, pts: 30, title: 'Prova barra ' })); await reload(SKIP);
   r.versione = {};
   try {
@@ -592,6 +592,9 @@ test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro
           altroInVista: !!ar && ar.left >= 0 && ar.right <= innerWidth && ar.width > 20,
           fuoriSchermo: bs.filter((b) => !b.closest('.tb-scroll') && (R(b).right > innerWidth + 1 || R(b).left < -1)).map((b) => b.getAttribute('aria-label')),
           nomiTagliati: [...bar.querySelectorAll('.tb-l')].filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent),
+          aTuttaLarghezza: R(bar).width >= innerWidth - 170, sottoLeNote: !document.documentElement.classList.contains('bar-merge') && R(bar).top >= R(document.querySelector('.editor > .bar')).bottom - 1,
+          zoomADestra: R(bar.querySelector('.tb.zoom')).left > innerWidth / 2, annullaASinistra: R(bar.querySelector('[aria-label="Annulla"]')).left < innerWidth / 3,
+          ricerca: [...bar.querySelectorAll('.tb-search, .tb-search-ic')].some((e) => getComputedStyle(e).display !== 'none' && R(e).right <= innerWidth + 1),
           altezza: Math.round(R(bar).height), piccoli: bs.filter((b) => R(b).width < 30 || R(b).height < 30).map((b) => b.getAttribute('aria-label')) };`);
       r.versione[nome] = m;
       await shot('barra-' + nome);
@@ -609,7 +612,7 @@ test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro
       await js(`document.querySelector('.sheet-backdrop')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return 1;`); await sleep(400);
     }
   } finally { if (before && !before.auto.startsWith('ERR')) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', before.auto); if (!before.rot.startsWith('ERR') && before.rot !== 'null') adb('shell', 'settings', 'put', 'system', 'user_rotation', before.rot); } }
-  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
+  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.aTuttaLarghezza || !m.sottoLeNote || !m.zoomADestra || !m.annullaASinistra || !m.ricerca || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
   if (bad.length) throw new Error('barra: ' + bad.map(([k]) => k).join(', '));
 });
 
