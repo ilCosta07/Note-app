@@ -27,6 +27,8 @@ public class KeepAliveService extends Service {
     /** What is going on: recording (with its text) and/or transcribing (with its text). */
     static String recText = null, sttText = null;
     static boolean recPaused = false;
+    /** True while the service is in the foreground: further updates then use a plain startService (no new deadline). */
+    static volatile boolean inFront = false;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -41,30 +43,45 @@ public class KeepAliveService extends Service {
         if (fg || show) goForeground();
         if (ACT_PAUSE.equals(a) || ACT_RESUME.equals(a) || ACT_STOP.equals(a) || ACT_MARK.equals(a)) {
             KeepAlivePlugin.action(a); // the page pauses / stops the recording, then updates us
-            if (!show) quit();
-            return START_NOT_STICKY;
         }
-        if (!show) quit();
+        // stopSelfResult(startId): a newer start already on its way (a recording starting right after one ended) is not cut off.
+        if (!show) quit(startId);
         return START_NOT_STICKY;
     }
 
     private void goForeground() {
+        // A recording uses only the microphone type (no daily limit); dataSync (limited to 6 h a day on Android 15)
+        // only for a transcription, or when the microphone type is refused.
         int data = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
-        int type = data;
-        if (recText != null && Build.VERSION.SDK_INT >= 30) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
-        try {
-            ServiceCompat.startForeground(this, ID, build(), type);
-            return;
-        } catch (Exception e) { /* the microphone type refused (no permission, app not in front): try without it */ }
+        if (recText != null && Build.VERSION.SDK_INT >= 30) {
+            try {
+                ServiceCompat.startForeground(this, ID, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+                inFront = true;
+                return;
+            } catch (Exception e) { /* the microphone type refused (no permission, app not in front): try without it */ }
+        }
         try {
             ServiceCompat.startForeground(this, ID, build(), data);
-        } catch (Exception e) { /* not allowed now (started from the background): nothing to keep alive */ }
+            inFront = true;
+        } catch (Exception e) { /* not allowed now (background start, daily time used up): nothing to keep alive */ }
     }
 
-    private void quit() {
+    private void quit(int startId) {
+        if (!stopSelfResult(startId)) return; // a newer start is pending: it decides
+        inFront = false;
+        try { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); } catch (Exception ignored) { /* ignore */ }
+    }
+
+    /** Android 15 (API 35, called only there; no @Override while compileSdk is 34): the daily time of the type is over,
+     *  the service must stop at once or the app is closed. */
+    public void onTimeout(int startId, int fgsType) {
+        inFront = false;
         try { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); } catch (Exception ignored) { /* ignore */ }
         stopSelf();
     }
+
+    @Override
+    public void onDestroy() { inFront = false; super.onDestroy(); }
 
     private PendingIntent self(String action, int code) {
         Intent i = new Intent(this, KeepAliveService.class).setAction(action);
