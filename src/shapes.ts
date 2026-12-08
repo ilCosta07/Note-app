@@ -561,7 +561,7 @@ export function arrowStroke(s: Stroke): Shape | null {
       const pickFar = (want: boolean) => far0.filter((q) => side(q) === want).sort((a, b) => dd(b, T) - dd(a, T))[0];
       const far = [pickFar(true), pickFar(false)].filter((q): q is Pt => !!q);
       if (far.length < 2) continue;
-      if (hs > sl * 0.6) continue;
+      if (hs > sl * 0.4) continue; // the shaft at least 2.5 times the head (the loop of a 9 and its tail are not an arrow)
       if (!headOk(T, u, far, sl)) continue;
       return { kind: 'line', v: line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T], arrow: 1 };
     }

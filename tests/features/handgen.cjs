@@ -53,7 +53,9 @@ function parse(s) {
  * The strokes of a written line. x, y: start and baseline (page units); xh: x-height; mess: 0 = tidy, 1 = a hurried
  * hand, 1.5 = very untidy. Returns [{ pts: [x, y, p, …], ch, g }].
  */
-function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {}) {
+// tremor: a shaky hand (the line wobbles, it does not just jitter); fast: written quickly (corners rounded, the ends
+// of strokes trail off or hook, letters bounce off the line).
+function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0 } = {}) {
   const r = rng(seed), J = (k) => (r() * 2 - 1) * k * mess;
   const strokes = []; let gid = 0;
   const lineTilt = J(0.06); // the whole line climbs or drops a little
@@ -61,17 +63,35 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {}) {
   const ox = x;
   const put = (ch, cx, by, k) => {
     const g = G[ch] ?? fallback(ch);
-    const sc = k * (1 + J(0.2)), sx = sc * (1 + J(0.12)), rot = J(0.12), dy = J(0.13) * xh * k;
+    const sc = k * (1 + J(0.2)), sx = sc * (1 + J(0.12)), rot = J(0.12), dy = J(0.13 + 0.1 * fast) * xh * k;
     const id = gid++;
-    for (const st of g.s) {
+    for (const st0 of g.s) {
       const pts = [];
-      // Densify: points every ~0.08 x-heights, with a small tremor and over/undershoot at the ends.
+      let st = st0;
+      if (fast && st.length > 6) {
+        // Quickly: corners cut (the path averaged with its neighbours), and the last part runs on or hooks back.
+        let q = [];
+        for (let i = 0; i < st.length; i += 2) q.push([st[i], st[i + 1]]);
+        for (let pass = 0; pass < 2; pass++) q = q.map((p, i) => (i === 0 || i === q.length - 1 ? p : [(q[i - 1][0] + 2 * p[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * p[1] + q[i + 1][1]) / 4]));
+        const a = q[q.length - 2], b = q[q.length - 1], dx = b[0] - a[0], dy2 = b[1] - a[1], L = Math.hypot(dx, dy2) || 1;
+        const tail = (0.12 + Math.abs(J(0.12))) * fast, turn = J(1.2);
+        q.push([b[0] + ((dx * Math.cos(turn) - dy2 * Math.sin(turn)) / L) * tail, b[1] + ((dx * Math.sin(turn) + dy2 * Math.cos(turn)) / L) * tail]);
+        st = q.flat();
+      }
+      let wx = 0, wy = 0; const ph = r() * 6.3, fr = 0.7 + r() * 0.6;
+      // Densify: points every ~0.08 x-heights (fewer when fast), with a small tremor and over/undershoot at the ends.
       for (let i = 0; i + 2 < st.length || i === 0; i += 2) {
         const ax = st[i], ay = st[i + 1], bx = st[i + 2] ?? ax, by2 = st[i + 3] ?? ay;
-        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / 0.08));
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / (fast ? 0.16 : 0.08)));
         for (let u = 0; u < n; u++) {
           const t = u / n; let px = ax + (bx - ax) * t, py = ay + (by2 - ay) * t;
           px += J(0.035); py += J(0.035);
+          if (tremor) {
+            // A shaky hand: a slow random drift plus a quick wobble.
+            wx = wx * 0.75 + J(0.018) * tremor; wy = wy * 0.75 + J(0.018) * tremor;
+            const k2 = pts.length / 3;
+            px += wx + Math.sin(k2 * fr + ph) * 0.03 * tremor; py += wy + Math.cos(k2 * fr * 1.3 + ph) * 0.03 * tremor;
+          }
           px -= py * slant;
           const qx = px * Math.cos(rot) - py * Math.sin(rot), qy = px * Math.sin(rot) + py * Math.cos(rot);
           const X = cx + qx * xh * sx, Y = by + dy + qy * xh * sc + (cx - ox) * lineTilt;
@@ -115,10 +135,13 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {}) {
         const mid = by - (0.5 + J(0.12)) * xh * k;
         run(it.a, cx + (w - wa) / 2 + J(0.2) * xh, mid - (0.28 + Math.abs(J(0.25))) * xh * k, k);
         const tilt = J(0.07) * w, pts = [];
-        for (let u = 0; u <= 12; u++) { const t = u / 12; pts.push(Math.round((cx - 0.1 * xh + t * (w + 0.2 * xh)) * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh) * 100) / 100, 0.5); }
+        // The bar drawn in a hurry: it often runs past the numbers, under the sign that follows.
+        const oL = (0.1 + Math.abs(J(0.12))) * xh, oR = (0.1 + Math.abs(J(0.18))) * xh;
+        for (let u = 0; u <= 12; u++) { const t = u / 12; pts.push(Math.round((cx - oL + t * (w + oL + oR)) * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh) * 100) / 100, 0.5); }
         strokes.push({ pts, ch: '/', g: gid++, bar: true });
         run(it.b, cx + (w - wb) / 2 + J(0.2) * xh, mid + (1.65 + Math.abs(J(0.3))) * xh * k, k);
-        cx += w + (0.35 + J(0.1)) * xh;
+        // The next sign close to the bar, at times touching it or over its end (as on the tablet).
+        cx += w + (0.3 + J(0.15)) * xh;
         continue;
       }
     }

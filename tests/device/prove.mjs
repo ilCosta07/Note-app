@@ -362,7 +362,7 @@ async function writeCalc(text, x, y, xh = 26) {
     const k = text.replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '^{$1}').replace(/\^(-?[0-9]+|[a-z])/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
     // Small (x-height 7–10 px), very untidy (1.6: letters tilted, of different sizes, a line that climbs).
     const small = 7 + (messySeed % 4);
-    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed++ })) {
+    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed, ...(messySeed++ % 2 ? { fast: 1 } : { tremor: 1 }) })) {
       const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
       await line(pts); await sleep(15);
     }
@@ -577,7 +577,8 @@ function mparse(s) {
  * The strokes of a written line. x, y: start and baseline (page units); xh: x-height; mess: 0 = tidy, 1 = a hurried
  * hand, 1.5 = very untidy. Returns [{ pts: [x, y, p, …], ch, g }].
  */
-function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {}) {
+// tremor: a shaky hand; fast: written quickly (corners rounded, ends trailing off, letters bouncing off the line).
+function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0 } = {}) {
   const r = mrng(seed), J = (k) => (r() * 2 - 1) * k * mess;
   const strokes = []; let gid = 0;
   const lineTilt = J(0.06); // the whole line climbs or drops a little
@@ -587,11 +588,23 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {})
     const g = MG[ch] ?? fallback(ch);
     const sc = k * (1 + J(0.22)), sx = sc * (1 + J(0.15)), rot = J(0.14), dy = J(0.2) * xh * k;
     // A shaky, hurried hand: a slow wobble along each stroke plus a fast tremor, few points (a quick pen).
-    const wa = 0.03 + Math.abs(J(0.035)), wf = 1.5 + r() * 3, wp = r() * 6.28;
+    const wa = tremor ? 0 : 0.03 + Math.abs(J(0.035)), wf = 1.5 + r() * 3, wp = r() * 6.28;
     const id = gid++;
-    for (const st of g.s) {
+    for (const st0 of g.s) {
       const pts = [];
-      // Densify: points every ~0.08 x-heights, with a small tremor and over/undershoot at the ends.
+      let st = st0;
+      if (fast && st.length > 6) {
+        // Quickly: corners cut (the path averaged with its neighbours), and the last part runs on or hooks back.
+        let q = [];
+        for (let i = 0; i < st.length; i += 2) q.push([st[i], st[i + 1]]);
+        for (let pass = 0; pass < 2; pass++) q = q.map((p, i) => (i === 0 || i === q.length - 1 ? p : [(q[i - 1][0] + 2 * p[0] + q[i + 1][0]) / 4, (q[i - 1][1] + 2 * p[1] + q[i + 1][1]) / 4]));
+        const a = q[q.length - 2], b = q[q.length - 1], dx = b[0] - a[0], dy2 = b[1] - a[1], L = Math.hypot(dx, dy2) || 1;
+        const tail = (0.12 + Math.abs(J(0.12))) * fast, turn = J(1.2);
+        q.push([b[0] + ((dx * Math.cos(turn) - dy2 * Math.sin(turn)) / L) * tail, b[1] + ((dx * Math.sin(turn) + dy2 * Math.cos(turn)) / L) * tail]);
+        st = q.flat();
+      }
+      let wx = 0, wy = 0; const ph = r() * 6.3, fr = 0.7 + r() * 0.6;
+      // Densify: points every ~0.08 x-heights (fewer when fast), with a small tremor and over/undershoot at the ends.
       for (let i = 0; i + 2 < st.length || i === 0; i += 2) {
         const ax = st[i], ay = st[i + 1], bx = st[i + 2] ?? ax, by2 = st[i + 3] ?? ay;
         const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / 0.13));
@@ -677,7 +690,7 @@ test('disordinati', 'Calcoli piccoli e disordinati: integrali, primitive, f′, 
     const t0 = Date.now();
     const righe = testo.split(' / ');
     try {
-      for (let li = 0; li < righe.length; li++) for (const st of messyWrite(righe[li], { x: b.x + 80, y: b.y + 220 + li * xh * 3.4, xh, mess, seed: 100 + i * 7 + li })) {
+      for (let li = 0; li < righe.length; li++) for (const st of messyWrite(righe[li], { x: b.x + 80, y: b.y + 220 + li * xh * 3.4, xh, mess, seed: 100 + i * 7 + li, ...(i % 2 ? { fast: 1 } : { tremor: 1 }) })) {
         const pts = []; for (let k = 0; k < st.pts.length; k += 3) pts.push([st.pts[k], st.pts[k + 1]]);
         await line(pts); await sleep(70);
       }
