@@ -1,4 +1,0 @@
-0	1 sadaļa
-1	zero:{0} sadaļu|one:{0} sadaļa|other:{0} sadaļas
-2	Pārdēvēt “{0}”
-3	Bez adreses saite ved uz nokopēto piezīmi: “{0}”.

@@ -1,21 +1,21 @@
-import { useMemo, useState } from 'react';
-import { Check, Hand, PenLine, Search } from 'lucide-react';
-import { LANGS, currentLang, deviceLang, hasPack, setLangPref } from '../i18n';
+import { useState } from 'react';
+import { Check, Hand, PenLine } from 'lucide-react';
 import { setTools, starterCases, type Use } from '../ink';
 import { PAPER_PRESETS, getDefaultSheet, paperStyle, setDefaultSheet, type PageFormat } from '../paper';
 import { $t } from '../i18n';
 import { setHand, type Hand as WhichHand } from '../hand';
 
 /**
- * First launch, before the tour: language (the app restarts in it), how you write, what you will
+ * First launch, before the tour: how you write, what you will
  * mostly do (it fills the pen case) and the sheet of the quick note. Skippable; all changeable later.
  */
-type Stage = 'lang' | 'write' | 'hand' | 'case' | 'sheet';
-const STAGES: Stage[] = ['lang', 'write', 'hand', 'case', 'sheet'];
-const stage = (): Stage => { try { return (localStorage.getItem('onboardStage') as Stage) || 'lang'; } catch { return 'lang'; } };
+// The app is in Italian only (1.9.04): the language step is gone (kept in the branch archivio/lingue).
+type Stage = 'write' | 'hand' | 'case' | 'sheet';
+const STAGES: Stage[] = ['write', 'hand', 'case', 'sheet'];
+const stage = (): Stage => { try { const v = localStorage.getItem('onboardStage') as Stage; return STAGES.includes(v) ? v : 'write'; } catch { return 'write'; } };
 const setStage = (s: Stage) => { try { localStorage.setItem('onboardStage', s); } catch { /* ignore */ } };
 
-/** A fresh install: no language chosen yet and no tour seen. */
+/** A fresh install: first launch not finished and no tour seen. */
 export function needsOnboarding() {
   try { return !localStorage.getItem('onboarded') && !localStorage.getItem('tourList'); } catch { return false; }
 }
@@ -36,45 +36,13 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     <div className="onboard" role="dialog" aria-modal="true">
       <div className="ob-card">
         <div className="ob-dots" aria-hidden>{STAGES.map((x, i) => <span key={x} className={i <= idx ? 'on' : ''} />)}</div>
-        {s === 'lang' && <LangStep onNext={() => go('write')} />}
         {s === 'write' && <WriteStep onNext={() => go('hand')} />}
         {s === 'hand' && <HandStep onNext={() => go('case')} />}
         {s === 'case' && <CaseStep onNext={() => go('sheet')} />}
         {s === 'sheet' && <SheetStep onNext={finish} />}
-        {s !== 'lang' && <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>}
+        <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>
       </div>
     </div>
-  );
-}
-
-function LangStep({ onNext }: { onNext: () => void }) {
-  const dev = deviceLang();
-  const [pick, setPick] = useState(currentLang() || dev);
-  const [q, setQ] = useState('');
-  const list = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    const all = LANGS.filter((l) => hasPack(l.code) && (!n || `${l.name} ${l.it} ${l.code}`.toLowerCase().includes(n)));
-    return [...all.filter((l) => l.code === dev), ...all.filter((l) => l.code !== dev)];
-  }, [q, dev]);
-  const next = () => {
-    const pref = pick === dev ? 'auto' : pick;
-    setStage('write');
-    if (pick === currentLang()) { try { localStorage.setItem('lang', pref); } catch { /* ignore */ } onNext(); }
-    else setLangPref(pref); // restarts the app in the chosen language, at the next step
-  };
-  return (
-    <>
-      <h2>{$t("Scegli la lingua")}</h2>
-      <label className="ob-search"><Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Cerca")} aria-label={$t("Cerca")} /></label>
-      <div className="ob-langs" role="listbox">
-        {list.map((l) => (
-          <button key={l.code} role="option" aria-selected={pick === l.code} className={pick === l.code ? 'on' : ''} onClick={() => setPick(l.code)} lang={l.code} dir={l.rtl ? 'rtl' : 'ltr'}>
-            <span>{l.name}</span>{pick === l.code && <Check size={16} />}
-          </button>
-        ))}
-      </div>
-      <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
-    </>
   );
 }
 

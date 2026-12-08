@@ -59,7 +59,7 @@ export function NotifyCard() {
 }
 
 const LANGS: { id: string; label: string }[] = [
-  { id: 'auto', label: $t("Come la lingua dell’app") },
+  { id: 'auto', label: $t("Automatica (italiano)") },
   { id: 'it-IT', label: 'Italiano' }, { id: 'en-GB', label: 'English (UK)' }, { id: 'en-US', label: 'English (US)' },
   { id: 'fr-FR', label: 'Français' }, { id: 'de-DE', label: 'Deutsch' }, { id: 'es-ES', label: 'Español' }, { id: 'pt-PT', label: 'Português' },
 ];

@@ -374,7 +374,7 @@ export function welcomeNote(): Note {
     title($t("Sistemala come vuoi"), C.red),
     table([
       [$t("In Impostazioni"), $t("Cosa trovi")],
-      [$t("Aspetto"), $t("tema chiaro o scuro, colori, lingua, grandezza dei testi, schermata iniziale")],
+      [$t("Aspetto"), $t("tema chiaro o scuro, colori, grandezza dei testi, schermata iniziale")],
       [$t("Scrivere a mano"), $t("penna o dito, mano destra o sinistra, tasto della S Pen, gesti, nota rapida")],
       [$t("Strumenti e forme"), $t("cosa tenere nella barra, come lavora il lazo, aiuti per le forme")],
       [$t("Funzioni"), $t("IA, trascrizione, orario, calcoli e le altre: ognuna si accende e si spegne")],

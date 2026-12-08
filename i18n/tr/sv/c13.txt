@@ -1,4 +1,0 @@
-0	1 avsnitt
-1	{0} avsnitt
-2	Byt namn på ”{0}”
-3	Utan adress leder länken till den kopierade anteckningen: ”{0}”.

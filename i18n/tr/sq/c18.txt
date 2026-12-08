@@ -1,4 +1,0 @@
-0	Diçka nuk funksionoi
-1	Shënimet e tua janë të sigurta. Provo të kthehesh pas ose të rinisësh aplikacionin.
-2	Kthehu pas
-3	Rinis
