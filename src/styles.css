@@ -1901,3 +1901,12 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .tb-scroll::-webkit-scrollbar { display: none; }
 .ink-topbar.at-left .tb-scroll, .ink-topbar.at-right .tb-scroll { flex-direction: column; height: auto; min-height: 0; width: 100%; overflow-x: hidden; overflow-y: auto; }
 @media (max-width: 480px) { .tb-scroll { gap: 0; } }
+/* 1.9.04: three zones (start · middle · end) with room between them; the middle group sits in the centre. */
+.tb-scroll { flex: 1 1 auto; }
+.tb-zone { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.tb-zone:empty { display: none; }
+.tb-gap { flex: 1 1 0; min-width: 12px; }
+.ink-topbar.at-left .tb-zone, .ink-topbar.at-right .tb-zone { flex-direction: column; }
+.ink-topbar.at-left .tb-gap, .ink-topbar.at-right .tb-gap { min-width: 0; min-height: 10px; }
+.ink-topbar { border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent); }
+@media (max-width: 480px) { .tb-gap { min-width: 6px; } }

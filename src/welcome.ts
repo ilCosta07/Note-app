@@ -303,7 +303,7 @@ export function welcomeNote(): Note {
       [$t("Gomma: cancella solo dove passi o il tratto intero (toccala di nuovo per scegliere)."), $t("Lazo: gira attorno a qualcosa, poi sposta, copia, cambia colore, allinea o riscrivi in bella."), $t("Forme: disegna e tieni ferma la penna, oppure scegli linee, figure, solidi e grafici dal pulsante Forme.")],
       $t("barra in alto della nota; il tasto della S Pen fa da gomma o lazo al volo"), C.blue),
     list([
-      [$t("Penna o dito"), $t("il primo pulsante della barra decide se il dito scrive o scorre la pagina")],
+      [$t("Penna o dito"), $t("in Altro (⋯) → Penna/dito decidi se il dito scrive o scorre la pagina")],
       [$t("Righello, squadra e goniometro"), $t("dal menu ⋯ della barra → Misura: la penna segue il bordo")],
       [$t("Post-it, adesivi, immagini, link"), $t("dal pulsante Inserisci della barra")],
       [$t("Fogli e formati"), $t("righe, quadretti, puntini, millimetrata, pentagramma, Cornell; A4, A5, infinito, presentazione")],

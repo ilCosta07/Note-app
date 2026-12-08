@@ -93,7 +93,7 @@ function WriteStep({ onNext }: { onNext: () => void }) {
         <button className={!draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={!draws} onClick={() => setDraws(false)}><b>{!draws ? <Check size={18} /> : <PenLine size={18} />} {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
         <button className={draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={draws} onClick={() => setDraws(true)}><b>{draws ? <Check size={18} /> : <Hand size={18} />} {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
       </div>
-      <p className="muted small">{$t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti.")}</p>
+      <p className="muted small">{$t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito, nella barra strumenti della nota.")}</p>
       <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
     </>
   );

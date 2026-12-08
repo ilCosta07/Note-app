@@ -477,7 +477,7 @@ function TextCard() {
 function PenFingerCard() {
   const st = useTools();
   return (
-    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche dal primo pulsante della barra strumenti. Vale solo su questo dispositivo.")}>
+    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche da Altro (⋯) → Penna/dito nella barra strumenti. Vale solo su questo dispositivo.")}>
       <Seg full value={st.fingerDraws ? 'f' : 'p'}
         options={[{ id: 'p', label: $t("Scrivo con la penna") }, { id: 'f', label: $t("Scrivo anche col dito") }]}
         onChange={(v) => { setTools({ fingerDraws: v === 'f' }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } }} />
