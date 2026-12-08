@@ -360,9 +360,11 @@ let messySeed = 1;
 async function writeCalc(text, x, y, xh = 26) {
   if (process.env.WRITE !== 'bella') {
     const k = text.replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '^{$1}').replace(/\^(-?[0-9]+|[a-z])/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
-    // Small (x-height 7–10 px), very untidy (1.6: letters tilted, of different sizes, a line that climbs).
-    const small = 7 + (messySeed % 4);
-    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed, ...(messySeed++ % 2 ? { fast: 1 } : { tremor: 0.7 }) })) {
+    // As in class notes on the tablet: x-height 11–14 px (about 2,2–2,9 mm on the screen, digits 3–4 mm), untidy
+    // (1.4: letters tilted, of different sizes, a line that climbs), a shaky or a fast hand. (7–10 px was 1,4–2 mm:
+    // smaller than anyone writes, and the shaking was a fifth of a letter.) XH=… and MESS=… change it.
+    const small = Number(process.env.XH || 11) + (messySeed % 4);
+    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.4), seed: 500 + messySeed, ...(messySeed++ % 2 ? { fast: 1 } : { tremor: Number(process.env.TREMOR || 0.4) }) })) {
       const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
       await line(pts); await sleep(15);
     }

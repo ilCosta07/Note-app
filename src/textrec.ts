@@ -660,6 +660,9 @@ export function validMath(t: string): boolean {
   // Few different letters (x, y, f…): f(x) = x³ + 2x is maths, a word is not.
   // Derivatives, integrals and limits: d/dx, ∫ … dx, lim x→0 are signs, not unknowns.
   const letters = t.replace(/d\/d[a-z]|\bd[a-z]\s*$|lim\s*[a-z]|sqrt|pi|sin|cos|tan|log|ln|exp|oo/g, '').replace(/[^a-z]/gi, '');
+  // Letters that are almost never unknowns (i, l, m, o, s, u, v, w, capitals): a misreading of scribbled signs. Better to
+  // write nothing than a wrong result (√144 + e⁰ read "sqrt(344) me^0M" gave "2√86 M m").
+  if (/[ijlmoqsuvwA-EG-Z]/.test(letters)) return false;
   return new Set(letters.toLowerCase()).size <= 3 && letters.length <= 10;
 }
 
