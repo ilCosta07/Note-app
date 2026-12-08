@@ -21,6 +21,7 @@ import androidx.core.app.ServiceCompat;
 public class KeepAliveService extends Service {
     static final String CHANNEL = "work";
     static final int ID = 4107;
+    static final String EXTRA_FG = "fg";
     static final String ACT_SHOW = "show", ACT_HIDE = "hide", ACT_PAUSE = "pause", ACT_RESUME = "resume", ACT_STOP = "stop", ACT_MARK = "mark";
 
     /** What is going on: recording (with its text) and/or transcribing (with its text). */
@@ -32,24 +33,37 @@ public class KeepAliveService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String a = intent != null ? intent.getAction() : null;
+        // Started with startForegroundService: Android closes the app unless startForeground is called within a few
+        // seconds, also when there is nothing left to show (a recording stopped right after it started) or when the
+        // microphone type is refused. So it is always called first, and the service stops right after if needed.
+        boolean fg = intent != null && intent.getBooleanExtra(EXTRA_FG, false);
+        boolean show = recText != null || sttText != null;
+        if (fg || show) goForeground();
         if (ACT_PAUSE.equals(a) || ACT_RESUME.equals(a) || ACT_STOP.equals(a) || ACT_MARK.equals(a)) {
             KeepAlivePlugin.action(a); // the page pauses / stops the recording, then updates us
+            if (!show) quit();
             return START_NOT_STICKY;
         }
-        if (recText == null && sttText == null) {
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
-            stopSelf();
-            return START_NOT_STICKY;
-        }
-        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+        if (!show) quit();
+        return START_NOT_STICKY;
+    }
+
+    private void goForeground() {
+        int data = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC;
+        int type = data;
         if (recText != null && Build.VERSION.SDK_INT >= 30) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
         try {
             ServiceCompat.startForeground(this, ID, build(), type);
-        } catch (Exception e) {
-            // Not allowed now (e.g. started from the background): nothing to keep alive.
-            stopSelf();
-        }
-        return START_NOT_STICKY;
+            return;
+        } catch (Exception e) { /* the microphone type refused (no permission, app not in front): try without it */ }
+        try {
+            ServiceCompat.startForeground(this, ID, build(), data);
+        } catch (Exception e) { /* not allowed now (started from the background): nothing to keep alive */ }
+    }
+
+    private void quit() {
+        try { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE); } catch (Exception ignored) { /* ignore */ }
+        stopSelf();
     }
 
     private PendingIntent self(String action, int code) {

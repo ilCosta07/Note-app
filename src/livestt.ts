@@ -64,8 +64,11 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   timer = window.setInterval(() => void step(), 500);
 }
 
+/** Which listening a reading belongs to: a reading that ends after stopLive gave up on it is dropped. */
+let gen = 0;
 async function step(final = false) {
   if (state.working || !bufLen || (!final && fresh < STEP * RATE)) return;
+  const g = gen;
   fresh = 0;
   const all = new Float32Array(bufLen);
   let o = 0; for (const b of buf) { all.set(b, o); o += b.length; }
@@ -78,6 +81,7 @@ async function step(final = false) {
   liveWork.pending = p;
   const got = (await p).map((x) => ({ ...x, t0: x.t0 + start, t1: x.t1 + start }));
   if (liveWork.pending === p) liveWork.pending = null;
+  if (g !== gen) return;
   // Sentences that ended a while ago (the window is long) are settled; the last ones stay open to corrections.
   let settled: Segment[] = [];
   if (final) settled = got;
@@ -107,10 +111,12 @@ export async function stopLive(): Promise<Segment[]> {
   clearInterval(timer);
   try { node?.disconnect(); src?.disconnect(); await ctx?.close(); } catch { /* ignore */ }
   node = null; src = null; ctx = null;
-  // What is still open is read once more and settled.
-  for (let i = 0; i < 50 && state.working; i++) await new Promise((r) => setTimeout(r, 100));
-  if (state.on && bufLen) await step(true);
+  // What is still open is read once more and settled, but the recording is never kept waiting long for it
+  // (it is saved after this): at most about 4 s, then the text is taken as it is.
+  for (let i = 0; i < 15 && state.working; i++) await new Promise((r) => setTimeout(r, 100));
+  if (state.on && bufLen && !state.working) await Promise.race([step(true), new Promise((r) => setTimeout(r, 2500))]);
   const segs = [...state.segs, ...state.tail];
+  gen++;
   buf = []; bufLen = 0;
   state = { segs: [], tail: [], working: false, on: false };
   tell();

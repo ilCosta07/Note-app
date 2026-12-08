@@ -32,7 +32,7 @@ public class KeepAlivePlugin extends Plugin {
         Intent i = new Intent(getContext(), KeepAliveService.class).setAction(KeepAliveService.ACT_SHOW);
         try {
             if (KeepAliveService.recText == null && KeepAliveService.sttText == null) getContext().startService(i);
-            else ContextCompat.startForegroundService(getContext(), i);
+            else ContextCompat.startForegroundService(getContext(), i.putExtra(KeepAliveService.EXTRA_FG, true));
         } catch (Exception ignored) { /* not allowed from the background: the page keeps working while it can */ }
     }
 
