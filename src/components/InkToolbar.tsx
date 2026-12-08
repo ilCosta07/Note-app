@@ -816,7 +816,7 @@ function LineTypePicker({ value, onChange }: { value: LineType | undefined; onCh
 /** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
 function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
   const cur: ShapeId = tool.shape ?? 'rect';
-  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
+  const closed = !['line', 'curve', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
   return (
     <div className="shape-picker">
       <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>

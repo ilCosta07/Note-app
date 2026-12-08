@@ -32,6 +32,7 @@ import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
+import { GraphEditor } from './GraphEditor';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, choose, notify, toast, toastUndo } from '../dialogs';
@@ -672,6 +673,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, [page.strokes, page.items]);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
+  // A graph of the Shapes tool open for changes (one of its strokes).
+  const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
+  useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
@@ -1196,6 +1200,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (resChip) setResChip(null);
     if (tableSpot) setTableSpotState(null);
     if (shapeEdit) setShapeEdit(null); // writing elsewhere puts the shape's handles away
+    if (graphEdit) setGraphEdit(null);
     clearTimeout(burst.current.timer);
     byTouch.current = e.pointerType === 'touch';
     const st = getTools();
@@ -1520,7 +1525,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!tap) return [];
       // A tap (no drag): a ready-made shape, 4 cm wide, centred where you tapped.
       const h = (40 * 800) / 210 / 2, [x, y] = poly[0];
-      const flat = id === 'line' || id === 'arrow' || id === 'darrow';
+      const flat = id === 'line' || id === 'curve' || id === 'arrow' || id === 'darrow';
       poly = [[x - h, flat ? y : y - h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)], [x + h, flat ? y : y + h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)]];
       return shapeStrokes(poly);
     }
@@ -1622,6 +1627,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const [x, y] = poly[0];
       const hit = [...pg.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
       if (hit) setShapeEdit(hit);
+      else { const gr = graphAt(x, y, true); if (gr) openGraph(gr); }
       return;
     }
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
@@ -1773,6 +1779,27 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     return parts.filter(Boolean).join('\n').trim();
   };
+  /** A graph of the Shapes tool under the point: on one of its lines, or (inBox) anywhere in its box. */
+  const graphAt = (x: number, y: number, inBox: boolean) => {
+    const r = 10 / props.current.scale;
+    const list = [...props.current.page.strokes].reverse().filter((s) => s.graph && mineLayer(s));
+    return list.find((s) => strokeHit(s, x, y, r)) ?? (inBox ? list.find((s) => {
+      const g = s.graph!, a = -(g.rot ?? 0), dx = x - g.c[0], dy = y - g.c[1];
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      return Math.abs(lx) <= g.w / 2 + r && Math.abs(ly) <= g.h / 2 + r;
+    }) : undefined) ?? null;
+  };
+  const openGraph = (s: Stroke) => { setShapeEdit(null); setSel(null); setGraphEdit(s); };
+  const graphMembers = (s: Stroke) => props.current.page.strokes.filter((x) => x === s || (s.group && x.group === s.group));
+  /** The strokes of a graph replaced by new ones, where the graph was (the order of the page stays). */
+  const swapGraph = (old: Stroke[], n: Stroke[], list: Stroke[]) => {
+    const gone = new Set(old);
+    const out: Stroke[] = [];
+    let put = false;
+    for (const s of list) { if (gone.has(s)) { if (!put) { out.push(...n); put = true; } } else out.push(s); }
+    if (!put) out.push(...n);
+    return out;
+  };
   const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
   /**
    * A closed figure (polygon or ellipse) the point is inside of. With the pen (onlyFree) only a figure that is
@@ -1809,7 +1836,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     else if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); const gr = hit ? null : graphAt(p0.x, p0.y, true); const pl = hit || gr ? null : [...(props.current.page.items ?? [])].reverse().find((i) => i.type === 'plane' && p0.x >= i.x && p0.x <= i.x + i.w && p0.y >= i.y && p0.y <= i.y + i.h);
+        if (hit) setShapeEdit(hit); else if (gr) openGraph(gr); else if (pl) dispatchEvent(new CustomEvent('plane-edit', { detail: pl.id })); else circleTap(e); } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -1825,6 +1853,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (Math.hypot(sx1 - sx0, sy1 - sy0) < 6 / props.current.scale) {
         const hit = shapeAt(sx0, sy0) ?? shapeInside(sx0, sy0);
         if (hit) { setShapeEdit(hit); return; } // tapping a figure (or inside it) opens it again instead of adding one
+        const gr = graphAt(sx0, sy0, true);
+        if (gr) { openGraph(gr); return; } // the same for a graph
         // A tap on empty paper: no figure of size zero (it would be invisible and hard to find).
         setShapeEdit(null); render(); return;
       }
@@ -1836,6 +1866,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         onChange({ ...pg0, strokes: [...pg0.strokes, ...add] }, pg0.strokes, maxY);
         // A simple figure is ready to adjust: corners, angles and turning handle appear at once.
         if (add.length === 1 && add[0].shape && add[0].shape.kind !== 'path') setShapeEdit(add[0]);
+        // A graph: its options (formula, quadrants, waves…) are right there to change.
+        else if (add[0].graph) setGraphEdit(add[0]);
       }
       return;
     }
@@ -1851,6 +1883,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const hit = shapeAt(p[0], p[1]) ?? shapeInside(p[0], p[1], true);
         // (Not the dotted line being drawn: a tap next to it is its next dot.)
         if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
+        const gr = graphAt(p[0], p[1], false);
+        if (gr) { render(); openGraph(gr); return; }
       }
     }
     if (a.mode === 'draw' && !cancelled) {
@@ -1996,6 +2030,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onPreview={(st, it) => setPreview({ strokes: st, items: it })}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
+          onGraph={!sel.items.length && sel.strokes.length && sel.strokes.every((x) => x.graph && (x.group ?? x) === (sel.strokes[0].group ?? sel.strokes[0])) ? () => openGraph(sel.strokes[0]) : undefined}
           onLink={(excerpt) => {
             if (!linkInfo) { notify($t("Questa pagina non si può collegare: apri la nota dall’elenco e riprova.")); return; }
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
@@ -2106,6 +2141,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
           onClose={() => setShapeEdit(null)} />
       )}
+      {graphEdit && graphEdit.graph && (() => {
+        const members = graphMembers(graphEdit);
+        return (
+          <GraphEditor key={graphEdit.group ?? 'g'} scale={scale} strokes={[graphEdit, ...members.filter((x) => x !== graphEdit)]}
+            onPreview={(n) => render(swapGraph(members, n, props.current.page.strokes))}
+            onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: swapGraph(graphMembers(graphEdit), n, pg.strokes) }, pg.strokes); setGraphEdit(n[0] ?? null); }}
+            onClose={() => { setGraphEdit(null); render(); }} />
+        );
+      })()}
     </div>
   );
 }
@@ -2139,10 +2183,11 @@ function reshapeLive(sh: Shape, from: [number, number], to: [number, number], sn
   const k = Math.max(0.2, Math.min(5, d1 / d0));
   let turn = Math.atan2(to[1] - cy, to[0] - cx) - Math.atan2(from[1] - cy, from[0] - cx);
   if (sh.kind === 'ellipse') {
-    // An ellipse grows around its centre; its turn is kept in rot (circles do not need to turn).
+    // 1.9.04: an ellipse grows and shrinks the same on every side of its centre, and its axes stay as they were
+    // drawn (it no longer turns with the pen): to turn it there is the handle above it.
     const v = sh.v.map(([px, py]) => [cx + (px - cx) * k, cy + (py - cy) * k] as [number, number]);
-    const round = Math.abs((sh.v[1][0] - sh.v[0][0]) - (sh.v[1][1] - sh.v[0][1])) < 1;
-    return { ...sh, v, rot: round ? sh.rot : (sh.rot ?? 0) + turn };
+    void turn;
+    return { ...sh, v };
   }
   // Snap the turn to the page's straight angles when close.
   if (snap) { const deg = (turn * 180) / Math.PI; const r = Math.round(deg / 90) * 90; if (Math.abs(deg - r) < 4) turn = (r * Math.PI) / 180; }

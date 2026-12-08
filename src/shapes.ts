@@ -8,18 +8,18 @@ import { $t } from './i18n';
 import { parseFn, plotFn } from './fnplot';
 
 export type ShapeId =
-  | 'line' | 'arrow' | 'darrow' | 'rect' | 'ellipse' | 'triangle' | 'rtriangle' | 'rhombus' | 'parallelogram'
+  | 'line' | 'curve' | 'arrow' | 'darrow' | 'rect' | 'ellipse' | 'triangle' | 'rtriangle' | 'rhombus' | 'parallelogram'
   | 'trapezoid' | 'pentagon' | 'hexagon' | 'star' | 'cube' | 'cylinder' | 'cone' | 'pyramid' | 'axes' | 'parabola' | 'wave' | 'fn';
 
 export const SHAPE_GROUPS: { name: string; ids: ShapeId[] }[] = [
-  { name: $t("Linee e frecce"), ids: ['line', 'arrow', 'darrow'] },
+  { name: $t("Linee e frecce"), ids: ['line', 'curve', 'arrow', 'darrow'] },
   { name: $t("Figure"), ids: ['rect', 'ellipse', 'triangle', 'rtriangle', 'rhombus', 'parallelogram', 'trapezoid', 'pentagon', 'hexagon', 'star'] },
   { name: $t("Solidi"), ids: ['cube', 'cylinder', 'cone', 'pyramid'] },
   { name: $t("Grafici"), ids: ['axes', 'parabola', 'wave', 'fn'] },
 ];
 
 export const shapeLabel = (id: ShapeId): string => ({
-  line: $t("Linea"), arrow: $t("Freccia"), darrow: $t("Freccia doppia"), rect: $t("Rettangolo"), ellipse: $t("Cerchio ed ellisse"),
+  line: $t("Linea"), curve: $t("Linea curva"), arrow: $t("Freccia"), darrow: $t("Freccia doppia"), rect: $t("Rettangolo"), ellipse: $t("Cerchio ed ellisse"),
   triangle: $t("Triangolo"), rtriangle: $t("Triangolo rettangolo"), rhombus: $t("Rombo"), parallelogram: $t("Parallelogramma"),
   trapezoid: $t("Trapezio"), pentagon: $t("Pentagono"), hexagon: $t("Esagono"), star: $t("Stella"), cube: $t("Cubo"),
   cylinder: $t("Cilindro"), cone: $t("Cono"), pyramid: $t("Piramide"), axes: $t("Assi cartesiani"), parabola: $t("Parabola"), wave: $t("Sinusoide"), fn: $t("Grafico di una funzione"),
@@ -27,7 +27,7 @@ export const shapeLabel = (id: ShapeId): string => ({
 
 /** Shapes drawn from corner to corner, kept as wide as tall when you are close to it (square, circle…). */
 const BOXED = new Set<ShapeId>(['rect', 'ellipse', 'triangle', 'rtriangle', 'rhombus', 'parallelogram', 'trapezoid', 'pentagon', 'hexagon', 'star', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn']);
-const LINES = new Set<ShapeId>(['line', 'arrow', 'darrow']);
+const LINES = new Set<ShapeId>(['line', 'curve', 'arrow', 'darrow']);
 /** Shapes that are regular when the box is square: snap the box to a square near it. */
 const REGULAR = new Set<ShapeId>(['rect', 'ellipse', 'rhombus', 'pentagon', 'hexagon', 'star', 'cube']);
 
@@ -81,13 +81,58 @@ function head(a: Pt, b: Pt, size: number, k = 1, fixed = false): Pt[] {
 const regular = (cx: number, cy: number, rx: number, ry: number, n: number, rot = -Math.PI / 2): Pt[] =>
   Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(rot + (i * 2 * Math.PI) / n), cy + ry * Math.sin(rot + (i * 2 * Math.PI) / n)] as Pt);
 
+/** The graphs that keep how they were made: tapping one opens its options again. */
+export type GraphId = 'axes' | 'parabola' | 'wave' | 'fn';
+export const GRAPHS = new Set<ShapeId>(['axes', 'parabola', 'wave', 'fn']);
+export interface GraphSpec {
+  id: GraphId;
+  /** Centre, width and height of the box, and its turn (radians). */
+  c: Pt; w: number; h: number; rot?: number;
+  /** Line width chosen (the ticks and axes of a function are thinner). */
+  size: number;
+  /** Parabola opening downwards. */
+  down?: boolean;
+  quad?: 1 | 2 | 4; ticks?: boolean; waves?: number; fn?: string; fnRange?: FnRange; fnAxes?: boolean; headK?: number;
+}
+
 /** The strokes for a shape dragged from a to b. */
 export function makeShape(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
-  const parts = makeParts(id, a, b, base);
+  let parts = makeParts(id, a, b, base);
+  if (GRAPHS.has(id) && parts.length) {
+    const graph: GraphSpec = {
+      id: id as GraphId, c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w: Math.abs(b[0] - a[0]), h: Math.abs(b[1] - a[1]), size: base.size,
+      ...(id === 'parabola' && b[1] < a[1] ? { down: true } : {}),
+      ...(id === 'axes' ? { quad: base.quad ?? 4, ticks: base.ticks !== false, headK: base.headK } : {}),
+      ...(id === 'wave' ? { waves: base.waves ?? 2 } : {}),
+      ...(id === 'fn' ? { fn: base.fn ?? 'sin x', fnRange: base.fnRange ?? 'pi2', fnAxes: base.fnAxes !== false } : {}),
+    };
+    parts = parts.map((x) => ({ ...x, graph }));
+  }
   if (parts.length < 2) return parts;
   // Several pieces (axes, solids, filled arrow heads): one drawing, erased and selected together.
   const group = Math.random().toString(36).slice(2, 10);
   return parts.map((x) => ({ ...x, group }));
+}
+
+/**
+ * A graph made again from its description (after its options or its box changed), with the look of the old one
+ * (colour, pen, layer…) and in the same group, so it stays one drawing.
+ */
+export function remakeGraph(g: GraphSpec, old: Stroke): Stroke[] {
+  const { pts: _p, shape: _s, group, graph: _g, fill: _f, size: _z, ...look } = old;
+  const a: Pt = [g.c[0] - g.w / 2, g.c[1] + (g.down ? g.h / 2 : -g.h / 2)], b: Pt = [g.c[0] + g.w / 2, g.c[1] + (g.down ? -g.h / 2 : g.h / 2)];
+  const base: Base = { ...look, size: g.size, quad: g.quad, ticks: g.ticks, waves: g.waves, fn: g.fn, fnRange: g.fnRange, fnAxes: g.fnAxes, headK: g.headK };
+  let parts = makeParts(g.id, a, b, base);
+  if (g.rot) {
+    const co = Math.cos(g.rot), si = Math.sin(g.rot), [cx, cy] = g.c;
+    parts = parts.map((s) => {
+      const pts = s.pts.slice();
+      for (let i = 0; i < pts.length; i += 3) { const dx = pts[i] - cx, dy = pts[i + 1] - cy; pts[i] = r2(cx + dx * co - dy * si); pts[i + 1] = r2(cy + dx * si + dy * co); }
+      return { ...s, pts, ...(s.shape ? { shape: { ...s.shape, v: s.shape.v.map(([x, y]) => [cx + (x - cx) * co - (y - cy) * si, cy + (x - cx) * si + (y - cy) * co] as Pt) } } : {}) };
+    });
+  }
+  const grp = parts.length > 1 ? group ?? Math.random().toString(36).slice(2, 10) : undefined;
+  return parts.map((s) => { const { group: _x, ...rest } = s; return { ...rest, graph: g, ...(grp ? { group: grp } : {}) }; });
 }
 function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
@@ -103,6 +148,13 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
   const path = (v: Pt[]): Stroke => st({ kind: 'path', v: [] }, along(v), { fill: undefined });
   switch (id) {
     case 'line': return [st({ kind: 'line', v: [a, b] }, along([a, b]), { fill: undefined })];
+    // A line that is already curved (an arc through its middle), with the usual bend points to shape it further.
+    case 'curve': {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = 0.28;
+      const m: Pt = [(a[0] + b[0]) / 2 + ((b[1] - a[1]) / L) * L * k, (a[1] + b[1]) / 2 - ((b[0] - a[0]) / L) * L * k];
+      const sh: Shape = { kind: 'line', v: [a, m, b] };
+      return [st(sh, shapePoints(sh), { fill: undefined })];
+    }
     // Open heads: a line with heads, adjustable like any line (ends, bend points, head size).
     case 'arrow': { if (!filled) { const sh: Shape = { kind: 'line', v: [a, b], arrow: 1, headK: hk }; return [st(sh, shapePoints(sh), { fill: undefined })]; } const hb = head(a, b, base.size, hk); return [path([a, b]), solidHead(hb)]; }
     case 'darrow': {
@@ -111,7 +163,7 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
       return [path([a, b]), solidHead(hb), solidHead(ha)];
     }
     case 'rect': return [poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], Math.abs(w - h) < 0.5 ? 'square' : 'rect', 0)];
-    case 'ellipse': { const sh: Shape = { kind: 'ellipse', v: [[x0, y0], [x1, y1]] }; return [st(sh, along(arc(cx, cy, w / 2, h / 2, 0, Math.PI * 2, 72)))]; }
+    case 'ellipse': { const sh: Shape = { kind: 'ellipse', v: [[x0, y0], [x1, y1]], ...(Math.abs(w - h) < 0.5 ? { lock: 'circle' as const } : {}) }; return [st(sh, along(arc(cx, cy, w / 2, h / 2, 0, Math.PI * 2, 72)))]; }
     case 'triangle': return [poly([[cx, y0], [x1, y1], [x0, y1]], 'iso', 0)];
     case 'rtriangle': return [poly([[x0, y0], [x1, y1], [x0, y1]], 'right', 2)];
     case 'rhombus': return [poly([[cx, y0], [x1, cy], [cx, y1], [x0, cy]])];
