@@ -351,7 +351,22 @@ const LETTERS = (() => {
 })();
 /** Writes a calculation on the page: '^' makes the next characters small and raised (until a space), '|a/b|' is a
  *  fraction with the bar. x, y: start and baseline in screen px; xh: x-height in px. */
+/**
+ * A calculation written as by someone taking notes in a lesson: small (x-height about 9–12 px), slanted, letters
+ * of uneven size that climb and drop, irregular spacing, exponents and fractions placed by eye, written fast.
+ * Same markup as the tidy writer (^2, |a/b|); WRITE=bella goes back to the tidy hand.
+ */
+let messySeed = 1;
 async function writeCalc(text, x, y, xh = 26) {
+  if (process.env.WRITE !== 'bella') {
+    const k = text.replace(/\^(-?[0-9a-z]+)/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
+    const small = Math.max(9, Math.min(12, xh * 0.42 + (messySeed % 3)));
+    for (const st of messyWrite(k, { x, y, xh: small, mess: 1.25, seed: 500 + messySeed++ })) {
+      const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
+      await line(pts); await sleep(35);
+    }
+    return;
+  }
   const F = { ...GL, ...LETTERS };
   const put = async (ch, cx, by, k) => { const g = F[ch]; if (!g) throw new Error('segno mancante ' + ch); for (const st of g.s) { const pts = []; for (let i = 0; i < st.length; i += 2) pts.push([cx + st[i] * xh * k, by + st[i + 1] * xh * k]); if (pts.length === 1) pts.push([pts[0][0] + 1, pts[0][1]]); await line(pts); await sleep(90); } return (g.w + 0.18) * xh * k; };
   let cx = x;
@@ -512,7 +527,7 @@ test('universita', 'Calcoli di livello universitario scritti a mano: derivate, i
 // salgono e scendono, spazi irregolari, esponenti e frazioni messi a occhio. x-height 7–11 px sullo schermo.
 const mov = (cx, cy, rx, ry, n = 18, from = 0.3, turn = 1.05) => Array.from({ length: n + 1 }, (_, i) => { const a = -Math.PI / 2 - from - (i / n) * Math.PI * 2 * turn; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; }).flat();
 const MG = {
-  ...GL,
+  ...GL, ...LETTERS,
   l: { w: 0.3, s: [[0.18, -1.45, 0.14, -0.7, 0.12, 0]] },
   i: { w: 0.28, s: [[0.14, -0.95, 0.13, -0.5, 0.12, 0], [0.15, -1.3, 0.16, -1.29]] },
   n: { w: 0.66, s: [[0.08, -1, 0.07, -0.5, 0.06, 0], [0.08, -0.72, 0.22, -0.95, 0.42, -1, 0.56, -0.85, 0.58, -0.4, 0.58, 0]] },
@@ -861,7 +876,7 @@ test('calendario', 'Orario ed esami nel calendario: file .ics consegnato al fogl
   await js(`localStorage.removeItem('timetable'); return 1;`);
   if (!NO_ADB && !r.condivisione) throw new Error('foglio di condivisione non aperto: ' + r.davanti);
 });
-test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimporta lo stesso file', async (r) => {
+test('backup', 'Tutte le note in un file: esporta (.zip in Documenti/Note-prova), poi reimporta lo stesso file', async (r) => {
   await js(seedJS({ text: 40, words: 80, ink: 3, pages: 2, spp: 200 }), 120000);
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800);
   const t = Date.now(); await js(`const c = document.getElementById('set-file'); c?.scrollIntoView({ block: 'center' }); return 1;`);
@@ -876,12 +891,14 @@ test('backup', 'Tutte le note in un file: esporta (.zip in Documenti), poi reimp
   r.esportaMs ??= Date.now() - t; r.memMB = memInfo();
   await back(); await sleep(800);
   const name = (r.messaggio || '').split(': ').pop();
-  if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note/Backup/').split('\n').slice(-3);
+  // The test app saves in its own folder (Documenti/Note-prova/Backup): the real app's backups are never listed or read.
+  if (!/Note-prova\/Backup|Android\/data/.test(r.messaggio || '')) throw new Error('il backup della app di prova non è in Note-prova/Backup: ' + r.messaggio);
+  if (!NO_ADB) r.fileSulTablet = adb('shell', 'ls', '-l', '/sdcard/Documents/Note-prova/Backup/').split('\n').slice(-3);
   const before = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const t = q.result.transaction('notes').objectStore('notes').count(); t.onsuccess = () => res(t.result); }; });`);
   r.noteprima = before;
   // If Back also left the settings page, go back to «I tuoi dati».
   if (!(await js(`return !!document.querySelector('#set-file input[type=file]');`))) { r.riapertoDati = true; await home(); await press('Impostazioni'); await sleep(600); await press(/^I tuoi dati/); await sleep(800); }
-  r.reimporta = await feedFile('#set-file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
+  r.reimporta = await feedFile('#set-file input[type=file]', `async () => { const ls = await Capacitor.Plugins.Filesystem.readdir({ path: 'Note-prova/Backup', directory: 'DOCUMENTS' }); const f = ls.files.filter((x) => /\\.zip$/.test(x.name)).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))[0]; if (!f) throw new Error('nessuno zip in Note-prova/Backup'); const uri = f.uri; const b = await (await fetch(Capacitor.convertFileSrc(uri))).blob(); if (!b.size) throw new Error('file vuoto ' + uri); return new File([b], f.name, { type: 'application/zip' }); }`).catch((e) => 'errore ' + e.message);
   for (let i = 0; i < 60; i++) { await sleep(1000); const m = await js(`return document.getElementById('set-file')?.innerText || '';`); if (/Importat|non valido/.test(m)) { r.importato = m.match(/(Importat|File non valido)[^\n]*/)?.[0]; break; } }
   if (!/Backup salvato/.test(r.messaggio || '') || !/Importat/.test(r.importato || '')) throw new Error('backup o reimportazione non riusciti');
 });
