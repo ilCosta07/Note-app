@@ -589,10 +589,13 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor
   const strokes = []; let gid = 0;
   const lineTilt = J(0.06); // the whole line climbs or drops a little
   const slant = 0.12 + J(0.18);
+  const drift = J(0.18);
   const ox = x;
   const put = (ch, cx, by, k) => {
     const g = MG[ch] ?? fallback(ch);
-    const sc = k * (1 + J(0.22)), sx = sc * (1 + J(0.15)), rot = J(0.14), dy = J(0.2) * xh * k;
+    // The writing grows or shrinks along the line (up to about a quarter over ten letters), and each letter varies too.
+    const grow = 1 + Math.max(-0.3, Math.min(0.3, drift * (cx - ox) / (xh * 10)));
+    const sc = k * grow * (1 + J(0.22)), sx = sc * (1 + J(0.15)), rot = J(0.14), dy = J(0.2) * xh * k;
     // A shaky, hurried hand: a slow wobble along each stroke plus a fast tremor, few points (a quick pen).
     const wa = tremor ? 0 : 0.03 + Math.abs(J(0.035)), wf = 1.5 + r() * 3, wp = r() * 6.28;
     const id = gid++;
