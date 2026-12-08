@@ -33,7 +33,7 @@ export default function TranscribeSettings() {
       <p className="muted small">{mic === 'normal' ? $t("Il microfono come lo regola il dispositivo: adatto a chi parla vicino al tablet o al telefono.") : mic === 'room' ? $t("Alza la voce di chi parla lontano (il professore alla cattedra, anche senza microfono) fino a un volume normale; nelle pause non alza il rumore.") : $t("Come Aula, ma alza ancora di più: per aule grandi o quando sei in fondo. Il rumore di fondo si sente un po’ di più.")}</p>
       <p className="muted small">{$t("Mentre registri, le barrette accanto al tempo mostrano quanto sente il microfono: con la voce del professore se ne accendono almeno due.")}</p>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Voce più chiara mentre registri")}</span><small>{$t("Taglia i rumori bassi (banchi, aria condizionata) e il fruscio, e rende le consonanti più nette. Per le registrazioni già fatte c’è “Voce più chiara” nel lettore")}</small></span>
+        <span className="opt-l"><span>{$t("Voce più chiara mentre registri")}</span><small>{$t("Abbassa il rumore di fondo (banchi, aria condizionata, fruscio) e rende le consonanti più nette: con la voce alzata il rumore non sale insieme a lei. Per le registrazioni già fatte c’è “Voce più chiara” nel lettore")}</small></span>
         <input type="checkbox" className="switch" checked={vf} onChange={(e) => { setVf(e.target.checked); setVoiceFilter(e.target.checked); }} />
       </label>
     </Card>
