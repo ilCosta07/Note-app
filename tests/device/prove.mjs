@@ -360,10 +360,11 @@ let messySeed = 1;
 async function writeCalc(text, x, y, xh = 26) {
   if (process.env.WRITE !== 'bella') {
     const k = text.replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '^{$1}').replace(/\^(-?[0-9]+|[a-z])/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
-    const small = Math.max(9, Math.min(12, xh * 0.42 + (messySeed % 3)));
-    for (const st of messyWrite(k, { x, y, xh: small, mess: 1.25, seed: 500 + messySeed++ })) {
+    // Small (x-height 7–10 px), very untidy (1.6: letters tilted, of different sizes, a line that climbs).
+    const small = 7 + (messySeed % 4);
+    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed++ })) {
       const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
-      await line(pts); await sleep(35);
+      await line(pts); await sleep(15);
     }
     return;
   }
