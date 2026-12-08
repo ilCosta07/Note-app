@@ -144,7 +144,7 @@ const CHAPTERS: Chapter[] = [
     hl: [$t("+ → Nota rapida"), $t("quaderno")], prova: $t("Disegna qui la copertina del tuo primo quaderno."),
     where: $t("Dove: pulsante + nella schermata iniziale · Si regola: il foglio della Nota rapida in Impostazioni → Scrivere a mano") },
   { part: 0, shot: 'portapenne', title: $t("Penne e portapenne"),
-    text: $t("Il portapenne tiene le tue penne a portata di mano. Tocca una penna per prenderla, toccala di nuovo per cambiarne tipo, colore e spessore. Trascinalo dalla maniglia dove ti è più comodo. Con il primo pulsante della barra scegli se scrive solo la penna o anche il dito."),
+    text: $t("Il portapenne tiene le tue penne a portata di mano. Tocca una penna per prenderla, toccala di nuovo per cambiarne tipo, colore e spessore. Trascinalo dalla maniglia dove ti è più comodo. In Altro (⋯) → Penna/dito scegli se scrive solo la penna o anche il dito."),
     hl: [$t("portapenne"), $t("toccala di nuovo"), $t("solo la penna")], prova: $t("Scrivi la stessa parola con la sfera, la stilografica e la matita."),
     ready: (x, y, w, h) => ({ strokes: [0.42, 0.64, 0.86].map((k) => stroke([[x + 24, y + h * k], [x + w - 24, y + h * k]], '#c9d0cd', 1.2, 'pencil', false)) }),
     where: $t("Dove: ogni pagina a mano · Si regola: lato della mano, tasto della S Pen e più portapenne in Impostazioni → Scrivere a mano") },

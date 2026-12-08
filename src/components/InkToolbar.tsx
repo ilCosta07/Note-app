@@ -23,7 +23,7 @@ import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon, PenArt, SizeDot } from './icons';
 import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
-import { TOOL_GROUPS, barCluster, toolInfo, useBar } from '../toolbar';
+import { TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
@@ -103,7 +103,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       if (i === null) return;
       setTools({ fingerDraws: i === 1 });
       try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-      void notify($t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano)."));
+      void notify($t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito."));
     }, 600);
     return () => clearTimeout(t);
   }, []);
@@ -245,18 +245,27 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
           {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
           <div className="tb-scroll">
-          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it, i, arr) => [
-            // A thin line between small groups (pen or finger · undo · view · tools · the rest): calmer than one long row.
-            i > 0 && barCluster(it.id) !== barCluster(arr[i - 1].id) ? <span key={'sep-' + it.id} className="tb-sep" aria-hidden="true" /> : null,
-            (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
-            <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
-          ) : (
-            <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
-              {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
-            </button>
-          )])}
+          {(() => {
+            // Like GoodNotes and Notability: undo / redo at the start, the tools in the middle, the zoom at the end,
+            // with room around them (no separators). Each zone keeps the order chosen in Settings.
+            const shown = items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id));
+            const btn = (it: BarItem) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
+              <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+            ) : (
+              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+                {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
+              </button>
+            );
+            const zone = (z: 'start' | 'mid' | 'end') => shown.filter((it) => barZone(it.id) === z);
+            return <>
+              <span className="tb-zone start">{zone('start').map(btn)}</span>
+              <span className="tb-gap" />
+              <span className="tb-zone mid">{zone('mid').map(btn)}</span>
+              <span className="tb-gap" />
+              <span className="tb-zone end">{zone('end').map(btn)}</span>
+            </>;
+          })()}
           </div>
-          <span className="spacer" />
           <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
           <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}>{labels ? <><span className="tb-ic"><ChevronUp size={19} /></span><span className="tb-l">{$t("Nascondi")}</span></> : <ChevronUp size={19} />}</button>
         </div>

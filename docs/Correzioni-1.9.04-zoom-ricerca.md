@@ -28,3 +28,10 @@ Da provare sul tablet: larghezza della barra con i nomi, riquadro di «Cerca» s
 - Icone in piccoli gruppi con una linea sottile (`barCluster` in `toolbar.ts`): penna/dito · annulla e ripeti · zoom · gomma, lazo, forme · il resto.
 - Dito tenuto mezzo secondo su un'icona: compare il suo nome (quel tocco non fa altro).
 - Prove: `shot1.cjs` (gruppi, niente nomi, nome col dito tenuto, − e + nel pannello, scorrimento dal pannello, Ctrl+rotella, Ctrl+0; tablet e telefono), `find`, `left`, `news`, `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermata `barra-prima-dopo.png`.
+
+## 8 dicembre, notte: barra meno oppressiva (Ia: «all'avvio uno si trova davanti una cosa così e chiude l'app»)
+Guardate GoodNotes e Notability (strumenti al centro in una sola fila, annulla/ripeti in un punto fisso, barra personalizzabile; nei forum di GoodNotes le lamentele maggiori sono su annulla/ripeti spostati e sulla barra non personalizzabile).
+- Barra di partenza: a sinistra annulla e ripeti, in mezzo gomma, lazo, forme, inserisci, registra (e Testo PDF solo nelle note con PDF), a destra 100%, Altro, Nascondi. Tre zone (`barZone` in `toolbar.ts`) con spazio tra loro, niente separatori. Penna/dito va in «Altro» (si sceglie alla prima apertura e in Impostazioni).
+- Barre mai cambiate (predefinita 1.9.02/1.9.03 e quelle delle build di prova 1.9.04) prendono la nuova; quelle personalizzate ricevono solo lo zoom. Tutto resta personalizzabile da «Modifica la barra».
+- Prima apertura di una nota: tutorial da 9 a 4 passi (Scrivi, Penna o dito, La barra, Tutto il resto).
+- Prove: `shot1.cjs` (tre zone, penna/dito fuori, niente nomi, nome col dito, pannello zoom, scorrimento, Ctrl+rotella) su tablet e telefono, `find`, `left`, `news` (tutorial corto), `ui`, `zoom`, `zoom2`, `lasso`: tutte OK. Schermate `barra-prima-dopo-2.png`, `dopo-first-1.png`.
