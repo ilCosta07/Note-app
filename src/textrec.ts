@@ -113,13 +113,13 @@ export function level(strokes: Stroke[]): Stroke[] {
 }
 
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
-export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean }> {
+export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean }> {
   // Google's reader (and the test reader): integral signs, fractions written as on paper, the raised dot for "times",
   // small raised exponents and primes are found by their shape first, and each piece is read on its own (the reader
   // sees them as separate lines or as a decimal point). Several lines (f(x) = … and under it f′(x) =) are read one by one.
   if (hwMock || getHwEngine() === 'mlkit') {
     const out: string[] = [];
-    let equals = false, any = false;
+    let equals = false, any = false, bad = false;
     for (const row of mathRows(level(strokes))) {
       const lay = mathLayout(row);
       let t = '', eq = false;
@@ -144,10 +144,12 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         const i = Math.max(0, norm.findIndex((x) => validMath(x)));
         t = norm[i] ?? '';
         eq = !!joined[i] && /=\s*\??\s*$/.test(joined[i]);
+        // (f′(x) =, y′ =, F(x) = alone are fine: what f is was written on the line above.)
+        if (t && !validMath(t) && !/^[a-zA-Z]\s*['’′]+\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(t.trim())) bad = true;
       }
       if (t) { out.push(t); equals = eq; any = true; }
     }
-    if (any) return { text: joinRows(out), equals };
+    if (any) return { text: joinRows(out), equals, valid: !bad };
   }
   const ls = await recognizeLines(strokes, lang);
   let equals = false;
@@ -157,8 +159,8 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     if (cands[i] && /=\s*\??\s*$/.test(cands[i])) equals = true;
     return norm[i] ?? '';
   };
-  const text = ls.map(pick).filter(Boolean).join('; ');
-  return { text, equals };
+  const picked = ls.map(pick).filter(Boolean);
+  return { text: picked.join('; '), equals, valid: picked.length > 0 && picked.every(validMath) };
 }
 
 /** The pieces of a calculation read and put together as text (before mathText). */
@@ -686,7 +688,7 @@ export function validMath(t: string): boolean {
   for (const ch of t) { if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth < 0) return false; } }
   if (depth !== 0) return false;
   if (/[+*/^.]\s*[+*/^=.)]|[=(]\s*[+*/^)]|^\s*[*/^=]|[+\-*/^=(]\s*$/.test(t)) return false;
-  if (/[^0-9a-z+\-*/^=<>().,;\s!|\[\]'∫_{}→]/i.test(t)) return false;
+  if (/[^0-9a-z+\-*/^=<>().,;\s!|\[\]'∫_{}→∞θ]/i.test(t)) return false;
   // Integrals, derivatives (f′, d/dx), primitives, Taylor and MacLaurin: understood as a whole.
   if (mathIntent(t)) return true;
   // Few different letters (x, y, f…): f(x) = x³ + 2x is maths, a word is not.

@@ -865,13 +865,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        let { text, equals } = await recognizeMathInfo(strokes);
+        let { text, equals, valid } = await recognizeMathInfo(strokes);
         // f′(x) =, y′ =, F(x) = alone: what f (or y) is was written on the line above. That line is read too.
         if (/^[a-zA-Z]\s*(?:['’′]+|[1l/,]{1,2})\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(text.trim())) {
           const above = lineAbove(strokes, box);
-          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) text = t2.text; }
+          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; } }
         }
-        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals }));
+        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid }));
+        // A reading that is not a calculation (stray letters, signs in a row): nothing is written, not a wrong result.
+        if (!valid) return;
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.

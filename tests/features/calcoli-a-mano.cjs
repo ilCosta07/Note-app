@@ -105,7 +105,8 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     window.__solve = async (raw, seed) => {
       window.__mockSeed(seed); window.__reads = [];
       const strokes = raw.map((s) => ({ tool: 'pen', color: '#000', size: 1.2, pressure: false, pts: s.pts, ch: s.ch, g: s.g, bar: s.bar }));
-      const { text, equals } = await tr.recognizeMathInfo(strokes);
+      const { text, equals, valid } = await tr.recognizeMathInfo(strokes);
+      if (!valid) return { text, equals, out: null, how: 'lettura non valida letture ' + JSON.stringify(window.__reads) };
       const input = text.replace(/=\s*$/, '');
       let out = null, how = '';
       const ex = ec.exactCalc(input);

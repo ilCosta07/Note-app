@@ -597,7 +597,8 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor
     const grow = 1 + Math.max(-0.3, Math.min(0.3, drift * (cx - ox) / (xh * 10)));
     const sc = k * grow * (1 + J(0.22)), sx = sc * (1 + J(0.15)), rot = J(0.14), dy = J(0.2) * xh * k;
     // A shaky, hurried hand: a slow wobble along each stroke plus a fast tremor, few points (a quick pen).
-    const wa = tremor ? 0 : 0.03 + Math.abs(J(0.035)), wf = 1.5 + r() * 3, wp = r() * 6.28;
+    // A slow wobble along the line (about one turn every 1–2 x-heights), a little stronger and quicker for a shaky hand.
+    const wa = (0.02 + Math.abs(J(0.02))) * (1 + tremor), wf = (3.2 + r() * 2) * (1 + tremor), wp = r() * 6.28;
     const id = gid++;
     for (const st0 of g.s) {
       const pts = [];
@@ -612,19 +613,21 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor
         q.push([b[0] + ((dx * Math.cos(turn) - dy2 * Math.sin(turn)) / L) * tail, b[1] + ((dx * Math.sin(turn) + dy2 * Math.cos(turn)) / L) * tail]);
         st = q.flat();
       }
-      let wx = 0, wy = 0; const ph = r() * 6.3, fr = 0.7 + r() * 0.6;
-      // Densify: points every ~0.08 x-heights (fewer when fast), with a small tremor and over/undershoot at the ends.
+      // A real hand shakes slowly and smoothly: the noise drifts from one point to the next (not a saw tooth).
+      let nx = 0, ny = 0, arc = 0;
+      // Densify: points every ~0.13 x-heights, with a small smooth tremor.
       for (let i = 0; i + 2 < st.length || i === 0; i += 2) {
         const ax = st[i], ay = st[i + 1], bx = st[i + 2] ?? ax, by2 = st[i + 3] ?? ay;
         const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / 0.13));
         for (let u = 0; u < n; u++) {
           const t = u / n; let px = ax + (bx - ax) * t, py = ay + (by2 - ay) * t;
-          const ph = ((i + 2 * t) / Math.max(2, st.length)) * wf * 6.28 + wp; px += J(0.025) + wa * Math.sin(ph); py += J(0.025) + wa * Math.cos(ph * 1.3);
+          const ph = (arc + Math.hypot(bx - ax, by2 - ay) * t) * wf + wp; nx = nx * 0.8 + J(0.01); ny = ny * 0.8 + J(0.01); px += nx + wa * Math.sin(ph); py += ny + wa * Math.cos(ph * 1.3);
           px -= py * slant;
           const qx = px * Math.cos(rot) - py * Math.sin(rot), qy = px * Math.sin(rot) + py * Math.cos(rot);
           const X = cx + qx * xh * sx, Y = by + dy + qy * xh * sc + (cx - ox) * lineTilt;
           pts.push(Math.round(X * 100) / 100, Math.round(Y * 100) / 100, 0.5);
         }
+        arc += Math.hypot(bx - ax, by2 - ay);
         if (st.length <= 2) break;
       }
       const lx = st[st.length - 2], ly = st[st.length - 1];

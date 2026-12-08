@@ -107,7 +107,11 @@ export function mathIntent(raw: string): Intent | null {
   let m = t.replace(/^\(\s*(d\s*\^?\s*[23²³]?)\s*\/\s*\(?\s*(d\s*[a-z]\s*(?:\^?\s*[23²³])?)\s*\)?\s*\)/i, '$1/$2 ').match(/^d\s*(?:\^?\s*([23²³]))?\s*\/\s*d\s*([a-z])\s*(?:\^?\s*[23²³])?\s*(.+)$/i);
   if (m) {
     const order = m[1] ? ({ '2': 2, '²': 2, '3': 3, '³': 3 } as Record<string, number>)[m[1]] : 1;
-    return { op: 'diff', input: clean(m[3]), var: m[2].toLowerCase(), order };
+    // d/dr x³, d/dy sin(x): the x of dx misread. The variable of the function, when it has only one.
+    let v = m[2].toLowerCase();
+    const vars = new Set(m[3].replace(/\b(?:sin|cos|tan|cot|ln|log|exp|sqrt|pi|arcsin|arccos|arctan)\b/g, '').replace(/\be\b/g, '').match(/[a-z]/gi)?.map((c) => c.toLowerCase()) ?? []);
+    if (!vars.has(v)) { if (vars.size === 1) v = [...vars][0]; else return null; }
+    return { op: 'diff', input: clean(m[3]), var: v, order };
   }
   // (x³ − x)′ or (…)'': the derivative of what is in brackets.
   m = new RegExp(`^(\\(.+\\))\\s*([${PRIME}]+)$`).exec(t);
