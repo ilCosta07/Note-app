@@ -89,7 +89,9 @@ async function round(worker) {
   const tratti = await js(SEED);
   await send('Page.reload'); await sleep(4000);
   await js(`const c = [...document.querySelectorAll('article.card')].find((e) => /Prova pagine piene/.test(e.textContent)); c?.click(); return !!c;`);
-  await sleep(5000);
+  // A note just created is read by the handwriting recognition 3 s after it opens, then saved (a one-off: pages
+  // already read are skipped): the measures start after that, so they show scrolling and zooming, not that.
+  await sleep(15000);
   const { w, h } = await js(`return { w: innerWidth, h: innerHeight };`);
   const cx = w / 2, cy = h / 2;
   const r = { disegnatore: worker ? 'in sottofondo' : 'sul filo principale', trattiPerPagina: tratti, attivo: await js(`return typeof globalThis.__inkPending === 'function' && localStorage.getItem('inkWorker') !== '0';`) };
