@@ -339,7 +339,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const near = (s: Stroke, o: Stroke) => { const t = ref * 0.15; return B(s)[0] <= B(o)[2] + t && B(o)[0] <= B(s)[2] + t && B(s)[1] <= B(o)[3] + t && B(o)[1] <= B(s)[3] + t; };
     for (const s of ink) {
       if (s === bar || used.has(s) || ups.includes(s) || dotBeside(s) || H(s) > ref * 0.5 || CX(s) < b[0] - ref * 0.3 || CX(s) > b[2] + ref * 0.3) continue;
-      if (isFlat(s) && pastEnd(s) && (CX(s) > b[2] || CX(s) < b[0])) continue; // a bar of the "=" after it, even touching the digits
+      if (W(s) >= H(s) * 1.6 && pastEnd(s) && (CX(s) > b[2] || CX(s) < b[0])) continue; // a bar of the "=" after it, even touching the digits
       const glued = [...num, ...den].some((o) => o !== s && meets(s, o));
       if (!glued && (ups.some((o) => meets(s, o)) || (isFlat(s) && pastEnd(s) && W(s) > ref * 0.5 && Math.abs(CY(s) - cy) < ref * 0.7))) continue; // the crossbar of a "+", a bar of "="
       const inN = num.includes(s), inD = den.includes(s);
@@ -499,7 +499,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     const P = rawPts(o), bb = B(o), w = Math.max(1, W(o)), ym = (bb[1] + bb[3]) / 2;
     const mid = P.reduce((m, q) => (Math.abs(q[1] - ym) < Math.abs(m[1] - ym) ? q : m));
     const r = (q: number[]) => (q[0] - bb[0]) / w;
-    return r(mid) < 0.3 && r(P[0]) > 0.55 && r(P[P.length - 1]) > 0.55;
+    return r(mid) < 0.4 && Math.max(r(P[0]), r(P[P.length - 1])) > 0.55 && Math.min(r(P[0]), r(P[P.length - 1])) > 0.2;
   };
   /** The letter or digit a stroke follows: the nearest tall stroke ending just before it. */
   const baseOf = (s: Stroke) => {
