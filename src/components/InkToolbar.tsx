@@ -1156,7 +1156,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
-      {/* 1.9.04: the microphone left the bar (calmer); the two things added most often are first here. */}
+      {/* 1.9.04: the two things added most often, first. */}
       <div className="row ins-quick">
         <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
