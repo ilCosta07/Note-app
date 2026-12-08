@@ -45,8 +45,8 @@ const get = (k: string, d: string) => { try { return localStorage.getItem(k) ?? 
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getModel = () => get('whisperModel', engine === 'desktop' ? 'turbo' : 'small');
 export const setModel = (id: string) => set('whisperModel', id);
-export const getLang = () => get('whisperLang', 'it');
-export const setLang = (l: string) => set('whisperLang', l);
+// The app is in Italian only (1.9.04): recordings are transcribed as Italian (the choice is in the branch archivio/lingue).
+export const getLang = () => 'it';
 /** Transcribe as soon as a recording ends (when the model is on the device). */
 export const getAuto = () => get('whisperAuto', '1') === '1';
 export const setAuto = (on: boolean) => set('whisperAuto', on ? '1' : '0');

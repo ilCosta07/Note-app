@@ -19,6 +19,8 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   p.on('pageerror', (e) => errs.push(e.message));
   const reqs = []; p.on('request', (r) => reqs.push(r.url())); globalThis.__reqs = reqs;
   await p.addInitScript(() => { for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'en' })) if (!sessionStorage.getItem('y')) localStorage.setItem(k, v); sessionStorage.setItem('y', '1'); });
+  // A fake PC transcription engine, so the Trascrizione page is shown.
+  await p.addInitScript(() => { window.desktop = { whisper: { models: async () => ({ available: true, models: [], cores: 4 }), download: async () => {}, remove: async () => {}, transcribe: async () => {}, cancel: async () => {}, onEvent: () => () => {} } }; });
   await p.goto('http://localhost:4299/'); await p.waitForTimeout(2500);
   ok(await p.evaluate(() => document.documentElement.lang) === 'it', 'html lang = it anche con lingua inglese scelta prima');
   ok(await p.evaluate(() => localStorage.getItem('lang')) === null, 'la vecchia scelta della lingua è dimenticata');
@@ -37,7 +39,18 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   ok(/Tema/.test(t), 'impostazioni Aspetto aperte');
   ok(!/Lingua dell’app/.test(t) && !(await p.locator('#lingua').count()), 'nessuna scheda "Lingua dell’app"');
   await p.screenshot({ path: '/tmp/lt/aspetto.png' });
-  // La ricerca nelle impostazioni non trova "lingua dell'app".
+  // Nessuna altra scelta di lingua nelle impostazioni (voce che legge, trascrizione).
+  await p.getByRole('button', { name: 'Indietro' }).first().click(); await p.waitForTimeout(600);
+  await p.getByText('Funzioni', { exact: true }).first().click(); await p.waitForTimeout(900);
+  let tx = await p.locator('body').innerText();
+  ok(/Leggi ad alta voce/.test(tx), 'Funzioni aperte');
+  ok(!/Lingua della voce/.test(tx), 'Funzioni: nessuna scelta della lingua della voce');
+  // The Trascrizione row appears only where a transcription engine exists (Android, PC): open the page directly.
+  await p.evaluate(() => dispatchEvent(new CustomEvent('open-settings', { detail: 'trascrizione' }))); await p.waitForTimeout(900);
+  tx = await p.locator('body').innerText();
+  ok(/Parole che si sentono spesso/.test(tx), 'Trascrizione aperta');
+  ok(!/Lingua parlata|Riconosci da sola/.test(tx), 'Trascrizione: nessuna scelta della lingua parlata');
+  await p.screenshot({ path: '/tmp/lt/trascrizione.png' });
   ok(errs.length === 0, 'nessun errore: ' + errs.join(' | '));
   await b.close();
 })();

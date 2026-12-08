@@ -58,12 +58,6 @@ export function NotifyCard() {
   );
 }
 
-const LANGS: { id: string; label: string }[] = [
-  { id: 'auto', label: $t("Automatica (italiano)") },
-  { id: 'it-IT', label: 'Italiano' }, { id: 'en-GB', label: 'English (UK)' }, { id: 'en-US', label: 'English (US)' },
-  { id: 'fr-FR', label: 'Français' }, { id: 'de-DE', label: 'Deutsch' }, { id: 'es-ES', label: 'Español' }, { id: 'pt-PT', label: 'Português' },
-];
-
 export function SpeakCard() {
   const [p, setP] = useState<SpeakPrefs>(getSpeakPrefs);
   const put = (x: Partial<SpeakPrefs>) => { setSpeakPrefs(x); setP(getSpeakPrefs()); };
@@ -76,13 +70,8 @@ export function SpeakCard() {
         <Opt label={$t("Velocità")}>
           <Seg value={p.rate} options={[0.75, 1, 1.25, 1.5].map((r) => ({ id: r, label: `${String(r).replace('.', ',')}×` }))} onChange={(rate) => put({ rate })} />
         </Opt>
-        <Opt label={$t("Lingua della voce")} hint={$t("Se manca, si installa dalle impostazioni di sintesi vocale del sistema")}>
-          <select className="select" value={p.lang} onChange={(e) => put({ lang: e.target.value })}>
-            {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-          </select>
-        </Opt>
         <div className="opt"><span className="opt-l"><span>{$t("Prova la voce")}</span></span>
-          <button className="ghost" onClick={() => void sayNow($t("Questa è la voce che legge le tue note."), p.lang === 'auto' ? undefined : p.lang)}>{$t("Ascolta")}</button>
+          <button className="ghost" onClick={() => void sayNow($t("Questa è la voce che legge le tue note."))}>{$t("Ascolta")}</button>
         </div>
       </>}
     </Card>
