@@ -218,13 +218,8 @@ Java_it_ilcosta_note_WhisperLib_vadSegments(JNIEnv *env, jobject, jlong ptr, jfl
     auto *v = reinterpret_cast<whisper_vad_context *>(ptr);
     if (!v) return nullptr;
     jsize n = env->GetArrayLength(samples);
-    // 0.3 s of silence after the sound: whisper.cpp 1.7.6's VAD copies one sample too many when speech reaches the
-    // very end of the piece (always the case for live pieces, cut while the teacher speaks), writing past its buffer
-    // and damaging memory (found with AddressSanitizer). With silence at the end speech never reaches the end.
-    const jsize pad = vadModel ? 4800 : 0;
-    std::vector<float> pcm(n + pad, 0.0f);
+    std::vector<float> pcm(n);
     env->GetFloatArrayRegion(samples, 0, n, pcm.data());
-    n += pad;
 
     whisper_vad_params vp = whisper_vad_default_params();
     vp.threshold = threshold;
