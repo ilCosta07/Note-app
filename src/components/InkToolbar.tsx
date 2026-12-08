@@ -23,7 +23,7 @@ import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon, PenArt, SizeDot } from './icons';
 import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
-import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
+import { TOOL_GROUPS, barCluster, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
@@ -214,6 +214,16 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'reading', label: $t("Modalità lettura e concentrazione"), icon: <BookOpen size={19} />, run: () => { document.documentElement.classList.add('reading'); void import('../access').then((m) => m.tip('reading', $t("Restano solo la pagina e il portapenne. Per far tornare le barre tocca la × in alto o la pagina con tre dita."))); }, show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
+  // A finger held on an icon of the bar says its name (no names written under the icons: calmer); that tap does nothing else.
+  const holdT = useRef(0), held = useRef(false);
+  const holdName = (e: React.PointerEvent) => {
+    held.current = false;
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button.tb');
+    if (!b || e.pointerType === 'mouse') return;
+    clearTimeout(holdT.current);
+    holdT.current = window.setTimeout(() => { held.current = true; toast(b.getAttribute('aria-label') || b.title || ''); }, 500);
+  };
+  const holdEnd = () => clearTimeout(holdT.current);
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
   // Leave room for the fixed bar at the top of the note.
   useEffect(() => {
@@ -231,23 +241,20 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
-        <div className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => e.stopPropagation()}>
+        <div className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
+          onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
           {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
           <div className="tb-scroll">
-          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
+          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it, i, arr) => [
+            // A thin line between small groups (pen or finger · undo · view · tools · the rest): calmer than one long row.
+            i > 0 && barCluster(it.id) !== barCluster(arr[i - 1].id) ? <span key={'sep-' + it.id} className="tb-sep" aria-hidden="true" /> : null,
+            (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
             <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
-          ) : it.id === 'zoom' ? (
-            // The zoom in view: − and + a step at a time, the percentage opens all the zoom options.
-            <span key="zoom" className="tb-zoom" role="group" aria-label={$t("Zoom")}>
-              <button className="tb zstep" disabled={getZoomPrefs().locked} onClick={() => onZoom(zoom / 1.25)} title={$t("Riduci zoom")} aria-label={$t("Riduci zoom")}><Minus size={16} /></button>
-              <button className={`tb zoom${it.on ? ' on' : ''}`} onClick={it.run} title={it.label} aria-label={it.label}><span className="tb-ic">{it.icon}</span>{labels && <span className="tb-l">{$t("Zoom")}</span>}</button>
-              <button className="tb zstep" disabled={getZoomPrefs().locked} onClick={() => onZoom(zoom * 1.25)} title={$t("Aumenta zoom")} aria-label={$t("Aumenta zoom")}><Plus size={16} /></button>
-            </span>
           ) : (
-            <button key={it.id} className={`tb${it.on ? ' on' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
-              {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
+            <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+              {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
             </button>
-          ))}
+          )])}
           </div>
           <span className="spacer" />
           <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
@@ -561,7 +568,7 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <p className="panel-label">{$t("Come si usa")}</p>
         <ul>
           <li>{$t("Due dita sul foglio: allargale per ingrandire, avvicinale per rimpicciolire.")}</li>
-          <li>{$t("Nella barra: − e + cambiano lo zoom un passo alla volta; tocca la percentuale per questo pannello.")}</li>
+          <li>{$t("Nella barra la percentuale apre questo pannello; qui − e + cambiano lo zoom un passo alla volta.")}</li>
           <li>{$t("Ctrl e rotella del mouse (o Ctrl + e Ctrl −) sul PC.")}</li>
           <li>{$t("Zoom dal {0}% al {1}%.", [MIN_PCT, MAX_PCT])}</li>
         </ul>

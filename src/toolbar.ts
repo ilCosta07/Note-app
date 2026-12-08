@@ -58,8 +58,9 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 /** A short bar to start with; everything else is one tap away in "Altro". */
 // 1.9.02: eight tools to start with (plus "Seleziona testo", which shows only in notes with a PDF); al volo, zoom, pages,
 // calculator, link and the tool search wait in "Altro", already divided in groups.
-// 1.9.04: the zoom (with − and +) and free scrolling are back in view: in "Altro" nobody found them.
-export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'freescroll', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
+// 1.9.04: the zoom percentage is back in view (in "Altro" nobody found it); free scrolling is in its panel.
+// Few icons, in small groups: the bar must look calm.
+export const DEFAULT_BAR = ['finger', 'undo', 'redo', 'zoom', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
 /** The bars that were the default before 1.9.02: a saved bar equal to one of these was never customised. */
 const OLD_DEFAULTS = [
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'insert', 'record', 'calc', 'textsel', 'search'],
@@ -69,9 +70,13 @@ const OLD_DEFAULTS = [
 interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean }
 function load(): BarPrefs {
   let items = DEFAULT_BAR, pos: BarPos = 'top';
-  // Names under the icons: on by default where there is room (tablet, PC), off on a phone.
-  let labels = typeof innerWidth === 'number' ? innerWidth >= 700 : true;
-  try { const l = localStorage.getItem('toolbarLabels'); if (l) labels = l === '1'; } catch { /* ignore */ }
+  // Names under the icons: off unless chosen in Settings (with them the bar looked crowded).
+  let labels = false;
+  try {
+    // Test builds of 1.9.04 turned the names on by themselves: back off once, then the choice in Settings counts.
+    if (!localStorage.getItem('barCalm')) { localStorage.removeItem('toolbarLabels'); localStorage.setItem('barCalm', '1'); }
+    const l = localStorage.getItem('toolbarLabels'); if (l) labels = l === '1';
+  } catch { /* ignore */ }
   try {
     const b = JSON.parse(localStorage.getItem('toolbarItems') || 'null');
     if (Array.isArray(b)) {
@@ -104,9 +109,9 @@ function load(): BarPrefs {
         }
         localStorage.setItem('bar1902', '1');
       }
-      // 1.9.04: zoom and free scrolling join every saved bar, after Annulla / Ripeti (they can be taken off).
+      // 1.9.04: the zoom joins every saved bar, after Annulla / Ripeti (it can be taken off).
       if (!localStorage.getItem('bar1904')) {
-        const add = ['zoom', 'freescroll'].filter((x) => !items.includes(x));
+        const add = ['zoom'].filter((x) => !items.includes(x));
         const i = items.indexOf('redo') >= 0 ? items.indexOf('redo') + 1 : items.indexOf('undo') >= 0 ? items.indexOf('undo') + 1 : Math.min(1, items.length);
         items = [...items.slice(0, i), ...add, ...items.slice(i)];
         localStorage.setItem('bar1904', '1');
@@ -134,3 +139,6 @@ export function useBar() {
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);
   return prefs;
 }
+
+/** Small groups in the bar, with a thin line between them (pen or finger · undo · view · tools · the rest). */
+export const barCluster = (id: string) => (id === 'finger' ? 0 : id === 'undo' || id === 'redo' ? 1 : id === 'zoom' || id === 'freescroll' || id === 'search' ? 2 : ['eraser', 'lasso', 'shapes', 'pick'].includes(id) ? 3 : 4);
