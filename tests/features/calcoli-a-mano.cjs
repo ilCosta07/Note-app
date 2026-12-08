@@ -28,6 +28,9 @@ const CASI = [
   { r: ['f(x)=x^{3}+2x', "f'(x)="], want: '3x²+2' }, { r: ["(x^{3}-x)'="], want: '3x²−1' },
   { r: ['y=x^{2}+5x', "y'="], want: '2x+5' }, { r: ['f(x)=x^{4}', "f''(x)="], want: '12x²' },
   { r: ['[[d//dx]]x^{3}='], want: '3x²' },
+  // f′(x) seguito dalla funzione, su una riga sola
+  { r: ["f'(x) x^{3}+2x"], want: '3x²+2' }, { r: ["f'(x)=x^{2}sin(x)"], want: 'x²cos(x)+2xsin(x)', alt: ['2xsin(x)+x²cos(x)', 'x(xcos(x)+2sin(x))'] },
+  { r: ["f''(x) x^{4}"], want: '12x²' }, { r: ["y'=x^{2}+5x"], want: '2x+5' },
   // Taylor e MacLaurin
   { r: ['MacLaurin e^{x}'], want: '1+x+x²/2+x³/6+x⁴/24+o(x⁴)' },
   { r: ['Taylor sin(x)'], want: 'x−x³/6+o(x⁴)', alt: ['x−x³/6+o(x⁴)'] },

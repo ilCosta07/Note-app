@@ -78,6 +78,26 @@ export function mathIntent(raw: string): Intent | null {
     }
     return mathIntent(last);
   }
+  // The derivative written as f′(x) followed by the function, on one line: "f'(x) x³+2x", "f'(x) = x² sin(x)",
+  // "y' = x² + 5x", "f''(x) x⁴"; f'(2) x³: the derivative at 2.
+  {
+    // The prime read as 1, l, / or a comma before the bracket, or slipped inside it ("f('x)").
+    const t1 = t.replace(/^([a-zA-Z])\s*(['’′])\s*[1l/,](?=\s*\()/, '$1$2$2').replace(/^([a-zA-Z])\s*\(\s*(['’′]+)\s*/, '$1$2(').replace(/^([a-zA-Z])\s*[1l/,](?=\s*\(\s*[a-z]\s*\))/, "$1'")
+      // A small raised tick taken for an exponent: "f^1(x)", "f^,(x)", "f^(11)(x)" (f″).
+      .replace(/^([a-zA-Z])\s*\^\s*\(?\s*([1l/,'’′]{1,2})\s*\)?(?=\s*\(\s*[\w.]+\s*\))/, (_m, f: string, p: string) => f + "'".repeat(p.length));
+    const fp = new RegExp(`^([a-zA-Z])\\s*([${PRIME}]+)\\s*(?:\\(\\s*([^()]*?)\\s*\\))?\\s*(?:=\\s*)?(.+)$`).exec(t1);
+    if (fp && /[a-z]/i.test(fp[4]) && !/=/.test(fp[4]) && !/^\(\s*[\w.]*\s*\)$/.test(fp[4].trim())) {
+      const inner = fp[3] ?? '';
+      const v = /^[a-z]$/i.test(inner) ? inner.toLowerCase() : null;
+      // Written in a hurry: "x3" is x³ (an exponent the reader put on the line), "si n(" is sin(.
+      let body = fp[4].trim()
+        .replace(/(?<![a-z])(s\s*i\s*n|c\s*o\s*s|t\s*a\s*n|l\s*n|l\s*o\s*g|e\s*x\s*p)\s*(?=\()/g, (m) => m.replace(/\s+/g, ''));
+      const x = v ?? varOf(body);
+      body = body.replace(new RegExp(`(?<![a-z])${x}\\s*([2-9])(?![\\d.,])`, 'g'), `${x}^$1`);
+      const order = Math.min(3, [...fp[2]].length);
+      return { op: 'diff', input: clean(body), var: x, order, ...(inner && !v ? { point: inner } : {}) };
+    }
+  }
   // Derivative: d/dx f, d²/dx² f, (d/dx) f
   let m = t.replace(/^\(\s*(d\s*\^?\s*[23²³]?)\s*\/\s*\(?\s*(d\s*[a-z]\s*(?:\^?\s*[23²³])?)\s*\)?\s*\)/i, '$1/$2 ').match(/^d\s*(?:\^?\s*([23²³]))?\s*\/\s*d\s*([a-z])\s*(?:\^?\s*[23²³])?\s*(.+)$/i);
   if (m) {
