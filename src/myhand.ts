@@ -116,8 +116,10 @@ export function classify(strokes: number[][], only?: (ch: string) => boolean): {
 const flat = (s: Stroke) => { const o: number[] = []; for (let i = 0; i < s.pts.length; i += 3) o.push(s.pts[i], s.pts[i + 1]); return o; };
 const boxOf = (ss: Stroke[]) => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const s of ss) for (let i = 0; i < s.pts.length; i += 3) { x0 = Math.min(x0, s.pts[i]); x1 = Math.max(x1, s.pts[i]); y0 = Math.min(y0, s.pts[i + 1]); y1 = Math.max(y1, s.pts[i + 1]); } return [x0, y0, x1, y1]; };
 
-/** The strokes of a piece of a calculation in signs, left to right: strokes over the same place are one sign (=, +, 4, x). */
-export function signs(strokes: Stroke[]): Stroke[][] {
+/** The strokes of a piece of a calculation in signs, left to right: strokes over the same place are one sign (=, +, 4, x).
+ *  Inside a sign the strokes keep the order they were written in (the samples are compared in that order). */
+export function signs(strokes: Stroke[], rank?: (s: Stroke) => number | undefined): Stroke[][] {
+  const order = new Map(strokes.map((s, i) => [s, rank?.(s) ?? i]));
   const items = strokes.map((s) => ({ s: [s], b: boxOf([s]) })).sort((a, b) => a.b[0] - b.b[0]);
   let merged = true;
   while (merged) {
@@ -131,31 +133,50 @@ export function signs(strokes: Stroke[]): Stroke[][] {
       }
     }
   }
-  return items.sort((a, b) => a.b[0] - b.b[0]).map((x) => x.s);
+  return items.sort((a, b) => a.b[0] - b.b[0]).map((x) => x.s.sort((p, q) => order.get(p)! - order.get(q)!));
 }
 
+/** Signs that mean the same in a calculation (a bracket is a bracket, × and x are told apart later). */
+const same = (c: string) => ({ '[': '(', '{': '(', ']': ')', '}': ')' }[c] ?? c);
+
 /**
- * The piece read with the person's own samples, or null when a sign is not clearly one of them (then Google's reader
- * decides). A sign is sure when it is near one of its samples and clearly nearer than to any other sign.
+ * The signs of a piece as the person's own samples see them: for each, the sign nearest to its samples and the ones
+ * almost as near (a 1 and a 7 written alike). Null when a sign is like none of the samples (then Google's reader decides).
  */
-export function readMine(strokes: Stroke[]): string | null {
+export function mineSigns(strokes: Stroke[], rank?: (s: Stroke) => number | undefined): string[][] | null {
   if (!myHandOn() || !strokes.length) return null;
-  const have = prepared();
-  if (have.length < 10) return null;
-  const parts = signs(strokes);
+  if (prepared().length < 10) return null;
+  const parts = signs(strokes, rank);
   const hs = parts.map((p) => { const b = boxOf(p); return b[3] - b[1]; }).sort((a, b) => a - b);
   const mh = hs[hs.length >> 1] || 1;
-  let out = '';
+  const out: string[][] = [];
   for (const p of parts) {
     const b = boxOf(p), w = b[2] - b[0], h = b[3] - b[1];
     // A dot (decimal point, product): too small for its shape to say anything.
-    if (Math.max(w, h) < mh * 0.25) { out += '.'; continue; }
+    if (Math.max(w, h) < mh * 0.25) { out.push(['.', ',']); continue; }
+    // Small and low on the line: a comma or a point (Google's reader says which).
+    const rowBot = Math.max(...parts.map((q) => boxOf(q)[3]).sort((a, z) => a - z).slice(0, Math.max(1, parts.length >> 1)));
+    if (Math.max(w, h) < mh * 0.55 && b[1] > rowBot - mh * 0.45) { out.push([',', '.']); continue; }
     // (∫, primes and dots are found by their size and place, before this.)
     const r = classify(p.map(flat), (ch) => ch !== '∫' && ch !== "'");
-    if (!r.length) return null;
-    const [a, b2] = r;
-    if (a.d > 0.16 || (b2 && b2.d - a.d < 0.012)) return null;
-    out += a.ch;
+    if (!r.length || r[0].d > 0.16) return null;
+    const near = r.filter((x) => x.d <= r[0].d * 1.3 + 0.01).map((x) => same(x.ch));
+    out.push([...new Set(near)]);
   }
   return out;
+}
+
+/**
+ * The piece read with the person's own samples. Where a sign is not clearly one sign, the reading of Google's reader
+ * (cands) decides when it agrees with the samples everywhere; otherwise nothing (Google's reading stays).
+ */
+export function readMine(strokes: Stroke[], cands: string[] = [], rank?: (s: Stroke) => number | undefined): string | null {
+  const ss = mineSigns(strokes, rank);
+  if (!ss) return null;
+  for (const c of cands) {
+    const t = [...c.replace(/\s+/g, '').replace(/[xX✕✖]/g, '×')];
+    if (t.length === ss.length && t.every((ch, i) => ss[i].map((x) => x.replace(/x/, '×')).includes(same(ch)))) return ss.map((opts, i) => (opts.includes(same(t[i])) ? same(t[i]) : opts[0])).join('');
+  }
+  // (A sign that could be two and Google's reader not agreeing: Google's reading stays.)
+  return ss.every((o) => o.length === 1) ? ss.map((o) => o[0]).join('') : null;
 }

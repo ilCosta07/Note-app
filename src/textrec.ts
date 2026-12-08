@@ -110,8 +110,14 @@ export function level(strokes: Stroke[]): Stroke[] {
   const k = slopes[slopes.length >> 1];
   if (Math.abs(k) < 0.04) return strokes;
   const x0 = Math.min(...bs.map((b) => b.cx));
-  return strokes.map((s) => { const pts = s.pts.slice(); for (let i = 0; i < pts.length; i += 3) pts[i + 1] -= k * (pts[i] - x0); return { ...s, pts }; });
+  return strokes.map((s) => { const pts = s.pts.slice(); for (let i = 0; i < pts.length; i += 3) pts[i + 1] -= k * (pts[i] - x0); const t = { ...s, pts }; unlevelled.set(t, s); return t; });
 }
+/** The stroke as it was written, before level() straightened its line (the shape of each sign as the person drew it). */
+const unlevelled = new WeakMap<Stroke, Stroke>();
+const asWritten = (ss: Stroke[]) => ss.map((s) => unlevelled.get(s) ?? s);
+/** The order the strokes were written in (rows and pieces put them in another order). */
+const drawn = new WeakMap<Stroke, number>();
+const drawnRank = (s: Stroke) => drawn.get(s);
 
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
 export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean }> {
@@ -121,6 +127,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   if (hwMock || getHwEngine() === 'mlkit') {
     const out: string[] = [];
     let equals = false, any = false, bad = false;
+    strokes.forEach((s, i) => drawn.set(s, i));
     for (const row of mathRows(level(strokes))) {
       const lay = mathLayout(row);
       let t = '', eq = false;
@@ -140,7 +147,10 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         if (t && /taylor|maclaurin|ordine|primitiv|derivat|\blim/i.test(t.replace(/\s+/g, '')) && /\^\(?[a-df-wyz]/i.test(raw)) t = '';
       }
       if (!t) {
-        const joined = await readLine(row, lang);
+        // (With «Impara la mia scrittura», the person's own reading of the row when Google's readings are no calculation.)
+        const google = await readLine(row, lang), mine = readMine(asWritten(row), google, drawnRank);
+        // (After Google's readings: a whole row may hold a fraction, a prime or ∫, which the samples read flat.)
+        const joined = [...google, ...(mine ? [mine] : [])];
         const norm = joined.map(mathText);
         const i = Math.max(0, norm.findIndex((x) => validMath(x)));
         t = norm[i] ?? '';
@@ -246,9 +256,9 @@ const wrap = (t: string) => (/^-?(?:[\d.,]+|[a-z])$/i.test(t) ? t : `(${t})`);
  *  run of writing: "primitiva di", "Taylor"), without spaces inside small pieces (exponents, bounds). */
 async function readPart(strokes: Stroke[], lang: string, words = false): Promise<string> {
   if (!strokes.length) return '';
-  // «Impara la mia scrittura»: when every sign is clearly one of the person's own samples, that is the reading.
-  if (!words) { const mine = readMine(strokes); if (mine) return mine; }
   const c = await readLine(strokes, lang);
+  // «Impara la mia scrittura»: the person's own samples read each sign (Google's reader settles a 1 written like a 7).
+  if (!words) { const mine = readMine(asWritten(strokes), c, drawnRank); if (mine) return mine; }
   // Readings without stray letters first ("+" read as "t", "5" as "b"): only digits, signs and function names.
   const signs = (x: string) => /^[\s\d+\-−–*×·:÷/^=().,√π²³|]+$/.test(x.replace(/sqrt|sin|cos|tan|log|ln|exp|pi|\be\b|x/g, ''));
   // (A lone letter x read also as "×": the letter, a times sign alone is never a piece.)
