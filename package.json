@@ -1,7 +1,7 @@
 {
   "name": "note-app",
   "private": true,
-  "version": "1.9.03",
+  "version": "1.9.04",
   "type": "module",
   "scripts": {
     "dev": "vite",
