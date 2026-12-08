@@ -1125,11 +1125,14 @@ test('portapenne', 'Portapenne: trascinato di lato preso dalle penne, verso l’
   await js(FRAMES_ON);
   const sx = c0.x + c0.w / 2, sy = c0.y + c0.h / 2;
   await touch('touchStart', [{ x: sx, y: sy, id: 1 }]);
-  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: sx - i * 12, y: sy - i * 4, id: 1 }]); await sleep(16); }
-  await touch('touchEnd', [{ x: sx - 300, y: sy - 100, id: 1 }]); await sleep(500);
+  // Sideways, towards the free side (already on the left edge from an earlier run: to the right). The pen case can
+  // stand up or lie down on the way, so what counts is that it stays under the finger.
+  const dir = c0.x + c0.w / 2 < 300 ? 1 : -1, ex = sx + dir * 300, ey = sy - 100;
+  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: sx + dir * i * 12, y: sy - i * 4, id: 1 }]); await sleep(16); }
+  await touch('touchEnd', [{ x: ex, y: ey, id: 1 }]); await sleep(500);
   r.fotogrammi = await js(FRAMES_OFF);
-  const c1 = await rectOf('.pencase'); r.diLato = c1;
-  if (Math.abs(c1.x - c0.x + 300) > 40) throw new Error('non segue il dito di lato');
+  const c1 = await rectOf('.pencase'); r.diLato = { ...c1, dito: { x: ex, y: ey } };
+  if (ex < c1.x - 40 || ex > c1.x + c1.w + 40 || ey < c1.y - 40 || ey > c1.y + c1.h + 40) throw new Error('non segue il dito di lato');
   // Up onto the bar, holding the grip.
   const g = await rectOf('.pencase .grip');
   await touch('touchStart', [{ x: g.x + g.w / 2, y: g.y + g.h / 2, id: 1 }]);
