@@ -1945,3 +1945,4 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 @media (max-width: 480px) { .ink-topbar .tb-scroll { gap: 0; } }
 .cust-split { border-top: 1px dashed var(--border); margin-top: 4px; padding-top: 6px; }
 .cust-split .cust-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.cust-split .icon.small:last-of-type { margin-right: 50px; }
