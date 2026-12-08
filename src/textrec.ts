@@ -787,6 +787,14 @@ function misread(t0: string): string {
   if (calc) {
     const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length;
     // ∫ r² dx, ∫ x² dr: x wins when it is written anywhere else (the variable is never the only odd one).
+    // ∫ x² da, d/da x³: a variable of integration or derivation found nowhere in the function, with x in it, is the x
+    // misread (a dx read as da gave «a x² + C» on the tablet).
+    if (dv && dv !== 'x' && xs > 0) {
+      const body = t.replace(/d\s*[a-z]\s*=?\s*$/, '').replace(/d\s*\/\s*d\s*[a-z]/g, '');
+      if (!new RegExp(`(?<![a-z])${dv}(?![a-z])`).test(body)) {
+        t = (integ ? t.replace(/d\s*[a-z](?=\s*=?\s*$)/, 'dx') : t).replace(/(d\s*\/\s*d)\s*[a-z](?![a-z])/, '$1x');
+      }
+    }
     if (xs > 0 || dv === 'x') {
       t = t.replace(/(?<![a-z])d\s*[ry](?=\s*=?\s*$)/, 'dx').replace(/(d\s*\/\s*d)\s*[ry]\b/, '$1x');
       // y stays when it names a function (y = …, y′ =).
