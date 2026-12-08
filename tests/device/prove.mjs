@@ -631,18 +631,25 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {})
         cx += w0 + (used ? 0.5 : 0.25) * xh * k;
         continue;
       }
+      if (it.k === 'ch' && /[+\-−=·×:<>]/.test(it.v)) { cx += (0.3 + Math.abs(J(0.1))) * xh * k; cx += put(it.v, cx, by, k) + (0.3 + Math.abs(J(0.1))) * xh * k; continue; }
       if (it.k === 'ch') { cx += put(it.v, cx, by, k); continue; }
       if (it.k === 'sup') { cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by - (0.8 + J(0.18)) * xh * k, k * (0.62 + J(0.12))); continue; }
       if (it.k === 'sub') { cx = run(it.v, cx, by + 0.35 * xh * k, k * 0.6); continue; }
       if (it.k === 'frac') {
-        const wa = width(it.a, k), wb = width(it.b, k), w = Math.max(wa, wb) * (1.05 + J(0.15));
+        // The numerator and denominator are written first, then the bar under the whole of both (as by hand: the bar
+        // is as long as what was really written, so nothing sticks out over the next sign).
+        const wa = width(it.a, k), wb = width(it.b, k), w0 = Math.max(wa, wb);
         const mid = by - (0.5 + J(0.12)) * xh * k;
-        run(it.a, cx + (w - wa) / 2 + J(0.2) * xh, mid - (0.28 + Math.abs(J(0.25))) * xh * k, k);
+        const at = strokes.length;
+        const ea = run(it.a, cx + (w0 - wa) / 2 + Math.abs(J(0.15)) * xh, mid - (0.28 + Math.abs(J(0.25))) * xh * k, k);
+        const eb = run(it.b, cx + (w0 - wb) / 2 + Math.abs(J(0.15)) * xh, mid + (1.65 + Math.abs(J(0.3))) * xh * k, k);
+        const xs = strokes.slice(at).flatMap((st) => st.pts.filter((_, i) => i % 3 === 0));
+        const x0 = Math.min(cx, ...xs), x1 = Math.max(ea, eb, ...xs);
+        const w = x1 - x0 + (0.15 + Math.abs(J(0.1))) * xh;
         const tilt = J(0.07) * w, pts = [];
-        for (let u = 0; u <= 12; u++) { const t = u / 12; pts.push(Math.round((cx - 0.1 * xh + t * (w + 0.2 * xh)) * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh) * 100) / 100, 0.5); }
-        strokes.push({ pts, ch: '/', g: gid++, bar: true });
-        run(it.b, cx + (w - wb) / 2 + J(0.2) * xh, mid + (1.65 + Math.abs(J(0.3))) * xh * k, k);
-        cx += w + (0.35 + J(0.1)) * xh;
+        for (let u = 0; u <= 12; u++) { const t = u / 12; pts.push(Math.round((x0 - 0.04 * xh + t * w) * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh) * 100) / 100, 0.5); }
+        strokes.splice(at + strokes.slice(at).filter((st) => st.pts[1] < mid).length, 0, { pts, ch: '/', g: gid++, bar: true });
+        cx = x0 - 0.04 * xh + w + (0.45 + Math.abs(J(0.12))) * xh;
         continue;
       }
     }
