@@ -6,6 +6,7 @@ import { drawAll, revealedTapes, type Layer, type Stroke, type View } from './in
 
 export type ToWorker =
   | { t: 'set'; key: string; strokes: Stroke[] }
+  | { t: 'setp'; key: string; pts: Float64Array; lens: Uint32Array; meta: string }
   | { t: 'add'; key: string; strokes: Stroke[] }
   | { t: 'drop'; key: string }
   | { t: 'render'; id: number; key: string; slot: string; w: number; h: number; m: [number, number, number, number, number, number]; auto: string; layers: Layer[]; view?: View; tapes: Stroke[]; prio: number };
@@ -54,6 +55,12 @@ function next() {
 self.onmessage = (e: MessageEvent<ToWorker>) => {
   const m = e.data;
   if (m.t === 'set') pages.set(m.key, m.strokes);
+  else if (m.t === 'setp') {
+    // Unpacked here, away from the app: each stroke's points are a view on the block (no copy).
+    const meta = JSON.parse(m.meta) as Omit<Stroke, 'pts'>[];
+    let o = 0;
+    pages.set(m.key, meta.map((s, i) => { const n = m.lens[i]; const pts = m.pts.subarray(o, o + n) as unknown as number[]; o += n; return { ...s, pts } as Stroke; }));
+  }
   else if (m.t === 'add') pages.set(m.key, (pages.get(m.key) ?? []).concat(m.strokes));
   else if (m.t === 'drop') { pages.delete(m.key); for (const [s, j] of jobs) if (j.key === m.key) { jobs.delete(s); post({ id: j.id }); } }
   else {

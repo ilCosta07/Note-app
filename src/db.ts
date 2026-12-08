@@ -192,6 +192,8 @@ function packStrokes(strokes: Stroke[]): Packed | null {
   packedOf.set(strokes, p);
   return p;
 }
+/** The packed form of a page's strokes (cached; null when they cannot be packed): also sent as is to the drawing worker. */
+export const packedStrokes = (strokes: Stroke[]) => packStrokes(strokes);
 /** The stored form of a note: pages with writing packed (the note in memory is not changed). */
 function packNote(n: Note): Note {
   if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
