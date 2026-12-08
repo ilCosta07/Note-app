@@ -585,17 +585,19 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {})
   const ox = x;
   const put = (ch, cx, by, k) => {
     const g = MG[ch] ?? fallback(ch);
-    const sc = k * (1 + J(0.2)), sx = sc * (1 + J(0.12)), rot = J(0.12), dy = J(0.13) * xh * k;
+    const sc = k * (1 + J(0.22)), sx = sc * (1 + J(0.15)), rot = J(0.14), dy = J(0.2) * xh * k;
+    // A shaky, hurried hand: a slow wobble along each stroke plus a fast tremor, few points (a quick pen).
+    const wa = 0.03 + Math.abs(J(0.035)), wf = 1.5 + r() * 3, wp = r() * 6.28;
     const id = gid++;
     for (const st of g.s) {
       const pts = [];
       // Densify: points every ~0.08 x-heights, with a small tremor and over/undershoot at the ends.
       for (let i = 0; i + 2 < st.length || i === 0; i += 2) {
         const ax = st[i], ay = st[i + 1], bx = st[i + 2] ?? ax, by2 = st[i + 3] ?? ay;
-        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / 0.08));
+        const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by2 - ay) / 0.13));
         for (let u = 0; u < n; u++) {
           const t = u / n; let px = ax + (bx - ax) * t, py = ay + (by2 - ay) * t;
-          px += J(0.035); py += J(0.035);
+          const ph = ((i + 2 * t) / Math.max(2, st.length)) * wf * 6.28 + wp; px += J(0.025) + wa * Math.sin(ph); py += J(0.025) + wa * Math.cos(ph * 1.3);
           px -= py * slant;
           const qx = px * Math.cos(rot) - py * Math.sin(rot), qy = px * Math.sin(rot) + py * Math.cos(rot);
           const X = cx + qx * xh * sx, Y = by + dy + qy * xh * sc + (cx - ox) * lineTilt;
@@ -631,7 +633,7 @@ function messyWrite(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1 } = {})
         cx += w0 + (used ? 0.5 : 0.25) * xh * k;
         continue;
       }
-      if (it.k === 'ch' && /[+\-−=·×:<>]/.test(it.v)) { cx += (0.3 + Math.abs(J(0.1))) * xh * k; cx += put(it.v, cx, by, k) + (0.3 + Math.abs(J(0.1))) * xh * k; continue; }
+      if (it.k === 'ch' && /[+\-−=·×:<>]/.test(it.v)) { cx += (0.3 + Math.abs(J(0.1))) * xh * k; cx += put(it.v, cx, by + (it.v === '·' ? 0 : 0.12 * xh * k), k * 1.3) + (0.3 + Math.abs(J(0.1))) * xh * k; continue; }
       if (it.k === 'ch') { cx += put(it.v, cx, by, k); continue; }
       if (it.k === 'sup') { cx = run(it.v, cx + (0.1 + J(0.08)) * xh, by - (0.8 + J(0.18)) * xh * k, k * (0.62 + J(0.12))); continue; }
       if (it.k === 'sub') { cx = run(it.v, cx, by + 0.35 * xh * k, k * 0.6); continue; }

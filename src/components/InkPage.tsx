@@ -107,6 +107,20 @@ async function addBackLink(to: LinkTarget, from: LinkTarget, label: string) {
 type Region = { x0: number; y0: number; x1: number; y1: number };
 const layersKeyOf = (l: Layer[]) => l.map((x) => `${x.id}:${x.visible ? 1 : 0}:${x.opacity}`).join(',');
 
+/**
+ * The height of the digits and letters of a written calculation (boxes without the pen's margin): the middle height
+ * of the strokes that are neither flat ("−", "=", fraction bars) nor dots, leaving out the much taller ones (∫,
+ * brackets, the stem of a root) that made the result too big, and pieces of a letter that are much smaller.
+ */
+function writingHeight(bs: number[][]): number {
+  const all = bs.map((b) => [b[2] - b[0], b[3] - b[1]]);
+  const hs = all.filter(([w, h]) => h > Math.max(1, w * 0.35)).map(([, h]) => h).sort((a, b) => a - b);
+  if (!hs.length) return Math.max(...all.map(([, h]) => h), 7);
+  const med = hs[hs.length >> 1];
+  const core = hs.filter((h) => h >= med * 0.6 && h <= med * 1.5);
+  return core.length ? core[core.length >> 1] : med;
+}
+
 export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
@@ -932,9 +946,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const bs = ex.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
     // Size from the tall strokes (digits, letters), not from all of them: "+", "=" and "-" are short and made the
     // result much smaller than the numbers it answers. The ready-made digits are 1.4 x-heights tall.
-    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
-    const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length >> 1]) * 0.68);
+    const xh = Math.max(3, writingHeight(bs) * 0.68);
     // On the line of the "=": the result's digits are centred on it (1.4 x-heights tall, so the middle is 0.7 above
     // the baseline). Small raised exponents, brackets and fractions no longer move the result up or down.
     const flat = (b: number[]) => b[2] - b[0] > Math.max(3, (b[3] - b[1]) * 3);
@@ -985,9 +997,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // (Box without the pen-width margin; the ready-made digits are 1.4 x-heights tall.)
     const bs = rc.strokes.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
     const x0 = Math.min(...bs.map((b) => b[0]));
-    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
-    const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length - 1]) / 1.4);
+    const xh = Math.max(3, writingHeight(bs) / 1.4);
     const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const { pts: _p, shape: _s, group: _g, ...penProps } = rc.strokes[0];
     const r = writeParagraphs(rc.alt, x0, base, xh, 100000, { ...penProps, pressure: false }, fontWithSigns());
