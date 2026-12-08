@@ -21,7 +21,7 @@ interface WhisperNative {
   download(o: { id: string; wifiOnly?: boolean; title?: string }): Promise<void>;
   remove(o: { id: string }): Promise<void>;
   upload(o: { name: string; data: string; append: boolean }): Promise<void>;
-  transcribe(o: { id: string; name: string; model: string; lang: string; prompt: string; live?: boolean }): Promise<{ dur: number }>;
+  transcribe(o: { id: string; name: string; model: string; lang: string; prompt: string; live?: boolean; warm?: boolean }): Promise<{ dur: number }>;
   cancel(): Promise<void>;
   addListener(ev: 'segments', f: (e: { id: string; segs: Segment[] }) => void): Promise<PluginListenerHandle>;
   addListener(ev: 'progress', f: (e: { id: string; phase: string; p: number }) => void): Promise<PluginListenerHandle>;
@@ -228,7 +228,7 @@ export async function liveModels(): Promise<{ quick: string | null; precise: str
   const precise = ready(want) ? want : ready('small') ? 'small' : null;
   return { quick, precise: precise && precise !== quick ? precise : null };
 }
-export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' = 'quick'): Promise<Segment[]> {
+export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' = 'quick', warm = false): Promise<Segment[]> {
   const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number, kind?: string) => string }).__liveMock : undefined;
   if (mock) { const ms = Math.round((wav.length - 44) / 32), out: Segment[] = []; for (let t = 0; t < ms; t += 3000) out.push({ t0: t, t1: Math.min(ms, t + 3000), text: mock(t, kind) }); return out; }
   if (!engine || (current && !held)) { liveTimes.push({ ms: 0, busy: !!current }); return []; }
@@ -244,13 +244,13 @@ export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' =
       hs.push(await Native.addListener('segments', (e) => { if (e.id === id) out.push(...e.segs); }).then((h) => () => void h.remove()));
       const name = `live.wav`;
       await Native.upload({ name, data: await b64(new Blob([wav], { type: 'audio/wav' })), append: false });
-      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords(), live: true });
+      await Native.transcribe({ id, name, model, lang: getLang(), prompt: getWords(), live: true, warm });
     } else {
       hs.push(desk!.onEvent((d) => { if (d.id === id && d.type === 'segments' && d.segs) out.push(...d.segs); }));
       await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords(), live: true });
     }
   } finally { hs.forEach((f) => f()); }
-  liveTimes.push({ ms: Math.round(performance.now() - t0), audioMs: Math.round((wav.length - 44) / 32), model, kind });
+  liveTimes.push({ ms: Math.round(performance.now() - t0), audioMs: Math.round((wav.length - 44) / 32), model, kind: warm ? 'warm-' + kind : kind });
   return clean(out);
 }
 /** How long the last live readings took (for the tablet tests: what each piece costs). */

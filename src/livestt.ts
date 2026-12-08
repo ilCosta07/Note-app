@@ -62,13 +62,13 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   state = { segs: [], tail: [], working: false, on: true };
   fresh = 0;
   tell();
-  // The models are loaded now, while the teacher is still starting (a second of silence: whisper is not even run on
-  // it), so the first words do not wait for a model to load (a few seconds on the tablet). A long transcription
+  // The models are loaded and run once now, on a second of faint noise, while the teacher is still starting, so the first words do not wait for a model to load (a few seconds on the tablet). A long transcription
   // still running (e.g. one left half-done) waits until the recording ends: the live text comes first.
   state = { ...state, working: true };
   precise.length = 0;
-  const silence = wav16k(new Float32Array(RATE));
-  const warm = holdForLive().then(() => transcribeWav(silence)).then(() => transcribeWav(silence, 'precise')).catch(() => [] as Segment[]);
+  const noise = new Float32Array(RATE); for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() - 0.5) * 0.04;
+  const w = wav16k(noise);
+  const warm = holdForLive().then(() => transcribeWav(w, 'quick', true)).then(() => transcribeWav(w, 'precise', true)).catch(() => [] as Segment[]);
   liveWork.pending = warm;
   void warm.finally(() => { if (liveWork.pending === warm) liveWork.pending = null; state = { ...state, working: false }; });
   timer = window.setInterval(() => void step(), 200);
@@ -101,7 +101,9 @@ async function step(final = false) {
     if (!settled.length && dur >= MAX_WIN * 1000) settled = got.slice(0, Math.max(1, got.length - 1));
   }
   if (settled.length) {
-    const end = Math.round(((settled[settled.length - 1].t1 - start) / 1000) * RATE);
+    // A quarter of a second is kept: the end time Whisper gives can be a little late, and the first word of the next
+    // sentence was lost with it ("x al quadrato [è due x]" on the tablet). A word read twice is taken out below.
+    const end = Math.max(0, Math.round(((settled[settled.length - 1].t1 - start) / 1000 - 0.25) * RATE));
     // Two passes: the quick words are shown at once, then each settled sentence is read again with the precise
     // model (Small) and its text replaces the quick one, a moment later.
     if (!final) precise.push({ items: settled, pcm: all.slice(0, Math.min(all.length, end + Math.round(0.2 * RATE))), start });
@@ -110,10 +112,22 @@ async function step(final = false) {
   // Nothing came back for a long window (no model ready, the engine busy with another transcription, an error):
   // the window must not grow for the whole lesson (memory, and a slower copy every step), the older part is let go.
   if (!final && bufLen > MAX_WIN * 1.5 * RATE) drop(bufLen - SETTLE * RATE);
-  state = { ...state, working: false, segs: [...state.segs, ...settled], tail: final ? [] : got.slice(settled.length) };
+  if (state.segs.length && settled.length) settled[0] = unrepeat(state.segs[state.segs.length - 1], settled[0]);
+  const open = got.slice(settled.length);
+  if (!settled.length && state.segs.length && open.length) open[0] = unrepeat(state.segs[state.segs.length - 1], open[0]);
+  state = { ...state, working: false, segs: [...state.segs, ...settled], tail: final ? [] : open };
   tell();
   // Right after the quick reading (the next one needs a second of new sound anyway): one sentence read again.
   if (!final && precise.length) await refine(g);
+}
+/** The words at the start of `next` that only repeat the end of `prev` (the quarter of a second read twice). */
+function unrepeat(prev: Segment, next: Segment): Segment {
+  const w = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+  const a = w(prev.text), b = next.text.trim().split(/\s+/), bw = w(next.text);
+  for (let k = Math.min(3, a.length, bw.length); k > 0; k--) {
+    if (a.slice(-k).join(' ') === bw.slice(0, k).join(' ')) return { ...next, text: b.slice(k).join(' ') };
+  }
+  return next;
 }
 /** Settled sentences waiting to be read again with the precise model (oldest first). */
 const precise: { items: Segment[]; pcm: Float32Array; start: number }[] = [];
@@ -129,7 +143,7 @@ async function refine(g: number) {
   const i = state.segs.indexOf(job.items[0]);
   const segs = [...state.segs];
   // Nothing better came back (no precise model, an error): the quick text stays.
-  if (got.length && i >= 0) segs.splice(i, job.items.length, ...got);
+  if (got.length && i >= 0) { if (i > 0) got[0] = unrepeat(segs[i - 1], got[0]); segs.splice(i, job.items.length, ...got); }
   state = { ...state, working: false, segs };
   tell();
 }

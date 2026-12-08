@@ -174,6 +174,10 @@ public class WhisperPlugin extends Plugin {
         final String prompt = call.getString("prompt", "");
         // Live text while recording: short pieces, the encoder sized to the piece (see audioCtx in whisper_jni.cpp).
         final boolean live = Boolean.TRUE.equals(call.getBoolean("live", false));
+        // Warm-up at the start of a recording: a short noise read without the VAD (which would skip it), so the model,
+        // its buffers and the threads are all ready before the first words (on the tablet the first real reading
+        // took 8 s when only the model had been loaded).
+        final boolean warm = Boolean.TRUE.equals(call.getBoolean("warm", false));
         if (m == null) { call.reject("unknown model"); return; }
         call.setKeepAlive(true);
         worker.execute(() -> {
@@ -205,7 +209,7 @@ public class WhisperPlugin extends Plugin {
                         ctxModel = m[0];
                     }
                 }
-                String vad = vadModel().getAbsolutePath();
+                String vad = warm ? null : vadModel().getAbsolutePath();
                 int cores = Runtime.getRuntime().availableProcessors();
                 int threads = Math.max(2, Math.min(6, cores - 2));
                 int beam = "turbo".equals(m[0]) ? 5 : 1;
