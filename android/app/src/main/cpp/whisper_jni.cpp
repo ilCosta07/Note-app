@@ -94,8 +94,13 @@ Java_it_ilcosta_note_WhisperLib_transcribe(JNIEnv *env, jobject, jlong ptr,
     if (!ctx) return -1;
 
     jsize n = env->GetArrayLength(samples);
-    std::vector<float> pcm(n);
+    // 0.3 s of silence after the sound: whisper.cpp 1.7.6's VAD copies one sample too many when speech reaches the
+    // very end of the piece (always the case for live pieces, cut while the teacher speaks), writing past its buffer
+    // and damaging memory (found with AddressSanitizer). With silence at the end speech never reaches the end.
+    const jsize pad = vadModel ? 4800 : 0;
+    std::vector<float> pcm(n + pad, 0.0f);
     env->GetFloatArrayRegion(samples, 0, n, pcm.data());
+    n += pad;
 
     const char *lang = env->GetStringUTFChars(language, nullptr);
     std::string langStr(lang);
@@ -127,7 +132,13 @@ Java_it_ilcosta_note_WhisperLib_transcribe(JNIEnv *env, jobject, jlong ptr,
     params.initial_prompt = promptStr.empty() ? nullptr : promptStr.c_str();
     // Short pieces (live text while recording): the encoder works only on the length of the piece instead of always
     // 30 s, two to three times faster (whisper.cpp "stream" does the same). 0 = the whole 30 s.
-    if (audioCtx > 0) params.audio_ctx = audioCtx;
+    if (audioCtx > 0) {
+        params.audio_ctx = audioCtx;
+        // Live: no second and third tries at higher temperature (they can take several times as long on a piece
+        // that is hard to read) and no runaway repetition: the sentence is read again with Small anyway.
+        params.temperature_inc = 0.0f;
+        params.max_tokens = 64;
+    }
     params.abort_callback = abort_cb;
     params.abort_callback_user_data = nullptr;
     std::string vadPath;
@@ -207,8 +218,13 @@ Java_it_ilcosta_note_WhisperLib_vadSegments(JNIEnv *env, jobject, jlong ptr, jfl
     auto *v = reinterpret_cast<whisper_vad_context *>(ptr);
     if (!v) return nullptr;
     jsize n = env->GetArrayLength(samples);
-    std::vector<float> pcm(n);
+    // 0.3 s of silence after the sound: whisper.cpp 1.7.6's VAD copies one sample too many when speech reaches the
+    // very end of the piece (always the case for live pieces, cut while the teacher speaks), writing past its buffer
+    // and damaging memory (found with AddressSanitizer). With silence at the end speech never reaches the end.
+    const jsize pad = vadModel ? 4800 : 0;
+    std::vector<float> pcm(n + pad, 0.0f);
     env->GetFloatArrayRegion(samples, 0, n, pcm.data());
+    n += pad;
 
     whisper_vad_params vp = whisper_vad_default_params();
     vp.threshold = threshold;

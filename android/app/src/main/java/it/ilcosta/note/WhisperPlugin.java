@@ -54,6 +54,10 @@ public class WhisperPlugin extends Plugin {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean cancelled = false;
     private long ctx = 0;
+    /** The other model kept loaded (live text uses Base for the words and Small to correct each sentence: reloading at
+     *  every switch would take seconds). At most two models are kept. */
+    private long ctx2 = 0;
+    private String ctx2Model = "";
     private String ctxModel = "";
 
     private File dir() { File d = getContext().getExternalFilesDir("whisper"); if (d != null) d.mkdirs(); return d; }
@@ -119,7 +123,7 @@ public class WhisperPlugin extends Plugin {
         if (id >= 0) dm().remove(id);
         prefs().edit().remove("dl-" + m[0]).apply();
         worker.execute(() -> {
-            if (ctxModel.equals(m[0])) freeCtx();
+            if (ctxModel.equals(m[0]) || ctx2Model.equals(m[0])) freeCtx();
             new File(dir(), m[1]).delete();
             call.resolve();
         });
@@ -145,7 +149,8 @@ public class WhisperPlugin extends Plugin {
 
     private void freeCtx() {
         if (ctx != 0) WhisperLib.freeContext(ctx);
-        ctx = 0; ctxModel = "";
+        if (ctx2 != 0) WhisperLib.freeContext(ctx2);
+        ctx = 0; ctxModel = ""; ctx2 = 0; ctx2Model = "";
     }
 
     private File vadModel() throws Exception {
@@ -186,10 +191,19 @@ public class WhisperPlugin extends Plugin {
                 if (cancelled) throw new InterruptedException("cancelled");
                 WhisperLib.load(getContext().getApplicationInfo().nativeLibraryDir);
                 if (!m[0].equals(ctxModel)) {
-                    freeCtx();
-                    ctx = WhisperLib.initContext(mf.getAbsolutePath());
-                    if (ctx == 0) throw new IllegalStateException("model not loaded");
-                    ctxModel = m[0];
+                    if (m[0].equals(ctx2Model)) {
+                        // Swap: the one asked for becomes the current one, the other stays loaded.
+                        long t = ctx; String tm = ctxModel; ctx = ctx2; ctxModel = ctx2Model; ctx2 = t; ctx2Model = tm;
+                    } else {
+                        // Keep the current one as the second only for live text (two small models); a long
+                        // transcription frees everything first (memory for Large v3 Turbo).
+                        if (ctx2 != 0) { WhisperLib.freeContext(ctx2); ctx2 = 0; ctx2Model = ""; }
+                        if (live && ctx != 0 && !"turbo".equals(ctxModel)) { ctx2 = ctx; ctx2Model = ctxModel; ctx = 0; ctxModel = ""; }
+                        else freeCtx();
+                        ctx = WhisperLib.initContext(mf.getAbsolutePath());
+                        if (ctx == 0) throw new IllegalStateException("model not loaded");
+                        ctxModel = m[0];
+                    }
                 }
                 String vad = vadModel().getAbsolutePath();
                 int cores = Runtime.getRuntime().availableProcessors();

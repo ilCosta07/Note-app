@@ -145,6 +145,23 @@ export async function resumeTranscriptions() {
 }
 let current: Job | null = null;
 const queue: { recId: string; noteId: string; blob: Blob; prompt: string }[] = [];
+let currentQ: (typeof queue)[number] | null = null;
+/** While recording the live text comes first: a long transcription (e.g. one left half-done) is stopped and put back
+ *  at the front of the queue, and starts again when the recording ends (before, the live text stayed empty until it
+ *  was over). */
+let held = false;
+export async function holdForLive() {
+  held = true;
+  if (current && currentQ && current.phase !== 'done' && current.phase !== 'error') {
+    if (engine === 'android') await Native.cancel().catch(() => {});
+    else if (engine === 'desktop') await desk!.cancel().catch(() => {});
+  }
+}
+export function releaseLive() {
+  if (!held) return;
+  held = false;
+  if (!current && queue.length) void next();
+}
 const subs = new Set<() => void>();
 let lastNotice = '';
 const tell = () => {
@@ -198,16 +215,26 @@ export const liveWork = { pending: null as Promise<unknown> | null };
 
 /**
  * A short piece of sound (16 kHz mono WAV) to text: used for the live transcription while recording. Times are in
- * ms from the start of the piece. Since 1.9.04 the encoder is sized to the piece ("live"), which makes Small as fast
- * as Base was, so Small (much more precise in Italian) is used when it is there; then Base, then the chosen model.
+ * ms from the start of the piece. The encoder is sized to the piece ("live"), two to three times faster.
+ * 'quick': the words as they are said, with the fastest model (Base if it is there); 'precise': a sentence read again
+ * once it is over, with the more precise model (Small; on the PC the chosen one). null when that model is the same as
+ * the quick one (nothing to read again) or when none is ready.
  */
-export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
-  const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number) => string }).__liveMock : undefined;
-  if (mock) { const ms = Math.round((wav.length - 44) / 32), out: Segment[] = []; for (let t = 0; t < ms; t += 3000) out.push({ t0: t, t1: Math.min(ms, t + 3000), text: mock(t) }); return out; }
-  if (!engine || current) return [];
+export async function liveModels(): Promise<{ quick: string | null; precise: string | null }> {
   const list = await listModels();
-  const ready = (id: string) => list?.models.some((m) => m.id === id && m.state === 'ready');
-  const model = ready('small') ? 'small' : ready('base') ? 'base' : ready(getModel()) ? getModel() : null;
+  const ready = (id: string) => !!list?.models.some((m) => m.id === id && m.state === 'ready');
+  const quick = ready('base') ? 'base' : ready('small') ? 'small' : ready(getModel()) ? getModel() : null;
+  const want = engine === 'desktop' ? getModel() : 'small';
+  const precise = ready(want) ? want : ready('small') ? 'small' : null;
+  return { quick, precise: precise && precise !== quick ? precise : null };
+}
+export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' = 'quick'): Promise<Segment[]> {
+  const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number, kind?: string) => string }).__liveMock : undefined;
+  if (mock) { const ms = Math.round((wav.length - 44) / 32), out: Segment[] = []; for (let t = 0; t < ms; t += 3000) out.push({ t0: t, t1: Math.min(ms, t + 3000), text: mock(t, kind) }); return out; }
+  if (!engine || (current && !held)) { liveTimes.push({ ms: 0, busy: !!current }); return []; }
+  const t0 = performance.now();
+  const ms = await liveModels();
+  const model = kind === 'precise' ? ms.precise : ms.quick;
   if (!model) return [];
   const id = `l${Date.now()}`;
   const out: Segment[] = [];
@@ -223,8 +250,14 @@ export async function transcribeWav(wav: Uint8Array): Promise<Segment[]> {
       await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords(), live: true });
     }
   } finally { hs.forEach((f) => f()); }
+  liveTimes.push({ ms: Math.round(performance.now() - t0), audioMs: Math.round((wav.length - 44) / 32), model, kind });
   return clean(out);
 }
+/** How long the last live readings took (for the tablet tests: what each piece costs). */
+export const liveTimes: { ms: number; audioMs?: number; model?: string; kind?: string; busy?: boolean }[] = [];
+(globalThis as { __liveTimes?: typeof liveTimes }).__liveTimes = liveTimes;
+const _push = liveTimes.push.bind(liveTimes);
+liveTimes.push = (...a) => { const n = _push(...a); if (liveTimes.length > 60) liveTimes.splice(0, liveTimes.length - 60); return n; };
 
 /** 16 kHz mono samples (-1..1) as a WAV file. */
 export function wav16k(pcm: Float32Array): Uint8Array {
@@ -239,8 +272,10 @@ export function wav16k(pcm: Float32Array): Uint8Array {
 
 async function next() {
   if (liveWork.pending) await liveWork.pending.catch(() => {});
+  if (held) { current = null; tell(); return; }
   const q = queue.shift();
   if (!q) { current = null; tell(); return; }
+  currentQ = q;
   const job: Job = { recId: q.recId, noteId: q.noteId, phase: 'upload', p: 0, segs: [] };
   current = job;
   tell();
@@ -271,6 +306,10 @@ async function next() {
     dropPending(job.recId);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
+    if (msg === 'cancelled' && held) {
+      // Stopped for a recording: back at the front, from the start, when the recording ends.
+      queue.unshift(q); current = null; hs.forEach((f) => f()); hs.length = 0; tell(); return;
+    }
     job.phase = 'error';
     if (msg === 'cancelled' || msg.includes('no audio')) dropPending(job.recId);
     job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Funzioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
@@ -278,7 +317,7 @@ async function next() {
   } finally {
     hs.forEach((f) => f());
     tell();
-    setTimeout(() => { if (current === job) void next(); }, job.phase === 'error' ? 4000 : 300);
+    if (current === job) setTimeout(() => { if (current === job) void next(); }, job.phase === 'error' ? 4000 : 300);
   }
 }
 

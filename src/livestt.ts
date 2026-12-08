@@ -1,8 +1,9 @@
 // Live transcription while recording: the microphone's sound is also taken as plain 16 kHz samples, and every
-// few seconds the newest piece is turned into text by the fastest speech model on the device. The text shows
+// second the newest piece is turned into text by the fastest speech model on the device (Base); each sentence, once
+// over, is read again with the precise one (Small) and corrected on screen. The text shows
 // under the recording bar right away; when the recording ends, the precise transcription (if on) replaces it.
 import { useEffect, useState } from 'react';
-import { engine, liveWork, transcribeWav, wav16k, type Segment } from './transcribe';
+import { engine, holdForLive, liveWork, releaseLive, transcribeWav, wav16k, type Segment } from './transcribe';
 
 const get = (k: string, d: string) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 export const getLive = () => get('liveStt', '1') === '1';
@@ -14,7 +15,7 @@ const RATE = 16000;
 /** Read again every this many seconds of new sound: the text follows the voice almost word by word. */
 const STEP = 1;
 /** The window read each time: from the last settled sentence to now (when longer, the older sentences settle). */
-const SETTLE = 6, MAX_WIN = 14;
+const SETTLE = 5, MAX_WIN = 10;
 let ctx: AudioContext | null = null;
 let node: ScriptProcessorNode | null = null;
 let src: MediaStreamAudioSourceNode | null = null;
@@ -61,17 +62,23 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   state = { segs: [], tail: [], working: false, on: true };
   fresh = 0;
   tell();
-  // The model is loaded now, while the teacher is still starting (a second of silence: whisper is not even run on
-  // it), so the first words do not wait for the model to load (a few seconds on the tablet).
+  // The models are loaded now, while the teacher is still starting (a second of silence: whisper is not even run on
+  // it), so the first words do not wait for a model to load (a few seconds on the tablet). A long transcription
+  // still running (e.g. one left half-done) waits until the recording ends: the live text comes first.
   state = { ...state, working: true };
-  const warm = transcribeWav(wav16k(new Float32Array(RATE))).catch(() => [] as Segment[]);
+  precise.length = 0;
+  const silence = wav16k(new Float32Array(RATE));
+  const warm = holdForLive().then(() => transcribeWav(silence)).then(() => transcribeWav(silence, 'precise')).catch(() => [] as Segment[]);
   liveWork.pending = warm;
   void warm.finally(() => { if (liveWork.pending === warm) liveWork.pending = null; state = { ...state, working: false }; });
   timer = window.setInterval(() => void step(), 200);
 }
 
+/** Which listening a reading belongs to: a reading that ends after stopLive gave up on it is dropped. */
+let gen = 0;
 async function step(final = false) {
   if (state.working || !bufLen || (!final && fresh < STEP * RATE)) return;
+  const g = gen;
   fresh = 0;
   const all = new Float32Array(bufLen);
   let o = 0; for (const b of buf) { all.set(b, o); o += b.length; }
@@ -84,6 +91,7 @@ async function step(final = false) {
   liveWork.pending = p;
   const got = (await p).map((x) => ({ ...x, t0: x.t0 + start, t1: x.t1 + start }));
   if (liveWork.pending === p) liveWork.pending = null;
+  if (g !== gen) return;
   // Sentences that ended a while ago (the window is long) are settled; the last ones stay open to corrections.
   let settled: Segment[] = [];
   if (final) settled = got;
@@ -92,11 +100,37 @@ async function step(final = false) {
     settled = got.filter((x) => x.t1 <= limit);
     if (!settled.length && dur >= MAX_WIN * 1000) settled = got.slice(0, Math.max(1, got.length - 1));
   }
-  if (settled.length) drop(Math.round(((settled[settled.length - 1].t1 - start) / 1000) * RATE));
+  if (settled.length) {
+    const end = Math.round(((settled[settled.length - 1].t1 - start) / 1000) * RATE);
+    // Two passes: the quick words are shown at once, then each settled sentence is read again with the precise
+    // model (Small) and its text replaces the quick one, a moment later.
+    if (!final) precise.push({ items: settled, pcm: all.slice(0, Math.min(all.length, end + Math.round(0.2 * RATE))), start });
+    drop(end);
+  }
   // Nothing came back for a long window (no model ready, the engine busy with another transcription, an error):
   // the window must not grow for the whole lesson (memory, and a slower copy every step), the older part is let go.
   if (!final && bufLen > MAX_WIN * 1.5 * RATE) drop(bufLen - SETTLE * RATE);
   state = { ...state, working: false, segs: [...state.segs, ...settled], tail: final ? [] : got.slice(settled.length) };
+  tell();
+  // Right after the quick reading (the next one needs a second of new sound anyway): one sentence read again.
+  if (!final && precise.length) await refine(g);
+}
+/** Settled sentences waiting to be read again with the precise model (oldest first). */
+const precise: { items: Segment[]; pcm: Float32Array; start: number }[] = [];
+async function refine(g: number) {
+  const job = precise.shift();
+  if (!job || state.working) return;
+  state = { ...state, working: true };
+  const p = transcribeWav(wav16k(job.pcm), 'precise').catch(() => [] as Segment[]);
+  liveWork.pending = p;
+  const got = (await p).map((x) => ({ ...x, t0: x.t0 + job.start, t1: x.t1 + job.start }));
+  if (liveWork.pending === p) liveWork.pending = null;
+  if (g !== gen) return;
+  const i = state.segs.indexOf(job.items[0]);
+  const segs = [...state.segs];
+  // Nothing better came back (no precise model, an error): the quick text stays.
+  if (got.length && i >= 0) segs.splice(i, job.items.length, ...got);
+  state = { ...state, working: false, segs };
   tell();
 }
 /** Forget the first n samples of the window (their text is settled). */
@@ -113,10 +147,14 @@ export async function stopLive(): Promise<Segment[]> {
   clearInterval(timer);
   try { node?.disconnect(); src?.disconnect(); await ctx?.close(); } catch { /* ignore */ }
   node = null; src = null; ctx = null;
-  // What is still open is read once more and settled.
-  for (let i = 0; i < 50 && state.working; i++) await new Promise((r) => setTimeout(r, 100));
-  if (state.on && bufLen) await step(true);
+  // What is still open is read once more and settled, but the recording is never kept waiting long for it
+  // (it is saved after this): at most about 4 s, then the text is taken as it is.
+  for (let i = 0; i < 15 && state.working; i++) await new Promise((r) => setTimeout(r, 100));
+  if (state.on && bufLen && !state.working) await Promise.race([step(true), new Promise((r) => setTimeout(r, 2500))]);
   const segs = [...state.segs, ...state.tail];
+  gen++;
+  precise.length = 0;
+  releaseLive();
   buf = []; bufLen = 0;
   state = { segs: [], tail: [], working: false, on: false };
   tell();
