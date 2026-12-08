@@ -762,9 +762,19 @@ test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
 // the bars on the recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the
 // background and how much is clipped. Aula should be clearly louder than Normale, with no clipping.
 const VOICE = [fileURLToPath(new URL('./voce.wav', import.meta.url)), 'voce.wav'].find((f) => existsSync(f)) || 'voce.wav';
+// The lessons are in Italian: the PC reads an Italian lecture sentence with its Italian voice (Windows: Elsa, Cosimo…).
+// Without an Italian voice it plays voce.wav, and the report says so.
+const LEZIONE = "Buongiorno a tutti. Oggi parliamo della derivata di una funzione: è il limite del rapporto incrementale, quando l'incremento tende a zero. Per esempio, la derivata di x al quadrato è due x. Scrivete questo esempio sul quaderno, poi passiamo agli integrali.";
+let voiceUsed = null;
 function playVoice() {
-  if (process.platform !== 'win32' || !existsSync(VOICE)) return null;
-  return spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+  if (process.platform !== 'win32') return null;
+  const ps = `Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $v = $s.GetInstalledVoices() | Where-Object { $_.VoiceInfo.Culture.Name -like 'it*' } | Select-Object -First 1; if (-not $v) { exit 3 }; $s.SelectVoice($v.VoiceInfo.Name); $s.Rate = 0; $s.Volume = 100; $s.Speak("${LEZIONE.replace(/"/g, '`"')}")`;
+  const p = spawn('powershell', ['-NoProfile', '-Command', ps], { stdio: 'ignore' });
+  voiceUsed = 'voce italiana di Windows';
+  p.on('exit', (code) => {
+    if (code === 3) { voiceUsed = existsSync(VOICE) ? 'nessuna voce italiana in Windows: voce.wav' : 'nessuna voce'; if (existsSync(VOICE)) spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' }); }
+  });
+  return p;
 }
 const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promise((res) => { r.onsuccess = () => res(r.result); });
   const notes = await new Promise((res) => { const q = db.transaction('notes').objectStore('notes').getAll(); q.onsuccess = () => res(q.result); });
@@ -791,6 +801,7 @@ test('microfono', 'Voce dagli altoparlanti del PC: Normale, Aula, Aula grande', 
     r[mode] = { barreDb: barre, audio: await js(LEVELS, 60000).catch((e) => ({ errore: e.message })) };
     log('microfono', mode, JSON.stringify(r[mode].audio));
   }
+  r.voceUsata = voiceUsed; r.frase = LEZIONE;
   const n = r.normal?.audio?.voce, a = r.room?.audio?.voce;
   if (n != null && a != null) r.aulaPiuForteDiDb = Math.round((a - n) * 10) / 10;
 });
