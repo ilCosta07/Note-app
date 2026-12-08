@@ -1,4 +1,0 @@
-0	Niečo sa nepodarilo
-1	Tvoje poznámky sú v bezpečí. Skús sa vrátiť alebo aplikáciu reštartovať.
-2	Späť
-3	Reštartovať

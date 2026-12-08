@@ -34,6 +34,9 @@ export interface PageItem {
   rows?: string[][];
   x: number; y: number; w: number; h: number; rot?: number;
   text?: string; color?: string;   // sticky notes
+  /** Sticky notes used as plain writing on the page (the guide): font (see textfmt FONTS), size and weight in page units,
+   *  text colour, phrases shown highlighted, and `plain` = no paper, no shadow, no padding. */
+  font?: string; fs?: number; fw?: number; tc?: string; hl?: string[]; plain?: boolean;
   file?: string;                   // images (file id)
   sticker?: string;                // built-in sticker name
   url?: string;                    // web / video links
@@ -140,7 +143,7 @@ class NotesDB extends Dexie {
   files!: Table<StoredFile, string>;
   versions!: Table<{ id?: number; noteId: string; at: number; note: Note }, number>;
   /** Handwriting of the version history, stored once per page content and shared by the versions that have it. */
-  vstrokes!: Table<{ key: string; noteId: string; strokes: Stroke[] }, string>;
+  vstrokes!: Table<{ key: string; noteId: string; strokes: Stroke[]; packed?: Packed }, string>;
   constructor() {
     super('note-app');
     this.version(1).stores({ notes: 'id, updatedAt, deletedAt, dirty, *tags' });
@@ -172,14 +175,17 @@ export const db = new NotesDB();
  * seconds at every save (a note of 20 pages × 1,500 strokes: about 3 s on a tablet); one block is copied in one go.
  * Only the pages that changed are prepared again. Notes are read back exactly as before (older notes too).
  */
-type Packed = { pts: Float64Array; lens: Uint32Array; meta: string };
+type Packed = { pts: Float64Array | Float32Array; lens: Uint32Array; meta: string };
 const packedOf = new WeakMap<Stroke[], Packed>();
 function packStrokes(strokes: Stroke[]): Packed | null {
   let p = packedOf.get(strokes);
   if (p) return p;
   let total = 0;
   for (const s of strokes) { if (!Array.isArray(s.pts)) return null; total += s.pts.length; }
-  const pts = new Float64Array(total), lens = new Uint32Array(strokes.length);
+  // 4-byte numbers (1.9.04): a note full of writing is written whole at every save, and the points are most of it
+  // (8 full pages: ~10 MB, over 100 ms of the app standing still on a tablet); half the bytes, half the wait.
+  // Points are kept to a thousandth of a unit (a page is 800 wide), far finer than any screen; older notes stay as they are.
+  const pts = new Float32Array(total), lens = new Uint32Array(strokes.length);
   let o = 0;
   const meta = strokes.map((s, i) => {
     for (let k = 0; k < s.pts.length; k++) { const v = s.pts[k]; if (typeof v !== 'number') return null; pts[o + k] = v; }
@@ -192,6 +198,8 @@ function packStrokes(strokes: Stroke[]): Packed | null {
   packedOf.set(strokes, p);
   return p;
 }
+/** The packed form of a page's strokes (cached; null when they cannot be packed): also sent as is to the drawing worker. */
+export const packedStrokes = (strokes: Stroke[]) => packStrokes(strokes);
 /** The stored form of a note: pages with writing packed (the note in memory is not changed). */
 function packNote(n: Note): Note {
   if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
@@ -207,7 +215,8 @@ const lazyPages = new WeakSet<object>();
 function decode(k: Packed): Stroke[] {
   const meta = JSON.parse(k.meta) as Omit<Stroke, 'pts'>[];
   let o = 0;
-  const strokes = meta.map((m, i) => { const len = k.lens[i], a: number[] = []; for (let j = 0; j < len; j++) a.push(k.pts[o + j]); o += len; return { ...m, pts: a } as Stroke; });
+  const f32 = k.pts instanceof Float32Array;
+  const strokes = meta.map((m, i) => { const len = k.lens[i], a: number[] = new Array(len); for (let j = 0; j < len; j++) { const v = k.pts[o + j]; a[j] = f32 ? Math.round(v * 1000) / 1000 : v; } o += len; return { ...m, pts: a } as Stroke; });
   packedOf.set(strokes, k); // unchanged pages are not prepared again at the next save
   return strokes;
 }
@@ -292,14 +301,19 @@ const storedStrokes = new WeakMap<Stroke[], string>();
 /** A version as stored: the pages' strokes replaced by a reference to the shared copy. */
 async function packVersion(n: Note): Promise<Note> {
   if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
-  const add: { key: string; noteId: string; strokes: Stroke[] }[] = [];
+  const add: { key: string; noteId: string; strokes: Stroke[]; packed?: Packed }[] = [];
   const blocks = n.blocks.map((b) => {
     if (b.type !== 'ink') return b;
     const ib = b as InkBlock;
     const pack = (strokes: Stroke[]) => {
       let key = storedStrokes.get(strokes);
       // Shared only between versions of the same note (a copied note may hold the same list in memory).
-      if (!key || !key.startsWith(`${n.id}:`)) { key = `${n.id}:${uid()}`; storedStrokes.set(strokes, key); add.push({ key, noteId: n.id, strokes }); }
+      if (!key || !key.startsWith(`${n.id}:`)) {
+        key = `${n.id}:${uid()}`; storedStrokes.set(strokes, key);
+        // Packed like the note itself (1.9.04): thousands of stroke objects took over 100 ms to store on a tablet.
+        const k = strokes.length > 8 ? packStrokes(strokes) : null;
+        add.push(k ? { key, noteId: n.id, strokes: [], packed: k } : { key, noteId: n.id, strokes });
+      }
       return key;
     };
     return { ...ib, ...(ib.strokes ? { strokes: [], vstrokes: pack(ib.strokes) } : {}), pages: (ib.pages ?? []).map((p) => (p.strokes.length ? { ...p, strokes: [], vstrokes: pack(p.strokes) } : p)) } as Block;
@@ -313,7 +327,7 @@ export async function fullVersion(n: Note): Promise<Note> {
   for (const b of n.blocks) if (b.type === 'ink') { const ib = b as InkBlock & { vstrokes?: string }; if (ib.vstrokes) keys.add(ib.vstrokes); for (const p of ib.pages ?? []) { const k = (p as InkPage & { vstrokes?: string }).vstrokes; if (k) keys.add(k); } }
   if (!keys.size) return n;
   const ks = [...keys], rows = await db.vstrokes.bulkGet(ks);
-  const got = new Map(ks.map((k, i) => [k, rows[i]?.strokes ?? []]));
+  const got = new Map(ks.map((k, i) => { const r = rows[i]; return [k, r?.packed ? decode(r.packed) : r?.strokes ?? []]; }));
   const blocks = n.blocks.map((b) => {
     if (b.type !== 'ink') return b;
     const { vstrokes: bk, ...ib } = b as InkBlock & { vstrokes?: string };

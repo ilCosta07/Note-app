@@ -519,7 +519,7 @@ export function shapePoints(sh: Shape): number[] {
     const c = sh.v.length > 2 ? spline(sh.v) : sh.v;
     // The head lines up with the last stretch of the curve as long as the head itself (not just the last sample):
     // on a bent arrow it then looks like it continues the line.
-    const back = (from: number, step: number) => { const tip = c[from]; let i = from; while (i + step >= 0 && i + step < c.length && dist(c[i], tip) < 14 * (sh.headK ?? 1)) i += step; return c[i === from ? from + step : i]; };
+    const back = (from: number, step: number) => { const tip = c[from]; let i = from; while (i + step >= 0 && i + step < c.length && dist(c[i], tip) < headLen(sh)) i += step; return c[i === from ? from + step : i]; };
     if (sh.arrow === 2) heads(sh.v.length > 2 ? back(0, 1) : c[1], c[0], sh, add, true);
     for (let i = 0; i < c.length - 1; i++) {
       const [ax, ay] = c[i], [bx, by] = c[i + 1];
@@ -540,12 +540,16 @@ export function shapePoints(sh: Shape): number[] {
   return out;
 }
 
+/** Length of an arrow head: small, in proportion to the body (about a sixth of it), never above 14 px at the default size. */
+function headLen(sh: Shape): number {
+  const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
+  return Math.max(3, Math.min(14, Math.max(6, len * 0.16)) * (sh.headK ?? 1));
+}
 /** Arrow head at b, coming from a: tip → barb, back to the tip, → the other barb (then back to the tip). */
 function heads(a: Pt, b: Pt, sh: Shape, add: (x: number, y: number) => void, atStart: boolean) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
-  const L = Math.max(3, Math.min(26, Math.max(8, len * 0.3)) * (sh.headK ?? 1));
-  const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
+  const L = headLen(sh);
+  const h1: Pt = [b[0] - L * Math.cos(ang - 0.4), b[1] - L * Math.sin(ang - 0.4)], h2: Pt = [b[0] - L * Math.cos(ang + 0.4), b[1] - L * Math.sin(ang + 0.4)];
   const seq = atStart ? [h1, b, h2, b] : [b, h1, b, h2];
   for (const q of seq) add(q[0], q[1]);
 }
