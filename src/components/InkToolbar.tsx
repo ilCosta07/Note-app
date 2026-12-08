@@ -116,7 +116,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // "Dati" on a cartesian plane opens its table here.
   const [planeId, setPlaneId] = useState<string | null>(null);
   useEffect(() => { const f = (e: Event) => { setPlaneId((e as CustomEvent).detail); setOpen('planeData'); }; addEventListener('plane-edit', f); return () => removeEventListener('plane-edit', f); }, []);
-  const { items: bar, pos, labels } = useBar();
+  const { items: bar, pos, labels, merge } = useBar();
   // Free scrolling (the page can go past its edges): a switch in the bar, the same as in Settings → Gesti.
   const [free, setFree] = useState(() => getGestures().freeScroll);
   useEffect(() => { const f = () => setFree(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
@@ -230,8 +230,19 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     const el = document.documentElement;
     el.classList.remove('bar-top', 'bar-bottom', 'bar-left', 'bar-right');
     el.classList.toggle('topbar-on', !hidden);
+    // One row on wide screens (CSS decides the width): the tools sit in the middle of the title row, like GoodNotes.
+    el.classList.toggle('bar-merge', !hidden && pos === 'top' && merge);
     if (!hidden) el.classList.add(`bar-${pos}`);
-    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right');
+    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right', 'bar-merge');
+  }, [hidden, pos, merge]);
+  // The bar's width, so the tabs of the title row stop before it.
+  const barEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const b = barEl.current;
+    if (!b || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--tbw', b.getBoundingClientRect().width + 'px'));
+    ro.observe(b);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tbw'); };
   }, [hidden, pos]);
 
   return (
@@ -241,7 +252,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
-        <div className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
+        <div ref={barEl} className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
           onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
           {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
           <div className="tb-scroll">
@@ -267,7 +278,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
           })()}
           </div>
           <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
-          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}>{labels ? <><span className="tb-ic"><ChevronUp size={19} /></span><span className="tb-l">{$t("Nascondi")}</span></> : <ChevronUp size={19} />}</button>
+
         </div>
       )}
 
@@ -301,6 +312,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <div className="tool-grid">
                 {/* In view: few tools in the bar, and here the way to choose them. */}
                 <button className="chip tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Modifica la barra: scegli quali strumenti tenere")}</button>
+                {/* 1.9.04: «Nascondi la barra» was one more icon always in view; here it is one tap away (three fingers still work). */}
+                <button className="chip tile-cust" onClick={() => { setOpen('none'); hide(true); }}><ChevronUp size={16} /> {$t("Nascondi la barra (per riaverla tocca la freccia in alto)")}</button>
                 {TOOL_GROUPS.map((g) => {
                   const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
                   return its.length ? (
@@ -1143,6 +1156,11 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
+      {/* 1.9.04: the microphone left the bar (calmer); the two things added most often are first here. */}
+      <div className="row ins-quick">
+        <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
+        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
+      </div>
       <p className="panel-label">{$t("Promemoria")}</p>
       <div className="mark-kinds ins-marks">
         {MARK_KINDS.map((k) => (

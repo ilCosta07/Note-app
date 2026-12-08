@@ -1910,3 +1910,22 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ink-topbar.at-left .tb-gap, .ink-topbar.at-right .tb-gap { min-width: 0; min-height: 10px; }
 .ink-topbar { border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent); }
 @media (max-width: 480px) { .tb-gap { min-width: 6px; } }
+/* 8 Dec: more room around the few icons left. */
+.tb-zone.mid { gap: 10px; }
+.ink-topbar:not(.labels) .tb { min-width: 42px; }
+.ins-quick { margin-bottom: 4px; }
+@media (max-width: 480px) { .tb-zone.mid { gap: 2px; } }
+/* 8 Dec: one row on wide screens — the tools float in the middle of the title row (GoodNotes-like); two rows below 1000 px. */
+@media (min-width: 1000px) {
+  .bar-merge .ink-topbar.at-top { top: calc(env(safe-area-inset-top) + 7px); left: calc(50% - var(--tbw, 520px) / 2); right: auto; width: max-content; max-width: calc(100vw - 420px); height: 46px; background: transparent; border: 0; padding: 0 4px; }
+  .bar-merge .ink-topbar.at-top .tb-gap { flex: 0 0 22px; min-width: 22px; }
+  .bar-merge .ink-topbar.at-top .tb-scroll { flex: 0 1 auto; }
+  .bar-merge .editor > .bar .tabs { flex: 0 1 auto; max-width: calc(50vw - var(--tbw, 520px) / 2 - 80px); }
+  .bar-merge .editor > .bar .tabs + * { margin-left: auto; }
+  .bar-merge.bar-top .editor .page { padding-top: 16px; }
+  .bar-merge.bar-top .editor > .panel { margin-top: 0; top: calc(env(safe-area-inset-top) + 61px); }
+  .bar-merge.bar-top .editor > .panel ~ .page { padding-top: 12px; }
+  .bar-merge.bar-top .page-scroller, .bar-merge.topbar-on.bar-top .timer-widget { top: calc(env(safe-area-inset-top) + 70px); }
+  .bar-merge .bar-show { top: calc(env(safe-area-inset-top) + 61px); }
+  .bar-merge .with-sidebar .ink-topbar.at-top { left: calc(50% + 80px - var(--tbw, 520px) / 2); }
+}

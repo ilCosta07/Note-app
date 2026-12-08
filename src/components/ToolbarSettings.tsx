@@ -21,7 +21,7 @@ export const TOOL_ICONS: Record<string, React.ReactNode> = {
 
 /** Settings → Barra strumenti: where the bar sits and which tools it shows, by group. */
 export default function ToolbarSettings() {
-  const { items: bar, pos, labels } = useBar();
+  const { items: bar, pos, labels, merge } = useBar();
   const move = (id: string, d: number) => { const i = bar.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= bar.length) return; const b = [...bar]; [b[i], b[j]] = [b[j], b[i]]; setBar({ items: b }); };
   const all = TOOL_GROUPS.flatMap((g) => g.tools);
   return (
@@ -33,6 +33,10 @@ export default function ToolbarSettings() {
             <button key={p} className={pos === p ? 'on' : ''} onClick={() => setBar({ pos: p })}>{{ top: $t("Sopra"), bottom: $t("Sotto"), left: $t("Sinistra"), right: $t("Destra") }[p]}</button>
           ))}
         </div>
+        <label className="opt">
+          <span className="opt-l"><span>{$t("Una sola riga in alto")}</span><small>{$t("Su tablet in orizzontale e PC gli strumenti stanno nella stessa riga del titolo, al centro")}</small></span>
+          <input type="checkbox" className="switch" checked={merge} disabled={pos !== 'top'} onChange={(e) => setBar({ merge: e.target.checked })} />
+        </label>
         <label className="opt">
           <span className="opt-l"><span>{$t("Nomi sotto le icone")}</span><small>{$t("Ogni pulsante della barra dice cosa fa")}</small></span>
           <input type="checkbox" className="switch" checked={labels} onChange={(e) => setBar({ labels: e.target.checked })} />
