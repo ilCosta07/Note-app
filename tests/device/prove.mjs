@@ -359,7 +359,7 @@ const LETTERS = (() => {
 let messySeed = 1;
 async function writeCalc(text, x, y, xh = 26) {
   if (process.env.WRITE !== 'bella') {
-    const k = text.replace(/\^(-?[0-9a-z]+)/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
+    const k = text.replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '^{$1}').replace(/\^(-?[0-9]+|[a-z])/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
     const small = Math.max(9, Math.min(12, xh * 0.42 + (messySeed % 3)));
     for (const st of messyWrite(k, { x, y, xh: small, mess: 1.25, seed: 500 + messySeed++ })) {
       const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
@@ -494,6 +494,13 @@ const CASI_UNI = [
   ['|d/dx|x^3', /3\s*x/], ['|d/dx|sin(x)', /cos/], ['∫x^2 dx', /x\s*\^?\s*3|x³/], ['∫e^x dx', /e/],
   ['lim x→0 sin(x)/x', /^\D*1\b/], ['x^2−5x+6=0', /2.*3|3.*2/], ['log2(32)=', /^5$/], ['log10(0,001)=', /^−?-?3$/],
   ['√144+e^0=', /^13$/], ['|1/2|+|1/3|·|3/4|=', /^3\/4$|^0,75$/], ['(1+|1/2|)^2=', /^9\/4$|^2,25$/], ['|2/3|:|4/9|−|1/2|=', /^1$/],
+  // Harder, as in a first-year exam: product and chain rules, integrals by parts and with bounds, limits that need
+  // a known limit, quadratics with fractions, logarithms in other bases, powers with negative exponents.
+  ['|d/dx|x^2 sin(x)', /2\s*x.*sin.*x\s*\^?\s*2.*cos|x\s*\^?\s*2.*cos.*2\s*x.*sin|x\s*\(\s*x\s*cos/], ['|d/dx|ln(x^2+1)', /2\s*x\s*\/\s*\(?\s*x\s*\^?\s*2?²?\s*\+\s*1/],
+  ['|d/dx|e^(2x)cos(x)', /e.*2\s*x.*cos|e.*sin/], ['∫_{0}^{1}x e^{x} dx=', /^1$/], ['∫|1/1+x^2| dx', /atan|arctan/],
+  ['∫_{0}^{π}sin(x) dx=', /^2$/], ['lim x→0 (1−cos(x))/x^2', /1\s*\/\s*2|0[,.]5/], ['lim x→0 (e^x−1)/x', /^\D*1\b/],
+  ['2x^2+3x−2=0', /1\s*\/\s*2.*-?−?2|-?−?2.*1\s*\/\s*2/], ['(log2(64)+log3(81))·|1/5|=', /^2$/], ['(|2/3|)^(-2)+√|9/16|=', /^3$/],
+  ['e^(ln(5))+ln(e^3)=', /^8$/], ['|3/4|−|2/3|·|9/8|=', /^0$/], ['Taylor ln(1+x) ordine 3', /x.*x\s*\^?²?2?\s*\/\s*2.*x\s*\^?³?3?\s*\/\s*3/],
 ];
 test('universita', 'Calcoli di livello universitario scritti a mano: derivate, integrali, limiti, equazioni, logaritmi, frazioni annidate', async (r) => {
   r.casi = [];
