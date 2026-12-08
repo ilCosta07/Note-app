@@ -1079,8 +1079,14 @@ async function summaryAndQuiz(r, title, pre) {
   const t = Date.now(); await openFirst(title); r[pre + 'AperturaMs'] = Date.now() - t; r[pre + 'MemApertaMB'] = memInfo();
   const t1 = Date.now(); for (let i = 0; i < 10; i++) { await swipe(450, 1300, 250, 8); await sleep(150); } r[pre + 'Scorri10ms'] = Date.now() - t1;
   await shot(pre + '-nota');
-  await press('Altre azioni'); await sleep(700);
-  if (!(await press('Riassunto della nota', undefined, false))) throw new Error('Riassunto della nota non trovato (IA non scaricata?)');
+  // The menu can miss the first tap while the PDF is still drawing: up to 3 tries; on failure, the menu's own labels.
+  let ok = false;
+  for (let i = 0; i < 3 && !ok; i++) {
+    await press('Altre azioni'); await sleep(900 + i * 600);
+    ok = await press('Riassunto della nota', undefined, false);
+    if (!ok) { r[pre + 'Menu' + i] = await js(`return [...document.querySelectorAll('.note-menu button, .note-menu .note-menu-group')].map((b) => b.textContent.trim().slice(0, 30));`).catch((e) => 'errore ' + e.message); await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return 1;`).catch(() => null); await sleep(500); }
+  }
+  if (!ok) throw new Error('Riassunto della nota non trovato: voci del menu in ' + pre + 'Menu0..2');
   r[pre + 'Riassunto'] = { ...(await waitAssist(900000)), memMB: memInfo(), vivo: !!pid() }; save();
   await shot(pre + '-riassunto'); await press('Chiudi', undefined, false); await sleep(800);
   await press('Altre azioni'); await sleep(700);
