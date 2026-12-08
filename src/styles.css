@@ -1943,3 +1943,20 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
   .bar-merge .bar-show { top: calc(env(safe-area-inset-top) + 61px); }
   .bar-merge .with-sidebar .ink-topbar.at-top { left: calc(50% + 80px - var(--tbw, 520px) / 2); }
 }
+/* 1.9.04, Ia: a real bar under the open notes, full width: the tools on the left, the zoom, "Altro" and the tool search on the right. */
+.ink-topbar.at-top, .ink-topbar.at-bottom { justify-content: flex-start; padding: 0 8px; }
+.ink-topbar .tb-scroll { flex: 0 1 auto; }
+.tb-gap.fix { flex: none; width: 14px; min-width: 0; }
+.ink-topbar > .tb-zone.end { flex: none; gap: 4px; }
+.ink-topbar > .tb-zone.end .tb-search { margin: 0 0 0 6px; }
+.tb.tb-search-ic { display: none; }
+@media (max-width: 600px) {
+  .ink-topbar > .tb-zone.end .tb-search { display: none; }
+  .tb.tb-search-ic { display: inline-flex; }
+  .tb-gap.fix { width: 6px; }
+}
+.ink-topbar .tb-scroll { gap: 6px; }
+@media (max-width: 480px) { .ink-topbar .tb-scroll { gap: 0; } }
+.cust-split { border-top: 1px dashed var(--border); margin-top: 4px; padding-top: 6px; }
+.cust-split .cust-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.cust-split .icon.small:last-of-type { margin-right: 50px; }

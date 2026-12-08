@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
@@ -23,7 +23,7 @@ import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon, PenArt, SizeDot } from './icons';
 import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
-import { TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
+import { BAR_SPLIT, TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
@@ -254,31 +254,37 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       ) : (
         <div ref={barEl} className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
           onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
-          {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
-          <div className="tb-scroll">
+          {/* A real bar, as before: the tools on the left (they scroll on a narrow screen), the zoom, "Altro" and the
+              tool search always in view on the right. Each side keeps the order chosen in Settings. */}
           {(() => {
-            // Like GoodNotes and Notability: undo / redo at the start, the tools in the middle, the zoom at the end,
-            // with room around them (no separators). Each zone keeps the order chosen in Settings.
             const shown = items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id));
-            const btn = (it: BarItem) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
-              <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
-            ) : (
-              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+            const flat = pos === 'top' || pos === 'bottom';
+            const btn = (it: BarItem) => (
+              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}${flat && it.id === 'search' ? ' tb-search-ic' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
                 {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
               </button>
             );
-            const zone = (z: 'start' | 'mid' | 'end') => shown.filter((it) => barZone(it.id) === z);
+            // The tools after the mark in Settings sit on the right; without the mark, the usual places.
+            const cut = bar.indexOf(BAR_SPLIT);
+            const right = (it: BarItem) => cut >= 0 ? bar.indexOf(it.id) > cut : barZone(it.id) === 'end';
+            const left = shown.filter((it) => !right(it)), end = shown.filter(right);
+            const search = flat && end.find((it) => it.id === 'search');
+            const more = <button key="more" className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>;
             return <>
-              <span className="tb-zone start">{zone('start').map(btn)}</span>
+              <div className="tb-scroll">
+                {left.map((it, i) => barZone(it.id) === 'start' && left[i + 1] && barZone(left[i + 1].id) !== 'start' ? <Fragment key={it.id}>{btn(it)}<span className="tb-gap fix" /></Fragment> : btn(it))}
+              </div>
               <span className="tb-gap" />
-              <span className="tb-zone mid">{zone('mid').map(btn)}</span>
-              <span className="tb-gap" />
-              <span className="tb-zone end">{zone('end').map(btn)}</span>
+              <span className="tb-zone end">
+                {end.filter((it) => it !== search).map(btn)}
+                {more}
+                {search && <>
+                  <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+                  {btn(search)}
+                </>}
+              </span>
             </>;
           })()}
-          </div>
-          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
-
         </div>
       )}
 
