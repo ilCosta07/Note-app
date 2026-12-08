@@ -760,11 +760,22 @@ function misread(t0: string): string {
     .replace(/(\bin\s*[a-z×*]\s*)[-−–](\s*\d)(?=\s*(?:ordine|;|$))/gi, '$1=$2')
     .replace(/(\bin\s*[a-z×*]\s*=\s*)[lI|](?=\s*(?:ordine|;|$))/gi, '$11')
     // A function name followed by its bracket read as a letter or a 1: sin1x1, cos(xl, sinsx), sincx1, tanlx).
-    .replace(/(?<![a-z])(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-z(])/g, '$1($2)');
+    .replace(/(?<![a-z])(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-ce-z(])/g, '$1($2)');
   // A calculus row (∫ … dx, d/dx, f′, lim, primitiva, Taylor): one variable. A stray r or y where x is used is an x.
-  const calc = /∫|\bd\s*\/\s*d|\bd[a-z]\s*=?\s*$|['’′]|(?:^|;\s*)[fFy]\s*[1l|/,]+\s*\(|lim|primitiv|derivat|taylor|maclaurin/i.test(t);
+  // An integral, its sign maybe read as S, J or f and its lower bound maybe before it (0f1 x² dx).
+  const integ = /^\s*(?:\d\s*)?[SJfʃ∫]/.test(t) && /d\s*[a-zX]\s*=?\s*$/.test(t.split(';')[0]);
+  if (integ) {
+    t = t
+      .replace(/^(\s*(?:[0-9oO]\s*)?)[SJfʃ]/, '$1∫')
+      // Bounds on the line: ∫ 02 (x+1) dx, ∫ 1^2 3x² dx, ∫ o1 x² dx, 0f1 x² dx, 0f21x+1)dx (the upper bound right after the sign).
+      .replace(/^\s*([0-9oO])\s*[SJfʃ∫]\s*\^?\s*(\d)(?=\s*[\da-z(√sl|])/, (_m, a: string, b: string) => `∫_{${a.replace(/o/i, '0')}}^{${b}} `)
+      .replace(/^\s*∫\s*([0-9oO])\s*(?:\^\s*\{?\s*(\d)\s*\}?|(\d))(?=\s*[\da-z(√|])/, (_m, a: string, b?: string, c?: string) => `∫_{${a.replace(/o/i, '0')}}^{${b ?? c}} `)
+      // The integrand's brackets read as letters or 1: ∫ s2x+11 dx, ∫ 1x+1l dx.
+      .replace(/^((?:∫_\{\d\}\^\{\d\})?\s*[SJfʃ∫]?\s*(?:_\{\d\}\^\{\d\})?\s*)[(cls1l|]([^()]*[+\-][^()]*?)[)1l|]\s*(?=d\s*[a-z]\s*=?\s*$)/, '$1($2)');
+  }
+  const calc = integ || /∫|\bd\s*\/\s*d|\bd[a-z]\s*=?\s*$|['’′]|(?:^|;\s*)[fFy]\s*[1l|/,]+\s*\(|lim|primitiv|derivat|taylor|maclaurin/i.test(t);
   const bare = (c: string) => new RegExp(`(?<![a-z])${c}(?![a-z])`, 'g');
-  const dv = /\bd\s*([a-z])\s*=?\s*$/.exec(t.split(';')[0])?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
+  const dv = (integ ? /d\s*([a-z])\s*=?\s*$/ : /\bd\s*([a-z])\s*=?\s*$/).exec(t.split(';')[0])?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
   if (calc) {
     const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length;
     // ∫ r² dx, ∫ x² dr: x wins when it is written anywhere else (the variable is never the only odd one).
@@ -775,7 +786,9 @@ function misread(t0: string): string {
       // The variable of a limit or of a Taylor point read as y, r or a times sign: lim y→0, lim*→2, in y=1.
       t = t.replace(/(lim\s*)[yr*×✕X](?=\s*→)/g, '$1x').replace(/(\bin\s*)[yr*×](?=\s*=)/g, '$1x');
       // e to the x with its x read as y, r or a times sign: (ey − 1), e* − 1, Taylor er in x = 1.
-      t = t.replace(/(?<![a-z])e\s?[yr*×](?=\s*(?:[-+)]|in\b|in\s*x|$))/g, 'e^x');
+      t = t.replace(/(?<![a-z])e\s?[yr*×](?=\s*(?:[-+)]|in\b|in\s*x|$|d\s*x\s*=?\s*$))/g, 'e^x');
+      // ∫ e^r dx, ∫ y² dx: the letter right before the d of dx.
+      if (integ) t = t.replace(/(?<![a-z])[ry](?=\s*dx\s*=?\s*$)/, 'x');
       // A letter after an opening bracket read as a times sign: (* − 2).
       t = t.replace(/\(\s*[*×✕](?=\s*[-+])/g, '(x');
     }
