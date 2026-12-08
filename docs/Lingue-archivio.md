@@ -11,7 +11,7 @@ Il lavoro sulle 54 lingue non è perso: è salvato intero nel ramo **`archivio/l
 - In `src/i18n.ts`: elenco `LANGS`, caricamento dei file (`initLang` con `import.meta.glob`), lingua del dispositivo (`deviceLang`), preferenza (`getLangPref`/`setLangPref`), forme del plurale, scrittura da destra a sinistra (`isRtl`).
 - Impostazioni → Aspetto: la scheda «Lingua dell'app» (`LangCard` in `SettingsView.tsx`) e la sua voce nella ricerca.
 - Primo avvio: il passo «Scegli la lingua» (`LangStep` in `Onboarding.tsx`); ora i passi sono 4.
-- Nota di benvenuto e voce «Leggi ad alta voce»: tolta la parola «lingua dell'app».
+- Voce «Leggi ad alta voce»: l'opzione «Come la lingua dell'app» ora si chiama «Automatica (italiano)». La riga «lingua» nella nota di benvenuto non è toccata qui perché la PR #27 riscrive quella nota e la toglie già.
 
 ## Cosa è rimasto apposta
 - Tutti i testi restano scritti come `$t('…')` e `$tx('…')`: ora restituiscono il testo italiano così com'è
