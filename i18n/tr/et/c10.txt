@@ -1,7 +1,0 @@
-0	Paksus:
-2	y
-3	 KB
-4	 MB
-6	Tähelepanu:
-8	min
-11	Teema:

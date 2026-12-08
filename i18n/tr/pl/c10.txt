@@ -1,7 +1,0 @@
-0	Grubość:
-2	y
-3	 KB
-4	 MB
-6	Uwaga:
-8	min
-11	Temat:

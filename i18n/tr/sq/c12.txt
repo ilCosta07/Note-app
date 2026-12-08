@@ -1,4 +1,0 @@
-0	1 nëndosje
-1	{0} nëndosje
-2	 dhe 
-3	Përmbajtja ({0}) kalon {1}: asnjë shënim nuk fshihet.
