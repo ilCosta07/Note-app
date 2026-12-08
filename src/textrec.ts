@@ -227,7 +227,10 @@ export function mathRows(strokes: Stroke[]): Stroke[][] {
     const spans = (q: number[], r: typeof A) => Math.min(q[2], r.x1) - Math.max(q[0], r.x0) >= Math.min(r.x1 - r.x0, q[2] - q[0]) * 0.5;
     // (A denominator written in a hurry can sit a full letter below the bar.)
     if (A.bs.some((q) => isBar(q) && spans(q, Bi) && Bi.top - q[3] < hx * 1.25 && Bi.top > q[1])) return true;
-    if (Bi.bs.some((q) => isBar(q) && spans(q, A) && q[1] - A.bot < hx * 1.25 && A.bot < q[3])) return true;
+    // (Further down still when that row is only what sits under the bar.)
+    if (A.bs.some((q) => isBar(q) && Bi.x0 > q[0] - hx * 0.3 && Bi.x1 < q[2] + hx * 0.3 && Bi.top - q[3] < hx * 1.7 && Bi.top > q[1])) return true;
+    // (The writing before the fraction, 2 + ½, comes down past the bar: its bottom may be a little under it.)
+    if (Bi.bs.some((q) => isBar(q) && spans(q, A) && q[1] - A.bot < hx * 1.25 && A.bot < q[3] + hx * 0.5)) return true;
     // Smaller writing just over or under bigger writing (an exponent or a bound written a little apart).
     if (Math.min(A.h, Bi.h) <= Math.max(A.h, Bi.h) * 0.72 && gap < hx * 0.45) return true;
     return false;
@@ -294,7 +297,9 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   const parts: { x: number; p: LayPart }[] = [];
 
   // ---- fraction bars: a long flat stroke with writing just above it and just below it ----
-  const flat = ink.filter((s) => !used.has(s) && W(s) >= ref * 0.45 && H(s) <= W(s) * 0.22).sort((a, b) => W(b) - W(a));
+  // (A bar drawn on a slope is taller than a flat one: still a bar when it is a straight line.)
+  const chordDev = (s: Stroke) => { const p = rawPts(s), a = p[0], z = p[p.length - 1], d = sideDev(p, a, z); return Math.max(d.pos, d.neg); };
+  const flat = ink.filter((s) => !used.has(s) && W(s) >= ref * 0.45 && (H(s) <= W(s) * 0.22 || (H(s) <= W(s) * 0.36 && chordDev(s) <= W(s) * 0.07))).sort((a, b) => W(b) - W(a));
   for (const bar of flat) {
     if (used.has(bar)) continue;
     const b = B(bar), w = W(bar), cy = CY(bar);
@@ -305,7 +310,9 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // A sign written right next to the bar, touching it or over its end: the "+" (its upright crosses the bar's line,
     // its crossbar lies on it), the "-" or "=" that follows. It is not part of the numerator or the denominator.
     const atEnd = (s: Stroke) => CX(s) < b[0] + ref * 0.7 || CX(s) > b[2] - ref * 0.7 || B(s)[0] > b[2] - ref * 0.3 || B(s)[2] < b[0] + ref * 0.3;
-    const across = (s: Stroke) => atEnd(s) && H(s) < ref * 1.1 && B(s)[1] < cy - ref * 0.12 && B(s)[3] > cy + ref * 0.12;
+    // (Centred on the bar's line, or crossed by a short flat stroke of its own: a digit running into the bar is neither.)
+    const crossbar = (s: Stroke) => ink.some((o) => o !== s && o !== bar && W(o) >= H(o) * 1.5 && W(o) < ref * 1.2 && B(o)[0] < CX(s) && B(o)[2] > CX(s) && CY(o) > B(s)[1] && CY(o) < B(s)[3]);
+    const across = (s: Stroke) => atEnd(s) && H(s) < ref * 1.1 && B(s)[1] < cy - ref * 0.12 && B(s)[3] > cy + ref * 0.12 && (Math.abs(CY(s) - cy) < ref * 0.3 || crossbar(s));
     const ups = ink.filter((s) => s !== bar && !used.has(s) && across(s));
     const pastEnd = (s: Stroke) => B(s)[2] > b[2] + ref * 0.1 || B(s)[0] < b[0] - ref * 0.1;
     const meets = (s: Stroke, o: Stroke) => B(s)[0] <= B(o)[2] && B(o)[0] <= B(s)[2] && B(s)[1] <= B(o)[3] && B(o)[1] <= B(s)[3];
@@ -315,13 +322,14 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       (isFlat(s) && Math.abs(CY(s) - cy) < ref * 0.7 && pastEnd(s))); // a bar of "=" beside it
     const keep = (s: Stroke) => s !== bar && !used.has(s) && !dotBeside(s) && !sideSign(s);
     // Written in a hurry a digit can run into the bar: still above (below) it when most of it is on that side.
-    const num = ink.filter((s) => keep(s) && over(s) && (B(s)[3] <= cy + ref * 0.15 || (B(s)[3] <= cy + ref * 0.45 && CY(s) < cy - ref * 0.3)) && B(s)[3] > cy - ref * 1.2);
-    const den = ink.filter((s) => keep(s) && over(s) && (B(s)[1] >= cy - ref * 0.15 || (B(s)[1] >= cy - ref * 0.45 && CY(s) > cy + ref * 0.3)) && B(s)[1] < cy + ref * 1.2);
+    const num = ink.filter((s) => keep(s) && over(s) && (B(s)[3] <= cy + ref * 0.15 || (B(s)[3] <= cy + ref * 0.45 && CY(s) < cy - ref * 0.3)) && B(s)[3] > cy - ref * 1.6);
+    const den = ink.filter((s) => keep(s) && over(s) && (B(s)[1] >= cy - ref * 0.15 || (B(s)[1] >= cy - ref * 0.45 && CY(s) > cy + ref * 0.3)) && B(s)[1] < cy + ref * 1.6);
     // A short stroke on the bar's line that belongs to the digit it touches (the top of a 5, the foot of a 1):
     // with the denominator when it touches a stroke of it, with the numerator when it touches only the numerator.
     const near = (s: Stroke, o: Stroke) => { const t = ref * 0.15; return B(s)[0] <= B(o)[2] + t && B(o)[0] <= B(s)[2] + t && B(s)[1] <= B(o)[3] + t && B(o)[1] <= B(s)[3] + t; };
     for (const s of ink) {
       if (s === bar || used.has(s) || ups.includes(s) || dotBeside(s) || H(s) > ref * 0.5 || CX(s) < b[0] - ref * 0.3 || CX(s) > b[2] + ref * 0.3) continue;
+      if (isFlat(s) && pastEnd(s) && (CX(s) > b[2] || CX(s) < b[0])) continue; // a bar of the "=" after it, even touching the digits
       const glued = [...num, ...den].some((o) => o !== s && meets(s, o));
       if (!glued && (ups.some((o) => meets(s, o)) || (isFlat(s) && pastEnd(s) && W(s) > ref * 0.5 && Math.abs(CY(s) - cy) < ref * 0.7))) continue; // the crossbar of a "+", a bar of "="
       const inN = num.includes(s), inD = den.includes(s);
@@ -332,6 +340,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       else if (tN && !tD) { if (inD) den.splice(den.indexOf(s), 1); if (!inN) num.push(s); }
       else if (inN && inD) den.splice(den.indexOf(s), 1); // on the line, touching nothing: one side only
     }
+    (globalThis as any).__fdbg?.push({ bar: B(bar), ref, num: num.map(B), den: den.map(B), ups: ups.map(B) });
     if (!num.length || !den.length) continue;
     // A "=" is two bars of the same length, one over the other, with nothing else between them.
     if (num.length === 1 && den.length === 1 && [num[0], den[0]].every((o) => isFlat(o))) continue;
@@ -345,6 +354,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
           if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s) || sideSign(s)) continue;
           const q = B(s);
           if (Math.min(q[2], x1 + ref * 0.15) - Math.max(q[0], x0 - ref * 0.15) < W(s) * 0.5) continue;
+          if (CX(s) < b[0] - ref * 0.1 || CX(s) > b[2] + ref * 0.1) continue; // beside the bar (a "+" written low before it)
           if ((isFlat(s) || dotBeside(s)) && Math.abs(CY(s) - cy) < ref * 0.5) continue; // a "=", "−" or "·" next to the bar
           if (up ? q[3] <= cy + ref * 0.15 && q[3] > cy - ref * 2 : q[1] >= cy - ref * 0.15 && q[1] < cy + ref * 2) { set.push(s); more = true; }
         }
@@ -489,6 +499,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       if (B(o)[2] > B(s)[0] + W(s) * 0.5 || B(o)[0] >= B(s)[0] || B(o)[2] < B(s)[0] - ref * 1.1) continue;
       if (!best || B(o)[2] > B(best)[2]) best = o;
     }
+    // A product dot between them (3·2³): what follows the dot starts again on the line.
+    if (best && rest.some((n) => n !== s && n !== best && tiny(n) && CX(n) > B(best!)[2] - ref * 0.1 && CX(n) < B(s)[0] + ref * 0.05 && CY(n) > B(best!)[1] + H(best!) * 0.2 && CY(n) < B(best!)[3] - H(best!) * 0.05)) return null;
     return best;
   };
   /** An end of s on the line of o (drawn from it, as the arm of an r). */
@@ -526,8 +538,11 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // (It starts after the letter: the arm of an r or a k starts on its stem.)
     // Or as big as the letter but written well above it: its top much higher, its bottom over the letter's middle.
     const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5 && B(o)[3] - q[3] >= H(o) * 0.45;
-    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
+    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2 && (W(o) < H(o) * 0.45 || (B(o)[3] - q[3]) / H(o) < 0.33)) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
       // Written low in a hurry: smaller and a little raised together make it an exponent (2³ with the 3 at the top of the 2).
+      // A third of the base above its bottom, not bigger than it, its top not below the base's: an exponent written low.
+      || (!brk.has(o) && H(s) <= H(o) * 0.95 && raise >= 0.33 && q[1] <= B(o)[1] + H(o) * 0.2
+        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))
       || (!brk.has(o) && H(s) <= H(o) * 0.8 && q[1] <= B(o)[1] + H(o) * 0.15 && (1 - H(s) / H(o)) + raise >= 0.62
         // …but not when it shares its place with writing that comes down to the line (the two strokes of a 4, d/dx).
         && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
