@@ -651,12 +651,27 @@ function hurried(t0: string): string {
     t = t.replace(/(\d)([xyt])\s?([2-9])(?=\s*(?:d[a-z]|[+\-*/)=]|$))/g, '$1$2^$3');
     t = t.replace(/^(\d)\s*∫\s*\^?\s*(\d)\s*/, '∫_{$1}^{$2} ').replace(/^∫\s*([0-9])\s*([0-9])\s*(?=[a-z(√\d])/, '∫_{$1}^{$2} ');
   }
+  // Function names with a letter raised or doubled by a bouncing hand: s^iin(x), si^n(x), c^os(x) are sin, cos.
+  for (const f of ['sin', 'cos', 'tan', 'log', 'exp']) {
+    const re = new RegExp(`(?<![a-z])${[...f].map((c) => `${c}+`).join('[\\s^()]{0,3}')}(?=\\s*\\()`, 'g');
+    t = t.replace(re, f);
+  }
+  // Taylor ex, MacLaurinex: the function is eˣ (written right after the word).
+  t = t.replace(/(taylor|maclaurin)\s*e\s?x(?![a-z(])/gi, '$1 e^x').replace(/(taylor|maclaurin)\s*e\s?x(?=in\b|in\s*[a-z]\s*=)/gi, '$1 e^x ');
+  if (/∫/.test(t)) {
+    // The round of the d of dx taken into the exponent: x^(2d)dx, x^(2dx), x²ddx.
+    t = t.replace(/\^\(\s*(\d+)\s*d\s*\)\s*d\s*([a-z])/g, '^$1 d$2').replace(/\^\(\s*(\d+)\s*d\s*([a-z])\s*\)\s*(?=$|=|;)/g, '^$1 d$2').replace(/(?<![a-z])d\s*d\s*([a-z])(?=\s*(?:=|;|$))/g, 'd$1');
+    // Bounds read on the line, the upper one raised: ∫ 0^1 x² dx, ∫ 1^23x² dx (one digit each).
+    t = t.replace(/∫\s*(\d)\s*\^\s*\(?(\d)\)?(?=\s*(?:\d|[a-z(√]))/, '∫_{$1}^{$2} ');
+  }
   // In a row of words (Taylor, MacLaurin, ordine, primitiva, lim): letters raised by a bouncing hand are not exponents.
   if (/taylor|maclaurin|ordine|primitiv|derivat|\blim/i.test(t.replace(/\s+/g, ''))) t = t.replace(/\^\(?([a-df-wz][a-z]*)\)?/gi, '$1');
   return t;
 }
 /** The rows of a calculation put together: an integral's lower bound read as a row of its own ("∫ 2 (x+1) dx; 0"). */
 function joinRows(rows: string[]): string {
+  // The lower bound missing under the sign and found as a row of its own (∫^1 x² dx; 0).
+  if (rows.length === 2 && /^\d$/.test(rows[1].trim()) && /^∫_\{0\}\^\{[^}]+\}/.test(rows[0]) && /d\s*[a-z]\s*$/.test(rows[0])) return rows[0].replace(/^∫_\{0\}/, `∫_{${rows[1].trim()}}`);
   if (rows.length === 2 && /^\d$/.test(rows[1].trim())) {
     const m = /^∫\s*(\d)\s*(?=[a-z(√\d])(.*)$/.exec(rows[0]);
     if (m && /d\s*[a-z]\s*$/.test(m[2])) return `∫_{${rows[1].trim()}}^{${m[1]}} ${m[2]}`;
