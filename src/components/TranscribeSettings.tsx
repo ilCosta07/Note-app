@@ -65,7 +65,7 @@ export default function TranscribeSettings() {
           <input type="checkbox" className="switch" checked={auto} onChange={(e) => { setA(e.target.checked); setAuto(e.target.checked); }} />
         </label>
         <label className="opt">
-          <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, fatto con il modello più veloce che hai (Base, se c’è); alla fine viene sostituito da quello preciso")}</small></span>
+          <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, fatto con Small se c’è (il più preciso in italiano, ora veloce come Base), altrimenti con Base; alla fine viene sostituito da quello preciso")}</small></span>
           <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLv(e.target.checked); setLive(e.target.checked); }} />
         </label>
         <p className="small">{$t("Lingua parlata")}</p>
