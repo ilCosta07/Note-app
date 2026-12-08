@@ -10,10 +10,11 @@ export const getVoiceFilter = () => get('voiceFilter', '1') === '1';
 export const setVoiceFilter = (on: boolean) => { try { localStorage.setItem('voiceFilter', on ? '1' : '0'); } catch { /* ignore */ } };
 
 // ---- microphone sensitivity (1.9.04) ----
-// The teacher speaks from the desk, without a microphone, metres away from the tablet. The browser's own
-// processing is made for a voice close to the device: its noise suppression takes a far, echoing voice for noise
-// and lowers it, and its gain control lifts only a little. So in "Aula" (default) and "Aula grande" the microphone
-// is opened without that processing and the app lifts the voice itself: it measures how loud the speech is (not the
+// The teacher speaks from the desk, without a microphone, metres away from the tablet. On Android the browser's gain
+// control lifts the voice only by a fixed 6 dB. So in "Aula" (default) and "Aula grande" its gain control is off and
+// the app lifts the voice itself; the system's noise suppression stays on with "Voce più chiara" (tried on the tablet
+// and with an Italian lesson: without it the background came up with the voice, only 3 dB below it; with it the
+// background is about 17 dB lower and the voice as loud). The app's gain: it measures how loud the speech is (not the
 // pauses) and brings it to a normal level, slowly upwards and quickly downwards, with a limiter so a near, loud sound
 // is never distorted. In the pauses the gain is kept, so the background noise is not pumped up. "Normale" is the
 // microphone exactly as before.
@@ -22,13 +23,13 @@ export const getMicMode = (): MicMode => { const v = get('micMode', 'room'); ret
 export const setMicMode = (m: MicMode) => { try { localStorage.setItem('micMode', m); } catch { /* ignore */ } };
 /** How much the voice can be lifted (dB), the gain to start from, and how loud the background may become. */
 const BOOST: Record<Exclude<MicMode, 'normal'>, { maxDb: number; startDb: number; noiseCap: number }> = {
-  room: { maxDb: 30, startDb: 12, noiseCap: 0.03 },
-  far: { maxDb: 42, startDb: 18, noiseCap: 0.045 },
+  room: { maxDb: 36, startDb: 12, noiseCap: 0.03 },
+  far: { maxDb: 48, startDb: 18, noiseCap: 0.045 },
 };
 /** What to ask the microphone for. */
 export const micConstraints = (m = getMicMode()): MediaTrackConstraints => m === 'normal'
   ? { echoCancellation: false, noiseSuppression: true, autoGainControl: true }
-  : { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 };
+  : { echoCancellation: false, noiseSuppression: getVoiceFilter(), autoGainControl: false, channelCount: 1 };
 
 // The gain runs on the sound thread (it keeps working with the screen off, where timers slow down).
 const AGC_SRC = `class NoteAgc extends AudioWorkletProcessor {
