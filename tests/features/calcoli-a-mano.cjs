@@ -53,7 +53,10 @@ const VECCHIE = args.includes('--vecchie');
 // Ogni mano è una persona: pende sempre allo stesso modo (anche con --scrittore, senza i campioni).
 // --perfetto: il lettore legge sempre giusto ogni segno (restano solo gli errori di disposizione: righe, frazioni, esponenti).
 const PERFETTO = args.includes('--perfetto');
-const MIA = args.includes('--mia'), SCRITTORE = MIA || args.includes('--scrittore');
+// Disordine tarato sulla scrittura vera di Ia a lezione (8 dicembre, foto della nota): stampatello pulito, riga che
+// scende, esponenti netti. Le prove sono «un po' peggio» di quella: 1 / 1,15 / 1,3. Con --duro i livelli di prima (1 / 1,6 / 2).
+const DURO = args.includes('--duro');
+const MIA = args.includes('--mia'), SCRITTORE = !args.includes('--casuale');
 const SLANT = { 1: 0.2, 2: 0.05, 3: 0.3 };
 const HANDS = { 1: { tremor: 1 }, 2: { fast: 1 }, 3: { crooked: 1, tremor: 0.4 } };
 const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
@@ -159,7 +162,7 @@ if (MIA) {
     let good = 0, n = 0; const bad = [];
     // Scrittura come sul tablet: piccola (x-height 6–10), disordinata (fino a 2), con una mano tremolante e una veloce.
     // Con --vecchie le misure di prima.
-    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : [1, 1.6, 2]) for (const hand of VECCHIE ? [1, 2] : [1, 2, 3]) {
+    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : DURO ? [1, 1.6, 2] : [1, 1.15, 1.3]) for (const hand of VECCHIE ? [1, 2] : [1, 2, 3]) {
       const seed = xh * 100 + Math.round(mess * 10) * 7 + hand * 13 + c.r[0].length;
       const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : HANDS[hand]), ...(SCRITTORE ? { slant: SLANT[hand] } : {}) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
       if (MIA) await p.evaluate(([h, list]) => { localStorage.setItem('myhandOn', '1'); if (window.__hand !== h) { window.__hand = h; localStorage.setItem('myhand', list); } }, [hand, CAMPIONI[hand]]);

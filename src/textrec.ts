@@ -502,6 +502,12 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     return r(mid) < 0.4 && Math.max(r(P[0]), r(P[P.length - 1])) > 0.55 && Math.min(r(P[0]), r(P[P.length - 1])) > 0.2;
   };
   /** The letter or digit a stroke follows: the nearest tall stroke ending just before it. */
+  /** The same score on the whole sign (all strokes over the same place: a small-looking stroke of a 4 that is not small). */
+  const signScore = (s: Stroke, o: Stroke) => {
+    const b = B(s).slice();
+    for (const n of rest) if (n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], b[2]) - Math.max(B(n)[0], b[0]) > Math.min(W(n), b[2] - b[0]) * 0.5) { b[0] = Math.min(b[0], B(n)[0]); b[1] = Math.min(b[1], B(n)[1]); b[2] = Math.max(b[2], B(n)[2]); b[3] = Math.max(b[3], B(n)[3]); }
+    return (1 - (b[3] - b[1]) / H(o)) + (B(o)[3] - b[3]) / H(o);
+  };
   const baseOf = (s: Stroke) => {
     let best: Stroke | null = null;
     for (const o of rest) {
@@ -529,7 +535,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   for (const s of rest) {
     if (isFlat(s) || brk.has(s)) continue;
     // Joined to a stroke that goes on lower down: a piece of that letter (the short arm of a y, of a 4).
-    if (rest.some((n) => n !== s && B(n)[3] > B(s)[3] + ref * 0.3 && Math.min(B(n)[2], B(s)[2]) - Math.max(B(n)[0], B(s)[0]) > W(s) * 0.3 && (touches(s, n) || touches(n, s) || crosses(s, n)))) continue;
+    // (Not a sign written over the corner of the one before it: the 2 of 3² touching the top of a big 3.)
+    if (rest.some((n) => n !== s && B(n)[3] > B(s)[3] + ref * 0.3 && CX(n) > B(s)[0] && Math.min(B(n)[2], B(s)[2]) - Math.max(B(n)[0], B(s)[0]) > W(s) * 0.3 && (touches(s, n) || touches(n, s) || crosses(s, n)))) continue;
     const o = baseOf(s);
     const q = B(s);
     // A tick high up after a letter or a bracket: a prime (f′, y′, (…)′). A straight short line, steep, with nothing under it.
@@ -548,12 +555,16 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // (It starts after the letter: the arm of an r or a k starts on its stem.)
     // Or as big as the letter but written well above it: its top much higher, its bottom over the letter's middle.
     const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5 && B(o)[3] - q[3] >= H(o) * 0.45;
-    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2 && (W(o) < H(o) * 0.45 || (B(o)[3] - q[3]) / H(o) < 0.33)) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
+    // Sharing its place with writing that comes down to the line: a stroke of a sign on the line (the two strokes of a 4).
+    const onLine = !!o && rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12 && B(n)[3] >= B(o)[3] - H(o) * 0.3);
+    // (Clearly raised writing may start over the end of a big, slanted base: 3² with the 2 over the 3's corner.)
+    const startsAfter = o && (q[0] > B(o)[2] - W(s) * 0.25 || (q[3] <= CY(o) && q[0] > B(o)[2] - W(s) * 0.6 && CX(s) > B(o)[2]));
+    if (o && !onLine && startsAfter && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2 && (W(o) < H(o) * 0.45 || (B(o)[3] - q[3]) / H(o) < 0.33)) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
       // Written low in a hurry: smaller and a little raised together make it an exponent (2³ with the 3 at the top of the 2).
       // A third of the base above its bottom, not bigger than it, its top not below the base's: an exponent written low.
       || (!brk.has(o) && H(s) <= H(o) * 0.95 && raise >= 0.33 && q[1] <= B(o)[1] + H(o) * 0.2
         && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))
-      || (!brk.has(o) && H(s) <= H(o) * 0.8 && q[1] <= B(o)[1] + H(o) * 0.15 && (1 - H(s) / H(o)) + raise >= 0.62
+      || (!brk.has(o) && H(s) <= H(o) * 0.8 && q[1] <= B(o)[1] + H(o) * 0.15 && (1 - H(s) / H(o)) + raise >= 0.62 && signScore(s, o) >= 0.62
         // …but not when it shares its place with writing that comes down to the line (the two strokes of a 4, d/dx).
         && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
   }
