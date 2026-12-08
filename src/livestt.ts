@@ -14,7 +14,7 @@ const RATE = 16000;
 /** Read again every this many seconds of new sound: the text follows the voice almost word by word. */
 const STEP = 1;
 /** The window read each time: from the last settled sentence to now (when longer, the older sentences settle). */
-const SETTLE = 8, MAX_WIN = 20;
+const SETTLE = 6, MAX_WIN = 14;
 let ctx: AudioContext | null = null;
 let node: ScriptProcessorNode | null = null;
 let src: MediaStreamAudioSourceNode | null = null;
@@ -61,6 +61,12 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   state = { segs: [], tail: [], working: false, on: true };
   fresh = 0;
   tell();
+  // The model is loaded now, while the teacher is still starting (a second of silence: whisper is not even run on
+  // it), so the first words do not wait for the model to load (a few seconds on the tablet).
+  state = { ...state, working: true };
+  const warm = transcribeWav(wav16k(new Float32Array(RATE))).catch(() => [] as Segment[]);
+  liveWork.pending = warm;
+  void warm.finally(() => { if (liveWork.pending === warm) liveWork.pending = null; state = { ...state, working: false }; });
   timer = window.setInterval(() => void step(), 200);
 }
 
