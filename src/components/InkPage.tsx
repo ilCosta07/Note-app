@@ -925,6 +925,16 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => { clearTimeout(burst.current.timer); clearTimeout(spotTimer.current); }, []);
   /** A result written in your handwriting beside (after the "=") or under the exercise, with the exercise's pen. */
+  /** The x-height of handwriting, from the boxes of its strokes: the usual height of the digits and letters, leaving
+   *  out flat signs (+, =, −, bars), dots and small exponents, and the tall ones (∫, brackets, a digit written much
+   *  bigger) that made the result too big. The ready-made digits are 1.4 x-heights tall. */
+  const writtenXh = (bs: number[][]) => {
+    const hs = bs.filter((b) => b[3] - b[1] >= (b[2] - b[0]) * 0.45).map((b) => b[3] - b[1]).sort((a, b) => a - b);
+    if (!hs.length) return 6;
+    const med = hs[hs.length >> 1];
+    const core = hs.filter((h) => h >= med * 0.55 && h <= med * 1.5);
+    return Math.max(3, (core[core.length >> 1] ?? med) / 1.42);
+  };
   const writeNear = (ex: Stroke[], text: string, place: 'after' | 'below', pageId = props.current.page.id) => {
     const pg = props.current.page;
     if (pg.id !== pageId || !ex.length) return false;
@@ -932,9 +942,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const bs = ex.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
     // Size from the tall strokes (digits, letters), not from all of them: "+", "=" and "-" are short and made the
     // result much smaller than the numbers it answers. The ready-made digits are 1.4 x-heights tall.
-    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const tall = hs.filter((h) => h >= hs[hs.length - 1] * 0.6);
-    const xh = Math.max(5, (tall[tall.length >> 1] ?? hs[hs.length >> 1]) * 0.68);
+    const xh = writtenXh(bs);
     // On the line of the "=": the result's digits are centred on it (1.4 x-heights tall, so the middle is 0.7 above
     // the baseline). Small raised exponents, brackets and fractions no longer move the result up or down.
     const flat = (b: number[]) => b[2] - b[0] > Math.max(3, (b[3] - b[1]) * 3);

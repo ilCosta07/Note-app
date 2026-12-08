@@ -96,7 +96,13 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
       const lay = mathLayout(row);
       let t = '', eq = false;
       if (lay) {
-        const raw = await composeLayout(lay, lang);
+        let raw = await composeLayout(lay, lang);
+        // An integral sign needs its d + variable (∫ x² dx): without it the tall stroke was a big digit (a 2, a 3)
+        // or a bracket written fast, and it is read again as writing.
+        if (lay.some((p) => p.k === 'int') && !/d\s*[a-zθ]\s*(=\s*\??\s*)?$/i.test(raw.replace(/[×✕✖]/g, 'x'))) {
+          const plain: LayPart[] = lay.map((p) => (p.k === 'int' ? { k: 'run', s: [...(p.sign ? [p.sign] : []), ...p.hi, ...p.lo] } : p));
+          raw = await composeLayout(plain, lang);
+        }
         eq = /=\s*\??\s*$/.test(raw);
         t = mathText(raw);
         if (!validMath(t)) t = '';
@@ -185,8 +191,9 @@ export function mathRows(strokes: Stroke[]): Stroke[][] {
     const isBar = (q: number[]) => q[2] - q[0] >= hx * 0.45 && q[3] - q[1] <= (q[2] - q[0]) * 0.22;
     // (Over most of that writing, or most of the bar over it: two fractions side by side, each with its own bar.)
     const spans = (q: number[], r: typeof A) => Math.min(q[2], r.x1) - Math.max(q[0], r.x0) >= Math.min(r.x1 - r.x0, q[2] - q[0]) * 0.5;
-    if (A.bs.some((q) => isBar(q) && spans(q, Bi) && Bi.top - q[3] < hx * 0.9 && Bi.top > q[1])) return true;
-    if (Bi.bs.some((q) => isBar(q) && spans(q, A) && q[1] - A.bot < hx * 0.9 && A.bot < q[3])) return true;
+    // (A denominator written in a hurry can sit a full letter below the bar.)
+    if (A.bs.some((q) => isBar(q) && spans(q, Bi) && Bi.top - q[3] < hx * 1.25 && Bi.top > q[1])) return true;
+    if (Bi.bs.some((q) => isBar(q) && spans(q, A) && q[1] - A.bot < hx * 1.25 && A.bot < q[3])) return true;
     // Smaller writing just over or under bigger writing (an exponent or a bound written a little apart).
     if (Math.min(A.h, Bi.h) <= Math.max(A.h, Bi.h) * 0.72 && gap < hx * 0.45) return true;
     return false;
@@ -215,7 +222,7 @@ async function readPart(strokes: Stroke[], lang: string, words = false): Promise
 }
 
 export type LayPart = { k: 'run' | 'sup'; s: Stroke[] } | { k: 'dot' } | { k: 'frac'; num: Stroke[]; den: Stroke[] }
-  | { k: 'int'; lo: Stroke[]; hi: Stroke[] } | { k: 'prime'; s: Stroke[] } | { k: 'root'; s: Stroke[] } | { k: 'sym'; t: '(' | ')' };
+  | { k: 'int'; lo: Stroke[]; hi: Stroke[]; sign?: Stroke } | { k: 'prime'; s: Stroke[] } | { k: 'root'; s: Stroke[] } | { k: 'sym'; t: '(' | ')' };
 type Box = [number, number, number, number];
 const median = (a: number[]) => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1] ?? 0; };
 /** The points of a stroke (strokeBox adds the pen's width: a dot would look as big as a letter). */
@@ -256,11 +263,39 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     if (used.has(bar)) continue;
     const b = B(bar), w = W(bar), cy = CY(bar);
     // Above or below the bar: (almost) all of it within the bar's length (a "+" or "=" next to it is not).
-    const over = (s: Stroke) => { const cx = CX(s), q = B(s); return cx > b[0] - w * 0.1 && cx < b[2] + w * 0.1 && Math.min(q[2], b[2] + w * 0.12) - Math.max(q[0], b[0] - w * 0.12) >= W(s) * 0.6; };
+    const over = (s: Stroke) => { const cx = CX(s), q = B(s); return cx > b[0] - w * 0.02 && cx < b[2] + w * 0.02 && Math.min(q[2], b[2] + w * 0.12) - Math.max(q[0], b[0] - w * 0.12) >= W(s) * 0.6; };
     // A dot at the bar's height, beside it, is a times sign between fractions, not part of them.
     const dotBeside = (s: Stroke) => Math.max(W(s), H(s)) <= Math.max(2.5, ref * 0.26) && Math.abs(CY(s) - cy) < ref * 0.45;
-    const num = ink.filter((s) => s !== bar && !used.has(s) && !dotBeside(s) && over(s) && B(s)[3] <= cy + ref * 0.15 && B(s)[3] > cy - ref * 1.2);
-    const den = ink.filter((s) => s !== bar && !used.has(s) && !dotBeside(s) && over(s) && B(s)[1] >= cy - ref * 0.15 && B(s)[1] < cy + ref * 1.2);
+    // A sign written right next to the bar, touching it or over its end: the "+" (its upright crosses the bar's line,
+    // its crossbar lies on it), the "-" or "=" that follows. It is not part of the numerator or the denominator.
+    const atEnd = (s: Stroke) => CX(s) < b[0] + ref * 0.7 || CX(s) > b[2] - ref * 0.7 || B(s)[0] > b[2] - ref * 0.3 || B(s)[2] < b[0] + ref * 0.3;
+    const across = (s: Stroke) => atEnd(s) && H(s) < ref * 1.1 && B(s)[1] < cy - ref * 0.12 && B(s)[3] > cy + ref * 0.12;
+    const ups = ink.filter((s) => s !== bar && !used.has(s) && across(s));
+    const pastEnd = (s: Stroke) => B(s)[2] > b[2] + ref * 0.1 || B(s)[0] < b[0] - ref * 0.1;
+    const meets = (s: Stroke, o: Stroke) => B(s)[0] <= B(o)[2] && B(o)[0] <= B(s)[2] && B(s)[1] <= B(o)[3] && B(o)[1] <= B(s)[3];
+    const sideSign = (s: Stroke) => atEnd(s) && H(s) < ref * 1.1 && (
+      ups.includes(s) || // the upright of a "+" across the bar's line
+      (Math.abs(CY(s) - cy) < ref * 0.35 && H(s) < ref * 0.45 && (pastEnd(s) || ups.some((o) => meets(s, o)))) || // its crossbar, a minus
+      (isFlat(s) && Math.abs(CY(s) - cy) < ref * 0.7 && pastEnd(s))); // a bar of "=" beside it
+    const keep = (s: Stroke) => s !== bar && !used.has(s) && !dotBeside(s) && !sideSign(s);
+    // Written in a hurry a digit can run into the bar: still above (below) it when most of it is on that side.
+    const num = ink.filter((s) => keep(s) && over(s) && (B(s)[3] <= cy + ref * 0.15 || (B(s)[3] <= cy + ref * 0.45 && CY(s) < cy - ref * 0.3)) && B(s)[3] > cy - ref * 1.2);
+    const den = ink.filter((s) => keep(s) && over(s) && (B(s)[1] >= cy - ref * 0.15 || (B(s)[1] >= cy - ref * 0.45 && CY(s) > cy + ref * 0.3)) && B(s)[1] < cy + ref * 1.2);
+    // A short stroke on the bar's line that belongs to the digit it touches (the top of a 5, the foot of a 1):
+    // with the denominator when it touches a stroke of it, with the numerator when it touches only the numerator.
+    const near = (s: Stroke, o: Stroke) => { const t = ref * 0.15; return B(s)[0] <= B(o)[2] + t && B(o)[0] <= B(s)[2] + t && B(s)[1] <= B(o)[3] + t && B(o)[1] <= B(s)[3] + t; };
+    for (const s of ink) {
+      if (s === bar || used.has(s) || ups.includes(s) || dotBeside(s) || H(s) > ref * 0.5 || CX(s) < b[0] - ref * 0.3 || CX(s) > b[2] + ref * 0.3) continue;
+      const glued = [...num, ...den].some((o) => o !== s && meets(s, o));
+      if (!glued && (ups.some((o) => meets(s, o)) || (isFlat(s) && pastEnd(s) && W(s) > ref * 0.5 && Math.abs(CY(s) - cy) < ref * 0.7))) continue; // the crossbar of a "+", a bar of "="
+      const inN = num.includes(s), inD = den.includes(s);
+      const tie = sideSign(s) ? meets : near; // a sign beside the bar joins only what it really touches
+      let tN = num.some((o) => o !== s && tie(s, o)), tD = den.some((o) => o !== s && tie(s, o));
+      if (tN && tD) { tN = num.some((o) => o !== s && meets(s, o)); tD = den.some((o) => o !== s && meets(s, o)); } // the one it really touches
+      if (tD && !tN) { if (inN) num.splice(num.indexOf(s), 1); if (!inD) den.push(s); }
+      else if (tN && !tD) { if (inD) den.splice(den.indexOf(s), 1); if (!inN) num.push(s); }
+      else if (inN && inD) den.splice(den.indexOf(s), 1); // on the line, touching nothing: one side only
+    }
     if (!num.length || !den.length) continue;
     // A "=" is two bars of the same length, one over the other, with nothing else between them.
     if (num.length === 1 && den.length === 1 && [num[0], den[0]].every((o) => isFlat(o))) continue;
@@ -271,7 +306,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
         more = false;
         const x0 = Math.min(...set.map((s) => B(s)[0])), x1 = Math.max(...set.map((s) => B(s)[2]));
         for (const s of ink) {
-          if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s)) continue;
+          if (s === bar || used.has(s) || set.includes(s) || num.includes(s) || den.includes(s) || sideSign(s)) continue;
           const q = B(s);
           if (Math.min(q[2], x1 + ref * 0.15) - Math.max(q[0], x0 - ref * 0.15) < W(s) * 0.5) continue;
           if ((isFlat(s) || dotBeside(s)) && Math.abs(CY(s) - cy) < ref * 0.5) continue; // a "=", "−" or "·" next to the bar
@@ -285,6 +320,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   }
   // ---- integral signs: a tall stroke shaped like a long S (not a bracket, not a straight slash, no crossbar as an f) ----
   for (const s of ink) {
+    if (used.has(s)) continue; // already in a fraction
     const h = H(s), w = W(s);
     const others = ink.filter((o) => o !== s && !isFlat(o)).map(H);
     const oref = others.length ? median(others.filter((x) => x >= median(others) * 0.45)) : ref;
@@ -321,7 +357,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     if (hi.length) grow(hi, true);
     if (lo.length) grow(lo, false);
     [s, ...hi, ...lo].forEach((o) => used.add(o));
-    parts.push({ x: b[0], p: { k: 'int', lo, hi } });
+    parts.push({ x: b[0], p: { k: 'int', lo, hi, sign: s } });
   }
 
   // ---- the square root sign, in one stroke: a small tick on the left at mid height, down to the bottom, a long rise
@@ -392,11 +428,21 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   };
   /** An end of s on the line of o (drawn from it, as the arm of an r). */
   const touches = (s: Stroke, o: Stroke) => { const p = rawPts(s), e = [p[0], p[p.length - 1]], r = Math.max(0.8, ref * 0.12); return rawPts(o).some((a) => e.some((b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < r)); };
+  /** The two strokes cross (the two strokes of a 4, of a t written fast). */
+  const crosses = (s: Stroke, o: Stroke) => {
+    const a = rawPts(s), b = rawPts(o);
+    const side = (p: number[], q: number[], r: number[]) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    for (let i = 1; i < a.length; i++) for (let j = 1; j < b.length; j++) {
+      const d1 = side(b[j - 1], b[j], a[i - 1]), d2 = side(b[j - 1], b[j], a[i]), d3 = side(a[i - 1], a[i], b[j - 1]), d4 = side(a[i - 1], a[i], b[j]);
+      if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+    }
+    return false;
+  };
   const straight = (s: Stroke) => { const p = rawPts(s); if (p.length < 2) return true; const d = sideDev(p, p[0], p[p.length - 1]); return d.L > 0 && Math.max(d.pos, d.neg) <= Math.max(0.8, d.L * 0.14); };
   for (const s of rest) {
     if (isFlat(s) || brk.has(s)) continue;
     // Joined to a stroke that goes on lower down: a piece of that letter (the short arm of a y, of a 4).
-    if (rest.some((n) => n !== s && B(n)[3] > B(s)[3] + ref * 0.3 && Math.min(B(n)[2], B(s)[2]) - Math.max(B(n)[0], B(s)[0]) > W(s) * 0.3 && (touches(s, n) || touches(n, s)))) continue;
+    if (rest.some((n) => n !== s && B(n)[3] > B(s)[3] + ref * 0.3 && Math.min(B(n)[2], B(s)[2]) - Math.max(B(n)[0], B(s)[0]) > W(s) * 0.3 && (touches(s, n) || touches(n, s) || crosses(s, n)))) continue;
     const o = baseOf(s);
     const q = B(s);
     // A tick high up after a letter or a bracket: a prime (f′, y′, (…)′). A straight short line, steep, with nothing under it.
@@ -432,6 +478,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
   // Dots for "times": small round marks clearly above the line next to them (a decimal point sits on it).
   for (const s of rest) {
     if (kind.get(s) || !tiny(s) || isFlat(s)) continue;
+    if (W(s) >= Math.max(H(s), 0.5) * 3) continue; // a short dash: a minus written small, not a dot
     if (rest.some((o) => o !== s && tiny(o) && Math.abs(CX(o) - CX(s)) < ref * 0.35)) continue; // ":" and "÷"
     if (onTopOf(s, 0.4)) continue; // the dot of an i or a j (slanted: a little to the left of its stem)
     if (rest.some((o) => o !== s && touches(s, o))) continue; // a small piece of a letter (the bar of an F or an f)
@@ -491,7 +538,10 @@ export function mathText(raw: string): string {
     .replace(/(\d|\))\s*\.\s*(?=\()/g, '$1*').replace(/\)\s*\.\s*(?=\d)/g, ')*');
   // The integral sign read as a letter (S, J, ʃ, an f not followed by a bracket) when the line ends with d + a variable.
   if (/d\s*[a-z]\s*(?:=\s*\??)?\s*$/.test(t)) t = t.replace(/^(?:[SJ∫]|f(?!\s*\())\s*(?=[\w(_√-])/, '∫ ').replace(/^∫\s*_/, '∫_');
-  // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
+  // An exponent read on the line (written low, in a hurry): a variable followed by a digit, as in ∫ x2 dx, y = x2 + 5x,
+  // is x². Only after a sign or at the start (3x2 = stays a product, log2 and x1 in a word stay as they are).
+  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=)]|$))/g, '$1^$2');
+    // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
   t = t.replace(/X/g, 'x');

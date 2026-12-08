@@ -13,6 +13,9 @@ const CASI = [
   { r: ['2^{10}-24='], want: '1000' }, { r: ['(3+4)·2^{3}='], want: '56' }, { r: ['1,5×4='], want: '6' },
   { r: ['√16+3^{2}='], want: '13' }, { r: ['[[12//18]]='], want: '2/3' }, { r: ['(2-5)^{2}='], want: '9' },
   { r: ['[[2//3]]·[[9//4]]='], want: '3/2', alt: ['3/2 = 1,5'] },
+  // Il + attaccato alla linea di frazione (sul tablet veniva letto «t»)
+  { r: ['[[1//2]]+3='], want: '7/2', alt: ['7/2 = 3,5'] }, { r: ['2+[[1//3]]='], want: '7/3', alt: ['7/3 = 2,333…', '7/3 = 2,33'] },
+  { r: ['[[5//6]]+[[1//3]]+1='], want: '13/6', alt: ['13/6 = 2,1666…', '13/6 = 2,17'] }, { r: ['[[2//5]]+[[1//5]]='], want: '3/5', alt: ['3/5 = 0,6'] },
   // Integrali e primitive
   { r: ['∫x^{2}dx'], want: 'x³/3+C' }, { r: ['∫x^{2}dx='], want: 'x³/3+C' },
   { r: ['∫_{0}^{1}x^{2}dx='], want: '1/3' }, { r: ['∫_{1}^{2}3x^{2}dx='], want: '7' },
@@ -34,6 +37,7 @@ const CASI = [
 
 const norm = (s) => (s ?? '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·⋅]/g, '*');
 const args = process.argv.slice(2);
+const VECCHIE = args.includes('--vecchie');
 const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
 
 (async () => {
@@ -55,6 +59,13 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
         g.x = Math.min(g.x, ...xs); g.x1 = Math.max(g.x1, ...xs); g.y0 = Math.min(g.y0, ...ys); g.y1 = Math.max(g.y1, ...ys); gs.set(s.g, g);
       }
       const chars = [...gs.values()].sort((a, b) => a.x - b.x);
+      // A "+" over the end of a fraction bar read in the same piece: the reader sees a "t" (bar and upright together).
+      const mh0 = Math.max(...chars.filter((c) => !c.bar).map((c) => c.y1 - c.y0), 1);
+      for (const c of chars) if (c.ch === '+') {
+        const bar = chars.find((o) => o.bar && o.x1 > c.x - mh0 * 0.15 && o.x < c.x1 + mh0 * 0.15 && Math.abs((o.y0 + o.y1) / 2 - (c.y0 + c.y1) / 2) < mh0 * 0.6);
+        if (bar) { c.ch = 't'; bar.gone = true; }
+      }
+      for (let i = chars.length - 1; i >= 0; i--) if (chars[i].gone) chars.splice(i, 1);
       // A space where the gap between two signs is wide (the reader writes words apart).
       const hs = chars.map((c) => c.y1 - c.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 1;
       chars.forEach((c, i) => { c.sp = i > 0 && c.x - chars[i - 1].x1 > mh * 0.55 && /[a-z]/i.test(c.ch + chars[i - 1].ch); });
@@ -86,7 +97,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
       if (ex?.op || (ex && equals)) { out = ec.resultText(ex.value, /\//.test(input)); how = 'esatto'; }
       else {
         const it = mi.mathIntent(input);
-        if (!it && !ms.looksLikeMath(text)) return { text, equals, out: null, how: 'non è matematica' };
+        if (!it && !ms.looksLikeMath(text)) return { text, equals, out: null, how: 'non è matematica letture ' + JSON.stringify(window.__reads) };
         const r = await cas.cas(it ?? { input, op: 'auto' }, 60000);
         out = r.ok ? qc.resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
         how = (it?.op ?? 'auto') + (r.ok ? '' : ' ' + r.error) + (out ? '' : ' ' + JSON.stringify(r.lines));
@@ -94,19 +105,21 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
       return { text, equals, out, how: how + ' letture ' + JSON.stringify(window.__reads) };
     };
   });
-  let tot = 0, okN = 0; const bySize = {}, byMess = {};
+  let tot = 0, okN = 0; const bySize = {}, byMess = {}, byHand = {};
   const per = [];
   for (const c of CASI) {
     if (solo && !c.r.join(' ').includes(solo)) continue;
     let good = 0, n = 0; const bad = [];
-    for (const xh of [6, 8, 11]) for (const mess of [0.6, 1, 1.4]) for (const hand of [1, 2]) {
+    // Scrittura come sul tablet: piccola (x-height 6–10), disordinata (fino a 2), con una mano tremolante e una veloce.
+    // Con --vecchie le misure di prima.
+    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : [1, 1.6, 2]) for (const hand of [1, 2]) {
       const seed = xh * 100 + Math.round(mess * 10) * 7 + hand * 13 + c.r[0].length;
-      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li }).map((s) => ({ ...s, g: s.g + li * 1000 })));
+      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : hand === 1 ? { tremor: 1 } : { fast: 1 }) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
       const res = await p.evaluate(([s, sd]) => window.__solve(s, sd), [strokes, seed]);
       n++;
       const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));
-      const k1 = 'xh ' + xh, k2 = 'disordine ' + mess; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; }
-      if (ok) good++; else bad.push(`xh ${xh} disordine ${mess}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
+      const k1 = 'xh ' + xh, k2 = 'disordine ' + mess, k3 = VECCHIE ? 'mano ' + hand : hand === 1 ? 'tremolante' : 'veloce'; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; byHand[k3] = byHand[k3] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; byHand[k3][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; byHand[k3][0]++; }
+      if (ok) good++; else bad.push(`xh ${xh} disordine ${mess} ${k3}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
     }
     tot += n; okN += good;
     per.push([c.r.join(' / '), good, n]);
@@ -114,7 +127,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     if (args.includes('--vedi') || good < n) bad.slice(0, args.includes('--vedi') ? 20 : 3).forEach((x) => console.log('        ' + x));
   }
   console.log(`\nTotale: ${okN}/${tot} (${Math.round((okN / tot) * 100)}%)`);
-  for (const [k, [g, n]] of [...Object.entries(bySize), ...Object.entries(byMess)]) console.log(`  ${k}: ${g}/${n} (${Math.round((g / n) * 100)}%)`);
+  for (const [k, [g, n]] of [...Object.entries(bySize), ...Object.entries(byMess), ...Object.entries(byHand)]) console.log(`  ${k}: ${g}/${n} (${Math.round((g / n) * 100)}%)`);
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));
   if (okN < tot) process.exitCode = 1;
   await b.close();
