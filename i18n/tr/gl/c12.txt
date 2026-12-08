@@ -1,4 +1,0 @@
-0	1 subcartafol
-1	{0} subcartafoles
-2	 e 
-3	O que contén ({0}) queda {1}: non se elimina ningunha nota.

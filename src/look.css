@@ -124,3 +124,7 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
   .pencase:not(.vertical) .pen-btn.art { width: 34px; height: 70px; }
   .pencase:not(.vertical) .pen-btn.art .pen-art { left: 2px; }
 }
+
+/* 1.9.04: mentre scrivi passando sotto il portapenne, questo diventa semitrasparente (non del tutto) */
+.pencase { transition: opacity 0.15s ease; }
+.pencase.under { opacity: 0.4; }

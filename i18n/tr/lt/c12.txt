@@ -1,4 +1,0 @@
-0	1 poaplankis
-1	one:{0} poaplankis|few:{0} poaplankiai|many:{0} poaplankio|other:{0} poaplankių
-2	 ir 
-3	Turinys ({0}) perkeliamas {1}: joks užrašas neištrinamas.

@@ -336,8 +336,8 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
       continue;
     }
     if (it.type === 'sticky') {
-      page.drawRectangle({ x, y, width: w, height: h, color: hex(it.color ?? '#fff3a3'), rotate });
-      const size = 13 * PT_PER_UNIT;
+      if (!it.plain) page.drawRectangle({ x, y, width: w, height: h, color: hex(it.color ?? '#fff3a3'), rotate });
+      const size = (it.fs ?? 13) * PT_PER_UNIT;
       // Text lines are placed in the note's own (rotated) frame, measured from its centre.
       const c = Math.cos(th), sn = Math.sin(th);
       let ly = h / 2 - size * 1.4;
@@ -473,18 +473,22 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
     if (it.rot) ctx.rotate((it.rot * Math.PI) / 180);
     ctx.translate(-it.w / 2, -it.h / 2);
     if (it.type === 'sticky') {
-      ctx.fillStyle = it.color ?? '#fff3a3'; ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-      ctx.fillRect(0, 0, it.w, it.h); ctx.shadowColor = 'transparent';
-      ctx.fillStyle = '#222'; ctx.font = '13px system-ui, sans-serif'; ctx.textBaseline = 'top';
-      let y = 8;
+      const fs = it.fs ?? 13, pad = it.plain ? 0 : 8, lh = Math.round(fs * (it.font === 'hand' ? 1.1 : 1.3));
+      if (!it.plain) {
+        ctx.fillStyle = it.color ?? '#fff3a3'; ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+        ctx.fillRect(0, 0, it.w, it.h); ctx.shadowColor = 'transparent';
+      }
+      const fam = it.font === 'hand' ? "'Caveat', cursive" : 'system-ui, sans-serif';
+      ctx.fillStyle = it.tc ?? '#222'; ctx.font = `${it.fw ?? 400} ${fs}px ${fam}`; ctx.textBaseline = 'top';
+      let y = pad;
       for (const para of (it.text ?? '').split('\n')) {
         let line = '';
         for (const word of para.split(' ')) {
           const t = line ? line + ' ' + word : word;
-          if (ctx.measureText(t).width > it.w - 16 && line) { ctx.fillText(line, 8, y); y += 17; line = word; } else line = t;
+          if (ctx.measureText(t).width > it.w - pad * 2 && line) { ctx.fillText(line, pad, y); y += lh; line = word; } else line = t;
         }
-        ctx.fillText(line, 8, y); y += 17;
-        if (y > it.h - 12) break;
+        ctx.fillText(line, pad, y); y += lh;
+        if (y > it.h - (it.plain ? 0 : 12)) break;
       }
     } else if (it.type === 'link') {
       ctx.fillStyle = '#1e6feb'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'top'; ctx.fillText(it.text ?? '', 4, 6);
@@ -557,7 +561,8 @@ export async function saveBigFile(blob: Blob, name: string): Promise<string> {
     return (await Filesystem.getUri({ path, directory: dir })).uri;
   };
   let uri: string, where: string;
-  try { uri = await write(Directory.Documents, `Note/Backup/${name}`); where = 'Documenti/Note/Backup'; }
+  const root = await (await import('./backup')).backupRoot();
+  try { uri = await write(Directory.Documents, `${root}/Backup/${name}`); where = `Documenti/${root}/Backup`; }
   catch { uri = await write(Directory.External, `Backup/${name}`); where = 'Android/data/it.ilcosta.note/files/Backup'; }
   // Not awaited: the share sheet stays open as long as the user wants, and the app already says where the file is.
   void Share.share({ title: name, url: uri, dialogTitle: $t("Condividi o salva") }).catch(() => { /* closed: the file stays saved */ });

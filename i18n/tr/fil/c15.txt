@@ -1,2 +1,0 @@
-0	{0} · na-save noong {1}
-1	Hindi ma-download ang mga font ({0}). Bubukas pa rin ang aklat, pero papalitan ng "?" ang ilang titik.

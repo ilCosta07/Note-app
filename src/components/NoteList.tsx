@@ -166,11 +166,13 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         }
         const n = await noteFrom(file);
         n.src = { hash, name: file.name };
-        if (!many) { setBusy(''); await create('text', undefined, n); return; }
-        if (secure) { n.secure = true; n.encrypt = !!config?.encryptNew; }
-        if (tag && !n.tags.includes(tag)) n.tags = [...n.tags, tag];
-        if (folder) n.folder = folder;
-        await saveNote(n);
+        setBusy('');
+        // Just imported: ask where to put it and how to mark it (folder, tags, title, favourite).
+        const { askImportDetails } = await import('../importask');
+        const m = secure ? n : await askImportDetails({ note: n, fileName: file.name, folder: folder ?? undefined, tag: tag ?? undefined });
+        if (secure) { m.secure = true; m.encrypt = !!config?.encryptNew; }
+        await saveNote(m);
+        if (!many) { go({ name: 'edit', id: m.id, secure }); return; }
         done++;
       } catch (e) {
         console.error('import', e instanceof Error ? e.stack : e);

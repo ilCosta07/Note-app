@@ -1,4 +1,0 @@
-0	1 sección
-1	{0} secciones
-2	Cambiar el nombre de «{0}»
-3	Sin dirección, el enlace lleva a la nota copiada: «{0}».

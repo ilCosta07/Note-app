@@ -1,2 +1,0 @@
-0	În proiect deschide {0}, lipește scriptul de mai jos și apasă {1}.
-1	În {0} copiază adresa proiectului și cheia {1}, apoi lipește-le aici.

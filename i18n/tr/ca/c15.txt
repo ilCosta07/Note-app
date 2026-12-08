@@ -1,2 +1,0 @@
-0	{0} · desada el {1}
-1	No es poden baixar les lletres ({0}). El llibre s’obre igualment, però algunes lletres se substituiran per «?».

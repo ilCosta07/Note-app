@@ -1,4 +1,0 @@
-0	1 szakasz
-1	{0} szakasz
-2	„{0}” átnevezése
-3	Cím nélkül a hivatkozás a másolt jegyzetre visz: „{0}”.
