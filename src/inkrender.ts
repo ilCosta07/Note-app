@@ -3,6 +3,7 @@
 // worker fails, `inkWorkerOn()` is false and pages draw on the main thread as before.
 import type { FromWorker, ToWorker } from './inkworker';
 import type { Layer, Stroke, View } from './inkdraw';
+import { packedStrokes } from './db';
 
 let worker: Worker | null = null;
 let broken = false;
@@ -49,10 +50,14 @@ export const inkPending = () => waiting.size;
 function sync(w: Worker, key: string, strokes: Stroke[]) {
   const old = sent.get(key);
   if (old === strokes) return;
-  const msg: ToWorker = old && old.length && strokes.length > old.length && strokes[0] === old[0] && strokes[old.length - 1] === old[old.length - 1]
-    ? { t: 'add', key, strokes: strokes.slice(old.length) }
-    : { t: 'set', key, strokes };
-  w.postMessage(msg);
+  if (old && old.length && strokes.length > old.length && strokes[0] === old[0] && strokes[old.length - 1] === old[old.length - 1]) {
+    w.postMessage({ t: 'add', key, strokes: strokes.slice(old.length) } satisfies ToWorker);
+  } else {
+    // A whole page goes in the packed form the notes are saved in (one block of numbers, usually ready already):
+    // copying thousands of stroke objects to the worker took tens of milliseconds per page on a tablet.
+    const k = strokes.length > 8 ? packedStrokes(strokes) : null;
+    w.postMessage((k ? { t: 'setp', key, pts: k.pts, lens: k.lens, meta: k.meta } : { t: 'set', key, strokes }) satisfies ToWorker);
+  }
   sent.set(key, strokes);
 }
 
