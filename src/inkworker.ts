@@ -6,7 +6,7 @@ import { drawAll, revealedTapes, type Layer, type Stroke, type View } from './in
 
 export type ToWorker =
   | { t: 'set'; key: string; strokes: Stroke[] }
-  | { t: 'setp'; key: string; pts: Float64Array; lens: Uint32Array; meta: string }
+  | { t: 'setp'; key: string; pts: Float64Array | Float32Array; lens: Uint32Array; meta: string }
   | { t: 'add'; key: string; strokes: Stroke[] }
   | { t: 'drop'; key: string }
   | { t: 'render'; id: number; key: string; slot: string; w: number; h: number; m: [number, number, number, number, number, number]; auto: string; layers: Layer[]; view?: View; tapes: Stroke[]; prio: number };
