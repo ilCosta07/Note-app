@@ -651,7 +651,7 @@ function hurried(t0: string): string {
   });
   t = t.replace(/(?<![a-z])([fy]'+)\s*\^\s*\(\s*(?=\()/g, '$1'); // f''^((x)…: a stray raised mark before the bracket
   // (x³ − x)1 =, y1 =, y / =: the prime read as a 1, an l, a slash.
-  t = t.replace(/\)\s*[1l|/,](?=\s*(?:=|;|$))/g, ")'").replace(/(^|;\s*)([yf])\s*[1l|/,](?=\s*(?:=|;|$))/g, "$1$2'");
+  t = t.replace(/\)\s*\^\s*[({]?\s*[1l|'’]\s*[)}]?(?=\s*(?:=|;|$))/g, ")'").replace(/\)\s*[1l|/,](?=\s*(?:=|;|$))/g, ")'").replace(/(^|;\s*)([yf])\s*[1l|/,](?=\s*(?:=|;|$))/g, "$1$2'");
   // e x, ex: e to the x where a product would be odd (MacLaurin ex, ∫ ex dx, lim (ex − 1)/x).
   t = t.replace(/(?<![a-z\d])e\s?x(?=\s*(?:d[a-z]\b|[+\-*/)=;]|\s+in\b|in\s|in\s*[a-z]\s*=|$))/g, 'e^x');
   // An integral: 3x2 is 3x² (no one writes 3·x·2 under ∫), and its bounds read on the line: ∫ 01 x² dx, 0∫2 …, ∫ 1 2 3x² dx.
@@ -697,7 +697,9 @@ export function mathText(raw: string): string {
     // An x read as a times sign where only a letter fits: before an exponent, after the d of dx, at the start.
     .replace(/[×✕✖]\s*(?=\^)/g, 'x').replace(/\^\(?\s*[×✕✖]\s*\)?/g, '^x').replace(/(?<=\bd|∫\s*.*\sd)\s*[×✕✖](?=\s*(?:=|$))/g, 'x').replace(/^[×✕✖]/, 'x')
     .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
-    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi')
+    // √16 with its 1 read as l or | (a root of a letter l is never written).
+    .replace(/√\s*[l|I](?=\s*\d)/g, '√1').replace(/√\s*([\d.]+|[a-z]|\([^)]*\))/g, 'sqrt($1)').replace(/√/g, 'sqrt')
     .replace(/(\d|\))\s*:\s*(?=[\d(])/g, '$1/')
     .replace(/[’′´`]/g, "'").replace(/″/g, "''").replace(/[ʃ]/g, '∫')
     .replace(/(?<=\d)[oO](?=\d)/g, '0').replace(/(?<=\d)[oO](?![a-z(])/g, '0').replace(/(?<=\d)[lI|](?=\d)/g, '1')
@@ -750,6 +752,12 @@ function misread(t0: string): string {
     rows[0] = rows[0].replace(/^[ftF]\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*[=\-–−]\s*/, 'f(x)=');
     rows[1] = `f${"'".repeat(n)}(x)=`;
   }
+  // f(x) = …; F(x) =: a primitive asked; its brackets and variable read badly (F1xl, F(x1, F(r)).
+  const prim = /^F\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*=?\s*$/;
+  if (rows.length === 2 && prim.test(rows[1]) && /^[ftF]\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*[=\-–−]\s*\S/.test(rows[0])) {
+    rows[0] = rows[0].replace(/^[ftF]\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*[=\-–−]\s*/, 'f(x)=').replace(/(?<![a-z])[yr](?![a-z])/g, 'x');
+    rows[1] = 'F(x)=';
+  }
   let t = rows.join('; ')
     // lim split or with its l read as a bracket: "l im", "li m", "(im x→".
     .replace(/(^|;\s*)(?:l\s*i\s*m|\(\s*im)(?=\s*[a-z*×✕X]?\s*→)/g, '$1lim')
@@ -796,8 +804,9 @@ function misread(t0: string): string {
     if (/lim/.test(t)) t = t.replace(/(→\s*(?:∞|\d))\s*[(cls1l|]([^()/;]*[+\-][^()/;]*?)[)1l|]\s*\/\s*(?=\()/, '$1($2)/');
   }
   // Taylor or MacLaurin with no x at all: the only variable, read as y or r, is x (cos(y), e^r).
-  if (/taylor|maclaurin/i.test(t) && !/(?<![a-z])[x×*](?![a-z])/.test(t)) {
+  if (/taylor|maclaurin|primitiv/i.test(t) && !/(?<![a-z])[x×*](?![a-z])/.test(t)) {
     t = t.replace(/(?<=\()\s*[yr]\s*(?=\))/g, 'x').replace(/(?<![a-z])e\s?\^?\s*[yr](?![a-z])/g, 'e^x');
+    if (/primitiv/i.test(t)) t = t.replace(/(?<![a-z])[yr](?![a-z])/g, 'x');
   }
   return t;
 }
@@ -810,9 +819,20 @@ function guessBrackets(t: string): string {
     if (bad >= 0) {
       // The nearest letter-like mark after a sign, with a sign between it and the lone ")".
       let at = -1;
+      const fits = (i: number) => /[scl1|LE]/.test(t[i]) && (i === 0 || /[-+*/=(:·\s]/.test(t[i - 1])) && /[\d(a-z]/.test(t[i + 1] ?? '') && /[-+*/]/.test(t.slice(i + 1, bad));
       for (let i = bad - 1; i >= 0; i--) {
         if (t[i] === '(' || t[i] === ')') break;
-        if (/[scl1|LE]/.test(t[i]) && (i === 0 || /[-+*/=(:·\s]/.test(t[i - 1])) && /[\d(a-z]/.test(t[i + 1] ?? '') && /[-+*/]/.test(t.slice(i + 1, bad))) { at = i; break; }
+        if (fits(i)) { at = i; break; }
+      }
+      // Not found in the last group: the nearest one further back (an outer bracket read as 1: (3 + 14 − (1 + 1))).
+      if (at < 0) {
+        for (let i = bad - 1; i >= 0; i--) {
+          if (!fits(i)) continue;
+          const u = t.slice(0, i) + '(' + t.slice(i + 1, bad + 1);
+          let d = 0, ok = true;
+          for (const ch of u) { if (ch === '(') d++; else if (ch === ')' && --d < 0) { ok = false; break; } }
+          if (ok) { at = i; break; }
+        }
       }
       if (at < 0) break;
       t = t.slice(0, at) + '(' + t.slice(at + 1);
@@ -843,7 +863,7 @@ function roundBrackets(t: string): string {
     if (c === '[') out += '(';
     else if (c === ']') out += ')';
     else if (c === '{') { const k = /[_^]\s*$/.test(out); keep.push(k); out += k ? '{' : '('; }
-    else if (c === '}') out += keep.pop() ?? true ? '}' : ')';
+    else if (c === '}') out += keep.length ? (keep.pop() ? '}' : ')') : ')';
     else out += c;
   }
   return out;
