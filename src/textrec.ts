@@ -67,7 +67,8 @@ export async function recognizeLines(strokes: Stroke[], lang = hwLang()): Promis
 /** Every reading of strokes taken as one line of writing, best first (Google's reader or the test reader). */
 async function readLine(line: Stroke[], lang: string): Promise<string[]> {
   if (!line.length) return [];
-  if (hwMock) return (await hwMock(line.length, line)).split('||');
+  // (The test reader joins its readings with || or, when a reading may hold a |, with ␞.)
+  if (hwMock) { const r = await hwMock(line.length, line); return r.split(r.includes('\u241e') ? '\u241e' : '||'); }
   if (getHwEngine() === 'gemma') { const g = (await gemmaLines(line)).map((c) => c[0] ?? '').filter(Boolean); return g.length ? [g.join(' ')] : []; }
   let t = 0;
   const sorted = [...line].sort((a, b) => strokeBox(a)[0] - strokeBox(b)[0]);

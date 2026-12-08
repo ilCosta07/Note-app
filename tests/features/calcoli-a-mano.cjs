@@ -128,7 +128,7 @@ if (MIA) {
         if (c.ch === '0') return pick([['0', 0.85], ['o', 0.15]]);
         return c.ch;
       })()).join(''); };
-      const out = [read(0), read(1), read(2)]; seed = seed0; (window.__reads ??= []).push(out[0]); return out.join('||');
+      const out = [read(0), read(1), read(2)]; seed = seed0; (window.__reads ??= []).push(out[0]); return out.join('\u241e'); // (␞: a reading may hold a |)
     };
   });
   await p.goto('http://localhost:5199/' + (VECCHIE ? '?vecchie' : PERFETTO ? '?perfetto' : '')); await p.waitForTimeout(3000);
