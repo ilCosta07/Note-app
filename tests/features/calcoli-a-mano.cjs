@@ -127,13 +127,13 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     let good = 0, n = 0; const bad = [];
     // Scrittura come sul tablet: piccola (x-height 6–10), disordinata (fino a 2), con una mano tremolante e una veloce.
     // Con --vecchie le misure di prima.
-    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : [1, 1.6, 2]) for (const hand of [1, 2]) {
+    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : [1, 1.6, 2]) for (const hand of VECCHIE ? [1, 2] : [1, 2, 3]) {
       const seed = xh * 100 + Math.round(mess * 10) * 7 + hand * 13 + c.r[0].length;
-      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : hand === 1 ? { tremor: 1 } : { fast: 1 }) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
+      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : hand === 1 ? { tremor: 1 } : hand === 2 ? { fast: 1 } : { crooked: 1, tremor: 0.4 }) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
       const res = await p.evaluate(([s, sd]) => window.__solve(s, sd), [strokes, seed]);
       n++;
       const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));
-      const k1 = 'xh ' + xh, k2 = 'disordine ' + mess, k3 = VECCHIE ? 'mano ' + hand : hand === 1 ? 'tremolante' : 'veloce'; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; byHand[k3] = byHand[k3] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; byHand[k3][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; byHand[k3][0]++; }
+      const k1 = 'xh ' + xh, k2 = 'disordine ' + mess, k3 = VECCHIE ? 'mano ' + hand : hand === 1 ? 'tremolante' : hand === 2 ? 'veloce' : 'storta'; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; byHand[k3] = byHand[k3] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; byHand[k3][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; byHand[k3][0]++; }
       if (ok) good++; else bad.push(`xh ${xh} disordine ${mess} ${k3}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
     }
     tot += n; okN += good;

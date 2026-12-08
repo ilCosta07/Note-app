@@ -84,6 +84,34 @@ async function readLine(line: Stroke[], lang: string): Promise<string[]> {
 export async function recognizeMath(strokes: Stroke[], lang = hwLang()): Promise<string> {
   return (await recognizeMathInfo(strokes, lang)).text;
 }
+/**
+ * A line written climbing or dropping, made level: the slope is the middle one between pairs of strokes of about the
+ * same size side by side (Theil–Sen, so exponents, fractions and a second line hardly move it), and the strokes are
+ * sheared back by it. Up to about 15°; a nearly level line is left as it is.
+ */
+export function level(strokes: Stroke[]): Stroke[] {
+  if (strokes.length < 4) return strokes;
+  const bs = strokes.map((s) => { const b = strokeBox(s); return { cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, bot: b[3], w: b[2] - b[0], h: b[3] - b[1] }; });
+  const hs = bs.filter((b) => b.h >= b.w * 0.45).map((b) => b.h).sort((a, b) => a - b);
+  const ref = hs.length ? hs[hs.length >> 1] : 8;
+  // Writing over or under a fraction bar sits off the line: it would make a straight line look tilted (d/dx).
+  const bars = bs.filter((b) => b.w >= ref * 1.2 && b.h <= b.w * 0.3);
+  const body = bs.filter((b) => b.h >= ref * 0.6 && b.h <= ref * 1.6 && b.h >= b.w * 0.45 && !bars.some((r) => b.cx > r.cx - r.w * 0.6 && b.cx < r.cx + r.w * 0.6));
+  const slopes: number[] = [];
+  for (let i = 0; i < body.length; i++) for (let j = i + 1; j < body.length; j++) {
+    const dx = body[j].cx - body[i].cx;
+    if (Math.abs(dx) < ref * 1.2) continue;
+    const k = (body[j].bot - body[i].bot) / dx;
+    if (Math.abs(k) < 0.35) slopes.push(k);
+  }
+  if (slopes.length < 3) return strokes;
+  slopes.sort((a, b) => a - b);
+  const k = slopes[slopes.length >> 1];
+  if (Math.abs(k) < 0.04) return strokes;
+  const x0 = Math.min(...bs.map((b) => b.cx));
+  return strokes.map((s) => { const pts = s.pts.slice(); for (let i = 0; i < pts.length; i += 3) pts[i + 1] -= k * (pts[i] - x0); return { ...s, pts }; });
+}
+
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
 export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean }> {
   // Google's reader (and the test reader): integral signs, fractions written as on paper, the raised dot for "times",
@@ -92,7 +120,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
   if (hwMock || getHwEngine() === 'mlkit') {
     const out: string[] = [];
     let equals = false, any = false;
-    for (const row of mathRows(strokes)) {
+    for (const row of mathRows(level(strokes))) {
       const lay = mathLayout(row);
       let t = '', eq = false;
       if (lay) {
@@ -493,7 +521,11 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // (It starts after the letter: the arm of an r or a k starts on its stem.)
     // Or as big as the letter but written well above it: its top much higher, its bottom over the letter's middle.
     const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5 && B(o)[3] - q[3] >= H(o) * 0.45;
-    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)) && !onTopOf(s)) { kind.set(s, 'sup'); (globalThis as any).__supdbg?.push({ s, o, raise, ratio: H(s) / H(o), high: !!high, chain: 0 }); continue; }
+    if (o && q[0] > B(o)[2] - W(s) * 0.25 && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
+      // Written low in a hurry: smaller and a little raised together make it an exponent (2³ with the 3 at the top of the 2).
+      || (!brk.has(o) && H(s) <= H(o) * 0.8 && q[1] <= B(o)[1] + H(o) * 0.15 && (1 - H(s) / H(o)) + raise >= 0.62
+        // …but not when it shares its place with writing that comes down to the line (the two strokes of a 4, d/dx).
+        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
   }
   // More of the same exponent: the stroke right next to a raised one, at its height (2¹⁰, x⁻¹, e^(2x)). A bar joins
   // only when more raised writing follows it (x⁻¹), never after it (the "=" after x² stays on the line).
@@ -506,7 +538,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       const t = B(sup), th = Math.max(H(sup), ref * 0.35);
       if (!(q[3] <= t[3] + th * 0.35 && q[1] >= t[1] - th * 0.6 && H(s) <= th * 1.4) || (tiny(s) && !isFlat(s))) continue;
       if (isFlat(s) && !(B(sup)[0] > q[0] && !isFlat(sup))) continue;
-      kind.set(s, 'sup'); (globalThis as any).__supdbg?.push({ s, o: sup, chain: 1 }); break;
+      kind.set(s, 'sup'); break;
     }
   }
   // Dots for "times": small round marks clearly above the line next to them (a decimal point sits on it).

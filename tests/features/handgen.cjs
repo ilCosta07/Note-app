@@ -59,10 +59,12 @@ function parse(s) {
  */
 // tremor: a shaky hand (the line wobbles, it does not just jitter); fast: written quickly (corners rounded, the ends
 // of strokes trail off or hook, letters bounce off the line).
-function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0 } = {}) {
+// crooked: the line climbs or drops (up to about 10°), the writing grows or shrinks along it and letters vary in size.
+function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0, fast = 0, crooked = 0 } = {}) {
   const r = rng(seed), J = (k) => (r() * 2 - 1) * k * mess;
   const strokes = []; let gid = 0; let role = '';
-  const lineTilt = J(0.06); // the whole line climbs or drops a little
+  const lineTilt = J(0.06) + (crooked ? (r() < 0.5 ? -1 : 1) * (0.08 + r() * 0.1) * crooked : 0); // the whole line climbs or drops
+  const drift = crooked ? (r() * 2 - 1) * 0.3 * crooked : 0;
   const slant = 0.12 + J(0.18);
   const ox = x;
   const put = (ch, cx, by, k) => {
@@ -112,9 +114,10 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0,
     return (g.w + 0.3 + J(0.14)) * xh * sx;
   };
   const width = (items, k) => items.reduce((w, it) => w + (it.k === 'ch' ? ((G[it.v] ?? fallback(it.v)).w + 0.3) * xh * k : it.k === 'sup' || it.k === 'sub' ? width(it.v, k * 0.6) : it.k === 'frac' ? Math.max(width(it.a, k), width(it.b, k)) + 0.3 * xh : 0), 0);
-  const run = (items, cx, by, k) => {
+  const growAt = (cx) => 1 + Math.max(-0.35, Math.min(0.35, (drift * (cx - ox)) / (xh * 10)));
+  const run = (items, cx, by, k0) => {
     for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+      const it = items[i], k = k0 * growAt(cx);
       if (it.k === 'ch' && it.v === ' ') { cx += (0.45 + J(0.2)) * xh * k; continue; }
       if (it.k === 'ch' && it.v === '∫') {
         const top = by - 2.15 * xh * k, bot = by + 0.72 * xh * k;
@@ -141,7 +144,7 @@ function write(text, { x = 100, y = 200, xh = 8, mess = 1, seed = 1, tremor = 0,
         const tilt = J(0.07) * w, pts = [];
         // The bar drawn in a hurry: it often runs past the numbers, under the sign that follows.
         const oL = (0.1 + Math.abs(J(0.12))) * xh, oR = (0.1 + Math.abs(J(0.18))) * xh;
-        for (let u = 0; u <= 12; u++) { const t = u / 12; pts.push(Math.round((cx - oL + t * (w + oL + oR)) * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh) * 100) / 100, 0.5); }
+        for (let u = 0; u <= 12; u++) { const t = u / 12; const X = cx - oL + t * (w + oL + oR); pts.push(Math.round(X * 100) / 100, Math.round((mid + tilt * (t - 0.5) + J(0.04) * xh + (X - ox) * lineTilt) * 100) / 100, 0.5); }
         strokes.push({ pts, ch: '/', g: gid++, bar: true });
         run(it.b, cx + (w - wb) / 2 + J(0.2) * xh, mid + (1.65 + Math.abs(J(0.3))) * xh * k, k);
         // The next sign close to the bar, at times touching it or over its end (as on the tablet).
