@@ -568,13 +568,15 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       const t = B(sup), th = Math.max(H(sup), ref * 0.35);
       if (!(q[3] <= t[3] + th * 0.35 && q[1] >= t[1] - th * 0.6 && H(s) <= th * 1.4) || (tiny(s) && !isFlat(s))) continue;
       if (isFlat(s) && !(B(sup)[0] > q[0] && !isFlat(sup))) continue;
+      // Joined to a taller stroke that is not raised: part of a letter on the line (the round of the d of dx).
+      if (rest.some((n) => n !== s && kind.get(n) !== 'sup' && H(n) > th * 1.4 && (touches(s, n) || touches(n, s) || crosses(s, n)))) continue;
       kind.set(s, 'sup'); break;
     }
   }
   // Dots for "times": small round marks clearly above the line next to them (a decimal point sits on it).
   for (const s of rest) {
     if (kind.get(s) || !tiny(s) || isFlat(s)) continue;
-    if (W(s) >= Math.max(H(s), 0.5) * 3) continue; // a short dash: a minus written small, not a dot
+    if (W(s) >= Math.max(H(s), 0.5) * 3 || (W(s) >= Math.max(H(s), 0.5) * 1.8 && W(s) >= ref * 0.18)) continue; // a short dash: a minus written small, not a dot
     if (rest.some((o) => o !== s && tiny(o) && Math.abs(CX(o) - CX(s)) < ref * 0.35)) continue; // ":" and "÷"
     if (onTopOf(s, 0.4)) continue; // the dot of an i or a j (slanted: a little to the left of its stem)
     if (rest.some((o) => o !== s && touches(s, o))) continue; // a small piece of a letter (the bar of an F or an f)
