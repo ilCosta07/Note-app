@@ -1491,7 +1491,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       let { x, y } = toPage(ev);
       if (a.edge) { const [sx, sy] = snapToEdge(a.edge, ev.clientX, ev.clientY); const r = sheet.current!.getBoundingClientRect(); x = (sx - r.left) / props.current.scale; y = (sy - r.top) / props.current.scale; }
       if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
-      if (a.mode === 'lasso') { a.poly!.push([x, y]); continue; }
+      if (a.mode === 'lasso') { const lp = a.poly![a.poly!.length - 1]; if (Math.hypot(x - lp[0], y - lp[1]) * props.current.scale >= 1.5) a.poly!.push([x, y]); continue; }
       if (a.mode === 'shape') { a.poly![1] = [x, y]; continue; }
       if (a.mode === 'erase') {
         // A fast swipe gives points far apart: the eraser also passes over the gap between them.
@@ -1975,7 +1975,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {tableSpot && (
         <>
           <div className="table-spot" style={{ left: tableSpot.box.x0 * scale - 6, top: tableSpot.box.y0 * scale - 6, width: (tableSpot.box.x1 - tableSpot.box.x0) * scale + 12, height: (tableSpot.box.y1 - tableSpot.box.y0) * scale + 12 }} />
-          <span className="math-spot table-chip" style={{ left: Math.max(0, tableSpot.box.x0 * scale), top: Math.max(0, tableSpot.box.y0 * scale - 44) }} onPointerDown={(e) => e.stopPropagation()}>
+          <span className="math-spot table-chip" style={{ left: Math.max(0, Math.min(tableSpot.box.x0 * scale, cssW - (tablePoints(tableSpot.rows).length >= 2 ? 330 : 220))), top: tableSpot.box.y0 * scale - 44 < 0 ? Math.min(cssH - 44, tableSpot.box.y1 * scale + 8) : tableSpot.box.y0 * scale - 44 }} onPointerDown={(e) => e.stopPropagation()}>
             <button onClick={() => makeTable()}><Table2 size={16} /> {$t("Trasforma in tabella")}</button>
             {tablePoints(tableSpot.rows).length >= 2 && <button onClick={() => makeTable(true)}><LineChart size={16} /> {$t("Fai il grafico")}</button>}
             <button onClick={() => setTableSpotState(null)} aria-label={$t("No, grazie")}><X size={15} /></button>
