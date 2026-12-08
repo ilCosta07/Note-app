@@ -36,7 +36,7 @@ const AGC_SRC = `class NoteAgc extends AudioWorkletProcessor {
   constructor(o) {
     super(); const p = o.processorOptions;
     this.maxG = Math.pow(10, p.maxDb / 20); this.g = Math.pow(10, p.startDb / 20); this.gs = this.g;
-    this.target = 0.1; this.noiseCap = p.noiseCap; this.noise = 0.003; this.speech = 0;
+    this.target = 0.08; this.noiseCap = p.noiseCap; this.noise = 0.003; this.speech = 0;
     this.len = Math.round(sampleRate * 0.02); this.sum = 0; this.n = 0; this.lim = 1;
     this.limRel = 1 - Math.exp(-1 / (sampleRate * 0.15)); this.gRel = 1 - Math.exp(-1 / (sampleRate * 0.01)); this.frames = 0;
   }
@@ -63,7 +63,7 @@ const AGC_SRC = `class NoteAgc extends AudioWorkletProcessor {
       this.gs += (this.g - this.gs) * this.gRel;
       let v = x[i] * this.gs;
       const a = Math.abs(v) * this.lim;
-      if (a > 0.89) this.lim = 0.89 / Math.abs(v); else this.lim += (1 - this.lim) * this.limRel;
+      if (a > 0.7) this.lim = 0.7 / Math.abs(v); else this.lim += (1 - this.lim) * this.limRel; // -3 dB: room for the Opus encoder, whose peaks can go slightly over the sound it is given
       v *= this.lim;
       y[i] = v > 1 ? 1 : v < -1 ? -1 : v;
     }
