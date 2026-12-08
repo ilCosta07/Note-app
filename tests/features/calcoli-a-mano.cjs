@@ -31,6 +31,10 @@ const CASI = [
   // f′(x) seguito dalla funzione, su una riga sola
   { r: ["f'(x) x^{3}+2x"], want: '3x²+2' }, { r: ["f'(x)=x^{2}sin(x)"], want: 'x²cos(x)+2xsin(x)', alt: ['2xsin(x)+x²cos(x)', 'x(xcos(x)+2sin(x))'] },
   { r: ["f''(x) x^{4}"], want: '12x²' }, { r: ["y'=x^{2}+5x"], want: '2x+5' },
+  // Limiti
+  { r: ['lim x→0 sin(x)/x'], want: '1' }, { r: ['lim x→0 (1-cos(x))/x^{2}'], want: '1/2' },
+  { r: ['lim x→0 (e^{x}-1)/x'], want: '1' }, { r: ['lim x→∞ (2x+1)/(x+3)'], want: '2' },
+  { r: ['lim x→2 (x^{2}-4)/(x-2)'], want: '4' },
   // Taylor e MacLaurin
   { r: ['MacLaurin e^{x}'], want: '1+x+x²/2+x³/6+x⁴/24+o(x⁴)' },
   { r: ['Taylor sin(x)'], want: 'x−x³/6+o(x⁴)', alt: ['x−x³/6+o(x⁴)'] },

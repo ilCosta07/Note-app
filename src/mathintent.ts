@@ -34,6 +34,12 @@ function varOf(e: string) {
   if (/x/.test(s)) return 'x';
   return /([a-df-z])/i.exec(s)?.[1]?.toLowerCase() ?? 'x';
 }
+/** A function body written in a hurry: "si n(", "c^os(", "s^in(" are sin(, cos(; "x2" at the end of a term is x². */
+function tidyBody(body: string, x: string): string {
+  return body
+    .replace(/(?<![a-z])(s\s*\^?\s*i\s*\^?\s*n|c\s*\^?\s*o\s*\^?\s*s|t\s*\^?\s*a\s*\^?\s*n|l\s*\^?\s*n|l\s*o\s*g|e\s*x\s*p)\s*(?=\()/g, (q) => q.replace(/[\s^]+/g, ''))
+    .replace(new RegExp(`(?<![a-z])${x}\\s*([2-9])(?![\\d.,])`, 'g'), `${x}^$1`);
+}
 const PRIME = "'’′";
 
 /** A word as the reader may split it ("prim itiva", "Tay lor"): spaces allowed between its letters. */
@@ -90,10 +96,9 @@ export function mathIntent(raw: string): Intent | null {
       const inner = fp[3] ?? '';
       const v = /^[a-z]$/i.test(inner) ? inner.toLowerCase() : null;
       // Written in a hurry: "x3" is x³ (an exponent the reader put on the line), "si n(" is sin(.
-      let body = fp[4].trim()
-        .replace(/(?<![a-z])(s\s*i\s*n|c\s*o\s*s|t\s*a\s*n|l\s*n|l\s*o\s*g|e\s*x\s*p)\s*(?=\()/g, (m) => m.replace(/\s+/g, ''));
-      const x = v ?? varOf(body);
-      body = body.replace(new RegExp(`(?<![a-z])${x}\\s*([2-9])(?![\\d.,])`, 'g'), `${x}^$1`);
+      const raw = fp[4].trim();
+      const x = v ?? varOf(raw);
+      const body = tidyBody(raw, x);
       const order = Math.min(3, [...fp[2]].length);
       return { op: 'diff', input: clean(body), var: x, order, ...(inner && !v ? { point: inner } : {}) };
     }
@@ -128,8 +133,17 @@ export function mathIntent(raw: string): Intent | null {
   }
   // Limit: lim x→a f, lim_{x->a} f, lim x to a f
   // (The arrow written by hand is often read as a plain dash: "lim x-0 sin(x)/x".)
-  m = t.match(/^lim\s*_?\s*\{?\s*([a-z])\s*(?:->|→|—>|-+>?|—|–|to|tende a)\s*([^\s}]+)\s*\}?\s*(.+)$/i);
-  if (m) return { op: 'limit', input: clean(m[3]), var: m[1].toLowerCase(), point: inf(m[2]) };
+  // Written in a hurry, the parts run together ("limx→0(1-cos(x))/x^2"): the point is only a number, ∞ or a
+  // constant, and what follows it is the function. "l im" is lim, the x read as × (*), the 0 read as o.
+  {
+    const lt = t.replace(/^l\s*i\s*m(?=\s*[_{(a-z*×→-])/i, 'lim').replace(/^lim\s*[*×](?=\s*(?:->|→|-))/, 'lim x');
+    m = lt.match(/^lim\s*_?\s*\{?\s*([a-z])\s*(?:->|→|—>|-+>?|—|–|to\b|tende a)\s*[*×]?\s*([+-]?\s*(?:\d+(?:[.,]\d+)?|∞|oo|inf(?:inity|inito)?|pi|π|e\b|o(?![a-z])|o(?=\(|sin|cos|tan|ln|log|sqrt|e\^))|[+-]?∞)\s*[+-]?\s*\}?\s*(.+)$/i);
+    if (m) {
+      const pt = m[2].replace(/\s+/g, '').replace(/^([+-]?)o$/i, '$10').replace(/^π$/, 'pi');
+      const x = m[1].toLowerCase();
+      return { op: 'limit', input: clean(tidyBody(m[3].replace(/^[*^]\s*/, ''), x)), var: x, point: inf(pt) };
+    }
+  }
   // A function to draw: "y = x^2 - 1", "f(x) = sin(x)": the graph (the calculator opens on it, ready to put in the note).
   m = t.match(/^(?:y|f\s*\(\s*x\s*\))\s*=\s*(.+)$/i);
   if (m && /x/i.test(m[1]) && !/y/i.test(m[1])) return { op: 'plot', input: clean(m[1]) };

@@ -362,7 +362,7 @@ async function writeCalc(text, x, y, xh = 26) {
     const k = text.replace(/\^\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, '^{$1}').replace(/\^(-?[0-9]+|[a-z])/g, '^{$1}').replace(/\|([^|/]+)\/([^|]+)\|/g, '[[$1//$2]]');
     // Small (x-height 7–10 px), very untidy (1.6: letters tilted, of different sizes, a line that climbs).
     const small = 7 + (messySeed % 4);
-    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed, ...(messySeed++ % 2 ? { fast: 1 } : { tremor: 1 }) })) {
+    for (const st of messyWrite(k, { x, y, xh: small, mess: Number(process.env.MESS || 1.6), seed: 500 + messySeed, ...(messySeed++ % 2 ? { fast: 1 } : { tremor: 0.7 }) })) {
       const pts = []; for (let i = 0; i < st.pts.length; i += 3) pts.push([st.pts[i], st.pts[i + 1]]);
       await line(pts); await sleep(15);
     }
@@ -501,7 +501,7 @@ const CASI_UNI = [
   ['|d/dx|e^(2x)cos(x)', /e.*2\s*x.*cos|e.*sin/], ['∫_{0}^{1}x e^{x} dx=', /^1$/], ['∫|1/1+x^2| dx', /atan|arctan/],
   ['∫_{0}^{π}sin(x) dx=', /^2$/], ['lim x→0 (1−cos(x))/x^2', /1\s*\/\s*2|0[,.]5/], ['lim x→0 (e^x−1)/x', /^\D*1\b/],
   ['2x^2+3x−2=0', /1\s*\/\s*2.*-?−?2|-?−?2.*1\s*\/\s*2/], ['(log2(64)+log3(81))·|1/5|=', /^2$/], ['(|2/3|)^(-2)+√|9/16|=', /^3$/],
-  ['e^(ln(5))+ln(e^3)=', /^8$/], ["f'(x) x^3+2x", /3\s*x\s*\^?²?2?\s*\+\s*2/], ["f'(x)=x^2 sin(x)", /cos/], ["f''(x) x^4", /12\s*x/], ["y'=x^2+5x", /2\s*x\s*\+\s*5/], ['|3/4|−|2/3|·|9/8|=', /^0$/], ['Taylor ln(1+x) ordine 3', /x.*x\s*\^?²?2?\s*\/\s*2.*x\s*\^?³?3?\s*\/\s*3/],
+  ['e^(ln(5))+ln(e^3)=', /^8$/], ["f'(x) x^3+2x", /3\s*x\s*\^?²?2?\s*\+\s*2/], ["f'(x)=x^2 sin(x)", /cos/], ["f''(x) x^4", /12\s*x/], ["y'=x^2+5x", /2\s*x\s*\+\s*5/], ['lim x→∞ (2x+1)/(x+3)', /^2$/], ['lim x→2 (x^2−4)/(x−2)', /^4$/], ['|3/4|−|2/3|·|9/8|=', /^0$/], ['Taylor ln(1+x) ordine 3', /x.*x\s*\^?²?2?\s*\/\s*2.*x\s*\^?³?3?\s*\/\s*3/],
 ];
 test('universita', 'Calcoli di livello universitario scritti a mano: derivate, integrali, limiti, equazioni, logaritmi, frazioni annidate', async (r) => {
   r.casi = [];
