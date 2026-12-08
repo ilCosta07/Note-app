@@ -117,7 +117,7 @@ async function press(text, sel, must = true) {
   await tap(p.x, p.y); return true;
 }
 /** A line drawn with the pen (CDP mouse events with pointerType "pen": the page sees a stylus, as with the S Pen). */
-async function line(pts, button = 'left') {
+async function line(pts, button = 'left', hold = 0) {
   const pen = { pointerType: 'pen', force: 0.5 };
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pts[0][0], y: pts[0][1], ...pen });
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button, buttons: 1, clickCount: 1, ...pen });
@@ -125,6 +125,7 @@ async function line(pts, button = 'left') {
   // tablet, and a pause of 0.6 s inside a stroke is "pen held still", which turns the stroke into a neat shape.
   await Promise.all(pts.slice(1).map(([x, y]) => send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen })));
   const [x, y] = pts[pts.length - 1];
+  if (hold) { await sleep(hold); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen }); }
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, ...pen });
 }
 /** Strokes saved on the first ink page of the most recently changed note (what the page really kept). */
@@ -746,6 +747,29 @@ test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due tr
     log('freccia', nome, diventata === freccia ? 'OK' : 'SBAGLIATO');
   }
   await shot('frecce');
+});
+test('forme', '1.9.04: cerchio chiuso oltre l’inizio, ovale, arco e S con la penna ferma; la Z resta spezzata', async (r) => {
+  await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);
+  const b = await pageBox(); const X = b.x + 140, Y = b.y + 200;
+  const ring = (cx, cy, rx, ry, a0, a1, n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + Math.cos(a) * rx + Math.sin(i * 1.7) * 0.8, cy + Math.sin(a) * ry + Math.cos(i * 1.3) * 0.8]; });
+  const casi = [
+    ['cerchio oltre l’inizio', (sh) => sh?.kind === 'ellipse', ring(X, Y, 60, 60, 0, Math.PI * 2.15)],
+    ['ovale', (sh) => sh?.kind === 'ellipse' && Math.abs((sh.v[1][0] - sh.v[0][0]) - (sh.v[1][1] - sh.v[0][1])) > 20, ring(X + 230, Y, 90, 45, 0, Math.PI * 2.05)],
+    ['arco', (sh) => sh?.kind === 'line' && sh.v.length > 2, ring(X, Y + 220, 80, 50, Math.PI, Math.PI * 2, 30)],
+    ['S', (sh) => sh?.kind === 'line' && sh.v.length > 2, Array.from({ length: 31 }, (_, i) => [X + 180 + Math.sin((i / 30) * Math.PI * 2) * 40, Y + 160 + i * 4])],
+    ['Z (spigoli)', (sh) => !sh || sh.kind !== 'line' || sh.v.length <= 4, [[X + 320, Y + 160], [X + 400, Y + 160], [X + 320, Y + 260], [X + 400, Y + 260]].flatMap((p, i, a) => (i ? Array.from({ length: 8 }, (_, k) => [a[i - 1][0] + ((p[0] - a[i - 1][0]) * (k + 1)) / 8, a[i - 1][1] + ((p[1] - a[i - 1][1]) * (k + 1)) / 8]) : [p]))],
+  ];
+  // The last stroke of the most recent note, also when its page is stored packed (more than 8 strokes).
+  const last = `const q = indexedDB.open('note-app'); const notes = await new Promise((res) => { q.onsuccess = () => { const g = q.result.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => { q.result.close(); res(g.result); }; }; }); const n = notes.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n && n.blocks.find((x) => x.type === 'ink'); const pg = ink && ink.pages[0]; const all = pg ? (pg.packed ? JSON.parse(pg.packed.meta) : pg.strokes) : []; const s = all[all.length - 1]; return { n: all.length, shape: s ? s.shape || null : null };`;
+  r.casi = [];
+  for (const [nome, ok, pts] of casi) {
+    await line(pts, 'left', 900); await sleep(2500);
+    const d = await js(last).catch((e) => ({ errore: e.message }));
+    const esito = ok(d.shape) ? 'OK' : 'SBAGLIATO';
+    r.casi.push({ nome, esito, forma: d.shape && { kind: d.shape.kind, punti: d.shape.v?.length, lock: d.shape.lock } });
+    log('forme', nome, esito);
+  }
+  await shot('forme');
 });
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
