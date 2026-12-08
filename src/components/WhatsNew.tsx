@@ -28,6 +28,8 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <PenLine size={20} />, title: $t("Penna e portapenne"), text: $t("Con il polso appoggiato i gesti a due dita non scattano per sbaglio; il portapenne si sposta fluido, si gira se lo porti di lato e diventa trasparente quando ci scrivi sotto; righello e linee si trascinano con un dito.") },
     { icon: <Rows2 size={20} />, title: $t("Pagine più fluide"), text: $t("Le pagine piene di scrittura si disegnano in sottofondo: zoom e scorrimento restano fluidi e il salvataggio delle note lunghe pesa la metà. Si possono inserire pagine prima o dopo quella aperta, e dopo aver importato un file l’app chiede subito cartella, etichette e titolo.") },
     { icon: <BookOpen size={20} />, title: $t("Guida di Note"), text: $t("Al primo avvio c’è il quaderno «Guida di Note», a capitoli con schermate vere, al posto della nota di benvenuto. L’app è ora solo in italiano.") },
+    { icon: <PenLine size={20} />, title: $t("Evidenziatore sotto il testo dei PDF"), text: $t("Sui PDF l’evidenziatore passa sotto il testo come su un foglio vero: le parole restano nere e nitide, anche nel PDF esportato. Scorrendo un PDF a destra c’è un solo cursore.") },
+    { icon: <BookOpen size={20} />, title: $t("PDF aperti da altre app"), text: $t("Con «Apri con» o «Condividi» da un’altra app (Files, Gmail, Drive, WhatsApp…) il PDF si apre nell’app delle note, non più dentro l’altra app.") },
     ...NEWS['1.9.03'](),
   ],
   // 1.9.03: the fixes from the tests on the tablet.
