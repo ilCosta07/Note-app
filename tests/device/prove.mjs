@@ -4,7 +4,7 @@
 // Senza nomi fa tutte le prove. Rapporto: prove-out\rapporto.json + schermate prove-out\*.png + logcat.
 // Non tocca mai l'app vera (it.ilcosta.note).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -391,14 +391,24 @@ test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await shot('reg-fine');
   r.stats = await stats();
 });
-// 1.9.04: the microphone with a voice from a distance. The PC plays a sentence (tests/device/voce.wav) from its
-// speakers while the tablet records, once per sensitivity: Normale (as before), Aula, Aula grande. For each one:
-// the bars on the recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the
-// background and how much is clipped. Aula should be clearly louder than Normale, with no clipping.
+// 1.9.04: the microphone with a voice from a distance. A lesson sentence in Italian (tests/device/voce.wav: "Buongiorno
+// ragazzi, oggi parliamo delle derivate…") is played while the tablet records, once per sensitivity: Normale (as
+// before), Aula, Aula grande. By default the tablet plays it itself, quietly, from its own speaker (headphones on the
+// PC are fine); with --voce-pc it comes from the PC's speakers instead. For each sensitivity: the bars on the
+// recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the background and how much
+// is clipped. Aula should be clearly louder than Normale, with no clipping.
 const VOICE = [fileURLToPath(new URL('./voce.wav', import.meta.url)), 'voce.wav'].find((f) => existsSync(f)) || 'voce.wav';
-function playVoice() {
-  if (process.platform !== 'win32' || !existsSync(VOICE)) return null;
-  return spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+const VOICE_PC = args.includes('--voce-pc');
+async function playVoice() {
+  if (!existsSync(VOICE)) return null;
+  if (VOICE_PC) {
+    if (process.platform !== 'win32') return null;
+    const p = spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+    return { stop: () => { try { p.kill(); } catch { /* ignore */ } } };
+  }
+  const b64 = readFileSync(VOICE).toString('base64');
+  await js(`window.__voce?.pause(); const a = new Audio('data:audio/wav;base64,${b64}'); a.volume = ${+((args.find((a) => a.startsWith('--volume=')) || '').split('=')[1] || 0) || 0.25}; window.__voce = a; await a.play(); return true;`, 30000);
+  return { stop: () => js(`window.__voce?.pause(); return 1;`).catch(() => null) };
 }
 const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promise((res) => { r.onsuccess = () => res(r.result); });
   const notes = await new Promise((res) => { const q = db.transaction('notes').objectStore('notes').getAll(); q.onsuccess = () => res(q.result); });
@@ -409,18 +419,18 @@ const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promi
   for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += x[j] * x[j]; const v = Math.abs(x[j]); if (v > peak) peak = v; if (v > 0.99) clip++; } db20.push(10 * Math.log10(s / n + 1e-12)); }
   db20.sort((p, q) => p - q); const pc = (p) => Math.round(db20[Math.floor((db20.length - 1) * p)] * 10) / 10;
   return { secondi: Math.round(buf.duration), voce: pc(0.85), fondo: pc(0.1), picco: Math.round(20 * Math.log10(peak + 1e-9) * 10) / 10, clippingPerc: Math.round((clip / x.length) * 10000) / 100 };`;
-test('microfono', 'Voce dagli altoparlanti del PC: Normale, Aula, Aula grande', async (r) => {
+test('microfono', 'Frase in italiano mentre il tablet registra: Normale, Aula, Aula grande', async (r) => {
   if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
-  r.voce = existsSync(VOICE) ? VOICE : 'voce.wav non trovato: misura solo l’aula';
+  r.voce = existsSync(VOICE) ? (VOICE_PC ? 'dagli altoparlanti del PC' : 'dall’altoparlante del tablet') : 'voce.wav non trovato: misura solo l’aula';
   for (const mode of ['normal', 'room', 'far']) {
     await reload({ ...SKIP, micMode: mode }); await newNote('Nota rapida');
     if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
     await sleep(1500);
-    const p = playVoice();
+    const p = await playVoice().catch((e) => { r.erroreVoce = String(e.message || e); return null; });
     const barre = [];
-    for (let i = 0; i < 16; i++) { await sleep(1000); barre.push(await js(`const m = document.querySelector('.rec-meter'); return m ? +(m.dataset.level || -99) : null;`).catch(() => null)); }
+    for (let i = 0; i < 26; i++) { await sleep(1000); barre.push(await js(`const m = document.querySelector('.rec-meter'); return m ? +(m.dataset.level || -99) : null;`).catch(() => null)); }
     if (mode === 'room') await shot('microfono-aula');
-    try { p?.kill(); } catch { /* ignore */ }
+    await p?.stop();
     await press('Ferma e salva'); await sleep(3000);
     r[mode] = { barreDb: barre, audio: await js(LEVELS, 60000).catch((e) => ({ errore: e.message })) };
     log('microfono', mode, JSON.stringify(r[mode].audio));
