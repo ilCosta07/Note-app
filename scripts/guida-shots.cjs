@@ -32,7 +32,7 @@ async function setup(dev) {
     globalThis.__gemmaMock = () => 'La mitosi divide una cellula in due cellule figlie uguali, con lo stesso numero di cromosomi [1]. La meiosi invece produce i gameti [1].';
     if (sessionStorage.getItem('guida')) return;
     sessionStorage.setItem('guida', '1');
-    for (const [k, v] of Object.entries({ lang: 'it', newsSeen: news, quoteOn: '0', wordCheck: '0' })) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries({ lang: 'it', newsSeen: news, newsOn: '0', quoteOn: '0', wordCheck: '0' })) localStorage.setItem(k, v);
   }, NEWS);
   await p.goto(URL); await wait(p, 2500);
   // The first-launch screens, then "Più tardi": the app makes the guide, and the test build exposes the demo note.
@@ -133,11 +133,13 @@ const SCENES = {
   async nota(s) {
     await openDemo(s);
     const pins = [
-      await rectOf(s.p, 'button.tb >> nth=0'),
+      union([await rectOf(s.p, 'button.tb[title^="Annulla"]'), await rectOf(s.p, 'button.tb[title^="Ripeti"]')]),
       await rectOf(s.p, '.pencase .pen-btn'),
       await rectOf(s.p, 'button.tb[title^="Gomma"]'),
       await rectOf(s.p, 'button.tb[title^="Inserisci"]'),
       await rectOf(s.p, 'button.tb[title^="Registra"]'),
+      await rectOf(s.p, '.ink-topbar .tb.zoom'),
+      await rectOf(s.p, '.ink-topbar [aria-label="Altro"]'),
       await rectOf(s.p, '[aria-label="Altre azioni"]'),
     ];
     await save(s, 'nota', null, null, pins);

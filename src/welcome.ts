@@ -267,7 +267,7 @@ const MAPS: { shot: string; title: string; text: string; legend: [string, number
   { shot: 'home', title: $t("La mappa: la schermata iniziale"), text: $t("Prima di partire, ecco dove sta ogni cosa. Tocca una riga per andare al suo capitolo."),
     legend: [[$t("Cartelle e quaderni"), 0], [$t("Ricerca e «Chiedi alle tue note»"), 14], [$t("Pulsante +: nota, flashcard, importa, scansiona"), 0], [$t("Impostazioni"), 24]] },
   { shot: 'nota', title: $t("La mappa: una nota"), text: $t("E questa è una nota a mano. Ogni numero ha il suo capitolo."),
-    legend: [[$t("Penna o dito"), 1], [$t("Portapenne"), 1], [$t("Gomma e lazo"), 2], [$t("Inserisci"), 5], [$t("Microfono"), 12], [$t("Menu ⋮: Studia, Condividi, Indice"), 15]] },
+    legend: [[$t("Annulla e ripeti"), 2], [$t("Portapenne"), 1], [$t("Gomma e lazo"), 2], [$t("Inserisci"), 5], [$t("Microfono"), 12], [$t("Zoom"), 23], [$t("Altro ⋯: penna/dito e tutti gli strumenti"), 24], [$t("Menu ⋮: Studia, Condividi, Indice"), 15]] },
 ];
 
 // ---- the pictures (made by scripts/guida-shots.cjs; a missing one simply leaves its place to the text) ----
