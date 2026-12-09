@@ -1741,6 +1741,16 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 /* Study assistant (Gemma) */
 .sheet.assist { max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .assist-out { white-space: pre-wrap; line-height: 1.55; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text) 5%, var(--surface)); max-height: 50vh; overflow-y: auto; }
+.assist-out.ai-md { white-space: normal; }
+/* 1.9.05: the AI's answers formatted (titles, points, bold) instead of Markdown with asterisks. */
+.ai-md > :first-child { margin-top: 0; }
+.ai-md > :last-child { margin-bottom: 0; }
+.ai-md p { margin: 0 0 8px; }
+.ai-md h4 { margin: 12px 0 4px; font-size: 1em; font-weight: 650; }
+.ai-md ul, .ai-md ol { margin: 0 0 8px; padding-left: 22px; }
+.ai-md li { margin: 2px 0; }
+.ai-md li.sub { margin-left: 18px; list-style-type: circle; }
+.ai-md code { font-family: ui-monospace, monospace; font-size: .92em; padding: 0 3px; border-radius: 4px; background: color-mix(in srgb, var(--text) 8%, transparent); }
 .assist-out .cite { border: 0; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); border-radius: 6px; padding: 0 4px; font: inherit; font-size: 0.85em; cursor: pointer; }
 .assist-ask { display: flex; gap: 8px; }
 .assist-ask input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
@@ -1916,6 +1926,17 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .import-tags .chip { display: inline-flex; align-items: center; gap: 4px; }
 .import-tags .import-tag-in { flex: 1 1 120px; width: auto; }
 .import-fav { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+/* 1.9.05: folders as chips (the last used first) with the whole tree on request, tags tapped from the ones already used. */
+.import-folders { display: flex; flex-wrap: wrap; gap: 6px; }
+.import-folders .chip, .import-tags .chip.add { display: inline-flex; align-items: center; gap: 5px; }
+.import-path { margin: -2px 0 0; }
+.import-tree { display: flex; flex-direction: column; gap: 6px; }
+.import-tree .more-list { max-height: 34vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+.import-tree .more-item { display: flex; align-items: center; gap: 8px; }
+.import-tree .import-check { margin-left: auto; color: var(--accent); }
+.import-find { font: inherit; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.import-tags.sugg { align-items: center; }
+.import-sheet { overflow-y: auto; }
 /* 1.9.04: three zones (start · middle · end) with room between them; the middle group sits in the centre. */
 .tb-scroll { flex: 1 1 auto; }
 .tb-zone { display: inline-flex; align-items: center; gap: 2px; flex: none; }

@@ -16,7 +16,7 @@ import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkB
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -38,6 +38,8 @@ import { MoveSheet } from './Folders';
 import History from './History';
 import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
 import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
+import { getNoteHomeOn } from '../access';
+import { sanitizeHtml } from '../textfmt';
 import { $t, locale } from '../i18n';
 
 /** One page as it was; entries with the same group are undone together (e.g. "Cancella tutto" on many pages). */
@@ -50,6 +52,8 @@ export interface EditorPaneProps {
   onTab?: (id: string) => void;
   onCloseTab?: (id: string) => void;
   onSplit?: (id: string) => void;
+  /** Straight to the main screen (the «Home» button beside the back arrow). */
+  onHome?: () => void;
 }
 
 
@@ -85,7 +89,7 @@ const gestureFingers = (list: TouchList): Touch[] => {
 /** Where each open note was left (zoom and scroll), so going back to its tab shows the same place at once. */
 const placeOf = new Map<string, { zoom: number; top: number; left: number }>();
 
-export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit }: { id: string; onBack: () => void } & EditorPaneProps) {
+export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, onCloseTab, onSplit, onHome }: { id: string; onBack: () => void } & EditorPaneProps) {
   const side = pane === 'side';
   const [note, setNote] = useState<Note | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
@@ -244,7 +248,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   }, [note]);
   // Text found with the lasso can be added to the note.
   useEffect(() => {
-    const f = (e: Event) => { const d = (e as CustomEvent).detail as { note: string; text: string }; if (d.note === id) update((n) => ({ blocks: [...n.blocks, { id: uid(), type: 'text', text: d.text }] })); };
+    const f = (e: Event) => { const d = (e as CustomEvent).detail as { note: string; text: string; html?: string }; if (d.note === id) update((n) => ({ blocks: [...n.blocks, { id: uid(), type: 'text', text: d.text, ...(d.html ? { html: sanitizeHtml(d.html) } : {}) }] })); };
     addEventListener('append-text', f);
     return () => removeEventListener('append-text', f);
   }, [id]);
@@ -836,6 +840,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
+        {!side && onHome && getNoteHomeOn() && <button className="icon note-home" onClick={onHome} title={$t("Schermata principale")} aria-label={$t("Schermata principale")}><Home size={20} /></button>}
         {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
