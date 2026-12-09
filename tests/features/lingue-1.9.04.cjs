@@ -11,14 +11,14 @@ const ok = (c, m) => { console.log((c ? 'OK  ' : 'FAIL') + ' ' + m); if (!c) pro
   const ob = await p.locator('.onboard').innerText().catch(() => '');
   ok(/Con la penna/.test(ob), 'primo avvio: il primo passo è "come scrivi"');
   ok(!/Scegli la lingua/.test(ob), 'primo avvio: nessuna scelta della lingua');
-  ok(await p.locator('.ob-dots span').count() === 4, 'primo avvio: 4 passi');
+  ok(await p.locator('.ob-dots span').count() === 5, 'primo avvio: 5 passi (senza lingua, con la guida)');
   await p.screenshot({ path: '/tmp/lt/primo-avvio.png' });
   await ctx.close();
   // 2) Chi aveva scelto l'inglese: l'app resta in italiano.
   ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-US' }); p = await ctx.newPage();
   p.on('pageerror', (e) => errs.push(e.message));
   const reqs = []; p.on('request', (r) => reqs.push(r.url())); globalThis.__reqs = reqs;
-  await p.addInitScript(() => { for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'en' })) if (!sessionStorage.getItem('y')) localStorage.setItem(k, v); sessionStorage.setItem('y', '1'); });
+  await p.addInitScript(() => { for (const [k, v] of Object.entries({ newsOn: '0', newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'en' })) if (!sessionStorage.getItem('y')) localStorage.setItem(k, v); sessionStorage.setItem('y', '1'); });
   // A fake PC transcription engine, so the Trascrizione page is shown.
   await p.addInitScript(() => { window.desktop = { whisper: { models: async () => ({ available: true, models: [], cores: 4 }), download: async () => {}, remove: async () => {}, transcribe: async () => {}, cancel: async () => {}, onEvent: () => () => {} } }; });
   await p.goto('http://localhost:4299/'); await p.waitForTimeout(2500);

@@ -11,7 +11,7 @@ const shot = process.env.SHOTS || '/tmp/claude-0/t4';
   await p.addInitScript(() => {
     if (!sessionStorage.getItem('seeded')) {
       sessionStorage.setItem('seeded', '1');
-      for (const [k, v] of Object.entries({ newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v);
+      for (const [k, v] of Object.entries({ newsOn: '0', newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' })) localStorage.setItem(k, v);
       const day = (d) => { const t = new Date(); t.setDate(t.getDate() - d); return t.toLocaleDateString('sv-SE'); };
       localStorage.setItem('studyLog', JSON.stringify({ [day(0)]: { cards: 12, right: 9, min: 25 }, [day(1)]: { cards: 5, right: 5, min: 0 } }));
     }
@@ -107,7 +107,7 @@ const shot = process.env.SHOTS || '/tmp/claude-0/t4';
   await p.keyboard.press('Escape');
 
   // 7. what's new after updating from 1.9.02
-  await p.evaluate(() => localStorage.setItem('newsSeen', '1.9.02')); await p.reload(); await p.waitForTimeout(2000);
+  await p.evaluate(() => { localStorage.setItem('newsSeen', '1.9.02'); localStorage.setItem('newsOn', '1'); }); await p.reload(); await p.waitForTimeout(2000);
   const news = await p.locator('body').innerText();
   ok(/Promemoria con notifica/.test(news) && /Scansiona fogli/.test(news) && /Piano verso l’esame/.test(news), 'novità 1.9.03 con le funzioni nuove');
   await p.screenshot({ path: shot + '/news.png' });
