@@ -1,4 +1,5 @@
-import { Mic, LockOpen as Unlock, Palette } from 'lucide-react';
+import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move } from 'lucide-react';
+import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
 import type { LineType } from '../ink';
@@ -7,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
@@ -22,11 +23,11 @@ import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon, PenArt, SizeDot } from './icons';
 import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
-import { TOOL_GROUPS, toolInfo, useBar } from '../toolbar';
+import { BAR_SPLIT, TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
-import { FN_COLORS, newPlane, niceStep, planeDataUrl, planeRange, type PlaneSpec } from '../plane';
+import { FN_COLORS, newPlane, niceStep, planeIconSvg, planeRange, type PlaneSpec } from '../plane';
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKERS } from '../stickers';
@@ -102,7 +103,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       if (i === null) return;
       setTools({ fingerDraws: i === 1 });
       try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-      void notify($t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti (penna o mano)."));
+      void notify($t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito."));
     }, 600);
     return () => clearTimeout(t);
   }, []);
@@ -115,7 +116,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // "Dati" on a cartesian plane opens its table here.
   const [planeId, setPlaneId] = useState<string | null>(null);
   useEffect(() => { const f = (e: Event) => { setPlaneId((e as CustomEvent).detail); setOpen('planeData'); }; addEventListener('plane-edit', f); return () => removeEventListener('plane-edit', f); }, []);
-  const { items: bar, pos } = useBar();
+  const { items: bar, pos, labels, merge } = useBar();
+  // Free scrolling (the page can go past its edges): a switch in the bar, the same as in Settings → Gesti.
+  const [free, setFree] = useState(() => getGestures().freeScroll);
+  useEffect(() => { const f = () => setFree(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
+  const freeToggle = () => {
+    const on = !getGestures().freeScroll;
+    setGestures({ ...getGestures(), freeScroll: on });
+    toast(on ? $t("Scorrimento libero attivo: sposta il foglio in ogni direzione, anche oltre i bordi") : $t("Scorrimento libero spento: il foglio resta centrato"));
+  };
   const ruler = useRuler();
   const rulerOn = ruler.on && ruler.kind === 'ruler';
   const squareOn = ruler.on && ruler.kind.startsWith('square');
@@ -180,7 +189,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'signature', label: $t("Firma"), icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
     { id: 'undo', label: $t("Annulla"), icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
     { id: 'redo', label: $t("Ripeti"), icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
-    { id: 'zoom', label: $t("Zoom"), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'zoom', label: $t("Zoom {0}%: tocca per le opzioni", [Math.round(zoom * 100)]), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
+    { id: 'freescroll', label: free ? $t("Scorrimento libero: attivo (tocca per spegnerlo)") : $t("Scorrimento libero: spento (tocca per attivarlo)"), icon: <Move size={19} />, run: freeToggle, on: free, show: true },
     { id: 'layers', label: $t("Livelli"), icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
     { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
@@ -204,14 +214,35 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'reading', label: $t("Modalità lettura e concentrazione"), icon: <BookOpen size={19} />, run: () => { document.documentElement.classList.add('reading'); void import('../access').then((m) => m.tip('reading', $t("Restano solo la pagina e il portapenne. Per far tornare le barre tocca la × in alto o la pagina con tre dita."))); }, show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
+  // A finger held on an icon of the bar says its name (no names written under the icons: calmer); that tap does nothing else.
+  const holdT = useRef(0), held = useRef(false);
+  const holdName = (e: React.PointerEvent) => {
+    held.current = false;
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button.tb');
+    if (!b || e.pointerType === 'mouse') return;
+    clearTimeout(holdT.current);
+    holdT.current = window.setTimeout(() => { held.current = true; toast(b.getAttribute('aria-label') || b.title || ''); }, 500);
+  };
+  const holdEnd = () => clearTimeout(holdT.current);
   const hide = (h: boolean) => { setHidden(h); try { localStorage.setItem('toolbarHidden', h ? '1' : '0'); } catch { /* ignore */ } };
   // Leave room for the fixed bar at the top of the note.
   useEffect(() => {
     const el = document.documentElement;
     el.classList.remove('bar-top', 'bar-bottom', 'bar-left', 'bar-right');
     el.classList.toggle('topbar-on', !hidden);
+    // One row on wide screens (CSS decides the width): the tools sit in the middle of the title row, like GoodNotes.
+    el.classList.toggle('bar-merge', !hidden && pos === 'top' && merge);
     if (!hidden) el.classList.add(`bar-${pos}`);
-    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right');
+    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right', 'bar-merge');
+  }, [hidden, pos, merge]);
+  // The bar's width, so the tabs of the title row stop before it.
+  const barEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const b = barEl.current;
+    if (!b || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--tbw', b.getBoundingClientRect().width + 'px'));
+    ro.observe(b);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tbw'); };
   }, [hidden, pos]);
 
   return (
@@ -221,15 +252,39 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
-        <div className={`ink-topbar at-${pos}`} onPointerDown={(e) => e.stopPropagation()}>
-          {items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id)).map((it) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
-            <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
-          ) : (
-            <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>{it.icon}</button>
-          ))}
-          <span className="spacer" />
-          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altro")} aria-label={$t("Altro")}><MoreHorizontal size={19} /></button>
-          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}><ChevronUp size={19} /></button>
+        <div ref={barEl} className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
+          onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
+          {/* A real bar, as before: the tools on the left (they scroll on a narrow screen), the zoom, "Altro" and the
+              tool search always in view on the right. Each side keeps the order chosen in Settings. */}
+          {(() => {
+            const shown = items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id));
+            const flat = pos === 'top' || pos === 'bottom';
+            const btn = (it: BarItem) => (
+              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}${flat && it.id === 'search' ? ' tb-search-ic' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+                {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
+              </button>
+            );
+            // The tools after the mark in Settings sit on the right; without the mark, the usual places.
+            const cut = bar.indexOf(BAR_SPLIT);
+            const right = (it: BarItem) => cut >= 0 ? bar.indexOf(it.id) > cut : barZone(it.id) === 'end';
+            const left = shown.filter((it) => !right(it)), end = shown.filter(right);
+            const search = flat && end.find((it) => it.id === 'search');
+            const more = <button key="more" className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>;
+            return <>
+              <div className="tb-scroll">
+                {left.map((it, i) => barZone(it.id) === 'start' && left[i + 1] && barZone(left[i + 1].id) !== 'start' ? <Fragment key={it.id}>{btn(it)}<span className="tb-gap fix" /></Fragment> : btn(it))}
+              </div>
+              <span className="tb-gap" />
+              <span className="tb-zone end">
+                {end.filter((it) => it !== search).map(btn)}
+                {more}
+                {search && <>
+                  <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+                  {btn(search)}
+                </>}
+              </span>
+            </>;
+          })()}
         </div>
       )}
 
@@ -263,6 +318,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <div className="tool-grid">
                 {/* In view: few tools in the bar, and here the way to choose them. */}
                 <button className="chip tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Modifica la barra: scegli quali strumenti tenere")}</button>
+                {/* 1.9.04: «Nascondi la barra» was one more icon always in view; here it is one tap away (three fingers still work). */}
+                <button className="chip tile-cust" onClick={() => { setOpen('none'); hide(true); }}><ChevronUp size={16} /> {$t("Nascondi la barra (per riaverla tocca la freccia in alto)")}</button>
                 {TOOL_GROUPS.map((g) => {
                   const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
                   return its.length ? (
@@ -289,6 +346,12 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
 
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)!.label;
 
+/** The short name under a bar icon (the pen / finger switch says what the finger does now). */
+function barName(id: string, fingerDraws: boolean, label: string) {
+  if (id === 'finger') return fingerDraws ? $t("Dito scrive") : $t("Dito scorre");
+  return toolInfo(id)?.short ?? label;
+}
+
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
 
 /** The floating pen case: drag it by its handle, turn it vertical, or shrink it to one round button. */
@@ -296,39 +359,105 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
   const [fl, setFl] = useState<Float>(loadFloat);
   const box = useRef<HTMLDivElement>(null);
   const flRef = useRef(fl);
-  flRef.current = fl;
+  // While it is dragged the case is moved directly on screen (no redraw of its tools at every frame):
+  // flRef holds the live position, the state catches up when it is let go.
+  const dragging = useRef(false);
+  if (!dragging.current) flRef.current = fl;
 
-  // Keep it fully on screen (also after expanding, rotating or turning the tablet).
+  /**
+   * The case never covers the note's header or the tool bar (wherever the bar is: top, bottom, left, right),
+   * nor the tab that shows the bar again: it is pushed just outside them, on the nearest free side.
+   */
+  const avoidBars = (x: number, y: number, w: number, h: number): [number, number] => {
+    for (let pass = 0; pass < 2; pass++) {
+      document.querySelectorAll<HTMLElement>('.editor > header.bar, .ink-topbar, .bar-show').forEach((el) => {
+        const b = el.getBoundingClientRect();
+        if (b.width < 1 || b.height < 1) return; // hidden (reading mode)
+        if (x >= b.right || x + w <= b.left || y >= b.bottom || y + h <= b.top) return;
+        const opts: [number, number][] = [];
+        if (b.bottom + 4 + h <= innerHeight - 4) opts.push([x, b.bottom + 4]);
+        if (b.top - 4 - h >= 4) opts.push([x, b.top - 4 - h]);
+        if (b.right + 4 + w <= innerWidth - 4) opts.push([b.right + 4, y]);
+        if (b.left - 4 - w >= 4) opts.push([b.left - 4 - w, y]);
+        if (opts.length) [x, y] = opts.sort((p, q) => Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y))[0];
+      });
+    }
+    return [x, y];
+  };
+  // Keep it fully on screen (also after expanding, rotating or turning the tablet), and off the bars.
   const clamp = (f: Float): Float => {
     const el = box.current;
     const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
-    const x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
-    const y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
+    let x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
+    let y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
+    [x, y] = avoidBars(x, y, w, h);
     // Half a pixel of tolerance: a position that changes by a hair at each drawing would redraw forever.
     return Math.abs(x - f.x) < 0.5 && Math.abs(y - f.y) < 0.5 ? f : { ...f, x, y };
   };
-  useLayoutEffect(() => { const c = clamp(fl); if (c !== fl) setFl(c); });
+  // Only when its tools do not fit (narrow phone) does a sideways swipe scroll them; otherwise any swipe on the
+  // case moves it (before, a sideways swipe was taken by the browser and the case stopped halfway).
+  const [scrolls, setScrolls] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    const sc = !!el && !fl.vertical && !fl.collapsed && el.scrollWidth > el.clientWidth + 1;
+    if (sc !== scrolls) setScrolls(sc);
+    if (dragging.current) { place(flRef.current.x, flRef.current.y); return; }
+    const c = clamp(fl);
+    if (c !== fl) setFl(c);
+  });
   useEffect(() => {
     const onResize = () => setFl((f) => clamp(f));
     // The hand was chosen (Settings or first launch): the pen case moved to the free hand's side.
     const onReset = () => setFl(clamp(loadFloat()));
     addEventListener('resize', onResize);
     addEventListener('pencase-reset', onReset);
-    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); };
+    // The bar was shown, hidden or moved to another side: step out of its way.
+    const obs = new MutationObserver(() => { if (!dragging.current) setFl((f) => clamp(f)); });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); obs.disconnect(); };
   }, []);
-  const save = (f: Float) => { setFl(f); saveFloat(f); };
+  const save = (f: Float) => { flRef.current = f; setFl(f); saveFloat(f); };
   useEffect(() => {
     const rot = () => save({ ...flRef.current, vertical: !flRef.current.vertical, tips: undefined });
     addEventListener('pencase-rotate', rot);
     return () => removeEventListener('pencase-rotate', rot);
   }, []);
 
+  // Turning is shown as a short rotation (from the old direction of the tips to the new one) around the point
+  // held, instead of a jump from one shape to the other.
+  const tipsOf = (f: Float) => (f.tips && (f.vertical ? f.tips === 'left' || f.tips === 'right' : f.tips === 'up' || f.tips === 'down') ? f.tips : f.vertical ? 'left' : 'up');
+  const prevTips = useRef<string>(tipsOf(fl) + (fl.collapsed ? 'c' : ''));
+  const turnOrigin = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const now = tipsOf(fl) + (fl.collapsed ? 'c' : '');
+    const before = prevTips.current;
+    prevTips.current = now;
+    if (before === now || fl.collapsed || before.endsWith('c') || !box.current?.animate) return;
+    const ang: Record<string, number> = { up: 0, right: 90, down: 180, left: 270 };
+    let delta = ang[now] - ang[before];
+    if (delta > 180) delta -= 360;
+    if (delta <= -180) delta += 360;
+    if (!delta) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    box.current.style.transformOrigin = turnOrigin.current ?? 'center';
+    box.current.animate([{ transform: `rotate(${-delta}deg) scale(0.94)`, opacity: 0.6 }, { transform: 'none', opacity: 1 }],
+      { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    turnOrigin.current = null;
+  });
+
   // Dragging: by the handle, or by the round button when shrunk (a short tap opens it instead).
-  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number] } | null>(null);
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean; raf?: number; last?: [number, number]; turned?: number } | null>(null);
   const down = (e: React.PointerEvent) => {
     e.stopPropagation();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     drag.current = { dx: e.clientX - flRef.current.x, dy: e.clientY - flRef.current.y, sx: e.clientX, sy: e.clientY, moved: false };
+  };
+  /** Puts the case at the finger's place now, on screen only (no redraw). */
+  const place = (x: number, y: number) => {
+    const f = clamp({ ...flRef.current, x: Math.max(4, x), y: Math.max(4, y) });
+    flRef.current = f;
+    const el = box.current;
+    if (el) { el.style.left = `${f.x}px`; el.style.top = `${f.y}px`; }
   };
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -338,38 +467,48 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     // (negative values mean "default place", so they must never come from a drag).
     const cx = Math.min(Math.max(e.clientX, 0), innerWidth), cy = Math.min(Math.max(e.clientY, 0), innerHeight);
     if (!d.moved) return;
+    dragging.current = true;
     // It turns already while being dragged: near the left or right edge it stands up, near the bottom it lies down
-    // (with a margin, so it does not flip back and forth at the border). The point held stays under the finger.
+    // (with a margin, so it does not flip back and forth at the border). In a corner (near a side and the bottom
+    // together) it keeps the way it is, and it never turns twice within a moment: no flapping back and forth.
     const f0 = flRef.current;
     let turn: Float | null = null;
-    if (!f0.collapsed) {
+    const now = performance.now();
+    if (!f0.collapsed && now - (d.turned ?? 0) > 350) {
       const near = 84, far = 150;
-      if (cx < near && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
-      else if (cx > innerWidth - near && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
-      else if (cy > innerHeight - near && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
+      const nearL = cx < near, nearR = cx > innerWidth - near, nearB = cy > innerHeight - near;
+      if ((nearL || nearR) && nearB) turn = null;
+      else if (nearL && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
+      else if (nearR && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
+      else if (nearB && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
       else if (f0.vertical && cx > far && cx < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
     }
     if (turn) {
+      if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
+      d.turned = now;
       const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
       // Sizes swap: hold it by the same place along its length.
       const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
       const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
       const nw = h, nh = w;
       if (turn.vertical) { d.dx = across * nw; d.dy = along * nh; } else { d.dx = along * nw; d.dy = across * nh; }
-      setFl(clamp({ ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) }));
+      turnOrigin.current = `${Math.round(d.dx)}px ${Math.round(d.dy)}px`;
+      const f = { ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) };
+      flRef.current = f;
+      setFl(f); // the layout effect keeps it on screen once it has its new size
       return;
     }
     // One position per frame (pointer events come faster than the screen on tablets with a pen).
     d.last = [cx, cy];
-    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q) return; q.raf = 0; const [x, y] = q.last!; setFl((f) => clamp({ ...f, x: Math.max(4, x - q.dx), y: Math.max(4, y - q.dy) })); });
+    if (!d.raf) d.raf = requestAnimationFrame(() => { const q = drag.current; if (!q?.last) return; q.raf = 0; place(q.last[0] - q.dx, q.last[1] - q.dy); });
   };
   /** The last position not drawn yet is applied at once when the case is let go. */
   const flush = () => {
     const d = drag.current;
-    if (!d?.raf || !d.last) return;
-    cancelAnimationFrame(d.raf); d.raf = 0;
-    const f = clamp({ ...flRef.current, x: Math.max(4, d.last[0] - d.dx), y: Math.max(4, d.last[1] - d.dy) });
-    flRef.current = f; setFl(f);
+    dragging.current = false;
+    if (!d) return;
+    if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
+    if (d.last) place(d.last[0] - d.dx, d.last[1] - d.dy);
   };
   const up = (tapOpens: boolean) => () => {
     flush();
@@ -377,10 +516,10 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     drag.current = null;
     if (d && !d.moved && tapOpens) save({ ...flRef.current, collapsed: false });
     else if (d?.moved && !flRef.current.collapsed) save(orient(flRef.current));
-    else saveFloat(flRef.current);
+    else save(flRef.current);
   };
 
-  const tips = fl.tips && (fl.vertical ? fl.tips === 'left' || fl.tips === 'right' : fl.tips === 'up' || fl.tips === 'down') ? fl.tips : fl.vertical ? 'left' : 'up';
+  const tips = tipsOf(fl);
   /**
    * Dropped near an edge, the pen case turns by itself: along the left or right edge it stands up, along the top
    * or bottom it lies down, and the tips always point into the page (away from the edge).
@@ -434,13 +573,29 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     if (pend.current?.id !== e.pointerId) return;
     pend.current = null;
     if (drag.current) { flush(); drag.current = null; save(orient(flRef.current)); }
+    else dragging.current = false;
     // The click that follows the end of a drag must not pick a tool.
     if (noClick.current) setTimeout(() => { noClick.current = false; }, 50);
   };
 
+  // While writing with the pen under the case (or a finger/mouse drawing), the case turns half transparent so the page shows through.
+  useEffect(() => {
+    let down = false;
+    const set = (on: boolean) => box.current?.classList.toggle('under', on);
+    const over = (e: PointerEvent) => {
+      const r = box.current?.getBoundingClientRect();
+      return !!r && e.clientX > r.left - 10 && e.clientX < r.right + 10 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10;
+    };
+    const d = (e: PointerEvent) => { down = !box.current?.contains(e.target as Node); if (down) set(over(e)); };
+    const m = (e: PointerEvent) => { if (down) set(over(e)); };
+    const u = () => { down = false; set(false); };
+    addEventListener('pointerdown', d, true); addEventListener('pointermove', m, true);
+    addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true);
+    return () => { removeEventListener('pointerdown', d, true); removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true); removeEventListener('pointercancel', u, true); };
+  }, []);
   if (fl.collapsed) {
     return (
-      <div ref={box} className="pencase mini" style={{ left: fl.x, top: fl.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
+      <div ref={box} className="pencase mini" style={{ left: flRef.current.x, top: flRef.current.y }} onPointerDown={down} onPointerMove={move} onPointerUp={up(true)} onPointerCancel={up(false)}
         title={$t("Portapenne: tocca per aprire, trascina per spostare")}>
         <KindIcon kind={tool.kind} size={22} />
         {!['eraser', 'lasso', 'laser'].includes(tool.kind) && <span className="dot-color" style={{ background: tool.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : tool.color }} />}
@@ -448,7 +603,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     );
   }
   return (
-    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}`} style={{ left: fl.x, top: fl.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
@@ -477,25 +632,35 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
   const [pv, setPv] = useState(getPageView);
   const [editing, setEditing] = useState(false);
   const [fav, setFav] = useState('');
+  const [free, setFree] = useState(() => getGestures().freeScroll);
   const pct = Math.round(zoom * 100);
   const favNum = parseInt(fav, 10);
   const favOk = favNum >= MIN_PCT && favNum <= MAX_PCT;
+  // 1.9.04: in order of use — how big (−, number, +), quick sizes, how the page moves, then the rest; and how the fingers work.
   return (
     <>
-      <div className="ink-row">
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label={$t("Riduci zoom")}><Minus size={18} /></button>
-        <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label={$t("Zoom in percentuale")}
-          onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
-        <span>%</span>
-        <button className="tool" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={18} /></button>
-        <button className={zp.locked ? 'tool on' : 'tool'} onClick={() => setZoomPrefs({ locked: !zp.locked })} aria-pressed={zp.locked}
-          aria-label={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")} title={zp.locked ? $t("Sblocca lo zoom") : $t("Blocca lo zoom")}>{zp.locked ? <Lock size={18} /> : <Unlock size={18} />}</button>
+      <div className="zoom-main">
+        <button className="tool zbig" disabled={zp.locked} onClick={() => onZoom(zoom / 1.25)} aria-label={$t("Riduci zoom")}><Minus size={22} /></button>
+        <label className="zoom-num">
+          <input className="num" type="number" min={MIN_PCT} max={MAX_PCT} value={pct} disabled={zp.locked} aria-label={$t("Zoom in percentuale")}
+            onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= MIN_PCT && v <= MAX_PCT) onZoom(v / 100); }} />
+          <span>%</span>
+        </label>
+        <button className="tool zbig" disabled={zp.locked} onClick={() => onZoom(zoom * 1.25)} aria-label={$t("Aumenta zoom")}><Plus size={22} /></button>
       </div>
-      {zp.locked && <p className="muted small">{$t("Zoom bloccato: con due dita la pagina si sposta soltanto. Tocca il lucchetto per sbloccarlo.")}</p>}
-      <div className="ink-row wrap">
+      <div className="ink-row wrap zoom-quick">
+        <button className={pct === 100 ? 'chip on' : 'chip'} disabled={zp.locked} onClick={() => onZoom(1)}>100%</button>
         <button className="chip" disabled={zp.locked} onClick={() => (onFitWidth ? onFitWidth() : onZoom(1))}>{$t("Adatta alla larghezza")}</button>
         {!infinite && onFitPage && <button className="chip" disabled={zp.locked} onClick={onFitPage}>{$t("Pagina intera")}</button>}
       </div>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Blocca lo zoom")}</span><small>{zp.locked ? $t("Bloccato: con due dita la pagina si sposta soltanto") : $t("Con due dita la pagina non si ingrandisce per sbaglio")}</small></span>
+        <input type="checkbox" className="switch" checked={zp.locked} onChange={() => setZoomPrefs({ locked: !zp.locked })} />
+      </label>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("Il foglio si sposta in ogni direzione, anche oltre i bordi")}</small></span>
+        <input type="checkbox" className="switch" checked={free} onChange={(e) => { setFree(e.target.checked); setGestures({ ...getGestures(), freeScroll: e.target.checked }); }} />
+      </label>
       {!infinite && <>
         <p className="panel-label">{$t("Pagine visibili")}</p>
         <div className="seg full">
@@ -519,7 +684,15 @@ function ZoomPanel({ zoom, onZoom, onFitPage, onFitWidth, infinite }: { zoom: nu
         <button className="chip" disabled={!favOk && fav !== ''} onClick={() => { setZoomPrefs({ presets: [...zp.presets, favOk ? favNum : pct] }); setFav(''); }}>
           <Plus size={12} /> {$t("Aggiungi ai preferiti")}</button>
       </div>}
-      <p className="muted small">{$t("Zoom dal {0}% al {1}%. Con due dita sul foglio lo zoom parte dal punto tra le dita.", [MIN_PCT, MAX_PCT])}</p>
+      <div className="how-to">
+        <p className="panel-label">{$t("Come si usa")}</p>
+        <ul>
+          <li>{$t("Due dita sul foglio: allargale per ingrandire, avvicinale per rimpicciolire.")}</li>
+          <li>{$t("Nella barra la percentuale apre questo pannello; qui − e + cambiano lo zoom un passo alla volta.")}</li>
+          <li>{$t("Ctrl e rotella del mouse (o Ctrl + e Ctrl −) sul PC.")}</li>
+          <li>{$t("Zoom dal {0}% al {1}%.", [MIN_PCT, MAX_PCT])}</li>
+        </ul>
+      </div>
     </>
   );
 }
@@ -643,7 +816,7 @@ function LineTypePicker({ value, onChange }: { value: LineType | undefined; onCh
 /** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
 function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
   const cur: ShapeId = tool.shape ?? 'rect';
-  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
+  const closed = !['line', 'curve', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
   return (
     <div className="shape-picker">
       <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>
@@ -1081,6 +1254,18 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
+      {/* 1.9.04: the two things added most often, first. */}
+      <div className="row ins-quick">
+        <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
+        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
+      </div>
+      {block.format !== 'infinite' && <>
+        <p className="panel-label">{$t("Pagina")}</p>
+        <div className="row ins-page-row" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('insert-page', { detail: 'before' })); onDone(); }}><FilePlus2 size={16} /> {$t("Pagina prima di questa")}</button>
+          <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('insert-page', { detail: 'after' })); onDone(); }}><FilePlus2 size={16} /> {$t("Pagina dopo questa")}</button>
+        </div>
+      </>}
       <p className="panel-label">{$t("Promemoria")}</p>
       <div className="mark-kinds ins-marks">
         {MARK_KINDS.map((k) => (
@@ -1305,7 +1490,7 @@ function PlanePanel({ block, onDone }: { block: InkBlock; onDone: () => void }) 
         <div className="plane-pick">
           {([1, 2, 4] as const).map((q) => (
             <button key={q} className={quad === q ? 'on' : ''} onClick={() => setQuad(q)} aria-pressed={quad === q}>
-              <img alt="" src={planeDataUrl({ id: 'demo', type: 'plane', x: 0, y: 0, w: q === 2 ? 150 : 110, h: q === 2 ? 90 : 110, plane: { ...newPlane(q, false), xMax: 4, yMax: 4, xLabel: '', yLabel: '' } })} />
+              <img alt="" src={planeIconSvg(q)} />
               {q === 1 ? $t("1 quadrante") : q === 2 ? $t("2 quadranti") : $t("4 quadranti")}
             </button>
           ))}

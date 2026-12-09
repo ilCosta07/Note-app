@@ -1,4 +1,0 @@
-0	1 subdosar
-1	one:{0} subdosar|few:{0} subdosare|other:{0} de subdosare
-2	 și 
-3	Conținutul ({0}) trece {1}: nu se șterge nicio notiță.

@@ -1,2 +1,0 @@
-0	Öppna {0} i projektet, klistra in skriptet nedan och tryck på {1}.
-1	Kopiera projektadressen och {1}-nyckeln under {0} och klistra in dem här.

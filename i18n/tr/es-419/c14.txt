@@ -1,2 +1,0 @@
-0	En el proyecto abre {0}, pega el script de abajo y presiona {1}.
-1	En {0} copia la dirección del proyecto y la clave {1}, y pégalas aquí.

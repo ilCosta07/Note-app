@@ -70,3 +70,18 @@ Correzioni dalla prova sul tablet del 2 dicembre 2026, più tre richieste nuove.
 - **Promemoria puntuali**: su Android 14 e successivi il permesso delle sveglie esatte parte negato, e le notifiche dei promemoria arrivavano in ritardo o non arrivavano. Ora l'app usa il permesso che Android concede all'installazione per i promemoria (`USE_EXACT_ALARM`).
 - **Scansione: «Scatta una foto» apre la fotocamera**. Prima, su Android 11 e successivi, si apriva la galleria perché l'app non «vedeva» l'app della fotocamera.
 - **Quiz a scelta multipla**: quando l'IA scrive la risposta giusta ma sbaglia il numero dell'opzione (capitava spesso con la prima), vale la risposta scritta.
+
+
+## Build successiva (3 dicembre)
+- **Risultati scritti a mano della grandezza giusta**: la grandezza ora segue le cifre che hai scritto (non più «+», «=» e il margine dello spessore della penna), quindi il risultato è alto come i tuoi numeri e sta sulla stessa riga. Prima poteva uscire molto più piccolo o un po' più grande.
+- Cambiando forma al risultato (1/3 ⇄ 0,3333) la grandezza resta uguale.
+- **«Torna com'era» più discreto**: non è più un avviso in basso a ogni calcolo, ma un piccolo pulsante accanto al risultato, che sparisce da solo dopo qualche secondo o appena riprendi a scrivere.
+- **Parentesi e 5 non diventano più frecce**: la funzione che trasforma una linea in freccia quando ci disegni accanto una punta a «<» scambiava la scrittura per una freccia («(» seguita da un 3, il tratto del 5): la linea diventava una freccia e il segno dopo spariva. Ora la linea deve essere almeno due volte e mezzo più lunga della punta. Inoltre, se l'app era occupata un attimo, non crede più la penna ferma a metà tratto.
+- **Niente schermo nero prima del risultato**: la pagina veniva ridisegnata con un disegno «a bassa latenza» che sul tablet poteva mostrare un fotogramma nero; ora lo usa solo la linea che stai scrivendo.
+- **Risultato in un solo formato**: mai più «1/2 = 0,5». Accanto al risultato un piccolo interruttore frazione | numero lo cambia, e la scelta resta per i calcoli dopo (anche in Impostazioni → Funzioni: Automatico, In frazione, In numero).
+- **Risultato sulla riga giusta**: con le potenze (2³ =) il risultato si allinea all'«=», non più all'esponente.
+- **Grafici dalla scrittura a mano**: «y = x² − 1» o «f(x) = sin(x)» con «Passo per passo» aprono la calcolatrice già sul grafico, da mettere nella nota.
+- **Radice quadrata**: riconosciuta dalla forma del segno (prima era letta come un 5), sia breve (√16) sia con la barra sopra a tutto ciò che contiene (√(9+16)).
+- **Logaritmi, e e π subito**: ln(1) = 0, log10(1000) = 3, log_2(8) = 3, e² = 7,3891, 2π = 6,2832, senza aspettare il motore matematico. Come nella calcolatrice e nei grafici, log senza base è il logaritmo naturale. Anche «lo9(», «1og(», «In(» letti male dal riconoscitore diventano log e ln.
+- 2·(3+4) con il puntino letto come virgola dà 14 (non più 14,0); 2(3) è 6 (prima le parentesi attorno a un solo numero venivano tolte e diventava 23); «:» dopo una parentesi è una divisione.
+- **Testi lunghi con l'IA**: il riassunto di un PDF o di una nota molto lunghi (anche 500 pagine) legge le frasi principali di tutte le parti, in ordine, invece del solo inizio. Le domande («Chiedi alle tue note») cercano già nei pezzi giusti di tutto il materiale.

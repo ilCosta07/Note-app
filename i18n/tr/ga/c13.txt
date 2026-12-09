@@ -1,4 +1,0 @@
-0	1 roinn
-1	{0} roinn
-2	Athainmnigh “{0}”
-3	Gan seoladh, téann an nasc chuig an nóta cóipeáilte: “{0}”.

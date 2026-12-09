@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { RotateCw, X, Repeat } from 'lucide-react';
-import { protractorR, rulerLen, setRuler, squareH, squareLeg, useRuler } from '../ruler';
+import { getRuler, protractorR, rulerLen, setRuler, setRulerQuiet, squareH, squareLeg, useRuler } from '../ruler';
 import { $t } from '../i18n';
 
 /**
@@ -9,32 +9,55 @@ import { $t } from '../i18n';
  */
 export default function Ruler() {
   const r = useRuler();
-  const drag = useRef<{ mode: 'move' | 'rot'; sx: number; sy: number; x: number; y: number; a: number } | null>(null);
+  const drag = useRef<{ mode: 'move' | 'rot'; sx: number; sy: number; x: number; y: number; a: number; el: HTMLElement | null; l: number; t: number; raf: number; last?: [number, number] } | null>(null);
   if (!r.on) return null;
   const deg = (r.a * 180) / Math.PI;
   const mm = r.pxPerMm;
+  // It moves from the first touch, with the finger or with the pen pressed on it (the pen draws along its
+  // edges from outside); no need to lift and press again.
   const down = (mode: 'move' | 'rot') => (e: React.PointerEvent) => {
-    if (e.pointerType === 'pen' && mode === 'move') return; // the pen draws along the edges
-    e.stopPropagation();
+    e.stopPropagation(); e.preventDefault();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    drag.current = { mode, sx: e.clientX, sy: e.clientY, x: r.x, y: r.y, a: r.a };
+    const el = (e.currentTarget as Element).closest<HTMLElement>('.ruler, .measure');
+    drag.current = { mode, sx: e.clientX, sy: e.clientY, x: r.x, y: r.y, a: r.a, el, l: parseFloat(el?.style.left || '0'), t: parseFloat(el?.style.top || '0'), raf: 0 };
   };
-  const move = (e: React.PointerEvent) => {
+  /** One position per frame, put on screen directly: the tool stays under the finger or the pen. */
+  const apply = () => {
     const d = drag.current;
-    if (!d) return;
-    if (d.mode === 'move') setRuler({ x: d.x + e.clientX - d.sx, y: d.y + e.clientY - d.sy });
-    else {
+    if (!d?.last) return;
+    d.raf = 0;
+    const [cx, cy] = d.last;
+    if (d.mode === 'move') {
+      const dx = cx - d.sx, dy = cy - d.sy;
+      setRulerQuiet({ x: d.x + dx, y: d.y + dy });
+      if (d.el) { d.el.style.left = `${d.l + dx}px`; d.el.style.top = `${d.t + dy}px`; }
+    } else {
       // Turn around the tool's corner (or the protractor's centre), keeping the grab offset.
-      const a0 = Math.atan2(d.sy - r.y, d.sx - r.x);
-      let a = d.a + Math.atan2(e.clientY - r.y, e.clientX - r.x) - a0;
+      const g = getRuler();
+      const a0 = Math.atan2(d.sy - g.y, d.sx - g.x);
+      let a = d.a + Math.atan2(cy - g.y, cx - g.x) - a0;
       const s = Math.round(a / (Math.PI / 12)) * (Math.PI / 12); // snaps every 15°
       if (Math.abs(a - s) < 0.04) a = s;
       setRuler({ a });
     }
   };
-  const up = () => { drag.current = null; };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    e.stopPropagation();
+    d.last = [e.clientX, e.clientY];
+    if (!d.raf) d.raf = requestAnimationFrame(apply);
+  };
+  const up = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    if (d.raf) cancelAnimationFrame(d.raf);
+    if (e.type !== 'pointercancel') { d.last = [e.clientX, e.clientY]; apply(); }
+    drag.current = null;
+    setRuler({}); // the drawing catches up with the place reached
+  };
   const angle = <span className="r-angle">{(((Math.round(deg) % 360) + 360) % 360)}°</span>;
-  const rot = (style?: React.CSSProperties) => <button className="r-rot" style={style} onPointerDown={down('rot')} onPointerMove={move} onPointerUp={up} aria-label={$t("Ruota")}><RotateCw size={14} /></button>;
+  const rot = (style?: React.CSSProperties) => <button className="r-rot" style={style} onPointerDown={down('rot')} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={$t("Ruota")}><RotateCw size={14} /></button>;
   const close = (style?: React.CSSProperties) => <button className="r-close" style={style} onPointerDown={(e) => e.stopPropagation()} onClick={() => setRuler({ on: false })} aria-label={$t("Chiudi")}><X size={14} /></button>;
 
   if (r.kind === 'ruler') {
@@ -47,7 +70,7 @@ export default function Ruler() {
     }
     return (
       <div className="ruler" style={{ left: r.x, top: r.y, width: len, transform: `rotate(${deg}deg)` }}
-        onPointerDown={down('move')} onPointerMove={move} onPointerUp={up}>
+        onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         <div className="r-ticks">{ticks}</div>
         {/* Controls under the start of the ruler: always reachable, even when it is longer than the screen. */}
         <span className="m-tools" style={{ left: 0, top: 64 }}>{angle}{rot({ position: 'static' })}{close({ position: 'static' })}</span>
@@ -73,7 +96,7 @@ export default function Ruler() {
     return (
       <div className="measure" style={{ left: r.x, top: r.y, width: L, height: H, transform: `rotate(${deg}deg)` }}>
         <svg width={L} height={H} className="m-svg">
-          <polygon points={`0,0 ${L},0 0,${H}`} className="m-body" onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} />
+          <polygon points={`0,0 ${L},0 0,${H}`} className="m-body" onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
           <g className="m-ticks">{ticks}</g>
           {L >= 240 && <>
             <text x={L * (1 - 44 / H) - 30} y={40} className="m-label">{small}</text>
@@ -103,7 +126,7 @@ export default function Ruler() {
   return (
     <div className="measure" style={{ left: r.x - R, top: r.y - R, width: 2 * R, height: R, transformOrigin: `${R}px ${R}px`, transform: `rotate(${deg}deg)` }}>
       <svg width={2 * R} height={R + 1} className="m-svg">
-        <path d={`M0,${R} A${R},${R} 0 0 1 ${2 * R},${R} Z`} className="m-body" onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} />
+        <path d={`M0,${R} A${R},${R} 0 0 1 ${2 * R},${R} Z`} className="m-body" onPointerDown={down('move')} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
         <g className="m-ticks">{ticks}</g>
         <line className="m-centre" x1={R - 8} y1={R} x2={R + 8} y2={R} /><line className="m-centre" x1={R} y1={R - 8} x2={R} y2={R} />
       </svg>

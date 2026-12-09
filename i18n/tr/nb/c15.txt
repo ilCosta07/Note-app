@@ -1,2 +1,0 @@
-0	{0} · lagret {1}
-1	Kan ikke laste ned skriftene ({0}). Boken åpnes likevel, men noen bokstaver erstattes med «?».

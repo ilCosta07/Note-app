@@ -1,4 +1,0 @@
-0	1 seksjon
-1	{0} seksjoner
-2	Gi nytt navn til «{0}»
-3	Uten adresse fører lenken til det kopierte notatet: «{0}».

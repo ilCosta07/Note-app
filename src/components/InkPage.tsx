@@ -13,11 +13,12 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, snapLine, strokeInLasso, type Pt, type Shape } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { groupLines, hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
-import { arrowHead, asDot, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
+import { mathIntent } from '../mathintent';
+import { asDot, handArrow, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { ArrowLeftRight, Calculator, LineChart, Table2, X } from 'lucide-react';
+import { Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
 import MarkPopover from './MarkPopover';
@@ -31,6 +32,7 @@ import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
 import { clipboard, SelectionBox, ShapeEditor } from './Selection';
+import { GraphEditor } from './GraphEditor';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
 import { ask, choose, notify, toast, toastUndo } from '../dialogs';
@@ -38,7 +40,7 @@ import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
 import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
-import { exactCalc, otherForm, resultText, type Frac } from '../exactcalc';
+import { approxCalc, exactCalc, isFractionForm, otherForm, resultText, setResultForm, type Frac } from '../exactcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
 import { haptic, tip } from '../access';
@@ -46,6 +48,8 @@ import { baseCalc } from '../bases';
 import { planeFromTable, tablePoints } from '../plane';
 import { clipToSheet, getOffClean, OFF_SHEET_WAIT } from '../offsheet';
 import { onClock, onRecorder, play, recNow, seekTo } from '../recorder';
+import { scrollerOf } from '../scroll';
+import { dropInWorker, inkWorkerOn, renderInWorker } from '../inkrender';
 
 interface Props {
   page: InkPageT;
@@ -69,7 +73,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -101,7 +105,22 @@ async function addBackLink(to: LinkTarget, from: LinkTarget, label: string) {
   dispatchEvent(new CustomEvent('note-updated', { detail: to.note }));
 }
 
+type Region = { x0: number; y0: number; x1: number; y1: number };
 const layersKeyOf = (l: Layer[]) => l.map((x) => `${x.id}:${x.visible ? 1 : 0}:${x.opacity}`).join(',');
+
+/**
+ * The height of the digits and letters of a written calculation (boxes without the pen's margin): the middle height
+ * of the strokes that are neither flat ("−", "=", fraction bars) nor dots, leaving out the much taller ones (∫,
+ * brackets, the stem of a root) that made the result too big, and pieces of a letter that are much smaller.
+ */
+function writingHeight(bs: number[][]): number {
+  const all = bs.map((b) => [b[2] - b[0], b[3] - b[1]]);
+  const hs = all.filter(([w, h]) => h > Math.max(1, w * 0.35)).map(([, h]) => h).sort((a, b) => a - b);
+  if (!hs.length) return Math.max(...all.map(([, h]) => h), 7);
+  const med = hs[hs.length >> 1];
+  const core = hs.filter((h) => h >= med * 0.6 && h <= med * 1.5);
+  return core.length ? core[core.length >> 1] : med;
+}
 
 export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
@@ -109,6 +128,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const pdf = useRef<HTMLCanvasElement>(null);
   const cancelPdf = useRef<() => void>();
   const live = useRef<HTMLCanvasElement>(null);
+  /** PDF pages: the highlighter on a canvas of its own, blended with the PDF (multiply) so the text stays sharp
+   *  and black under it, as with a real highlighter on paper. On the other pages it is drawn with the ink. */
+  const hl = useRef<HTMLCanvasElement>(null);
   const cssW = width * scale;
   const cssH = height * scale;
   const auto = autoInk(paper);
@@ -121,7 +143,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const undoable = (msg: string) => toastUndo(msg, () => undoRef.current());
   useEffect(() => () => cancelPdf.current?.(), []);
   /** Region currently rendered, in CSS px of this page. */
-  const region = useRef<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const region = useRef<Region | null>(null);
 
   const visible = () => {
     const r = sheet.current!.getBoundingClientRect();
@@ -141,7 +163,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
     // Low-latency drawing only for the line being drawn: on the other canvases it could show a half-drawn
     // frame (the page cleared but not yet redrawn), which made the writing blink.
-    const ctx = c.getContext('2d', { desynchronized: true })!;
+    // A low-latency ("desynchronized") canvas draws straight to the screen, outside the page's normal frames: on
+    // the tablet the page canvas showed a black frame when it was redrawn (a result written after "="). Only the
+    // canvas of the line being drawn needs it.
+    const ctx = c.getContext('2d', c === live.current ? { desynchronized: true } : undefined)!;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
@@ -164,7 +189,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (now) drawBg(); else bgTimer.current = window.setTimeout(drawBg, 70);
   };
   const drawBg = () => {
-    const reg = region.current, c = pdf.current, bg = props.current.page.bg;
+    const reg = want(), c = pdf.current, bg = props.current.page.bg;
     cancelPdf.current?.();
     if (!reg || !c || !bg) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -190,7 +215,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const baseFor = useRef<Stroke[] | null>(null);
   /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
   const freeCanvases = (all = false) => {
-    for (const c of [base.current, live.current, pdf.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    for (const c of [base.current, live.current, pdf.current, hl.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    hlDrawn.current = null;
     liveUsed.current = false;
     baseFor.current = null;
     if (pdf.current) pdf.current.style.visibility = 'hidden';
@@ -199,13 +225,124 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     clearTimeout(bgTimer.current);
     cancelPdf.current?.();
     freeCanvases(true);
+    gen.current++; loGen.current++;
+    dropInWorker(wkey.current);
     const bg = props.current.page.bg;
     if (bg) releasePdfPage(bg.file, bg.page);
   }, []);
 
-  const render = (strokes = props.current.page.strokes) => {
+  // ---- the highlighter under the PDF text ----
+  const hlDrawn = useRef<{ list: Stroke[]; key: string } | null>(null);
+  /** What goes on the ink canvas: on a PDF page everything but the highlighter (that has its own canvas). */
+  const inkOf = (strokes: Stroke[]) => (props.current.page.bg && strokes.some((s) => s.tool === 'highlighter') ? strokes.filter((s) => s.tool !== 'highlighter') : strokes);
+  const renderHl = (strokes = props.current.page.strokes, reg = region.current) => {
+    const c = hl.current;
+    if (!c) return;
+    const list = reg && props.current.page.bg ? strokes.filter((s) => s.tool === 'highlighter') : [];
+    if (!list.length) { if (c.width > 0) { c.width = 0; c.height = 0; c.style.width = '0px'; } hlDrawn.current = null; return; }
+    const { scale: sc, auto: au } = props.current;
+    const key = `${reg!.x0},${reg!.y0},${reg!.x1},${reg!.y1}|${sc}|${au}|${layersKeyOf(props.current.layers)}`;
+    const was = hlDrawn.current;
+    // Only redrawn when the highlighter strokes (or the place, zoom, layers) change: the eraser calls this at every move.
+    if (was && c.width > 0 && was.key === key && was.list.length === list.length && was.list.every((s, i) => s === list[i])) return;
+    drawAll(place(c, reg!), list, au, props.current.layers, { x0: reg!.x0 / sc, y0: reg!.y0 / sc, x1: reg!.x1 / sc, y1: reg!.y1 / sc });
+    hlDrawn.current = { list, key };
+  };
+  // ---- drawing the sharp picture in the drawing worker (inkworker.ts) ----
+  // While it is being drawn, the old picture stays (enlarged or shrunk with the page after a zoom, the blurry copy
+  // where it does not reach) and the app keeps moving; region.current is still what the ink canvas shows.
+  const wkey = useRef('');
+  if (!wkey.current) wkey.current = uid();
+  /** Drawings asked for: a newer one (or a zoom, or the page leaving the screen) makes the older ones useless. */
+  const gen = useRef(0);
+  const pend = useRef<{ gen: number; reg: Region; strokes: Stroke[] } | null>(null);
+  /** The region the ink canvas will show once what was asked for is drawn. */
+  const want = () => pend.current?.reg ?? region.current;
+  const prioOf = () => {
+    const r = sheet.current?.getBoundingClientRect();
+    if (!r) return 9;
+    const dy = r.bottom < 0 ? -r.bottom : r.top > innerHeight ? r.top - innerHeight : 0;
+    return dy / innerHeight;
+  };
+  const useWorker = () => inkWorkerOn() && !(play.replay && play.rec);
+  const tapesOn = (strokes: Stroke[]) => strokes.filter((s) => s.tool === 'tape' && revealedTapes.has(s));
+  /** The drawing asked for is needed now (a pen touches the page): drawn here at once. */
+  const finishPending = () => {
+    const p = pend.current;
+    if (!p) return;
+    gen.current++; pend.current = null;
+    region.current = p.reg;
+    renderHere(props.current.page.strokes);
+    clearLive(); clipLo();
+  };
+  const render = (all = props.current.page.strokes, target?: Region) => {
+    const reg = target ?? want();
+    if (!reg || !base.current) return;
+    const g = ++gen.current;
+    pend.current = null;
+    // PDF pages: the highlighter is drawn here at once on its own canvas (a few strokes), the rest in the worker.
+    const strokes = inkOf(all);
+    if (!strokes.length || !useWorker()) { region.current = reg; renderHere(all); return; }
+    renderHl(all, reg);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), sc = props.current.scale;
+    const w = Math.max(1, Math.round((reg.x1 - reg.x0) * dpr)), h = Math.max(1, Math.round((reg.y1 - reg.y0) * dpr));
+    pend.current = { gen: g, reg, strokes: all };
+    void renderInWorker(wkey.current, 'ink', strokes, {
+      w, h, m: [dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr, -reg.y0 * dpr], auto: props.current.auto, layers: props.current.layers,
+      view: { x0: reg.x0 / sc, y0: reg.y0 / sc, x1: reg.x1 / sc, y1: reg.y1 / sc }, tapes: tapesOn(strokes), prio: prioOf(),
+    }).then((bmp) => {
+      if (gen.current !== g || !base.current) { bmp?.close(); return; }
+      pend.current = null;
+      if (active.current) {
+        // A pen went down meanwhile (finishPending already drew it): nothing to do. Otherwise try again after.
+        bmp?.close();
+        const again = () => { if (gen.current === g) { if (active.current) setTimeout(again, 150); else render(); } };
+        setTimeout(again, 150);
+        return;
+      }
+      region.current = reg;
+      if (!bmp) { renderHere(all); clearLive(); clipLo(); return; } // the worker could not draw it
+      const c = base.current;
+      if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
+      c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
+      c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
+      const out = c.getContext('2d', { desynchronized: true })!;
+      out.setTransform(1, 0, 0, 1, 0, 0);
+      out.globalCompositeOperation = 'copy';
+      out.drawImage(bmp, 0, 0);
+      out.globalCompositeOperation = 'source-over';
+      bmp.close();
+      baseFor.current = all;
+      clearLive(); clipLo();
+      // Written (or changed) while it was being drawn: only the new lines are added, or it is asked for again.
+      const now = props.current.page.strokes;
+      if (now !== all) {
+        if (appendedTo(all, now)) { drawOnTop(inkOf(now.slice(all.length))); baseFor.current = now; }
+        else render(now);
+      }
+      checkLo();
+    });
+  };
+  /** n is a with strokes added at the end, that can simply be drawn over the picture of a. */
+  const appendedTo = (a: Stroke[], n: Stroke[]) => a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && !(play.replay && play.rec)
+    // A new highlighter goes under the writing (as drawAll draws it): drawn on top it would change look at the next full redraw.
+    // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
+    && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
+    && !a.some((s) => s.tool === 'tape');
+  const drawOnTop = (add: Stroke[]) => {
+    const reg = region.current, b = base.current;
+    if (!reg || !b || b.width <= 0) return;
+    const dpr = b.width / (reg.x1 - reg.x0), sc = props.current.scale;
+    const ctx = b.getContext('2d')!;
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr, -reg.y0 * dpr);
+    drawAll(ctx, add, props.current.auto, props.current.layers, view());
+  };
+  /** Drawn on the main thread (no worker, replaying a recording, or needed this very moment). */
+  const renderHere = (all = props.current.page.strokes) => {
     const reg = region.current;
     if (!reg || !base.current) return;
+    renderHl(all);
+    const strokes = inkOf(all);
     // A page with nothing written on it (most slides) needs no ink canvas at all.
     const fresh = baseFor.current === null;
     baseFor.current = null;
@@ -214,7 +351,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // could blink, and the copy from the hidden canvas was the slowest step of every page that scrolls in.
     if (fresh && !liveUsed.current) {
       drawAll(place(base.current, reg), strokes, props.current.auto, props.current.layers, view());
-      baseFor.current = strokes;
+      baseFor.current = all;
       return;
     }
     // Drawn on a hidden canvas first, then copied over in one go: the screen never shows the page cleared
@@ -225,12 +362,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const c = base.current;
     if (c.width !== buf.width || c.height !== buf.height) { c.width = buf.width; c.height = buf.height; }
     c.style.left = buf.style.left; c.style.top = buf.style.top; c.style.width = buf.style.width; c.style.height = buf.style.height;
-    const out = c.getContext('2d', { desynchronized: true })!;
+    const out = c.getContext('2d')!;
     out.setTransform(1, 0, 0, 1, 0, 0);
     out.globalCompositeOperation = 'copy';
     out.drawImage(buf, 0, 0);
     out.globalCompositeOperation = 'source-over';
-    baseFor.current = strokes;
+    baseFor.current = all;
     // The hidden copy stays only on the page being written on (it is as big as the page).
     if (!liveUsed.current) { buf.width = 0; buf.height = 0; }
   };
@@ -276,6 +413,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const loWrap = useRef<HTMLDivElement>(null);
   const loInk = useRef<HTMLCanvasElement>(null);
   const loPdf = useRef<HTMLCanvasElement>(null);
+  const loGen = useRef(0);
   const lo = useRef({ dirty: true, has: false, timer: 0, cancel: undefined as undefined | (() => void) });
   const renderLo = () => {
     const c = loInk.current;
@@ -283,17 +421,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const { width, height, page, auto, layers, bgWidth } = props.current;
     const k = Math.min(1.25, Math.sqrt(2.4e6 / (width * height)));
     const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
-    c.width = w; c.height = h;
     const ctx = c.getContext('2d')!;
     const b = base.current, reg = region.current, sc = props.current.scale;
+    loGen.current++;
     if (b && b.width > 0 && baseFor.current === page.strokes && !(play.replay && play.rec) && reg && reg.x0 <= 0 && reg.y0 <= 0 && reg.x1 >= width * sc - 1 && reg.y1 >= height * sc - 1) {
       // The whole page is already drawn sharp: the blurry copy is that picture made smaller (one copy instead of
       // drawing every stroke again, which doubled the work for each page that scrolls in).
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const dpr = b.width / (reg.x1 - reg.x0);
+      const hc = hl.current; // PDF pages: the highlighter is on its own canvas, under the ink
+      if (hc && hc.width > 0 && page.bg) ctx.drawImage(hc, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
       ctx.drawImage(b, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
+    } else if (page.strokes.length && useWorker()) {
+      // Drawn in the worker: the old copy stays until the new one is ready.
+      const g = loGen.current, strokes = page.strokes;
+      void renderInWorker(wkey.current, 'lo', strokes, { w, h, m: [k, 0, 0, k, 0, 0], auto, layers, tapes: tapesOn(strokes), prio: prioOf() + 0.5 }).then((bmp) => {
+        if (loGen.current !== g || !loInk.current) { bmp?.close(); return; }
+        const lc = loInk.current;
+        if (!bmp) { lc.width = w; lc.height = h; const x = lc.getContext('2d')!; x.setTransform(k, 0, 0, k, 0, 0); drawAll(x, strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height }); return; }
+        if (lc.width !== w || lc.height !== h) { lc.width = w; lc.height = h; }
+        const x = lc.getContext('2d')!;
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalCompositeOperation = 'copy'; x.drawImage(bmp, 0, 0); x.globalCompositeOperation = 'source-over';
+        bmp.close();
+      });
     } else {
+      c.width = w; c.height = h;
       ctx.setTransform(k, 0, 0, k, 0, 0);
       drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
     }
@@ -308,6 +463,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   const freeLo = () => {
     lo.current.cancel?.();
+    loGen.current++;
     for (const c of [loInk.current, loPdf.current]) if (c) { c.width = 1; c.height = 1; }
     lo.current.has = false; lo.current.dirty = true;
   };
@@ -355,9 +511,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         ? sr0.bottom < -innerHeight || sr0.top > 2 * innerHeight || sr0.right < -innerWidth || sr0.left > 2 * innerWidth
         : sr0.bottom < -0.5 * innerHeight || sr0.top > 1.5 * innerHeight || sr0.right < 0 || sr0.left > innerWidth)
       : v.x1 <= v.x0 || v.y1 <= v.y0;
-    const reg = region.current;
+    const reg = want();
     if (empty) {
       if (reg) {
+        gen.current++; pend.current = null;
         region.current = null;
         clearTimeout(bgTimer.current); cancelPdf.current?.();
         freeCanvases();
@@ -372,8 +529,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const sr = sr0;
     if (wholeOk) {
       if (!force && reg && reg.x0 === 0 && reg.y0 === 0 && reg.x1 === sr.width && reg.y1 === sr.height) return;
-      region.current = { x0: 0, y0: 0, x1: sr.width, y1: sr.height };
-      render();
+      render(undefined, { x0: 0, y0: 0, x1: sr.width, y1: sr.height });
       renderBg(!reg);
       clearLive();
       clipLo();
@@ -385,8 +541,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // zoom or scroll near the edge of the page was slow (they are tens of megabytes each).
     const r = sheet.current.getBoundingClientRect();
     const sx0 = Math.floor(-r.left - BUFFER), sy0 = Math.floor(-r.top - BUFFER);
-    region.current = { x0: sx0, y0: sy0, x1: sx0 + innerWidth + 2 * BUFFER, y1: sy0 + innerHeight + 2 * BUFFER };
-    render();
+    render(undefined, { x0: sx0, y0: sy0, x1: sx0 + innerWidth + 2 * BUFFER, y1: sy0 + innerHeight + 2 * BUFFER });
     renderBg();
     clearLive();
     clipLo();
@@ -402,13 +557,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const k = scale / lastScale.current;
     lastScale.current = scale;
     if (!(k > 0) || k === 1) return;
-    for (const c of [pdf.current, base.current, live.current]) {
+    for (const c of [pdf.current, hl.current, base.current, live.current]) {
       if (!c || !c.style.width) continue;
       const px = (v: string) => parseFloat(v) || 0;
       c.style.left = `${px(c.style.left) * k}px`; c.style.top = `${px(c.style.top) * k}px`;
       c.style.width = `${px(c.style.width) * k}px`; c.style.height = `${px(c.style.height) * k}px`;
     }
     if (region.current) { const r = region.current; region.current = { x0: r.x0 * k, y0: r.y0 * k, x1: r.x1 * k, y1: r.y1 * k }; }
+    // A drawing asked for at the old zoom is of no use now (the page is asked for again at the new one).
+    if (pend.current) { gen.current++; pend.current = null; }
   }, [scale]);
   // What was left outside the sheet for a while is removed (Settings → Penna e scrittura; "Torna com'era").
   const offTimer = useRef(0);
@@ -434,18 +591,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current, b = base.current;
     if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
       const a = prev.strokes, n = page.strokes;
-      const appended = a.length > 0 && n.length > a.length && n[0] === a[0] && n[a.length - 1] === a[a.length - 1] && b.width > 0 && !(play.replay && play.rec)
-        // A new highlighter goes under the writing (as drawAll draws it): drawn on top it would change look at the next full redraw.
-        // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
-        && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
-        && !a.some((s) => s.tool === 'tape');
-      if (appended) {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const ctx = b.getContext('2d')!;
-        ctx.setTransform(dpr * scale, 0, 0, dpr * scale, -reg.x0 * dpr, -reg.y0 * dpr);
-        drawAll(ctx, n.slice(a.length), props.current.auto, props.current.layers, view());
-        if (baseFor.current === a) baseFor.current = n;
-      } else render();
+      if (appendedTo(a, n) && b.width > 0) { drawOnTop(inkOf(n.slice(a.length))); if (baseFor.current === a) baseFor.current = n; }
+      else render();
       return;
     }
     update(true);
@@ -473,7 +620,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, []);
   useEffect(() => {
     let raf = 0;
-    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
+    // The page moved: where it is on screen is read again at the next point of a line.
+    const onScroll = () => { rectCache.current = null; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => update()); };
     addEventListener('scroll', onScroll, { capture: true, passive: true });
     addEventListener('resize', onScroll);
     const relayout = () => update(true);
@@ -525,6 +673,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, [page.strokes, page.items]);
   const [preview, setPreview] = useState<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
+  // A graph of the Shapes tool open for changes (one of its strokes).
+  const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
+  useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
@@ -746,14 +897,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        const { text, equals } = await recognizeMathInfo(strokes);
-        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals }));
+        let { text, equals, valid } = await recognizeMathInfo(strokes);
+        // f′(x) =, y′ =, F(x) = alone: what f (or y) is was written on the line above. That line is read too.
+        if (/^[a-zA-Z]\s*(?:['’′]+|[1l/,]{1,2})\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(text.trim())) {
+          const above = lineAbove(strokes, box);
+          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; } }
+        }
+        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid }));
+        // A reading that is not a calculation (stray letters, signs in a row): nothing is written, not a wrong result.
+        if (!valid) return;
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
         const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
         if (bc && (equals || /→|->/.test(text))) {
-          if (writeNear(strokes, bc, 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Conversione scritta")); return; }
+          { const w = writeNear(strokes, bc, 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         const q = quickCalc(text);
         // Numbers only (powers, brackets, fractions, the dot for "times"): worked out exactly and at once, without
@@ -764,10 +922,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           const shown = resultText(ex.value, /\//.test(text));
           const w = writeNear(strokes, shown, 'after');
           if (dbg) console.log('[math] scritto', !!w);
-          if (w) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); offerOtherForm(w, ex.value, shown); return; }
+          if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w, ex.value, shown); return; }
+        }
+        // Logarithms, e and π (log 100, ln 1, e², 2π): worked out at once too, as a decimal when it is not exact.
+        const ap = equals && getLiveCalc() && !ex ? approxCalc(text) : null;
+        if (ap !== null) {
+          const w = writeNear(strokes, formatResult(ap), 'after');
+          if (dbg) console.log('[math] decimale', ap, 'scritto', !!w);
+          if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; }
         }
         if (q && equals && getLiveCalc()) {
-          if (writeNear(strokes, formatResult(q.value), 'after')) { burst.current.strokes = []; burst.current.box = null; undoable($t("Risultato scritto")); return; }
+          { const w = writeNear(strokes, formatResult(q.value), 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above
         // and below still counts as math (on tap the picture is read by the AI when the text is not usable).
@@ -779,6 +944,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         spotTimer.current = window.setTimeout(() => setSpot(null), 12000);
       } catch (e) { if (dbg) console.log('[math] errore', String(e)); /* recognition unavailable: nothing to show */ }
     }, hwSlow() ? 2500 : equalsJustWritten(g.strokes) ? 350 : 1500);
+  };
+  /** The line of writing just above an exercise (where f(x) = … is, over f′(x) =): its strokes, or none. */
+  const lineAbove = (ex: Stroke[], box: { x0: number; y0: number; x1: number; y1: number }) => {
+    const hs = ex.map((x) => { const q = strokeBox(x); return q[3] - q[1]; }).sort((a, b) => a - b);
+    const ch = Math.max(8, hs[hs.length >> 1] ?? 20);
+    const mine = new Set(ex);
+    const cand = props.current.page.strokes.filter((x) => {
+      if (mine.has(x) || x.tool === 'highlighter' || x.tool === 'tape') return false;
+      const q = strokeBox(x);
+      return q[3] <= box.y0 + ch * 0.3 && q[3] > box.y0 - ch * 4 && q[2] > box.x0 - ch * 2 && q[0] < box.x1 + ch * 25;
+    });
+    if (!cand.length || cand.length > 80) return [];
+    const rows = groupLines(cand);
+    return rows[rows.length - 1] ?? [];
   };
   /** Something was erased: pieces left by the eraser stay part of the line; the suggestion is read again. */
   const afterErase = (pieces: Map<Stroke, Stroke[]>) => {
@@ -794,13 +973,31 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => { clearTimeout(burst.current.timer); clearTimeout(spotTimer.current); }, []);
   /** A result written in your handwriting beside (after the "=") or under the exercise, with the exercise's pen. */
+  /** The x-height of handwriting, from the boxes of its strokes: the usual height of the digits and letters, leaving
+   *  out flat signs (+, =, −, bars), dots and small exponents, and the tall ones (∫, brackets, a digit written much
+   *  bigger) that made the result too big. The ready-made digits are 1.4 x-heights tall. */
+  const writtenXh = (bs: number[][]) => {
+    const hs = bs.filter((b) => b[3] - b[1] >= (b[2] - b[0]) * 0.45).map((b) => b[3] - b[1]).sort((a, b) => a - b);
+    if (!hs.length) return 6;
+    const med = hs[hs.length >> 1];
+    const core = hs.filter((h) => h >= med * 0.55 && h <= med * 1.5);
+    return Math.max(3, (core[core.length >> 1] ?? med) / 1.42);
+  };
   const writeNear = (ex: Stroke[], text: string, place: 'after' | 'below', pageId = props.current.page.id) => {
     const pg = props.current.page;
     if (pg.id !== pageId || !ex.length) return false;
-    const bs = ex.map(strokeBox);
-    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const xh = Math.max(5, hs[hs.length >> 1] * 0.62);
-    const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
+    // strokeBox adds a margin for the pen's width: take it off, the result must match the drawn line itself.
+    const bs = ex.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
+    // Size from the tall strokes (digits, letters), not from all of them: "+", "=" and "-" are short and made the
+    // result much smaller than the numbers it answers. The ready-made digits are 1.4 x-heights tall.
+    const xh = writtenXh(bs);
+    // On the line of the "=": the result's digits are centred on it (1.4 x-heights tall, so the middle is 0.7 above
+    // the baseline). Small raised exponents, brackets and fractions no longer move the result up or down.
+    const flat = (b: number[]) => b[2] - b[0] > Math.max(3, (b[3] - b[1]) * 3);
+    const byRight = bs.map((b, i) => [b, i] as const).sort((a, b) => b[0][2] - a[0][2]);
+    const eq = byRight.length >= 2 && flat(byRight[0][0]) && flat(byRight[1][0]) ? [byRight[0][0], byRight[1][0]] : null;
+    const base = place === 'after' && eq ? (eq[0][1] + eq[0][3] + eq[1][1] + eq[1][3]) / 4 + xh * 0.7
+      : [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const x0 = Math.min(...bs.map((b) => b[0])), x1 = Math.max(...bs.map((b) => b[2])), y1 = Math.max(...bs.map((b) => b[3]));
     const pen = ex.find((s) => !s.shape) ?? ex[0];
     const { pts: _p, shape: _s, group: _g, ...penProps } = pen;
@@ -808,39 +1005,51 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const at = place === 'after' ? { x: x1 + xh * 0.5, y: base } : { x: x0, y: y1 + xh * 2.4 };
     const r = writeParagraphs(text, at.x, at.y, xh, 100000, { ...penProps, pressure: false }, f);
     if (import.meta.env.MODE === 'test') (globalThis as { __written?: string[] }).__written = [...((globalThis as { __written?: string[] }).__written ?? []), text];
+    if (import.meta.env.MODE === 'test') (globalThis as { __writtenAt?: unknown }).__writtenAt = { y: at.y, xh, exBottoms: bs.map((b) => Math.round(b[3])) };
+    try { if (localStorage.getItem('mathDebug') === '1') console.log('[math] risultato', JSON.stringify({ testo: text, mancano: r.missing })); } catch { /* ignore */ }
     if (!r.strokes.length || r.missing.length) return null;
     onChange({ ...pg, strokes: [...pg.strokes, ...r.strokes] }, pg.strokes);
     return r.strokes;
   };
-  // After a result is written: a small button changes it into the other form (1/3 ⇄ 0,3333) for a few seconds.
-  const [resChip, setResChip] = useState<{ strokes: Stroke[]; value: Frac; shown: string; alt: string } | null>(null);
+  // After a result is written: a small chip next to it, for a few seconds and only until you write again, instead of
+  // a message at the edge of the screen. It takes the result away ("Torna com'era") and, when there is one, changes
+  // it into the other form (1/3 ⇄ 0,3333).
+  const [resChip, setResChip] = useState<{ strokes: Stroke[]; value?: Frac; shown?: string; alt?: string } | null>(null);
   const resTimer = useRef(0);
-  const offerOtherForm = (written: Stroke[], value: Frac, shown: string) => {
-    const alt = otherForm(value, shown.split(' = ')[0]);
+  const offerResult = (written: Stroke[], value?: Frac, shown?: string) => {
+    const alt = value && shown ? otherForm(value, shown) ?? undefined : undefined;
     clearTimeout(resTimer.current);
-    if (!alt || shown.includes(' = ')) { setResChip(null); return; }
     setResChip({ strokes: written, value, shown, alt });
-    resTimer.current = window.setTimeout(() => setResChip(null), 10000);
+    resTimer.current = window.setTimeout(() => setResChip(null), alt ? 10000 : 6000);
+  };
+  const removeResult = () => {
+    const rc = resChip;
+    setResChip(null);
+    if (!rc) return;
+    const pg = props.current.page, gone = new Set(rc.strokes);
+    if (!rc.strokes.some((x) => pg.strokes.includes(x))) return;
+    onChange({ ...pg, strokes: pg.strokes.filter((x) => !gone.has(x)) }, pg.strokes);
   };
   const swapResult = () => {
     const rc = resChip;
-    if (!rc) return;
+    if (!rc?.alt || !rc.value) return;
     setResChip(null);
     const pg = props.current.page;
     const gone = new Set(rc.strokes);
     if (!rc.strokes.every((x) => pg.strokes.includes(x))) return;
-    const bs = rc.strokes.map(strokeBox);
     // The new text starts where the old one started, on the same line, at the same size, with the same pen.
+    // (Box without the pen-width margin; the ready-made digits are 1.4 x-heights tall.)
+    const bs = rc.strokes.map((s) => { const b = strokeBox(s), m = s.size * 1.5 + 1; return [b[0] + m, b[1] + m, b[2] - m, b[3] - m]; });
     const x0 = Math.min(...bs.map((b) => b[0]));
-    const hs = bs.map((b) => b[3] - b[1]).sort((a, b) => a - b);
-    const xh = Math.max(5, hs[hs.length >> 1] * 0.62);
+    const xh = Math.max(3, writingHeight(bs) / 1.4);
     const base = [...bs.map((b) => b[3])].sort((a, b) => a - b)[Math.floor(bs.length * 0.6)];
     const { pts: _p, shape: _s, group: _g, ...penProps } = rc.strokes[0];
     const r = writeParagraphs(rc.alt, x0, base, xh, 100000, { ...penProps, pressure: false }, fontWithSigns());
     if (!r.strokes.length || r.missing.length) return;
     onChange({ ...pg, strokes: [...pg.strokes.filter((x) => !gone.has(x)), ...r.strokes] }, pg.strokes);
-    undoable($t("Risultato cambiato"));
-    offerOtherForm(r.strokes, rc.value, rc.alt);
+    // The choice is kept: the next results are written the same way (also in Settings → Funzioni).
+    setResultForm(isFractionForm(rc.alt) ? 'fraction' : 'number');
+    offerResult(r.strokes, rc.value, rc.alt);
   };
   useEffect(() => () => clearTimeout(resTimer.current), []);
   const exprRef = useRef<{ strokes: Stroke[]; place: 'after' | 'below' } | null>(null);
@@ -877,16 +1086,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (ex) {
         const shown = resultText(ex.value, /\//.test(input));
         const w = writeNear(strokes, ends ? shown : '= ' + shown, place);
-        if (w) { undoable($t("Risultato scritto")); offerOtherForm(w, ex.value, shown); return; }
+        if (w) { offerResult(w, ex.value, shown); return; }
       }
+      const ap = approxCalc(input);
+      if (ap !== null) { const t = formatResult(ap); const w = writeNear(strokes, ends ? t : '= ' + t, place); if (w) { offerResult(w); return; } }
       try {
         const { cas } = await import('../cas');
         const { resultPlain } = await import('../quickcalc');
         const { mathIntent } = await import('../mathintent');
         const it = mathIntent(input);
+        // A function to draw goes to the calculator, which shows the graph and puts it in the note.
+        if (it?.op === 'plot') throw new Error('plot');
         const r = await cas(it ?? { input, op: 'auto' });
         const plain = r.ok ? resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
-        if (plain && writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place)) { undoable($t("Risultato scritto")); return; }
+        const w = plain ? writeNear(strokes, ends ? plain : (/^[^=]*=/.test(plain) ? plain : '= ' + plain), it ? 'after' : place) : null;
+        if (w) { offerResult(w); return; }
       } catch { /* the calculator shows what went wrong */ }
     }
     dispatchEvent(new CustomEvent('open-calc', { detail: { image, text: input, learn: mode === 'steps', write: { pageId: props.current.page.id } } }));
@@ -969,6 +1183,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return () => removeEventListener('ink-pinch', cancel);
   }, []);
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!active.current && live.current?.style.mixBlendMode) live.current.style.mixBlendMode = '';
     // The pen always wins over a finger: a palm (or finger) that touched first, with "the finger writes" on,
     // does not block the pen; what the palm was doing is dropped, nothing of it stays on the page.
     if (active.current && e.pointerType === 'pen' && byTouch.current) {
@@ -982,8 +1197,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     if (active.current) return; // one pointer at a time (ignores the palm while writing)
     if (spot) setSpot(null);
+    if (resChip) setResChip(null);
     if (tableSpot) setTableSpotState(null);
     if (shapeEdit) setShapeEdit(null); // writing elsewhere puts the shape's handles away
+    if (graphEdit) setGraphEdit(null);
     clearTimeout(burst.current.timer);
     byTouch.current = e.pointerType === 'touch';
     const st = getTools();
@@ -995,7 +1212,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       return;
     }
     else if (e.pointerType === 'touch' && (!(st.fingerDraws || pdfSel) || !e.isPrimary)) {
-      if (e.isPrimary) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
+      // A finger tap (uncover tape, pick a figure, end the selection) works also with the wrist resting on the
+      // screen: then the finger is not the "primary" touch, the wrist is. A large contact (palm) never taps.
+      const palm = Math.max(e.width || 0, e.height || 0) > 44;
+      if (!palm && (e.isPrimary || !(st.fingerDraws || pdfSel))) { toggleTape(e); fingerTap.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; }
       return;
     } // finger scrolls / uncovers tape
     else if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1003,6 +1223,14 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (layer && !layer.visible) { void notify($t("Il livello \"{0}\" è nascosto: rendilo visibile per scriverci.", [layer.name])); return; }
     onActivate();
     if (!region.current) update(true);
+    finishPending();
+    // A page still gliding after a scroll stops under the pen: it went on moving under the line and broke it in two.
+    const pg = sheet.current?.closest<HTMLElement>('.ink-pages');
+    if (pg) {
+      const sc = scrollerOf(pg) ?? document.scrollingElement;
+      sc?.scrollTo({ top: sc.scrollTop, behavior: 'instant' });
+      pg.scrollTo({ left: pg.scrollLeft, behavior: 'instant' });
+    }
     liveUsed.current = true; // a pen (or drawing finger) is on this page: it needs the drawing canvas
     freeLiveLater();
     // Writing, erasing or starting a new loop outside the selection ends it (inside, the selection box takes the touch).
@@ -1057,13 +1285,26 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const edge = rulerEdge(e.clientX, e.clientY);
       if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
       setRuler({ pxPerMm: sc / (210 / 800) });
-      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
+      // On a PDF the highlighter shows under the text while it is drawn too (see hl); the laser, the lasso and the
+      // other tools on this canvas stay as they are.
+      if (live.current) live.current.style.mixBlendMode = props.current.page.bg && tool.kind === 'highlighter' ? 'multiply' : '';
       // Draw and hold the pen still: the line becomes a neat shape.
       // Every writing tool, the highlighter too (a straight line to highlight with); not the tape.
       if (!edge && tool.kind !== 'tape') a.hold = window.setInterval(() => {
         const cur = active.current;
-        if (!cur || cur !== a || cur.shaped || performance.now() - (cur.lastMove ?? 0) < 600) return;
+        if (!cur || cur !== a || cur.shaped) return;
+        // After a moment when the page was busy (reading a calculation, saving), this check can run before the
+        // pen movements that were waiting: the pen looks still while it was moving, and a bracket or a letter
+        // became a shape (an arrow). A late check is skipped, so the waiting movements are counted first.
+        const now = performance.now(), late = now - (cur.holdTick ?? now) > 250;
+        cur.holdTick = now;
+        if (late) { cur.lastMove = Math.max(cur.lastMove ?? 0, now - 300); return; }
+        if (now - (cur.lastMove ?? 0) < 600) { cur.holdArmed = undefined; return; }
+        // Still for 0.6 s: checked once more a little later, after any pen movement that was still on its way.
+        if (!cur.holdArmed) { cur.holdArmed = now; return; }
+        if (now - cur.holdArmed < 180) return;
         // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
         { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
@@ -1113,8 +1354,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     t.clearRect(0, 0, w, h);
     t.setTransform(dpr * sc, 0, 0, dpr * sc, -reg.x0 * dpr - dx0, -reg.y0 * dpr - dy0);
     const k = dpr * sc;
-    drawAll(t, strokes, props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
-    const out = c.getContext('2d', { desynchronized: true })!;
+    renderHl(strokes);
+    drawAll(t, inkOf(strokes), props.current.auto, props.current.layers, { x0: (dx0 + reg.x0 * dpr) / k, y0: (dy0 + reg.y0 * dpr) / k, x1: (dx1 + reg.x0 * dpr) / k, y1: (dy1 + reg.y0 * dpr) / k });
+    const out = c.getContext('2d')!;
     out.save();
     out.setTransform(1, 0, 0, 1, 0, 0);
     out.beginPath(); out.rect(dx0, dy0, w, h); out.clip();
@@ -1249,7 +1491,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       let { x, y } = toPage(ev);
       if (a.edge) { const [sx, sy] = snapToEdge(a.edge, ev.clientX, ev.clientY); const r = sheet.current!.getBoundingClientRect(); x = (sx - r.left) / props.current.scale; y = (sy - r.top) / props.current.scale; }
       if (a.mode === 'laser') { a.trail!.push([x, y, performance.now()]); continue; }
-      if (a.mode === 'lasso') { a.poly!.push([x, y]); continue; }
+      if (a.mode === 'lasso') { const lp = a.poly![a.poly!.length - 1]; if (Math.hypot(x - lp[0], y - lp[1]) * props.current.scale >= 1.5) a.poly!.push([x, y]); continue; }
       if (a.mode === 'shape') { a.poly![1] = [x, y]; continue; }
       if (a.mode === 'erase') {
         // A fast swipe gives points far apart: the eraser also passes over the gap between them.
@@ -1283,7 +1525,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!tap) return [];
       // A tap (no drag): a ready-made shape, 4 cm wide, centred where you tapped.
       const h = (40 * 800) / 210 / 2, [x, y] = poly[0];
-      const flat = id === 'line' || id === 'arrow' || id === 'darrow';
+      const flat = id === 'line' || id === 'curve' || id === 'arrow' || id === 'darrow';
       poly = [[x - h, flat ? y : y - h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)], [x + h, flat ? y : y + h * (id === 'rect' || id === 'ellipse' ? 0.7 : 1)]];
       return shapeStrokes(poly);
     }
@@ -1385,6 +1627,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const [x, y] = poly[0];
       const hit = [...pg.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
       if (hit) setShapeEdit(hit);
+      else { const gr = graphAt(x, y, true); if (gr) openGraph(gr); }
       return;
     }
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
@@ -1536,6 +1779,27 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     return parts.filter(Boolean).join('\n').trim();
   };
+  /** A graph of the Shapes tool under the point: on one of its lines, or (inBox) anywhere in its box. */
+  const graphAt = (x: number, y: number, inBox: boolean) => {
+    const r = 10 / props.current.scale;
+    const list = [...props.current.page.strokes].reverse().filter((s) => s.graph && mineLayer(s));
+    return list.find((s) => strokeHit(s, x, y, r)) ?? (inBox ? list.find((s) => {
+      const g = s.graph!, a = -(g.rot ?? 0), dx = x - g.c[0], dy = y - g.c[1];
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      return Math.abs(lx) <= g.w / 2 + r && Math.abs(ly) <= g.h / 2 + r;
+    }) : undefined) ?? null;
+  };
+  const openGraph = (s: Stroke) => { setShapeEdit(null); setSel(null); setGraphEdit(s); };
+  const graphMembers = (s: Stroke) => props.current.page.strokes.filter((x) => x === s || (s.group && x.group === s.group));
+  /** The strokes of a graph replaced by new ones, where the graph was (the order of the page stays). */
+  const swapGraph = (old: Stroke[], n: Stroke[], list: Stroke[]) => {
+    const gone = new Set(old);
+    const out: Stroke[] = [];
+    let put = false;
+    for (const s of list) { if (gone.has(s)) { if (!put) { out.push(...n); put = true; } } else out.push(s); }
+    if (!put) out.push(...n);
+    return out;
+  };
   const shapeAt = (x: number, y: number) => [...props.current.page.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 10 / props.current.scale));
   /**
    * A closed figure (polygon or ellipse) the point is inside of. With the pen (onlyFree) only a figure that is
@@ -1572,7 +1836,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     else if (ft && ft.id === e.pointerId) {
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
-      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); if (hit) setShapeEdit(hit); else circleTap(e); } }
+      if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); const gr = hit ? null : graphAt(p0.x, p0.y, true); const pl = hit || gr ? null : [...(props.current.page.items ?? [])].reverse().find((i) => i.type === 'plane' && p0.x >= i.x && p0.x <= i.x + i.w && p0.y >= i.y && p0.y <= i.y + i.h);
+        if (hit) setShapeEdit(hit); else if (gr) openGraph(gr); else if (pl) dispatchEvent(new CustomEvent('plane-edit', { detail: pl.id })); else circleTap(e); } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -1588,6 +1853,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (Math.hypot(sx1 - sx0, sy1 - sy0) < 6 / props.current.scale) {
         const hit = shapeAt(sx0, sy0) ?? shapeInside(sx0, sy0);
         if (hit) { setShapeEdit(hit); return; } // tapping a figure (or inside it) opens it again instead of adding one
+        const gr = graphAt(sx0, sy0, true);
+        if (gr) { openGraph(gr); return; } // the same for a graph
         // A tap on empty paper: no figure of size zero (it would be invisible and hard to find).
         setShapeEdit(null); render(); return;
       }
@@ -1599,6 +1866,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         onChange({ ...pg0, strokes: [...pg0.strokes, ...add] }, pg0.strokes, maxY);
         // A simple figure is ready to adjust: corners, angles and turning handle appear at once.
         if (add.length === 1 && add[0].shape && add[0].shape.kind !== 'path') setShapeEdit(add[0]);
+        // A graph: its options (formula, quadrants, waves…) are right there to change.
+        else if (add[0].graph) setGraphEdit(add[0]);
       }
       return;
     }
@@ -1614,6 +1883,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const hit = shapeAt(p[0], p[1]) ?? shapeInside(p[0], p[1], true);
         // (Not the dotted line being drawn: a tap next to it is its next dot.)
         if (hit && hit !== dashChain.current.merged) { render(); setShapeEdit(hit); return; }
+        const gr = graphAt(p[0], p[1], false);
+        if (gr) { render(); openGraph(gr); return; }
       }
     }
     if (a.mode === 'draw' && !cancelled) {
@@ -1636,8 +1907,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni → Strumenti e forme.")); return; }
       }
       if (getShapePref('arrows')) {
-        const ah = arrowHead(a.stroke!, pg.strokes.filter(mineLayer));
-        if (ah) { onChange({ ...pg, strokes: pg.strokes.map((x) => (x === ah.line ? ah.arrow : x)) }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return; }
+        // An arrow in one go, a line and then its head (a V, or two short strokes), straight or curved.
+        const ah = handArrow(a.stroke!, pg.strokes.filter(mineLayer));
+        if (ah) {
+          const gone = new Set(ah.remove), at = pg.strokes.findIndex((x) => gone.has(x));
+          const kept = pg.strokes.filter((x) => !gone.has(x));
+          // The arrow takes the place of the line it came from (same layer order), or goes on top.
+          const next = at >= 0 ? [...kept.slice(0, at), ah.add, ...kept.slice(at)] : [...kept, ah.add];
+          onChange({ ...pg, strokes: next }, pg.strokes); dashChain.current.strokes = []; haptic(); tip('arrow', $t("La punta disegnata a mano ha trasformato la linea in una freccia precisa: toccala per curvarla o cambiare la punta.")); return;
+        }
       }
       if (getShapePref('dot')) {
         const dot = asDot(a.stroke!, pg.strokes);
@@ -1674,6 +1952,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         <canvas ref={loInk} className="lo-ink" />
       </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
+      {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
       {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />
@@ -1696,7 +1975,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {tableSpot && (
         <>
           <div className="table-spot" style={{ left: tableSpot.box.x0 * scale - 6, top: tableSpot.box.y0 * scale - 6, width: (tableSpot.box.x1 - tableSpot.box.x0) * scale + 12, height: (tableSpot.box.y1 - tableSpot.box.y0) * scale + 12 }} />
-          <span className="math-spot table-chip" style={{ left: Math.max(0, tableSpot.box.x0 * scale), top: Math.max(0, tableSpot.box.y0 * scale - 44) }} onPointerDown={(e) => e.stopPropagation()}>
+          <span className="math-spot table-chip" style={{ left: Math.max(0, Math.min(tableSpot.box.x0 * scale, cssW - (tablePoints(tableSpot.rows).length >= 2 ? 330 : 220))), top: tableSpot.box.y0 * scale - 44 < 0 ? Math.min(cssH - 44, tableSpot.box.y1 * scale + 8) : tableSpot.box.y0 * scale - 44 }} onPointerDown={(e) => e.stopPropagation()}>
             <button onClick={() => makeTable()}><Table2 size={16} /> {$t("Trasforma in tabella")}</button>
             {tablePoints(tableSpot.rows).length >= 2 && <button onClick={() => makeTable(true)}><LineChart size={16} /> {$t("Fai il grafico")}</button>}
             <button onClick={() => setTableSpotState(null)} aria-label={$t("No, grazie")}><X size={15} /></button>
@@ -1707,10 +1986,21 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const bs = resChip.strokes.map(strokeBox);
         const x1 = Math.max(...bs.map((b) => b[2])), y0 = Math.min(...bs.map((b) => b[1]));
         return (
-          <button className="math-spot res-chip" style={{ left: Math.max(0, Math.min(x1 * scale + 8, cssW - 140)), top: Math.max(0, y0 * scale - 6) }}
-            onPointerDown={(e) => e.stopPropagation()} onClick={swapResult} title={$t("Scrivi il risultato nell’altro modo")}>
-            <ArrowLeftRight size={15} /> {resChip.alt}
-          </button>
+          <div className="math-spot res-chip" role="group" aria-label={$t("Risultato scritto")}
+            style={{ left: Math.max(0, Math.min(x1 * scale + 6, cssW - (resChip.alt ? 190 : 44))), top: Math.max(0, y0 * scale - 4) }}
+            onPointerDown={(e) => e.stopPropagation()}>
+            <button onClick={removeResult} title={$t("Torna com’era")} aria-label={$t("Torna com’era")}><Undo2 size={15} /></button>
+            {resChip.alt && resChip.shown && (() => {
+              // Fraction or number: a small switch on the result; the one written is lit.
+              const fr = isFractionForm(resChip.shown) ? resChip.shown : resChip.alt, num = fr === resChip.shown ? resChip.alt : resChip.shown;
+              return (
+                <span className="res-form" role="radiogroup" aria-label={$t("Risultato come")}>
+                  <button role="radio" aria-checked={resChip.shown === fr} className={resChip.shown === fr ? 'on' : ''} onClick={resChip.shown === fr ? undefined : swapResult} title={$t("In frazione")}>{fr}</button>
+                  <button role="radio" aria-checked={resChip.shown === num} className={resChip.shown === num ? 'on' : ''} onClick={resChip.shown === num ? undefined : swapResult} title={$t("In numero")}>{num}</button>
+                </span>
+              );
+            })()}
+          </div>
         );
       })()}
       {spot && (
@@ -1740,6 +2030,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onPreview={(st, it) => setPreview({ strokes: st, items: it })}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
+          onGraph={!sel.items.length && sel.strokes.length && sel.strokes.every((x) => x.graph && (x.group ?? x) === (sel.strokes[0].group ?? sel.strokes[0])) ? () => openGraph(sel.strokes[0]) : undefined}
           onLink={(excerpt) => {
             if (!linkInfo) { notify($t("Questa pagina non si può collegare: apri la nota dall’elenco e riprova.")); return; }
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
@@ -1850,6 +2141,15 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
           onClose={() => setShapeEdit(null)} />
       )}
+      {graphEdit && graphEdit.graph && (() => {
+        const members = graphMembers(graphEdit);
+        return (
+          <GraphEditor key={graphEdit.group ?? 'g'} scale={scale} strokes={[graphEdit, ...members.filter((x) => x !== graphEdit)]}
+            onPreview={(n) => render(swapGraph(members, n, props.current.page.strokes))}
+            onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: swapGraph(graphMembers(graphEdit), n, pg.strokes) }, pg.strokes); setGraphEdit(n[0] ?? null); }}
+            onClose={() => { setGraphEdit(null); render(); }} />
+        );
+      })()}
     </div>
   );
 }
@@ -1883,10 +2183,11 @@ function reshapeLive(sh: Shape, from: [number, number], to: [number, number], sn
   const k = Math.max(0.2, Math.min(5, d1 / d0));
   let turn = Math.atan2(to[1] - cy, to[0] - cx) - Math.atan2(from[1] - cy, from[0] - cx);
   if (sh.kind === 'ellipse') {
-    // An ellipse grows around its centre; its turn is kept in rot (circles do not need to turn).
+    // 1.9.04: an ellipse grows and shrinks the same on every side of its centre, and its axes stay as they were
+    // drawn (it no longer turns with the pen): to turn it there is the handle above it.
     const v = sh.v.map(([px, py]) => [cx + (px - cx) * k, cy + (py - cy) * k] as [number, number]);
-    const round = Math.abs((sh.v[1][0] - sh.v[0][0]) - (sh.v[1][1] - sh.v[0][1])) < 1;
-    return { ...sh, v, rot: round ? sh.rot : (sh.rot ?? 0) + turn };
+    void turn;
+    return { ...sh, v };
   }
   // Snap the turn to the page's straight angles when close.
   if (snap) { const deg = (turn * 180) / Math.PI; const r = Math.round(deg / 90) * 90; if (Math.abs(deg - r) < 4) turn = (r * Math.PI) / 180; }

@@ -89,7 +89,9 @@ export function transformStroke(s: Stroke, t: Xf, keepWidth = false): Stroke {
     const [cx, cy] = apply(t, (x0 + x1) / 2, (y0 + y1) / 2), rx = (Math.abs(x1 - x0) / 2) * t.k, ry = (Math.abs(y1 - y0) / 2) * t.k;
     shape = { ...s.shape, v: [[cx - rx, cy - ry], [cx + rx, cy + ry]], ...(t.a || s.shape.rot ? { rot: (s.shape.rot ?? 0) + t.a } : {}) };
   } else if (s.shape) shape = { ...s.shape, v: s.shape.v.map(([x, y]) => apply(t, x, y)), ...(t.a ? { rot: shapeOrientation(s.shape) + t.a } : {}) };
-  return { ...s, pts, size: keepWidth ? s.size : Math.round(s.size * t.k * 1000) / 1000, ...(shape ? { shape } : {}), ...(s.dashPat && !keepWidth ? { dashPat: s.dashPat.map((d) => Math.round(d * t.k * 100) / 100) } : {}) };
+  // A graph keeps its description in step (centre, size, turn), so it can still be changed with a tap.
+  const graph = s.graph ? { ...s.graph, c: apply(t, s.graph.c[0], s.graph.c[1]), w: s.graph.w * t.k, h: s.graph.h * t.k, size: keepWidth ? s.graph.size : s.graph.size * t.k, ...(t.a ? { rot: (s.graph.rot ?? 0) + t.a } : {}) } : undefined;
+  return { ...s, pts, size: keepWidth ? s.size : Math.round(s.size * t.k * 1000) / 1000, ...(shape ? { shape } : {}), ...(graph ? { graph } : {}), ...(s.dashPat && !keepWidth ? { dashPat: s.dashPat.map((d) => Math.round(d * t.k * 100) / 100) } : {}) };
 }
 
 /** Centre of a shape (middle of its corners, or of the ellipse). */
@@ -165,7 +167,8 @@ export interface Shape {
   kind: ShapeKind; v: Pt[];
   /** Turn from the shape's natural position, in radians. Ellipses keep v unturned around their centre and are drawn turned by rot. */
   rot?: number;
-  /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square'. */
+  /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square',
+   *  ellipses 'circle' (both radii stay equal). */
   lock?: ShapeLock;
   k?: number;
   /** A line with a head at its end (1) or at both ends (2). */
@@ -173,7 +176,7 @@ export interface Shape {
   /** Size of the arrow heads (1 = normal). */
   headK?: number;
 }
-export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square';
+export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square' | 'circle';
 
 // ---- locked shapes: the corners move, the kind of figure stays ----
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
@@ -199,6 +202,12 @@ function pickCorner(c: Pt[], lock: ShapeLock): number {
 
 /** The figure made exactly of its kind (right, isosceles, equilateral, rectangle, square), changing as little as possible. */
 export function lockShape(sh: Shape, lock: ShapeLock | undefined): Shape {
+  if (sh.kind === 'ellipse') {
+    if (lock !== 'circle') return { ...sh, lock: undefined, k: undefined };
+    // An oval becomes the circle with the same centre and the average of its two radii.
+    const [[x0, y0], [x1, y1]] = sh.v, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = (Math.abs(x1 - x0) + Math.abs(y1 - y0)) / 4;
+    return { ...sh, lock: 'circle', k: undefined, v: [[cx - r, cy - r], [cx + r, cy + r]] };
+  }
   if (!lock || sh.kind !== 'polygon') return { ...sh, lock: undefined, k: undefined };
   const c = corners(sh);
   if (c.length === 3 && (lock === 'right' || lock === 'iso' || lock === 'equi')) {
@@ -272,6 +281,10 @@ export function recognize(raw: number[], snap = true): Shape | null {
   // A spiral: it keeps turning around one point while moving away from it (or towards it).
   const sp = spiralOf(pts);
   if (sp) return sp;
+  // A loop drawn past its start (the pen goes on over the beginning before stopping): the part drawn twice is
+  // left out, so a circle or a square closed with a little overlap is still read as closed.
+  const over = overshoot(pts, len);
+  if (over) { pts.length = over; return recognize(pts.flatMap((p) => [p[0], p[1], 0.5]), snap); }
   const closed = dist(a, b) < len * 0.2;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
@@ -280,6 +293,10 @@ export function recognize(raw: number[], snap = true): Shape | null {
     const arrow = arrowOf(pts, diag);
     if (arrow) return arrow;
     const s = simplify(pts, diag * 0.06);
+    // A smooth bend (an arc, an "S", a wave) becomes a curved line through a few bend points, editable like the
+    // others; a broken line with real corners stays a broken line.
+    const curve = curveOf(pts, diag);
+    if (curve && (s.length > 4 || curve.err < pathErr(pts, s) * 0.8)) return { kind: 'line', v: curve.v };
     return s.length <= 4 ? { kind: 'polygon', v: s.map(snapPt) as Pt[] } : null;
   }
   const loop = [...pts.slice(0, -1), pts[0]];
@@ -352,6 +369,73 @@ export function recognize(raw: number[], snap = true): Shape | null {
 }
 const snapPt = (p: Pt): Pt => p;
 
+/** Largest distance of the points from a path (a broken line). */
+function pathErr(pts: Pt[], path: Pt[]) {
+  let m = 0;
+  for (const p of pts) {
+    let d = Infinity;
+    for (let i = 0; i < path.length - 1; i++) d = Math.min(d, segDist(p, path[i], path[i + 1]));
+    if (path.length === 1) d = dist(p, path[0]);
+    m = Math.max(m, d);
+  }
+  return m;
+}
+
+/**
+ * An open stroke that bends smoothly: the fewest bend points (spread evenly along it, each the average of the
+ * points around it so the hand's tremor is left out) whose smooth curve follows the stroke closely. null when no
+ * curve with up to 7 points fits (a zigzag, a scribble, real corners).
+ */
+export function curveOf(pts: Pt[], diag: number): { v: Pt[]; err: number } | null {
+  if (pts.length < 6) return null;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const L = cum[cum.length - 1];
+  if (L < 20) return null;
+  const at = (s: number): number => { let i = 0; while (i < cum.length - 1 && cum[i + 1] < s) i++; return i; };
+  // The first curve that follows the stroke closely; otherwise the closest one, if it is close enough.
+  const tol = Math.max(2.5, diag * 0.03), tight = Math.max(2, diag * 0.012);
+  let best: { v: Pt[]; err: number } | null = null;
+  for (let n = 2; n <= 6; n++) {
+    const v: Pt[] = [pts[0]];
+    for (let k = 1; k < n; k++) {
+      const s0 = (L * k) / n, w = L / (n * 6);
+      let sx = 0, sy = 0, c = 0;
+      for (let i = at(s0 - w); i < pts.length && cum[i] <= s0 + w; i++) { sx += pts[i][0]; sy += pts[i][1]; c++; }
+      if (!c) { const i = at(s0); sx = pts[i][0]; sy = pts[i][1]; c = 1; }
+      v.push([Math.round((sx / c) * 100) / 100, Math.round((sy / c) * 100) / 100]);
+    }
+    v.push(pts[pts.length - 1]);
+    const err = pathErr(pts, spline(v, 10));
+    if (err < tight) return { v, err };
+    if (err < tol && (!best || err < best.err)) best = { v, err };
+  }
+  return best;
+}
+
+/**
+ * Where a loop drawn past its start should end: the point closest to the start once the stroke has come back
+ * round, when what follows only goes again over the beginning. 0 when the stroke does not do that.
+ */
+function overshoot(pts: Pt[], len: number): number {
+  if (pts.length < 12) return 0;
+  const a = pts[0];
+  let run = 0, best = -1, bd = Infinity;
+  for (let i = 1; i < pts.length; i++) {
+    run += dist(pts[i - 1], pts[i]);
+    if (run < len * 0.55) continue;
+    const d = dist(pts[i], a);
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best < 0 || best >= pts.length - 2) return 0;
+  let before = 0; for (let i = 1; i <= best; i++) before += dist(pts[i - 1], pts[i]);
+  if (bd > before * 0.08 || len - before < Math.max(3, before * 0.01) || len - before > before * 0.6) return 0;
+  // The extra part must lie on the loop already drawn (not go off somewhere else, like the tail of a "6").
+  const loop = pts.slice(0, best + 1), tolOn = Math.max(4, before * 0.04);
+  for (let i = best + 1; i < pts.length; i++) if (pathErr([pts[i]], loop) > tolOn) return 0;
+  return best + 1;
+}
+
 /** The end of a line that is almost level, upright or at 45°: moved so the line is exactly so. */
 export function snapLine(a: Pt, b: Pt, tolDeg = 6): Pt {
   const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
@@ -398,8 +482,11 @@ function spiralOf(pts: Pt[]): Shape | null {
   }
   const { cx, cy, total, slope, r0, corr } = best;
   const turns = Math.abs(total) / (2 * Math.PI);
-  // The radius must follow the angle (correlation close to 1 or -1), unlike a circle drawn twice.
+  // The radius must follow the angle (correlation close to 1 or -1), unlike a circle drawn twice, and change a
+  // lot from start to end: a circle closed with some overlap, a little smaller at the end, is not a spiral.
   if (Math.abs(corr) < 0.85) return null;
+  const rEnd = Math.abs(slope * total), rMax = Math.max(Math.abs(r0), Math.abs(r0 + slope * total));
+  if (rEnd < rMax * 0.4) return null;
   const a0 = Math.atan2(pts[0][1] - cy, pts[0][0] - cx), dir = Math.sign(total);
   const k = Math.max(12, Math.round(turns * 12));
   const v: Pt[] = [];
@@ -432,7 +519,7 @@ export function shapePoints(sh: Shape): number[] {
     const c = sh.v.length > 2 ? spline(sh.v) : sh.v;
     // The head lines up with the last stretch of the curve as long as the head itself (not just the last sample):
     // on a bent arrow it then looks like it continues the line.
-    const back = (from: number, step: number) => { const tip = c[from]; let i = from; while (i + step >= 0 && i + step < c.length && dist(c[i], tip) < 14 * (sh.headK ?? 1)) i += step; return c[i === from ? from + step : i]; };
+    const back = (from: number, step: number) => { const tip = c[from]; let i = from; while (i + step >= 0 && i + step < c.length && dist(c[i], tip) < headLen(sh)) i += step; return c[i === from ? from + step : i]; };
     if (sh.arrow === 2) heads(sh.v.length > 2 ? back(0, 1) : c[1], c[0], sh, add, true);
     for (let i = 0; i < c.length - 1; i++) {
       const [ax, ay] = c[i], [bx, by] = c[i + 1];
@@ -453,12 +540,16 @@ export function shapePoints(sh: Shape): number[] {
   return out;
 }
 
+/** Length of an arrow head: small, in proportion to the body (about a sixth of it), never above 14 px at the default size. */
+function headLen(sh: Shape): number {
+  const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
+  return Math.max(3, Math.min(14, Math.max(6, len * 0.16)) * (sh.headK ?? 1));
+}
 /** Arrow head at b, coming from a: tip → barb, back to the tip, → the other barb (then back to the tip). */
 function heads(a: Pt, b: Pt, sh: Shape, add: (x: number, y: number) => void, atStart: boolean) {
   const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const len = sh.v.length > 1 ? dist(sh.v[0], sh.v[sh.v.length - 1]) : 40;
-  const L = Math.max(3, Math.min(26, Math.max(8, len * 0.3)) * (sh.headK ?? 1));
-  const h1: Pt = [b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)], h2: Pt = [b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)];
+  const L = headLen(sh);
+  const h1: Pt = [b[0] - L * Math.cos(ang - 0.4), b[1] - L * Math.sin(ang - 0.4)], h2: Pt = [b[0] - L * Math.cos(ang + 0.4), b[1] - L * Math.sin(ang + 0.4)];
   const seq = atStart ? [h1, b, h2, b] : [b, h1, b, h2];
   for (const q of seq) add(q[0], q[1]);
 }

@@ -1,2 +1,0 @@
-0	Proiektuan ireki {0}, itsatsi beheko scripta eta sakatu {1}.
-1	{0} atalean kopiatu proiektuaren helbidea eta {1} gakoa, eta itsatsi hemen.

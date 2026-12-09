@@ -1,4 +1,0 @@
-0	Bir şeyler ters gitti
-1	Notların güvende. Geri dönmeyi veya uygulamayı yeniden başlatmayı dene.
-2	Geri dön
-3	Yeniden başlat

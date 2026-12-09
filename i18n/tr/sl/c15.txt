@@ -1,2 +1,0 @@
-0	{0} · shranjeno {1}
-1	Pisav ni mogoče prenesti ({0}). Knjiga se vseeno odpre, nekatere črke pa bodo zamenjane z »?«.

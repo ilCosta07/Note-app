@@ -1,4 +1,0 @@
-0	Jokin meni vikaan
-1	Muistiinpanosi ovat tallessa. Yritä palata takaisin tai käynnistää sovellus uudelleen.
-2	Palaa takaisin
-3	Käynnistä uudelleen
