@@ -8,6 +8,7 @@ import { pageSize, paperStyle } from '../paper';
 import InkPage from './InkPage';
 import { confirmAsk } from '../dialogs';
 import { getPageView } from '../pageview';
+import { getGestures } from '../gestures';
 import { $t } from '../i18n';
 
 /**
@@ -102,7 +103,11 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
   const scale = availW ? fit * zoom : 0;
   // Side margins: at 100% the page sits in the text column; as it grows they shrink, and a page as wide as
   // the screen (or wider) touches both edges — no empty strip to scroll to sideways.
-  const side = (() => {
+  // Free scrolling: wide empty margins on every side (in styles.css) let the page move past its edges.
+  // The side margins below are written on the element and would cancel them, so they are left out then.
+  const [free, setFree] = useState(() => getGestures().freeScroll);
+  useEffect(() => { const f = () => setFree(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
+  const side = free ? undefined : (() => {
     const pageW = Math.max(...block.pages.map(ew)) * scale, both = bleed.l + bleed.r;
     const slack = Math.max(0, availW + both - pageW);
     return both ? { paddingLeft: Math.min(bleed.l, (slack * bleed.l) / both), paddingRight: Math.min(bleed.r, (slack * bleed.r) / both) } : { paddingLeft: 0, paddingRight: 0 };
