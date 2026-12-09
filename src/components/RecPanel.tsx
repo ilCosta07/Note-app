@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, AudioLines, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, getWords, jobEta, modelReady, segAt, setWords, transcribeLater, useTranscribeJob } from '../transcribe';
-import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
+import { addMark, fmtTime, micLevel, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { addFile, getFile } from '../files';
 import { ask, notify, confirmAsk, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
@@ -40,6 +40,7 @@ export function RecBar() {
     <div ref={bar} className={at ? 'rec-bar moved' : 'rec-bar'} role="status" style={at ? { left: at.x, top: at.y } : undefined}>
       <span className="rec-grip" {...grip} aria-label={$t("Sposta il registratore (doppio tocco: torna al centro)")} title={$t("Trascina per spostare; doppio tocco per rimetterlo al centro")}><GripVertical size={16} /></span>
       <span className={`rec-dot${r.state === 'paused' ? ' paused' : ''}`} />
+      {r.state === 'recording' && <MicMeter />}
       <span className="rec-time">{fmtTime(recElapsed())}</span>
       {r.state === 'recording'
         ? <button className="icon" onClick={pauseRecording} aria-label={$t("Pausa")} title={$t("Pausa")}><Pause size={18} /></button>
@@ -49,6 +50,24 @@ export function RecBar() {
       <LiveLine />
     </div>
   );
+}
+
+/** How loud the microphone hears now: five small bars (a far voice should light at least two). Drawn without
+ *  React re-rendering the bar, a few times a second. */
+function MicMeter() {
+  const el = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const e = el.current; if (!e) return;
+      const db = 20 * Math.log10(micLevel() + 1e-9);
+      const on = Math.max(0, Math.min(5, Math.round((db + 62) / 9)));
+      e.dataset.level = String(Math.round(db));
+      e.style.setProperty('--on', String(on));
+      e.childNodes.forEach((c, i) => (c as HTMLElement).classList.toggle('on', i < on));
+    }, 150);
+    return () => clearInterval(t);
+  }, []);
+  return <span ref={el} className="rec-meter" aria-hidden="true" title={$t("Quanto forte sente il microfono")}>{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>;
 }
 
 /** The live transcription under the recording bar: the last thing said (tap for more lines). */

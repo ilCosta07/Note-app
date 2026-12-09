@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Hand, PenLine } from 'lucide-react';
+import { BookOpen, Check, Hand, PenLine } from 'lucide-react';
 import { setTools, starterCases, type Use } from '../ink';
 import { PAPER_PRESETS, getDefaultSheet, paperStyle, setDefaultSheet, type PageFormat } from '../paper';
 import { $t } from '../i18n';
@@ -10,8 +10,8 @@ import { setHand, type Hand as WhichHand } from '../hand';
  * mostly do (it fills the pen case) and the sheet of the quick note. Skippable; all changeable later.
  */
 // The app is in Italian only (1.9.04): the language step is gone (kept in the branch archivio/lingue).
-type Stage = 'write' | 'hand' | 'case' | 'sheet';
-const STAGES: Stage[] = ['write', 'hand', 'case', 'sheet'];
+type Stage = 'write' | 'hand' | 'case' | 'sheet' | 'guide';
+const STAGES: Stage[] = ['write', 'hand', 'case', 'sheet', 'guide'];
 const stage = (): Stage => { try { const v = localStorage.getItem('onboardStage') as Stage; return STAGES.includes(v) ? v : 'write'; } catch { return 'write'; } };
 const setStage = (s: Stage) => { try { localStorage.setItem('onboardStage', s); } catch { /* ignore */ } };
 
@@ -23,12 +23,13 @@ export function needsOnboarding() {
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [s, setS] = useState<Stage>(stage);
   const go = (n: Stage) => { setStage(n); setS(n); };
-  const finish = () => {
+  /** `guide`: open the start guide now (otherwise it waits at the top of the list and the tour of the list starts). */
+  const finish = (guide = false) => {
     try { localStorage.setItem('onboarded', '1'); localStorage.removeItem('onboardStage'); } catch { /* ignore */ }
-    // The very first launch: a "Benvenuto" note that shows everything the app can do (1.9.03).
-    void import('../welcome').then((m) => m.makeWelcomeNote()).catch(() => {});
+    // The very first launch: the start guide ("Guida di Note"), a notebook with a page for each function (1.9.03).
+    void import('../welcome').then(async (m) => { await m.makeWelcomeNote(); if (guide) await m.openGuide(true); }).catch(() => {});
     onDone();
-    setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
+    if (!guide) setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
   };
   const idx = STAGES.indexOf(s);
 
@@ -39,8 +40,9 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         {s === 'write' && <WriteStep onNext={() => go('hand')} />}
         {s === 'hand' && <HandStep onNext={() => go('case')} />}
         {s === 'case' && <CaseStep onNext={() => go('sheet')} />}
-        {s === 'sheet' && <SheetStep onNext={finish} />}
-        <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>
+        {s === 'sheet' && <SheetStep onNext={() => go('guide')} />}
+        {s === 'guide' && <GuideStep onOpen={() => finish(true)} onLater={() => finish(false)} />}
+        {s !== 'guide' && <button className="text-btn ob-skip" onClick={() => finish()}>{$t("Salta")}</button>}
       </div>
     </div>
   );
@@ -61,7 +63,7 @@ function WriteStep({ onNext }: { onNext: () => void }) {
         <button className={!draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={!draws} onClick={() => setDraws(false)}><b>{!draws ? <Check size={18} /> : <PenLine size={18} />} {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
         <button className={draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={draws} onClick={() => setDraws(true)}><b>{draws ? <Check size={18} /> : <Hand size={18} />} {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
       </div>
-      <p className="muted small">{$t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti.")}</p>
+      <p className="muted small">{$t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito, nella barra strumenti della nota.")}</p>
       <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
     </>
   );
@@ -133,7 +135,20 @@ function SheetStep({ onNext }: { onNext: () => void }) {
         <button className={format === 'A4' ? 'on' : ''} onClick={() => setFormat('A4')}>{$t("Pagine A4")}</button>
         <button className={format === 'infinite' ? 'on' : ''} onClick={() => setFormat('infinite')}>{$t("Pagina infinita")}</button>
       </div>
-      <button className="btn primary ob-next" onClick={next}>{$t("Inizia")}</button>
+      <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
+    </>
+  );
+}
+
+/** Last step: the start guide is ready; open it now or find it later at the top of the list. */
+function GuideStep({ onOpen, onLater }: { onOpen: () => void; onLater: () => void }) {
+  return (
+    <>
+      <BookOpen size={40} strokeWidth={1.6} style={{ color: 'var(--accent)', alignSelf: 'center' }} aria-hidden />
+      <h2>{$t("La tua guida è pronta")}</h2>
+      <p className="muted small">{$t("Un quaderno con una pagina per ogni funzione, da sfogliare e da provare: ogni pagina ha un riquadro «Prova qui». Resta in cima alla schermata iniziale finché vuoi.")}</p>
+      <button className="btn primary ob-next" onClick={onOpen}>{$t("Apri la guida")}</button>
+      <button className="btn ob-later" onClick={onLater}>{$t("Più tardi")}</button>
     </>
   );
 }

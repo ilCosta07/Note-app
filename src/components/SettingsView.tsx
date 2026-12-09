@@ -70,7 +70,7 @@ const SECTIONS = [
 /** Pages opened from inside an area. Their ids stay the same as before, so links from the tutorial, the news and the toolbar keep working. */
 const SUBPAGES: Record<string, { label: string; parent: string }> = {
   ia: { label: $t("Intelligenza artificiale"), parent: 'funzioni' },
-  trascrizione: { label: $t("Trascrizione"), parent: 'funzioni' },
+  trascrizione: { label: $t("Registrazioni e trascrizione"), parent: 'funzioni' },
   orario: { label: $t("Orario delle lezioni"), parent: 'funzioni' },
   collaudo: { label: $t("Collaudo"), parent: 'aiuto' },
 };
@@ -101,6 +101,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Aiuti per le forme"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure puntini scarabocchio cerchia', section: 'strumenti', card: 'forme' },
   { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'scrittura', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai gemma risolvi esercizi spiegazione calcolatrice modello scarica', section: 'ia', card: 'ia' },
+  { label: $t("Microfono: voce lontana"), keys: 'microfono registra registrazione sensibilità volume piano debole lontano professore aula voce più chiara', section: 'trascrizione', card: 'microfono' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
   { label: $t("Promemoria e avvisi"), keys: 'notifiche notifica sveglia promemoria ripasso esame lezione avviso ricorda', section: 'funzioni', card: 'avvisi' },
@@ -228,6 +229,9 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
             <button className="btn" onClick={() => { onBack(); setTimeout(() => dispatchEvent(new Event('start-tutorial')), 150); }}>{$t("Rivedi il tutorial")}</button>
           </Card>
+          <Card id="guida-avvio" title={$t("Guida di avvio")} hint={$t("Il quaderno con una pagina per ogni funzione e un riquadro «Prova qui». Se l’hai buttata nel cestino, ne prepara una nuova.")}>
+            <button className="btn" onClick={() => { onBack(); void import('../welcome').then((m) => m.openGuide(true)); }}>{$t("Apri la guida")}</button>
+          </Card>
           <Card id="novita" title={$t("Novità di questa versione")}>
             <button className="btn" onClick={() => dispatchEvent(new Event('show-news'))}>{$t("Mostra le novità")}</button>
           </Card>
@@ -249,7 +253,7 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
       <p className="set-group">{$t("Studio")}</p>
       <nav className="set-menu">
         {useful('ia') && <NavRow icon={<Sparkles size={20} />} label={$t("Intelligenza artificiale")} hint={$t("Gemma sul dispositivo: risolve, spiega, riassume, fa quiz")} onClick={() => open('ia')} />}
-        {useful('trascrizione') && <NavRow icon={<AudioLines size={20} />} label={$t("Trascrizione")} hint={$t("Il testo delle registrazioni, dal vivo e dopo")} onClick={() => open('trascrizione')} />}
+        <NavRow icon={<AudioLines size={20} />} label={$t("Registrazioni e trascrizione")} hint={useful('trascrizione') ? $t("Microfono per la voce lontana, voce più chiara, il testo delle lezioni") : $t("Microfono per la voce lontana e voce più chiara")} onClick={() => open('trascrizione')} />
         <NavRow icon={<CalendarClock size={20} />} label={$t("Orario delle lezioni")} hint={$t("La lezione giusta sempre a portata di mano")} onClick={() => open('orario')} />
       </nav>
       <NotifyCard />
@@ -294,6 +298,7 @@ function SmallFeaturesCard() {
         <span className="opt-l"><span>{$t("Suggerimenti al momento giusto")}</span><small>{$t("La prima volta che usi qualcosa, un breve “Lo sapevi?”")}</small></span>
         <input type="checkbox" className="switch" checked={a.tips} onChange={(e) => setAccess({ tips: e.target.checked })} />
       </label>
+      <Toggle title={$t("Chiedi dove mettere i file importati")} hint={$t("Appena importato un file: titolo, cartella, etichette e preferiti")} get={() => localStorage.getItem('importAsk') !== '0'} set={(on) => localStorage.setItem('importAsk', on ? '1' : '0')} />
       <Toggle title={$t("Novità dopo gli aggiornamenti")} hint={$t("Una volta sola, dopo ogni aggiornamento: cosa c’è di nuovo e dove trovarlo")} get={getNewsOn} set={setNewsOn} />
     </Card>
   );
@@ -306,7 +311,7 @@ function CalcCard() {
       <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
       <Toggle title={$t("Risultato dei calcoli scritto da solo")} hint={$t("Un calcolo con soli numeri seguito da “=” (12 × 4 =, 3 · 3 =, 2³ =, una frazione come 3 sopra 6): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
       <p className="small">{$t("Risultati che non sono numeri esatti (come 1/3)")}</p>
-      <Seg full value={form} options={[{ id: 'auto', label: $t("In frazione") }, { id: 'number', label: $t("In numero (4 decimali)") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
+      <Seg full value={form} options={[{ id: 'auto', label: $t("Automatico") }, { id: 'fraction', label: $t("In frazione") }, { id: 'number', label: $t("In numero") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
       <Toggle title={$t("Proponi le tabelle")} hint={$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")} get={getTableSpot} set={setTableSpot} />
     </Card>
   );
@@ -475,7 +480,7 @@ function TextCard() {
 function PenFingerCard() {
   const st = useTools();
   return (
-    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche dal primo pulsante della barra strumenti. Vale solo su questo dispositivo.")}>
+    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche da Altro (⋯) → Penna/dito nella barra strumenti. Vale solo su questo dispositivo.")}>
       <Seg full value={st.fingerDraws ? 'f' : 'p'}
         options={[{ id: 'p', label: $t("Scrivo con la penna") }, { id: 'f', label: $t("Scrivo anche col dito") }]}
         onChange={(v) => { setTools({ fingerDraws: v === 'f' }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } }} />
@@ -637,7 +642,7 @@ function ShapeHelpCard() {
     <Card id="forme" title={$t("Aiuti per le forme")} hint={$t("Ognuno si accende e si spegne anche dalla forma che stai modificando.")}>
       <p className="set-sub">{$t("Riconosci quello che disegni")}</p>
       {row('dashes', $t("Linee a trattini"), $t("Una fila di trattini o di puntini fatti a mano diventa una linea precisa"))}
-      {row('arrows', $t("Frecce"), $t("Una linea con la punta disegnata a mano (anche come tratto a parte) diventa una freccia precisa"))}
+      {row('arrows', $t("Frecce"), $t("Una linea con la punta disegnata a mano diventa una freccia precisa: in un tratto o a pezzi, dritta o curva"))}
       {row('dot', $t("Puntino pieno"), $t("Girando più volte con la penna in un punto si crea un puntino pieno, grande quanto i giri"))}
       <p className="set-sub">{$t("Gesti con la penna")}</p>
       {row('scribble', $t("Scarabocchia per cancellare"), $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella"))}
@@ -903,9 +908,9 @@ function ResetSecure() {
 function GestureSection() {
   const [g, setG] = useState<GestureSettings>(getGestures());
   const upd = (p: Partial<GestureSettings>) => { const v = { ...g, ...p }; setG(v); setGestures(v); };
-  const row = (key: 'two' | 'three' | 'double', label: string) => (
+  const row = (key: 'two' | 'three' | 'double', label: string, how: string) => (
     <label className="opt">
-      <span className="opt-l"><span>{label}</span></span>
+      <span className="opt-l"><span>{label}</span><small>{how}</small></span>
       <select className="select" value={g[key]} onChange={(e) => upd({ [key]: e.target.value as GestureAction })}>
         {GESTURE_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
       </select>
@@ -913,12 +918,12 @@ function GestureSection() {
   );
   return (
     <Card id="gesti" title={$t("Gesti con le dita")} hint={$t("Un tocco rapido con le dita, senza trascinare. Valgono solo su questo dispositivo.")}>
-      {row('two', $t("Tocco con due dita"))}
-      {row('three', $t("Tocco con tre dita"))}
-      {row('double', $t("Doppio tocco con un dito"))}
+      {row('two', $t("Tocco con due dita"), $t("Appoggia due dita e alzale subito"))}
+      {row('three', $t("Tocco con tre dita"), $t("Appoggia tre dita e alzale subito"))}
+      {row('double', $t("Doppio tocco con un dito"), $t("Due tocchi veloci nello stesso punto"))}
       <p className="set-hint">{$t("Il doppio tocco funziona quando il dito non disegna (cioè quando usi la penna).")}</p>
       <label className="opt">
-        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi")}</small></span>
+        <span className="opt-l"><span>{$t("Scorrimento libero")}</span><small>{$t("La pagina si può spostare oltre i bordi. Si accende e si spegne anche nel pannello dello zoom (la percentuale nella barra).")}</small></span>
         <input type="checkbox" className="switch" checked={g.freeScroll} onChange={(e) => upd({ freeScroll: e.target.checked })} />
       </label>
     </Card>

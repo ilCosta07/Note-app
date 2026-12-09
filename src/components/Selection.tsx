@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
-import { regularize, alignOff, apply, boxOf, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
+import { regularize, alignOff, apply, boxOf, type Box, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
 import { isLefty } from '../hand';
 import { ask, toast } from '../dialogs';
@@ -13,6 +13,7 @@ import { KINDS, freshGroups, type DrawKind, type Kind } from '../ink';
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
+import { fitMenu, obstacles, onViewChange, placeNear, visibleBounds } from '../fitbox';
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
@@ -53,6 +54,8 @@ interface SelProps {
   onCard?: () => void;
   /** Summary, explanation or translation of the selection with Gemma. */
   onAssist?: (mode: 'riassunto' | 'spiega' | 'traduci') => void;
+  /** The selection is one graph of the Shapes tool: open its options. */
+  onGraph?: () => void;
   /** Put the selection above everything else on the page, or below. */
   onOrder?: (to: 'front' | 'back') => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
@@ -61,72 +64,112 @@ interface SelProps {
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onGraph, onClose }: SelProps) {
   // 1.9.02: the less used actions are grouped; one group open at a time.
   const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
-  const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf } | null>(null);
-  const [live, setLive] = useState<Xf | null>(null);
+  const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect } | null>(null);
+  // While dragging: the transformation, and the box it gives (worked out once per frame, not at every render).
+  const [live, setLive] = useState<{ t: Xf; box: Box } | null>(null);
   // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
   const [scaleWidth, setScaleWidth] = useState(() => { try { return localStorage.getItem('selScaleWidth') !== '0'; } catch { return true; } });
   const [horizon] = useShapePref('horizon');
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
-  // Keep the action bar inside the screen (on a phone the selection can be near the right edge).
+  const pad = 6 / scale;
+  const cx = box ? (box.x0 + box.x1) / 2 : 0, cy = box ? (box.y0 + box.y1) / 2 : 0;
+  const t = live?.t ?? null;
+  const shown = live?.box ?? box;
+  const L = shown ? (shown.x0 - pad) * scale : 0, T = shown ? (shown.y0 - pad) * scale : 0;
+  const W = shown ? (shown.x1 - shown.x0 + 2 * pad) * scale : 0, H = shown ? (shown.y1 - shown.y0 + 2 * pad) * scale : 0;
+
+  // 1.9.04: the action bar and its menus always stay inside the visible part of the page: below the selection, or
+  // above it, or (selection as big as the screen) inside it; the menus open downwards or upwards and never leave
+  // the screen; the handles go inside the selection when it touches the edge of the page.
+  const boxRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  const [nudge, setNudge] = useState(0);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [env, setEnv] = useState<{ w: number; h: number } | null>(null);
+  const [, setTick] = useState(0);
+  const lefty = isLefty();
+  useEffect(() => {
+    const sh = boxRef.current?.closest('.ink-sheet') as HTMLElement | null;
+    return sh ? onViewChange(sh, () => setTick((n) => n + 1)) : undefined;
+  }, [!!box]);
   useLayoutEffect(() => {
+    const sh = boxRef.current?.closest('.ink-sheet') as HTMLElement | null;
+    if (!sh || !shown) return;
+    setEnv((o) => (o && o.w === sh.offsetWidth && o.h === sh.offsetHeight ? o : { w: sh.offsetWidth, h: sh.offsetHeight }));
     const el = barRef.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    const over = r.right - nudge - (window.innerWidth - 8);
-    const under = 8 - (r.left - nudge);
-    const n = over > 0 ? -Math.min(over, Math.max(0, r.left - nudge - 8)) : under > 0 ? under : 0;
-    // Whole pixels and a margin: a value that changes by a hair at each drawing would redraw forever (crash #185).
-    if (Math.abs(n - nudge) > 1) setNudge(Math.round(n));
+    const b = visibleBounds(sh);
+    el.style.maxWidth = `${Math.max(120, Math.floor(b.x1 - b.x0 - 12))}px`;
+    const p = placeNear({ x0: L, y0: T, x1: L + W, y1: T + H }, el.offsetWidth, el.offsetHeight, b, { align: lefty ? 'end' : 'start', gap: 12, above: 46, avoid: obstacles(sh) });
+    setPos((o) => (o && o.left === p.left && o.top === p.top ? o : { left: p.left, top: p.top }));
+    // The open menu: downwards or upwards, and shifted so that it stays whole on the screen.
+    const pop = el.querySelector(':scope > .sel-colors') as HTMLElement | null;
+    if (pop) {
+      pop.classList.remove('up'); pop.style.transform = ''; pop.style.maxHeight = '';
+      const f = fitMenu({ left: p.left, top: p.top, w: el.offsetWidth, h: el.offsetHeight }, pop.offsetWidth, pop.offsetHeight, b);
+      pop.classList.toggle('up', f.up); pop.style.maxHeight = `${f.maxH}px`; pop.style.transform = f.dx ? `translateX(${f.dx}px)` : '';
+    }
   });
   if (!box) return null;
-  const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
-  const pad = 6 / scale;
 
   const start = (mode: 'move' | 'scale' | 'rotate') => (e: React.PointerEvent) => {
     e.stopPropagation(); e.preventDefault();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    drag.current = { mode, sx: e.clientX, sy: e.clientY, t: identity(cx, cy) };
+    const sheetEl = (e.currentTarget as HTMLElement).closest('.ink-sheet') as HTMLElement;
+    drag.current = { mode, sx: e.clientX, sy: e.clientY, t: identity(cx, cy), r: sheetEl.getBoundingClientRect() };
   };
-  const move = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    e.stopPropagation();
-    const r = (e.currentTarget as HTMLElement).closest('.ink-sheet')!.getBoundingClientRect();
-    const px = (e.clientX - r.left) / scale, py = (e.clientY - r.top) / scale;
-    const sx = (d.sx - r.left) / scale, sy = (d.sy - r.top) / scale;
-    const t = identity(cx, cy);
-    if (d.mode === 'move') { t.dx = px - sx; t.dy = py - sy; }
-    else if (d.mode === 'scale') t.k = Math.max(0.05, Math.hypot(px - cx, py - cy) / Math.max(1, Math.hypot(sx - cx, sy - cy)));
+  // The pen sends many more positions than the screen can show: only the newest one is worked out, once per
+  // frame (a transformation of all the strokes at each position made the selection stutter). The last one is
+  // always applied when the pen lifts.
+  const frame = useRef(0);
+  const lastPt = useRef<[number, number] | null>(null);
+  const applyMove = () => {
+    frame.current = 0;
+    const d = drag.current, q = lastPt.current;
+    if (!d || !q) return;
+    const px = (q[0] - d.r.left) / scale, py = (q[1] - d.r.top) / scale;
+    const sx = (d.sx - d.r.left) / scale, sy = (d.sy - d.r.top) / scale;
+    const tr = identity(cx, cy);
+    if (d.mode === 'move') { tr.dx = px - sx; tr.dy = py - sy; }
+    else if (d.mode === 'scale') tr.k = Math.max(0.05, Math.hypot(px - cx, py - cy) / Math.max(1, Math.hypot(sx - cx, sy - cy)));
     else {
-      t.a = Math.atan2(py - cy, px - cx) - Math.atan2(sy - cy, sx - cx);
+      tr.a = Math.atan2(py - cy, px - cx) - Math.atan2(sy - cy, sx - cx);
       // How far from the page's horizontal: a single shape by its own sides, anything else from where it started.
       const one = strokes.length === 1 && !items.length && strokes[0].shape && strokes[0].shape.kind !== 'path' ? strokes[0].shape : null;
       const base = one ? shapeOrientation(one) : 0;
-      const off = offHorizon(base + t.a);
+      const off = offHorizon(base + tr.a);
       const aligned = horizon && Math.abs(off) < (3 * Math.PI) / 180;
-      if (aligned) t.a -= off;
-      let deg = (((base + t.a) * 180) / Math.PI) % 180; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
+      if (aligned) tr.a -= off;
+      let deg = (((base + tr.a) * 180) / Math.PI) % 180; if (deg > 90) deg -= 180; if (deg <= -90) deg += 180;
       if (aligned && !turn?.aligned) haptic();
       setTurn({ deg: aligned ? Math.round(deg / 90) * 90 : deg, aligned });
     }
-    d.t = t;
-    setLive(t);
-    onPreview(strokes.map((s) => transformStroke(s, t, !scaleWidth)), items.map((i) => transformItem(i, t)));
+    d.t = tr;
+    const ps = strokes.map((s) => transformStroke(s, tr, !scaleWidth)), pi = items.map((i) => transformItem(i, tr));
+    setLive({ t: tr, box: boxOf(ps, pi.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box });
+    onPreview(ps, pi);
+  };
+  const move = (e: React.PointerEvent) => {
+    if (!drag.current) return;
+    e.stopPropagation();
+    lastPt.current = [e.clientX, e.clientY];
+    if (!frame.current) frame.current = requestAnimationFrame(applyMove);
   };
   const end = (e: React.PointerEvent) => {
     const d = drag.current;
-    drag.current = null;
-    setLive(null); setTurn(null);
     if (!d) return;
     e.stopPropagation();
+    // The last position counts: the selection ends exactly where the pen lifted.
+    if (frame.current) cancelAnimationFrame(frame.current);
+    if (e.type !== 'pointercancel') lastPt.current = [e.clientX, e.clientY];
+    applyMove();
+    drag.current = null; lastPt.current = null;
+    setLive(null); setTurn(null);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
   };
 
@@ -134,26 +177,24 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const tr = identity(cx, cy); tr.k = k;
     onCommit(strokes.map((s) => transformStroke(s, tr, !scaleWidth)), items.map((i) => transformItem(i, tr)), true);
   };
-  const t = live;
-  const shown = t ? boxOf(strokes.map((s) => transformStroke(s, t, !scaleWidth)), items.map((i) => transformItem(i, t)).map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box : box;
-  const L = (shown.x0 - pad) * scale, T = (shown.y0 - pad) * scale, W = (shown.x1 - shown.x0 + 2 * pad) * scale, H = (shown.y1 - shown.y0 + 2 * pad) * scale;
   const copy = () => { clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i })); };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
 
   return (
     <>
-      <div className="sel-box" style={{ left: L, top: T, width: W, height: H }}
+      <div ref={boxRef} className="sel-box" style={{ left: L, top: T, width: W, height: H }}
         onPointerDown={start('move')} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
-        <span className="sel-handle scale" onPointerDown={start('scale')} onPointerMove={move} onPointerUp={end} title={$t("Ridimensiona")} />
-        <span className="sel-handle rotate" onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title={$t("Ruota")}><RotateCw size={12} /></span>
-        {turn && <span className={turn.aligned ? 'shape-label turn ok sel-turn' : 'shape-label turn sel-turn'}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
+        <span className={`sel-handle scale${env && (L + W + 10 > env.w || T + H + 10 > env.h) ? ' in' : ''}`} onPointerDown={start('scale')} onPointerMove={move} onPointerUp={end} title={$t("Ridimensiona")} />
+        <span className={`sel-handle rotate${T - 34 < 2 ? ' in' : ''}`} onPointerDown={start('rotate')} onPointerMove={move} onPointerUp={end} title={$t("Ruota")}><RotateCw size={12} /></span>
+        {turn && <span className={`${turn.aligned ? 'shape-label turn ok sel-turn' : 'shape-label turn sel-turn'}${T - 52 < 8 ? ' in' : ''}`}>{turn.aligned ? $t("Allineata · {0}°", [turn.deg.toFixed(0)]) : `${turn.deg.toFixed(0)}°`}</span>}
       </div>
       {!t && (
-        <div ref={barRef} className={isLefty() ? 'sel-bar end' : 'sel-bar'} style={{ left: (isLefty() ? L + W : Math.max(0, L)) + nudge, top: T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
+        <div ref={barRef} className="sel-bar" style={{ left: pos?.left ?? L, top: pos?.top ?? T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
           <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
           <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
           <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
           {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
+          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /></button>}
           {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
           <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /></button>
           {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /></button>}
@@ -242,29 +283,22 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   const [horizon, setHorizon] = useShapePref('horizon');
   const [measures, setMeasures] = useShapePref('measures');
   const [angles, setAngles] = useShapePref('angles');
-  // The options bar stays inside the page even when the shape is near an edge.
   const toolsRef = useRef<HTMLDivElement>(null);
-  const [toolsNudge, setToolsNudge] = useState(0);
-  useLayoutEffect(() => {
-    const el = toolsRef.current, page = el?.closest('.ink-sheet');
-    if (!el || !page) return;
-    const r = el.getBoundingClientRect(), pr = page.getBoundingClientRect();
-    const left = r.left - toolsNudge, right = r.right - toolsNudge;
-    // A bar wider than the page stays aligned on the left. Whole pixels and a margin, or a value that changes by a
-    // hair at each drawing would redraw forever (crash #185).
-    const n = left < pr.left + 4 || right - left > pr.width - 8 ? pr.left + 4 - left : right > pr.right - 4 ? pr.right - 4 - right : 0;
-    if (Math.abs(n - toolsNudge) > 1) setToolsNudge(Math.round(n));
-  });
   const [fill, setFill] = useState(stroke.fill);
   useEffect(() => setFill(stroke.fill), [stroke]);
-  const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | null>(null);
+  const drag = useRef<{ kind: 'vertex'; i: number } | { kind: 'rotate'; base: Shape; c: Pt; a0: number } | { kind: 'move'; base: Shape; p0: Pt } | null>(null);
   // While a handle is dragged, the options bar stays where it was (faded) instead of following the shape.
   const [dragging, setDragging] = useState(false);
-  const toolsAt = useRef<{ left: number; top: number } | null>(null);
+  const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null);
+  const [, setTick] = useState(0);
   const [snapped, setSnapped] = useState<Pt | null>(null);
   const [guides, setGuides] = useState<[Pt, Pt][]>([]);
   const [turn, setTurn] = useState<{ deg: number; aligned: boolean } | null>(null);
   const isEllipse = sh.kind === 'ellipse';
+  // An ellipse being adjusted that is caught at the circle (shows "Cerchio" and buzzes once).
+  const [circle, setCircleState] = useState(false);
+  const circleRef = useRef(false);
+  const setCircle = (v: boolean) => { if (v && !circleRef.current) haptic(); circleRef.current = v; setCircleState(v); };
   const closed = sh.kind === 'polygon' && sh.v.length > 3 && sh.v[0][0] === sh.v[sh.v.length - 1][0] && sh.v[0][1] === sh.v[sh.v.length - 1][1];
   const ell = () => { const [[x0, y0], [x1, y1]] = sh.v; return { c: [(x0 + x1) / 2, (y0 + y1) / 2] as Pt, rx: Math.abs(x1 - x0) / 2, ry: Math.abs(y1 - y0) / 2, r: sh.rot ?? 0 }; };
   const turnPt = (p: Pt, c: Pt, a: number): Pt => [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
@@ -275,14 +309,18 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   const center = shapeCenter(sh);
   const setVertex = (i: number, p: Pt): Shape => {
     if (isEllipse) {
-      // Along the ellipse's own axis (it may be turned): the point on the other side stays where it is.
-      const e = ell(), o = handles[i ^ 1], horiz = i < 2;
+      // 1.9.04: the centre and the axes stay where they are; the ellipse grows or shrinks the same on both
+      // sides of its axis (it may be turned), so it does not wander off while it is adjusted.
+      const e = ell(), horiz = i < 2;
       const ax: Pt = horiz ? [Math.cos(e.r), Math.sin(e.r)] : [-Math.sin(e.r), Math.cos(e.r)];
-      const sign = i % 2 === 0 ? 1 : -1;
-      const len = Math.max(2, sign * ((p[0] - o[0]) * ax[0] + (p[1] - o[1]) * ax[1])); // never through the other side
-      const c: Pt = [o[0] + (ax[0] * sign * len) / 2, o[1] + (ax[1] * sign * len) / 2];
-      const rx = horiz ? len / 2 : e.rx, ry = horiz ? e.ry : len / 2;
-      return { ...sh, v: [[c[0] - rx, c[1] - ry], [c[0] + rx, c[1] + ry]] };
+      let r = Math.max(1, Math.abs((p[0] - e.c[0]) * ax[0] + (p[1] - e.c[1]) * ax[1]));
+      const other = horiz ? e.ry : e.rx;
+      let round = sh.lock === 'circle';
+      // A small catch at the circle: close to it, the two radii become equal (and the pen feels it).
+      if (!round && Math.abs(r - other) < Math.max(2, other * 0.05)) { r = other; round = true; }
+      setCircle(round && sh.lock !== 'circle');
+      const rx = round ? r : horiz ? r : e.rx, ry = round ? r : horiz ? e.ry : r;
+      return { ...sh, v: [[e.c[0] - rx, e.c[1] - ry], [e.c[0] + rx, e.c[1] + ry]] };
     }
     if (closed && sh.lock) return dragLocked(sh, i, p);
     const v = sh.v.map((q) => [...q] as Pt);
@@ -292,7 +330,9 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   };
   // Kind of figure kept while dragging corners: triangles and quadrilaterals.
   const nCorners = closed ? sh.v.length - 1 : 0;
-  const locks: { id: ShapeLock | undefined; label: string }[] = nCorners === 3
+  const locks: { id: ShapeLock | undefined; label: string }[] = isEllipse
+    ? [{ id: undefined, label: $t("Libera") }, { id: 'circle', label: $t("Cerchio") }]
+    : nCorners === 3
     ? [{ id: undefined, label: $t("Libero") }, { id: 'right', label: $t("Rettangolo") }, { id: 'iso', label: $t("Isoscele") }, { id: 'equi', label: $t("Equilatero") }]
     : nCorners === 4 ? [{ id: undefined, label: $t("Libero") }, { id: 'rect', label: $t("Rettangolo") }, { id: 'square', label: $t("Quadrato") }] : [];
   const setLock = (l: ShapeLock | undefined) => { const n = lockShape(sh, l); setSh(n); onCommit(withShape(n)); };
@@ -314,6 +354,13 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     const d = drag.current, p0 = movePt.current;
     if (!d || !p0) return;
     let p: Pt = p0;
+    if (d.kind === 'move') {
+      // The whole figure or line follows the pen, from the first touch on it.
+      const dx = p[0] - d.p0[0], dy = p[1] - d.p0[1];
+      const n = { ...d.base, v: d.base.v.map((q) => [q[0] + dx, q[1] + dy] as Pt) };
+      setSh(n); onPreview(withShape(n));
+      return;
+    }
     if (d.kind === 'vertex') {
       let hit: Pt | null = null;
       const lines: [Pt, Pt][] = [];
@@ -384,7 +431,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     // The last position not applied yet (the pen lifted before the next frame).
     if (moveRaf.current) { cancelAnimationFrame(moveRaf.current); moveRaf.current = 0; applyMove(); }
     if (drag.current) commitLater.current = true;
-    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false);
+    drag.current = null; movePt.current = null; setSnapped(null); setGuides([]); setTurn(null); setDragging(false); setCircle(false);
   };
   // The commit waits for the shape state just set by the last move (React applies it on the next render).
   const commitLater = useRef(false);
@@ -416,7 +463,22 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
 
   const xs = handles.map((p) => p[0]), ys = handles.map((p) => p[1]);
   const top = Math.min(...ys), bottom = Math.max(...ys), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const rotPos: Pt = [mid, top - 34 / scale];
+  // The turn handle is above the shape; if the shape touches the top of the page it goes below.
+  const rotBelow = (top - 34 / scale) * scale < 8;
+  const rotPos: Pt = rotBelow ? [mid, bottom + 34 / scale] : [mid, top - 34 / scale];
+  // The options bar: always inside the visible part of the page, below the shape, or above it, or inside.
+  useEffect(() => {
+    const sh = toolsRef.current?.closest('.ink-sheet') as HTMLElement | null;
+    return sh ? onViewChange(sh, () => setTick((n) => n + 1)) : undefined;
+  }, []);
+  useLayoutEffect(() => {
+    const el = toolsRef.current, sh = el?.closest('.ink-sheet') as HTMLElement | null;
+    if (!el || !sh || dragging) return;
+    const b = visibleBounds(sh);
+    el.style.maxWidth = `${Math.max(120, Math.min(560, Math.floor(b.x1 - b.x0 - 12)))}px`;
+    const p = placeNear({ x0: Math.min(...xs) * scale, x1: Math.max(...xs) * scale, y0: top * scale, y1: bottom * scale }, el.offsetWidth, el.offsetHeight, b, { align: 'center', gap: rotBelow ? 62 : 22, above: rotBelow ? 30 : 66, avoid: obstacles(sh) });
+    setToolsPos((o) => (o && o.left === p.left && o.top === p.top ? o : { left: p.left, top: p.top }));
+  });
   const S = (p: Pt) => `${p[0] * scale} ${p[1] * scale}`;
   // Arc (or the small square of a right angle) inside each corner of a closed figure.
   const arcPath = (i: number) => {
@@ -437,6 +499,13 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
           return <line className="horizon" x1={x0} x2={x1} y1={center[1] * scale} y2={center[1] * scale} />; })()}
         {snapped && <circle className="snap" cx={snapped[0] * scale} cy={snapped[1] * scale} r={12} />}
         {guides.map(([a, b], i) => <line key={'g' + i} className="guide" x1={a[0] * scale} y1={a[1] * scale} x2={b[0] * scale} y2={b[1] * scale} />)}
+      </svg>
+      {/* The figure itself (its line, or its inside when closed) can be dragged to move it, at once. */}
+      <svg className="shape-body" aria-hidden>
+        {(() => { const q = shapePoints(sh); let d = ''; for (let i = 0; i < q.length; i += 3) d += `${i ? 'L' : 'M'}${(q[i] * scale).toFixed(1)} ${(q[i + 1] * scale).toFixed(1)}`;
+          return <path d={d} className={closed || isEllipse ? 'area' : undefined} style={{ cursor: 'move' }}
+            onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as Element).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { kind: 'move', base: sh, p0: pageXY(e) }; setDragging(true); }}
+            onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />; })()}
       </svg>
       {handles.map(([x, y], i) => (
         <span key={i} className="shape-handle" style={{ left: x * scale, top: y * scale }}
@@ -466,10 +535,11 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         const q = sh.v[i + 1];
         return <button key={'l' + i} className="shape-label len" style={{ left: ((p[0] + q[0]) / 2) * scale, top: ((p[1] + q[1]) / 2) * scale }} onClick={() => void setLength(i)} title={$t("Scrivi la lunghezza esatta")}>{label(mm(Math.hypot(q[0] - p[0], q[1] - p[1])))}</button>;
       })}
+      {circle && (() => { const e = ell(); return <span className="shape-label turn ok" style={{ left: e.c[0] * scale, top: (e.c[1] - e.ry) * scale - 22 }}>{$t("Cerchio")}</span>; })()}
       {measures && isEllipse && (() => { const e = ell(); return (
         <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
       ); })()}
-      <div className={dragging ? 'shape-tools still' : 'shape-tools'} ref={toolsRef} style={dragging && toolsAt.current ? toolsAt.current : (toolsAt.current = { left: mid * scale + toolsNudge, top: bottom * scale + 22 })}>
+      <div className={dragging ? 'shape-tools still' : 'shape-tools'} ref={toolsRef} style={{ left: toolsPos?.left ?? mid * scale, top: toolsPos?.top ?? bottom * scale + 22, transform: 'none' }}>
         {locks.length > 0 && (
           <span className="shape-locks" role="group" aria-label={$t("Tipo di figura")}>
             {locks.map((l) => <button key={l.label} className={sh.lock === l.id ? 'on' : ''} aria-pressed={sh.lock === l.id} onClick={() => setLock(l.id)}>{l.label}</button>)}
