@@ -10,7 +10,7 @@ const open = async (opts = {}) => {
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.text().startsWith('[math')) console.log(m.text()); if (m.type() === 'error') errors.push('console: ' + m.text().slice(0, 300)); });
   await page.addInitScript(([extra, news]) => {
-    const s = Object.assign({ newsSeen: news, tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it', wordCheck: '0' }, extra || {});
+    const s = Object.assign({ newsOn: '0', newsSeen: news, tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it', wordCheck: '0' }, extra || {});
     for (const k in s) if (s[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, s[k]);
     globalThis.__hwMock = (n) => { const p = globalThis.__plan || {}; const v = p[n]; return Array.isArray(v) ? (v.length > 1 ? v.shift() : v[0]) : v ?? 'abc'; };
   }, [opts.ls, process.env.NEWS || '1.9.04']);

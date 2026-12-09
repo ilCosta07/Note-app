@@ -47,7 +47,7 @@ import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
 import { getOffClean, setOffClean } from '../offsheet';
-import { getBottomNavOn, getRecentsOn, setAccess, setBottomNavOn, setRecentsOn, useAccess } from '../access';
+import { getBottomNavOn, getNoteHomeOn, getRecentsOn, setAccess, setBottomNavOn, setNoteHomeOn, setRecentsOn, useAccess } from '../access';
 import { getWordCheck, setWordCheck } from '../wordcheck';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
@@ -284,6 +284,7 @@ function HomeLookCard() {
   return (
     <Card id="home" title={$t("Schermata iniziale")}>
       <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
+      <Toggle title={$t("Tasto Home nelle note")} hint={$t("Accanto alla freccia indietro: porta subito alla schermata principale, da qualsiasi cartella")} get={getNoteHomeOn} set={setNoteHomeOn} />
       <Toggle title={$t("Barra in basso sul telefono")} hint={$t("Note, Preferite, Cestino e Impostazioni sempre a portata di pollice")} get={getBottomNavOn} set={setBottomNavOn} />
     </Card>
   );
