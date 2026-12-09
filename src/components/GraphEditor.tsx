@@ -1,7 +1,7 @@
 // 1.9.04: a graph made with the Shapes tool (axes, parabola, wave, function) opens again with a tap: its box can be
 // moved and resized, and its options (formula, range, quadrants, ticks, waves, direction) changed. The graph is made
 // again from its description each time, so it stays neat at any size.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import type { Stroke } from '../ink';
 import type { Pt } from '../geometry';
@@ -59,8 +59,19 @@ export function GraphEditor({ scale, strokes, onPreview, onCommit, onClose }: {
     const [hx, hy] = turnV(w / 2, h / 2);
     return { ...g0, w, h, c: [tl[0] + hx, tl[1] + hy] };
   };
-  const move = (e: React.PointerEvent) => { const n = next(e); if (!n) return; e.stopPropagation(); setG(n); onPreview(remakeGraph(n, first)); };
+  // The pen sends many more positions than the screen shows: the graph is made again once per frame, with the
+  // newest one (remaking it at every position made it fall behind the pen).
+  const raf = useRef(0);
+  const latest = useRef<GraphSpec | null>(null);
+  const move = (e: React.PointerEvent) => {
+    const n = next(e); if (!n) return;
+    e.stopPropagation();
+    latest.current = n;
+    if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; const g1 = latest.current; if (g1 && drag.current) { setG(g1); onPreview(remakeGraph(g1, first)); } });
+  };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const up = (e: React.PointerEvent) => {
+    cancelAnimationFrame(raf.current); raf.current = 0;
     const n = next(e);
     drag.current = null; setDragging(false);
     if (!n) return;

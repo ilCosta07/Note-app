@@ -272,10 +272,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (!p) return;
     gen.current++; pend.current = null;
     region.current = p.reg;
-    renderHere(props.current.page.strokes);
+    renderHere(moving.current?.under ?? props.current.page.strokes);
     clearLive(); clipLo();
   };
   const render = (all = props.current.page.strokes, target?: Region) => {
+    // While something is dragged the page is drawn without it (it is on the drawing canvas).
+    if (moving.current && all === props.current.page.strokes) all = moving.current.under;
     const reg = target ?? want();
     if (!reg || !base.current) return;
     const g = ++gen.current;
@@ -316,7 +318,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       clearLive(); clipLo();
       // Written (or changed) while it was being drawn: only the new lines are added, or it is asked for again.
       const now = props.current.page.strokes;
-      if (now !== all) {
+      if (now !== all && !moving.current) {
         if (appendedTo(all, now)) { drawOnTop(inkOf(now.slice(all.length))); baseFor.current = now; }
         else render(now);
       }
@@ -390,7 +392,43 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     addEventListener('sheet-closed', renew);
     return () => { offT(); offR(); offC(); document.removeEventListener('visibilitychange', vis); removeEventListener('sheet-closed', renew); };
   }, []);
-  const clearLive = () => { if (region.current && live.current && liveUsed.current) place(live.current, region.current); };
+  const clearLive = () => { if (region.current && live.current && liveUsed.current) { place(live.current, region.current); if (moving.current) drawMoving(); } };
+
+  // ---- a shape, a selection or a graph being dragged ----
+  // 1.9.05: at every move the whole page was sent to the drawing worker, and each new move threw away the picture
+  // that was not back yet: on a full page the shape stood still until the pen lifted. Now the page under it is
+  // drawn once without what moves (only the part where it was), and at every move only what moves is drawn again,
+  // on the drawing canvas above the page. When the change is saved the page is drawn whole, as always.
+  const moving = useRef<{ old: Set<Stroke>; under: Stroke[]; now: Stroke[] } | null>(null);
+  const drawMoving = () => {
+    const m = moving.current, reg = region.current, c = live.current;
+    if (!m || !reg || !c) return;
+    liveUsed.current = true;
+    const ctx = place(c, reg);
+    drawAll(ctx, m.now, props.current.auto, props.current.layers, view());
+  };
+  /** Show `now` in place of `old` (strokes of the page) while they are dragged. */
+  const showMoving = (old: Stroke[], now: Stroke[]) => {
+    const m = moving.current;
+    if (m && m.old.size === old.length && old.every((s) => m.old.has(s))) { m.now = now; drawMoving(); return; }
+    const gone = new Set(old);
+    const under = props.current.page.strokes.filter((s) => !gone.has(s));
+    moving.current = { old: gone, under, now };
+    if (pend.current) finishPending();
+    // Where the strokes were (with their width): only that part of the page is drawn again, at once.
+    const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const s of old) { const b = strokeBox(s), pad = s.size * 2 + 4; box[0] = Math.min(box[0], b[0] - pad); box[1] = Math.min(box[1], b[1] - pad); box[2] = Math.max(box[2], b[2] + pad); box[3] = Math.max(box[3], b[3] + pad); }
+    if (!(old.length && under.length && renderPart(under, box))) render(under);
+    drawMoving();
+  };
+  /** The drag is over: the page as it is now (with the change, once saved) is drawn whole. */
+  const endMoving = (redraw = true) => {
+    if (!moving.current) return;
+    moving.current = null;
+    if (!redraw) return;
+    render();
+    if (!pend.current) clearLive(); // drawn here at once; from the worker the drawing canvas is cleared when it arrives
+  };
   // The drawing canvas and the hidden copy are as big as the screen (about 30 MB each on a tablet): after 20 s
   // without writing on this page they are given back, and made again at the next line (a fresh canvas, which is
   // also what keeps the low-latency drawing working on Android).
@@ -587,6 +625,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   useLayoutEffect(() => {
     const key = `${width}|${height}|${scale}|${auto}|${layersKey}`;
     const prev = drawn.current;
+    if (moving.current) {
+      // A dragged shape or selection was saved (or undone): the page is drawn whole again.
+      drawn.current = { strokes: page.strokes, key };
+      if (prev && prev.key === key) { endMoving(); return; }
+      endMoving(false);
+    }
     drawn.current = { strokes: page.strokes, key };
     const reg = region.current, b = base.current;
     if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
@@ -1689,10 +1733,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   // Preview while dragging the selection.
   useLayoutEffect(() => {
-    if (!sel) { render(); return; }
-    if (!preview) { render(); return; }
-    const m = new Map(sel.strokes.map((s, i) => [s, preview.strokes[i]]));
-    render(props.current.page.strokes.map((s) => m.get(s) ?? s));
+    if (!sel || !preview) { if (moving.current) endMoving(); else render(); return; }
+    showMoving(sel.strokes, preview.strokes);
   }, [preview]);
 
   // Paste and insert (sticky notes, stickers, images) on this page.
@@ -2027,7 +2069,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       })()}
       {sel && (
         <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items} area={!sel.strokes.length && !sel.items.length ? sel.area : undefined}
-          onPreview={(st, it) => setPreview({ strokes: st, items: it })}
+          // Only moved strokes: drawn straight away, without making the whole page again (React) at every move.
+          onPreview={(st, it) => { if (it.length) setPreview({ strokes: st, items: it }); else showMoving(sel.strokes, st); }}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
           onGraph={!sel.items.length && sel.strokes.length && sel.strokes.every((x) => x.graph && (x.group ?? x) === (sel.strokes[0].group ?? sel.strokes[0])) ? () => openGraph(sel.strokes[0]) : undefined}
@@ -2137,17 +2180,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         <ShapeEditor scale={scale} stroke={shapeEdit}
           snapPts={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path' && s.shape.kind !== 'ellipse').flatMap((s) => s.shape!.v)}
           snapLines={page.strokes.filter((s) => s !== shapeEdit && s.shape && s.shape.kind !== 'path').map((s) => { const q: Pt[] = []; for (let i = 0; i < s.pts.length; i += 3) q.push([s.pts[i], s.pts[i + 1]]); return q; })}
-          onPreview={(n) => render(props.current.page.strokes.map((s) => (s === shapeEdit ? n : s)))}
+          onPreview={(n) => showMoving([shapeEdit], [n])}
           onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: pg.strokes.map((s) => (s === shapeEdit ? n : s)) }, pg.strokes); setShapeEdit(n); }}
-          onClose={() => setShapeEdit(null)} />
+          onClose={() => { setShapeEdit(null); endMoving(); }} />
       )}
       {graphEdit && graphEdit.graph && (() => {
         const members = graphMembers(graphEdit);
         return (
           <GraphEditor key={graphEdit.group ?? 'g'} scale={scale} strokes={[graphEdit, ...members.filter((x) => x !== graphEdit)]}
-            onPreview={(n) => render(swapGraph(members, n, props.current.page.strokes))}
+            onPreview={(n) => showMoving(members, n)}
             onCommit={(n) => { const pg = props.current.page; onChange({ ...pg, strokes: swapGraph(graphMembers(graphEdit), n, pg.strokes) }, pg.strokes); setGraphEdit(n[0] ?? null); }}
-            onClose={() => { setGraphEdit(null); render(); }} />
+            onClose={() => { setGraphEdit(null); if (moving.current) endMoving(); else render(); }} />
         );
       })()}
     </div>
