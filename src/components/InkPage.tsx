@@ -395,7 +395,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const clearLive = () => { if (region.current && live.current && liveUsed.current) { place(live.current, region.current); if (moving.current) drawMoving(); } };
 
   // ---- a shape, a selection or a graph being dragged ----
-  // 1.9.05: at every move the whole page was sent to the drawing worker, and each new move threw away the picture
+  // 1.9.06: at every move the whole page was sent to the drawing worker, and each new move threw away the picture
   // that was not back yet: on a full page the shape stood still until the pen lifted. Now the page under it is
   // drawn once without what moves (only the part where it was), and at every move only what moves is drawn again,
   // on the drawing canvas above the page. When the change is saved the page is drawn whole, as always.

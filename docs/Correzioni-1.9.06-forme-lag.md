@@ -1,4 +1,4 @@
-# 1.9.05 — Forme in ritardo (maniglie, spostamento, rotazione, lazo, grafici)
+# 1.9.06 — Forme in ritardo (maniglie, spostamento, rotazione, lazo, grafici)
 
 Segnalazione di Ia sulla 1.9.04 (build28): le forme disegnate si muovono in ritardo e anche le modifiche sono in
 ritardo, praticamente inutilizzabili.
