@@ -1022,7 +1022,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
           sidebar={sidebar} onSidebar={toggleSidebar}
           zoom={zoom} onZoom={(z) => zoomAt(z)} onFitPage={fitPage} onFitWidth={fitWidth}
           canUndo={undo.length > 0} canRedo={redo.length > 0}
-          onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} />
+          onUndo={() => undoRef.current()} onRedo={() => swapStrokes(redo, setUndo, setRedo)} onFind={() => setFind(true)} />
       )}
     </div>
   );
