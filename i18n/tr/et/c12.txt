@@ -1,4 +1,0 @@
-0	1 alamkaust
-1	{0} alamkausta
-2	 ja 
-3	Sisu ({0}) liigub {1}: ühtegi märget ei kustutata.

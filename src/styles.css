@@ -169,6 +169,8 @@ button { cursor: pointer; }
 }
 .ink-canvas { position: absolute; inset: 0; display: block; }
 .ink-canvas.live { cursor: crosshair; }
+/* PDF pages: the highlighter is blended with the page (like ink on paper), so the text under it stays black. */
+.ink-canvas.hl { mix-blend-mode: multiply; }
 .ink-foot { display: flex; justify-content: space-between; }
 .ink-thumb { display: block; width: 100%; margin-top: 4px; }
 
@@ -1243,7 +1245,6 @@ button.shape-label:disabled { cursor: default; }
 .mp-learn .mp-steps > div.new { animation: spot-in .2s ease-out; }
 .mp-learn .mp-steps > div { padding: 6px 0; border-bottom: 1px dashed var(--border); }
 /* Left-handed: the menu of a selection ends at the selection's right edge, the page list sits on the right. */
-.sel-bar.end { transform: translateX(-100%); }
 .lefty .page-sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
 .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-left: 0; margin-right: 160px; }
 @media (max-width: 600px) { .lefty .with-sidebar .page, .lefty .with-sidebar .bar { margin-right: 0; } .lefty .page-sidebar { box-shadow: -4px 0 20px rgb(0 0 0 / 0.2); } }
@@ -1930,3 +1931,56 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .myhand-line { position: absolute; left: 10%; right: 10%; top: 0; height: 0; margin-top: calc(min(100%, 320px) * 0.7); border-top: 1px dashed #b0b0b0; pointer-events: none; }
 .myhand-ask { margin: 0; }
 .myhand-sign { font-size: 1.6em; padding: 0 6px; }
+/* 8 Dec: more room around the few icons left. */
+.tb-zone.mid { gap: 10px; }
+.ink-topbar:not(.labels) .tb { min-width: 42px; }
+.ins-quick { margin-bottom: 4px; }
+@media (max-width: 480px) { .tb-zone.mid { gap: 2px; } }
+/* 8 Dec: one row on wide screens — the tools float in the middle of the title row (GoodNotes-like); two rows below 1000 px. */
+@media (min-width: 1000px) {
+  .bar-merge .ink-topbar.at-top { top: calc(env(safe-area-inset-top) + 7px); left: calc(50% - var(--tbw, 520px) / 2); right: auto; width: max-content; max-width: calc(100vw - 420px); height: 46px; background: transparent; border: 0; padding: 0 4px; }
+  .bar-merge .ink-topbar.at-top .tb-gap { flex: 0 0 22px; min-width: 22px; }
+  .bar-merge .ink-topbar.at-top .tb-scroll { flex: 0 1 auto; }
+  .bar-merge .editor > .bar .tabs { flex: 0 1 auto; max-width: calc(50vw - var(--tbw, 520px) / 2 - 80px); }
+  .bar-merge .editor > .bar .tabs + * { margin-left: auto; }
+  .bar-merge.bar-top .editor .page { padding-top: 16px; }
+  .bar-merge.bar-top .editor > .panel { margin-top: 0; top: calc(env(safe-area-inset-top) + 61px); }
+  .bar-merge.bar-top .editor > .panel ~ .page { padding-top: 12px; }
+  .bar-merge.bar-top .page-scroller, .bar-merge.topbar-on.bar-top .timer-widget { top: calc(env(safe-area-inset-top) + 70px); }
+  .bar-merge .bar-show { top: calc(env(safe-area-inset-top) + 61px); }
+  .bar-merge .with-sidebar .ink-topbar.at-top { left: calc(50% + 80px - var(--tbw, 520px) / 2); }
+}
+/* 1.9.04, Ia: a real bar under the open notes, full width: the tools on the left, the zoom, "Altro" and the tool search on the right. */
+.ink-topbar.at-top, .ink-topbar.at-bottom { justify-content: flex-start; padding: 0 8px; }
+.ink-topbar .tb-scroll { flex: 0 1 auto; }
+.tb-gap.fix { flex: none; width: 14px; min-width: 0; }
+.ink-topbar > .tb-zone.end { flex: none; gap: 4px; }
+.ink-topbar > .tb-zone.end .tb-search { margin: 0 0 0 6px; }
+.tb.tb-search-ic { display: none; }
+@media (max-width: 600px) {
+  .ink-topbar > .tb-zone.end .tb-search { display: none; }
+  .tb.tb-search-ic { display: inline-flex; }
+  .tb-gap.fix { width: 6px; }
+}
+.ink-topbar .tb-scroll { gap: 6px; }
+@media (max-width: 480px) { .ink-topbar .tb-scroll { gap: 0; } }
+.cust-split { border-top: 1px dashed var(--border); margin-top: 4px; padding-top: 6px; }
+.cust-split .cust-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.cust-split .icon.small:last-of-type { margin-right: 50px; }
+/* 1.9.04: graphs of the Shapes tool opened again with a tap */
+.graph-box { position: absolute; border: 1.5px dashed var(--accent, #1f6feb); border-radius: 6px; background: color-mix(in srgb, var(--accent, #1f6feb) 4%, transparent); pointer-events: auto; touch-action: none; cursor: move; box-sizing: border-box; }
+.graph-box .graph-size { left: 100%; top: 100%; cursor: nwse-resize; }
+.graph-title { align-self: center; padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--text); }
+.graph-fn { align-items: center; gap: 4px; }
+.graph-fn .graph-y { font-size: 12px; color: var(--muted); }
+.graph-fn input { width: 9em; font: inherit; font-size: 13px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg, #fff); color: var(--text); }
+.graph-fn input[aria-invalid="true"] { border-color: #e53935; }
+/* 1.9.04: the lasso's bar and menus stay inside the page (Selection.tsx places them; see fitbox.ts). */
+.sel-bar { flex-wrap: wrap; box-sizing: border-box; }
+.sel-bar > .sel-colors { top: calc(100% + 6px); bottom: auto; overflow-y: auto; max-width: calc(100vw - 16px); box-sizing: border-box; z-index: 5; }
+.sel-bar > .sel-colors.up { top: auto; bottom: calc(100% + 6px); }
+.sel-handle.scale.in { right: 2px; bottom: 2px; }
+.sel-handle.rotate.in { top: 6px; }
+.sel-turn.in { top: 34px; }
+/* Their width must not depend on where they are (the placement measures them): as wide as their content, up to the max-width set by the code. */
+.sel-bar, .shape-tools { width: max-content; }

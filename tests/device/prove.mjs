@@ -4,7 +4,7 @@
 // Senza nomi fa tutte le prove. Rapporto: prove-out\rapporto.json + schermate prove-out\*.png + logcat.
 // Non tocca mai l'app vera (it.ilcosta.note).
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -117,7 +117,7 @@ async function press(text, sel, must = true) {
   await tap(p.x, p.y); return true;
 }
 /** A line drawn with the pen (CDP mouse events with pointerType "pen": the page sees a stylus, as with the S Pen). */
-async function line(pts, button = 'left') {
+async function line(pts, button = 'left', hold = 0) {
   const pen = { pointerType: 'pen', force: 0.5 };
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pts[0][0], y: pts[0][1], ...pen });
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pts[0][0], y: pts[0][1], button, buttons: 1, clickCount: 1, ...pen });
@@ -125,6 +125,7 @@ async function line(pts, button = 'left') {
   // tablet, and a pause of 0.6 s inside a stroke is "pen held still", which turns the stroke into a neat shape.
   await Promise.all(pts.slice(1).map(([x, y]) => send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen })));
   const [x, y] = pts[pts.length - 1];
+  if (hold) { await sleep(hold); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons: 1, ...pen }); }
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, ...pen });
 }
 /** Strokes saved on the first ink page of the most recently changed note (what the page really kept). */
@@ -182,7 +183,7 @@ const pageBox = () => js(`const c = [...document.querySelectorAll('.ink-page, .i
 const T = [];
 const test = (name, what, fn) => T.push({ name, what, fn });
 
-test('avvio', 'Primo avvio: presentazione, nota di benvenuto', async (r) => {
+test('avvio', 'Primo avvio: presentazione (senza lingua), ultimo passo «Apri la guida», guida aperta', async (r) => {
   // Like a new install: no notes, no settings.
   await js(`localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('note-app'); q.onsuccess = q.onerror = q.onblocked = () => r(); });`);
   await send('Page.reload'); await sleep(4000); await js(HELP);
@@ -193,12 +194,13 @@ test('avvio', 'Primo avvio: presentazione, nota di benvenuto', async (r) => {
   for (let i = 0; i < 14; i++) {
     const opt = await where(/./, '.ob-choices button, .ob-papers button');
     if (opt) await tap(opt.x, opt.y);
-    const b = await where(/^(Next|Avanti|Inizia|Fine|Ho capito|Iniziamo|Comincia)/);
+    const b = await where(/^(Next|Avanti|Inizia|Fine|Ho capito|Iniziamo|Comincia|Apri la guida)/);
     const h = await js(`return document.querySelector('h1,h2,h3')?.textContent || ''`);
     if (!b || r.passi.filter((x) => x === h).length >= 2) break; r.passi.push(h); await tap(b.x, b.y); await sleep(700);
   }
   await sleep(1500); await shot('avvio-dopo');
   r.benvenutoSubito = !!(await where(/benvenut/i, 'article.card, h1, .title, input'));
+  r.guidaAperta = !!(await where(/Guida di Note/));
   await reload(SKIP);
   r.benvenuto = !!(await where(/benvenut/i, 'article.card'));
   await shot('avvio-home');
@@ -747,6 +749,29 @@ test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due tr
   }
   await shot('frecce');
 });
+test('forme', '1.9.04: cerchio chiuso oltre l’inizio, ovale, arco e S con la penna ferma; la Z resta spezzata', async (r) => {
+  await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);
+  const b = await pageBox(); const X = b.x + 140, Y = b.y + 200;
+  const ring = (cx, cy, rx, ry, a0, a1, n = 48) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + Math.cos(a) * rx + Math.sin(i * 1.7) * 0.8, cy + Math.sin(a) * ry + Math.cos(i * 1.3) * 0.8]; });
+  const casi = [
+    ['cerchio oltre l’inizio', (sh) => sh?.kind === 'ellipse', ring(X, Y, 60, 60, 0, Math.PI * 2.15)],
+    ['ovale', (sh) => sh?.kind === 'ellipse' && Math.abs((sh.v[1][0] - sh.v[0][0]) - (sh.v[1][1] - sh.v[0][1])) > 20, ring(X + 230, Y, 90, 45, 0, Math.PI * 2.05)],
+    ['arco', (sh) => sh?.kind === 'line' && sh.v.length > 2, ring(X, Y + 220, 80, 50, Math.PI, Math.PI * 2, 30)],
+    ['S', (sh) => sh?.kind === 'line' && sh.v.length > 2, Array.from({ length: 31 }, (_, i) => [X + 180 + Math.sin((i / 30) * Math.PI * 2) * 40, Y + 160 + i * 4])],
+    ['Z (spigoli)', (sh) => !sh || sh.kind !== 'line' || sh.v.length <= 4, [[X + 320, Y + 160], [X + 400, Y + 160], [X + 320, Y + 260], [X + 400, Y + 260]].flatMap((p, i, a) => (i ? Array.from({ length: 8 }, (_, k) => [a[i - 1][0] + ((p[0] - a[i - 1][0]) * (k + 1)) / 8, a[i - 1][1] + ((p[1] - a[i - 1][1]) * (k + 1)) / 8]) : [p]))],
+  ];
+  // The last stroke of the most recent note, also when its page is stored packed (more than 8 strokes).
+  const last = `const q = indexedDB.open('note-app'); const notes = await new Promise((res) => { q.onsuccess = () => { const g = q.result.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => { q.result.close(); res(g.result); }; }; }); const n = notes.filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; const ink = n && n.blocks.find((x) => x.type === 'ink'); const pg = ink && ink.pages[0]; const all = pg ? (pg.packed ? JSON.parse(pg.packed.meta) : pg.strokes) : []; const s = all[all.length - 1]; return { n: all.length, shape: s ? s.shape || null : null };`;
+  r.casi = [];
+  for (const [nome, ok, pts] of casi) {
+    await line(pts, 'left', 900); await sleep(2500);
+    const d = await js(last).catch((e) => ({ errore: e.message }));
+    const esito = ok(d.shape) ? 'OK' : 'SBAGLIATO';
+    r.casi.push({ nome, esito, forma: d.shape && { kind: d.shape.kind, punti: d.shape.v?.length, lock: d.shape.lock } });
+    log('forme', nome, esito);
+  }
+  await shot('forme');
+});
 test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await reload(SKIP); await newNote('Nota rapida');
   if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
@@ -757,14 +782,24 @@ test('registrazione', 'Registrare 60 s, fermare, ascoltare', async (r) => {
   await shot('reg-fine');
   r.stats = await stats();
 });
-// 1.9.04: the microphone with a voice from a distance. The PC plays a sentence (tests/device/voce.wav) from its
-// speakers while the tablet records, once per sensitivity: Normale (as before), Aula, Aula grande. For each one:
-// the bars on the recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the
-// background and how much is clipped. Aula should be clearly louder than Normale, with no clipping.
+// 1.9.04: the microphone with a voice from a distance. A lesson sentence in Italian (tests/device/voce.wav: "Buongiorno
+// ragazzi, oggi parliamo delle derivate…") is played while the tablet records, once per sensitivity: Normale (as
+// before), Aula, Aula grande. By default the tablet plays it itself, quietly, from its own speaker (headphones on the
+// PC are fine); with --voce-pc it comes from the PC's speakers instead. For each sensitivity: the bars on the
+// recording bar second by second and, from the saved audio, how loud the voice is (dBFS), the background and how much
+// is clipped. Aula should be clearly louder than Normale, with no clipping.
 const VOICE = [fileURLToPath(new URL('./voce.wav', import.meta.url)), 'voce.wav'].find((f) => existsSync(f)) || 'voce.wav';
-function playVoice() {
-  if (process.platform !== 'win32' || !existsSync(VOICE)) return null;
-  return spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+const VOICE_PC = args.includes('--voce-pc');
+async function playVoice() {
+  if (!existsSync(VOICE)) return null;
+  if (VOICE_PC) {
+    if (process.platform !== 'win32') return null;
+    const p = spawn('powershell', ['-NoProfile', '-Command', `(New-Object Media.SoundPlayer '${VOICE}').PlaySync()`], { stdio: 'ignore' });
+    return { stop: () => { try { p.kill(); } catch { /* ignore */ } } };
+  }
+  const b64 = readFileSync(VOICE).toString('base64');
+  await js(`window.__voce?.pause(); const a = new Audio('data:audio/wav;base64,${b64}'); a.volume = ${+((args.find((a) => a.startsWith('--volume=')) || '').split('=')[1] || 0) || 0.25}; window.__voce = a; await a.play(); return true;`, 30000);
+  return { stop: () => js(`window.__voce?.pause(); return 1;`).catch(() => null) };
 }
 const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promise((res) => { r.onsuccess = () => res(r.result); });
   const notes = await new Promise((res) => { const q = db.transaction('notes').objectStore('notes').getAll(); q.onsuccess = () => res(q.result); });
@@ -775,24 +810,111 @@ const LEVELS = `const r = indexedDB.open('note-app'); const db = await new Promi
   for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) { s += x[j] * x[j]; const v = Math.abs(x[j]); if (v > peak) peak = v; if (v > 0.99) clip++; } db20.push(10 * Math.log10(s / n + 1e-12)); }
   db20.sort((p, q) => p - q); const pc = (p) => Math.round(db20[Math.floor((db20.length - 1) * p)] * 10) / 10;
   return { secondi: Math.round(buf.duration), voce: pc(0.85), fondo: pc(0.1), picco: Math.round(20 * Math.log10(peak + 1e-9) * 10) / 10, clippingPerc: Math.round((clip / x.length) * 10000) / 100 };`;
-test('microfono', 'Voce dagli altoparlanti del PC: Normale, Aula, Aula grande', async (r) => {
+test('microfono', 'Frase in italiano mentre il tablet registra: Normale, Aula, Aula grande', async (r) => {
   if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
-  r.voce = existsSync(VOICE) ? VOICE : 'voce.wav non trovato: misura solo l’aula';
+  r.voce = existsSync(VOICE) ? (VOICE_PC ? 'dagli altoparlanti del PC' : 'dall’altoparlante del tablet') : 'voce.wav non trovato: misura solo l’aula';
   for (const mode of ['normal', 'room', 'far']) {
     await reload({ ...SKIP, micMode: mode }); await newNote('Nota rapida');
     if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
     await sleep(1500);
-    const p = playVoice();
+    const p = await playVoice().catch((e) => { r.erroreVoce = String(e.message || e); return null; });
     const barre = [];
-    for (let i = 0; i < 16; i++) { await sleep(1000); barre.push(await js(`const m = document.querySelector('.rec-meter'); return m ? +(m.dataset.level || -99) : null;`).catch(() => null)); }
+    for (let i = 0; i < 26; i++) { await sleep(1000); barre.push(await js(`const m = document.querySelector('.rec-meter'); return m ? +(m.dataset.level || -99) : null;`).catch(() => null)); }
     if (mode === 'room') await shot('microfono-aula');
-    try { p?.kill(); } catch { /* ignore */ }
+    await p?.stop();
     await press('Ferma e salva'); await sleep(3000);
     r[mode] = { barreDb: barre, audio: await js(LEVELS, 60000).catch((e) => ({ errore: e.message })) };
     log('microfono', mode, JSON.stringify(r[mode].audio));
   }
   const n = r.normal?.audio?.voce, a = r.room?.audio?.voce;
   if (n != null && a != null) r.aulaPiuForteDiDb = Math.round((a - n) * 10) / 10;
+});
+// Ia: the lessons are in Italian, and what matters most is what the app understands of them. The tablet plays the
+// lesson sentence (voce.wav) quietly while it records in «Aula»: the live text under the recording bar, second by
+// second and at the end, and the transcript saved with the recording. Then Whisper (when a model is on the tablet)
+// on the same sentence as a file, for each model ready. The texts go in the report as they are, to be compared
+// with the sentence.
+// Reference text of voce.wav, to measure the words read correctly and how late the live text is.
+const FRASE = 'Buongiorno ragazzi, oggi parliamo delle derivate. La derivata di una funzione ci dice quanto velocemente cambia la funzione in un punto. Scrivete sul quaderno: la derivata è il limite del rapporto incrementale quando h tende a zero. Per esempio, la derivata di x al quadrato è due x. La prossima settimana vedremo gli integrali, le primitive e lo sviluppo di Taylor e di Mac Laurin.';
+const NUM = { '0': 'zero', '2': 'due', '2x': 'due x', mcloran: 'mac laurin', maclaurin: 'mac laurin' };
+const parole = (t) => (t || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).flatMap((w) => (NUM[w] || w).split(' '));
+// Share of the reference words found in order (1 − word error rate, on the words of the reference).
+function giuste(testo, ref = FRASE) {
+  const a = parole(ref), b = parole(testo); const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return Math.max(0, Math.round((1 - d[a.length][b.length] / a.length) * 100));
+}
+// Delay of the live text: for each sample, the furthest reference word reached by its last 3 words, against when that word was said
+// (word times spread evenly over the voice by letters: an estimate, the pauses are not counted).
+function ritardi(campioni, durMs) {
+  const a = parole(FRASE), pos = []; let c = 0; for (const w of a) { c += w.length + 1; pos.push(c); }
+  const tw = (i) => (pos[i] / c) * durMs; let fin = -1; const out = [];
+  for (const { ms, testo } of campioni) {
+    const b = parole(testo); if (b.length < 2) continue; const coda = b.slice(-3);
+    let best = -1, bs = 0;
+    for (let i = Math.max(0, fin - 3); i < a.length; i++) { let s = 0; for (let k = 0; k < coda.length; k++) if (a[i - coda.length + 1 + k] === coda[k]) s++; if (s > bs || (s === bs && s > 0 && i < best)) { bs = s; best = i; } if (bs === coda.length) break; }
+    if (bs < 2 || best <= fin) continue; fin = best; out.push(Math.round(ms - tw(best)));
+  }
+  return out.length ? { medioMs: Math.round(out.reduce((x, y) => x + y, 0) / out.length), misure: out.length } : null;
+}
+function durataWav(buf) { const rate = buf.readUInt32LE(24), bps = buf.readUInt32LE(28); let o = 12; while (o < buf.length - 8) { const id = buf.toString('ascii', o, o + 4), n = buf.readUInt32LE(o + 4); if (id === 'data') return Math.round((n / bps) * 1000); o += 8 + n; } return (buf.length / bps) * 1000 * (rate ? 1 : 0); }
+function wav16k(buf) {
+  // voce.wav (PCM 16 bit, mono, any rate) → 16 kHz mono, what the Whisper plugin wants.
+  const rate = buf.readUInt32LE(24), ch = buf.readUInt16LE(22); let off = 12, data = null;
+  while (off < buf.length - 8) { const id = buf.toString('ascii', off, off + 4), len = buf.readUInt32LE(off + 4); if (id === 'data') { data = buf.subarray(off + 8, off + 8 + len); break; } off += 8 + len; }
+  const n = Math.floor(data.length / 2 / ch), src = new Float32Array(n); for (let i = 0; i < n; i++) src[i] = data.readInt16LE(i * 2 * ch) / 32768;
+  const m = Math.floor((n * 16000) / rate), out = Buffer.alloc(44 + m * 2);
+  for (let i = 0; i < m; i++) { const x = (i * rate) / 16000, j = Math.floor(x), f = x - j; const v = (src[j] ?? 0) * (1 - f) + (src[j + 1] ?? 0) * f; out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32767))), 44 + i * 2); }
+  out.write('RIFF', 0); out.writeUInt32LE(36 + m * 2, 4); out.write('WAVEfmt ', 8); out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(1, 22); out.writeUInt32LE(16000, 24); out.writeUInt32LE(32000, 28); out.writeUInt16LE(2, 32); out.writeUInt16LE(16, 34); out.write('data', 36); out.writeUInt32LE(m * 2, 40);
+  return out;
+}
+test('trascrizione', 'Lezione in italiano: testo dal vivo mentre registra (Aula), testo salvato con la registrazione, Whisper sul file', async (r) => {
+  if (!existsSync(VOICE)) throw new Error('voce.wav mancante accanto a prove.mjs');
+  if (!NO_ADB) adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
+  r.inSospesoPrima = await js(`return JSON.parse(localStorage.getItem('sttPending') || '[]').length;`).catch(() => null);
+  for (const mode of ['room', 'far']) {
+    // No transcription left half-done by an earlier run: it would take Whisper away from the live text.
+    await reload({ ...SKIP, micMode: mode, liveStt: '1', sttPending: '[]' }); await newNote('Nota rapida');
+    await js(`(globalThis.__liveTimes || []).length = 0; return 1;`).catch(() => null);
+    if (!(await press('Registra audio', undefined, false))) throw new Error('bottone Registra non trovato');
+    await sleep(1500);
+    const p = await playVoice().catch((e) => { r.erroreVoce = String(e.message || e); return null; });
+    const t0 = Date.now(); let primo = null; const nelTempo = [], campioni = [];
+    for (let i = 0; i < 40; i++) {
+      await sleep(1000);
+      const t = await js(`const e = document.querySelector('.rec-live'); return e ? e.innerText : null;`).catch(() => null);
+      const vero = t && !/Ascolto|Il testo compare qui/.test(t);
+      if (vero && primo == null) primo = Date.now() - t0;
+      if (vero) campioni.push({ ms: Date.now() - t0, testo: t });
+      if (i % 5 === 4) nelTempo.push(t);
+    }
+    await p?.stop(); await sleep(2500);
+    const fine = await js(`const e = document.querySelector('.rec-live'); if (e && !e.classList.contains('open')) e.click(); await new Promise((res) => setTimeout(res, 600)); return document.querySelector('.rec-live')?.innerText ?? null;`).catch(() => null);
+    await press('Ferma e salva'); await sleep(4000);
+    const salvato = await js(`const q = indexedDB.open('note-app'); const db = await new Promise((res) => { q.onsuccess = () => res(q.result); }); const notes = await new Promise((res) => { const g = db.transaction('notes').objectStore('notes').getAll(); g.onsuccess = () => res(g.result); }); const a = notes.flatMap((n) => (n.blocks || []).flatMap((b) => b.audio || [])).sort((x, y) => x.start - y.start).pop(); return a ? { secondi: Math.round(a.dur / 1000), dalVivo: !!a.liveText, testo: (a.transcript || []).map((x) => x.text).join(' ') } : null;`, 60000).catch((e) => ({ errore: e.message }));
+    const tempi = await js(`return globalThis.__liveTimes || null;`).catch(() => null);
+    const letture = tempi?.filter((x) => !x.busy) || [];
+    r[mode] = { letture: tempi && { n: letture.length, occupato: tempi.length - letture.length, mediaMs: letture.length ? Math.round(letture.reduce((a, x) => a + x.ms, 0) / letture.length) : null, audioMedioMs: letture.length ? Math.round(letture.reduce((a, x) => a + x.audioMs, 0) / letture.length) : null, modello: letture[0]?.model, perTipo: Object.fromEntries([...new Set(letture.map((x) => x.kind || 'quick'))].map((k) => { const l = letture.filter((x) => (x.kind || 'quick') === k); return [k, { n: l.length, mediaMs: Math.round(l.reduce((a, x) => a + x.ms, 0) / l.length), audioMedioMs: Math.round(l.reduce((a, x) => a + x.audioMs, 0) / l.length), modello: l[0].model }]; })), tutte: letture.map((x) => (x.kind || 'q')[0] + x.ms + '/' + x.audioMs).join(' ') }, primoTestoMs: primo, ritardo: ritardi(campioni, durataWav(readFileSync(VOICE))), giusteDalVivo: giuste(fine), giusteSalvato: giuste(salvato?.testo), nelTempo, testoFinale: fine, salvato };
+    log('trascrizione', mode, JSON.stringify(r[mode]).slice(0, 400));
+  }
+  // Whisper on the sentence as a file (the precise transcription), for each model already on the tablet.
+  const ms = await js(`return await Capacitor.Plugins.Whisper.models();`).catch((e) => ({ errore: e.message }));
+  r.whisperModelli = ms.models?.map((x) => x.id + ':' + x.state) ?? ms;
+  const ready = (ms.models || []).filter((x) => x.state === 'ready').map((x) => x.id);
+  if (!ready.length) { r.whisper = 'nessun modello Whisper scaricato nella Note prova'; return; }
+  const wav = wav16k(readFileSync(VOICE)); r.whisper = {};
+  for (const model of ready) {
+    await js(`await Capacitor.Plugins.Whisper.upload({ name: 'prova.wav', data: ${JSON.stringify(wav.toString('base64'))}, append: false }); return 1;`, 300000);
+    r.whisper[model] = await js(`
+      const W = Capacitor.Plugins.Whisper; const id = 'w' + Date.now(); const segs = []; let first = 0; const t0 = performance.now();
+      const h = await W.addListener('segments', (e) => { if (e.id === id) { if (!first) first = performance.now(); segs.push(...e.segs); } });
+      let err; try { await W.transcribe({ id, name: 'prova.wav', model: ${JSON.stringify(model)}, lang: 'it', prompt: '' }); } catch (e) { err = String(e.message || e); }
+      h.remove();
+      return { primoPezzoMs: first ? Math.round(first - t0) : null, totaleMs: Math.round(performance.now() - t0), errore: err, testo: segs.map((s) => s.text).join(' ') };`, 1800000).catch((e) => ({ errore: e.message }));
+    r.whisper[model].giuste = giuste(r.whisper[model].testo);
+    log('trascrizione whisper', model, JSON.stringify(r.whisper[model]).slice(0, 300));
+  }
 });
 test('orario', 'Orario delle lezioni: apri, aggiungi una lezione', async (r) => {
   await reload(SKIP); await home(); await press('Impostazioni'); await sleep(600); await press(/^Funzioni/); await sleep(600);
@@ -982,8 +1104,14 @@ async function summaryAndQuiz(r, title, pre) {
   const t = Date.now(); await openFirst(title); r[pre + 'AperturaMs'] = Date.now() - t; r[pre + 'MemApertaMB'] = memInfo();
   const t1 = Date.now(); for (let i = 0; i < 10; i++) { await swipe(450, 1300, 250, 8); await sleep(150); } r[pre + 'Scorri10ms'] = Date.now() - t1;
   await shot(pre + '-nota');
-  await press('Altre azioni'); await sleep(700);
-  if (!(await press('Riassunto della nota', undefined, false))) throw new Error('Riassunto della nota non trovato (IA non scaricata?)');
+  // The menu can miss the first tap while the PDF is still drawing: up to 3 tries; on failure, the menu's own labels.
+  let ok = false;
+  for (let i = 0; i < 3 && !ok; i++) {
+    await press('Altre azioni'); await sleep(900 + i * 600);
+    ok = await press('Riassunto della nota', undefined, false);
+    if (!ok) { r[pre + 'Menu' + i] = await js(`return [...document.querySelectorAll('.note-menu button, .note-menu .note-menu-group')].map((b) => b.textContent.trim().slice(0, 30));`).catch((e) => 'errore ' + e.message); await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return 1;`).catch(() => null); await sleep(500); }
+  }
+  if (!ok) throw new Error('Riassunto della nota non trovato: voci del menu in ' + pre + 'Menu0..2');
   r[pre + 'Riassunto'] = { ...(await waitAssist(900000)), memMB: memInfo(), vivo: !!pid() }; save();
   await shot(pre + '-riassunto'); await press('Chiudi', undefined, false); await sleep(800);
   await press('Altre azioni'); await sleep(700);
@@ -1010,7 +1138,11 @@ test('lungo', 'PDF denso di 500 pagine e note lunghe come 500 pagine: import, ap
   const { readFileSync } = await import('node:fs');
   if (!existsSync(PDF)) throw new Error(PDF + ' mancante accanto a prove.mjs');
   const b64 = readFileSync(PDF).toString('base64'); r.pdfKB = Math.round(b64.length * 0.75 / 1024);
-  await reload(SKIP); await home(); r.memPrimaMB = memInfo();
+  // Without the "details of the imported file" sheet (1.9.04), and the PDF of an earlier run in the trash: otherwise
+  // the app asks «already imported: open that note?» and nothing new is saved.
+  await reload({ ...SKIP, importAsk: '0' }); await home(); r.memPrimaMB = memInfo();
+  r.vecchiNelCestino = await js(`return await new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const tx = q.result.transaction('notes', 'readwrite'); const os = tx.objectStore('notes'); const g = os.getAll(); let k = 0; g.onsuccess = () => { for (const n of g.result) if (!n.deletedAt && (/manuale|Appunti lunghi/i.test(n.title || '') || /manuale/i.test(n.src?.name || ''))) { n.deletedAt = Date.now(); os.put(n); k++; } }; tx.oncomplete = () => { q.result.close(); res(k); }; }; });`);
+  await reload({ ...SKIP, importAsk: '0' }); await home();
   // 1) The PDF, picked as if from the files.
   const t = Date.now();
   r.inviato = await feedFile('input[type=file][accept*=pdf]', `async () => { const s = atob(${JSON.stringify(b64)}); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new File([b], ${q(PDF)}, { type: 'application/pdf' }); }`);
@@ -1114,11 +1246,14 @@ test('portapenne', 'Portapenne: trascinato di lato preso dalle penne, verso l’
   await js(FRAMES_ON);
   const sx = c0.x + c0.w / 2, sy = c0.y + c0.h / 2;
   await touch('touchStart', [{ x: sx, y: sy, id: 1 }]);
-  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: sx - i * 12, y: sy - i * 4, id: 1 }]); await sleep(16); }
-  await touch('touchEnd', [{ x: sx - 300, y: sy - 100, id: 1 }]); await sleep(500);
+  // Sideways, towards the free side (already on the left edge from an earlier run: to the right). The pen case can
+  // stand up or lie down on the way, so what counts is that it stays under the finger.
+  const dir = c0.x + c0.w / 2 < 300 ? 1 : -1, ex = sx + dir * 300, ey = sy - 100;
+  for (let i = 1; i <= 25; i++) { await touch('touchMove', [{ x: sx + dir * i * 12, y: sy - i * 4, id: 1 }]); await sleep(16); }
+  await touch('touchEnd', [{ x: ex, y: ey, id: 1 }]); await sleep(500);
   r.fotogrammi = await js(FRAMES_OFF);
-  const c1 = await rectOf('.pencase'); r.diLato = c1;
-  if (Math.abs(c1.x - c0.x + 300) > 40) throw new Error('non segue il dito di lato');
+  const c1 = await rectOf('.pencase'); r.diLato = { ...c1, dito: { x: ex, y: ey } };
+  if (ex < c1.x - 40 || ex > c1.x + c1.w + 40 || ey < c1.y - 40 || ey > c1.y + c1.h + 40) throw new Error('non segue il dito di lato');
   // Up onto the bar, holding the grip.
   const g = await rectOf('.pencase .grip');
   await touch('touchStart', [{ x: g.x + g.w / 2, y: g.y + g.h / 2, id: 1 }]);
@@ -1202,10 +1337,10 @@ test('gomma', 'Gomma: la riga cancellata sparisce dai dati, Annulla e Ripeti la 
   if (r.prima !== 3 || r.dopoGomma !== 2 || r.dopoAnnulla !== 3 || r.dopoRipeti !== 2) throw new Error('gomma o annulla non corretti');
 });
 // 1.9.04: the tool bar with the names under the icons (zoom − % +, free scrolling) on the real screen, both ways round.
-test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro» sempre visibile; pannello dello zoom con − + e scorrimento libero; in verticale e in orizzontale', async (r) => {
+test('barra', 'Barra strumenti vera a tutta larghezza sotto le note aperte: strumenti a sinistra, zoom, «Altro» e ricerca a destra; percentuale dello zoom, «Altro» sempre visibile; pannello dello zoom con − + e scorrimento libero; in verticale e in orizzontale', async (r) => {
   const rot = (v) => { if (!NO_ADB) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0'); adb('shell', 'settings', 'put', 'system', 'user_rotation', String(v)); } };
   const before = NO_ADB ? null : { auto: adb('shell', 'settings', 'get', 'system', 'accelerometer_rotation'), rot: adb('shell', 'settings', 'get', 'system', 'user_rotation') };
-  await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, bar1904: null });
+  await reload({ ...SKIP, toolbarItems: null, toolbarLabels: null, toolbarMerge: null, bar1904: null, bar1904c: null, 'bar1904c-row': null });
   await js(seedJS({ ink: 1, pages: 2, spp: 20, pts: 30, title: 'Prova barra ' })); await reload(SKIP);
   r.versione = {};
   try {
@@ -1220,6 +1355,9 @@ test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro
           altroInVista: !!ar && ar.left >= 0 && ar.right <= innerWidth && ar.width > 20,
           fuoriSchermo: bs.filter((b) => !b.closest('.tb-scroll') && (R(b).right > innerWidth + 1 || R(b).left < -1)).map((b) => b.getAttribute('aria-label')),
           nomiTagliati: [...bar.querySelectorAll('.tb-l')].filter((l) => l.scrollWidth > l.clientWidth + 1).map((l) => l.textContent),
+          aTuttaLarghezza: R(bar).width >= innerWidth - 170, sottoLeNote: !document.documentElement.classList.contains('bar-merge') && R(bar).top >= R(document.querySelector('.editor > .bar')).bottom - 1,
+          zoomADestra: R(bar.querySelector('.tb.zoom')).left > innerWidth / 2, annullaASinistra: R(bar.querySelector('[aria-label="Annulla"]')).left < innerWidth / 3,
+          ricerca: [...bar.querySelectorAll('.tb-search, .tb-search-ic')].some((e) => getComputedStyle(e).display !== 'none' && R(e).right <= innerWidth + 1),
           altezza: Math.round(R(bar).height), piccoli: bs.filter((b) => R(b).width < 30 || R(b).height < 30).map((b) => b.getAttribute('aria-label')) };`);
       r.versione[nome] = m;
       await shot('barra-' + nome);
@@ -1237,7 +1375,7 @@ test('barra', 'Barra strumenti ordinata: gruppi, percentuale dello zoom, «Altro
       await js(`document.querySelector('.sheet-backdrop')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return 1;`); await sleep(400);
     }
   } finally { if (before && !before.auto.startsWith('ERR')) { adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', before.auto); if (!before.rot.startsWith('ERR') && before.rot !== 'null') adb('shell', 'settings', 'put', 'system', 'user_rotation', before.rot); } }
-  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
+  const bad = Object.entries(r.versione).filter(([, m]) => !m || !m.zoom || !m.aTuttaLarghezza || !m.sottoLeNote || !m.zoomADestra || !m.annullaASinistra || !m.ricerca || !m.altroInVista || m.fuoriSchermo.length || !m.liberoAcceso || !m.liberoSpento || m.zoomPiu[0] === m.zoomPiu[1] || !m.pannello);
   if (bad.length) throw new Error('barra: ' + bad.map(([k]) => k).join(', '));
 });
 

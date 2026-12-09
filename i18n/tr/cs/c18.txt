@@ -1,4 +1,0 @@
-0	Něco se nepovedlo
-1	Tvoje poznámky jsou v bezpečí. Zkus se vrátit nebo aplikaci restartovat.
-2	Zpět
-3	Restartovat

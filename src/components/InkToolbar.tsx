@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
@@ -23,7 +23,7 @@ import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
 import { KindIcon, PenArt, SizeDot } from './icons';
 import { More, Opt, Seg } from './ui';
 import { toggleMeasure, useRuler } from '../ruler';
-import { TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
+import { BAR_SPLIT, TOOL_GROUPS, barZone, toolInfo, useBar } from '../toolbar';
 import { maybeTour } from './Tutorial';
 import { ProtractorIcon, TOOL_ICONS } from './ToolbarSettings';
 import { getMag, setMag, useMag } from '../magnifier';
@@ -116,7 +116,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // "Dati" on a cartesian plane opens its table here.
   const [planeId, setPlaneId] = useState<string | null>(null);
   useEffect(() => { const f = (e: Event) => { setPlaneId((e as CustomEvent).detail); setOpen('planeData'); }; addEventListener('plane-edit', f); return () => removeEventListener('plane-edit', f); }, []);
-  const { items: bar, pos, labels } = useBar();
+  const { items: bar, pos, labels, merge } = useBar();
   // Free scrolling (the page can go past its edges): a switch in the bar, the same as in Settings → Gesti.
   const [free, setFree] = useState(() => getGestures().freeScroll);
   useEffect(() => { const f = () => setFree(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
@@ -230,8 +230,19 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     const el = document.documentElement;
     el.classList.remove('bar-top', 'bar-bottom', 'bar-left', 'bar-right');
     el.classList.toggle('topbar-on', !hidden);
+    // One row on wide screens (CSS decides the width): the tools sit in the middle of the title row, like GoodNotes.
+    el.classList.toggle('bar-merge', !hidden && pos === 'top' && merge);
     if (!hidden) el.classList.add(`bar-${pos}`);
-    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right');
+    return () => el.classList.remove('topbar-on', 'reading', 'bar-top', 'bar-bottom', 'bar-left', 'bar-right', 'bar-merge');
+  }, [hidden, pos, merge]);
+  // The bar's width, so the tabs of the title row stop before it.
+  const barEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const b = barEl.current;
+    if (!b || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--tbw', b.getBoundingClientRect().width + 'px'));
+    ro.observe(b);
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tbw'); };
   }, [hidden, pos]);
 
   return (
@@ -241,33 +252,39 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       {hidden ? (
         <button className={`bar-show at-${pos}`} onClick={() => hide(false)} aria-label={$t("Mostra barra strumenti")} title={$t("Mostra barra strumenti")}><ChevronDown size={18} /></button>
       ) : (
-        <div className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
+        <div ref={barEl} className={`ink-topbar at-${pos}${labels ? ' labels' : ''}`} onPointerDown={(e) => { e.stopPropagation(); holdName(e); }}
           onPointerUp={holdEnd} onPointerCancel={holdEnd} onPointerLeave={holdEnd} onClickCapture={(e) => { if (held.current) { held.current = false; e.preventDefault(); e.stopPropagation(); } }}>
-          {/* The tools scroll on a narrow screen; "Altro" and "Nascondi" stay in view at the end. */}
-          <div className="tb-scroll">
+          {/* A real bar, as before: the tools on the left (they scroll on a narrow screen), the zoom, "Altro" and the
+              tool search always in view on the right. Each side keeps the order chosen in Settings. */}
           {(() => {
-            // Like GoodNotes and Notability: undo / redo at the start, the tools in the middle, the zoom at the end,
-            // with room around them (no separators). Each zone keeps the order chosen in Settings.
             const shown = items.filter((it) => it.show && bar.includes(it.id)).sort((x, y) => bar.indexOf(x.id) - bar.indexOf(y.id));
-            const btn = (it: BarItem) => (pos === 'top' || pos === 'bottom') && it.id === 'search' ? (
-              <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
-            ) : (
-              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
+            const flat = pos === 'top' || pos === 'bottom';
+            const btn = (it: BarItem) => (
+              <button key={it.id} className={`tb${it.on ? ' on' : ''}${it.id === 'zoom' ? ' zoom' : ''}${flat && it.id === 'search' ? ' tb-search-ic' : ''}`} disabled={it.disabled} onClick={it.run} title={it.label} aria-label={it.label}>
                 {labels ? <><span className="tb-ic">{it.icon}</span><span className="tb-l">{it.id === 'zoom' ? $t("Zoom") : barName(it.id, st.fingerDraws, it.label)}</span></> : it.icon}
               </button>
             );
-            const zone = (z: 'start' | 'mid' | 'end') => shown.filter((it) => barZone(it.id) === z);
+            // The tools after the mark in Settings sit on the right; without the mark, the usual places.
+            const cut = bar.indexOf(BAR_SPLIT);
+            const right = (it: BarItem) => cut >= 0 ? bar.indexOf(it.id) > cut : barZone(it.id) === 'end';
+            const left = shown.filter((it) => !right(it)), end = shown.filter(right);
+            const search = flat && end.find((it) => it.id === 'search');
+            const more = <button key="more" className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>;
             return <>
-              <span className="tb-zone start">{zone('start').map(btn)}</span>
+              <div className="tb-scroll">
+                {left.map((it, i) => barZone(it.id) === 'start' && left[i + 1] && barZone(left[i + 1].id) !== 'start' ? <Fragment key={it.id}>{btn(it)}<span className="tb-gap fix" /></Fragment> : btn(it))}
+              </div>
               <span className="tb-gap" />
-              <span className="tb-zone mid">{zone('mid').map(btn)}</span>
-              <span className="tb-gap" />
-              <span className="tb-zone end">{zone('end').map(btn)}</span>
+              <span className="tb-zone end">
+                {end.filter((it) => it !== search).map(btn)}
+                {more}
+                {search && <>
+                  <BarSearch key="search" items={items} up={pos === 'bottom'} onRun={(run) => { setOpen('none'); run(); }} onKind={(k) => { setOpen('none'); const t = toolOfKind(k); if (t) selectTool(t.id); else pickExtra(k); }} />
+                  {btn(search)}
+                </>}
+              </span>
             </>;
           })()}
-          </div>
-          <button className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>
-          <button className="tb" onClick={() => hide(true)} title={$t("Nascondi barra")} aria-label={$t("Nascondi barra")}>{labels ? <><span className="tb-ic"><ChevronUp size={19} /></span><span className="tb-l">{$t("Nascondi")}</span></> : <ChevronUp size={19} />}</button>
         </div>
       )}
 
@@ -301,6 +318,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <div className="tool-grid">
                 {/* In view: few tools in the bar, and here the way to choose them. */}
                 <button className="chip tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Modifica la barra: scegli quali strumenti tenere")}</button>
+                {/* 1.9.04: «Nascondi la barra» was one more icon always in view; here it is one tap away (three fingers still work). */}
+                <button className="chip tile-cust" onClick={() => { setOpen('none'); hide(true); }}><ChevronUp size={16} /> {$t("Nascondi la barra (per riaverla tocca la freccia in alto)")}</button>
                 {TOOL_GROUPS.map((g) => {
                   const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
                   return its.length ? (
@@ -797,7 +816,7 @@ function LineTypePicker({ value, onChange }: { value: LineType | undefined; onCh
 /** Shapes tool: which shape to drag out, and whether it is filled or dashed. */
 function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) => void }) {
   const cur: ShapeId = tool.shape ?? 'rect';
-  const closed = !['line', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
+  const closed = !['line', 'curve', 'arrow', 'darrow', 'cube', 'cylinder', 'cone', 'pyramid', 'axes', 'parabola', 'wave', 'fn'].includes(cur);
   return (
     <div className="shape-picker">
       <p className="muted small">{$t("Scegli la forma e trascinala sulla pagina. Vicino al quadrato o al cerchio diventa perfetta; le linee si allineano ogni 15°.")}</p>
@@ -1235,6 +1254,11 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
   };
   return (
     <>
+      {/* 1.9.04: the two things added most often, first. */}
+      <div className="row ins-quick">
+        <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
+        <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
+      </div>
       {block.format !== 'infinite' && <>
         <p className="panel-label">{$t("Pagina")}</p>
         <div className="row ins-page-row" style={{ gap: 8, flexWrap: 'wrap' }}>

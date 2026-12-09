@@ -1,7 +1,0 @@
-0	Dikte:
-2	y
-3	 kB
-4	 MB
-6	Let op:
-8	min
-11	Onderwerp:

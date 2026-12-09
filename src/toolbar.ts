@@ -62,7 +62,9 @@ export const toolInfo = (id: string) => TOOLS.find((t) => t.id === id);
 // Few icons, in small groups: the bar must look calm.
 // 1.9.04, after a look at GoodNotes and Notability: undo and redo on the left, a few tools in the middle, the zoom on
 // the right; the pen / finger switch is chosen once (first opening, Settings) and waits in "Altro".
-export const DEFAULT_BAR = ['undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel', 'zoom'];
+/** In the list of the bar, the tools after this mark sit on the right end of the bar (it can be moved like a tool). */
+export const BAR_SPLIT = '|';
+export const DEFAULT_BAR = ['undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel', BAR_SPLIT, 'zoom', 'search'];
 /** The default of 1.9.02 and 1.9.03. */
 const BAR_1902 = ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel'];
 /** The bars that were the default before 1.9.02: a saved bar equal to one of these was never customised. */
@@ -71,11 +73,13 @@ const OLD_DEFAULTS = [
   ['finger', 'undo', 'redo', 'eraser', 'lasso', 'shapes', 'pick', 'zoom', 'pages', 'insert', 'record', 'calc', 'link', 'textsel', 'search'],
 ];
 
-interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean }
+interface BarPrefs { items: string[]; pos: BarPos; /** The name under each icon. */ labels: boolean; /** On wide screens, the tools in the same row as the note's title (one row instead of two). */ merge: boolean }
 function load(): BarPrefs {
   let items = DEFAULT_BAR, pos: BarPos = 'top';
   // Names under the icons: off unless chosen in Settings (with them the bar looked crowded).
   let labels = false;
+  let merge = false;
+  try { const m = localStorage.getItem('toolbarMerge'); if (m) merge = m === '1'; } catch { /* ignore */ }
   try {
     // Test builds of 1.9.04 turned the names on by themselves: back off once, then the choice in Settings counts.
     if (!localStorage.getItem('barCalm')) { localStorage.removeItem('toolbarLabels'); localStorage.setItem('barCalm', '1'); }
@@ -129,10 +133,21 @@ function load(): BarPrefs {
         localStorage.setItem('bar1904b', '1');
         localStorage.setItem('toolbarItems', JSON.stringify(items));
       }
+      // 1.9.04, Ia: a real bar again, the tools on the left and the zoom and the tool search on the right.
+      if (!localStorage.getItem('bar1904c')) {
+        const prev = ['undo', 'redo', 'eraser', 'lasso', 'shapes', 'insert', 'record', 'textsel', 'zoom'];
+        if (prev.length === items.length && prev.every((x, i) => x === items[i])) items = DEFAULT_BAR;
+        // A customised bar keeps its look: the tools that were on the right go after the mark.
+        else if (!items.includes(BAR_SPLIT)) items = [...items.filter((x) => barZone(x) !== 'end'), BAR_SPLIT, ...items.filter((x) => barZone(x) === 'end')];
+        localStorage.setItem('bar1904c', '1');
+        localStorage.setItem('toolbarItems', JSON.stringify(items));
+      }
     }
+    // The one-row layout of the test builds is off again: the bar is its own row under the open notes.
+    if (!localStorage.getItem('bar1904c-row')) { localStorage.removeItem('toolbarMerge'); merge = false; localStorage.setItem('bar1904c-row', '1'); }
     pos = (localStorage.getItem('toolbarPos') as BarPos) || 'top';
   } catch { /* ignore */ }
-  return { items, pos, labels };
+  return { items, pos, labels, merge };
 }
 let prefs = load();
 const subs = new Set<() => void>();
@@ -143,6 +158,7 @@ export function setBar(p: Partial<BarPrefs>) {
     localStorage.setItem('toolbarItems', JSON.stringify(prefs.items));
     localStorage.setItem('toolbarPos', prefs.pos);
     localStorage.setItem('toolbarLabels', prefs.labels ? '1' : '0');
+    localStorage.setItem('toolbarMerge', prefs.merge ? '1' : '0');
   } catch { /* ignore */ }
   subs.forEach((f) => f());
 }
@@ -153,4 +169,4 @@ export function useBar() {
 }
 
 /** Where a tool sits in the bar: 'start' (undo, redo, pen / finger), 'end' (zoom, tool search) or the middle. */
-export const barZone = (id: string): 'start' | 'mid' | 'end' => (id === 'finger' || id === 'undo' || id === 'redo' ? 'start' : id === 'zoom' || id === 'freescroll' || id === 'search' ? 'end' : 'mid');
+export function barZone(id: string): 'start' | 'mid' | 'end' { return id === 'finger' || id === 'undo' || id === 'redo' ? 'start' : id === 'zoom' || id === 'freescroll' || id === 'search' ? 'end' : 'mid'; }

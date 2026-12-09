@@ -1,4 +1,0 @@
-0	1 podmapa
-1	one:{0} podmapa|two:{0} podmapi|few:{0} podmape|other:{0} podmap
-2	 in 
-3	Vsebina ({0}) se premakne {1}: noben zapisek ni izbrisan.

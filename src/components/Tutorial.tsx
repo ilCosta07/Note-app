@@ -27,7 +27,7 @@ const LIST_TOUR: Step[] = [
 const NOTE_TOUR: Step[] = [
   { sel: '.pencase', title: $t("Scrivi"), text: $t("Scegli una penna e scrivi. Toccala di nuovo per colore e spessore; trascina il portapenne dove ti è comodo.") },
   { sel: '.pencase', title: $t("Penna o dito"), text: $t("Come scrivi su questo dispositivo? Lo cambi quando vuoi da Altro (⋯) → Penna/dito."), finger: true },
-  { sel: '.ink-topbar', title: $t("La barra"), text: $t("A sinistra annulla e ripeti, in mezzo gomma, lazo, forme, inserisci e registra, a destra lo zoom. Tieni il dito su un’icona per vederne il nome.") },
+  { sel: '.ink-topbar', title: $t("La barra"), text: $t("A sinistra annulla, ripeti e gli strumenti, a destra lo zoom, Altro (⋯) e la ricerca. Tieni il dito su un’icona per vederne il nome; in Impostazioni scegli cosa mettere e dove.") },
   { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Tutto il resto"), text: $t("In Altro (⋯) ci sono gli altri strumenti, divisi per gruppi, e «Modifica la barra» per scegliere cosa tenere in vista. Il menu ⋮ in alto ha Condividi, Cerca e le azioni sulla nota; la guida spiega ogni funzione.") },
 ];
 
