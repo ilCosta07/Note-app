@@ -43,6 +43,7 @@ import { $t, $tx, locale } from '../i18n';
 import { Capacitor } from '@capacitor/core';
 import { engine as sttEngine } from '../transcribe';
 import TranscribeSettings from './TranscribeSettings';
+import { MyHandCard } from './MyHand';
 import FontMaker from './FontMaker';
 import { useFont } from '../handfont';
 import { getAutoAlign, setAutoAlign } from '../handtidy';
@@ -112,6 +113,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
+  { label: $t("Impara la mia scrittura"), keys: 'scrittura calcoli campioni riconoscimento grafia cifre segni impara', section: 'funzioni', card: 'spot' },
   { label: $t("Risultato dei calcoli scritto da solo"), keys: 'calcoli vivi risultato uguale automatico scritto a mano frazioni potenze', section: 'funzioni', card: 'spot' },
   { label: $t("Risultati in frazione o in numero"), keys: 'frazione decimali numero circa risultato esatto', section: 'funzioni', card: 'spot' },
   { label: $t("Proponi le tabelle"), keys: 'tabella righe colonne valori', section: 'funzioni', card: 'spot' },
@@ -310,6 +312,7 @@ function CalcCard() {
     <Card id="spot" title={$t("Calcoli e tabelle")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo: per questo servono la lettura della scrittura o Gemma.")}>
       <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
       <Toggle title={$t("Risultato dei calcoli scritto da solo")} hint={$t("Un calcolo con soli numeri seguito da “=” (12 × 4 =, 3 · 3 =, 2³ =, una frazione come 3 sopra 6): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
+      <MyHandCard />
       <p className="small">{$t("Risultati che non sono numeri esatti (come 1/3)")}</p>
       <Seg full value={form} options={[{ id: 'auto', label: $t("Automatico") }, { id: 'fraction', label: $t("In frazione") }, { id: 'number', label: $t("In numero") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />
       <Toggle title={$t("Proponi le tabelle")} hint={$t("Quando scrivi dei valori in righe e colonne (per esempio una tabella x | y) l’app li evidenzia e propone di trasformarli in una tabella vera.")} get={getTableSpot} set={setTableSpot} />

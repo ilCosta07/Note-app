@@ -49,8 +49,24 @@ const CASI = [
 const norm = (s) => (s ?? '').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[·⋅]/g, '*');
 const args = process.argv.slice(2);
 const VECCHIE = args.includes('--vecchie');
+// --mia: «Impara la mia scrittura» accesa, con 5 campioni di ogni segno scritti dalla stessa mano (altri semi).
+// Ogni mano è una persona: pende sempre allo stesso modo (anche con --scrittore, senza i campioni).
+// --perfetto: il lettore legge sempre giusto ogni segno (restano solo gli errori di disposizione: righe, frazioni, esponenti).
+const PERFETTO = args.includes('--perfetto');
+// Disordine tarato sulla scrittura vera di Ia a lezione (8 dicembre, foto della nota): stampatello pulito, riga che
+// scende, esponenti netti. Le prove sono «un po' peggio» di quella: 1 / 1,15 / 1,3. Con --duro i livelli di prima (1 / 1,6 / 2).
+const DURO = args.includes('--duro');
+const MIA = args.includes('--mia'), SCRITTORE = !args.includes('--casuale');
+const SLANT = { 1: 0.2, 2: 0.05, 3: 0.3 };
+const HANDS = { 1: { tremor: 1 }, 2: { fast: 1 }, 3: { crooked: 1, tremor: 0.4 } };
 const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
 
+const CAMPIONI = {};
+if (MIA) {
+  const flat = (st) => { const o = []; for (let i = 0; i < st.pts.length; i += 3) o.push(st.pts[i], st.pts[i + 1]); return o; };
+  const SEGNI = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '-', '×', ':', '/', '=', '(', ')', '[', ']', '{', '}', 'x', 'y', 'd', 'f', 'e', ',', '√', '∫'];
+  for (const h of [1, 2, 3]) CAMPIONI[h] = JSON.stringify(SEGNI.flatMap((ch) => Array.from({ length: 5 }, (_, k) => ({ ch, s: write(ch === '/' ? '-' : ch, { x: 0, y: 0, xh: 9, mess: 1.6, seed: 50000 + h * 977 + k * 31 + ch.charCodeAt(0), ...HANDS[h], slant: SLANT[h] }).map(flat) }))));
+}
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -61,6 +77,7 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const pick = (opts) => { let x = r(); for (const [v, w] of opts) { if ((x -= w) < 0) return v; } return opts[0][0]; };
     window.__mockSeed = (s) => { seed = s; };
+    window.__vero = !location.search.includes('vecchie');
     window.__hwMock = (n, strokes) => {
       if (!strokes) return '';
       const gs = new Map();
@@ -80,7 +97,24 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
       // A space where the gap between two signs is wide (the reader writes words apart).
       const hs = chars.map((c) => c.y1 - c.y0).sort((a, b) => a - b), mh = hs[hs.length >> 1] || 1;
       chars.forEach((c, i) => { c.sp = i > 0 && c.x - chars[i - 1].x1 > mh * 0.55 && /[a-z]/i.test(c.ch + chars[i - 1].ch); });
-      const read = () => chars.map((c) => (c.sp ? ' ' : '') + (() => {
+      // Come il lettore vero del tablet (letture dell'8 dicembre): «log» letto 109, parentesi lette 1 o l, «=» letto ñ o o,
+      // f letta t, x letta r o y. Solo con la scrittura di prova nuova (window.__vero).
+      const vero = window.__vero;
+      const word = chars.map((c) => c.ch).join('');
+      const logAt = new Set(); for (let i = word.indexOf('log'); i >= 0; i = word.indexOf('log', i + 1)) logAt.add(i);
+      // Each sign is misread by its own draw (seed, place on the page, which reading): a change to how the strokes are put
+      // in pieces does not move the mistakes of the other signs (the scores of two versions can be compared).
+      const seed0 = seed;
+      const read = (k) => { let lg = -1, lgv = ''; return chars.map((c, i) => (c.sp ? ' ' : '') + (() => {
+        if (location.search.includes('perfetto')) return c.bar ? '-' : c.ch === '·' ? '·' : c.ch;
+        seed = (seed0 + Math.round(c.x * 7) * 7919 + Math.round(c.y0 * 3) * 104729 + k * 15485863) % 2147483647 || 1; r(); r();
+        if (vero && logAt.has(i)) { lg = i; lgv = pick([['log', 0.55], ['109', 0.25], ['1og', 0.1], ['lo9', 0.1]]); }
+        if (vero && lg >= 0 && i - lg < 3 && c.ch === 'log'[i - lg]) return lgv[i - lg];
+        if (vero && c.ch === '(') return pick([['(', 0.75], ['1', 0.1], ['l', 0.05], ['c', 0.05], ['s', 0.05]]);
+        if (vero && c.ch === ')') return pick([[')', 0.8], ['1', 0.1], ['l', 0.1]]);
+        if (vero && c.ch === '=') return pick([['=', 0.85], ['ñ', 0.05], ['-', 0.1]]);
+        if (vero && c.ch === 'f') return pick([['f', 0.85], ['t', 0.15]]);
+        if (vero && c.ch === 'x') return pick([['x', 0.78], ['X', 0.08], ['×', 0.04], ['r', 0.05], ['y', 0.05]]);
         if (c.bar) return '-';
         if (c.ch === '∫') return pick([['S', 0.4], ['f', 0.25], ['J', 0.15], ['∫', 0.2]]);
         if (c.ch === "'") return pick([["'", 0.5], ['1', 0.2], ['/', 0.1], [',', 0.1], ['l', 0.1]]);
@@ -93,11 +127,11 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
         if (c.ch === '}') return pick([['}', 0.6], [')', 0.2], ['3', 0.1], [']', 0.1]]);
         if (c.ch === '0') return pick([['0', 0.85], ['o', 0.15]]);
         return c.ch;
-      })()).join('');
-      const out = [read(), read(), read()]; (window.__reads ??= []).push(out[0]); return out.join('||');
+      })()).join(''); };
+      const out = [read(0), read(1), read(2)]; seed = seed0; (window.__reads ??= []).push(out[0]); return out.join('\u241e'); // (␞: a reading may hold a |)
     };
   });
-  await p.goto('http://localhost:5199/'); await p.waitForTimeout(3000);
+  await p.goto('http://localhost:5199/' + (VECCHIE ? '?vecchie' : PERFETTO ? '?perfetto' : '')); await p.waitForTimeout(3000);
   await p.evaluate(async () => {
     const tr = await import('/src/textrec.ts'), ec = await import('/src/exactcalc.ts'), mi = await import('/src/mathintent.ts'),
       ms = await import('/src/mathspot.ts'), qc = await import('/src/quickcalc.ts'), cas = await import('/src/cas/index.ts');
@@ -128,9 +162,10 @@ const solo = args.includes('--solo') ? args[args.indexOf('--solo') + 1] : null;
     let good = 0, n = 0; const bad = [];
     // Scrittura come sul tablet: piccola (x-height 6–10), disordinata (fino a 2), con una mano tremolante e una veloce.
     // Con --vecchie le misure di prima.
-    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : [1, 1.6, 2]) for (const hand of VECCHIE ? [1, 2] : [1, 2, 3]) {
+    for (const xh of VECCHIE ? [6, 8, 11] : [6, 8, 10]) for (const mess of VECCHIE ? [0.6, 1, 1.4] : DURO ? [1, 1.6, 2] : [1, 1.15, 1.3]) for (const hand of VECCHIE ? [1, 2] : [1, 2, 3]) {
       const seed = xh * 100 + Math.round(mess * 10) * 7 + hand * 13 + c.r[0].length;
-      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : hand === 1 ? { tremor: 1 } : hand === 2 ? { fast: 1 } : { crooked: 1, tremor: 0.4 }) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
+      const strokes = c.r.flatMap((line, li) => write(line, { x: 60, y: 200 + li * xh * 3.4, xh, mess, seed: seed + li, ...(VECCHIE ? {} : HANDS[hand]), ...(SCRITTORE ? { slant: SLANT[hand] } : {}) }).map((s) => ({ ...s, g: s.g + li * 1000 })));
+      if (MIA) await p.evaluate(([h, list]) => { localStorage.setItem('myhandOn', '1'); if (window.__hand !== h) { window.__hand = h; localStorage.setItem('myhand', list); } }, [hand, CAMPIONI[hand]]);
       const res = await p.evaluate(([s, sd]) => window.__solve(s, sd), [strokes, seed]);
       n++;
       const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));

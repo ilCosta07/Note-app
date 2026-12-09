@@ -1925,6 +1925,12 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ink-topbar.at-left .tb-gap, .ink-topbar.at-right .tb-gap { min-width: 0; min-height: 10px; }
 .ink-topbar { border-bottom-color: color-mix(in srgb, var(--border) 60%, transparent); }
 @media (max-width: 480px) { .tb-gap { min-width: 6px; } }
+/* «Impara la mia scrittura» */
+.myhand-body { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 8px; }
+.myhand-pad { position: relative; display: flex; flex-direction: column; gap: 10px; max-width: 320px; }
+.myhand-line { position: absolute; left: 10%; right: 10%; top: 0; height: 0; margin-top: calc(min(100%, 320px) * 0.7); border-top: 1px dashed #b0b0b0; pointer-events: none; }
+.myhand-ask { margin: 0; }
+.myhand-sign { font-size: 1.6em; padding: 0 6px; }
 /* 8 Dec: more room around the few icons left. */
 .tb-zone.mid { gap: 10px; }
 .ink-topbar:not(.labels) .tb { min-width: 42px; }
