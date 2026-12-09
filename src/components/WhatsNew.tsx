@@ -23,6 +23,8 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Search size={20} />, title: $t("Zoom più chiaro"), text: $t("Nel pannello dello zoom − e + stanno ai lati della percentuale; 100%, Larghezza e Pagina intera sono in una riga, poi i preferiti e le altre opzioni in ordine.") },
     { icon: <PenLine size={20} />, title: $t("Portapenne più calmo"), text: $t("Si sposta senza girarsi da solo: si mette in piedi solo se lo spingi contro il bordo, e portato in alto scorre sotto la barra.") },
     { icon: <Search size={20} />, title: $t("Cerca nella nota più comodo"), text: $t("Si trova anche scrivendo «cerca» in Cerca strumento; le frecce seguono l’ordine della pagina e il riquadro segna sempre la parola, anche se tra le righe ci sono disegni.") },
+    { icon: <Shapes size={20} />, title: $t("Forme senza ritardo"), text: $t("Spostando, ingrandendo o ruotando una forma, una selezione del lazo o un grafico, la figura segue subito la penna invece di comparire al posto nuovo solo alla fine.") },
+    { icon: <Rows2 size={20} />, title: $t("Scorrimento libero di nuovo completo"), text: $t("Con lo scorrimento libero acceso la pagina va di nuovo oltre i bordi anche di lato, non solo in alto e in basso.") },
     ...NEWS['1.9.04'](),
   ],
   // 1.9.04: the fixes from the tests on the tablet (second round).
