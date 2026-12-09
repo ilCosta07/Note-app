@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.04';
+export const FEATURES_VERSION = '1.9.05';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,6 +15,16 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.05: the fixes from using 1.9.04 every day.
+  '1.9.05': () => [
+    { icon: <Rows2 size={20} />, title: $t("Home e indietro nelle note"), text: $t("Accanto alla freccia di una nota c’è la casetta: torna alla schermata principale da qualsiasi cartella (si toglie in Impostazioni → Schermata iniziale). La freccia indietro, anche quella di Android, torna all’elenco o alla cartella da cui hai aperto la nota invece di spostarti tra le note.") },
+    { icon: <Sparkles size={20} />, title: $t("Riassunto in ordine"), text: $t("Le risposte dell’IA hanno titoli, punti e grassetto invece degli asterischi, anche quando le aggiungi alla nota. Toccando fuori il riassunto non si chiude più; richiesto di nuovo sulla stessa nota ricompare subito, e «Rifai» lo riscrive.") },
+    { icon: <HardDriveDownload size={20} />, title: $t("Importare con cartelle ed etichette"), text: $t("Dopo l’importazione scegli la cartella con un tocco (le ultime usate in vista, tutte le altre nell’albero, o una nuova) e le etichette già usate; con più file puoi tenere le stesse scelte per tutti.") },
+    { icon: <Search size={20} />, title: $t("Zoom più chiaro"), text: $t("Nel pannello dello zoom − e + stanno ai lati della percentuale; 100%, Larghezza e Pagina intera sono in una riga, poi i preferiti e le altre opzioni in ordine.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne più calmo"), text: $t("Si sposta senza girarsi da solo: si mette in piedi solo se lo spingi contro il bordo, e portato in alto scorre sotto la barra.") },
+    { icon: <Search size={20} />, title: $t("Cerca nella nota più comodo"), text: $t("Si trova anche scrivendo «cerca» in Cerca strumento; le frecce seguono l’ordine della pagina e il riquadro segna sempre la parola, anche se tra le righe ci sono disegni.") },
+    ...NEWS['1.9.04'](),
+  ],
   // 1.9.04: the fixes from the tests on the tablet (second round).
   '1.9.04': () => [
     { icon: <Search size={20} />, title: $t("Zoom di nuovo nella barra"), text: $t("La percentuale dello zoom è di nuovo nella barra strumenti: toccala per − e +, 100%, Adatta alla larghezza, Pagina intera, la spiegazione dei gesti e lo scorrimento libero (anche in Altro). Sul PC: Ctrl e rotella del mouse, Ctrl + e Ctrl −.") },

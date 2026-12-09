@@ -10,7 +10,8 @@ export interface ToolInfo { id: string; label: string; short: string; group: str
 export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
   { name: $t("Essenziali"), tools: [
     { id: 'finger', label: $t("Penna o dito"), short: $t("Penna/dito"), group: '' },
-    { id: 'search', label: $t("Cerca uno strumento"), short: $t("Cerca"), group: '' },
+    { id: 'search', label: $t("Cerca uno strumento"), short: $t("Strumenti"), group: '' },
+    { id: 'find', label: $t("Cerca nella nota"), short: $t("Cerca testo"), group: '' },
     { id: 'undo', label: $t("Annulla"), short: $t("Annulla"), group: '' },
     { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
     { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },

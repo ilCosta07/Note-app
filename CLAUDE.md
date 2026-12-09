@@ -13,6 +13,9 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - Per i sottocompiti di ricerca e test scegliere modelli più economici.
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
+## Stato al 9 dicembre 2026
+- **1.9.05** (release dal ramo `claude/project-thread-q9d8zf`, via `dev` → `main`): PR #41 (Home e indietro nelle note, riassunto IA formattato `aimd.ts`, importazione con cartelle ed etichette) e PR #42 (pannello zoom, portapenne calmo, strumento `find` «Cerca nella nota», riquadro `matchLines`). `FEATURES_VERSION='1.9.05'`. Note `docs/Correzioni-1.9.05-navigazione.md`, `docs/Correzioni-1.9.05-zoom-portapenne-cerca.md`.
+
 ## Stato all'8 dicembre 2026
 - **1.9.04** (release unica dal ramo `claude/project-thread-yif7se`, via `dev` → `main`): PR #28–#37 unite e provate sul tablet vero (build 09a360f). Note `docs/Note-1.9.04-novita.md`, prove `docs/Verifica-1.9.04.md`. Registrazioni: `KeepAliveService` (startForegroundService solo all'avvio di una registrazione), testo dal vivo in due passate (Base + Small, `__liveTimes`). Salvataggio dei tratti a 4 byte (`packStrokes` in `db.ts`). Prove sul tablet: `tests/device/prove.mjs` (anche `forme`, `trascrizione` con parole giuste e ritardo). Calcoli a mano verso il 97%: commit dopo la release sul ramo `claude/project-thread-8tjn1z`.
 
@@ -37,5 +40,5 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 
 ## Test
 - Build di prova: `npx vite build --mode test --outDir <cartella>` servita con `vite preview` (le prove usano mock: `__hwMock`, `__gemmaMock`, `__sttMock`, `__liveMock`, `__wordAsk`).
-- Negli script di prova impostare in localStorage `newsOn='0'` (le Novità non coprono mai la pagina, qualunque sia la versione), `newsSeen='1.9.04'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
+- Negli script di prova impostare in localStorage `newsOn='0'` (le Novità non coprono mai la pagina, qualunque sia la versione), `newsSeen='1.9.05'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
 - `npx tsc --noEmit -p .` prima di ogni commit.

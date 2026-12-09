@@ -62,6 +62,9 @@ export const resetTips = () => { try { localStorage.removeItem('tipsSeen'); } ca
 /** "Recenti" at the top of the home page. */
 export const getRecentsOn = () => { try { return localStorage.getItem('recentsOn') !== '0'; } catch { return true; } };
 /** Bottom bar on the phone (Note, Preferite, Cestino, Impostazioni): on by default, can be turned off. */
+/** 1.9.05: «Home» beside the back arrow of a note (straight to the main screen). On unless turned off. */
+export const getNoteHomeOn = () => { try { return localStorage.getItem('noteHome') !== '0'; } catch { return true; } };
+export const setNoteHomeOn = (on: boolean) => { try { localStorage.setItem('noteHome', on ? '1' : '0'); } catch { /* ignore */ } };
 export const getBottomNavOn = () => { try { return localStorage.getItem('bottomNav') !== '0'; } catch { return true; } };
 export const setBottomNavOn = (on: boolean) => { try { localStorage.setItem('bottomNav', on ? '1' : '0'); } catch { /* ignore */ } dispatchEvent(new Event('bottomnav')); };
 export const setRecentsOn = (on: boolean) => { try { localStorage.setItem('recentsOn', on ? '1' : '0'); } catch { /* ignore */ } };
