@@ -10,6 +10,7 @@ import { addMark, fmtTime, micLevel, onClock, pauseRecording, play, rec, recElap
 import { addFile, getFile } from '../files';
 import { ask, notify, confirmAsk, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
+import { aiHtml, aiNoteHtml, aiPlain } from '../aimd';
 import { useLiveText } from '../livestt';
 
 export function RecBar() {
@@ -312,7 +313,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
         <div className="rp-text rp-sum">
           <SummaryText text={live.summary} onTime={seekText} />
           {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><GraduationCap size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
-          <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: live.summary } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
+          <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: aiPlain(live.summary!), html: aiNoteHtml(live.summary!) } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
         </div>
       )}
       {segs && showText && (
@@ -332,9 +333,10 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
 
 /** The lesson summary with its times ("12:05", "1:02:30") as buttons that play the audio from there. */
 function SummaryText({ text, onTime }: { text: string; onTime: (ms: number) => void }) {
-  const parts = text.split(/(\b\d{1,2}:\d{2}(?::\d{2})?\b)/);
   const ms = (t: string) => t.split(':').map(Number).reduce((a, v) => a * 60 + v, 0) * 1000;
-  return <pre>{parts.map((p, i) => (i % 2 ? <button key={i} className="sum-time" onClick={() => onTime(ms(p))} title={$t("Ascolta da qui")}>{p}</button> : p))}</pre>;
+  // 1.9.05: shown formatted (titles, points, bold) instead of the AI's Markdown with asterisks and hashes.
+  const html = aiHtml(text).replace(/(^|[^\d:])(\d{1,2}:\d{2}(?::\d{2})?)(?![\d:])/g, (_, a, t) => `${a}<button class="sum-time" data-t="${t}" title="${$t("Ascolta da qui")}">${t}</button>`);
+  return <div className="ai-md" onClick={(e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) onTime(ms(b.dataset.t!)); }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 /** "**termine**: spiegazione" lines of the "Concetti e definizioni" part, as question and answer. */
 function definitions(md: string): { front: string; back: string }[] {

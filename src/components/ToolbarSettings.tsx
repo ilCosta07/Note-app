@@ -1,4 +1,4 @@
-import { Mic, PenTool as PenToolIcon } from 'lucide-react';
+import { Mic, PenTool as PenToolIcon, TextSearch } from 'lucide-react';
 import { KindIcon } from './icons';
 import { ArrowDown, ArrowUp, BookOpen, Highlighter, ChartSpline, Grid3x3, Hand, ImagePlus, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn, TextSelect, PictureInPicture2 , Calculator, Move } from 'lucide-react';
 import { BAR_SPLIT, DEFAULT_BAR, TOOL_GROUPS, setBar, useBar, type BarPos } from '../toolbar';
@@ -11,7 +11,7 @@ export function ProtractorIcon({ size = 19 }: { size?: number }) {
 
 /** The icon of each tool, the same in the bar, in "Altro" and in Settings. */
 export const TOOL_ICONS: Record<string, React.ReactNode> = {
-  finger: <Hand size={19} />, search: <Search size={19} />, link: <Link2 size={19} />, plane: <ChartSpline size={19} />, signature: <Signature size={19} />, textsel: <TextSelect size={19} />, float: <PictureInPicture2 size={19} />,
+  finger: <Hand size={19} />, search: <Search size={19} />, find: <TextSearch size={19} />, link: <Link2 size={19} />, plane: <ChartSpline size={19} />, signature: <Signature size={19} />, textsel: <TextSelect size={19} />, float: <PictureInPicture2 size={19} />,
   undo: <Undo2 size={19} />, redo: <Redo2 size={19} />, zoom: <ScanSearch size={19} />, freescroll: <Move size={19} />,
   pages: <PanelLeft size={19} />, grid: <LayoutGrid size={19} />, paper: <Grid3x3 size={19} />, layers: <Layers size={19} />, extend: <Maximize2 size={19} />,
   insert: <ImagePlus size={19} />,

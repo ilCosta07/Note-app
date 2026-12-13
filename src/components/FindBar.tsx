@@ -70,6 +70,48 @@ export function wordBox(line: Stroke[], text: string, a: number, b: number): Box
   return pick(all, lb.x0 + ((lb.x1 - lb.x0) * a) / n, lb.x0 + ((lb.x1 - lb.x0) * b) / n);
 }
 
+/**
+ * Which line of writing each line of text belongs to (in order). Same count: one to one. Fewer texts (lines read
+ * as nothing are not kept): the lines are skipped where the lengths fit best, comparing how long each text is with
+ * how wide its line is. More texts than lines: null (the writing changed since it was read).
+ */
+export function matchLines(texts: string[], lines: Stroke[][]): number[] | null {
+  const n = texts.length, m = lines.length;
+  if (!n || n > m) return null;
+  if (n === m) return texts.map((_, i) => i);
+  const width = lines.map((l) => { const b = boxOfStrokes(l); return Math.max(1, b.x1 - b.x0); });
+  const chars = texts.map((t) => Math.max(1, t.trim().length));
+  const words = texts.map((t) => t.trim().split(/\s+/).length);
+  // Pieces of writing apart from each other along the line (as in wordBox): a line of three words has at least three.
+  const pieces = lines.map((l) => {
+    const bs = l.map(strokeBox).sort((p, q) => p[0] - q[0]);
+    let n = 0, x1 = -Infinity;
+    for (const b of bs) { if (b[0] > x1) n++; x1 = Math.max(x1, b[2]); }
+    return n;
+  });
+  // best[i][j]: texts 0..i-1 placed on lines 0..j-1.
+  const INF = 1e9;
+  const best = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(INF));
+  const from = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  const align = (cw: number) => {
+    // A line with fewer pieces than the text has words is hardly its line (a drawing is often one long stroke).
+    const cost = (i: number, j: number) => Math.abs(Math.log((chars[i] * cw) / width[j])) + (pieces[j] < words[i] ? 2 : 0) + (pieces[j] > chars[i] * 2 ? 1 : 0);
+    for (const r of best) r.fill(INF);
+    for (let j = 0; j <= m; j++) best[0][j] = 0;
+    for (let i = 1; i <= n; i++) for (let j = i; j <= m; j++) {
+      const take = best[i - 1][j - 1] + cost(i - 1, j - 1), skip = best[i][j - 1];
+      if (take <= skip) { best[i][j] = take; from[i][j] = 1; } else { best[i][j] = skip; from[i][j] = 0; }
+    }
+    const out = new Array<number>(n);
+    for (let i = n, j = m; i > 0; j--) if (from[i][j]) { out[i - 1] = j - 1; i--; }
+    return out;
+  };
+  // Width of one letter: first from all the lines, then again from the lines chosen (the extra ones made it larger).
+  let out = align(width.reduce((a, b) => a + b, 0) / chars.reduce((a, b) => a + b, 0));
+  out = align(out.reduce((a, j) => a + width[j], 0) / chars.reduce((a, b) => a + b, 0));
+  return out;
+}
+
 async function findAll(note: Note, q: string): Promise<Hit[]> {
   const needle = fold(q.trim());
   if (!needle) return [];
@@ -109,15 +151,18 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
         }
         // Handwriting: the recognised lines are in the same order as the lines of writing on the page.
         if (p.hw && fold(p.hw).includes(needle)) {
-          const texts = p.hw.split('\n');
+          // Lines read as nothing (a drawing, a squiggle) are left out of page.hw: each line of text is matched to its
+          // line of writing by length (before 1.9.05 a different count boxed the whole page).
+          const texts = p.hw.split('\n').filter((t) => t.trim());
           const lines = groupLines(p.strokes).filter((l) => l.length);
-          if (texts.length === lines.length) {
+          const at = matchLines(texts, lines);
+          if (at) {
             texts.forEach((t, i) => {
               const ft = fold(t);
-              let at = ft.indexOf(needle);
-              while (at >= 0) {
-                hits.push({ kind: 'ink', block: b.id, page: pi, unitsW, what: 'hw', box: wordBox(lines[i], ft, at, at + needle.length) });
-                at = ft.indexOf(needle, at + needle.length);
+              let k = ft.indexOf(needle);
+              while (k >= 0) {
+                hits.push({ kind: 'ink', block: b.id, page: pi, unitsW, what: 'hw', box: wordBox(lines[at[i]], ft, k, k + needle.length) });
+                k = ft.indexOf(needle, k + needle.length);
               }
             });
           } else if (p.strokes.length) {
@@ -136,6 +181,24 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
       let at = ft.indexOf(needle);
       while (at >= 0) { hits.push({ kind: 'text', el: n.parentElement!, node: n, start: at, end: at + needle.length }); at = ft.indexOf(needle, at + needle.length); }
     }
+  }
+  // In reading order, top to bottom as they are on screen (before 1.9.05 the arrows went through the title, then
+  // all the handwriting, then the typed text, jumping up and down the note).
+  const where = (h: Hit, idx: number): [number, number] => {
+    try {
+      if (h.kind === 'field') { const r = h.el.getBoundingClientRect(); return [r.top + (h.start / Math.max(1, h.el.value.length)) * 0.01, r.left]; }
+      if (h.kind === 'text') { const r = document.createRange(); r.setStart(h.node, h.start); r.setEnd(h.node, h.end); const b = r.getBoundingClientRect(); return [b.top, b.left]; }
+      const wrap = document.querySelectorAll<HTMLElement>(`[data-note="${note.id}"] .ink-pages[data-block="${h.block}"] .page-wrap`)[h.page];
+      const sheet = wrap?.querySelector<HTMLElement>('.ink-sheet');
+      if (sheet) { const r = sheet.getBoundingClientRect(), k = r.width / h.unitsW; return [r.top + h.box.y0 * k, r.left + h.box.x0 * k]; }
+    } catch { /* keep the order found */ }
+    return [Number.NaN, idx];
+  };
+  const keyed = hits.map((h, idx) => ({ h, idx, w: where(h, idx) }));
+  if (keyed.every((x) => !Number.isNaN(x.w[0]))) {
+    // Same line (a few pixels apart): left to right.
+    keyed.sort((a, b) => (Math.abs(a.w[0] - b.w[0]) > 6 ? a.w[0] - b.w[0] : a.w[1] - b.w[1]) || a.idx - b.idx);
+    return keyed.map((x) => x.h);
   }
   return hits;
 }
@@ -168,6 +231,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
   const show = (h: Hit) => {
     mark.current?.remove();
     if (h.kind === 'field') {
+      getSelection()?.removeAllRanges();
       // Marked around the field (selecting inside it would take the cursor away from the search).
       h.el.scrollIntoView({ block: 'center' });
       const host = h.el.offsetParent as HTMLElement | null;
@@ -186,6 +250,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
       const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r);
       return;
     }
+    getSelection()?.removeAllRanges();
     const wrap = document.querySelectorAll<HTMLElement>(`[data-note="${note.id}"] .ink-pages[data-block="${h.block}"] .page-wrap`)[h.page];
     const sheet = wrap?.querySelector<HTMLElement>('.ink-sheet');
     if (!sheet) return;
@@ -195,8 +260,15 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     const cy = r0.top + ((h.box.y0 + h.box.y1) / 2) * kk, cx = r0.left + ((h.box.x0 + h.box.x1) / 2) * kk;
     const pages = sheet.closest<HTMLElement>('.ink-pages');
     const sc = pages ? scrollerOf(pages) : null;
-    const dy = cy - innerHeight / 2;
-    if (sc && sc !== document.scrollingElement) sc.scrollTop += dy; else window.scrollBy(0, dy);
+    // Only when it is not already well in view (1.9.05: going to the next one on the same line, or back and forth
+    // between two words on screen, no longer makes the page jump at every step).
+    const view = (sc && sc !== document.scrollingElement ? sc : document.documentElement).getBoundingClientRect();
+    const top = Math.max(view.top, 0) + 60, bottom = Math.min(view.bottom, innerHeight) - 80;
+    const y0 = r0.top + h.box.y0 * kk, y1 = r0.top + h.box.y1 * kk;
+    if (y0 < top || y1 > bottom) {
+      const dy = cy - (top + bottom) / 2;
+      if (sc && sc !== document.scrollingElement) sc.scrollTop += dy; else window.scrollBy(0, dy);
+    }
     if (pages && (cx < 40 || cx > innerWidth - 40)) pages.scrollLeft += cx - innerWidth / 2;
     const m = document.createElement('div');
     m.className = 'find-mark ink';
@@ -213,7 +285,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     <div className="find-bar" role="search">
       <input ref={input} className="find-input" value={q} placeholder={$t("Cerca nella nota")} aria-label={$t("Cerca nella nota")}
         onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') onClose(); }} />
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowUp' || e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') onClose(); }} />
       <span className="find-count" aria-live="polite">{q.trim() ? (busy ? '…' : hits.length ? `${i + 1} / ${hits.length}` : $t("Nessuno")) : ''}</span>
       <button className="icon small" onClick={() => step(-1)} disabled={!hits.length} aria-label={$t("Precedente")} title={$t("Precedente")}><ChevronUp size={18} /></button>
       <button className="icon small" onClick={() => step(1)} disabled={!hits.length} aria-label={$t("Successivo")} title={$t("Successivo")}><ChevronDown size={18} /></button>

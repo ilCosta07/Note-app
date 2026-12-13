@@ -51,6 +51,7 @@ export default function App() {
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', save); };
   }, [view]);
   const skipPop = useRef(false);
+  const popN = useRef(0);
 
   // Optional lock of the whole app (off unless a PIN is set in Settings).
   useEffect(() => {
@@ -76,7 +77,17 @@ export default function App() {
   useEffect(() => {
     const onPop = () => {
       if (skipPop.current) { skipPop.current = false; return; }
-      setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
+      // «Home» goes back several screens at once (history.go(-n)): one popstate for all of them.
+      const k = popN.current || 1;
+      popN.current = 0;
+      const s = stackRef.current;
+      let keep = Math.max(1, s.length - k);
+      // 1.9.05: back from a note goes to the list or folder it was opened from, not to the note before it
+      // (a note opened from a link or a source of «Chiedi alle tue note» stays among the tabs).
+      if (k === 1 && s[s.length - 1]?.name === 'edit') { while (keep > 1 && s[keep - 1].name === 'edit') keep--; }
+      const extra = s.length - k - keep;
+      setStack(s.slice(0, keep));
+      if (extra > 0) { skipPop.current = true; history.go(-extra); }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -140,6 +151,13 @@ export default function App() {
     requestAnimationFrame(() => dispatchEvent(new Event('resize')));
   }, [sideId, view, split, splitDir]);
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
+  /** The main screen (the list at the top, out of every folder), from wherever: «Home» in a note. */
+  const home = () => {
+    const n = stackRef.current.length - 1;
+    if (n <= 0) return;
+    popN.current = n;
+    history.go(-n);
+  };
 
   // Android: something shared to the app, or a widget button → open it as a new note.
   useEffect(() => {
@@ -212,7 +230,7 @@ export default function App() {
 
   switch (view.name) {
     case 'edit': {
-      const main = <Editor key={view.id} id={view.id} onBack={back} tabs={tabs} onTab={showTab} onCloseTab={closeTab} onSplit={(id) => setSideId(id)} />;
+      const main = <Editor key={view.id} id={view.id} onBack={back} onHome={home} tabs={tabs} onTab={showTab} onCloseTab={closeTab} onSplit={(id) => setSideId(id)} />;
       if (!sideId || sideId === view.id) return main;
       return (
         <div className={splitDir === 'h' ? 'split h' : 'split'}>

@@ -112,6 +112,13 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
   // Safety net: once words have come, a long silence means the engine finished without saying so; the
   // answer is taken as it is (the plugin stops the engine and hands back the text so far).
   let quiet = 0;
+  // 1.9.05: «current» is set before anything is awaited: a panel closed while the listeners were being added
+  // (or the model loaded) stopped nothing, and the next request waited behind an answer nobody would read.
+  let stop = () => {};
+  let halted = false;
+  const stopped = new Promise<string>((res) => { stop = () => { halted = true; res(acc); }; });
+  const me = { stop: () => stop() };
+  current = me;
   const h = await Gemma.addListener('token', (e) => {
     if (e.id !== id) return;
     if (!acc) { clearTimeout(stuck); setStage('writing'); }
@@ -125,11 +132,8 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
     onGpu = e.backend === 'gpu';
     if (e.stage === 'reading' && onGpu && !retried) { clearTimeout(stuck); stuck = window.setTimeout(stuckHit, GPU_STUCK_MS); }
   }).catch(() => null) : null;
-  let stop = () => {};
-  const stopped = new Promise<string>((res) => { stop = () => res(acc); });
-  const me = { stop };
-  current = me;
   try {
+    if (halted) return acc;
     const gen = Gemma.generate({ id, system: o.system, prompt: o.prompt, image: o.image, temperature: o.temperature ?? 0.2, maxTokens: o.maxTokens ?? 1024 })
       .then((r) => r.text || acc, (e: unknown) => { throw friendly(e); });
     gen.catch(() => {});

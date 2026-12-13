@@ -6,7 +6,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { Volume2, Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, Sparkles, Square, X } from 'lucide-react';
+import { Volume2, Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, RotateCcw, Sparkles, Square, X } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
 import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
@@ -15,11 +15,20 @@ import { ASK_STYLES, assistText, askNotes, noteText, quizFrom, sourceLabel, TRAN
 import { notify } from '../dialogs';
 import { canSpeak, speak } from '../speak';
 import { $t } from '../i18n';
+import { aiHtml, aiNoteHtml, aiPlain } from '../aimd';
 
 type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string; note?: string } | { mode: 'quiz'; note: string };
 type Brief = { id: string; title: string; folder?: string; updatedAt: number };
 const load = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v == null ? d : (JSON.parse(v) as T); } catch { return d; } };
 const keep = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+/** 1.9.05: the last answers (summary, explanation, translation) of this session: asked again for the same text,
+ *  the panel shows them at once instead of starting over (e.g. after closing it by mistake). */
+const answers = new Map<string, string>();
+const keyOf = (d: { mode: string; text: string; note?: string }, lang: string) => {
+  let h = 0;
+  for (let i = 0; i < d.text.length; i++) h = (h * 31 + d.text.charCodeAt(i)) | 0;
+  return `${d.mode}|${d.mode === 'traduci' ? lang : ''}|${d.note ?? ''}|${d.text.length}|${h}`;
+};
 const TITLES: Record<Req['mode'], string> = { riassunto: $t("Riassunto"), spiega: $t("Spiegazione"), traduci: $t("Traduzione"), ask: $t("Chiedi alle tue note"), quiz: $t("Quiz dalla nota") };
 
 export default function AssistPanel() {
@@ -52,7 +61,10 @@ export default function AssistPanel() {
       }
       warmGemma();
       setReq(d); setOut(''); setSources([]); setCards([]); setQ(d.mode === 'ask' ? d.q ?? '' : ''); setOnly([]); setPicking(false); setStatus('');
-      if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') void run(d, to);
+      if (d.mode === 'riassunto' || d.mode === 'spiega' || d.mode === 'traduci') {
+        const had = answers.get(keyOf(d, to));
+        if (had) setOut(had); else void run(d, to);
+      }
       if (d.mode === 'quiz') {
         const n = await db.notes.get(d.note);
         const text = n ? noteText(n) : '';
@@ -64,11 +76,24 @@ export default function AssistPanel() {
     return () => removeEventListener('ai-assist', f);
   }, [to]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Esc (PC) closes it: a tap outside no longer does once something is written.
+  useEffect(() => {
+    if (!req || gen) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.dlg-backdrop')) close(); };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   const run = async (d: Req, lang: string) => {
     if (d.mode !== 'riassunto' && d.mode !== 'spiega' && d.mode !== 'traduci') return;
     const id = ++runId.current;
+    const had = answers.get(keyOf(d, lang));
+    if (had) { setBusy(false); setOut(had); return; }
     setBusy(true); setOut('');
-    try { const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang); if (runId.current === id) setOut(t.trim() || $t("L’IA non ha scritto niente: riprova.")); }
+    try {
+      const t = await assistText(d.mode, d.text, (x) => { if (runId.current === id) setOut(x); }, lang);
+      if (t.trim()) answers.set(keyOf(d, lang), t.trim());
+      if (runId.current === id) setOut(t.trim() || $t("L’IA non ha scritto niente: riprova."));
+    }
     catch (e) { if (runId.current === id) setOut($t("Non è riuscito: {0}", [e instanceof Error ? e.message : String(e)])); }
     finally { if (runId.current === id) setBusy(false); }
   };
@@ -97,6 +122,8 @@ export default function AssistPanel() {
   };
   /** "Ferma": stops the answer being written, keeping what is there. */
   const stop = () => { if (gemmaOnDevice) void gemmaCancel(); runId.current++; setBusy(false); setStatus(''); };
+  /** «Rifai»: the same request written again from the start. */
+  const redo = () => { if (!req || (req.mode !== 'riassunto' && req.mode !== 'spiega' && req.mode !== 'traduci')) return; answers.delete(keyOf(req, to)); void run(req, to); };
   const close = () => {
     // Closing while Gemma is writing stops it: otherwise the next request would wait for an answer nobody reads.
     if (busy && gemmaOnDevice) void gemmaCancel();
@@ -115,13 +142,21 @@ export default function AssistPanel() {
     close();
   };
   // The answer with its [1], [2] as buttons that open the place they come from.
-  const withCites = (t: string) => t.split(/(\[\d+\])/).map((part, i) => {
-    const m = /^\[(\d+)\]$/.exec(part), s = m && sources.find((x) => x.n === +m[1]);
-    return s ? <button key={i} className="cite" onClick={() => openSource(s)} title={sourceLabel(s)}>{part}</button> : <span key={i}>{part}</span>;
-  });
+  // (1.9.05: written as Markdown by the AI, shown formatted without asterisks.)
+  const escAttr = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const html = out ? aiHtml(out, sources.length ? (n) => { const s = sources.find((x) => x.n === n); return s ? `<button class="cite" data-cite="${n}" title="${escAttr(sourceLabel(s))}">[${n}]</button>` : null; } : undefined) : '';
+  const onOut = (e: React.MouseEvent) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cite]');
+    const s = b && sources.find((x) => x.n === +b.dataset.cite!);
+    if (s) openSource(s);
+  };
+  const plain = () => aiPlain(out.replace(/\[\d+\]/g, ''));
+  const redoable = (req.mode === 'riassunto' || req.mode === 'spiega' || req.mode === 'traduci') && !busy && !!out;
   const note = 'note' in req ? req.note : undefined;
   return (
-    <div className="sheet-backdrop" onPointerDown={(e) => { e.stopPropagation(); close(); }}>
+    // 1.9.05: a tap outside by mistake no longer throws away an answer being written or already written:
+    // with something in the panel only «Chiudi» (X, Esc) closes it.
+    <div className="sheet-backdrop" onPointerDown={(e) => { e.stopPropagation(); if (!busy && !out) close(); }}>
       <div className="sheet assist" role="dialog" aria-label={TITLES[req.mode]} onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
         <div className="panel-head"><b>{req.mode === 'ask' ? <MessageCircleQuestion size={17} /> : req.mode === 'quiz' ? <GraduationCap size={17} /> : <Sparkles size={17} />} {TITLES[req.mode]}</b>
@@ -141,7 +176,9 @@ export default function AssistPanel() {
         {req.mode === 'ask' && !busy && (
           <AskOptions only={only} setOnly={setOnly} here={req.note} style={style} setStyle={setStyle} general={general} setGeneral={setGeneral} picking={picking} setPicking={setPicking} />
         )}
-        {(out || busy) && <div className="assist-out" aria-live="polite">{out ? (sources.length ? withCites(out) : out) : <span className="muted">{status || stage || $t("Sto pensando…")}</span>}</div>}
+        {(out || busy) && (out
+          ? <div className="assist-out ai-md" aria-live="polite" onClick={onOut} dangerouslySetInnerHTML={{ __html: html }} />
+          : <div className="assist-out" aria-live="polite"><span className="muted">{status || stage || $t("Sto pensando…")}</span></div>)}
         {sources.length > 0 && !busy && (
           <div className="assist-src"><span className="muted small">{$t("Dalle tue note:")}</span>
             {sources.map((s) => <button key={s.n} className="chip" onClick={() => openSource(s)}>[{s.n}] {sourceLabel(s)}</button>)}
@@ -155,9 +192,10 @@ export default function AssistPanel() {
         {!busy && out && (
           <div className="ink-row wrap">
             {cards.length > 0 && note && <button className="btn primary" onClick={() => void import('./Deck').then(async (m) => { const n = await db.notes.get(note); await m.addCardsTo(cards, { note, label: n?.title || $t("Nota") }, $t("Quiz: {0}", [n?.title || $t("Nota")])); })}><GraduationCap size={16} /> {$t("Tienile come flashcard")}</button>}
-            {note && cards.length === 0 && <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('append-text', { detail: { note, text: out } })); close(); }}><ListPlus size={16} /> {$t("Aggiungi alla nota")}</button>}
-            <button className="btn" onClick={() => void navigator.clipboard?.writeText(cards.length ? cards.map((c) => `D: ${c.front}\nR: ${c.back}`).join('\n\n') : out)}><Copy size={16} /> {$t("Copia")}</button>
-            {canSpeak() && !busy && <button className="btn" onClick={() => void speak(cards.length ? cards.map((c) => `${c.front}\n${c.back}`).join('\n\n') : out.replace(/\[\d+\]/g, ''), { title: $t("Risposta dell’IA") })}><Volume2 size={16} /> {$t("Ascolta")}</button>}
+            {note && cards.length === 0 && <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('append-text', { detail: { note, text: plain(), html: aiNoteHtml(out.replace(/\[\d+\]/g, '')) } })); close(); }}><ListPlus size={16} /> {$t("Aggiungi alla nota")}</button>}
+            <button className="btn" onClick={() => void navigator.clipboard?.writeText(cards.length ? cards.map((c) => `D: ${c.front}\nR: ${c.back}`).join('\n\n') : plain())}><Copy size={16} /> {$t("Copia")}</button>
+            {redoable && <button className="btn" onClick={redo} title={$t("Scrivi di nuovo da capo")}><RotateCcw size={16} /> {$t("Rifai")}</button>}
+            {canSpeak() && !busy && <button className="btn" onClick={() => void speak(cards.length ? cards.map((c) => `${c.front}\n${c.back}`).join('\n\n') : plain(), { title: $t("Risposta dell’IA") })}><Volume2 size={16} /> {$t("Ascolta")}</button>}
           </div>
         )}
         <p className="muted small">{$t("Fatto dall’intelligenza artificiale sul dispositivo: può sbagliare, controlla sempre.")}</p>

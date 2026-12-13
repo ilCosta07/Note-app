@@ -1267,8 +1267,8 @@ test('portapenne', 'Portapenne: trascinato di lato preso dalle penne, verso l’
   // To the left edge: it stands up.
   const g2 = await rectOf('.pencase .grip');
   await touch('touchStart', [{ x: g2.x + g2.w / 2, y: g2.y + g2.h / 2, id: 1 }]);
-  for (let i = 1; i <= 20; i++) { await touch('touchMove', [{ x: g2.x + g2.w / 2 + (20 - g2.x) * i / 20, y: g2.y + 400 * i / 20, id: 1 }]); await sleep(20); }
-  await touch('touchEnd', [{ x: 20, y: g2.y + 400, id: 1 }]); await sleep(600);
+  for (let i = 1; i <= 20; i++) { await touch('touchMove', [{ x: g2.x + g2.w / 2 + (10 - g2.x) * i / 20, y: g2.y + 400 * i / 20, id: 1 }]); await sleep(20); }
+  await touch('touchEnd', [{ x: 10, y: g2.y + 400, id: 1 }]); await sleep(600);
   r.sinistra = await js(`return document.querySelector('.pencase').className;`);
   await shot('portapenne-sinistra');
   await js(`${keep ? `localStorage.setItem('penCaseFloat', ${JSON.stringify(keep)})` : `localStorage.removeItem('penCaseFloat')`}; return 1;`);

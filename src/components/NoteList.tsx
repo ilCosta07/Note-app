@@ -151,6 +151,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     let done = 0;
     const failed: string[] = [];
     let openAfter: string | null = null;
+    let same: Note | null = null;
     for (const [i, file] of files.entries()) {
       setBusy(many ? $t("Importo {0} di {1}: {2}…", [i + 1, files.length, file.name]) : $t("Importo il file…"));
       try {
@@ -168,8 +169,15 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         n.src = { hash, name: file.name };
         setBusy('');
         // Just imported: ask where to put it and how to mark it (folder, tags, title, favourite).
-        const { askImportDetails } = await import('../importask');
-        const m = secure ? n : await askImportDetails({ note: n, fileName: file.name, folder: folder ?? undefined, tag: tag ?? undefined });
+        // 1.9.05: «Stessa cartella ed etichette anche per gli altri file»: asked once for all of them.
+        let m = n;
+        if (!secure && same) m = { ...n, folder: same.folder, tags: [...new Set([...(n.tags ?? []), ...(same.tags ?? [])])], fav: same.fav };
+        else if (!secure) {
+          const { askImport } = await import('../importask');
+          const r = await askImport({ note: n, fileName: file.name, folder: folder ?? undefined, tag: tag ?? undefined, rest: files.length - 1 - i });
+          m = r.note;
+          if (r.same) same = m;
+        }
         if (secure) { m.secure = true; m.encrypt = !!config?.encryptNew; }
         await saveNote(m);
         if (!many) { go({ name: 'edit', id: m.id, secure }); return; }
