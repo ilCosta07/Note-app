@@ -183,7 +183,7 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
           {d.kind !== 'image' && <div className="ce-side">
             <div className="ce-label"><span>{d.kind === 'cloze' ? $t("Frase") : $t("Domanda")}</span>
               {d.kind === 'basic' && <button className={pen.front ? 'chip on' : 'chip'} onClick={() => setPen({ ...pen, front: !pen.front })}><PenLine size={14} /> {$t("A mano")}</button>}</div>
-            <textarea ref={ta} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
+            <textarea ref={ta} autoFocus={!d.front} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
               placeholder={d.kind === 'cloze' ? $t("Scrivi la frase, seleziona una parola e tocca “Nascondi”") : $t("Cosa vuoi chiederti?")} aria-label={d.kind === 'cloze' ? $t("Frase") : $t("Domanda")} />
             {d.kind === 'cloze' && <div className="row"><button className="btn" onClick={hide}><EyeOff size={16} /> {$t("Nascondi la parola selezionata")}</button><span className="muted small">{$t("Una carta per ogni parola nascosta")}</span></div>}
             {d.kind === 'basic' && pen.front && <InkPad strokes={d.frontInk} onChange={(s) => set({ frontInk: s })} />}

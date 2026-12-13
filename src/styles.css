@@ -64,6 +64,9 @@ button { cursor: pointer; }
   padding: 10px 16px; border-radius: 10px; font-weight: 600;
 }
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Debug 1.9.06: a check box with a long text: the text went to the next line, away from its box. */
+label.row:has(> input[type=checkbox]) { flex-wrap: nowrap; align-items: flex-start; }
+label.row > input[type=checkbox] { flex: none; margin-top: 2px; }
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 
@@ -1566,6 +1569,8 @@ b.cz { color: var(--accent); }
 .news-t small { color: var(--muted); line-height: 1.35; }
 .sheet.news { max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
 .sheet.news .news-list { max-height: none; flex: 1 1 auto; min-height: 0; }
+/* Debug 1.9.06: the flashcard sheets had the X right after the title instead of at the right edge. */
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sheet.news .sheet-head { justify-content: space-between; }
 /* Note index */
 .outline .ol-list { display: flex; flex-direction: column; gap: 2px; max-height: 65vh; overflow: auto; }
@@ -1856,6 +1861,9 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ttw-head { display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
 .ttw-head span { text-align: center; padding: 6px 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
 .ttw-body { position: relative; display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(64px, 1fr)); }
+/* Debug 1.9.06: on a phone Friday was out of view and the grid cannot be dragged sideways (the finger moves lessons):
+   the days now share the width. */
+@media (max-width: 600px) { .ttw-head, .ttw-body { grid-template-columns: var(--gut) repeat(var(--days), minmax(0, 1fr)); } .ttw { --gut: 38px; } }
 .ttw-hours { position: relative; }
 .ttw-hours span { position: absolute; right: 6px; transform: translateY(-50%); font-size: 0.7rem; color: var(--muted); }
 .ttw-hours span:first-child { transform: none; }
