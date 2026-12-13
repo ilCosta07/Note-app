@@ -56,3 +56,22 @@ col dito vicino al bordo.
 - `tests/features/portapenne-1.9.06.cjs`: tablet e telefono.
 - Ritardo delle forme (`verifica/1.9.05-forme-lag/lag.cjs`, CPU 4x, 600 tratti): 1-6 ms tra il movimento e il disegno.
   Il «lag» che si vedeva era con buona probabilità la forma che dopo un Annulla non seguiva più la penna.
+
+## Misure di ingrandimento, spostamento e rotazione (13 dic 2026, `tests/features/misure-forme-1.9.06.cjs`)
+Pagina con 600 tratti, ritardo tra il movimento della penna e il disegno (medio/p95, ms), PC e tablet simulato (CPU 4x):
+| Figura | Ingrandita | Spostata | Ruotata |
+|---|---|---|---|
+| Rettangolo, ovale, cerchio, ovale pieno | PC 0/1, tablet 2/3 | PC 0/1, tablet 2/3 | PC 0/1, tablet 2–3/3–6 |
+| Linea, linea curva | PC 0–1/1, tablet 2–3/3–4 | PC 0/0, tablet 1/1–2 | PC 0–1/1, tablet 2/4 |
+| Grafico | PC 1/1, tablet 3/3 | PC 0/1, tablet 2/3 | — |
+| Selezione col lazo | tablet 3/4 | PC 1/1, tablet 2–3/3–5 | tablet 3/4 |
+| Adesivo | tablet 9/14 | tablet 9/14 | tablet 6/10 |
+| Immagine (foto 12 MP) | tablet 10/18 | tablet 10/16 | tablet 8/14 |
+Nessun salto alla fine (la figura resta dove si alza la penna). Nella rotazione i primi 3 gradi restano fermi apposta
+(aggancio «Orizzonte»): per questo senza `SKIP` la rotazione sembra in ritardo all'inizio.
+
+Correzioni trovate misurando:
+- **Maniglie coperte**: con la figura in basso, la maniglia per ingrandire finiva sotto il portapenne o sotto
+  l'avviso «Lo sapevi?», che prendevano il tocco. Ora il portapenne sopra una maniglia diventa trasparente e lascia
+  passare il tocco, e l'avviso prende il tocco solo sul suo pulsante.
+- **Foto e adesivi ruotati**: mentre si trascinano li muove la scheda grafica (`will-change`).

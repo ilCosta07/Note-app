@@ -730,6 +730,27 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const i = old.indexOf(shapeEdit), n = i >= 0 && old.length === page.strokes.length ? page.strokes[i] : undefined;
     setShapeEdit(n && n.shape && n.shape.kind === shapeEdit.shape?.kind ? n : null);
   }, [page.strokes]);
+  // 1.9.06: a shape or selection low on the screen had its handles under the pen case, which took the touch: it could
+  // not be made bigger from there. While handles are under it, the case fades and lets the touch through.
+  const yielded = useRef(false);
+  useLayoutEffect(() => {
+    const open = !!(sel || shapeEdit || graphEdit);
+    if (!open && !yielded.current) return;
+    const pc = document.querySelector('.pencase') as HTMLElement | null;
+    if (!pc) return;
+    let under = false;
+    if (open) {
+      const r = pc.getBoundingClientRect();
+      for (const h of document.querySelectorAll('.shape-handle, .sel-handle')) {
+        const q = h.getBoundingClientRect();
+        if (q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom) { under = true; break; }
+      }
+    }
+    yielded.current = under;
+    pc.classList.toggle('under-handle', under);
+    // Only when a selection, a shape or a graph opens, changes or closes: not at every frame of a drag (reading
+    // where things are on screen would make the page lay itself out again each time).
+  }, [sel, shapeEdit, graphEdit]);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
@@ -2012,7 +2033,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
-      {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
+      {!!(page.items?.length) && <Items moving={!!(preview && sel)} items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />
       {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
