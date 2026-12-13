@@ -427,6 +427,19 @@ function record(name) {
   const p = spawn(ADB, ['shell', 'screenrecord', '--time-limit', '120', '--bit-rate', '6000000', dev], { stdio: 'ignore' });
   return { stop: async () => { adb('shell', 'pkill', '-INT', 'screenrecord'); await new Promise((r) => { p.on('exit', r); setTimeout(r, 4000); }); await sleep(1500); const out = join(OUT, name + '.mp4'); adb('pull', dev, out); adb('shell', 'rm', dev); return existsSync(out) ? out : null; } };
 }
+/** The result written by the app (the «[math] risultato» line) is the expected one: the whole number or expression,
+ *  not a piece of it (\b1\b found the 1 of «1,25»). Signs, spaces, decimal commas and superscripts are put the same. */
+function sameResult(risultato, atteso) {
+  if (!risultato || !atteso) return false;
+  let testo = '';
+  try { testo = JSON.parse(risultato.replace(/^\[math\] risultato\s*/, '')).testo ?? ''; } catch { return false; }
+  const norm = (x) => String(x).replace(/^\s*=\s*/, '').replace(/[−–—]/g, '-').replace(/[×·⋅]/g, '*').replace(/\s+/g, '')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/ˣ/g, '^x').replace(/(\d),(\d)/g, '$1.$2').replace(/\.$/, '');
+  const a = norm(testo), b = norm(atteso);
+  if (a === b) return true;
+  const na = Number(a), nb = Number(b);
+  return Number.isFinite(na) && Number.isFinite(nb) && Math.abs(na - nb) <= 1e-3 * Math.max(1, Math.abs(nb));
+}
 test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali, funzioni), filmati per cercare lo schermo nero', async (r) => {
   r.casi = [];
   for (const [i, [testo, atteso]] of CASI3.entries()) {
@@ -446,7 +459,7 @@ test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali,
     const msDopoFine = risultato ? Date.now() - tFine : null;
     await sleep(3000); await shot('calc3-' + (i + 1));
     const video = await rec.stop();
-    const giusto = !!(risultato && atteso && new RegExp(`testo[^,]*\\b${atteso.replace('/', '\\/')}\\b`).test(risultato));
+    const giusto = sameResult(risultato, atteso);
     r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
       risultato, premutoRisultato: premuto, msDopoFine, msTotale: Date.now() - t0, video });
     log(testo, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
@@ -719,9 +732,12 @@ test('disordinati', 'Calcoli piccoli e disordinati: integrali, primitive, f′, 
       if (!premuto && k > 4) { premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false); }
     }
     await shot('calcoli3-' + i);
-    r.casi.push({ testo, xh, disordine: mess, atteso, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
-    log(testo, xh, '→', risultato || '(niente)');
+    const giusto = sameResult(risultato, atteso);
+    r.casi.push({ testo, xh, disordine: mess, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
+    log(testo, xh, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
   }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + r.casi.length;
+  r.sbagliatiScritti = r.casi.filter((c) => c.risultato && !c.giusto).length;
 });
 test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due trattini, curve; e scritte che restano scritte', async (r) => {
   await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);
