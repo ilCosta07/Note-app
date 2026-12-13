@@ -81,6 +81,15 @@ ipcMain.handle('whisper-cancel', () => { if (job) { job.cancelled = true; job.pr
 
 const hms = (s) => { const [h, m, x] = s.split(':'); return Math.round((Number(h) * 3600 + Number(m) * 60 + Number(x)) * 1000); };
 
+/** 0.3 s of silence after the sound (16 kHz, 16 bit): whisper.cpp 1.7.6's VAD writes one sample past its buffer when
+ *  speech reaches the very end of the file (live pieces always do). */
+function padWav(b) {
+  if (b.length < 44 || b.toString('ascii', 0, 4) !== 'RIFF') return b;
+  const out = Buffer.concat([b, Buffer.alloc(9600)]);
+  out.writeUInt32LE(out.length - 8, 4); out.writeUInt32LE(out.length - 44, 40);
+  return out;
+}
+
 /** { id, wav (bytes), model, lang, prompt } → { dur } */
 ipcMain.handle('whisper-transcribe', (e, o) => new Promise((resolve, reject) => {
   const m = MODELS.find((x) => x.id === o.model);
@@ -88,13 +97,15 @@ ipcMain.handle('whisper-transcribe', (e, o) => new Promise((resolve, reject) => 
   if (!mf || !fs.existsSync(mf)) return reject(new Error('model missing'));
   if (!fs.existsSync(exe())) return reject(new Error('whisper missing'));
   const wav = path.join(os.tmpdir(), `note-whisper-${process.pid}-${Date.now()}.wav`);
-  fs.writeFileSync(wav, Buffer.from(o.wav));
+  fs.writeFileSync(wav, padWav(Buffer.from(o.wav)));
   const threads = Math.max(2, Math.min(8, os.cpus().length - 1));
   const args = ['-m', mf, '-f', wav, '-l', o.lang || 'it', '-t', String(threads), '-pp', '-ml', '0'];
   if (o.model === 'turbo') args.push('-bs', '5');
   const vad = path.join(binDir(), 'ggml-silero-v5.1.2.bin');
   if (fs.existsSync(vad)) args.push('--vad', '-vm', vad);
   if (o.prompt) args.push('--prompt', o.prompt);
+  // Live text while recording: the encoder sized to the short piece (two to three times faster).
+  if (o.live && o.wav.length < 16000 * 2 * 28) args.push('-ac', String(Math.min(1500, Math.floor((o.wav.length - 44) / 640) + 64)), '-nf');
   const proc = spawn(exe(), args, { windowsHide: true });
   job = { proc, cancelled: false };
   const me = job;

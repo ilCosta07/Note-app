@@ -8,6 +8,8 @@ let st: RulerState = { on: false, kind: 'ruler', x: 60, y: 260, a: 0, len: 520, 
 const subs = new Set<() => void>();
 export const getRuler = () => st;
 export function setRuler(p: Partial<RulerState>) { st = { ...st, ...p }; subs.forEach((f) => f()); }
+/** Changes the state without redrawing (while it is dragged the tool is moved on screen directly). */
+export function setRulerQuiet(p: Partial<RulerState>) { st = { ...st, ...p }; }
 export function useRuler() {
   const [, force] = useState(0);
   useEffect(() => { const f = () => force((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []);

@@ -1,7 +1,0 @@
-0	Vastagság:
-2	y
-3	 KB
-4	 MB
-6	Figyelem:
-8	perc
-11	Téma:

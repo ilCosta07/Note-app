@@ -37,6 +37,21 @@ async function* joined(src: AsyncGenerator<string>, size = 1_000_000): AsyncGene
 
 type Desktop = { saveBackup(n: string, t: string): Promise<string>; appendBackup?(n: string, t: string): Promise<void>; listBackups(): Promise<string[]>; removeBackup(n: string): Promise<boolean> };
 const desktop = () => (window as unknown as { desktop?: Desktop }).desktop;
+/**
+ * The backups' folder in Documenti: «Note» for the app, «Note-prova» for the test app installed next to it
+ * (it.ilcosta.note.prova), so the test app never writes, lists or deletes the real app's backups.
+ */
+let rootP: Promise<string> | null = null;
+export function backupRoot(): Promise<string> {
+  return rootP ??= (async () => {
+    if (!Capacitor.isNativePlatform()) return 'Note';
+    try {
+      const { Filesystem, Directory } = await import('@capacitor/filesystem');
+      const { uri } = await Filesystem.getUri({ path: '', directory: Directory.Data });
+      return /\.prova\//.test(uri + '/') ? 'Note-prova' : 'Note';
+    } catch { return 'Note'; }
+  })();
+}
 export const backupSupported = () => Capacitor.isNativePlatform() || !!desktop();
 
 export async function backupNow(): Promise<string> {
@@ -63,10 +78,11 @@ export async function backupNow(): Promise<string> {
       }
     };
     let dir = Directory.Documents;
-    try { await write(dir, `Note/Backup/${name}`); where = 'Documenti/Note/Backup'; }
+    const root = await backupRoot();
+    try { await write(dir, `${root}/Backup/${name}`); where = `Documenti/${root}/Backup`; }
     catch { dir = Directory.External; await write(dir, `Backup/${name}`); where = 'Android/data/it.ilcosta.note/files/Backup'; }
     // (The folder name is not translated: it must be the one just written.)
-    const folder = dir === Directory.Documents ? 'Note/Backup' : 'Backup';
+    const folder = dir === Directory.Documents ? `${root}/Backup` : 'Backup';
     const files = (await Filesystem.readdir({ path: folder, directory: dir })).files.map((f) => f.name).filter((n) => n.endsWith('.json')).sort();
     for (const old of files.slice(0, Math.max(0, files.length - p.keep))) await Filesystem.deleteFile({ path: `${folder}/${old}`, directory: dir });
   } else throw new Error($t("i backup automatici funzionano nelle app Android e Windows"));

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { obstacles, placeNear, visibleBounds } from '../fitbox';
 import { Copy, Highlighter, StickyNote, Strikethrough, Underline, X } from 'lucide-react';
 import { $t } from '../i18n';
 
@@ -25,11 +26,20 @@ export default function TextMarkBar({ x, y, below, maxX, onMark, onCopy, onStick
   const colors = last.kind === 'highlight' ? HL : PEN;
   const cur = last.kind === 'highlight' ? last.hl : last.pen;
   const W = 300;
-  const left = Math.max(4, Math.min(x, maxX - W - 4));
-  const top = y > 130 ? y - 124 : below + 10;
+  // Above the selected text if there is room, else below it, else over it; always inside the visible page.
+  const ref = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, sh = el?.closest('.ink-sheet') as HTMLElement | null;
+    if (!el || !sh) return;
+    const p = placeNear({ x0: x, x1: x + 1, y0: y, y1: below }, W, el.offsetHeight, visibleBounds(sh), { prefer: 'above', gap: 10, above: 8, m: 4, avoid: obstacles(sh) });
+    setAt((o) => (o && o.left === p.left && o.top === p.top ? o : { left: p.left, top: p.top }));
+  });
+  const left = at?.left ?? Math.max(4, Math.min(x, maxX - W - 4));
+  const top = at?.top ?? (y > 130 ? y - 124 : below + 10);
   const stop = (e: React.PointerEvent) => e.stopPropagation();
   return (
-    <div className="tmark" style={{ left, top, width: W }} onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}>
+    <div ref={ref} className="tmark" style={{ left, top, width: W }} onPointerDown={stop} onPointerMove={stop} onPointerUp={stop}>
       <div className="tmark-row">
         <button className={last.kind === 'highlight' ? 'on' : ''} onClick={() => pick('highlight')} aria-label={$t("Evidenzia")} title={$t("Evidenzia")}><Highlighter size={18} /></button>
         <button className={last.kind === 'underline' ? 'on' : ''} onClick={() => pick('underline')} aria-label={$t("Sottolinea")} title={$t("Sottolinea")}><Underline size={18} /></button>

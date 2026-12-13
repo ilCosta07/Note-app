@@ -1,4 +1,0 @@
-0	1 secțiune
-1	one:{0} secțiune|few:{0} secțiuni|other:{0} de secțiuni
-2	Redenumește „{0}”
-3	Fără adresă, linkul duce la notița copiată: „{0}”.

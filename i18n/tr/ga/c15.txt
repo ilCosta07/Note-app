@@ -1,2 +1,0 @@
-0	{0} · sábháilte {1}
-1	Ní féidir na clónna a íoslódáil ({0}). Osclaíonn an leabhar mar sin féin, ach cuirfear “?” in ionad roinnt litreacha.

@@ -1,2 +1,0 @@
-0	{0} · disimpan pada {1}
-1	Font tidak dapat diunduh ({0}). Buku tetap terbuka, tetapi beberapa huruf akan diganti dengan "?".

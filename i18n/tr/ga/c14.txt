@@ -1,2 +1,0 @@
-0	Sa tionscadal oscail {0}, greamaigh an script thíos agus brúigh {1}.
-1	In {0} cóipeáil seoladh an tionscadail agus an eochair {1}, agus greamaigh anseo iad.

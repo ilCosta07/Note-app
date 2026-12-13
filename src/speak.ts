@@ -5,7 +5,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { currentLang } from './i18n';
 
 interface TtsNative { speak(o: { text: string; lang: string; rate: number }): Promise<void>; stop(): Promise<void>; hasVoice(o: { lang: string }): Promise<{ value: boolean }> }
 const Tts = registerPlugin<TtsNative>('Tts');
@@ -47,7 +46,8 @@ export const speakState = () => state;
 export function onSpeak(f: () => void) { subs.add(f); return () => { subs.delete(f); }; }
 const set = (s: Partial<SpeakState>) => { state = { ...state, ...s }; emit(); };
 
-const voiceLang = (lang?: string) => { const p = getSpeakPrefs().lang; return lang || (p !== 'auto' ? p : currentLang()); };
+// The app is in Italian only (1.9.04): the voice is always Italian (the choice of language is in the branch archivio/lingue).
+const voiceLang = (lang?: string) => lang || 'it-IT';
 
 function sayOne(text: string, lang: string, rate: number): Promise<void> {
   if (android()) return Tts.speak({ text, lang, rate });

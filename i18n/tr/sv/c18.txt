@@ -1,4 +1,0 @@
-0	Något gick fel
-1	Dina anteckningar är säkra. Försök gå tillbaka eller starta om appen.
-2	Gå tillbaka
-3	Starta om

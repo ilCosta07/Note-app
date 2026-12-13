@@ -1,4 +1,0 @@
-0	1 bölüm
-1	{0} bölüm
-2	“{0}” adını değiştir
-3	Adres yoksa bağlantı kopyalanan nota gider: “{0}”.

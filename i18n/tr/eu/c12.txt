@@ -1,4 +1,0 @@
-0	Azpikarpeta 1
-1	{0} azpikarpeta
-2	 eta 
-3	Barnean duena ({0}) {1} doa: ez da oharrik ezabatzen.

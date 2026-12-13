@@ -1,21 +1,21 @@
-import { useMemo, useState } from 'react';
-import { Check, Hand, PenLine, Search } from 'lucide-react';
-import { LANGS, currentLang, deviceLang, hasPack, setLangPref } from '../i18n';
+import { useState } from 'react';
+import { BookOpen, Check, Hand, PenLine } from 'lucide-react';
 import { setTools, starterCases, type Use } from '../ink';
 import { PAPER_PRESETS, getDefaultSheet, paperStyle, setDefaultSheet, type PageFormat } from '../paper';
 import { $t } from '../i18n';
 import { setHand, type Hand as WhichHand } from '../hand';
 
 /**
- * First launch, before the tour: language (the app restarts in it), how you write, what you will
+ * First launch, before the tour: how you write, what you will
  * mostly do (it fills the pen case) and the sheet of the quick note. Skippable; all changeable later.
  */
-type Stage = 'lang' | 'write' | 'hand' | 'case' | 'sheet';
-const STAGES: Stage[] = ['lang', 'write', 'hand', 'case', 'sheet'];
-const stage = (): Stage => { try { return (localStorage.getItem('onboardStage') as Stage) || 'lang'; } catch { return 'lang'; } };
+// The app is in Italian only (1.9.04): the language step is gone (kept in the branch archivio/lingue).
+type Stage = 'write' | 'hand' | 'case' | 'sheet' | 'guide';
+const STAGES: Stage[] = ['write', 'hand', 'case', 'sheet', 'guide'];
+const stage = (): Stage => { try { const v = localStorage.getItem('onboardStage') as Stage; return STAGES.includes(v) ? v : 'write'; } catch { return 'write'; } };
 const setStage = (s: Stage) => { try { localStorage.setItem('onboardStage', s); } catch { /* ignore */ } };
 
-/** A fresh install: no language chosen yet and no tour seen. */
+/** A fresh install: first launch not finished and no tour seen. */
 export function needsOnboarding() {
   try { return !localStorage.getItem('onboarded') && !localStorage.getItem('tourList'); } catch { return false; }
 }
@@ -23,12 +23,13 @@ export function needsOnboarding() {
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [s, setS] = useState<Stage>(stage);
   const go = (n: Stage) => { setStage(n); setS(n); };
-  const finish = () => {
+  /** `guide`: open the start guide now (otherwise it waits at the top of the list and the tour of the list starts). */
+  const finish = (guide = false) => {
     try { localStorage.setItem('onboarded', '1'); localStorage.removeItem('onboardStage'); } catch { /* ignore */ }
-    // The very first launch: a "Benvenuto" note that shows everything the app can do (1.9.03).
-    void import('../welcome').then((m) => m.makeWelcomeNote()).catch(() => {});
+    // The very first launch: the start guide ("Guida di Note"), a notebook with a page for each function (1.9.03).
+    void import('../welcome').then(async (m) => { await m.makeWelcomeNote(); if (guide) await m.openGuide(true); }).catch(() => {});
     onDone();
-    setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
+    if (!guide) setTimeout(() => dispatchEvent(new Event('tour-list')), 500);
   };
   const idx = STAGES.indexOf(s);
 
@@ -36,45 +37,14 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
     <div className="onboard" role="dialog" aria-modal="true">
       <div className="ob-card">
         <div className="ob-dots" aria-hidden>{STAGES.map((x, i) => <span key={x} className={i <= idx ? 'on' : ''} />)}</div>
-        {s === 'lang' && <LangStep onNext={() => go('write')} />}
         {s === 'write' && <WriteStep onNext={() => go('hand')} />}
         {s === 'hand' && <HandStep onNext={() => go('case')} />}
         {s === 'case' && <CaseStep onNext={() => go('sheet')} />}
-        {s === 'sheet' && <SheetStep onNext={finish} />}
-        {s !== 'lang' && <button className="text-btn ob-skip" onClick={finish}>{$t("Salta")}</button>}
+        {s === 'sheet' && <SheetStep onNext={() => go('guide')} />}
+        {s === 'guide' && <GuideStep onOpen={() => finish(true)} onLater={() => finish(false)} />}
+        {s !== 'guide' && <button className="text-btn ob-skip" onClick={() => finish()}>{$t("Salta")}</button>}
       </div>
     </div>
-  );
-}
-
-function LangStep({ onNext }: { onNext: () => void }) {
-  const dev = deviceLang();
-  const [pick, setPick] = useState(currentLang() || dev);
-  const [q, setQ] = useState('');
-  const list = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    const all = LANGS.filter((l) => hasPack(l.code) && (!n || `${l.name} ${l.it} ${l.code}`.toLowerCase().includes(n)));
-    return [...all.filter((l) => l.code === dev), ...all.filter((l) => l.code !== dev)];
-  }, [q, dev]);
-  const next = () => {
-    const pref = pick === dev ? 'auto' : pick;
-    setStage('write');
-    if (pick === currentLang()) { try { localStorage.setItem('lang', pref); } catch { /* ignore */ } onNext(); }
-    else setLangPref(pref); // restarts the app in the chosen language, at the next step
-  };
-  return (
-    <>
-      <h2>{$t("Scegli la lingua")}</h2>
-      <label className="ob-search"><Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Cerca")} aria-label={$t("Cerca")} /></label>
-      <div className="ob-langs" role="listbox">
-        {list.map((l) => (
-          <button key={l.code} role="option" aria-selected={pick === l.code} className={pick === l.code ? 'on' : ''} onClick={() => setPick(l.code)} lang={l.code} dir={l.rtl ? 'rtl' : 'ltr'}>
-            <span>{l.name}</span>{pick === l.code && <Check size={16} />}
-          </button>
-        ))}
-      </div>
-      <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
-    </>
   );
 }
 
@@ -93,7 +63,7 @@ function WriteStep({ onNext }: { onNext: () => void }) {
         <button className={!draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={!draws} onClick={() => setDraws(false)}><b>{!draws ? <Check size={18} /> : <PenLine size={18} />} {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
         <button className={draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={draws} onClick={() => setDraws(true)}><b>{draws ? <Check size={18} /> : <Hand size={18} />} {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
       </div>
-      <p className="muted small">{$t("Puoi cambiarlo quando vuoi dal primo pulsante della barra strumenti.")}</p>
+      <p className="muted small">{$t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito, nella barra strumenti della nota.")}</p>
       <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
     </>
   );
@@ -165,7 +135,20 @@ function SheetStep({ onNext }: { onNext: () => void }) {
         <button className={format === 'A4' ? 'on' : ''} onClick={() => setFormat('A4')}>{$t("Pagine A4")}</button>
         <button className={format === 'infinite' ? 'on' : ''} onClick={() => setFormat('infinite')}>{$t("Pagina infinita")}</button>
       </div>
-      <button className="btn primary ob-next" onClick={next}>{$t("Inizia")}</button>
+      <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
+    </>
+  );
+}
+
+/** Last step: the start guide is ready; open it now or find it later at the top of the list. */
+function GuideStep({ onOpen, onLater }: { onOpen: () => void; onLater: () => void }) {
+  return (
+    <>
+      <BookOpen size={40} strokeWidth={1.6} style={{ color: 'var(--accent)', alignSelf: 'center' }} aria-hidden />
+      <h2>{$t("La tua guida è pronta")}</h2>
+      <p className="muted small">{$t("Un quaderno con una pagina per ogni funzione, da sfogliare e da provare: ogni pagina ha un riquadro «Prova qui». Resta in cima alla schermata iniziale finché vuoi.")}</p>
+      <button className="btn primary ob-next" onClick={onOpen}>{$t("Apri la guida")}</button>
+      <button className="btn ob-later" onClick={onLater}>{$t("Più tardi")}</button>
     </>
   );
 }

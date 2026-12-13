@@ -13,17 +13,62 @@ export const TRANSLATE_TO: { id: string; label: string }[] = [
   { id: 'spagnolo', label: $t("Spagnolo") }, { id: 'tedesco', label: $t("Tedesco") }, { id: 'portoghese', label: $t("Portoghese") },
 ];
 const SYS = "Sei un assistente di studio. Rispondi in modo chiaro e fedele al testo, senza inventare informazioni.";
-/** Gemma reads about 4000 tokens: long texts are cut (the start is kept, where the topic usually is). */
+/** Gemma reads about 4000 tokens: a longer text is cut for a translation (the start), and for a summary or an
+ *  explanation it is condensed from all of it (see digest). */
 const MAX_IN = 7000;
 const cut = (t: string) => (t.length > MAX_IN ? t.slice(0, MAX_IN) + ' […]' : t);
 
+/**
+ * A long text (a 500-page PDF, a big note) condensed to `max` characters taken from all of it, not only the start:
+ * the text is divided into equal parts, and from each part the sentences that best carry the words of the whole
+ * text are kept, in their order. Fast (no AI) and it covers the beginning, the middle and the end alike.
+ */
+export function digest(text: string, max = MAX_IN): string {
+  const t = text.replace(/\s+\n/g, '\n').trim();
+  if (t.length <= max) return t;
+  // PDF text breaks every printed line: sentences are cut only at their own punctuation (or a blank line).
+  const sents = t.split(/\n\s*\n/).flatMap((b) => b.replace(/\s*\n\s*/g, ' ').split(/(?<=[.!?;])\s+/)).map((x) => x.trim()).filter((x) => x.length > 25 && x.length < 600);
+  if (!sents.length) return cut(t);
+  const words = (x: string) => fold(x).split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !STOP.has(w));
+  const tf = new Map<string, number>();
+  for (const x of sents) for (const w of new Set(words(x))) tf.set(w, (tf.get(w) ?? 0) + 1);
+  // Words in almost every sentence (headers, page footers) say little.
+  const common = sents.length * 0.3;
+  // Words already taken count less: the kept sentences say different things, not the same thing many times.
+  const seen = new Set<string>();
+  const score = (x: string) => { const ws = words(x); let v = 0; for (const w of new Set(ws)) { const f = tf.get(w) ?? 0; if (f > 1 && f < common) v += Math.log(1 + f) * (seen.has(w) ? 0.25 : 1); } return v / Math.sqrt(4 + ws.length); };
+  const taken = new Set<string>();
+  const parts = Math.min(24, Math.max(4, Math.round(t.length / 20000)));
+  const per = Math.floor(max / parts) - 8;
+  const out: string[] = [];
+  for (let k = 0; k < parts; k++) {
+    const seg = sents.slice(Math.floor((k * sents.length) / parts), Math.floor(((k + 1) * sents.length) / parts));
+    const keep: { x: string; i: number }[] = [];
+    let used = 0;
+    // A few picks per part, each time the best sentence given what is already taken (a sample of long parts).
+    const pool = seg.length > 400 ? seg.filter((_, i) => i % Math.ceil(seg.length / 400) === 0) : seg;
+    for (let n = 0; n < 6 && used < per * 0.9; n++) {
+      let b: { x: string; i: number; s: number } | null = null;
+      pool.forEach((x, i) => { if (taken.has(x) || used + x.length + 1 > per) return; const v = score(x); if (!b || v > b.s) b = { x, i, s: v }; });
+      if (!b) break;
+      const c = b as { x: string; i: number; s: number };
+      keep.push(c); used += c.x.length + 1; taken.add(fold(c.x)); taken.add(c.x); for (const w of words(c.x)) seen.add(w);
+    }
+    if (keep.length) out.push(keep.sort((a, b) => a.i - b.i).map((b) => b.x).join(' '));
+  }
+  return out.join('\n…\n');
+}
+
 /** Summary, explanation or translation of a piece of text (the text of a selection, a page or a note). */
 export function assistText(kind: Assist, text: string, onText?: (t: string) => void, to = 'inglese') {
-  const t = cut(text.trim());
+  const long = kind !== 'traduci' && text.trim().length > MAX_IN;
+  const t = kind === 'traduci' ? cut(text.trim()) : digest(text);
+  // A long text arrives as the key sentences of every part, joined by "…": the AI is told so.
+  const note = long ? 'Il testo è molto lungo: qui sotto ci sono le frasi principali di tutte le sue parti, in ordine, separate da «…». ' : '';
   const prompt = kind === 'riassunto'
-    ? `Riassumi in italiano, con un elenco puntato breve dei punti principali e una frase finale di sintesi:\n\n${t}`
+    ? `${note}Riassumi in italiano, con un elenco puntato breve dei punti principali e una frase finale di sintesi:\n\n${t}`
     : kind === 'spiega'
-      ? `Spiega in italiano, in modo semplice come a uno studente, cosa significa questo testo; se ci sono termini difficili o formule, spiegali uno per uno:\n\n${t}`
+      ? `${note}Spiega in italiano, in modo semplice come a uno studente, cosa significa questo testo; se ci sono termini difficili o formule, spiegali uno per uno:\n\n${t}`
       : `Traduci in ${to} questo testo. Scrivi solo la traduzione, mantenendo gli a capo e le formule:\n\n${t}`;
   return askGemma({ system: SYS, prompt, temperature: kind === 'traduci' ? 0.1 : 0.3, maxTokens: 900, onText });
 }

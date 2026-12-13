@@ -46,17 +46,21 @@ export function planeSvg(it: PageItem) {
   const out: string[] = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="system-ui, sans-serif">`);
   out.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="4" fill="#ffffff" stroke="#d5dbe3"/>`);
-  const stx = niceStep(x1 - x0), sty = niceStep(y1 - y0);
+  // Numbers (and grid lines) never closer than about three digits: small planes get fewer of them.
+  const fs = Math.max(7, Math.min(11, W / 40));
+  const nx = Math.max(2, Math.min(10, Math.floor((W - 2 * pad) / (fs * 3)))), ny = Math.max(2, Math.min(10, Math.floor((H - 2 * pad) / (fs * 2))));
+  const stx = niceStep(x1 - x0, nx), sty = niceStep(y1 - y0, ny);
+  // Arrow heads in proportion to the plane (a small plane had heads as big as a large one).
+  const ah = Math.max(3.5, Math.min(7, Math.min(W, H) / 45));
   // grid
   for (let v = Math.ceil(x0 / stx) * stx; v <= x1 + 1e-9; v += stx) out.push(`<line x1="${sx(v)}" y1="${sy(y0)}" x2="${sx(v)}" y2="${sy(y1)}" stroke="#cfd6e0" stroke-width="0.6"/>`);
   for (let v = Math.ceil(y0 / sty) * sty; v <= y1 + 1e-9; v += sty) out.push(`<line x1="${sx(x0)}" y1="${sy(v)}" x2="${sx(x1)}" y2="${sy(v)}" stroke="#cfd6e0" stroke-width="0.6"/>`);
   // axes with arrows
   const ax = sx(Math.max(x0, Math.min(0, x1))), ay = sy(Math.max(y0, Math.min(0, y1)));
-  out.push(`<line x1="${sx(x0) - (p.quad === 1 ? 0 : 6)}" y1="${ay}" x2="${sx(x1) + 10}" y2="${ay}" stroke="#333" stroke-width="1.2"/>`);
-  out.push(`<line x1="${ax}" y1="${sy(y0) + (p.quad === 4 ? 6 : 0)}" x2="${ax}" y2="${sy(y1) - 10}" stroke="#333" stroke-width="1.2"/>`);
-  out.push(`<path d="M${sx(x1) + 14} ${ay} l-7 -3.5 v7 z M${ax} ${sy(y1) - 14} l-3.5 7 h7 z" fill="#333"/>`);
+  out.push(`<line x1="${sx(x0) - (p.quad === 1 ? 0 : 6)}" y1="${ay}" x2="${sx(x1) + 14 - ah}" y2="${ay}" stroke="#333" stroke-width="1.2"/>`);
+  out.push(`<line x1="${ax}" y1="${sy(y0) + (p.quad === 4 ? 6 : 0)}" x2="${ax}" y2="${sy(y1) - 14 + ah}" stroke="#333" stroke-width="1.2"/>`);
+  out.push(`<path d="M${sx(x1) + 14} ${ay} l${-ah} ${-ah / 2} v${ah} z M${ax} ${sy(y1) - 14} l${-ah / 2} ${ah} h${ah} z" fill="#333"/>`);
   // numbers
-  const fs = Math.max(7, Math.min(11, W / 40));
   for (let v = Math.ceil(x0 / stx) * stx; v <= x1 + 1e-9; v += stx) if (Math.abs(v) > 1e-9) out.push(`<text x="${sx(v)}" y="${ay + fs + 3}" font-size="${fs}" text-anchor="middle" fill="#555">${fmt(v)}</text>`);
   for (let v = Math.ceil(y0 / sty) * sty; v <= y1 + 1e-9; v += sty) if (Math.abs(v) > 1e-9) out.push(`<text x="${ax - 4}" y="${sy(v) + fs / 3}" font-size="${fs}" text-anchor="end" fill="#555">${fmt(v)}</text>`);
   out.push(`<text x="${ax - 4}" y="${ay + fs + 3}" font-size="${fs}" text-anchor="end" fill="#555">0</text>`);
@@ -106,4 +110,23 @@ export function planeFromTable(rows: string[][], id: string, x: number, y: numbe
   p.xMax = nice(mx); p.yMax = nice(my); p.quad = negY ? 4 : neg ? 2 : 1;
   if (rows[0] && cellNum(rows[0][0] ?? '') === null) { p.xLabel = rows[0][0] || 'x'; p.yLabel = rows[0][1] || 'y'; }
   return { id, type: 'plane', x, y, w: 300, h: 300, plane: p };
+}
+
+/**
+ * The little picture of a plane in the "Piano cartesiano" panel: axes with thin arrow heads, a light grid
+ * and the axis names, no numbers (at that size the numbers ran into each other and the heads looked huge).
+ */
+export function planeIconSvg(quad: 1 | 2 | 4) {
+  const W = quad === 2 ? 120 : 80, H = 80, m = 10;
+  const ox = quad === 1 ? m + 4 : W / 2, oy = quad === 4 ? H / 2 : H - m - 4;
+  const out: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="system-ui, sans-serif">`];
+  out.push(`<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="6" fill="#ffffff" stroke="#d5dbe3"/>`);
+  for (let x = m; x <= W - m + 0.1; x += 10) out.push(`<line x1="${x}" y1="${m}" x2="${x}" y2="${H - m}" stroke="#e3e8ef" stroke-width="0.8"/>`);
+  for (let y = m; y <= H - m + 0.1; y += 10) out.push(`<line x1="${m}" y1="${y}" x2="${W - m}" y2="${y}" stroke="#e3e8ef" stroke-width="0.8"/>`);
+  const l = quad === 1 ? ox : m, b = quad === 4 ? H - m : oy;
+  out.push(`<path d="M${l} ${oy} H${W - m + 3} M${ox} ${b} V${m - 3}" stroke="#333" stroke-width="1.4" fill="none" stroke-linecap="round"/>`);
+  out.push(`<path d="M${W - m - 1} ${oy - 3} L${W - m + 3} ${oy} L${W - m - 1} ${oy + 3} M${ox - 3} ${m + 1} L${ox} ${m - 3} L${ox + 3} ${m + 1}" stroke="#333" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+  out.push(`<text x="${W - m}" y="${oy - 5}" font-size="9" text-anchor="end" font-style="italic" fill="#333">x</text><text x="${ox + 5}" y="${m + 6}" font-size="9" font-style="italic" fill="#333">y</text>`);
+  out.push('</svg>');
+  return `data:image/svg+xml;utf8,${encodeURIComponent(out.join(''))}`;
 }

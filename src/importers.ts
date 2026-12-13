@@ -61,7 +61,12 @@ export async function importFileNote(file: File): Promise<Note | null> {
   return null;
 }
 
+let sharedFileName: string | null = null;
+/** The file name when the last takeShared() was a file opened or shared (taken once), else null. */
+export const takeSharedFile = () => { const f = sharedFileName; sharedFileName = null; return f; };
+
 export async function takeShared(): Promise<Note | null> {
+  sharedFileName = null;
   if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('ShareIn')) return null;
   const { data } = await ShareIn.take();
   if (!data) return null;
@@ -74,6 +79,7 @@ export async function takeShared(): Promise<Note | null> {
   if (data.path) {
     const blob = await (await fetch(Capacitor.convertFileSrc('file://' + data.path))).blob();
     const name = data.name ?? 'condiviso';
+    sharedFileName = name;
     if (data.mime === 'application/pdf' || /\.pdf$/i.test(name)) return pdfNote(blob, name);
     if (data.mime?.startsWith('image/')) return imageNote(blob, name);
     // Opened with "Apri con": e-books, Word and PowerPoint become notes like from "Importa file".

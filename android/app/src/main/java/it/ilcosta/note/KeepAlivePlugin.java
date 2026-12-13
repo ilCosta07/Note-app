@@ -31,8 +31,11 @@ public class KeepAlivePlugin extends Plugin {
     private void refresh() {
         Intent i = new Intent(getContext(), KeepAliveService.class).setAction(KeepAliveService.ACT_SHOW);
         try {
-            if (KeepAliveService.recText == null && KeepAliveService.sttText == null) getContext().startService(i);
-            else ContextCompat.startForegroundService(getContext(), i);
+            // startForegroundService only for a recording that is not yet in the foreground: it sets a deadline for
+            // startForeground, and the app is closed if it is missed. A transcription alone (dataSync, which Android 15
+            // limits to 6 h a day) and the updates of a service already in front use a plain start, with no deadline.
+            if (KeepAliveService.recText == null || KeepAliveService.inFront) getContext().startService(i);
+            else ContextCompat.startForegroundService(getContext(), i.putExtra(KeepAliveService.EXTRA_FG, true));
         } catch (Exception ignored) { /* not allowed from the background: the page keeps working while it can */ }
     }
 

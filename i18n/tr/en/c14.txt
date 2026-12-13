@@ -1,2 +1,0 @@
-0	In the project open {0}, paste the script below and press {1}.
-1	In {0} copy the project address and the {1} key, and paste them here.

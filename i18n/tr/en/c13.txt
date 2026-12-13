@@ -1,4 +1,0 @@
-0	1 section
-1	{0} sections
-2	Rename “{0}”
-3	Without an address, the link goes to the copied note: “{0}”.

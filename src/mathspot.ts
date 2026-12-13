@@ -1,3 +1,4 @@
+import { mathIntent } from './mathintent';
 // Spotting calculations while writing: when the pen rests after a line that looks like math
 // (an equation, an inequality, an expression with "="…), a small "Solve" button appears beside it.
 // It never covers the writing and disappears as soon as you write again.
@@ -12,6 +13,8 @@ const WORDS = /(arc)?(sin|sen|cos|tan|tg|cot)|ln|log|lim|sqrt|exp|max|min|det|mo
 export function looksLikeMath(raw: string): boolean {
   const t = raw.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*');
   if (t.length < 3 || t.length > 120) return false;
+  // Integrals, f′ after f(x) = …, primitives, Taylor and MacLaurin…: the exercise is understood as a whole.
+  if (mathIntent(raw)) return true;
   if (!/[0-9xyzt]/i.test(t)) return false;
   // A function applied to something: log10(1000), ln(e^3), sin(30), √16, log_2(8).
   if (/^(log\d*|log_\d+|ln|sin|sen|cos|tan|tg|sqrt|exp|√)\s*\(?[^)]*\d/i.test(t) && t.length <= 40) return true;

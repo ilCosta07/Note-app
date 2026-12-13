@@ -1,4 +1,0 @@
-0	Nešto nije uspjelo
-1	Tvoje bilješke su sigurne. Pokušaj se vratiti ili ponovo pokrenuti aplikaciju.
-2	Nazad
-3	Ponovo pokreni

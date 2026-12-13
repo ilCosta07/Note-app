@@ -1,20 +1,21 @@
-// Settings → Trascrizione: the speech-to-text model on this device, language, words, automatic text.
+// Settings → Registrazioni e trascrizione: the microphone (far voice, voice filter), then the speech-to-text model
+// on this device, words, automatic text. The microphone part is there also without any model.
 import { useEffect, useState } from 'react';
 import { Card, Seg } from './ui';
 import { confirmAsk } from '../dialogs';
 import { getLive, setLive } from '../livestt';
-import { getVoiceFilter, setVoiceFilter } from '../voicefilter';
-import { downloadModel, engine, getAuto, getLang, getModel, getWords, listModels, modelText, removeModel, setAuto, setLang, setModel, setWords, type ModelInfo } from '../transcribe';
+import { getMicMode, getVoiceFilter, setMicMode, setVoiceFilter, type MicMode } from '../voicefilter';
+import { downloadModel, engine, getAuto, getModel, getWords, listModels, modelText, removeModel, setAuto, setModel, setWords, type ModelInfo } from '../transcribe';
 import { $t } from '../i18n';
 
 const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
 export default function TranscribeSettings() {
   const [vf, setVf] = useState(getVoiceFilter);
+  const [mic, setMic] = useState<MicMode>(getMicMode);
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [avail, setAvail] = useState(true);
   const [sel, setSel] = useState(getModel);
-  const [lang, setL] = useState(getLang);
   const [auto, setA] = useState(getAuto);
   const [live, setLv] = useState(getLive);
   const [words, setW] = useState(getWords);
@@ -24,9 +25,22 @@ export default function TranscribeSettings() {
     const t = window.setInterval(() => void refresh(), 1500);
     return () => clearInterval(t);
   }, []);
-  if (!engine) return null;
+  const micCard = (
+    <Card id="microfono" title={$t("Microfono")} hint={$t("Registrare funziona sempre, anche senza scaricare l’IA: il modello serve solo per avere il testo.")}>
+      <p className="small">{$t("Sensibilità")}</p>
+      <Seg full value={mic} options={[{ id: 'normal', label: $t("Normale") }, { id: 'room', label: $t("Aula") }, { id: 'far', label: $t("Aula grande") }]} onChange={(v) => { setMic(v); setMicMode(v); }} />
+      <p className="muted small">{mic === 'normal' ? $t("Il microfono come lo regola il dispositivo: adatto a chi parla vicino al tablet o al telefono.") : mic === 'room' ? $t("Alza la voce di chi parla lontano (il professore alla cattedra, anche senza microfono) fino a un volume normale; nelle pause non alza il rumore.") : $t("Come Aula, ma alza ancora di più: per aule grandi o quando sei in fondo. Il rumore di fondo si sente un po’ di più.")}</p>
+      <p className="muted small">{$t("Mentre registri, le barrette accanto al tempo mostrano quanto sente il microfono: con la voce del professore se ne accendono almeno due.")}</p>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Voce più chiara mentre registri")}</span><small>{$t("Abbassa il rumore di fondo (banchi, aria condizionata, fruscio) e rende le consonanti più nette: con la voce alzata il rumore non sale insieme a lei. Per le registrazioni già fatte c’è “Voce più chiara” nel lettore")}</small></span>
+        <input type="checkbox" className="switch" checked={vf} onChange={(e) => { setVf(e.target.checked); setVoiceFilter(e.target.checked); }} />
+      </label>
+    </Card>
+  );
+  if (!engine) return micCard;
   return (
     <>
+      {micCard}
       <Card id="trascrizione" title={$t("Trascrizione delle registrazioni")} hint={$t("Trasforma in testo quello che si dice nelle registrazioni e negli audio o video importati. Funziona sul dispositivo, senza internet: l’audio non esce mai. Basato su Registratore Lezioni.")}>
         {!avail && <p className="muted small">{$t("Su questo PC la trascrizione non è disponibile in questa versione dell’app.")}</p>}
         {models?.map((m) => {
@@ -50,15 +64,9 @@ export default function TranscribeSettings() {
           <input type="checkbox" className="switch" checked={auto} onChange={(e) => { setA(e.target.checked); setAuto(e.target.checked); }} />
         </label>
         <label className="opt">
-          <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, fatto con il modello più veloce che hai (Base, se c’è); alla fine viene sostituito da quello preciso")}</small></span>
+          <span className="opt-l"><span>{$t("Trascrizione dal vivo mentre registri")}</span><small>{$t("Sotto la barra di registrazione compare subito il testo, parola per parola con Base, e ogni frase finita viene riletta e corretta con Small (se li hai scaricati tutti e due); alla fine viene sostituito da quello preciso")}</small></span>
           <input type="checkbox" className="switch" checked={live} onChange={(e) => { setLv(e.target.checked); setLive(e.target.checked); }} />
         </label>
-        <label className="opt">
-          <span className="opt-l"><span>{$t("Voce più chiara mentre registri")}</span><small>{$t("Taglia i rumori bassi (banchi, aria condizionata) e il fruscio, e avvicina la voce lontana del professore. Per le registrazioni già fatte c’è “Voce più chiara” nel lettore")}</small></span>
-          <input type="checkbox" className="switch" checked={vf} onChange={(e) => { setVf(e.target.checked); setVoiceFilter(e.target.checked); }} />
-        </label>
-        <p className="small">{$t("Lingua parlata")}</p>
-        <Seg full value={lang} options={[{ id: 'it', label: $t("Italiano") }, { id: 'en', label: $t("Inglese") }, { id: 'auto', label: $t("Riconosci da sola") }]} onChange={(v) => { setL(v); setLang(v); }} />
         <p className="small">{$t("Parole che si sentono spesso")}</p>
         <textarea className="stt-words" rows={2} value={words} placeholder={$t("Nomi, termini tecnici, sigle… separati da virgole")} onChange={(e) => { setW(e.target.value); setWords(e.target.value); }} />
         <p className="muted small">{$t("Aiutano a scriverle giuste. Anche il titolo della nota viene usato come suggerimento.")}</p>

@@ -1,4 +1,0 @@
-0	1 podfolder
-1	one:{0} podfolder|few:{0} podfoldery|many:{0} podfolderów|other:{0} podfolderu
-2	 i 
-3	Zawartość ({0}) trafi {1}: żadna notatka nie zostanie usunięta.

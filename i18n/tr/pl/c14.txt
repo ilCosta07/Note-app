@@ -1,2 +1,0 @@
-0	W projekcie otwórz {0}, wklej poniższy skrypt i naciśnij {1}.
-1	W {0} skopiuj adres projektu i klucz {1}, a następnie wklej je tutaj.

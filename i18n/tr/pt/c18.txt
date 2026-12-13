@@ -1,4 +1,0 @@
-0	Algo não correu bem
-1	As tuas notas estão seguras. Tenta voltar atrás ou reiniciar a app.
-2	Voltar atrás
-3	Reiniciar

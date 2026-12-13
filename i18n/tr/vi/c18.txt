@@ -1,4 +1,0 @@
-0	Đã xảy ra lỗi
-1	Ghi chú của bạn vẫn an toàn. Hãy thử quay lại hoặc khởi động lại ứng dụng.
-2	Quay lại
-3	Khởi động lại

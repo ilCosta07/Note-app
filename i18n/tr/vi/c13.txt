@@ -1,4 +1,0 @@
-0	1 phần
-1	{0} phần
-2	Đổi tên "{0}"
-3	Khi không có địa chỉ, liên kết dẫn tới ghi chú đã sao chép: "{0}".

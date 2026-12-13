@@ -1,7 +1,0 @@
-0	Tloušťka:
-2	y
-3	 kB
-4	 MB
-6	Pozor:
-8	min
-11	Téma:

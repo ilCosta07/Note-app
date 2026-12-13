@@ -1,4 +1,0 @@
-0	1 seksion
-1	{0} seksione
-2	Riemërto “{0}”
-3	Pa adresë, lidhja të çon te shënimi i kopjuar: “{0}”.

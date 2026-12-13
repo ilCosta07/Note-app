@@ -1,2 +1,0 @@
-0	V projektu odpri {0}, prilepi spodnji skript in pritisni {1}.
-1	V {0} kopiraj naslov projekta in ključ {1} ter ju prilepi sem.

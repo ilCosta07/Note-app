@@ -1,4 +1,0 @@
-0	1 podmapa
-1	one:{0} podmapa|few:{0} podmape|other:{0} podmapa
-2	 i 
-3	Sadržaj ({0}) premješta se {1}: nijedna bilješka se ne briše.

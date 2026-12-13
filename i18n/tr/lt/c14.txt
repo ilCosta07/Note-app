@@ -1,2 +1,0 @@
-0	Projekte atidaryk {0}, įklijuok žemiau esantį scenarijų ir paspausk {1}.
-1	{0} nukopijuok projekto adresą ir raktą {1}, tada įklijuok juos čia.

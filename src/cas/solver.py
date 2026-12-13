@@ -9,7 +9,7 @@ from sympy import (
     latex, simplify, factor, expand, cancel, apart, together, trigsimp, nsimplify, diff, integrate, limit, series,
     solveset, linsolve, nonlinsolve, solve, reduce_inequalities, FiniteSet, Interval, Union, EmptySet, ConditionSet,
     ImageSet, Complement, Intersection, Reals, Complexes, N, Poly, degree, discriminant, roots, summation, dsolve, Function,
-    lambdify, sympify, Tuple, Piecewise, Rational, Float, Add, Mul, Mod,
+    lambdify, sympify, Tuple, Piecewise, Rational, Float, Add, Mul, Mod, UnevaluatedExpr,
 )
 from sympy.calculus.util import continuous_domain
 from sympy.parsing.sympy_parser import (
@@ -493,6 +493,10 @@ def op_diff(items, req):
     ds = d  # as the rules give it (sum of terms), then a simpler or factored form below
     head = f"\\frac{{d{'^' + str(n) if n > 1 else ''}}}{{d{L(var)}{'^' + str(n) if n > 1 else ''}}}\\left({L(e)}\\right)"
     lines = [f'{head} = {L(ds)}']
+    if req.get('point') not in (None, ''):
+        # f'(2): the derivative at a point.
+        v = simplify(ds.subs(var, _expr(str(req.get('point')))))
+        return {'kind': 'value', 'lines': [f'{head} = {L(ds)}', f'= {L(v)}'], 'nums': [None, _num(v)], 'steps': []}
     for g in (simplify(ds), factor(ds)):
         if g != ds and len(str(g)) < len(str(ds)) and f'= {L(g)}' not in lines:
             lines.append(f'= {L(g)}')
@@ -521,6 +525,12 @@ def op_integrate(items, req):
     Fs = simplify(F)
     if len(str(Fs)) > len(str(F)) * 1.5:
         Fs = F
+    # A polynomial is written out term by term, as in school (x² + x, not x(x + 1)).
+    try:
+        if Fs.is_polynomial(var):
+            Fs = expand(Fs)
+    except Exception:
+        pass
     # As in school: the primitive of 1/x is ln|x| (also for 1/(ax+b)), with the absolute value.
     def _lin(u):
         try:
@@ -555,6 +565,32 @@ def op_series(items, req):
     p = _expr(str(req.get('point') or 0))
     n = int(req.get('order') or 6)
     s = series(e, var, p, n)
+    if req.get('what') == 'peano':
+        # As written in school: the polynomial up to degree n - 1, from the lowest power, then the remainder
+        # in Peano's form, o((x - x0)^(n-1)).
+        t = Symbol('t_')
+        poly = series(e.subs(var, t + p), t, 0, n).removeO() if p != 0 else s.removeO()
+        u = var - p if p != 0 else var
+        k = n - 1
+        terms = Add.make_args(expand(poly)) if poly != 0 else []
+        def deg(term):
+            try:
+                return Poly(term, t if p != 0 else var).total_degree()
+            except Exception:
+                return 0
+        terms = [term.subs(t, UnevaluatedExpr(var - p)) if p != 0 else term for term in sorted(terms, key=deg)]
+        tex = ''
+        for i, t in enumerate(terms):
+            lt = L(t)
+            if i and not lt.startswith('-'):
+                tex += ' + '
+            elif i:
+                tex += ' - '
+                lt = lt[1:].lstrip()
+            tex += lt
+        rem = f'o\\left({L(UnevaluatedExpr(u) ** k if p != 0 else u ** k)}\\right)'
+        line = f'{L(e)} = {tex} + {rem}' if tex else f'{L(e)} = {rem}'
+        return {'kind': 'value', 'lines': [line], 'nums': [None], 'steps': []}
     return {'kind': 'value', 'lines': [f'{L(e)} = {L(s)}'], 'nums': [None], 'steps': []}
 
 def op_study(items, req):

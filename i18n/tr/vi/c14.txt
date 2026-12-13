@@ -1,2 +1,0 @@
-0	Trong dự án, mở {0}, dán tập lệnh bên dưới rồi nhấn {1}.
-1	Trong {0}, sao chép địa chỉ dự án và khóa {1}, rồi dán vào đây.

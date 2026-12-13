@@ -6,10 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, AudioLines, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, getWords, jobEta, modelReady, segAt, setWords, transcribeLater, useTranscribeJob } from '../transcribe';
-import { addMark, fmtTime, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
+import { addMark, fmtTime, micLevel, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
 import { addFile, getFile } from '../files';
 import { ask, notify, confirmAsk, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
+import { aiHtml, aiNoteHtml, aiPlain } from '../aimd';
 import { useLiveText } from '../livestt';
 
 export function RecBar() {
@@ -40,6 +41,7 @@ export function RecBar() {
     <div ref={bar} className={at ? 'rec-bar moved' : 'rec-bar'} role="status" style={at ? { left: at.x, top: at.y } : undefined}>
       <span className="rec-grip" {...grip} aria-label={$t("Sposta il registratore (doppio tocco: torna al centro)")} title={$t("Trascina per spostare; doppio tocco per rimetterlo al centro")}><GripVertical size={16} /></span>
       <span className={`rec-dot${r.state === 'paused' ? ' paused' : ''}`} />
+      {r.state === 'recording' && <MicMeter />}
       <span className="rec-time">{fmtTime(recElapsed())}</span>
       {r.state === 'recording'
         ? <button className="icon" onClick={pauseRecording} aria-label={$t("Pausa")} title={$t("Pausa")}><Pause size={18} /></button>
@@ -49,6 +51,24 @@ export function RecBar() {
       <LiveLine />
     </div>
   );
+}
+
+/** How loud the microphone hears now: five small bars (a far voice should light at least two). Drawn without
+ *  React re-rendering the bar, a few times a second. */
+function MicMeter() {
+  const el = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const e = el.current; if (!e) return;
+      const db = 20 * Math.log10(micLevel() + 1e-9);
+      const on = Math.max(0, Math.min(5, Math.round((db + 62) / 9)));
+      e.dataset.level = String(Math.round(db));
+      e.style.setProperty('--on', String(on));
+      e.childNodes.forEach((c, i) => (c as HTMLElement).classList.toggle('on', i < on));
+    }, 150);
+    return () => clearInterval(t);
+  }, []);
+  return <span ref={el} className="rec-meter" aria-hidden="true" title={$t("Quanto forte sente il microfono")}>{[0, 1, 2, 3, 4].map((i) => <i key={i} />)}</span>;
 }
 
 /** The live transcription under the recording bar: the last thing said (tap for more lines). */
@@ -293,7 +313,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
         <div className="rp-text rp-sum">
           <SummaryText text={live.summary} onTime={seekText} />
           {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><GraduationCap size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
-          <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: live.summary } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
+          <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: aiPlain(live.summary!), html: aiNoteHtml(live.summary!) } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
         </div>
       )}
       {segs && showText && (
@@ -313,9 +333,10 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
 
 /** The lesson summary with its times ("12:05", "1:02:30") as buttons that play the audio from there. */
 function SummaryText({ text, onTime }: { text: string; onTime: (ms: number) => void }) {
-  const parts = text.split(/(\b\d{1,2}:\d{2}(?::\d{2})?\b)/);
   const ms = (t: string) => t.split(':').map(Number).reduce((a, v) => a * 60 + v, 0) * 1000;
-  return <pre>{parts.map((p, i) => (i % 2 ? <button key={i} className="sum-time" onClick={() => onTime(ms(p))} title={$t("Ascolta da qui")}>{p}</button> : p))}</pre>;
+  // 1.9.05: shown formatted (titles, points, bold) instead of the AI's Markdown with asterisks and hashes.
+  const html = aiHtml(text).replace(/(^|[^\d:])(\d{1,2}:\d{2}(?::\d{2})?)(?![\d:])/g, (_, a, t) => `${a}<button class="sum-time" data-t="${t}" title="${$t("Ascolta da qui")}">${t}</button>`);
+  return <div className="ai-md" onClick={(e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-t]'); if (b) onTime(ms(b.dataset.t!)); }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 /** "**termine**: spiegazione" lines of the "Concetti e definizioni" part, as question and answer. */
 function definitions(md: string): { front: string; back: string }[] {

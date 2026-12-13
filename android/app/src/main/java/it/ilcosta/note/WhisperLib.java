@@ -15,7 +15,7 @@ final class WhisperLib {
     static native long initContext(String modelPath);
     static native void freeContext(long ptr);
     static native void requestAbort(boolean value);
-    static native int transcribe(long ptr, float[] samples, String language, String prompt, int threads, int beamSize, String vadModel);
+    static native int transcribe(long ptr, float[] samples, String language, String prompt, int threads, int beamSize, String vadModel, int audioCtx);
     static native long segmentT0(long ptr, int i);
     static native long segmentT1(long ptr, int i);
     static native byte[] segmentText(long ptr, int i);

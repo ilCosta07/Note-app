@@ -1,4 +1,0 @@
-0	Noget gik galt
-1	Dine noter er i sikkerhed. Prøv at gå tilbage eller genstarte appen.
-2	Gå tilbage
-3	Genstart

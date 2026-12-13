@@ -1,4 +1,0 @@
-0	1 seção
-1	{0} seções
-2	Renomear “{0}”
-3	Sem endereço, o link leva à nota copiada: “{0}”.

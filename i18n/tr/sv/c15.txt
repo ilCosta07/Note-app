@@ -1,2 +1,0 @@
-0	{0} · sparad {1}
-1	Det gick inte att ladda ned typsnitten ({0}). Boken öppnas ändå, men vissa bokstäver ersätts med ”?”.

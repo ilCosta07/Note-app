@@ -22,6 +22,8 @@ export interface Stroke {
   shape?: import('./geometry').Shape;
   /** Strokes of one drawing (e.g. cartesian axes): erased and selected together. */
   group?: string;
+  /** Graphs from the Shapes tool (axes, parabola, wave, function): how they were made, so a tap can change them. */
+  graph?: import('./shapes').GraphSpec;
   /** 0–1, missing = the tool's normal look. */
   opacity?: number;
   /** Highlighter and tape tip: 'flat' (chisel, straight ends, the default) or 'round'. */

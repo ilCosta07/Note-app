@@ -1,4 +1,0 @@
-0	1 fofhillteán
-1	{0} fofhillteán
-2	 agus 
-3	Bogtar an t-ábhar ({0}) {1}: ní scriostar aon nóta.

@@ -1,4 +1,0 @@
-0	1 Abschnitt
-1	{0} Abschnitte
-2	„{0}“ umbenennen
-3	Ohne Adresse führt der Link zur kopierten Notiz: „{0}“.

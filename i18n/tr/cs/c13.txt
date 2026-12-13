@@ -1,4 +1,0 @@
-0	1 oddíl
-1	one:{0} oddíl|few:{0} oddíly|many:{0} oddílu|other:{0} oddílů
-2	Přejmenovat „{0}“
-3	Bez adresy vede odkaz na zkopírovanou poznámku: „{0}“.

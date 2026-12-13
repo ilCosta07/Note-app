@@ -1,4 +1,0 @@
-0	Noe gikk galt
-1	Notatene dine er trygge. Prøv å gå tilbake eller starte appen på nytt.
-2	Gå tilbake
-3	Start på nytt

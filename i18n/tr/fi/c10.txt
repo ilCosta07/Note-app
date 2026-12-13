@@ -1,7 +1,0 @@
-0	Paksuus:
-2	y
-3	 kt
-4	 Mt
-6	Huomio:
-8	min
-11	Aihe:

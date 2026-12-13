@@ -1,2 +1,0 @@
-0	Në projekt hap {0}, ngjit skriptin më poshtë dhe shtyp {1}.
-1	Te {0} kopjo adresën e projektit dhe çelësin {1}, dhe ngjiti këtu.

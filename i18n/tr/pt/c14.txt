@@ -1,2 +1,0 @@
-0	No projeto abre {0}, cola o script abaixo e prime {1}.
-1	Em {0} copia o endereço do projeto e a chave {1}, e cola-os aqui.

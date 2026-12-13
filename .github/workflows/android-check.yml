@@ -12,6 +12,10 @@ on:
         description: 'Test app to install next to the real one ("Note prova", it.ilcosta.note.prova), kept as a download'
         type: boolean
         default: false
+      tag:
+        description: 'Name of the test app download (several threads can keep their own test app at the same time)'
+        type: string
+        default: 'prova-1.9.03'
 
 jobs:
   apk:
@@ -53,10 +57,11 @@ jobs:
         if: ${{ inputs.prova }}
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || 'prova-1.9.03' }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk note-prova.apk
-          gh release delete prova-1.9.03 --yes --cleanup-tag || true
-          gh release create prova-1.9.03 note-prova.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "Note prova 1.9.03 (solo per prove)" --notes "App di prova: si installa accanto a Note come «Note prova» e non tocca le note vere. Non è una versione pubblicata."
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" note-prova.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "Note prova $TAG (solo per prove)" --notes "App di prova: si installa accanto a Note come «Note prova» e non tocca le note vere. Non è una versione pubblicata."
       # Android 15+ devices with 16 KB memory pages need every native library aligned to 16 KB (LOAD segments).
       - name: 16 KB pages check
         run: |

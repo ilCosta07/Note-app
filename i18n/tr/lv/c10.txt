@@ -1,7 +1,0 @@
-0	Biezums:
-2	y
-3	 KB
-4	 MB
-6	Uzmanību:
-8	min
-11	Tēma:

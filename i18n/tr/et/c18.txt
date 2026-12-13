@@ -1,4 +1,0 @@
-0	Midagi läks valesti
-1	Sinu märkmed on alles. Proovi minna tagasi või rakendus uuesti käivitada.
-2	Mine tagasi
-3	Käivita uuesti
