@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Columns2, Globe, Link2, PlayCircle, X } from 'lucide-react';
-import { db, type LinkTarget } from '../db';
+import { db, firstLine, type LinkTarget } from '../db';
 import { isVideo, openTarget, openUrl } from '../links';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
@@ -24,7 +24,7 @@ export function Tabs({ ids, current, currentTitle, onTab, onClose, onSplit }: { 
   // Only the title of the other tabs is kept. Before, every open note was read whole (all its handwriting) and
   // again after every change, also the one being written on: a second copy of it in memory, read again at every stroke.
   const others = ids.filter((x) => x !== current);
-  const got = useLiveQuery(async () => (await db.notes.bulkGet(others)).map((n) => (n ? { title: n.title, enc: !!n.enc, deletedAt: n.deletedAt, purged: n.purged } : undefined)), [others.join()]);
+  const got = useLiveQuery(async () => (await db.notes.bulkGet(others)).map((n) => (n ? { title: n.title || firstLine(n), enc: !!n.enc, deletedAt: n.deletedAt, purged: n.purged } : undefined)), [others.join()]);
   const loaded = got && ids.map((x) => (x === current ? (currentTitle === undefined ? undefined : { title: currentTitle, enc: false, deletedAt: null, purged: false }) : got[others.indexOf(x)]));
   const notes = loaded ?? [];
   const bar = useRef<HTMLDivElement>(null);

@@ -63,6 +63,8 @@ button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.86rem; p
 .fab-menu:not(.top-menu) button svg { flex: none; width: 18px; height: 18px; }
 .fab-menu:not(.top-menu) .mi { min-width: 0; }
 .fab-menu:not(.top-menu) .mi small { font-size: 0.72rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Debug 1.9.06: on a phone the descriptions were cut in the middle of a word; two lines are enough for all of them. */
+@media (max-width: 480px) { .fab-menu:not(.top-menu) .mi small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 .fab-menu:not(.top-menu) { bottom: calc(env(safe-area-inset-bottom) + 20px + 54px + 10px); }
 @media (max-width: 600px) {
   .fab-menu:not(.top-menu) { left: auto; right: 12px; }

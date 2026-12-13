@@ -2,7 +2,7 @@ import { openMarks } from '../marks';
 import NewSheet from './NewSheet';
 import { Component, lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
+import { db, firstLine, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
 import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine } from 'lucide-react';
@@ -347,7 +347,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         return (
           <nav className="recents" aria-label={$t("Recenti")}>
             <span className="recents-l">{$t("Recenti")}</span>
-            {rec.map((n) => <button key={n.id} className="recent" onClick={() => openCard(n.id)} title={n.title || $t("Senza titolo")}>{n.enc ? $t("Nota privata") : n.title || $t("Senza titolo")}</button>)}
+            {rec.map((n) => <button key={n.id} className="recent" onClick={() => openCard(n.id)} title={n.title || firstLine(n) || $t("Senza titolo")}>{n.enc ? $t("Nota privata") : n.title || firstLine(n) || $t("Senza titolo")}</button>)}
           </nav>
         );
       })()}
@@ -439,7 +439,7 @@ const Card = memo(function Card({ note, trash, onOpen: open, q = '' }: { note: N
       {note.fav && <span className="fav-mark" title={$t("Preferita")}><Star size={14} fill="currentColor" /></span>}
       {note.pinned && <span className="pin-mark" title={$t("Fissata")}><Pin size={14} fill="currentColor" /></span>}
       <NotePreview note={note} />
-      <h2>{note.title || <span className="muted">{$t("Senza titolo")}</span>}</h2>
+      <h2>{note.title || <span className="muted">{(!note.enc && firstLine(note)) || $t("Senza titolo")}</span>}</h2>
       <footer>
         <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {openMarks(note) > 0 && <span className="mark-badge" title={$t("Promemoria da completare")}><ListTodo size={12} /> {openMarks(note)}</span>}
