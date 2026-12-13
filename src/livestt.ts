@@ -141,13 +141,15 @@ async function step(final = false) {
   const room = sp.precise == null ? bufLen < 4 * RATE : sp.quick != null && sp.quick + sp.precise < 0.5;
   if (bufLen < 2.5 * RATE || room) await refine(g);
 }
-/** A sentence cut where `at` falls, by the length of its words (Whisper gives times for whole sentences only). */
+/** A sentence cut where `at` falls, by the length of its words (Whisper gives times for whole sentences only), after a
+ *  comma or a full stop when there is one before `at` (a window starting in the middle of a phrase was read badly). */
 function splitAt(x: Segment, at: number): [Segment | null, Segment | null] {
   const w = x.text.trim().split(/\s+/);
   if (w.length < 3 || at <= x.t0) return [null, x];
   const len = w.reduce((a, s) => a + s.length + 1, 0), per = (x.t1 - x.t0) / len;
-  let n = 0, t = x.t0;
-  while (n < w.length - 1 && t + (w[n].length + 1) * per <= at) { t += (w[n].length + 1) * per; n++; }
+  let n = 0, t = x.t0, pn = 0, pt = 0;
+  while (n < w.length - 1 && t + (w[n].length + 1) * per <= at) { t += (w[n].length + 1) * per; n++; if (/[,.;:?!]$/.test(w[n - 1])) { pn = n; pt = t; } }
+  if (pn) { n = pn; t = pt; }
   if (!n) return [null, x];
   return [{ t0: x.t0, t1: Math.round(t), text: w.slice(0, n).join(' ') }, { t0: Math.round(t), t1: x.t1, text: w.slice(n).join(' ') }];
 }
@@ -157,10 +159,22 @@ function unrepeat(prev: Segment, next: Segment): Segment {
   const a = w(recent(prev)), b = next.text.trim().split(/\s+/), bw = w(next.text);
   // Up to twelve words (a long sentence settled in two parts whose cut fell a little early: "il vertice della parabola
   // si trova nell'origine" came out four times on a slow tablet); four when punctuation alone counts as a word.
-  for (let k = Math.min(b.length === bw.length ? 12 : 4, a.length, bw.length); k > 0; k--) {
+  const max = Math.min(b.length === bw.length ? 12 : 4, a.length, bw.length);
+  for (let k = max; k > 0; k--) {
     if (a.slice(-k).join(' ') === bw.slice(0, k).join(' ')) return { ...next, text: b.slice(k).join(' ') };
   }
+  // Read again with a word or two heard differently ("meno 4" / "meno quattro"): four words or more of which at least
+  // three quarters are the same, in the same order.
+  if (b.length === bw.length) for (let k = max; k >= 4; k--) {
+    if (common(a.slice(-k), bw.slice(0, k)) * 4 >= k * 3) return { ...next, text: b.slice(k).join(' ') };
+  }
   return next;
+}
+/** How many words two short lists have in common, in the same order. */
+function common(x: string[], y: string[]) {
+  const d = Array.from({ length: x.length + 1 }, () => new Array<number>(y.length + 1).fill(0));
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = x[i - 1] === y[j - 1] ? d[i - 1][j - 1] + 1 : Math.max(d[i - 1][j], d[i][j - 1]);
+  return d[x.length][y.length];
 }
 /** The text written just before a segment (the segment and the two before it, when they are in the list). */
 function recent(prev: Segment) {

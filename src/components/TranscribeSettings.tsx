@@ -71,8 +71,7 @@ export default function TranscribeSettings() {
         {live && <>
           <p className="small">{$t("Testo dal vivo")}</p>
           <Seg full value={lmode} options={[{ id: 'auto', label: $t("Automatico") }, { id: 'fast', label: $t("Più veloce") }, { id: 'precise', label: $t("Più preciso") }]} onChange={(v) => { setLm(v); setLiveMode(v); }} />
-          <p className="muted small">{lmode === 'auto' ? $t("Sceglie da solo in base alla velocità del dispositivo: Small se riesce a stare al passo, altrimenti Base.") : lmode === 'fast' ? $t("Base: le parole arrivano quasi subito; ogni frase viene riletta e corretta con Small nelle pause.") : $t("Small: circa la metà delle parole sbagliate, ma il testo arriva due o tre secondi dopo (di più sui tablet lenti).")}</p>
-          <p className="muted small">{$t("Servono i modelli Base e Small scaricati qui sopra.")}</p>
+          <p className="muted small">{lmode === 'auto' ? $t("Sceglie da solo in base alla velocità del dispositivo: Small se riesce a stare al passo, altrimenti Base.") : lmode === 'fast' ? $t("Base: le parole arrivano quasi subito; ogni frase viene riletta e corretta con Small nelle pause.") : $t("Small: circa la metà delle parole sbagliate, ma il testo arriva due o tre secondi dopo (di più sui tablet lenti).")} {$t("Servono i modelli Base e Small scaricati qui sopra.")}</p>
         </>}
         <p className="small">{$t("Parole che si sentono spesso")}</p>
         <textarea className="stt-words" rows={2} value={words} placeholder={$t("Nomi, termini tecnici, sigle… separati da virgole")} onChange={(e) => { setW(e.target.value); setWords(e.target.value); }} />
