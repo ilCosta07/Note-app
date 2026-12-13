@@ -205,7 +205,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     // f(x) = … and under it f′(x) =: the two rows read together, where the marks of the second are primes (f1x), f,'cx)).
     if (out.length === 2) {
       const both = mathText(`${out[0]}; ${rawOut[1] ?? ''}`);
-      if (/^f\(x\)=[^;]+; f'+\(x\)$/.test(both) && validMath(both)) return { text: both, equals: true, valid: true };
+      if (/^f\(x\)=[^;]+; (?:f'+|F)\(x\)$/.test(both) && validMath(both)) return { text: both, equals: true, valid: true };
     }
     if (any) return { text: joinRows(out), equals, valid: !bad };
   }
@@ -789,6 +789,7 @@ export function mathText(raw: string): string {
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
   t = t.replace(/X/g, 'x');
   t = hurried(t);
+  t = oneVar(t, /∫/.test(t));
   if (question) t = t.replace(/=\s*\??\s*$/, '');
   return t.replace(/\s+/g, ' ').trim();
 }
@@ -834,7 +835,7 @@ function misread(t0: string): string {
     // lim split or with its l read as a bracket: "l im", "li m", "(im x→".
     .replace(/(^|;\s*)(?:l\s*i\s*m|\(\s*im)(?=\s*[a-z*×✕X]?\s*→)/g, '$1lim')
     // The point of a limit read as the letter o: x→o.
-    .replace(/(→\s*-?)[oO](?![a-z])/g, '$10')
+    .replace(/(→\s*-?)[oO](?![a-z]|$)/g, '$10').replace(/(→\s*-?)[oO](?=sin|cos|tan|log|ln|e|\()/g, '$10')
     // Taylor/MacLaurin: "ordin e2", "ordin^e2" are "ordine 2"; the point read with a minus or an l: in x-1, in x=l.
     .replace(/ordin\s*\^?\s*\(?e\)?\s*(?=\d)/gi, 'ordine ')
     .replace(/(\bin\s*[a-z×*]\s*)[-−–](\s*\d)(?=\s*(?:ordine|;|$))/gi, '$1=$2')
@@ -842,7 +843,6 @@ function misread(t0: string): string {
     .replace(/(\bin\s*[a-z×*]\s*=\s*)[lI|](?=\s*(?:ordine|;|$))/gi, '$11')
     // A function name followed by its bracket read as a letter or a 1: sin1x1, cos(xl, sinsx), sincx1, tanlx).
     .replace(/(?<![a-z])(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-ce-z(])/g, '$1($2)');
-  // A calculus row (∫ … dx, d/dx, f′, lim, primitiva, Taylor): one variable. A stray r or y where x is used is an x.
   // An integral, its sign maybe read as S, J or f and its lower bound maybe before it (0f1 x² dx).
   const integ = /^\s*(?:\d\s*)?[SJfʃ∫]/.test(t) && /d\s*[a-zX]\s*=?\s*$/.test(t.split(';')[0]);
   if (integ) {
@@ -854,11 +854,17 @@ function misread(t0: string): string {
       // The integrand's brackets read as letters or 1: ∫ s2x+11 dx, ∫ 1x+1l dx.
       .replace(/^((?:∫_\{\d\}\^\{\d\})?\s*[SJfʃ∫]?\s*(?:_\{\d\}\^\{\d\})?\s*)[(cls1l|]([^()]*[+\-][^()]*?)[)1l|]\s*(?=d\s*[a-z]\s*=?\s*$)/, '$1($2)');
   }
+  return oneVar(t, integ);
+}
+/** One variable in a calculus row (∫ … dx, d/dx, f′, lim, primitiva, Taylor): a stray r or y where x is used is an
+ *  x. Run on the raw reading and again on the finished text (primes and ∫ found only there). */
+function oneVar(t: string, integ: boolean): string {
   const calc = integ || /∫|\bd\s*\/\s*d|\bd[a-z]\s*=?\s*$|['’′]|(?:^|;\s*)[fFy]\s*[1l|/,]+\s*\(|lim|primitiv|derivat|taylor|maclaurin/i.test(t);
   const bare = (c: string) => new RegExp(`(?<![a-z])${c}(?![a-z])`, 'g');
   const dv = (integ ? /d\s*([a-z])\s*=?\s*$/ : /\bd\s*([a-z])\s*=?\s*$/).exec(t.split(';')[0])?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
   if (calc) {
-    const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length + (t.match(/(?<![a-z])x(?=\s*d\s*[a-z]\s*=?\s*$)/g) ?? []).length;
+    const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length + (t.match(/(?<![a-z])x(?=\s*d\s*[a-z]\s*=?\s*$)/g) ?? []).length
+      + (t.match(/in\s*x(?=\s*=)|\^\s*x/g) ?? []).length;
     // ∫ r² dx, ∫ x² dr: x wins when it is written anywhere else (the variable is never the only odd one).
     // ∫ x² da, d/da x³: a variable of integration or derivation found nowhere in the function, with x in it, is the x
     // misread (a dx read as da gave «a x² + C» on the tablet).
@@ -873,17 +879,20 @@ function misread(t0: string): string {
       // y stays when it names a function (y = …, y′ =).
       t = t.replace(bare('r'), 'x').replace(/(?<![a-z])y(?![a-z'’′\s=]|\s*=)/g, 'x');
       // The variable of a limit or of a Taylor point read as y, r or a times sign: lim y→0, lim*→2, in y=1.
-      t = t.replace(/(lim\s*)[yr*×✕X](?=\s*→)/g, '$1x').replace(/(\bin\s*)[yr*×](?=\s*=)/g, '$1x');
+      t = t.replace(/(lim\s*)[yr*×✕X](?=\s*→)/g, '$1x').replace(/(in\s*)[yr*×](?=\s*=)/g, '$1x');
       // e to the x with its x read as y, r or a times sign: (ey − 1), e* − 1, Taylor er in x = 1.
-      t = t.replace(/(?<![a-z])e\s?[yr*×](?=\s*(?:[-+)]|in\b|in\s*x|$|d\s*x\s*=?\s*$))/g, 'e^x');
+      t = t.replace(/(?<![a-z])e\s?[yr*×](?=\s*(?:[-+)]|in|$|d\s*x\s*=?\s*$))/g, 'e^x');
       // ∫ e^r dx, ∫ y² dx: the letter right before the d of dx.
       if (integ) t = t.replace(/(?<![a-z])[ry](?=\s*dx\s*=?\s*$)/, 'x');
       // A letter after an opening bracket read as a times sign: (* − 2).
-      t = t.replace(/\(\s*[*×✕](?=\s*[-+])/g, '(x');
+      t = t.replace(/\(\s*[*×✕](?=\s*[-+])/g, '(x').replace(/\(\s*[*×✕]\s*\)/g, '(x)');
+      if (/lim/.test(t)) t = t.replace(/\/\s*[*×✕]\s*(?=;|$)/, '/x');
     }
     // A limit's fraction with the numerator's brackets read as letters or 1: lim x→2 1x²−41/(x−2), lim x→∞ c2x+11/(x+3).
     if (/lim/.test(t)) t = t.replace(/(→\s*(?:∞|\d))\s*[(cls1l|]([^()/;]*[+\-][^()/;]*?)[)1l|]\s*\/\s*(?=\()/, '$1($2)/');
   }
+  // y′ = y² + 5y, y = x² + 5y: y names the function, so its variable is x.
+  t = t.split(/\s*;\s*/).map((r) => { const m = /^(y\s*['’′]*\s*=)(.*)$/.exec(r); return m && /(?<![a-z])y(?![a-z])/.test(m[2]) ? m[1] + m[2].replace(/(?<![a-z])y(?![a-z])/g, 'x') : r; }).join('; ');
   // Taylor or MacLaurin with no x at all: the only variable, read as y or r, is x (cos(y), e^r).
   if (/taylor|maclaurin|primitiv/i.test(t) && !/(?<![a-z])[x×*](?![a-z])/.test(t)) {
     t = t.replace(/(?<=\()\s*[yr]\s*(?=\))/g, 'x').replace(/(?<![a-z])e\s?\^?\s*[yr](?![a-z])/g, 'e^x');
