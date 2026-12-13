@@ -468,6 +468,7 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     parts.push({ x: b[0], p: { k: 'int', lo, hi, sign: s } });
   }
 
+  const bareRoots: number[] = [], roots: Stroke[][] = []; // right ends of root signs with nothing under a bar (√16 written without one)
   // ---- the square root sign, in one stroke: a small tick on the left at mid height, down to the bottom, a long rise
   // to the top on the right (and maybe the bar over what is under it). Google's reader takes it for a 5 or a v. ----
   for (const s of ink) {
@@ -487,17 +488,42 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // What is under the bar goes inside the root; a short bar (or none): the root sign alone, before what follows.
     const under = ink.filter((o) => { if (o === s || used.has(o)) return false; const r = B(o), cx = (r[0] + r[2]) / 2; return cx > hx && cx < q[2] + ref * 0.15 && r[1] >= q[1] - ref * 0.1 && r[3] <= q[3] + ref * 0.3; });
     used.add(s); under.forEach((o) => used.add(o));
+    if (!under.length) bareRoots.push(q[2]);
+    else roots.push(under);
     parts.push({ x: q[0], p: { k: 'root', s: under } });
   }
 
   const bars = parts.filter((x) => x.p.k === 'frac').map((x) => flat.find((f) => B(f)[0] === x.x && used.has(f))!).filter(Boolean);
 
   // ---- the rest, measured against its neighbours ----
+  // The other stroke of a sign of two (the flag of a 5, the second stroke of a 4) that comes out past the end of the
+  // fraction bar or of the root's bar: it goes with its sign (2/5 + 1/5 read (1/5)⁵ on the PC tests).
+  {
+    const close = (a: Stroke, b: Stroke) => { const r = Math.max(0.8, ref * 0.15), pb = rawPts(b); return rawPts(a).some(([x, y]) => pb.some(([u, v]) => Math.hypot(x - u, y - v) < r)); };
+    const groups = [...parts.flatMap((x) => (x.p.k === 'frac' ? [x.p.num, x.p.den] : [])), ...roots];
+    for (const g of groups) for (const o of ink) {
+      if (used.has(o) || !g.length) continue;
+      const d = g.find((m) => close(o, m) && B(o)[0] >= B(m)[0] && B(o)[0] < B(m)[2] && B(o)[1] >= B(m)[1] - ref * 0.1 && B(o)[3] <= B(m)[3] + ref * 0.1
+        // (A flat piece only at the top, as the flag of a 5: an "=" or a dot after it stays out.)
+        && Math.max(W(o), H(o)) > ref * 0.2 && !(isFlat(o) && CY(o) > B(m)[1] + H(m) * 0.3)
+        && !(W(o) >= H(o) * 2 && ink.some((e) => e !== o && !used.has(e) && W(e) >= H(e) * 2 && Math.abs(CY(e) - CY(o)) < ref * 0.6 && Math.min(B(e)[2], B(o)[2]) - Math.max(B(e)[0], B(o)[0]) > W(o) * 0.4)));
+      if (d) { g.push(o); used.add(o); }
+    }
+    // √16 under a short bar: the digit right after the last one under it, with no gap, is part of the same number.
+    for (const g of roots) for (let more = true; more; ) {
+      more = false;
+      const x2 = Math.max(...g.map((m) => B(m)[2])), last = g.reduce((a, m) => (B(m)[2] > B(a)[2] ? m : a));
+      const n = ink.filter((o) => !used.has(o) && B(o)[0] > B(last)[0] && B(o)[0] < x2 + ref * 0.3 && !isFlat(o) && Math.max(W(o), H(o)) > ref * 0.3
+        && Math.abs(CY(o) - CY(last)) < ref * 0.35 && Math.abs(H(o) - H(last)) < Math.max(H(last), H(o)) * 0.45).sort((a, b) => B(a)[0] - B(b)[0])[0];
+      if (n) { g.push(n); used.add(n); more = true; }
+    }
+  }
   const rest = ink.filter((s) => !used.has(s)).sort((a, b) => B(a)[0] - B(b)[0]);
   const tiny = (s: Stroke) => Math.max(W(s), H(s)) <= Math.max(2.5, ref * 0.26);
   const tall = (s: Stroke) => !isFlat(s) && !tiny(s) && H(s) >= ref * 0.5;
   /** Something written right under this stroke (the dot of an i, the bar of a 5): it is part of that letter. */
-  const onTopOf = (s: Stroke, side = 0.15) => rest.some((o) => o !== s && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * side && CX(s) < B(o)[2] + ref * side && B(o)[1] < B(s)[3] + ref * 0.9);
+  // (Not the "=" that starts right after an exponent: 2³= with the 3 over the start of its top bar.)
+  const onTopOf = (s: Stroke, side = 0.15) => rest.some((o) => o !== s && !(isFlat(o) && B(o)[0] > CX(s) - ref * 0.05) && B(o)[1] > B(s)[3] - ref * 0.1 && CX(s) > B(o)[0] - ref * side && CX(s) < B(o)[2] + ref * side && B(o)[1] < B(s)[3] + ref * 0.9);
   const kind = new Map<Stroke, 'sup' | 'dot' | 'prime'>();
   // Brackets by their shape: one tall, narrow curve, its ends on one side and its middle on the other. Google's
   // reader alone takes "(" for a 1 or a l (so "(2+3)" became "12+3)" and the calculation was wrong or missing).
@@ -603,17 +629,17 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     // Or as big as the letter but written well above it: its top much higher, its bottom over the letter's middle.
     const high = o && q[1] <= B(o)[1] - H(o) * 0.35 && q[3] <= CY(o) + H(o) * 0.08 && H(s) <= H(o) * 1.5 && B(o)[3] - q[3] >= H(o) * 0.45;
     // Sharing its place with writing that comes down to the line: a stroke of a sign on the line (the two strokes of a 4).
-    const onLine = !!o && rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12 && B(n)[3] >= B(o)[3] - H(o) * 0.3);
+    const onLine = !!o && rest.some((n) => n !== s && n !== o && !isFlat(n) && (Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 || (CX(n) > q[0] + W(s) * 0.15 && CX(n) < q[2] - W(s) * 0.05 && B(n)[1] < q[3])) && B(n)[3] > q[3] + H(o) * 0.12 && B(n)[3] >= B(o)[3] - H(o) * 0.3);
     // (Clearly raised writing may start over the end of a big, slanted base: 3² with the 2 over the 3's corner.)
     const startsAfter = o && (q[0] > B(o)[2] - W(s) * 0.25 || (q[3] <= CY(o) && q[0] > B(o)[2] - W(s) * 0.6 && CX(s) > B(o)[2]));
     if (o && !onLine && startsAfter && !(touches(s, o) && q[0] < B(o)[2] + ref * 0.05 && q[1] > B(o)[1] - H(o) * 0.2 && (W(o) < H(o) * 0.45 || (B(o)[3] - q[3]) / H(o) < 0.33)) && (high || (H(s) <= H(o) * (raise >= 0.85 ? 1.3 : raise >= 0.6 ? 1.05 : 0.88) && q[3] <= B(o)[1] + H(o) * (brk.has(o) ? 0.45 : 0.58) && q[1] <= B(o)[1] + H(o) * 0.22)
       // Written low in a hurry: smaller and a little raised together make it an exponent (2³ with the 3 at the top of the 2).
       // A third of the base above its bottom, not bigger than it, its top not below the base's: an exponent written low.
       || (!brk.has(o) && H(s) <= H(o) * 0.95 && raise >= 0.33 && q[1] <= B(o)[1] + H(o) * 0.2
-        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))
+        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && (Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 || (CX(n) > q[0] + W(s) * 0.15 && CX(n) < q[2] - W(s) * 0.05 && B(n)[1] < q[3])) && B(n)[3] > q[3] + H(o) * 0.12))
       || (!brk.has(o) && H(s) <= H(o) * 0.8 && q[1] <= B(o)[1] + H(o) * 0.15 && (1 - H(s) / H(o)) + raise >= 0.62 && signScore(s, o) >= 0.62
         // …but not when it shares its place with writing that comes down to the line (the two strokes of a 4, d/dx).
-        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 && B(n)[3] > q[3] + H(o) * 0.12))) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
+        && !rest.some((n) => n !== s && n !== o && !isFlat(n) && (Math.min(B(n)[2], q[2]) - Math.max(B(n)[0], q[0]) > W(s) * 0.3 || (CX(n) > q[0] + W(s) * 0.15 && CX(n) < q[2] - W(s) * 0.05 && B(n)[1] < q[3])) && B(n)[3] > q[3] + H(o) * 0.12))) && !onTopOf(s)) { kind.set(s, 'sup'); continue; }
   }
   // More of the same exponent: the stroke right next to a raised one, at its height (2¹⁰, x⁻¹, e^(2x)). A bar joins
   // only when more raised writing follows it (x⁻¹), never after it (the "=" after x² stays on the line).
@@ -652,6 +678,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     }
   }
   if (!parts.length && !kind.size && !brk.size) return null;
+  // Right after a root sign with no bar, a tall thin stroke is the 1 of √16, not a closing bracket.
+  for (const s of rest) if (brk.get(s) === ')' && bareRoots.some((x) => B(s)[0] >= x - ref * 0.3 && B(s)[0] < x + ref * 0.8 && !rest.some((o) => o !== s && B(o)[2] <= B(s)[0] && B(o)[0] >= x - ref * 0.1))) brk.delete(s);
   // In order: a raised stroke touching another raised one belongs to the same exponent; runs in between are normal writing.
   let cur: LayPart | null = null, lastX = -Infinity;
   const cuts = parts.map((x) => x.x);
