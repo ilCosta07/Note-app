@@ -136,6 +136,23 @@ function stackedBar(row: Stroke[]): boolean {
     return bx.some((o) => over(o) && o[3] <= b[1] + ref * 0.15 && o[3] > b[1] - ref * 1.6) && bx.some((o) => over(o) && o[1] >= b[3] - ref * 0.15 && o[1] < b[3] + ref * 1.6);
   });
 }
+/** The row ends with an "=": two flat strokes one over the other, the last things written. */
+function endsWithEq(row: Stroke[]): boolean {
+  const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
+    const p = rawPts(s);
+    return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
+  }).sort((a, b) => a[2] - b[2]);
+  if (bx.length < 3) return false;
+  const [a, b] = bx.slice(-2), flat = (q: number[]) => q[2] - q[0] >= Math.max(1, q[3] - q[1]) * 2.2;
+  const w = Math.max(a[2] - a[0], b[2] - b[0]);
+  return flat(a) && flat(b) && Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > w * 0.5 && Math.abs((a[1] + a[3]) - (b[1] + b[3])) / 2 > w * 0.12
+    && Math.abs((a[1] + a[3]) - (b[1] + b[3])) / 2 < w * 0.9 && bx.slice(0, -2).every((q) => q[2] <= Math.max(a[2], b[2]));
+}
+/** A reading without the final "=" that was written (read as a 5, an s, a minus, or lost): put back. */
+function withEq(t: string, eq: boolean): string {
+  if (!eq || /=\s*\??\s*$/.test(t)) return t;
+  return /[5sSñzZ\-−–]\s*$/.test(t) ? t.replace(/[5sSñzZ\-−–]\s*$/, '=') : `${t}=`;
+}
 /** Whether a reading of handwriting can be what was written. Readings of the tablet (13 Dec 2026) that gave a wrong
  *  result: log read as 109 or 108 (10910/0.0011), √ read as 1 with e⁰ as e0 (11441e0), a stacked fraction read flat
  *  (11+22 for (1 + 1/2)²), a derivative of nothing (d/dx /1³). */
@@ -143,6 +160,10 @@ export function handPlausible(t: string, row?: Stroke[]): boolean {
   if (/(?<![\d.])10[89]\d/.test(t)) return false;
   if (/\de\d/.test(t)) return false;
   if (/d\/d[a-z]\s*[/*^+=)]/.test(t)) return false;
+  // Three 1s in a row: brackets or braces read as 1 (2·{3+[4−(1+1)]} read «2.3+(4-1)+1111» on the tablet, 13 Dec).
+  if (/111/.test(t)) return false;
+  // lim x - 0: the arrow not read, and what follows it maybe neither (∞ read as 0 gave 1/3 for lim x→∞ (2x+1)/(x+3)).
+  if (/lim\s*[a-z]\s*[-−–]/.test(t)) return false;
   if (row && !/\/|∫|lim/.test(t) && stackedBar(row)) return false;
   // The letters left once the names (sin, lim, Taylor…), the function written on the left (f(x) =, y′ =), the d of
   // d/dx and dx and e are taken out: one variable at most, and never a letter that is a misread bracket (c, l, i, s, o).
@@ -167,10 +188,10 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     let equals = false, any = false, bad = false;
     strokes.forEach((s, i) => drawn.set(s, i));
     for (const row of mathRows(level(strokes))) {
-      const lay = mathLayout(row);
+      const lay = mathLayout(row), eqEnd = endsWithEq(row);
       let t = '', eq = false;
       if (lay) {
-        let raw = await composeLayout(lay, lang);
+        let raw = withEq(await composeLayout(lay, lang), eqEnd);
         // An integral sign needs its d + variable (∫ x² dx): without it the tall stroke was a big digit (a 2, a 3)
         // or a bracket written fast, and it is read again as writing.
         if (lay.some((p) => p.k === 'int') && !/d\s*[a-zθ]\s*(=\s*\??\s*)?$/i.test(raw.replace(/[×✕✖]/g, 'x'))) {
@@ -187,7 +208,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
       }
       if (!t) {
         // (With «Impara la mia scrittura», the person's own reading of the row when Google's readings are no calculation.)
-        const google = await readLine(row, lang), mine = readMine(asWritten(row), google, drawnRank);
+        const google = (await readLine(row, lang)).map((g) => withEq(g, eqEnd)), mine = readMine(asWritten(row), google, drawnRank);
         // (After Google's readings: a whole row may hold a fraction, a prime or ∫, which the samples read flat.)
         const joined = [...google, ...(mine ? [mine] : [])];
         const norm = joined.map(mathText);
@@ -827,6 +848,16 @@ function misread(t0: string): string {
   if (rows.length === 2 && prim.test(rows[1]) && /^[ftF]\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*[=\-–−]\s*\S/.test(rows[0])) {
     rows[0] = rows[0].replace(/^[ftF]\s*[(1lcs|]\s*[a-z×*]\s*[)1l|]\s*[=\-–−]\s*/, 'f(x)=').replace(/(?<![a-z])[yr](?![a-z])/g, 'x');
     rows[1] = 'F(x)=';
+  }
+  // f′(x) x³ + 2x, f″(x) = …: a derivative asked in one row, its primes and brackets read as 1, l, /, c, s (f'cxlx³,
+  // f''1xl×4, t'/(x)x4, fl(x1 = x²sin(x)). Only with at least one prime and something after the bracket.
+  if (rows.length === 1) {
+    const m = /^f?\s*[ft]\s*([’'′1l|/,(cs^\s]*?)\s*[x×*]\s*[)1l|]+\s*(?:=|[-−–](?=\s*[\w(]))?\s*(\S.*)$/.exec(rows[0]);
+    if (m && /[x×*r]/.test(m[2]) && !/=/.test(m[2])) {
+      const k = m[1].replace(/[\s^]/g, '');
+      const ticks = (k.match(/[’'′1l|/,]/g) ?? []).length - (/[(cs]/.test(k) ? 0 : 1);
+      if (ticks >= 1) rows[0] = `f${"'".repeat(Math.min(3, ticks))}(x)=${m[2].replace(/^[*×]/, 'x')}`;
+    }
   }
   let t = rows.join('; ')
     // log read as 109 or 108 (the tablet, 13 Dec: «1092/32,» for log2(32), «10910/0.0011» for log10(0.001)), its
