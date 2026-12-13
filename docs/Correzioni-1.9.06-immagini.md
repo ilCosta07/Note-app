@@ -35,3 +35,24 @@ destro), uguali su dev. calcoli-a-mano e frecce-a-mano sono misure di precisione
 Spostare una foto da 12 MP: fotogramma massimo 283 ms (una volta), poi fluido. Zoom e scorrimento con 3 foto da
 12 MP: p95 67 ms contro 50 ms senza foto. Se Ia conferma che «leggano» vuol dire «laggano», il passo successivo è
 mostrare una copia ridotta delle foto grandi quando non si fa zoom.
+
+# Forme e portapenne (Ia, 13 dic 2026)
+Ia ha chiarito: erano le **forme** a «laggare» e a non perdere il riempimento; più il portapenne che si girava solo
+col dito vicino al bordo.
+
+## Cosa non andava e cosa è cambiato
+- **«Vuota» non toglieva il riempimento** (`Selection.tsx`): il tasto passava `undefined` a `withShape(n, f = fill)`,
+  e il valore predefinito rimetteva il riempimento di prima. Ora `'none'` lo toglie (e toglie anche «Senza contorno»).
+- **Dopo Annulla le maniglie restavano sulla forma vecchia** (`InkPage.tsx`): Annulla rimette un oggetto diverso, e
+  ogni modifica dopo (riempimento, maniglie, spostamento, rotazione, Quadrato, Specchia) andava a vuoto: la forma
+  sembrava ferma o tornava indietro. Ora le maniglie seguono la forma rimessa da Annulla/Ripeti (o si chiudono).
+- **Portapenne** (`InkToolbar.tsx`): si mette in piedi quando è il portapenne ad arrivare al bordo, dovunque lo si
+  tenga, e resta attaccato al bordo; torna sdraiato portato verso il centro. Sul telefono (portapenne largo quasi
+  come lo schermo) resta la regola di prima, altrimenti si girerebbe subito. Contro il fondo si sdraia solo se in piedi.
+
+## Prove nuove
+- `tests/features/forme-1.9.06.cjs`: 17 controlli (Piena/Vuota/Leggera/Senza contorno con i pixel, Annulla/Ripeti,
+  maniglia, rotazione, spostamento, Quadrato, Specchia, Fine, riapertura).
+- `tests/features/portapenne-1.9.06.cjs`: tablet e telefono.
+- Ritardo delle forme (`verifica/1.9.05-forme-lag/lag.cjs`, CPU 4x, 600 tratti): 1-6 ms tra il movimento e il disegno.
+  Il «lag» che si vedeva era con buona probabilità la forma che dopo un Annulla non seguiva più la penna.

@@ -88,7 +88,8 @@ async function penCase() {
   }
   {
     const { browser, page, errors } = await openInk(1280, 800);
-    const seen = await drag(page, [[640, 40], [200, 30], [900, 30]]);
+    // 1.9.06: the case stands up when it reaches the edge itself; along the bar it stays short of the right edge.
+    const seen = await drag(page, [[640, 40], [200, 30], [700, 30]]);
     const bar = await rect(page, '.ink-topbar'), end = await rect(page, '.pencase');
     ok(seen.every((r) => Math.abs(r.t - (bar.b + 4)) < 2 || r.t > bar.b + 4), 'tablet: in alto scorre sotto la barra, senza salti');
     ok(/tips-up/.test(end.cls) && !/vertical/.test(end.cls), 'tablet: lasciato in alto resta com’è (non si capovolge) ' + end.cls);

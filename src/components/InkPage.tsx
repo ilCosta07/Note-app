@@ -720,6 +720,16 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // A graph of the Shapes tool open for changes (one of its strokes).
   const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
   useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
+  // 1.9.06: after Annulla / Ripeti the shape being changed is another object (the one of before): the handles kept
+  // the old one, and every change after that (fill, handles, moving) went nowhere. They follow the shape now, or close.
+  const editPrev = useRef(page.strokes);
+  useEffect(() => {
+    const old = editPrev.current;
+    editPrev.current = page.strokes;
+    if (!shapeEdit || page.strokes.includes(shapeEdit)) return;
+    const i = old.indexOf(shapeEdit), n = i >= 0 && old.length === page.strokes.length ? page.strokes[i] : undefined;
+    setShapeEdit(n && n.shape && n.shape.kind === shapeEdit.shape?.kind ? n : null);
+  }, [page.strokes]);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);

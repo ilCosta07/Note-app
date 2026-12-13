@@ -25,6 +25,8 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Search size={20} />, title: $t("Cerca nella nota più comodo"), text: $t("Si trova anche scrivendo «cerca» in Cerca strumento; le frecce seguono l’ordine della pagina e il riquadro segna sempre la parola, anche se tra le righe ci sono disegni.") },
     { icon: <Shapes size={20} />, title: $t("Forme senza ritardo"), text: $t("Spostando, ingrandendo o ruotando una forma, una selezione del lazo o un grafico, la figura segue subito la penna invece di comparire al posto nuovo solo alla fine.") },
     { icon: <Rows2 size={20} />, title: $t("Scorrimento libero di nuovo completo"), text: $t("Con lo scorrimento libero acceso la pagina va di nuovo oltre i bordi anche di lato, non solo in alto e in basso.") },
+    { icon: <Shapes size={20} />, title: $t("Forme sistemate"), text: $t("«Vuota» toglie davvero il riempimento di una forma, e dopo Annulla le maniglie seguono la forma: riempimento, maniglie e spostamento funzionano di nuovo.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne che si gira al bordo"), text: $t("Si mette in piedi quando è lui ad arrivare al bordo, dovunque lo tieni, e resta attaccato lì.") },
     { icon: <ImageIcon size={20} />, title: $t("Immagini più comode"), text: $t("Un tocco su un’immagine, un post-it o un adesivo (col dito o col lazo) lo seleziona: poi si sposta, si ingrandisce o si elimina. Le immagini nuove entrano più grandi, così la scritta di una foto si legge.") },
     ...NEWS['1.9.04'](),
   ],
