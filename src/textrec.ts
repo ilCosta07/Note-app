@@ -762,7 +762,7 @@ export function mathText(raw: string): string {
     // One minus read as two ("2^5--3^3"): a double minus is never written by hand without a bracket.
     .replace(/[-−–—]\s*[-−–—]/g, '-')
     // An x read as a times sign where only a letter fits: before an exponent, after the d of dx, at the start.
-    .replace(/[×✕✖]\s*(?=\^)/g, 'x').replace(/\^\(?\s*[×✕✖]\s*\)?/g, '^x').replace(/(?<=\bd|∫\s*.*\sd)\s*[×✕✖](?=\s*(?:=|$))/g, 'x').replace(/^[×✕✖]/, 'x')
+    .replace(/[×✕✖]\s*(?=\^)/g, 'x').replace(/\^\(?\s*[×✕✖]\s*\)?/g, '^x').replace(/(?<=\bd|∫\s*.*\sd)\s*[×✕✖](?=\s*(?:=|$))/g, 'x').replace(/^[×✕✖]/, 'x').replace(/^([SJ∫]\s*(?:_\{[^}]*\}\^\{[^}]*\})?\s*)[×✕✖]/, '$1x')
     .replace(/[−–—‐]/g, '-').replace(/[×✕✖⋅·•∙]/g, '*').replace(/[÷]/g, '/')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/π/g, 'pi')
     // √16 with its 1 read as l or | (a root of a letter l is never written).
@@ -781,7 +781,7 @@ export function mathText(raw: string): string {
   if (/d\s*[a-z]\s*(?:=\s*\??)?\s*$/.test(t)) t = t.replace(/^(?:[SJ∫]|f(?!\s*\())\s*(?=[\w(_√-])/, '∫ ').replace(/^∫\s*_/, '∫_');
   // An exponent read on the line (written low, in a hurry): a variable followed by a digit, as in ∫ x2 dx, y = x2 + 5x,
   // is x². Only after a sign or at the start (3x2 = stays a product, log2 and x1 in a word stay as they are).
-  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=);]|$))/g, '$1^$2')
+  t = t.replace(/(?<![\w.)])([xytX])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=);]|$))/g, (_m, v: string, n: string) => `${v.toLowerCase()}^${n}`)
     // The same after a bracket: (2+1)2 is (2+1)² (a product is written 2(2+1), never with the number after).
     .replace(/\)([2-9])(?=\s*(?:[+\-*/=)]|$))/g, ')^$1');
     // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
@@ -804,7 +804,7 @@ function misread(t0: string): string {
     // A row asking for something ends with "=": a minus at its very end is the equals sign (one bar lost).
     t = t.replace(/([\w)'²³])\s*[-−–]\s*$/, '$1=');
     // f(x) − x⁴: a function being defined (no other "=" in the row).
-    if (!t.includes('=')) t = t.replace(/^([fFgyh]\s*['’1l|/,]*\s*\(\s*[a-z]\s*\))\s*[-−–]\s*(?=[\w(√])/, '$1=');
+    if (!t.includes('=')) t = t.replace(/^([fFgyh]\s*['’1l|/,]*\s*\(\s*[a-z]\s*\))\s*[-−–]\s*(?=[\w(√])/, '$1=').replace(/^(y\s*['’′]+)\s*[-−–]\s*(?=[\w(√])/, '$1=');
     // t'(x), t(x) =: an f with a short crossbar.
     t = t.replace(/^t(?=\s*['’′1l|/,]*\s*\(\s*[a-z]\s*\))/, 'f');
     // y′ E x² + 5x: the equals sign read as a capital E.
@@ -835,14 +835,16 @@ function misread(t0: string): string {
     // lim split or with its l read as a bracket: "l im", "li m", "(im x→".
     .replace(/(^|;\s*)(?:l\s*i\s*m|\(\s*im)(?=\s*[a-z*×✕X]?\s*→)/g, '$1lim')
     // The point of a limit read as the letter o: x→o.
+    .replace(/(→\s*)[*×]\s*(?=[oO0])/g, '$1')
     .replace(/(→\s*-?)[oO](?![a-z]|$)/g, '$10').replace(/(→\s*-?)[oO](?=sin|cos|tan|log|ln|e|\()/g, '$10')
     // Taylor/MacLaurin: "ordin e2", "ordin^e2" are "ordine 2"; the point read with a minus or an l: in x-1, in x=l.
-    .replace(/ordin\s*\^?\s*\(?e\)?\s*(?=\d)/gi, 'ordine ')
+    .replace(/o\s*r\s*d\s*i\s*n\s*e(?=\s*\d)/gi, 'ordine').replace(/ordin\s*\^?\s*\(?e\)?\s*(?=\d)/gi, 'ordine ')
+    .replace(/(taylor|maclaurin)\s*e\s?[yr*×](?=\s*(?:in|$|;))/gi, '$1 e^x')
     .replace(/(\bin\s*[a-z×*]\s*)[-−–](\s*\d)(?=\s*(?:ordine|;|$))/gi, '$1=$2')
     .replace(/(in\s*x\s*)[-−–](\s*\d)(?=\s*ordine)/gi, '$1=$2')
     .replace(/(\bin\s*[a-z×*]\s*=\s*)[lI|](?=\s*(?:ordine|;|$))/gi, '$11')
     // A function name followed by its bracket read as a letter or a 1: sin1x1, cos(xl, sinsx), sincx1, tanlx).
-    .replace(/(?<![a-z])(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-ce-z(])/g, '$1($2)');
+    .replace(/(?<=^|[^a-z]|taylor|maclaurin|lim)(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-ce-z(])/gi, '$1($2)');
   // An integral, its sign maybe read as S, J or f and its lower bound maybe before it (0f1 x² dx).
   const integ = /^\s*(?:\d\s*)?[SJfʃ∫]/.test(t) && /d\s*[a-zX]\s*=?\s*$/.test(t.split(';')[0]);
   if (integ) {
@@ -889,7 +891,7 @@ function oneVar(t: string, integ: boolean): string {
       if (/lim/.test(t)) t = t.replace(/\/\s*[*×✕]\s*(?=;|$)/, '/x');
     }
     // A limit's fraction with the numerator's brackets read as letters or 1: lim x→2 1x²−41/(x−2), lim x→∞ c2x+11/(x+3).
-    if (/lim/.test(t)) t = t.replace(/(→\s*(?:∞|\d))\s*[(cls1l|]([^()/;]*[+\-][^()/;]*?)[)1l|]\s*\/\s*(?=\()/, '$1($2)/');
+    if (/lim/.test(t)) t = t.replace(/(→\s*(?:∞|\d))\s*[(cls1l|]((?:[^()/;]|\([^()]*\))*[+\-](?:[^()/;]|\([^()]*\))*?)[)1l|]\s*\/\s*(?=[(\w])/, '$1($2)/');
   }
   // y′ = y² + 5y, y = x² + 5y: y names the function, so its variable is x.
   t = t.split(/\s*;\s*/).map((r) => { const m = /^(y\s*['’′]*\s*=)(.*)$/.exec(r); return m && /(?<![a-z])y(?![a-z])/.test(m[2]) ? m[1] + m[2].replace(/(?<![a-z])y(?![a-z])/g, 'x') : r; }).join('; ');
