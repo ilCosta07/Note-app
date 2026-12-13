@@ -109,7 +109,7 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Firma"), d: $t("Disegni la firma una volta (anche in Impostazioni → Scrivere a mano) e poi la metti con un tocco su note e PDF, già selezionata per spostarla e ridimensionarla.") },
     { t: $t("Evidenziature"), d: $t("Tutti i passaggi evidenziati della nota in un elenco, filtrabili per colore; sui PDF mostra anche il testo evidenziato. Tocca un passaggio per andare alla sua pagina.") },
     { t: $t("Righello, squadra e goniometro"), d: $t("In Altro → Misura. Spostali con il dito o con la penna premuta sopra, dal primo tocco; ruotali dal pulsante rotondo; la penna scorre lungo i bordi per linee dritte, angoli precisi e archi. La squadra passa da 45° a 30/60° con il pulsante a frecce.") },
-    { t: $t("Inserisci"), d: $t("Post-it, adesivi, immagini tue, link a siti o video, link a una pagina e incolla.") },
+    { t: $t("Inserisci"), d: $t("Post-it, adesivi, immagini tue, link a siti o video, link a una pagina e incolla. Un’immagine, un post-it, un adesivo o una tabella si prendono con un tocco (col dito, se non scrive, o col lazo): poi si spostano trascinandoli, si ingrandiscono dalla maniglia, si girano o si eliminano. Ciò che ci scrivi o colori sopra si toglie con la gomma o con Annulla.") },
     { t: $t("Lente per scrivere"), d: $t("Scrivi grande in un riquadro in basso e il tratto finisce piccolo sulla pagina; il riquadro avanza da solo.") },
     { t: $t("Modalità lettura"), d: $t("Mostra solo le pagine, senza barre.") },
     { t: $t("Timer di studio"), d: $t("Pomodoro, concentrazione o sequenze tue con passi e nomi; resta visibile in alto anche cambiando nota.") },

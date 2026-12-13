@@ -1264,7 +1264,12 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
     const img = new Image();
     img.src = URL.createObjectURL(f);
     await img.decode().catch(() => {});
-    const w = 300, h = img.naturalWidth ? (300 * img.naturalHeight) / img.naturalWidth : 200;
+    // 1.9.06: photos and screenshots came in at 300 (a third of the page) and their writing could not be read.
+    // Now they come in as big as they are on screen, up to about 2/3 of the page (and never taller than 700).
+    const nw = img.naturalWidth || 600, nh = img.naturalHeight || 400;
+    let w = Math.min(540, Math.max(160, nw / 2)), h = (w * nh) / nw;
+    if (h > 700) { w = (w * 700) / h; h = 700; }
+    URL.revokeObjectURL(img.src);
     send({ item: { id: id(), type: 'image', file: hash, x: 0, y: 0, w, h } });
   };
   return (

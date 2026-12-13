@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes } from 'lucide-react';
+import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon } from 'lucide-react';
 import { $t } from '../i18n';
 
 export const FEATURES_VERSION = '1.9.05';
@@ -25,6 +25,7 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Search size={20} />, title: $t("Cerca nella nota più comodo"), text: $t("Si trova anche scrivendo «cerca» in Cerca strumento; le frecce seguono l’ordine della pagina e il riquadro segna sempre la parola, anche se tra le righe ci sono disegni.") },
     { icon: <Shapes size={20} />, title: $t("Forme senza ritardo"), text: $t("Spostando, ingrandendo o ruotando una forma, una selezione del lazo o un grafico, la figura segue subito la penna invece di comparire al posto nuovo solo alla fine.") },
     { icon: <Rows2 size={20} />, title: $t("Scorrimento libero di nuovo completo"), text: $t("Con lo scorrimento libero acceso la pagina va di nuovo oltre i bordi anche di lato, non solo in alto e in basso.") },
+    { icon: <ImageIcon size={20} />, title: $t("Immagini più comode"), text: $t("Un tocco su un’immagine, un post-it o un adesivo (col dito o col lazo) lo seleziona: poi si sposta, si ingrandisce o si elimina. Le immagini nuove entrano più grandi, così la scritta di una foto si legge.") },
     ...NEWS['1.9.04'](),
   ],
   // 1.9.04: the fixes from the tests on the tablet (second round).
