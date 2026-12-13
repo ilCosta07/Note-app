@@ -120,6 +120,43 @@ const asWritten = (ss: Stroke[]) => ss.map((s) => unlevelled.get(s) ?? s);
 const drawn = new WeakMap<Stroke, number>();
 const drawnRank = (s: Stroke) => drawn.get(s);
 
+/** A fraction drawn as a stack: a flat bar with writing above it and below it, over the same place. */
+function stackedBar(row: Stroke[]): boolean {
+  const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
+    const p = rawPts(s);
+    return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
+  });
+  const hs = bx.map((b) => b[3] - b[1]).filter((h, i) => (bx[i][2] - bx[i][0]) < h * 2.2).sort((a, b) => a - b);
+  const ref = hs[hs.length >> 1] ?? 0;
+  if (!ref) return false;
+  return bx.some((b) => {
+    const w = b[2] - b[0], h = b[3] - b[1];
+    if (w < h * 3 || w < ref * 0.6) return false;
+    const over = (o: number[]) => o !== b && (o[0] + o[2]) / 2 > b[0] && (o[0] + o[2]) / 2 < b[2] && (o[2] - o[0]) < w * 1.2;
+    return bx.some((o) => over(o) && o[3] <= b[1] + ref * 0.15 && o[3] > b[1] - ref * 1.6) && bx.some((o) => over(o) && o[1] >= b[3] - ref * 0.15 && o[1] < b[3] + ref * 1.6);
+  });
+}
+/** Whether a reading of handwriting can be what was written. Readings of the tablet (13 Dec 2026) that gave a wrong
+ *  result: log read as 109 or 108 (10910/0.0011), √ read as 1 with e⁰ as e0 (11441e0), a stacked fraction read flat
+ *  (11+22 for (1 + 1/2)²), a derivative of nothing (d/dx /1³). */
+export function handPlausible(t: string, row?: Stroke[]): boolean {
+  if (/(?<![\d.])10[89]\d/.test(t)) return false;
+  if (/\de\d/.test(t)) return false;
+  if (/d\/d[a-z]\s*[/*^+=)]/.test(t)) return false;
+  if (row && !/\/|∫|lim/.test(t) && stackedBar(row)) return false;
+  // The letters left once the names (sin, lim, Taylor…), the function written on the left (f(x) =, y′ =), the d of
+  // d/dx and dx and e are taken out: one variable at most, and never a letter that is a misread bracket (c, l, i, s, o).
+  const rest = t.toLowerCase().replace(/\s+/g, '')
+    .replace(/sqrt|sin|cos|tan|log|ln|exp|lim|taylor|maclaurin|ordine|primitiva|derivata|di(?=[\d(])|in(?=[a-z]=)|pi|oo/g, ' ')
+    .replace(/(^|;)\s*[fyg]\s*'*\s*(\(\s*[a-z]\s*\))?\s*=?/g, '$1')
+    .replace(/d\s*\/\s*d\s*[a-z]/g, ' ').replace(/d\s*[a-z]\s*$/, ' ').replace(/e(?=\^)|\be(?=[^a-z]|$)/g, ' ').replace(/_\{[^}]*\}|\^\{[^}]*\}/g, ' ');
+  const vars = new Set(rest.match(/[a-z]/g) ?? []);
+  if (vars.size > 1 || [...vars].some((v) => 'cilos'.includes(v))) return false;
+  // ∫ eˣ dy, d/dy x³: the variable of the d is not in the function (a dx read as dy).
+  const dv = (/∫/.test(t) ? /d\s*([a-z])\s*$/.exec(t.split(';')[0]) : null)?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
+  if (dv && vars.size && !vars.has(dv)) return false;
+  return true;
+}
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
 export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean }> {
   // Google's reader (and the test reader): integral signs, fractions written as on paper, the raised dot for "times",
@@ -161,6 +198,8 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         // (f′(x) =, y′ =, F(x) = alone are fine: what f is was written on the line above.)
         if (t && !validMath(t) && !/^[a-zA-Z]\s*['’′]+\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(t.trim())) bad = true;
       }
+      // A reading that cannot be what was written (log read as 109, √ as 1, a fraction flattened): no result from it.
+      if (t && !handPlausible(t, row)) bad = true;
       if (t) { out.push(t); equals = eq; any = true; }
     }
     // f(x) = … and under it f′(x) =: the two rows read together, where the marks of the second are primes (f1x), f,'cx)).
@@ -714,7 +753,7 @@ export function mathText(raw: string): string {
   if (/d\s*[a-z]\s*(?:=\s*\??)?\s*$/.test(t)) t = t.replace(/^(?:[SJ∫]|f(?!\s*\())\s*(?=[\w(_√-])/, '∫ ').replace(/^∫\s*_/, '∫_');
   // An exponent read on the line (written low, in a hurry): a variable followed by a digit, as in ∫ x2 dx, y = x2 + 5x,
   // is x². Only after a sign or at the start (3x2 = stays a product, log2 and x1 in a word stay as they are).
-  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=)]|$))/g, '$1^$2')
+  t = t.replace(/(?<![\w.)])([xyt])([2-9])(?=\s*(?:d[a-z]\b|[+\-*/=);]|$))/g, '$1^$2')
     // The same after a bracket: (2+1)2 is (2+1)² (a product is written 2(2+1), never with the number after).
     .replace(/\)([2-9])(?=\s*(?:[+\-*/=)]|$))/g, ')^$1');
     // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
@@ -739,6 +778,8 @@ function misread(t0: string): string {
     if (!t.includes('=')) t = t.replace(/^([fFgyh]\s*['’1l|/,]*\s*\(\s*[a-z]\s*\))\s*[-−–]\s*(?=[\w(√])/, '$1=');
     // t'(x), t(x) =: an f with a short crossbar.
     t = t.replace(/^t(?=\s*['’′1l|/,]*\s*\(\s*[a-z]\s*\))/, 'f');
+    // y′ E x² + 5x: the equals sign read as a capital E.
+    t = t.replace(/^([yf]\s*['’′]+\s*(?:\(\s*x\s*\))?)\s*E(?=\s*[\w(])/, '$1=');
     // 7.8 = alone: nobody asks for a decimal number on its own, the raised dot was read low.
     t = t.replace(/^(\d+)\s*\.\s*(\d+)\s*=\s*$/, '$1·$2=');
     return t;
@@ -759,6 +800,9 @@ function misread(t0: string): string {
     rows[1] = 'F(x)=';
   }
   let t = rows.join('; ')
+    // log read as 109 or 108 (the tablet, 13 Dec: «1092/32,» for log2(32), «10910/0.0011» for log10(0.001)), its
+    // brackets read as a slash, a 1, a comma: only when the whole group is there, base and argument.
+    .replace(/(?<![\d.,])10[89gq]\s*(\d{1,2})?\s*[/(lc|]\s*(\d+(?:[.,]\d+)?)\s*[,)1l|J](?=\s*(?:=|;|$|[+\-*/·]))/g, (_m, b: string | undefined, a: string) => (b ? `log_${b}(${a})` : `log(${a})`))
     // lim split or with its l read as a bracket: "l im", "li m", "(im x→".
     .replace(/(^|;\s*)(?:l\s*i\s*m|\(\s*im)(?=\s*[a-z*×✕X]?\s*→)/g, '$1lim')
     // The point of a limit read as the letter o: x→o.
@@ -766,6 +810,7 @@ function misread(t0: string): string {
     // Taylor/MacLaurin: "ordin e2", "ordin^e2" are "ordine 2"; the point read with a minus or an l: in x-1, in x=l.
     .replace(/ordin\s*\^?\s*\(?e\)?\s*(?=\d)/gi, 'ordine ')
     .replace(/(\bin\s*[a-z×*]\s*)[-−–](\s*\d)(?=\s*(?:ordine|;|$))/gi, '$1=$2')
+    .replace(/(in\s*x\s*)[-−–](\s*\d)(?=\s*ordine)/gi, '$1=$2')
     .replace(/(\bin\s*[a-z×*]\s*=\s*)[lI|](?=\s*(?:ordine|;|$))/gi, '$11')
     // A function name followed by its bracket read as a letter or a 1: sin1x1, cos(xl, sinsx), sincx1, tanlx).
     .replace(/(?<![a-z])(sin|cos|tan|log|ln|exp)\s*[(1lcs|]\s*([a-z×*])\s*[)1l|](?![\da-ce-z(])/g, '$1($2)');
@@ -785,7 +830,7 @@ function misread(t0: string): string {
   const bare = (c: string) => new RegExp(`(?<![a-z])${c}(?![a-z])`, 'g');
   const dv = (integ ? /d\s*([a-z])\s*=?\s*$/ : /\bd\s*([a-z])\s*=?\s*$/).exec(t.split(';')[0])?.[1] ?? /d\s*\/\s*d\s*([a-z])/.exec(t)?.[1];
   if (calc) {
-    const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length;
+    const xs = (t.match(bare('x')) ?? []).length + (t.match(/[×✕✖X]/g) ?? []).length + (t.match(/(?<![a-z])x(?=\s*d\s*[a-z]\s*=?\s*$)/g) ?? []).length;
     // ∫ r² dx, ∫ x² dr: x wins when it is written anywhere else (the variable is never the only odd one).
     // ∫ x² da, d/da x³: a variable of integration or derivation found nowhere in the function, with x in it, is the x
     // misread (a dx read as da gave «a x² + C» on the tablet).
