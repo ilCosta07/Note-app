@@ -136,6 +136,39 @@ function stackedBar(row: Stroke[]): boolean {
     return bx.some((o) => over(o) && o[3] <= b[1] + ref * 0.15 && o[3] > b[1] - ref * 1.6) && bx.some((o) => over(o) && o[1] >= b[3] - ref * 0.15 && o[1] < b[3] + ref * 1.6);
   });
 }
+/** Small marks low on the line, as a decimal comma or point (the product dot is higher, at mid height). */
+function lowMarks(row: Stroke[]): number {
+  const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
+    const p = rawPts(s);
+    return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
+  });
+  const tallB = bx.filter((b) => b[3] - b[1] > (b[2] - b[0]) * 0.8);
+  const hs = tallB.map((b) => b[3] - b[1]).sort((a, b) => a - b), ref = hs[hs.length >> 1] ?? 0;
+  if (!ref || tallB.length < 3) return 0;
+  return bx.filter((b) => {
+    if (Math.max(b[2] - b[0], b[3] - b[1]) > ref * 0.3 || b[2] - b[0] >= Math.max(0.5, b[3] - b[1]) * 2) return false; // (a short minus is flat)
+    // (A piece of a bigger sign, the foot of a "[": not alone.)
+    const gap = (o: number[]) => Math.max(o[0] - b[2], b[0] - o[2], o[1] - b[3], b[1] - o[3], 0);
+    if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) > ref * 0.3 && gap(o) < ref * 0.08 && o[3] >= (b[1] + b[3]) / 2)) return false;
+    // (The lower dot of a ":" has the other one over it.)
+    if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) <= ref * 0.3 && Math.abs((o[0] + o[2]) - (b[0] + b[2])) / 2 < ref * 0.4 && o[3] < b[1])) return false;
+    // The line where it is: the bottoms of the tall strokes on each side of it, close by.
+    const near = tallB.filter((o) => Math.abs((o[0] + o[2]) / 2 - (b[0] + b[2]) / 2) < ref * 1.5 && o[3] - o[1] > ref * 0.6);
+    const l = near.filter((o) => o[2] <= b[0] + ref * 0.2), r = near.filter((o) => o[0] >= b[2] - ref * 0.2);
+    if (!l.length || !r.length) return false;
+    const bot = Math.max(...near.map((o) => o[3])), top = Math.min(...near.map((o) => o[1]));
+    return (b[1] + b[3]) / 2 > bot - (bot - top) * 0.25;
+  }).length;
+}
+/** A reading of numbers that keeps what the shape of the strokes shows: the fraction bars, exponents and roots read
+ *  by their shape (shaped: the row put together from its parts), and the decimal commas written low on the line. */
+export function fitsShape(t: string, row: Stroke[], lay: LayPart[] | null, shaped: string): boolean {
+  if (/[a-z]/i.test(t.replace(/sqrt|pi|log|ln|exp|\be\b/g, ''))) return true;
+  if (!lay) return lowMarks(row) <= (t.match(/[.,]/g) ?? []).length;
+  const c = (x: string, re: RegExp) => (x.match(re) ?? []).length, sh = mathText(shaped).replace(/∫\s*(?:_\{[^}]*\})?(?:\^\{[^}]*\})?/g, '');
+  if (c(t, /\//g) < c(sh, /\//g) || c(t, /sqrt/g) < c(sh, /sqrt/g) || c(t, /\^/g) < c(sh, /\^/g)) return false;
+  return lowMarks(row) <= c(t, /[.,]/g) + lay.filter((p) => p.k === 'dot').length;
+}
 /** The row ends with an "=": two flat strokes one over the other, the last things written. */
 function endsWithEq(row: Stroke[]): boolean {
   const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
@@ -162,6 +195,10 @@ export function handPlausible(t: string, row?: Stroke[]): boolean {
   if (/d\/d[a-z]\s*[/*^+=)]/.test(t)) return false;
   // Three 1s in a row: brackets or braces read as 1 (2·{3+[4−(1+1)]} read «2.3+(4-1)+1111» on the tablet, 13 Dec).
   if (/111/.test(t)) return false;
+  // A space inside a number (log10(1000) + ln(1) read «… +11 111»).
+  if (/\d[ \t]+\d/.test(t)) return false;
+  // A lone letter between two brackets in a calculation of numbers: the "+" of 3/4 + 2/5 read as t.
+  if (/\)\s*[a-wyz]\s*\(/.test(t)) return false;
   // lim x - 0: the arrow not read, and what follows it maybe neither (∞ read as 0 gave 1/3 for lim x→∞ (2x+1)/(x+3)).
   if (/lim\s*[a-z]\s*[-−–]/.test(t)) return false;
   if (row && !/\/|∫|lim/.test(t) && stackedBar(row)) return false;
@@ -189,9 +226,10 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     strokes.forEach((s, i) => drawn.set(s, i));
     for (const row of mathRows(level(strokes))) {
       const lay = mathLayout(row), eqEnd = endsWithEq(row);
-      let t = '', eq = false;
+      let t = '', eq = false, shaped = '';
       if (lay) {
         let raw = withEq(await composeLayout(lay, lang), eqEnd);
+        shaped = raw;
         // An integral sign needs its d + variable (∫ x² dx): without it the tall stroke was a big digit (a 2, a 3)
         // or a bracket written fast, and it is read again as writing.
         if (lay.some((p) => p.k === 'int') && !/d\s*[a-zθ]\s*(=\s*\??\s*)?$/i.test(raw.replace(/[×✕✖]/g, 'x'))) {
@@ -221,6 +259,11 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
       }
       // A reading that cannot be what was written (log read as 109, √ as 1, a fraction flattened): no result from it.
       if (t && !handPlausible(t, row)) bad = true;
+      // What the shape of the strokes shows must be in the reading: the fraction bars, exponents and roots read by
+      // their shape (the tablet, 13 Dec: 3/4·8/9 read «(3/4)*8», 2⁵−3³ read «2^5-335», 0,5²+0,75 read «0.5+0.75»),
+      // and a decimal comma written low on the line (1,25 × 0,8 read «125*98»). Only for numbers: with letters a
+      // raised letter or a prime may look like an exponent (s^in, (x³ − x)′).
+      if (t && !fitsShape(t, row, lay, shaped)) bad = true;
       if (t) { out.push(t); equals = eq; any = true; }
     }
     // f(x) = … and under it f′(x) =: the two rows read together, where the marks of the second are primes (f1x), f,'cx)).
@@ -243,7 +286,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
 }
 
 /** The pieces of a calculation read and put together as text (before mathText). */
-async function composeLayout(lay: LayPart[], lang: string): Promise<string> {
+export async function composeLayout(lay: LayPart[], lang: string): Promise<string> {
   const parts = await Promise.all(lay.map(async (p) => {
     if (p.k === 'dot') return '*';
     if (p.k === 'sym') return p.t;
@@ -675,6 +718,9 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
       if (isFlat(s) && !(B(sup)[0] > q[0] && !isFlat(sup))) continue;
       // Joined to a taller stroke that is not raised: part of a letter on the line (the round of the d of dx).
       if (rest.some((n) => n !== s && kind.get(n) !== 'sup' && H(n) > th * 1.4 && (touches(s, n) || touches(n, s) || crosses(s, n)))) continue;
+      // The flag of a 5 (flat, on the top of a stroke on the line under it) or a stroke of a "+" (crossing a flat one).
+      if (isFlat(s) && rest.some((n) => n !== s && kind.get(n) !== 'sup' && !isFlat(n) && B(n)[0] < q[2] && B(n)[2] > q[0] && Math.abs(B(n)[1] - q[1]) < ref * 0.3 && B(n)[3] > q[3] + ref * 0.3)) continue;
+      if (rest.some((n) => n !== s && kind.get(n) !== 'sup' && (isFlat(n) !== isFlat(s)) && crosses(s, n))) continue;
       kind.set(s, 'sup'); break;
     }
   }
@@ -685,13 +731,14 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     if (rest.some((o) => o !== s && tiny(o) && Math.abs(CX(o) - CX(s)) < ref * 0.35)) continue; // ":" and "÷"
     if (onTopOf(s, 0.4)) continue; // the dot of an i or a j (slanted: a little to the left of its stem)
     if (rest.some((o) => o !== s && touches(s, o))) continue; // a small piece of a letter (the bar of an F or an f)
-    const left = [...rest].reverse().find((o) => tall(o) && !kind.get(o) && B(o)[2] <= CX(s) && B(o)[2] > CX(s) - ref * 1.6);
+    const left = [...rest].reverse().find((o) => tall(o) && !kind.get(o) && B(o)[2] <= CX(s) + ref * 0.15 && B(o)[0] < B(s)[0] && B(o)[2] > CX(s) - ref * 1.6);
     const right = rest.find((o) => tall(o) && !kind.get(o) && B(o)[0] >= CX(s) && B(o)[0] < CX(s) + ref * 1.6);
     const nb = [left, right].filter((x): x is Stroke => !!x);
     const cy = CY(s);
     if (nb.length) {
       const bot = median(nb.map((n) => B(n)[3])), top = median(nb.map((n) => B(n)[1])), hh = Math.max(1, bot - top);
-      if (cy < bot - hh * 0.2 && cy > top + hh * 0.05) kind.set(s, 'dot');
+      // (A comma comes down to the line: its tail reaches the bottom of the digits, 1,25.)
+      if (cy < bot - hh * 0.2 && cy > top + hh * 0.05 && B(s)[3] < Math.min(...nb.map((n) => B(n)[3])) - hh * 0.1) kind.set(s, 'dot');
     } else {
       // Between two fractions: at the height of their bars.
       const bar = bars.find((f) => Math.abs(CY(f) - cy) < ref * 0.6 && Math.max(B(f)[0] - CX(s), CX(s) - B(f)[2], 0) < ref * 1.5);
@@ -807,7 +854,7 @@ export function mathText(raw: string): string {
     .replace(/\)([2-9])(?=\s*(?:[+\-*/=)]|$))/g, ')^$1');
     // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
-  if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(])/g, '$1*');
+  if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(/])/g, '$1*');
   t = t.replace(/X/g, 'x');
   t = hurried(t);
   t = oneVar(t, /∫/.test(t));
