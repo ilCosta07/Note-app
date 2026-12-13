@@ -184,7 +184,7 @@ function endsWithEq(row: Stroke[]): boolean {
 /** A reading without the final "=" that was written (read as a 5, an s, a minus, or lost): put back. */
 function withEq(t: string, eq: boolean): string {
   if (!eq || /=\s*\??\s*$/.test(t)) return t;
-  return /[5sSñzZ\-−–]\s*$/.test(t) ? t.replace(/[5sSñzZ\-−–]\s*$/, '=') : `${t}=`;
+  return /[5sSñzZrR\-−–]\s*$/.test(t) ? t.replace(/[5sSñzZrR\-−–]\s*$/, '=') : `${t}=`;
 }
 /** Whether a reading of handwriting can be what was written. Readings of the tablet (13 Dec 2026) that gave a wrong
  *  result: log read as 109 or 108 (10910/0.0011), √ read as 1 with e⁰ as e0 (11441e0), a stacked fraction read flat
@@ -195,6 +195,8 @@ export function handPlausible(t: string, row?: Stroke[]): boolean {
   if (/d\/d[a-z]\s*[/*^+=)]/.test(t)) return false;
   // Three 1s in a row: brackets or braces read as 1 (2·{3+[4−(1+1)]} read «2.3+(4-1)+1111» on the tablet, 13 Dec).
   if (/111/.test(t)) return false;
+  // Numbers and one letter alone at the very end: the "=" read as a letter (√16 + 3² = read «sqrt(16)+3^2r»).
+  if (/^[^a-z]*[\d)]\s*[a-wyz]\s*$/i.test(t.replace(/sqrt|pi|log(?:_\d+)?|ln|exp/g, '0'))) return false;
   // A space inside a number (log10(1000) + ln(1) read «… +11 111»).
   if (/\d[ \t]+\d/.test(t)) return false;
   // A lone letter between two brackets in a calculation of numbers: the "+" of 3/4 + 2/5 read as t.

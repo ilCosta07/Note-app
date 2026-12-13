@@ -18,6 +18,8 @@ const CASI = [
   // calcoli3, build 1088b91
   ['(3/4)t(2/5)=', null],
   ['log_10(1000) +11 111=', null],
+  // disordinati, build 1088b91
+  ['sqrt(16)+3^2r', null],
 ];
 
 (async () => {
