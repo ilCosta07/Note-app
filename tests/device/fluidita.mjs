@@ -1,7 +1,9 @@
 // Prova sul tablet della 1.9.04 «pagine fluide» (punti 1, 9, 15): una nota di pagine piene di scrittura, scorrimento
 // con il dito, zoom con due dita e ridisegno nitido, misurati con il disegnatore in sottofondo (inkworker) e senza.
 // Stesso collegamento di prove.mjs (app di prova «Note prova», it.ilcosta.note.prova, WebView in debug via adb).
-// Uso (Windows, dalla cartella Note-prove):  node\node.exe fluidita.mjs [--no-adb] [--port 9222]
+// Uso (Windows, dalla cartella Note-prove):  node\node.exe fluidita.mjs [--no-adb] [--port 9222] [--traccia]
+// --traccia: registra cosa fa il tablet durante lo «zoom avanti» (con e senza disegnatore) e ne scrive il riassunto in
+// prove-out\fluidita-traccia.json: i lavori più lunghi di ogni filo (app, grafica, disegnatore).
 // Rapporto: prove-out\fluidita.json + schermate prove-out\fluidita-*.jpg. Non tocca mai l'app vera.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -9,6 +11,7 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const NO_ADB = args.includes('--no-adb');
+const TRACE = args.includes('--traccia');
 const PORT = +(args[args.indexOf('--port') + 1] || 0) || 9222;
 const PKG = 'it.ilcosta.note.prova';
 const OUT = 'prove-out';
@@ -31,6 +34,28 @@ async function launch() {
   throw new Error('socket del WebView non trovato (l’APK è in debug?)');
 }
 let ws, seq = 0;
+let traceEv = [], traceDone = null;
+async function traceStart() { traceEv = []; await send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,blink,cc,gpu,viz,v8', transferMode: 'ReportEvents' }); }
+/** The longest work of each thread while tracing: what took the time (names and totals in ms). */
+async function traceStop() {
+  const done = new Promise((r) => (traceDone = r));
+  await send('Tracing.end'); await Promise.race([done, sleep(20000)]);
+  const names = {}; for (const e of traceEv) if (e.ph === 'M' && e.name === 'thread_name') names[e.pid + ':' + e.tid] = e.args.name;
+  const by = {};
+  for (const e of traceEv) {
+    if (e.ph !== 'X' || !e.dur) continue;
+    const th = names[e.pid + ':' + e.tid] || '?';
+    const t = (by[th] ??= { tot: {}, long: [] });
+    t.tot[e.name] = (t.tot[e.name] || 0) + e.dur / 1000;
+    if (e.dur > 40000 && /RunTask|ThreadControllerImpl|HandlePostMessage|Commit|Paint|DrawFrame|FunctionCall|TimerFire|FireAnimationFrame/.test(e.name)) t.long.push([e.name, Math.round(e.dur / 1000), (e.args?.data?.functionName || '')]);
+  }
+  const out = {};
+  for (const [th, t] of Object.entries(by)) {
+    const top = Object.entries(t.tot).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n, v]) => [n, Math.round(v)]);
+    if (top[0]?.[1] > 20) out[th] = { top, lunghi: t.long.sort((a, b) => b[1] - a[1]).slice(0, 12) };
+  }
+  return out;
+}
 const pending = new Map(), errors = [];
 async function connect() {
   const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
@@ -40,6 +65,8 @@ async function connect() {
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
+    if (d.method === 'Tracing.dataCollected') { traceEv.push(...d.params.value); return; }
+    if (d.method === 'Tracing.tracingComplete') { traceDone?.(); return; }
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     else if (d.method === 'Runtime.exceptionThrown') errors.push('ECCEZIONE ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
     else if (d.method === 'Runtime.consoleAPICalled' && (d.params.type === 'error' || String(d.params.args?.[0]?.value ?? '').includes('ink worker'))) errors.push(d.params.type + ' ' + d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
@@ -83,6 +110,7 @@ const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoint
 async function swipe(x, y0, y1, steps = 12) { await touch('touchStart', [{ x, y: y0 }]); for (let i = 1; i <= steps; i++) { await touch('touchMove', [{ x, y: y0 + ((y1 - y0) * i) / steps }]); await sleep(16); } await touch('touchEnd', []); }
 async function pinch(cx, cy, from, to, steps = 16) { const pt = (d) => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }]; await touch('touchStart', pt(from)); for (let i = 1; i <= steps; i++) { await touch('touchMove', pt(from + ((to - from) * i) / steps)); await sleep(16); } await touch('touchEnd', []); }
 
+const traces = {};
 async function round(worker) {
   await js(`const s = ${JSON.stringify({ ...SKIP, inkWorker: worker ? '1' : '0' })}; for (const k in s) localStorage.setItem(k, s[k]); return 1;`);
   await send('Page.reload'); await sleep(4000);
@@ -100,7 +128,9 @@ async function round(worker) {
   await sleep(1200); r.scorriGiu = await js(STATS);
   for (let i = 0; i < 6; i++) { await swipe(cx, h * 0.2, h * 0.8); await sleep(120); }
   await sleep(1200); r.scorriSu = await js(STATS);
+  if (TRACE) await traceStart();
   await pinch(cx, cy, w * 0.1, w * 0.3); await sleep(1500); r.zoomAvanti = await js(STATS);
+  if (TRACE) traces[worker ? 'conDisegnatore' : 'senza'] = await traceStop();
   await shot((worker ? 'on' : 'off') + '-zoom');
   for (let i = 0; i < 4; i++) { await swipe(cx, h * 0.75, h * 0.25); await sleep(120); }
   await sleep(1200); r.scorriConZoom = await js(STATS);
@@ -125,6 +155,7 @@ async function round(worker) {
     await send('Page.reload');
   } catch (e) { rep.errore = String(e.message || e); log('ERRORE', rep.errore); }
   writeFileSync(join(OUT, 'fluidita.json'), JSON.stringify(rep, null, 2));
+  if (TRACE) writeFileSync(join(OUT, 'fluidita-traccia.json'), JSON.stringify(traces, null, 1));
   log('rapporto in', join(OUT, 'fluidita.json'));
   process.exit(0);
 })();
