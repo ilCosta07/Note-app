@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronRight, Folder as FolderI, MoreVertical, X } from 'lucide-react';
+import { ChevronRight, Folder as FolderI, FolderPlus, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
 import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, getOrgs, isNotebook, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
 import FolderIcon, { IconPicker } from './FolderIcon';
@@ -138,8 +138,15 @@ export function MoveSheet({ note, onMove, onClose }: { note: Note; onMove: (fold
         <div className="more-list">
           <button className={!note.folder ? 'more-item on' : 'more-item'} onClick={() => onMove(undefined)}><span className="more-ic"><FolderI size={18} /></span>{$t("Schermata principale")}</button>
           {childrenOf(null).map((f) => row(f, 0))}
+          {/* Debug 1.9.06: a new folder right here, instead of a hint that sent you back to the home screen. */}
+          <button className="more-item" onClick={async () => {
+            const name = (await ask($t("Nome della cartella (o quaderno)")))?.trim().replace(/\s+/g, ' ');
+            if (!name) return;
+            const id = crypto.randomUUID();
+            saveFolder({ id, name, parent: null, color: FOLDER_COLORS[getOrgs().folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
+            onMove(id);
+          }}><span className="more-ic"><FolderPlus size={18} /></span>{$t("Nuova cartella")}</button>
         </div>
-        {getOrgs().folders.length === 0 && <p className="muted small">{$t("Non hai ancora cartelle: creane una dal pulsante + nella schermata principale.")}</p>}
       </div>
     </div>
   );

@@ -423,6 +423,16 @@ export function noteText(n: Note): string {
     .join('\n');
 }
 
+/** Debug 1.9.06: a note without a title is called by its first written line (tabs, recents), not all "Senza titolo". */
+export function firstLine(n: Note): string {
+  for (const b of n.blocks) {
+    const t = b.type === 'text' ? b.text : b.type === 'checklist' ? b.items.map((i) => i.text).join('\n') : '';
+    const l = t.split('\n').map((x) => x.trim()).find(Boolean);
+    if (l) return l.length > 40 ? l.slice(0, 38).trimEnd() + '…' : l;
+  }
+  return '';
+}
+
 export const hasInk = (n: Note) => n.blocks.some((b) => b.type === 'ink' && inkStrokes(b).length > 0);
 
 export function matches(n: Note, q: string): boolean {

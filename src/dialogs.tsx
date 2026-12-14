@@ -75,8 +75,12 @@ function Dialog({ req, done }: { req: Req; done: (v: string | boolean | number |
   const okBtn = useRef<HTMLButtonElement>(null);
   const cancel = () => done(req.kind === 'ask' || req.kind === 'choose' ? null : false);
   const ok = () => done(req.kind === 'ask' ? v : true);
+  // Debug 1.9.06: focus and select only when the dialog opens. Before, this ran after every letter typed, selected
+  // the whole field and the next letter replaced it: a new folder typed as "Storia" was saved as "a".
   useEffect(() => {
     if (req.kind === 'ask') { input.current?.focus(); input.current?.select(); } else if (req.kind !== 'choose') okBtn.current?.focus();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); cancel(); } };
     addEventListener('keydown', key, true);
     return () => removeEventListener('keydown', key, true);

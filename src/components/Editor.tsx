@@ -12,7 +12,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
 import { canSpeak, speak } from '../speak';
-import { compactInk, convertFormat, flushVersions, openNote, db, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
@@ -858,7 +858,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
         {!side && onHome && getNoteHomeOn() && <button className="icon note-home" onClick={onHome} title={$t("Schermata principale")} aria-label={$t("Schermata principale")}><Home size={20} /></button>}
-        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
+        {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title || firstLine(note)} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
           <>
             <button className="text-btn" onClick={() => update({ deletedAt: null })}>{$t("Ripristina")}</button>

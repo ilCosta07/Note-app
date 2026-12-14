@@ -27,6 +27,8 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
 
 /* pannello laterale */
 .lib-side { background: var(--side); }
+/* Debug 1.9.06: the grey panel stopped halfway down the screen; now it reaches the bottom. */
+@media (min-width: 1000px) { .lib-side { height: calc(100vh - 70px); max-height: none; box-sizing: border-box; } }
 .side-row { border-radius: 999px; }
 .side-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
 .side-row.on { background: var(--accent-soft); font-weight: 700; }
@@ -96,6 +98,9 @@ h1, h2, h3, .title { letter-spacing: -0.015em; }
   .bnav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--surface); box-shadow: 0 -1px 0 color-mix(in srgb, var(--text) 6%, transparent); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); justify-content: space-around; }
   .bnav button { flex: 1; border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 4px 0; color: var(--muted); font: inherit; font-size: 0.68rem; font-weight: 600; }
   .bnav button svg { padding: 3px 14px; box-sizing: content-box; border-radius: 999px; }
+  /* Debug 1.9.06: with big text the names stayed on one line and ran into each other, off the screen. */
+  .bnav button { min-width: 0; font-size: min(0.68rem, 14px); }
+  .bnav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bnav button.on { color: var(--text); }
   .bnav button.on svg { background: var(--accent-soft); }
   body:has(.bnav) .fab { bottom: calc(env(safe-area-inset-bottom) + 84px); }

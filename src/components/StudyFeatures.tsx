@@ -51,7 +51,7 @@ export function NotifyCard() {
         </Opt>}
         {late && <div className="opt">
           <span className="opt-l"><span>{$t("Avvisi puntuali")}</span><small>{$t("Android ha spento le sveglie esatte per l’app: gli avvisi possono arrivare qualche minuto dopo.")}</small></span>
-          <button className="ghost" onClick={() => void openExactAlarmSetting().then(() => exactAlarmsOff()).then(setLate)}>{$t("Consenti")}</button>
+          <button className="btn" onClick={() => void openExactAlarmSetting().then(() => exactAlarmsOff()).then(setLate)}>{$t("Consenti")}</button>
         </div>}
       </>}
     </Card>
@@ -71,7 +71,7 @@ export function SpeakCard() {
           <Seg value={p.rate} options={[0.75, 1, 1.25, 1.5].map((r) => ({ id: r, label: `${String(r).replace('.', ',')}×` }))} onChange={(rate) => put({ rate })} />
         </Opt>
         <div className="opt"><span className="opt-l"><span>{$t("Prova la voce")}</span></span>
-          <button className="ghost" onClick={() => void sayNow($t("Questa è la voce che legge le tue note."))}>{$t("Ascolta")}</button>
+          <button className="btn" onClick={() => void sayNow($t("Questa è la voce che legge le tue note."))}>{$t("Ascolta")}</button>
         </div>
       </>}
     </Card>
@@ -84,7 +84,7 @@ export function ScanCard() {
     <Card id="scansione" title={$t("Scansione di fogli")} hint={$t("Fotografa un foglio, una fotocopia o la lavagna: l’app lo raddrizza, toglie le ombre e ne fa una nota su cui scrivere.")}>
       <Switch title={$t("Scansiona fogli")} hint={$t("Nel menu + della pagina iniziale")} on={on} set={(v) => { setScanOn(v); setOn(v); }} />
       {on && <div className="opt"><span className="opt-l"><span>{$t("Prova adesso")}</span></span>
-        <button className="ghost" onClick={() => dispatchEvent(new Event('open-scan'))}>{$t("Scansiona")}</button>
+        <button className="btn" onClick={() => dispatchEvent(new Event('open-scan'))}>{$t("Scansiona")}</button>
       </div>}
     </Card>
   );
@@ -97,7 +97,7 @@ export function StatsCard() {
     <Card id="statistiche" title={$t("Statistiche di studio")} hint={$t("Solo su questo dispositivo: giorni di fila, carte ripassate, minuti del Timer e materie rimaste indietro.")}>
       <Switch title={$t("Statistiche nella pagina iniziale")} on={on} set={(v) => { setStatsOn(v); setOn(v); }} />
       <div className="opt"><span className="opt-l"><span>{$t("Azzera le statistiche")}</span><small>{cleared ? $t("Fatto: si riparte da oggi.") : $t("Le carte e le note restano come sono")}</small></span>
-        <button className="ghost" disabled={cleared} onClick={() => { try { localStorage.removeItem('studyLog'); } catch { /* ignore */ } dispatchEvent(new Event('studylog')); setCleared(true); }}>{$t("Azzera")}</button>
+        <button className="btn" disabled={cleared} onClick={() => { try { localStorage.removeItem('studyLog'); } catch { /* ignore */ } dispatchEvent(new Event('studylog')); setCleared(true); }}>{$t("Azzera")}</button>
       </div>
     </Card>
   );
