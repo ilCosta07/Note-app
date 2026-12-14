@@ -448,7 +448,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     };
     const big = (t: Touch) => Math.max(t.radiusX || 0, t.radiusY || 0) > 22;
     const resting = () => Array.from(live.values()).some((v) => v.rest);
+    const forgetGone = (now: TouchList) => {
+      const ids = new Set(Array.from(now).map((t) => t.identifier));
+      // (A finger of a tap that already lifted, waiting for the others, has its end and stays.)
+      for (const [id, v] of [...live]) if (!ids.has(id) && v.end === undefined) live.delete(id);
+      group = group.filter((id) => live.has(id));
+    };
     const onStart = (e: TouchEvent) => {
+      // Contacts the browser no longer lists are gone (their touchend never reached us, e.g. the touched element
+      // was rebuilt while the finger moved): kept, they turned into a "resting hand" that blocked every later
+      // one-finger scroll for good.
+      forgetGone(e.touches);
       if (!(e.target as Element).closest?.('.ink-pages')) return;
       const now = performance.now();
       // A finger that stays down longer than a tap becomes a resting contact.
@@ -469,6 +479,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         if (Math.hypot(t.clientX - v.x, t.clientY - v.y) > 14) v.moved = true;
         if (big(t)) v.rest = true;
       }
+      forgetGone(e.touches);
       if (!live.size) return;
       // The hand resting on the screen while writing must not scroll the page (sideways or up and down):
       // a large contact alone, or one finger right after the pen was used, does not move the page.

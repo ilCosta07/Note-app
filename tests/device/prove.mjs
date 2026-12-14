@@ -279,6 +279,34 @@ test('pesante', 'Nota a mano pesante: 20 pagine da 1500 tratti, scorrere, gomma,
   await pinch(450, 700, 120, 350, 20); await sleep(1500); await shot('pesante-zoom'); await pinch(450, 700, 350, 120, 20); await sleep(1000);
   r.stats = await stats(); r.memMB = memInfo();
 });
+test('libero', '1.9.06: scorrimento libero col dito vero (adb) dopo pause di 0, 5, 20 e 60 s, dopo la penna e dopo un dito "perso"', async (r) => {
+  await js(seedJS({ ink: 1, pages: 12, spp: 60, pts: 30, title: 'Libero ' }), 120000);
+  await js(`const s = JSON.parse(localStorage.getItem('penCases') || 'null'); if (s) { s.fingerDraws = false; localStorage.setItem('penCases', JSON.stringify(s)); } return 1;`);
+  await reload({ ...SKIP, gestures: JSON.stringify({ freeScroll: true }) });
+  await openFirst('Libero'); await sleep(1500);
+  // What the page saw: touches still listed at each touchstart, blocked moves, touchends lost on removed elements.
+  await js(`window.__tl = { starts: [], blocked: 0, lost: 0 }; addEventListener('touchstart', (e) => window.__tl.starts.push(e.touches.length), true);
+    addEventListener('touchmove', (e) => { if (e.defaultPrevented) window.__tl.blocked++; }, false); addEventListener('touchend', (e) => { if (!e.target.isConnected) window.__tl.lost++; }, true); return 1;`);
+  const pos = () => js(`const p = document.querySelector('.ink-pages'); return { x: Math.round(p?.scrollLeft ?? 0), y: Math.round(scrollY + (p?.scrollTop ?? 0)), dpr: devicePixelRatio, w: innerWidth, h: innerHeight, max: p ? p.scrollWidth - p.clientWidth : -1, ox: p ? getComputedStyle(p).overflowX : '', pad: p ? getComputedStyle(p.firstElementChild).paddingLeft : '', free: !!document.querySelector('.free-scroll') };`);
+  // A real finger: adb's touchscreen swipe (physical pixels), the system's own touch, not the debug protocol's.
+  const finger = async (dx, dy) => { const a = await pos(); const k = a.dpr; const x = a.w / 2, y = a.h / 2;
+    if (NO_ADB) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= 12; i++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 12, y: y + (dy * i) / 12 }] }); await sleep(16); } await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    else adb('shell', 'input', 'touchscreen', 'swipe', String(Math.round(x * k)), String(Math.round(y * k)), String(Math.round((x + dx) * k)), String(Math.round((y + dy) * k)), '400');
+    await sleep(1200); const b = await pos(); return { dx: b.x - a.x, dy: b.y - a.y }; };
+  const round = async (label) => { const h = await finger(-200, 0), v = await finger(0, -250), h2 = await finger(200, 0); r[label] = { lato: h.dx, giu: v.dy, ritorno: h2.dx, ok: h.dx > 50 && v.dy > 50 && h2.dx < -50 }; };
+  r.inizio = await pos(); r.ua = await js(`return navigator.userAgent`);
+  for (const w of [0, 5000, 20000, 60000]) { await sleep(w); await round('dopo' + w / 1000 + 's'); }
+  const b = await pageBox();
+  await line(Array.from({ length: 20 }, (_, k) => [b.x + 100 + k * 6, b.y + 200 + (k % 4) * 5])); await sleep(1500);
+  await round('dopoPenna'); await sleep(20000); await round('dopoPenna20s');
+  // A finger whose touchend never reached the app (its element was rebuilt while it moved): before 1.9.06 it
+  // became a "resting hand" for good and every later one-finger scroll was stopped.
+  await js(`const el = document.querySelector('.ink-sheet'); const t = new Touch({ identifier: 9999, target: el, clientX: 300, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t], targetTouches: [t], changedTouches: [t] })); return 1;`);
+  await sleep(2000); await round('ditoPerso');
+  r.tocchi = await js(`return { ...window.__tl, starts: window.__tl.starts.slice(-30) };`);
+  r.ok = Object.values(r).filter((v) => v && typeof v.ok === 'boolean').every((v) => v.ok);
+  await shot('libero');
+});
 test('molte-note', '2000 note: lista, scorrere, cerca', async (r) => {
   await js(seedJS({ text: 2000, words: 120 }), 300000);
   const t = Date.now(); await reload(SKIP); await home(); r.avvioMs = Date.now() - t;
