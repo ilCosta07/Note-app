@@ -25,6 +25,7 @@ import { getStatsOn } from '../studylog';
 import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
 import { onBackKey } from '../backkey';
+import { textOn } from '../contrast';
 const StatsBox = lazy(() => import('./StatsBox'));
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -293,7 +294,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           {tags.map((t) => {
             const m = orgs.tags[t];
             return (
-              <button key={t} className={tag === t ? 'chip on' : 'chip'} style={m ? { borderColor: m.color, ...(tag === t ? { background: m.color, color: '#fff' } : {}) } : undefined} onClick={() => setTag(tag === t ? null : t)}>
+              <button key={t} className={tag === t ? 'chip on' : 'chip'} style={m ? { borderColor: m.color, ...(tag === t ? { background: m.color, color: textOn(m.color) } : {}) } : undefined} onClick={() => setTag(tag === t ? null : t)}>
                 {m?.icon ? <FolderIcon name={m.icon} size={13} /> : '#'}{t}
               </button>
             );
@@ -470,7 +471,7 @@ const Card = memo(function Card({ note, trash, onOpen: open, onLong, picked, q =
         <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {openMarks(note) > 0 && <span className="mark-badge" title={$t("Promemoria da completare")}><ListTodo size={12} /> {openMarks(note)}</span>}
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
-        {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: '#fff' } : undefined}>#{t}</span>; })}
+        {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: textOn(m.color) } : undefined}>#{t}</span>; })}
         {trash && (
           <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>{$t("Ripristina")}</button>
         )}

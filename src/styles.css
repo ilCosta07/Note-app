@@ -1299,10 +1299,10 @@ button.shape-label:disabled { cursor: default; }
 .rec-player { position: fixed; z-index: 39; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 76px); width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 96px); box-sizing: border-box; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.22); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
 .rec-player .rp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .rec-player .rp-time { font-variant-numeric: tabular-nums; font-size: 0.9em; margin-right: auto; }
-.rec-player .rp-play { background: var(--accent); color: var(--on-accent, #fff); border-radius: 50%; }
+.rec-player .rp-play { background: var(--accent); color: var(--accent-text); border-radius: 50%; }
 .rec-player .rp-seek { width: 100%; accent-color: var(--accent); }
 .rec-player .chip { display: inline-flex; align-items: center; gap: 4px; }
-.rec-player .chip.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+.rec-player .chip.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .rec-player select { max-width: 160px; }
 .rec-player .rp-hint { margin: 0; font-size: 0.78em; opacity: 0.7; }
 .rec-player .rp-job { font-size: 0.85em; opacity: 0.85; }
@@ -1877,7 +1877,7 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .ttw-ev { position: absolute; left: 2px; right: 2px; border-radius: 8px; color: #fff; padding: 3px 6px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 1px; cursor: grab; touch-action: none; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); z-index: 1; }
 .ttw-ev.dragging { opacity: 0.85; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); z-index: 3; cursor: grabbing; }
 .ttw-ev b { font-size: 0.8rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ttw-ev small { font-size: 0.7rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttw-ev small { font-size: 0.75rem; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ttw-size { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
 .ttw-size::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: rgb(255 255 255 / 0.7); }
 .ttw-list { margin-top: 10px; }

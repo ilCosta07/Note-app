@@ -32,7 +32,7 @@
 .scan-thumbs { display: flex; gap: 6px; overflow-x: auto; }
 .scan-thumbs img { height: 56px; border-radius: 6px; border: 1px solid #555; }
 .scan .btn { background: #2a2a2a; color: #fff; border-color: #444; }
-.scan .btn.primary { background: var(--accent); color: var(--on-accent, #fff); }
+.scan .btn.primary { background: var(--accent); color: var(--accent-text); }
 .scan .btn.on { outline: 2px solid var(--accent); }
 
 .mark-when { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.85rem; }

@@ -20,7 +20,9 @@ export const mix = (a: string, b: string, t: number) => { const x = rgb(a), y = 
 export const luminance = (h: string) => { const [r, g, b] = rgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 /** Text colour that reads well on the given background. */
 export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-export const onColor = (h: string) => (luminance(h) > 0.4 ? '#111111' : '#ffffff');
+// 1.9.07 (giro grafico): white text stays on the accent only while it reads well (≥ 3.8:1, so Salvia, Mare,
+// Pesca keep it); on lighter accents (Ardesia, Menta, Tramonto, the dark themes' light accents) the text turns dark.
+export const onColor = (h: string) => (1.05 / (luminance(h) + 0.05) >= 3.8 ? '#ffffff' : '#111111');
 export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
 
 export type Theme = string;
@@ -91,6 +93,16 @@ export function themeColors(t: Theme = getTheme()): ThemeColors {
   return THEMES.find((x) => x.id === t) ?? SALVIA_LIGHT;
 }
 
+/** 1.9.07 (giro grafico): grey for secondary text, as soft as it can be while still ≥ 4.6:1 on page, panels and the side bar. */
+function muted(c: ThemeColors): string {
+  const side = c.dark ? mix(c.bg, '#000000', 0.2) : mix(c.bg, '#000000', 0.04);
+  for (let t = 0.42; t > 0; t -= 0.02) {
+    const m = mix(c.text, c.bg, t);
+    if ([c.bg, c.surface, side].every((b) => contrast(m, b) >= 4.6)) return m;
+  }
+  return c.text;
+}
+
 export function applyTheme() {
   const c = themeColors();
   const el = document.documentElement;
@@ -99,7 +111,7 @@ export function applyTheme() {
   el.toggleAttribute('data-dark', c.dark);
   const v: Record<string, string> = {
     '--bg': c.bg, '--surface': c.surface, '--text': c.text,
-    '--muted': mix(c.text, c.bg, 0.42),
+    '--muted': muted(c),
     '--border': c.border ?? mix(c.text, c.bg, c.dark ? 0.84 : 0.88),
     '--accent': c.accent, '--accent-text': onColor(c.accent), '--icon': c.icon,
     // Accent used as text colour (links, text buttons): darkened / lightened if it would be hard to read.

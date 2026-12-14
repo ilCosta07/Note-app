@@ -9,6 +9,7 @@ import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
 import { $t } from '../i18n';
 import '../extras.css';
+import { textOn } from '../contrast';
 
 const STEP = 15; // minutes
 const COLORS = ['#5b8def', '#e0795a', '#3fa780', '#b07ad8', '#d9a23c', '#d0607f', '#4fa9b8', '#8c9a4f'];
@@ -114,7 +115,7 @@ export default function TimetableSettings() {
               {shown.filter((l) => l.day === day).map((l) => {
                 const top = (toMin(l.start) - first) / 60 * HOUR, h = Math.max(18, (toMin(l.end) - toMin(l.start)) / 60 * HOUR);
                 return (
-                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: lessonColor(l) }}
+                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: lessonColor(l), color: textOn(lessonColor(l)) }}
                     onPointerDown={(e) => onDown(e, l, 'move')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') open(l, false); }}
                     aria-label={`${DAYS[l.day - 1]} ${l.start}–${l.end} · ${l.subject}`}>
                     <b>{l.subject}</b>

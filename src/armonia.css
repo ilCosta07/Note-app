@@ -1,0 +1,19 @@
+/* 1.9.07 — giro grafico sul tablet (docs/Grafica-1.9.07.md): correzioni pratiche di misure e leggibilità.
+   Caricato per ultimo: solo misure e colori, nessuna struttura. */
+
+/* Chiudi dei pannelli e delle finestre: sempre 44×44 con la X di 20 (prima 32 e X 18 in metà dei pannelli),
+   senza far crescere la testata. */
+.panel-head > button.icon, .sheet-head > button.icon { min-width: 44px; width: 44px; height: 44px; margin: -6px -10px -6px 0; flex: none; }
+.panel-head > button.icon svg, .sheet-head > button.icon svg { width: 20px; height: 20px; }
+
+/* Orario: testo delle lezioni mai sotto 12 px (il colore lo sceglie textOn: scuro sui colori chiari). */
+.ttw-ev b { font-size: 0.8125rem; }
+
+/* Primo avvio: riquadro della stessa altezza a ogni passo, «Avanti» sempre nello stesso punto in basso
+   (prima saltava fino a 42 px); «Salta» e «Più tardi» alti come gli altri pulsanti. */
+.ob-card { min-height: min(600px, calc(100dvh - 32px)); box-sizing: border-box; }
+.ob-card > .ob-next, .ob-card > .ob-later { margin-top: 0; }
+.ob-card .ob-next:first-of-type { margin-top: auto; }
+.ob-skip, .ob-later { min-height: 44px; }
+/* Tutorial: Salta alto come Indietro e Avanti. */
+.tour-card .text-btn, .tour-card .btn { min-height: 44px; }
