@@ -163,7 +163,8 @@ function lowMarks(row: Stroke[]): number {
 /** A reading of numbers that keeps what the shape of the strokes shows: the fraction bars, exponents and roots read
  *  by their shape (shaped: the row put together from its parts), and the decimal commas written low on the line. */
 export function fitsShape(t: string, row: Stroke[], lay: LayPart[] | null, shaped: string): boolean {
-  if (/[a-z]/i.test(t.replace(/sqrt|pi|log|ln|exp|\be\b/g, ''))) return true;
+  // With letters: the primes found by their shape must all be there (f″(x) x⁴ read «f'(x)x^4» gave 4x³ on the tablet).
+  if (/[a-z]/i.test(t.replace(/sqrt|pi|log|ln|exp|\be\b/g, ''))) return !lay || !/'/.test(t) || (t.match(/'/g) ?? []).length >= lay.filter((p) => p.k === 'prime').length;
   if (!lay) return lowMarks(row) <= (t.match(/[.,]/g) ?? []).length;
   const c = (x: string, re: RegExp) => (x.match(re) ?? []).length, sh = mathText(shaped).replace(/∫\s*(?:_\{[^}]*\})?(?:\^\{[^}]*\})?/g, '');
   if (c(t, /\//g) < c(sh, /\//g) || c(t, /sqrt/g) < c(sh, /sqrt/g) || c(t, /\^/g) < c(sh, /\^/g)) return false;
@@ -197,6 +198,9 @@ export function handPlausible(t: string, row?: Stroke[]): boolean {
   if (/111/.test(t)) return false;
   // Numbers and one letter alone at the very end: the "=" read as a letter (√16 + 3² = read «sqrt(16)+3^2r»).
   if (/^[^a-z]*[\d)]\s*[a-wyz]\s*$/i.test(t.replace(/sqrt|pi|log(?:_\d+)?|ln|exp/g, '0'))) return false;
+  // An exponent inside an exponent (2x² + 3x read «2^(x^2)+3x», the 2 before x taken as a base), x times x with a
+  // digit between them (y′ = x² + 5x read «x2x5x»): never written by hand.
+  if (/\d\s*\^\s*\(?[^()+\-=]*\^/.test(t) || /(?<![a-z])x\^?\{?\d+\}?x/.test(t)) return false;
   // A space inside a number (log10(1000) + ln(1) read «… +11 111»).
   if (/\d[ \t]+\d/.test(t)) return false;
   // A lone letter between two brackets in a calculation of numbers: the "+" of 3/4 + 2/5 read as t.
@@ -909,6 +913,8 @@ function misread(t0: string): string {
     }
   }
   let t = rows.join('; ')
+    // d/dx with its d read as an a or an o: (d/(ax)) ln(x² + 1).
+    .replace(/\(?\s*d\s*\/\s*\(?\s*[ao]\s*([xyt])\s*\)?\s*\)?/g, 'd/d$1 ')
     // log read as 109 or 108 (the tablet, 13 Dec: «1092/32,» for log2(32), «10910/0.0011» for log10(0.001)), its
     // brackets read as a slash, a 1, a comma: only when the whole group is there, base and argument.
     .replace(/(?<![\d.,])10[89gq]\s*(\d{1,2})?\s*[/(lc|]\s*(\d+(?:[.,]\d+)?)\s*[,)1l|J](?=\s*(?:=|;|$|[+\-*/·]))/g, (_m, b: string | undefined, a: string) => (b ? `log_${b}(${a})` : `log(${a})`))

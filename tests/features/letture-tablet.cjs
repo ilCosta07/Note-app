@@ -20,6 +20,11 @@ const CASI = [
   ['log_10(1000) +11 111=', null],
   // disordinati, build 1088b91
   ['sqrt(16)+3^2r', null],
+  // universita, build 66abce4
+  ['2^(x^2)+3x-2=0', null],
+  ["y'=x2x5x", null],
+  ['(d/(ax))ln(x^2+1)', 'd/dx ln(x^2+1)'],
+  ['e^(x^2)', 'e^(x^2)'],
 ];
 
 (async () => {
