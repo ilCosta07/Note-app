@@ -65,15 +65,15 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   state = { segs: [], tail: [], working: false, on: true };
   fresh = 0;
   tell();
-  // The quick model is loaded and run once now, on a second of faint noise, while the teacher is still starting, so the
-  // first words do not wait for a model to load (a few seconds on the tablet). The precise one loads at the first
-  // pause (loaded here too, it kept the first words waiting up to ten seconds on a slow tablet). A long transcription
+  // The models are loaded and run once now, on a second of faint noise, while the teacher is still starting, so no
+  // reading waits for a model to load later (loading Small at the first pause stopped the text for many seconds in the
+  // middle of the lesson). Nothing said meanwhile is lost: it is read as soon as they are ready. A long transcription
   // still running (e.g. one left half-done) waits until the recording ends: the live text comes first.
   state = { ...state, working: true };
   precise.length = 0;
   const noise = new Float32Array(RATE); for (let i = 0; i < noise.length; i++) noise[i] = (Math.random() - 0.5) * 0.04;
   const w = wav16k(noise);
-  const warm = holdForLive().then(() => transcribeWav(w, 'quick', true)).catch(() => [] as Segment[]);
+  const warm = holdForLive().then(() => transcribeWav(w, 'quick', true)).then(() => transcribeWav(w, 'precise', true)).catch(() => [] as Segment[]);
   liveWork.pending = warm;
   void warm.finally(() => { if (liveWork.pending === warm) liveWork.pending = null; state = { ...state, working: false }; });
   timer = window.setInterval(() => void step(), 200);
@@ -120,7 +120,7 @@ async function step(final = false) {
     cut = Math.round((dur - SETTLE * 1000) / 1000 * RATE);
   }
   if (state.segs.length && settled.length) settled[0] = unrepeat(state.segs[state.segs.length - 1], settled[0]);
-  settled = settled.filter((x) => x.text.trim());
+  settled = settled.filter((x) => x.text.trim() && !already(x));
   // Two passes: the quick words are shown at once, then each settled sentence is read again with the precise
   // model (Small) and its text replaces the quick one, a moment later.
   if (!final && settled.length && cut) precise.push({ items: settled, pcm: all.slice(0, Math.min(all.length, cut + Math.round(0.2 * RATE))), start });
@@ -169,6 +169,15 @@ function unrepeat(prev: Segment, next: Segment): Segment {
     if (common(a.slice(-k), bw.slice(0, k)) * 4 >= k * 3) return { ...next, text: b.slice(k).join(' ') };
   }
   return next;
+}
+/** A piece of five words or more that is, for four fifths of its words, the same as what was just written: Whisper
+ *  stuck on a phrase across two readings ("una lunga discussione su chi fosse arrivato per primo" twice in a row). */
+function already(x: Segment) {
+  const w = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+  const b = w(x.text);
+  if (b.length < 5) return false;
+  const a = w(state.segs.slice(-4).map((y) => y.text).join(' ')).slice(-(b.length + 5));
+  return common(a, b) * 5 >= b.length * 4;
 }
 /** How many words two short lists have in common, in the same order. */
 function common(x: string[], y: string[]) {
