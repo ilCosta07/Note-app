@@ -113,8 +113,9 @@ const STILI = ['uno', 'uno-ritorno', 'linea+V', 'linea+V-rovescia', 'mezza+stang
   const { write } = require('./handgen.cjs');
   const chars = Object.keys(require('./handgen.cjs').G).filter((c) => c !== '→');
   let lettere = 0, frecce = [];
-  for (const xh of [7, 12, 20]) for (const mess of [0.6, 1.4]) {
-    const st = write(chars.join(''), { x: 40, y: 300, xh, mess, seed: xh + mess * 10 });
+  // (Also written fast, as on the tablet: a 9 whose tail hooks back was taken for an arrow drawn from the tail, 14 Dec.)
+  for (const xh of [7, 12, 14, 20]) for (const mess of [0.6, 1.4]) for (const fast of [0, 1]) for (const sd of fast ? [0, 1, 2, 3] : [0]) {
+    const st = write(chars.join(''), { x: 40, y: 300, xh, mess, seed: xh + mess * 10 + sd * 101, ...(fast ? { fast: 1 } : {}) });
     // Each sign written alone after the one before it (the page sees the strokes one by one).
     const out = await p.evaluate((list) => { const res = []; let page = []; for (const s of list) { const r = window.__pipe([...page.map((x) => x.pts), s.pts]); if (r.some((o) => o.arrow)) res.push(s.ch); page = [...page, s].slice(-3); } return res; }, st.map((s) => ({ pts: s.pts, ch: s.ch })));
     lettere += st.length; frecce.push(...out.map((c) => `${c} (x ${xh})`));
@@ -128,7 +129,17 @@ const STILI = ['uno', 'uno-ritorno', 'linea+V', 'linea+V-rovescia', 'mezza+stang
     const out = await p.evaluate((list) => window.__pipe(list), st.map((s) => s.pts));
     fTot++; if (out.some((o) => o.arrow)) fFrecce.push(`${f} (x ${xh}, disordine ${mess})`);
   }
-  console.log(`${fFrecce.length ? 'FAIL' : 'OK  '} formule a mano senza frecce: ${fTot - fFrecce.length}/${fTot}${fFrecce.length ? ' — ' + fFrecce.slice(0, 8).join(', ') : ''}`);
+  // Derivatives, integrals and words of analysis in the hands of the calculation tests (shaky, fast, crooked): the stem
+  // of an f with its bar and the prime, the strokes of a y, ∫ with its bound were taken for a line and its head (14 Dec).
+  const ANALISI = ["f'(x)=", "f''(x)=", "f(x)=x^{3}+2x", "y'=2x+5", 'Taylor sin(x)', 'MacLaurin e^{x}', '∫_{0}^{1}x^{2}dx=', '∫(2x+1)dx', 'lim x→0 sin(x)/x', 'primitiva di 3x^{2}'];
+  for (const f of ANALISI) for (const xh of [6, 8, 10, 12]) for (const mess of [1, 1.3]) for (const hand of [{ tremor: 1 }, { fast: 1 }, { crooked: 1, tremor: 0.4 }]) for (const seed of [1, 2, 3]) {
+    const st = write(f, { x: 40, y: 300, xh, mess, seed: seed * 53 + xh * 3 + mess * 10 + f.length, ...hand });
+    const out = await p.evaluate((list) => window.__pipe(list), st.map((s) => s.pts));
+    // (lim x→0: the arrow written in the limit may become a neat arrow, the rest must not.)
+    const n = out.filter((o) => o.arrow).length;
+    fTot++; if (n > (f.includes('→') ? 1 : 0)) fFrecce.push(`${f} (x ${xh}, disordine ${mess}, ${Object.keys(hand).join('+')})`);
+  }
+  console.log(`${fFrecce.length ? 'FAIL' : 'OK  '} formule a mano senza frecce: ${fTot - fFrecce.length}/${fTot}${fFrecce.length ? ' — ' + fFrecce.slice(0, 12).join(', ') : ''}`);
   fp += fFrecce.length;
   fp += frecce.length;
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));

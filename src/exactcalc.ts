@@ -62,8 +62,9 @@ function tokens(src: string): Tok[] | null {
   let i = 0;
   while (i < t.length) {
     const c = t[i];
-    // Where the comma is the decimal mark, "1.000" and "12.500,5" are thousands with dots.
-    const th = commaDecimal() ? /^\d{1,3}(?:\.\d{3})+(?:,\d+)?(?![\d.])/.exec(t.slice(i)) : null;
+    // Where the comma is the decimal mark, "1.000" and "12.500,5" are thousands with dots ("0.001" is a decimal: no
+    // thousands start with 0; it gave log10(0,001) = 0 on the tablet).
+    const th = commaDecimal() ? /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?(?![\d.])/.exec(t.slice(i)) : null;
     if (th) { out.push({ k: 'num', v: parseNumber(th[0].replace(/\./g, '').replace(',', '.')) }); i += th[0].length; continue; }
     const m = /^(\d+(?:[.,]\d+)?|[.,]\d+)/.exec(t.slice(i));
     if (m) { out.push({ k: 'num', v: parseNumber(m[1].replace(',', '.')) }); i += m[1].length; continue; }

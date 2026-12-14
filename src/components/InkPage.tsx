@@ -13,7 +13,7 @@ import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, snapLine, strokeInLasso, type Pt, type Shape } from '../geometry';
 import { linkClipboard, setLinkClipboard } from '../links';
-import { groupLines, hwAvailable, hwSlow, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, wordAt, type PdfWord } from '../textrec';
+import { groupLines, hwAvailable, hwSlow, mathWhy, ocr, pdfText, pdfWords, recognizeLines, recognizeMath, recognizeMathInfo, recognizeStrokes, selRects, selText, strokeBoxes, wordAt, type PdfWord } from '../textrec';
 import { getMathSpot, looksLikeMath } from '../mathspot';
 import { mathIntent } from '../mathintent';
 import { asDot, handArrow, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
@@ -979,6 +979,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; } }
         }
         if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid }));
+        if (dbg) { console.log('[math] perché', mathWhy()); console.log('[math] riquadri', strokeBoxes(strokes)); }
         // A reading that is not a calculation (stray letters, signs in a row): nothing is written, not a wrong result.
         if (!valid) return;
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
