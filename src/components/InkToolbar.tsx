@@ -501,13 +501,21 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
       const near = 84;
       // Held by the handle at its end the case cannot get past the edge: the finger at the very edge counts too.
       const edge = 24;
-      const pushL = cx < near && (wx < 4 - push || cx < edge), pushR = cx > innerWidth - near && (wx + w0 > innerWidth - 4 + push || cx > innerWidth - edge);
-      const pushB = cy > innerHeight - near && (wy + h0 > innerHeight - 4 + push || cy > innerHeight - edge);
+      // 1.9.06 (Ia): it is the case that comes near the edge, not the finger holding it. A case that fits with room to
+      // spare turns as soon as its side reaches the edge, wherever it is held; one almost as wide (or tall) as the
+      // screen (a phone) still has to be pushed on, or it would turn at once.
+      const touch = 14;
+      const roomX = w0 < innerWidth - 2 * near, roomY = h0 < innerHeight - 2 * near;
+      const pushL = roomX ? wx < 4 + touch : cx < near && (wx < 4 - push || cx < edge);
+      const pushR = roomX ? wx + w0 > innerWidth - 4 - touch : cx > innerWidth - near && (wx + w0 > innerWidth - 4 + push || cx > innerWidth - edge);
+      // Against the bottom only a standing case lies down, and only when pushed on there (a tall case dropped near
+      // the bottom must not lie down again at once).
+      const pushB = f0.vertical && cy > innerHeight - near && (wy + h0 > innerHeight - 4 + push || cy > innerHeight - edge);
       if ((pushL || pushR) && pushB) turn = null;
       else if (pushL && !(f0.vertical && f0.tips === 'right')) turn = { ...f0, vertical: true, tips: 'right' };
       else if (pushR && !(f0.vertical && f0.tips === 'left')) turn = { ...f0, vertical: true, tips: 'left' };
       else if (pushB && f0.vertical) turn = { ...f0, vertical: false, tips: 'up' };
-      else if (f0.vertical && cx > far && cx < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
+      else if (f0.vertical && wx > far && wx + w0 < innerWidth - far) turn = { ...f0, vertical: false, tips: 'up' };
     }
     if (turn) {
       if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
@@ -519,7 +527,13 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
       const nw = h, nh = w;
       if (turn.vertical) { d.dx = across * nw; d.dy = along * nh; } else { d.dx = along * nw; d.dy = across * nh; }
       turnOrigin.current = `${Math.round(d.dx)}px ${Math.round(d.dy)}px`;
-      const f = { ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) };
+      let f = { ...turn, x: Math.max(4, cx - d.dx), y: Math.max(4, cy - d.dy) };
+      // 1.9.06: held far from the edge, the turned case stays against the edge it reached (not under the finger),
+      // and goes on following the finger from there.
+      if (turn.vertical !== f0.vertical && turn.vertical) {
+        const ex = turn.tips === 'right' ? 4 : innerWidth - 4 - nw;
+        f = { ...f, x: ex }; d.dx = cx - ex;
+      }
       flRef.current = f;
       setFl(f); // the layout effect keeps it on screen once it has its new size
       return;
@@ -1264,7 +1278,12 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
     const img = new Image();
     img.src = URL.createObjectURL(f);
     await img.decode().catch(() => {});
-    const w = 300, h = img.naturalWidth ? (300 * img.naturalHeight) / img.naturalWidth : 200;
+    // 1.9.06: photos and screenshots came in at 300 (a third of the page) and their writing could not be read.
+    // Now they come in as big as they are on screen, up to about 2/3 of the page (and never taller than 700).
+    const nw = img.naturalWidth || 600, nh = img.naturalHeight || 400;
+    let w = Math.min(540, Math.max(160, nw / 2)), h = (w * nh) / nw;
+    if (h > 700) { w = (w * 700) / h; h = 700; }
+    URL.revokeObjectURL(img.src);
     send({ item: { id: id(), type: 'image', file: hash, x: 0, y: 0, w, h } });
   };
   return (

@@ -720,6 +720,37 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // A graph of the Shapes tool open for changes (one of its strokes).
   const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
   useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
+  // 1.9.06: after Annulla / Ripeti the shape being changed is another object (the one of before): the handles kept
+  // the old one, and every change after that (fill, handles, moving) went nowhere. They follow the shape now, or close.
+  const editPrev = useRef(page.strokes);
+  useEffect(() => {
+    const old = editPrev.current;
+    editPrev.current = page.strokes;
+    if (!shapeEdit || page.strokes.includes(shapeEdit)) return;
+    const i = old.indexOf(shapeEdit), n = i >= 0 && old.length === page.strokes.length ? page.strokes[i] : undefined;
+    setShapeEdit(n && n.shape && n.shape.kind === shapeEdit.shape?.kind ? n : null);
+  }, [page.strokes]);
+  // 1.9.06: a shape or selection low on the screen had its handles under the pen case, which took the touch: it could
+  // not be made bigger from there. While handles are under it, the case fades and lets the touch through.
+  const yielded = useRef(false);
+  useLayoutEffect(() => {
+    const open = !!(sel || shapeEdit || graphEdit);
+    if (!open && !yielded.current) return;
+    const pc = document.querySelector('.pencase') as HTMLElement | null;
+    if (!pc) return;
+    let under = false;
+    if (open) {
+      const r = pc.getBoundingClientRect();
+      for (const h of document.querySelectorAll('.shape-handle, .sel-handle')) {
+        const q = h.getBoundingClientRect();
+        if (q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom) { under = true; break; }
+      }
+    }
+    yielded.current = under;
+    pc.classList.toggle('under-handle', under);
+    // Only when a selection, a shape or a graph opens, changes or closes: not at every frame of a drag (reading
+    // where things are on screen would make the page lay itself out again each time).
+  }, [sel, shapeEdit, graphEdit]);
   const dashChain = useRef<DashChain>({ strokes: [], merged: null, last: 0 });
   const mag = useMag();
   const [textRes, setTextRes] = useState<{ busy: boolean; text: string } | null>(null);
@@ -1664,6 +1695,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     return props.current.page.strokes.filter((s) => sel.has(s) || (s.group && g.has(s.group)));
   };
   const mineLayer = (s: Stroke) => strokeLayer(s) === props.current.activeLayer || (props.current.activeLayer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
+  /** 1.9.06: the picture, sticker, sticky note or table under a tap (the topmost one): a tap selects it, so it can be
+   *  moved, resized or deleted without going round it with the lasso. Planes and links keep their own tap. */
+  const tapItem = (x: number, y: number) => [...(props.current.page.items ?? [])].reverse()
+    .find((i) => (i.type === 'image' || i.type === 'sticker' || i.type === 'sticky' || i.type === 'table') && x >= i.x && x <= i.x + i.w && y >= i.y && y <= i.y + i.h);
+  const selectItem = (it: PageItem) => setSel({ strokes: [], items: [it], area: { x0: it.x, y0: it.y, x1: it.x + it.w, y1: it.y + it.h } });
   const finishLasso = (poly: Pt[]) => {
     const pg = props.current.page;
     let len = 0; for (let i = 1; i < poly.length; i++) len += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
@@ -1672,7 +1708,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const [x, y] = poly[0];
       const hit = [...pg.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
       if (hit) setShapeEdit(hit);
-      else { const gr = graphAt(x, y, true); if (gr) openGraph(gr); }
+      else { const gr = graphAt(x, y, true); const ti = gr ? null : tapItem(x, y); if (gr) openGraph(gr); else if (ti) selectItem(ti); }
       return;
     }
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
@@ -1798,7 +1834,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         let x = cx - d.item.w / 2, y = cy - d.item.h / 2;
         const w = d.item.w, h = d.item.h;
         for (let i = 0; i < 12 && (pg.items ?? []).some((o) => Math.abs(o.x + o.w / 2 - (x + w / 2)) < 30 && Math.abs(o.y + o.h / 2 - (y + h / 2)) < Math.max(24, Math.min(o.h, h) * 0.6)); i++) { x += 24; y += Math.min(h, 60) + 10; }
-        const it = { ...d.item, x, y };
+        // A picture stays inside the page (a big one near the edge used to come out of it on one side).
+        if (d.item.type === 'image' && w < props.current.width) x = Math.max(0, Math.min(x, props.current.width - w));
+        const it = { ...d.item, x, y: Math.max(0, y) };
         onChange({ ...pg, items: [...(pg.items ?? []), it] }, pg.strokes);
         if (it.type === 'mark') setMarkOpen(it.text ? null : it.id); // a new empty mark opens to write in it
         else setSel({ strokes: [], items: [it] });
@@ -1880,7 +1918,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       fingerTap.current = null;
       // A finger tap outside the selection ends it (or selects what a drawn circle encloses).
       if (Math.hypot(e.clientX - ft.x, e.clientY - ft.y) < 10 && performance.now() - ft.t < 400) { if (!audioTap(e)) { if (sel) setSel(null); const p0 = toPage(e); const hit = shapeAt(p0.x, p0.y) ?? shapeInside(p0.x, p0.y); const gr = hit ? null : graphAt(p0.x, p0.y, true); const pl = hit || gr ? null : [...(props.current.page.items ?? [])].reverse().find((i) => i.type === 'plane' && p0.x >= i.x && p0.x <= i.x + i.w && p0.y >= i.y && p0.y <= i.y + i.h);
-        if (hit) setShapeEdit(hit); else if (gr) openGraph(gr); else if (pl) dispatchEvent(new CustomEvent('plane-edit', { detail: pl.id })); else circleTap(e); } }
+        if (hit) setShapeEdit(hit); else if (gr) openGraph(gr); else if (pl) dispatchEvent(new CustomEvent('plane-edit', { detail: pl.id })); else { const ti = sel ? null : tapItem(p0.x, p0.y); if (ti) selectItem(ti); else circleTap(e); } } }
     }
     const a = active.current;
     if (!a || a.id !== e.pointerId) return;
@@ -1996,7 +2034,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
-      {!!(page.items?.length) && <Items items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
+      {!!(page.items?.length) && <Items moving={!!(preview && sel)} items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />
       {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
