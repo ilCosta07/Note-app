@@ -67,7 +67,7 @@ async function connect() {
     const d = JSON.parse(m.data);
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     else if (d.method === 'Runtime.exceptionThrown') events.push('ECCEZIONE ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
-    else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
+    else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, String(d.params.args?.[0]?.value ?? '').startsWith('[math] riquadri') ? 6000 : 1200));
     else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') events.push('console.error ' + d.params.args.map((a) => a.value ?? (a.preview?.properties ? JSON.stringify(Object.fromEntries(a.preview.properties.map((p) => [p.name, p.value]))) : a.description) ?? '').join(' ').slice(0, 400));
   };
   ws.onclose = () => { for (const p of pending.values()) p.rej(new Error('collegamento chiuso (crash?)')); pending.clear(); };
@@ -77,6 +77,9 @@ async function connect() {
   if (NO_ADB && process.env.HWMOCK) await send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.__hwMock = () => ${JSON.stringify(process.env.HWMOCK)};` });
 }
 const mathLog = [];
+/** The last reading of the calculation, why it was set aside or kept, and the boxes of its strokes (to write the same
+ *  strokes again on the PC): x0,y0,x1,y1,points of each stroke. */
+const ultime = () => { const last = (k) => [...mathLog].reverse().find((l) => l.startsWith('[math] ' + k)) || null; return { lettoUltimo: last('letto'), perche: last('perché'), riquadri: last('riquadri') }; };
 function send(method, params = {}, timeout = 120000) {
   return new Promise((res, rej) => {
     if (!ws || ws.readyState !== 1) return rej(new Error('collegamento chiuso (crash?)'));
@@ -456,6 +459,19 @@ function record(name) {
   const p = spawn(ADB, ['shell', 'screenrecord', '--time-limit', '120', '--bit-rate', '6000000', dev], { stdio: 'ignore' });
   return { stop: async () => { adb('shell', 'pkill', '-INT', 'screenrecord'); await new Promise((r) => { p.on('exit', r); setTimeout(r, 4000); }); await sleep(1500); const out = join(OUT, name + '.mp4'); adb('pull', dev, out); adb('shell', 'rm', dev); return existsSync(out) ? out : null; } };
 }
+/** The result written by the app (the «[math] risultato» line) is the expected one: the whole number or expression,
+ *  not a piece of it (\b1\b found the 1 of «1,25»). Signs, spaces, decimal commas and superscripts are put the same. */
+function sameResult(risultato, atteso) {
+  if (!risultato || !atteso) return false;
+  let testo = '';
+  try { testo = JSON.parse(risultato.replace(/^\[math\] risultato\s*/, '')).testo ?? ''; } catch { return false; }
+  const norm = (x) => String(x).replace(/^\s*=\s*/, '').replace(/[−–—]/g, '-').replace(/[×·⋅]/g, '*').replace(/\s+/g, '')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/ˣ/g, '^x').replace(/(\d),(\d)/g, '$1.$2').replace(/\.$/, '');
+  const a = norm(testo), b = norm(atteso);
+  if (a === b) return true;
+  const na = Number(a), nb = Number(b);
+  return Number.isFinite(na) && Number.isFinite(nb) && Math.abs(na - nb) <= 1e-3 * Math.max(1, Math.abs(nb));
+}
 test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali, funzioni), filmati per cercare lo schermo nero', async (r) => {
   r.casi = [];
   for (const [i, [testo, atteso]] of CASI3.entries()) {
@@ -475,8 +491,8 @@ test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali,
     const msDopoFine = risultato ? Date.now() - tFine : null;
     await sleep(3000); await shot('calc3-' + (i + 1));
     const video = await rec.stop();
-    const giusto = !!(risultato && atteso && new RegExp(`testo[^,]*\\b${atteso.replace('/', '\\/')}\\b`).test(risultato));
-    r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
+    const giusto = sameResult(risultato, atteso);
+    r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, ...ultime(), calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
       risultato, premutoRisultato: premuto, msDopoFine, msTotale: Date.now() - t0, video });
     log(testo, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
     save();
@@ -499,7 +515,7 @@ test('grafici', 'Grafici di funzioni scritte a mano: lettura, punti della curva,
     const t0 = Date.now();
     let opened = false;
     for (let k = 0; k < 30 && !opened; k++) { await sleep(500); opened = await press(/^Un passaggio alla volta/, '.math-spot.two button', false); }
-    c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null;
+    c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null; Object.assign(c, ultime());
     if (!opened) { c.errore = 'nessun pulsante Passo per passo'; await shot('graf-' + r.casi.length); r.casi.push(c); continue; }
     let img = false;
     for (let k = 0; k < 120 && !img; k++) { await sleep(500); img = await js(`return !!document.querySelector('img.mp-plot');`); }
@@ -552,7 +568,7 @@ test('universita', 'Calcoli di livello universitario scritti a mano: derivate, i
       if (!premuto && k > 4) premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false);
     }
     const testoRis = risultato ? (JSON.parse(risultato.replace('[math] risultato ', '')).testo || '') : '';
-    Object.assign(c, { letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato: testoRis, giusto: !!testoRis && atteso.test(testoRis.replace(/^=\s*/, '')),
+    Object.assign(c, ultime(), { letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato: testoRis, giusto: !!testoRis && atteso.test(testoRis.replace(/^=\s*/, '')),
       premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0,
       forme: await js(`const n = (${idbNotes}).filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; return (n?.blocks.find((x) => x.type === 'ink')?.pages[0]?.strokes || []).filter((s) => s.shape).map((s) => s.shape.kind + (s.shape.arrow ? '+freccia' : ''));`).catch(() => null) });
     // Nothing on the page and no answer: the calculator (if it opened) is closed for the next one.
@@ -748,9 +764,12 @@ test('disordinati', 'Calcoli piccoli e disordinati: integrali, primitive, f′, 
       if (!premuto && k > 4) { premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false); }
     }
     await shot('calcoli3-' + i);
-    r.casi.push({ testo, xh, disordine: mess, atteso, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
-    log(testo, xh, '→', risultato || '(niente)');
+    const giusto = sameResult(risultato, atteso);
+    r.casi.push({ testo, xh, disordine: mess, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, ...ultime(), risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
+    log(testo, xh, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
   }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + r.casi.length;
+  r.sbagliatiScritti = r.casi.filter((c) => c.risultato && !c.giusto).length;
 });
 test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due trattini, curve; e scritte che restano scritte', async (r) => {
   await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);

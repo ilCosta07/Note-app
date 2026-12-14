@@ -374,21 +374,32 @@ export function extendDashes(chain: DashChain, d: Stroke, now: number): Stroke |
 export function isScribble(s: Stroke): boolean {
   const p = s.pts, n = p.length / 3;
   if (n < 12 || s.shape || s.tool === 'highlighter' || s.tool === 'tape') return false;
-  let len = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, rev = 0, pdx = 0, pdy = 0;
-  for (let i = 0; i < n; i++) {
-    const x = p[i * 3], y = p[i * 3 + 1];
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-    if (i) {
-      const dx = x - p[i * 3 - 3], dy = y - p[i * 3 - 2], l = Math.hypot(dx, dy);
-      if (l < 0.5) continue;
-      len += l;
-      // A sharp turn back (more than ~130°) is one zig of the zig-zag.
-      if (pdx || pdy) { const c = (dx * pdx + dy * pdy) / (l * Math.hypot(pdx, pdy)); if (c < -0.64) rev++; }
-      pdx = dx; pdy = dy;
-    }
-  }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < n; i++) { x0 = Math.min(x0, p[i * 3]); x1 = Math.max(x1, p[i * 3]); y0 = Math.min(y0, p[i * 3 + 1]); y1 = Math.max(y1, p[i * 3 + 1]); }
   const span = Math.max(x1 - x0, y1 - y0);
-  return rev >= 4 && span > 6 && len > span * 3;
+  if (span <= 6) return false;
+  // The zigs are counted on the path without its shake: a digit written with a shaky hand (an 8, a 6, a small ³) turns
+  // back many times over a tiny distance, a scribble goes back and forth across the whole of what it covers.
+  // (Not more than a tenth of the narrow side: a wide scribble over a line goes back and forth almost on itself.)
+  const sv = simplify(P(s), Math.max(0.5, Math.min(span * 0.07, Math.min(x1 - x0, y1 - y0) * 0.1)));
+  // The path in runs that keep about the same direction; tiny wiggles between them are left out.
+  const runs: { x: number; y: number; l: number }[] = [];
+  let len = 0;
+  for (let i = 1; i < sv.length; i++) {
+    const dx = sv[i][0] - sv[i - 1][0], dy = sv[i][1] - sv[i - 1][1], l = Math.hypot(dx, dy);
+    len += l;
+    if (!l) continue;
+    const r = runs[runs.length - 1];
+    if (r && (r.x * dx + r.y * dy) / (Math.hypot(r.x, r.y) * l) > 0.64) { r.x += dx; r.y += dy; r.l += l; } else runs.push({ x: dx, y: dy, l });
+  }
+  const long = runs.filter((r) => r.l >= span * 0.12);
+  let rev = 0;
+  // A sharp turn back (more than ~130°) between two long zigs.
+  for (let i = 1; i < long.length; i++) {
+    const a = long[i - 1], b = long[i];
+    if (a.l >= span * 0.3 && b.l >= span * 0.3 && (a.x * b.x + a.y * b.y) / (Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y)) < -0.64) rev++;
+  }
+  return rev >= 4 && len > span * 3;
 }
 /** Strokes a scribble goes over (most of their points inside its area): what it erases. */
 export function scribbled(s: Stroke, others: Stroke[]): Stroke[] {
@@ -460,6 +471,8 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
   if (open < (20 * Math.PI) / 180 || open > (140 * Math.PI) / 180) return null;
   // Both arms really drawn (not the wobble of a small minus sign).
   if (Math.min(Math.hypot(p[0] - apex[0], p[1] - apex[1]), Math.hypot(q[0] - apex[0], q[1] - apex[1])) < Math.max(3, size * 0.25)) return null;
+  // Two arms of about the same length: a 1 with its flag (the bound of ∫ written at its top) is a short arm and a long one.
+  { const l1 = d(p, apex), l2 = d(q, apex); if (Math.min(l1, l2) < Math.max(l1, l2) * 0.45) return null; }
   // The line: one of the last few strokes, straight or gently curved, with an end at the V's point.
   for (const s of others.slice(-4).reverse()) {
     if (s.tool === 'tape') continue;
@@ -483,7 +496,7 @@ export function arrowHead(v: Stroke, others: Stroke[]): { line: Stroke; arrow: S
     // The head is much smaller than the line. In handwriting a "(" or the stroke of a 5 is only a little longer
     // than the next sign (a 3, a 1): with a looser rule "(3" or "log(1" became an arrow and the 3 went away.
     if (L < 16 || L < size * 2.5 || size > Math.max(60, L * 0.4)) continue;
-    const reach = Math.max(10, size * 0.6);
+    const reach = Math.max(5, size * 0.6);
     const tipEnd = d(b, apex) <= reach ? 1 : d(a, apex) <= reach ? 0 : -1;
     if (tipEnd < 0) continue;
     const ordered = tipEnd ? line : [...line].reverse();
@@ -551,6 +564,16 @@ function barb(s: Stroke): [Pt, Pt] | null {
   if (Math.max(...p.map((q) => segOff(q, a, b))) > Math.max(1.2, l * 0.22)) return null;
   return [a, b];
 }
+/** The segment a–b (a: its end at the tip) crosses the polyline well along its length: a bar across a stem, not a barb
+ *  that starts a little before the tip. */
+function crossesAway(a: Pt, b: Pt, line: Pt[]) {
+  const side = (p: Pt, q: Pt, x: Pt) => (q[0] - p[0]) * (x[1] - p[1]) - (q[1] - p[1]) * (x[0] - p[0]);
+  for (let i = 1; i < line.length; i++) {
+    const c = line[i - 1], d = line[i];
+    if (side(c, d, a) * side(c, d, b) < 0 && side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) / (side(c, d, a) - side(c, d, b)) > 0.4) return true;
+  }
+  return false;
+}
 /** Do these points make the head of an arrow whose tip is T, coming along u: each goes back from the tip, at an
  *  angle, one on each side, not too far and not too close. */
 function headOk(T: Pt, u: Pt, pts: Pt[], shaftLen: number) {
@@ -614,6 +637,14 @@ export function arrowStroke(s: Stroke): Shape | null {
       const far = [pickFar(true), pickFar(false)].filter((q): q is Pt => !!q);
       if (far.length < 2) continue;
       if (hs > sl * 0.4) continue; // the shaft at least 2.5 times the head (the loop of a 9 and its tail are not an arrow)
+      // Between the two barbs the pen comes back to the tip (barb, tip, barb). A loop goes round without coming back:
+      // a small 9 written fast, read from its tail up, was a shaft with its loop as the head (tablet, 14 Dec).
+      {
+        const rest = seq.slice(ti0), at = (q: Pt) => rest.reduce((bi, r, i) => (dd(r, q) < dd(rest[bi], q) ? i : bi), 0);
+        const [i0, i1] = [at(far[0]), at(far[1])].sort((a, b) => a - b);
+        const back = Math.min(...rest.slice(i0, i1 + 1).map((r) => dd(r, T)));
+        if (back > Math.min(dd(far[0], T), dd(far[1], T)) * 0.5) continue;
+      }
       if (!headOk(T, u, far, sl)) continue;
       return { kind: 'line', v: line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T], arrow: 1 };
     }
@@ -648,7 +679,7 @@ export function handArrow(s: Stroke, others: Stroke[]): { remove: Stroke[]; add:
         if (line) {
           const sl = plen(shaftPts), u = line.length === 2 ? dirAt(line) : tipDir(shaftPts, T, sl);
           const [e0, e1] = dd(bb[0], T) < dd(bb[1], T) ? bb : [bb[1], bb[0]];
-          if (sl >= 18 && dd(e0, T) <= reach(sl) && dd(b1, T) <= sl * 0.6 && headOk(T, u, [b1, e1], sl)) {
+          if (sl >= 18 && dd(e0, T) <= reach(sl) && dd(b1, T) <= sl * 0.6 && Math.min(dd(b1, T), dd(e1, T)) >= Math.max(dd(b1, T), dd(e1, T)) * 0.45 && headOk(T, u, [b1, e1], sl)) {
             const v = line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T];
             return { remove: [o], add: arrowFrom(v, o) };
           }
@@ -665,14 +696,23 @@ export function handArrow(s: Stroke, others: Stroke[]): { remove: Stroke[]; add:
       else if (!l.shape) line = shaftLine(P(l));
       if (!line) continue;
       const L = plen(line);
+      // As long as for a head in one stroke or a V: the long stroke of a small y with its arm and the l after it
+      // (Taylor written small) is not a line with two barbs.
+      if (L < 16) continue;
       for (const [ord, rev] of [[line, false], [[...line].reverse(), true]] as [Pt[], boolean][]) {
         const T = ord[ord.length - 1];
         const near = (e: [Pt, Pt]) => (dd(e[0], T) < dd(e[1], T) ? e : [e[1], e[0]] as [Pt, Pt]);
         const [s0, s1] = near(bb), [o0, o1] = near(ob);
         if (dd(s0, T) > reach(L) || dd(o0, T) > reach(L)) continue;
         if (Math.max(dd(s1, T), dd(o1, T)) > L * 0.6) continue;
+        // Two barbs of about the same length (the short arm of a y and the l after it are not a head).
+        if (Math.min(dd(s1, T), dd(o1, T)) < Math.max(dd(s1, T), dd(o1, T)) * 0.45) continue;
         const u = l.shape || ord.length === 2 ? dirAt(ord) : tipDir(rev ? P(l).reverse() : P(l), T, L);
         if (!headOk(T, u, [s1, o1], L)) continue;
+        // A barb goes back from the tip, it does not cross the line further down (the bar of an f across its stem,
+        // with the prime of f′ as the other barb, 14 Dec).
+        const shaft = l.shape ? ord : P(l);
+        if ([[s0, s1], [o0, o1]].some(([e0, e1]) => crossesAway(e0, e1, shaft))) continue;
         return { remove: [o, l], add: arrowFrom(ord, l) };
       }
     }
