@@ -532,11 +532,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
   useEffect(() => { const f = () => setFreeScroll(getGestures().freeScroll); addEventListener('gestures-changed', f); return () => removeEventListener('gestures-changed', f); }, []);
   // With free scrolling the pages start centred; you can then move them in any direction.
+  // A note opened again keeps the place where the sheet was left (also sideways): centring it then took the
+  // sheet back to the middle every time; only a note seen for the first time, or turning the switch on, centres it.
+  const freeWas = useRef(freeScroll);
   useLayoutEffect(() => {
-    if (!freeScroll) return;
-    const t = setTimeout(() => document.querySelectorAll<HTMLElement>('.ink-pages').forEach((el) => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; }), 50);
+    const turnedOn = freeScroll && !freeWas.current;
+    freeWas.current = freeScroll;
+    if (!freeScroll || !hasNoteG) return;
+    if (!turnedOn && placeOf.has(id)) return;
+    const t = setTimeout(() => document.querySelectorAll<HTMLElement>(`[data-note="${id}"] .ink-pages`).forEach((el) => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; }), 50);
     return () => clearTimeout(t);
-  }, [freeScroll, hasNoteG]);
+  }, [freeScroll, hasNoteG, id]);
 
   // Two-finger pinch: while the fingers move, the pages are one picture that is enlarged and moved
   // with the fingers (cheap, smooth); when they lift, the pages are laid out at the new zoom and
