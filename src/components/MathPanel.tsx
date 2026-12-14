@@ -20,7 +20,7 @@ import { drawAll } from '../ink';
 type Op = CasRequest['op'] | 'bases';
 const OPS: { id: Op; label: () => string }[] = [
   { id: 'auto', label: () => $t("Calcola") },
-  { id: 'bases', label: () => $t("Converti tra basi (bin, oct, dec, hex, CA2)") },
+  { id: 'bases', label: () => $t("Converti tra basi (binario, decimale, esadecimale…)") },
   { id: 'simplify', label: () => $t("Semplifica") },
   { id: 'factor', label: () => $t("Scomponi") },
   { id: 'expand', label: () => $t("Sviluppa") },
@@ -403,7 +403,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
               {onInsert && plane && <button className="btn" onClick={insertPlot}><LineChart size={16} /> {$t("Metti il grafico nella nota")}</button>}
               {onWrite && !plane && resultPlain(res.lines) && <button className="btn primary" onClick={() => { onWrite(resultPlain(res.lines)!); onClose(); }}><PenLine size={16} /> {$t("Scrivi sulla pagina con la tua grafia")}</button>}
               {onInsert && !plane && <button className="btn" onClick={() => void insertResult()}><ImagePlus size={16} /> {$t("Inserisci nella nota")}</button>}
-              {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia (LaTeX)")}</button>}
+              {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia la formula")}</button>}
             </div>
           </div>
         )}

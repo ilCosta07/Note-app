@@ -1,10 +1,13 @@
 // 1.9.05: the AI's answers written as Markdown (**grassetto**, "* punto", "## Titolo") shown formatted, without the
 // asterisks and hashes: as safe HTML for the panels and the note, and as plain text for copying and reading aloud.
 
+import { plainMath } from './plainmath';
+
 type Line = { kind: 'h' | 'li' | 'ol' | 'p' | 'gap'; text: string; n?: string; depth?: number };
 
 function lines(md: string): Line[] {
-  return md.replace(/\r/g, '').split('\n').map((raw): Line => {
+  // 1.9.07: «Ecco il riassunto:» before the real title is left out (the title came out twice).
+  return plainMath(md).replace(/^\s*(ecco (qui )?(il|un|la) (riassunto|spiegazione|sintesi)[^\n]{0,60}:)\s*\n/i, '').replace(/\r/g, '').split('\n').map((raw): Line => {
     const l = raw.replace(/\s+$/, '');
     if (!l.trim()) return { kind: 'gap', text: '' };
     if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) return { kind: 'gap', text: '' }; // --- or *** (a line between parts)

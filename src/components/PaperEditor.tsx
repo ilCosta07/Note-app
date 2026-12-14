@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { colorName } from './colors';
 import { PAGE_FORMATS, PAPER_BGS, PAPER_KINDS, PAPER_PRESETS, isTemplate, paperStyle, type PageFormat, type PaperSpec } from '../paper';
 import { $t, decSep } from '../i18n';
 
@@ -63,7 +64,7 @@ export default function PaperEditor({ value, onChange, compact }: { value: Paper
           <div className="ink-row wrap">
             <button className={value.line === 'auto' ? 'chip on' : 'chip'} onClick={() => set({ line: 'auto' })}>{$t("Automatico")}</button>
             {['#9fb6d6', '#e8833a', '#7cb87c', '#d98c8c', '#9e9e9e'].map((c) => (
-              <button key={c} className={value.line === c ? 'cell on' : 'cell'} style={{ background: c }} aria-label={c} onClick={() => set({ line: c })} />
+              <button key={c} className={value.line === c ? 'cell on' : 'cell'} style={{ background: c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => set({ line: c })} />
             ))}
             <input type="color" value={/^#[0-9a-f]{6}$/i.test(value.line) ? value.line : '#9fb6d6'} aria-label={$t("Colore linee personalizzato")} onChange={(e) => set({ line: e.target.value })} />
           </div>

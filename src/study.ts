@@ -1,3 +1,4 @@
+import { plainMath } from './plainmath';
 // Flashcards and quizzes. A deck is a note with a "cards" block, so it syncs, goes to the trash, sits in
 // folders and can be encrypted like every other note. Reviews are planned with FSRS (the algorithm Anki
 // uses today); with an exam date the intervals shrink so everything is seen again before that day.
@@ -221,12 +222,12 @@ function jsonArray<T>(t: string): T[] | null {
 export async function aiCards(material: string, lang: string, n = 10): Promise<{ front: string; back: string }[]> {
   const { askGemma } = await import('./gemma');
   const out = await askGemma({
-    system: 'You write excellent flashcards for students: one fact per card, short precise questions, short answers, no trivia, faithful to the material.',
-    prompt: `Write up to ${n} flashcards in the language "${lang}" from this study material. Reply with a JSON array only: [{"q": "question", "a": "answer"}].\n\nMaterial:\n${material.slice(0, 6000)}`,
+    system: `Scrivi ottime flashcard per studenti, ${ONLY_IT} Una sola informazione per carta, domande brevi e precise, risposte brevi, fedeli al materiale: se il materiale non lo dice, non scriverlo. Formule in testo semplice (x², √x, ∫, →), mai LaTeX.`,
+    prompt: `Scrivi al massimo ${n} flashcard in italiano da questo materiale. Rispondi solo con un array JSON: [{"q": "domanda", "a": "risposta"}].\n\nMateriale:\n${material.slice(0, 6000)}`,
     temperature: 0.3, maxTokens: 1500,
   });
   return (jsonArray<{ q?: unknown; a?: unknown }>(out) ?? [])
-    .map((x) => ({ front: String(x.q ?? '').trim(), back: String(x.a ?? '').trim() }))
+    .map((x) => ({ front: plainMath(String(x.q ?? '').trim()), back: plainMath(String(x.a ?? '').trim()) }))
     .filter((x) => x.front && x.back);
 }
 
@@ -234,8 +235,8 @@ export async function aiCards(material: string, lang: string, n = 10): Promise<{
 export async function aiQuiz(material: string, lang: string, mc: number, open: number): Promise<QuizQuestion[]> {
   const { askGemma } = await import('./gemma');
   const out = await askGemma({
-    system: 'You prepare fair exam questions for students from their own study material. Wrong options must be plausible but clearly wrong for someone who studied.',
-    prompt: `In the language "${lang}", write ${mc} multiple-choice questions and ${open} open questions from this material. Reply with a JSON array only:\n[{"q": "question", "options": ["A", "B", "C", "D"], "correct": 0}, {"q": "open question", "answer": "expected answer in one or two sentences"}]\n\nMaterial:\n${material.slice(0, 6000)}`,
+    system: `Prepari domande d'esame corrette per studenti, solo dai loro appunti, ${ONLY_IT} Le opzioni sbagliate devono essere plausibili ma chiaramente sbagliate per chi ha studiato. Formule in testo semplice, mai LaTeX.`,
+    prompt: `Scrivi in italiano ${mc} domande a scelta multipla e ${open} domande aperte da questo materiale. Rispondi solo con un array JSON:\n[{"q": "domanda", "options": ["A", "B", "C", "D"], "correct": 0}, {"q": "domanda aperta", "answer": "risposta attesa in una o due frasi"}]\n\nMateriale:\n${material.slice(0, 6000)}`,
     temperature: 0.4, maxTokens: 2000,
   });
   return (jsonArray<QuizQuestion>(out) ?? []).filter((x) => x && typeof x.q === 'string' && x.q.trim()
@@ -246,8 +247,8 @@ export async function aiQuiz(material: string, lang: string, mc: number, open: n
 export async function aiGrade(question: string, expected: string, given: string, lang: string): Promise<{ score: number; comment: string }> {
   const { askGemma } = await import('./gemma');
   const out = await askGemma({
-    system: 'You are a fair, encouraging teacher. Judge only the meaning, not spelling or style.',
-    prompt: `Language: "${lang}". Question: ${question}\nExpected answer: ${expected}\nStudent answer: ${given}\nReply with one JSON object only: {"score": 0.0 to 1.0, "comment": "one or two sentences: what is right, what is missing or wrong"}`,
+    system: `Sei un insegnante giusto e incoraggiante, ${ONLY_IT} Giudica solo il significato, non l'ortografia o lo stile.`,
+    prompt: `Domanda: ${question}\nRisposta attesa: ${expected}\nRisposta dello studente: ${given}\nRispondi solo con un oggetto JSON: {"score": da 0.0 a 1.0, "comment": "una o due frasi in italiano: cosa è giusto, cosa manca o è sbagliato"}`,
     temperature: 0, maxTokens: 300,
   });
   const m = out.match(/\{[\s\S]*\}/);
@@ -273,6 +274,10 @@ function clozeHidden(c: Card) {
   return '';
 }
 
+// 1.9.07: the app is only in Italian and Gemma answered in English when the request was written in English
+// (Interrogami, cards marked «false»): every request is now written in Italian and asks for Italian only.
+const ONLY_IT = 'e scrivi sempre e solo in italiano (mai in inglese, nemmeno una parola come «true» o «false»).';
+
 // ---- "Interrogami": a tutor that asks about the cards, judges the answers and answers questions ----
 export interface TutorTurn { who: 'tutor' | 'me'; text: string; card?: string; judged?: string; score?: number }
 
@@ -281,10 +286,10 @@ export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string)
   const { askGemma } = await import('./gemma');
   const list = cards.filter(wordy).slice(0, 30);
   const material = list.map((c, i) => `[${i + 1}] ${askText(c).replace(/\[…\]/g, '___')} — ${answerText(c).replace(/\*\*/g, '')}`).join('\n');
-  const talk = history.slice(-8).map((t) => `${t.who === 'tutor' ? 'Tutor' : 'Student'}: ${t.text}`).join('\n') || '(nothing yet: start with the first question)';
+  const talk = history.slice(-8).map((t) => `${t.who === 'tutor' ? 'Tutor' : 'Studente'}: ${t.text}`).join('\n') || '(ancora niente: comincia con la prima domanda)';
   const out = await askGemma({
-    system: 'You are a warm, demanding tutor. You question a student ONLY about their own study cards. Ask one question at a time, in your own words (never read the card aloud), and prefer "why" and "explain" questions. Judge answers by meaning, not wording: say briefly what was right and what was missing, then ask the next question. If the student asks something, answer only from the cards; if the cards do not cover it, say so.',
-    prompt: `Cards:\n${material}\n\nConversation:\n${talk}\n\nWrite the tutor's next message in the language "${lang}". Reply with one JSON object only: {"say": "your message", "card": number of the card your new question is about (0 if none), "judged": number of the card whose answer you just judged (0 if none), "score": 0.0 to 1.0 for that answer, or null}`,
+    system: `Sei un tutor caloroso ed esigente, ${ONLY_IT} Interroghi uno studente SOLO sulle sue flashcard. Fai una domanda alla volta, con parole tue (non leggere la carta), e preferisci domande «perché» e «spiega». Giudica le risposte dal significato, non dalle parole: di' in breve cosa era giusto e cosa mancava, poi fai la domanda successiva. Se lo studente chiede qualcosa, rispondi solo da quello che c'è nelle carte; se le carte non lo dicono, dillo.`,
+    prompt: `Carte:\n${material}\n\nConversazione:\n${talk}\n\nScrivi in italiano il prossimo messaggio del tutor. Rispondi solo con un oggetto JSON: {"say": "il tuo messaggio in italiano", "card": numero della carta su cui è la nuova domanda (0 se nessuna), "judged": numero della carta di cui hai appena giudicato la risposta (0 se nessuna), "score": da 0.0 a 1.0 per quella risposta, oppure null}`,
     temperature: 0.5, maxTokens: 500,
   });
   const m = out.match(/\{[\s\S]*\}/);

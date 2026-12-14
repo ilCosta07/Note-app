@@ -33,8 +33,8 @@ export function NotifyCard() {
     put({ on });
   };
   return (
-    <Card id="avvisi" title={$t("Promemoria e avvisi")} hint={$t("Notifiche preparate sul dispositivo, anche ad app chiusa. Nessun server.")}>
-      <Switch title={$t("Promemoria e avvisi")} hint={$t("Un promemoria con ora sui segni delle note, il ripasso del giorno, gli esami e le lezioni")} on={p.on} set={(v) => void turn(v)} />
+    <Card id="avvisi" title={$t("Promemoria e avvisi")} hint={$t("Notifiche preparate sul dispositivo, anche ad app chiusa. Niente passa da internet.")}>
+      <Switch title={$t("Attiva i promemoria")} hint={$t("Un promemoria con ora sui segni delle note, il ripasso del giorno, gli esami e le lezioni")} on={p.on} set={(v) => void turn(v)} />
       {denied && <p className="set-hint">{$t("Le notifiche sono bloccate: consentile nelle impostazioni del sistema per questa app, poi riprova.")}</p>}
       {p.on && <>
         <Switch title={$t("Promemoria sui segni")} hint={$t("Tocca un segno su una pagina (stella, punto di domanda…) e scegli «Quando»")} on={p.marks} set={(marks) => put({ marks })} />

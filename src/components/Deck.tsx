@@ -245,9 +245,11 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
     put(block.cards.filter((x) => !sameGroup(x, c)));
   };
   const genFromNote = async () => {
-    const all = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && !n.enc && n.id !== note.id && !isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 12);
+    const all = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && !n.enc && n.id !== note.id && !isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt);
     if (!all.length) { void notify($t("Non ci sono note da cui creare le carte.")); return; }
-    const i = await choose($t("Da quale nota creo le carte?"), all.map((n) => ({ label: n.title || $t("Senza titolo"), hint: new Date(n.updatedAt).toLocaleDateString() })));
+    const folderName = new Map((await import('../orgs')).getOrgs().folders.map((f) => [f.id, f.name] as const));
+    // 1.9.07: every note (not only the 12 newest), with its folder, a search field and a list that scrolls.
+    const i = await choose($t("Da quale nota creo le carte?"), all.map((n) => ({ label: n.title || $t("Senza titolo"), hint: [n.folder ? (folderName.get(n.folder) ?? '') : '', new Date(n.updatedAt).toLocaleDateString()].filter(Boolean).join(' · ') })));
     if (i == null || i < 0) return;
     const src = await openNote(all[i]);
     const text = noteText(src).trim();
@@ -422,7 +424,7 @@ function ExamPlan({ block, now }: { block: CardsBlock; now: number }) {
           {plan.map((d, i) => (
             <li key={d.day} className={i === 0 ? 'today' : ''}>
               <b>{day(d.day, i)}</b>
-              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? $t("{0} ripassi", [d.reviews]) : '', d.fresh ? $t("{0} carte nuove", [d.fresh]) : ''].filter(Boolean).join(' · ') || $t("Riposo")}</span>
+              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? (d.reviews === 1 ? $t("1 ripasso") : $t("{0} ripassi", [d.reviews])) : '', d.fresh ? (d.fresh === 1 ? $t("1 carta nuova") : $t("{0} carte nuove", [d.fresh])) : ''].filter(Boolean).join(' · ') || ((block.exam ?? 0) - d.day <= 5 * 864e5 ? $t("Ripasso delle carte più difficili") : $t("Riposo"))}</span>
               {!!d.notes.length && <span className="exam-notes">{$t("Rileggi:")} {d.notes.map((n, k) => <button key={n.id} className="link" onClick={() => goSrc({ note: n.id })}>{n.label || $t("Nota")}{k < d.notes.length - 1 ? ',' : ''}</button>)}</span>}
             </li>
           ))}

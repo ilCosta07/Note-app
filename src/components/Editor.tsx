@@ -173,6 +173,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
+  // 1.9.07: the page list opens on the side away from the pen case, so the case never covers the thumbnails.
+  const [sideFlip, setSideFlip] = useState(false);
+  useEffect(() => {
+    if (!sidebar) return;
+    const t = setTimeout(() => {
+      const r = document.querySelector('.pencase')?.getBoundingClientRect();
+      const lefty = document.documentElement.classList.contains('lefty');
+      setSideFlip(!!r && r.width > 0 && (lefty ? r.right > innerWidth - 220 : r.left < 220));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [sidebar]);
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
 
   const restored = useRef(false);
@@ -854,7 +865,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const inTrash = !!note.deletedAt;
 
   return (
-    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
+    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' + (sideFlip ? ' side-flip' : '') : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
         {!side && onHome && getNoteHomeOn() && <button className="icon note-home" onClick={onHome} title={$t("Schermata principale")} aria-label={$t("Schermata principale")}><Home size={20} /></button>}
@@ -891,7 +902,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
             {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {gemmaAvailable() && <>
               <p className="note-menu-group">{$t("Studia")}</p>
-              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
+              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteTextParts(note); if (m.noteText(note).trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
                 else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
               <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
               <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', note: note.id } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>

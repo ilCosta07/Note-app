@@ -69,6 +69,8 @@ export function DialogHost() {
   return <Dialog key={list.length + cur.message} req={cur} done={done} />;
 }
 
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 function Dialog({ req, done }: { req: Req; done: (v: string | boolean | number | null) => void }) {
   const [v, setV] = useState(req.value ?? '');
   const input = useRef<HTMLInputElement>(null);
@@ -94,11 +96,17 @@ function Dialog({ req, done }: { req: Req; done: (v: string | boolean | number |
             type={req.secret ? 'password' : 'text'} inputMode={req.numeric ? 'numeric' : undefined}
             onKeyDown={(e) => { if (e.key === 'Enter') ok(); }} />
         )}
+        {req.kind === 'choose' && req.options!.length > 8 && (
+          // 1.9.07: a long list (e.g. the notes for «Crea da una nota») gets a search field and scrolls inside the window.
+          <input className="dlg-input" type="search" value={v} onChange={(e) => setV(e.target.value)} placeholder={$t("Cerca")} aria-label={$t("Cerca")} />
+        )}
         {req.kind === 'choose' && (
           <div className="dlg-choices">
-            {req.options!.map((o, i) => <button key={i} className="dlg-choice" onClick={() => done(i)}><b>{o.label}</b>{o.hint && <span>{o.hint}</span>}</button>)}
+            {req.options!.map((o, i) => ({ o, i })).filter(({ o }) => !v.trim() || norm(o.label + ' ' + (o.hint ?? '')).includes(norm(v.trim())))
+              .map(({ o, i }) => <button key={i} className="dlg-choice" onClick={() => done(i)}><b>{o.label}</b>{o.hint && <span>{o.hint}</span>}</button>)}
           </div>
         )}
+        {req.kind === 'choose' && <div className="dlg-btns"><button className="btn" onClick={cancel}>{$t("Annulla")}</button></div>}
         {req.kind !== 'choose' && <div className="dlg-btns">
           {req.kind !== 'info' && <button className="btn" onClick={cancel}>{$t("Annulla")}</button>}
           <button ref={okBtn} className={req.danger ? 'btn primary danger-fill' : 'btn primary'} onClick={ok}>{req.ok ?? (req.kind === 'info' ? 'OK' : req.danger ? $t("Elimina") : 'OK')}</button>

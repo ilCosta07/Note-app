@@ -9,6 +9,8 @@ import { floatFile, floatUrl } from '../floatwin';
 import { autoInk } from '../paper';
 import { setTextSel, useTextSel } from '../textsel';
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { onBackKey } from '../backkey';
+import { colorName } from './colors';
 const MathPanel = lazy(() => import('./MathPanel'));
 import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
@@ -114,8 +116,20 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   const wasOpen = useRef(false);
   useEffect(() => { if (open !== 'none') wasOpen.current = true; else if (wasOpen.current) { wasOpen.current = false; dispatchEvent(new Event('sheet-closed')); } }, [open]);
   const toggle = (p: Sheet) => setOpen(open === p ? 'none' : p);
+  const [moreAll, setMoreAllState] = useState(() => { try { return localStorage.getItem('moreAll') === '1'; } catch { return false; } });
+  const setMoreAll = (v: boolean) => { setMoreAllState(v); try { localStorage.setItem('moreAll', v ? '1' : '0'); } catch { /* ignore */ } };
+  // 1.9.07: Android back closes the open panel of the bar (pen options, Altro…) before leaving the note.
+  const openRef = useRef(open); openRef.current = open;
+  useEffect(() => onBackKey(() => { if (openRef.current === 'none') return false; setOpen('none'); return true; }), []);
   // The tools that scroll (phone): «over» while some are hidden on the right, so the last one fades instead of being cut.
-  const markOver = (el: HTMLElement) => el.classList.toggle('over', el.scrollWidth > el.clientWidth + 1 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  // 1.9.07: the same on a bar at the side (column): the hidden tools are below, a fade and an arrow say so.
+  const markOver = (el: HTMLElement) => {
+    el.classList.toggle('over', el.scrollWidth > el.clientWidth + 1 && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    el.classList.toggle('over-y', el.scrollHeight > el.clientHeight + 1 && el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    el.classList.toggle('over-up', el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 2);
+    const more = el.parentElement?.querySelector<HTMLElement>('.tb-more-y');
+    if (more) more.hidden = !el.classList.contains('over-y');
+  };
   const overRef = (el: HTMLDivElement | null) => { if (el) requestAnimationFrame(() => markOver(el)); };
   const [hidden, setHidden] = useState(loadBar);
   // "Dati" on a cartesian plane opens its table here.
@@ -281,6 +295,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <div className="tb-scroll" ref={overRef} onScroll={(e) => markOver(e.currentTarget)}>
                 {left.map((it, i) => barZone(it.id) === 'start' && left[i + 1] && barZone(left[i + 1].id) !== 'start' ? <Fragment key={it.id}>{btn(it)}<span className="tb-gap fix" /></Fragment> : btn(it))}
               </div>
+              {!flat && <button className="tb tb-more-y" hidden aria-label={$t("Altri strumenti più in basso")} title={$t("Altri strumenti più in basso")}
+                onClick={(e) => { const sc = e.currentTarget.parentElement?.querySelector('.tb-scroll'); sc?.scrollBy({ top: sc.clientHeight * 0.8, behavior: 'smooth' }); }}><ChevronDown size={18} /></button>}
               <span className="tb-gap" />
               <span className="tb-zone end">
                 {end.filter((it) => it !== search).map(btn)}
@@ -306,7 +322,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
               <b>{open === 'float' ? $t("Finestra mobile") : open === 'highlights' ? $t("Evidenziature") : open === 'planeData' ? $t("Dati del grafico") : open === 'search' ? $t("Cerca uno strumento") : open === 'link' ? $t("Link") : open === 'plane' ? $t("Piano cartesiano") : open === 'signature' ? $t("Firma") : open === 'insert' ? $t("Inserisci") : open === 'extend' ? $t("Allarga la pagina") : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? $t("Portapenne") : open === 'zoom' ? $t("Zoom") : open === 'layers' ? $t("Livelli") : open === 'more' ? $t("Altri strumenti") : open === 'pick' ? $t("Strumento al volo") : $t("Pagina e foglio")}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label={$t("Chiudi")}><X size={18} /></button>
             </div>
-            {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} />}
+            {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} onRemoved={() => setOpen('none')} />}
             {open === 'pick' && <ToolPicker onPick={(k) => { pickExtra(k); setOpen('tool'); }} />}
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
@@ -327,8 +343,15 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
                 <button className="chip tile-cust" onClick={() => { setOpen('none'); dispatchEvent(new CustomEvent('open-settings', { detail: 'toolbar' })); }}><SlidersHorizontal size={16} /> {$t("Modifica la barra: scegli quali strumenti tenere")}</button>
                 {/* 1.9.04: «Nascondi la barra» was one more icon always in view; here it is one tap away (three fingers still work). */}
                 <button className="chip tile-cust" onClick={() => { setOpen('none'); hide(true); }}><ChevronUp size={16} /> {$t("Nascondi la barra (per riaverla tocca la freccia in alto)")}</button>
-                {TOOL_GROUPS.map((g) => {
+                {/* 1.9.07: 24 tools at once were too many (the last row was off screen): the first groups are in view,
+                    «Misura» and «Studio e vista» open with one more tap (remembered). */}
+                {TOOL_GROUPS.map((g, gi) => {
                   const its = g.tools.map((t) => items.find((it) => it.id === t.id && it.show && !bar.includes(it.id))).filter(Boolean) as BarItem[];
+                  if (gi >= 4 && !moreAll) {
+                    if (gi !== 4) return null;
+                    const rest = TOOL_GROUPS.slice(4).flatMap((x) => x.tools).filter((t) => items.some((it) => it.id === t.id && it.show && !bar.includes(it.id))).length;
+                    return rest ? <button key="more-all" className="chip tile-cust" onClick={() => setMoreAll(true)}><ChevronDown size={16} /> {$t("Altri strumenti: misura, studio e vista ({0})", [rest])}</button> : null;
+                  }
                   return its.length ? (
                     <div key={g.name} className="tool-group">
                       <p className="panel-label">{g.name}</p>
@@ -625,7 +648,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
     );
   }
   return (
-    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}${flRef.current.y > innerHeight / 2 ? ' low' : ''}${flRef.current.x > innerWidth / 2 ? ' right' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
@@ -977,7 +1000,7 @@ function ToolPicker({ onPick }: { onPick: (k: Kind) => void }) {
 }
 
 /** Options for one tool: kind, colour, thickness. Pressure, tilt and units under "Altre opzioni". */
-function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) {
+function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: boolean; onRemoved?: () => void }) {
   const st = useTools();
   const [more, setMore] = useState(false);
   const [wheel, setWheel] = useState(false);
@@ -1005,7 +1028,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
             </div>
   );
   const swatch = (c: string) => (
-    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c === 'ink' ? $t("Automatico") : c} title={c === 'ink' ? $t("Automatico (nero / bianco)") : c} onClick={() => pickColor(c)} />
+    <button key={c} className={tool.color === c ? 'sw on' : 'sw'} style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => pickColor(c)} />
   );
   return (
     <div className="opts">
@@ -1048,7 +1071,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
           </div>
           <div className="ink-row wrap clear-all">
             <button className="chip danger" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'all' } }))}><Trash2 size={14} /> {$t("Cancella tutto")}</button>
-            <button className="chip" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'tape' } }))}><Trash2 size={14} /> {$t("Togli tutto il nastro")}</button>
+            <button className="chip" onClick={() => dispatchEvent(new CustomEvent('ink-clear', { detail: { what: 'tape' } }))}><Trash2 size={14} /> {$t("Togli tutte le strisce di nastro")}</button>
           </div>
         </div>
       )}
@@ -1072,7 +1095,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
                 <>
                   <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
                   <label className="hex-row"><span className="sw" style={{ background: /^#[0-9a-f]{6}$/i.test(hex) ? hex : 'transparent' }} />
-                    <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
+                    <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice del colore")}
                       onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                       onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
                   </label>
@@ -1158,7 +1181,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
 
       <div className="opts-foot">
         {!shared && <button className="text-btn" onClick={() => { const c = currentCase(); const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> {inCase ? $t("Duplica") : $t("Copia nel portapenne")}</button>}
-        {canDelete && inCase && <button className="text-btn danger" onClick={() => removeTool(tool.id)}><Trash2 size={15} /> {$t("Togli dal portapenne")}</button>}
+        {canDelete && inCase && <button className="text-btn danger" onClick={() => { const k = kindLabel(tool.kind); removeTool(tool.id); onRemoved?.(); void import('../dialogs').then((d) => d.toast($t("{0} tolta dal portapenne", [k]))); }}><Trash2 size={15} /> {$t("Togli dal portapenne")}</button>}
       </div>
     </div>
   );
@@ -1585,7 +1608,7 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
       </div>
       <label className="opt"><span className="opt-l"><span>{$t("Unisci i punti con una linea")}</span></span><input type="checkbox" className="switch" checked={p.line} onChange={(e) => set({ line: e.target.checked })} /></label>
       <Opt label={$t("Colore")}>
-        <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={c} />)}</span>
+        <span className="sw-row">{['#1e88e5', '#e53935', '#43a047', '#8e24aa', '#222222'].map((c) => <button key={c} className={p.color === c ? 'sw on' : 'sw'} style={{ background: c }} onClick={() => set({ color: c })} aria-label={colorName(c)} title={colorName(c)} />)}</span>
       </Opt>
       <PlaneFns p={p} set={set} />
       <Opt label={$t("Fino a")} hint={$t("Valore massimo sugli assi")}>

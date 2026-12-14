@@ -528,7 +528,7 @@ html, body { overflow-x: clip; }
 .page-grid { position: fixed; inset: 0; z-index: 35; background: var(--bg); display: flex; flex-direction: column; }
 .grid-hint { padding: 6px 16px 0; margin: 0; }
 .grid-pages { flex: 1; overflow-y: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; align-content: start; }
-.grid-page { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; border: 2px solid transparent; touch-action: none; user-select: none; }
+.grid-page { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 10px; border: 2px solid transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .grid-page.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .grid-page.over { border-color: var(--accent); border-style: dashed; }
 .grid-page.dragging { opacity: 0.4; }
@@ -615,7 +615,7 @@ html, body { overflow-x: clip; }
 .editor .page { padding-bottom: 120px; }
 .bar-bottom .editor .page { padding-bottom: 170px; }
 .dlg-backdrop { position: fixed; inset: 0; z-index: 100; background: rgb(0 0 0 / 0.32); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.dlg { background: var(--surface); color: var(--text); border-radius: 16px; padding: 20px; width: min(420px, 100%); box-shadow: 0 12px 40px rgb(0 0 0 / 0.3); display: flex; flex-direction: column; gap: 14px; }
+.dlg { background: var(--surface); color: var(--text); border-radius: 16px; padding: 20px; width: min(420px, 100%); max-height: calc(100dvh - 32px); min-height: 0; box-shadow: 0 12px 40px rgb(0 0 0 / 0.3); display: flex; flex-direction: column; gap: 14px; }
 .dlg-msg { margin: 0; line-height: 1.45; white-space: pre-line; }
 .dlg-input { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font: inherit; background: var(--bg); color: var(--text); outline: none; }
 .dlg-input:focus { border-color: var(--accent); }
@@ -657,7 +657,7 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .pen-btn.finger { border: 1px solid var(--border); }
 .pen-btn.finger.on { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink, var(--accent)); border-color: var(--accent); }
 .finger-tip { position: absolute; bottom: calc(100% + 10px); left: 0; white-space: normal; width: max-content; max-width: min(260px, 80vw); background: var(--text); color: var(--bg); font-size: 0.82rem; padding: 6px 10px; border-radius: 10px; box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); pointer-events: none; z-index: 30; }
-.dlg-choices { display: flex; flex-direction: column; gap: 8px; }
+.dlg-choices { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 0; flex: 0 1 auto; overscroll-behavior: contain; }
 .dlg-choice { text-align: start; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; font: inherit; }
 .dlg-choice span { color: var(--muted); font-size: 0.88em; }
 .dlg-choice:hover, .dlg-choice:focus-visible { border-color: var(--accent); }
@@ -2049,3 +2049,66 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .sel-turn.in { top: 34px; }
 /* Their width must not depend on where they are (the placement measures them): as wide as their content, up to the max-width set by the code. */
 .sel-bar, .shape-tools { width: max-content; }
+
+/* 1.9.07: a bar at the side with more tools than fit: it scrolls with the finger, fades at the end and shows an arrow. */
+.ink-topbar.at-left .tb-scroll, .ink-topbar.at-right .tb-scroll { touch-action: pan-y; overscroll-behavior: contain; }
+.ink-topbar.at-left .tb-scroll > *, .ink-topbar.at-right .tb-scroll > * { flex-shrink: 0; }
+.ink-topbar .tb-scroll.over-y { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent); }
+.ink-topbar .tb-more-y { flex-shrink: 0; height: 26px; min-height: 26px; color: var(--muted); }
+.ink-topbar .tb-more-y[hidden] { display: none; }
+
+/* 1.9.07: opening the page list no longer moves the tool bar or the title row (a tap landed on another tool):
+   the list sits below them; and it goes to the side away from the pen case (.side-flip). */
+.with-sidebar .ink-topbar, .with-sidebar .ink-topbar.at-left { left: 0; }
+.with-sidebar .bar { margin-left: 0; width: auto; }
+.lefty .with-sidebar .bar { margin-right: 0; }
+.page-sidebar { top: calc(env(safe-area-inset-top) + 61px); padding-top: 8px; }
+.bar-top .page-sidebar { top: calc(env(safe-area-inset-top) + 108px); }
+.bar-left .page-sidebar { left: 51px; }
+.bar-left .lefty .page-sidebar, .lefty.bar-left .page-sidebar { left: auto; }
+.lefty.bar-right .page-sidebar { right: 51px; }
+.bar-left .with-sidebar .page { padding-left: 62px; }
+.with-sidebar.side-flip .page-sidebar { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--border); }
+.bar-right .with-sidebar.side-flip .page-sidebar { right: 51px; }
+.with-sidebar.side-flip .page { margin-left: 0; margin-right: 160px; }
+.lefty .with-sidebar.side-flip .page-sidebar { left: 0; right: auto; border-left: 0; border-right: 1px solid var(--border); }
+.lefty.bar-left .with-sidebar.side-flip .page-sidebar { left: 51px; }
+.lefty .with-sidebar.side-flip .page { margin-right: 0; margin-left: 160px; }
+@media (max-width: 600px) { .with-sidebar.side-flip .page, .lefty .with-sidebar.side-flip .page { margin: 0; } }
+
+/* 1.9.07: several notes selected at once */
+.card.picking { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.card.picked { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pick-mark { position: absolute; top: 8px; left: 8px; z-index: 2; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); display: grid; place-items: center; color: #fff; }
+.card.picked .pick-mark { background: var(--accent); border-color: var(--accent); }
+.pick-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 40; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+  max-width: calc(100vw - 16px); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 6px 10px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.22); }
+.pick-count { padding: 0 6px; white-space: nowrap; }
+.pick-act { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; min-height: 48px; justify-content: center; border: 0; background: transparent; color: var(--text); border-radius: 10px; font: inherit; font-size: 0.78rem; }
+.pick-act:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pick-act:disabled { opacity: 0.4; }
+.pick-act.danger { color: var(--danger); }
+
+.thumb-wait { background: var(--surface); border: 1px solid var(--border); }
+.page-grid .grid-pages { padding-bottom: 96px; }
+
+/* 1.9.07: «Grandezza di pulsanti, barre e pannelli» also in the note: the tool bar and the pen case grow with it
+   (before only the lists and Settings did, the note stayed the same). */
+.ui-scaled .ink-topbar { zoom: var(--ui, 1); top: calc((env(safe-area-inset-top) + 61px) / var(--ui, 1)); }
+.ui-scaled .ink-topbar.at-bottom { top: auto; }
+.ui-scaled.bar-top .editor .page { padding-top: calc(16px + 46px * var(--ui, 1)); }
+.ui-scaled.bar-bottom .editor .page { padding-bottom: calc(124px + 46px * var(--ui, 1)); }
+.ui-scaled.bar-left .editor .page { padding-left: calc(12px + 50px * var(--ui, 1)); }
+.ui-scaled.bar-right .editor .page { padding-right: calc(12px + 50px * var(--ui, 1)); }
+.ui-scaled.bar-top .page-sidebar { top: calc(env(safe-area-inset-top) + 62px + 46px * var(--ui, 1)); }
+.ui-scaled.bar-left .page-sidebar { left: calc(1px + 50px * var(--ui, 1)); }
+.ui-scaled .pencase { scale: var(--ui, 1); transform-origin: 0 0; }
+.ui-scaled .pencase.low { transform-origin: 0 100%; }
+.ui-scaled .pencase.right { transform-origin: 100% 0; }
+.ui-scaled .pencase.low.right { transform-origin: 100% 100%; }
+/* 1.9.07: the small buttons the testers found hard to hit (Chiudi scheda, Apri affiancata, the view and filter chips). */
+.tab-x { width: 32px; height: 32px; }
+.seg.mini button { min-width: 40px; min-height: 36px; }
+.chips .chip { min-height: 34px; }
+/* «Pulsanti grandi»: the width too, not only the height. */
+.big-touch .chip, .big-touch .seg.mini button, .big-touch .side-row { min-width: 44px; min-height: 44px; }

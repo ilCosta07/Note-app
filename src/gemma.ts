@@ -165,6 +165,6 @@ export function stageLabel(st: GemmaStage | null, now = Date.now()): string {
   if (!st || !st.stage || st.stage === 'writing') return '';
   const sec = Math.max(0, Math.round((now - st.since) / 1000));
   if (st.stage === 'loading') return $t("Carico l’IA nella memoria… {0} s (dopo l’apertura dell’app può volerci fino a un minuto)", [sec]);
-  if (st.stage === 'cpu') return $t("La scheda grafica non risponde: passo al processore, che è più lento ma sicuro…");
-  return $t("Leggo gli appunti… {0} s ({1})", [sec, st.backend === 'cpu' ? $t("con il processore: più è lungo il materiale, più ci vuole") : $t("scheda grafica")]);
+  if (st.stage === 'cpu') return $t("Il modo veloce non risponde: passo al modo lento, che funziona sempre…");
+  return $t("Leggo gli appunti… {0} s ({1})", [sec, st.backend === 'cpu' ? $t("modo lento: più è lungo il materiale, più ci vuole") : $t("modo veloce")]);
 }

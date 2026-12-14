@@ -210,6 +210,9 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   const makeSummary = async () => {
     if (!live || !segs) return;
     if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale.")); return; }
+    // 1.9.07: a recording with (almost) no words is not summarised: the AI built key points on a single invented sentence.
+    const words = segs.map((x) => x.text).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    if (words < 25) { notify($t("In questa registrazione ho sentito troppo poche parole per fare un riassunto.")); return; }
     const recId = live.id;
     setSum({ id: recId, p: 0 });
     try {

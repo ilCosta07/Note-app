@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { colorName } from './colors';
+import { onBackKey } from '../backkey';
 import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, type Box, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
@@ -68,8 +70,13 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   // 1.9.02: the less used actions are grouped; one group open at a time.
   const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
+  // 1.9.07: Android back closes the open group first, then the selection (not the app).
+  const grpRef = useRef(grp); grpRef.current = grp;
+  const colRef = useRef(false);
+  useEffect(() => onBackKey(() => { if (grpRef.current || colRef.current) { setGrp(''); setColors(false); } else onClose(); return true; }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
+  colRef.current = colors;
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect } | null>(null);
   // While dragging: the transformation, and the box it gives (worked out once per frame, not at every render).
   const [live, setLive] = useState<{ t: Xf; box: Box } | null>(null);
@@ -244,7 +251,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
             <div className="sel-colors sel-pen">
               {/* Like Samsung Notes: the selected writing can change colour, kind of pen and thickness. */}
               <div className="sw-row">
-                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
+                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={colorName(c)} title={colorName(c)}
                   onClick={() => onCommit(strokes.map((s) => ({ ...s, color: c })), items, true)} />)}
               </div>
               <div className="sel-kinds">

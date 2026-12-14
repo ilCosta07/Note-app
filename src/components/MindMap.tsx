@@ -1,5 +1,6 @@
 // Mind map block: the central idea, ideas branching from it, laid out by themselves from left to right.
 // Tap an idea to select it: "Sotto-idea" (or Tab), "Idea sorella" (or Enter), colour, delete; type to change it.
+import { colorName } from './colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownRight, Plus, Trash2 } from 'lucide-react';
 import { uid, type MindBlock, type MindNode } from '../db';
@@ -70,7 +71,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
       {cur && <div className="mind-tools">
         <button className="text-btn" disabled={!cur} onClick={() => cur && add(cur.id)} title={$t("Sotto-idea (tasto Tab)")}><CornerDownRight size={15} /> {$t("Sotto-idea")}</button>
         <button className="text-btn" disabled={!cur || cur.parent === null} onClick={() => cur && add(cur.parent, cur.id)} title={$t("Idea sorella (tasto Invio)")}><Plus size={15} /> {$t("Idea sorella")}</button>
-        {cur && <span className="mind-colors">{COLORS.map((c) => <button key={c} className={cur.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set(block.nodes.map((x) => (x.id === cur.id ? { ...x, color: c } : x)))} />)}</span>}
+        {cur && <span className="mind-colors">{COLORS.map((c) => <button key={c} className={cur.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => set(block.nodes.map((x) => (x.id === cur.id ? { ...x, color: c } : x)))} />)}</span>}
         <span className="spacer" />
         {cur && <button className="icon small" onClick={() => void remove(cur.id)} aria-label={$t("Elimina l’idea")} title={$t("Elimina l’idea")}><Trash2 size={15} /></button>}
       </div>}

@@ -2142,6 +2142,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             toast($t("Leggo la selezione…"));
             let text = '';
             try { text = await selectionText(sel); } catch { /* none */ }
+            // 1.9.07: scribbles read as «VVVI»: the AI answered like a chat («incolla il testo…»). A selection with no real
+            // word (two letters or more, with a vowel) is not sent.
+            const real = (text.match(/[\p{L}]{2,}/gu) ?? []).filter((w) => /[aeiouàèéìòóù]/i.test(w) && !/^(.)\1+$/i.test(w));
+            if (text && real.length < 2 && mode !== 'traduci') { notify($t("Non riesco a leggere la scrittura selezionata: prova a scrivere più chiaro o a selezionare meno.")); return; }
             if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Funzioni).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
             dispatchEvent(new CustomEvent('ai-assist', { detail: { mode, text, note: linkRef.current?.note } }));
           }}
