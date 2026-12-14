@@ -614,6 +614,14 @@ export function arrowStroke(s: Stroke): Shape | null {
       const far = [pickFar(true), pickFar(false)].filter((q): q is Pt => !!q);
       if (far.length < 2) continue;
       if (hs > sl * 0.4) continue; // the shaft at least 2.5 times the head (the loop of a 9 and its tail are not an arrow)
+      // Between the two barbs the pen comes back to the tip (barb, tip, barb). A loop goes round without coming back:
+      // a small 9 written fast, read from its tail up, was a shaft with its loop as the head (tablet, 14 Dec).
+      {
+        const rest = seq.slice(ti0), at = (q: Pt) => rest.reduce((bi, r, i) => (dd(r, q) < dd(rest[bi], q) ? i : bi), 0);
+        const [i0, i1] = [at(far[0]), at(far[1])].sort((a, b) => a - b);
+        const back = Math.min(...rest.slice(i0, i1 + 1).map((r) => dd(r, T)));
+        if (back > Math.min(dd(far[0], T), dd(far[1], T)) * 0.5) continue;
+      }
       if (!headOk(T, u, far, sl)) continue;
       return { kind: 'line', v: line.length === 2 ? [line[0], snapLine(line[0], T)] : [line[0], line[1], T], arrow: 1 };
     }

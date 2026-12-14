@@ -231,7 +231,8 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     let equals = false, any = false, bad = false;
     strokes.forEach((s, i) => drawn.set(s, i));
     for (const row of mathRows(level(strokes))) {
-      const lay = mathLayout(row), eqEnd = endsWithEq(row);
+      let lay = mathLayout(row);
+      const eqEnd = endsWithEq(row);
       let t = '', eq = false, shaped = '';
       if (lay) {
         let raw = withEq(await composeLayout(lay, lang), eqEnd);
@@ -239,8 +240,12 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         // An integral sign needs its d + variable (∫ x² dx): without it the tall stroke was a big digit (a 2, a 3)
         // or a bracket written fast, and it is read again as writing.
         if (lay.some((p) => p.k === 'int') && !/d\s*[a-zθ]\s*(=\s*\??\s*)?$/i.test(raw.replace(/[×✕✖]/g, 'x'))) {
-          const plain: LayPart[] = lay.map((p) => (p.k === 'int' ? { k: 'run', s: [...(p.sign ? [p.sign] : []), ...p.hi, ...p.lo] } : p));
-          raw = await composeLayout(plain, lang);
+          // The shapes found again without the integral: the raised stroke next to the tall one is then an exponent
+          // (2⁵ − 3³ read «2^5-335» on the tablet, 14 Dec: the first 3 taken for ∫, the second for what follows).
+          const again = mathLayout(row, true);
+          const plain: LayPart[] = again ?? lay.map((p) => (p.k === 'int' ? { k: 'run', s: [...(p.sign ? [p.sign] : []), ...p.hi, ...p.lo] } : p));
+          raw = withEq(await composeLayout(plain, lang), eqEnd);
+          if (again) { lay = again; shaped = raw; }
         }
         eq = /=\s*\??\s*$/.test(raw);
         t = mathText(raw);
@@ -407,7 +412,7 @@ function sideDev(p: [number, number][], a: [number, number], b: [number, number]
  * there is none of these. Everything is measured against the writing next to it, not against one line for the whole
  * calculation: small, slanted or uneven writing (a line that climbs, a digit a bit lower) still reads right.
  */
-export function mathLayout(strokes: Stroke[]): LayPart[] | null {
+export function mathLayout(strokes: Stroke[], noInt = false): LayPart[] | null {
   const ink = strokes.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape');
   if (ink.length < 2 || ink.length > 80) return null;
   const box = new Map<Stroke, Box>(ink.map((s) => { const p = rawPts(s); return [s, [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))]]; }));
@@ -493,7 +498,8 @@ export function mathLayout(strokes: Stroke[]): LayPart[] | null {
     parts.push({ x: Math.min(b[0] + ref * 0.4, ...[...num, ...den].map((o) => B(o)[0])), p: { k: 'frac', num, den } });
   }
   // ---- integral signs: a tall stroke shaped like a long S (not a bracket, not a straight slash, no crossbar as an f) ----
-  for (const s of ink) {
+  // (noInt: the row has no d + variable, so a tall stroke was a big digit, its raised neighbour an exponent: 3³.)
+  for (const s of noInt ? [] : ink) {
     if (used.has(s)) continue; // already in a fraction
     const h = H(s), w = W(s);
     const others = ink.filter((o) => o !== s && !isFlat(o)).map(H);
