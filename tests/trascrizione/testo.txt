@@ -1,0 +1,21 @@
+Buongiorno ragazzi, oggi riprendiamo il discorso sulle funzioni continue.
+Una funzione è continua in un punto se il limite coincide con il valore della funzione.
+Scrivete sul quaderno la definizione, perché la useremo spesso.
+Adesso facciamo un esempio semplice con una parabola.
+Prendiamo la funzione f di x uguale a x al quadrato meno quattro.
+Gli zeri della funzione sono più due e meno due.
+Il vertice della parabola si trova nell'origine degli assi, spostato in basso di quattro.
+Ora passiamo alla derivata, che misura quanto cambia la funzione.
+La derivata di x al quadrato è due x, quindi la pendenza cresce con x.
+Nel punto uguale a uno la retta tangente ha pendenza due.
+Ricordate che una funzione derivabile è sempre continua, ma non vale il contrario.
+Pensate al valore assoluto: è continuo nello zero ma non è derivabile.
+Per la prossima settimana fate gli esercizi da pagina centoventi a pagina centoventicinque.
+Chi ha dubbi può venire a ricevimento il giovedì pomeriggio.
+Nella seconda parte della lezione parliamo invece di storia della matematica.
+Newton e Leibniz hanno inventato il calcolo quasi nello stesso periodo.
+Tra i due nacque una lunga discussione su chi fosse arrivato per primo.
+Oggi usiamo soprattutto la notazione di Leibniz, con il simbolo d su d x.
+Infine un accenno agli integrali, che vedremo dopo le vacanze.
+L'integrale definito rappresenta l'area sotto il grafico della funzione.
+Per oggi è tutto, ci vediamo lunedì e buono studio a tutti.

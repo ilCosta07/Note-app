@@ -28,6 +28,7 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Shapes size={20} />, title: $t("Forme sistemate"), text: $t("«Vuota» toglie davvero il riempimento di una forma, e dopo Annulla le maniglie seguono la forma: riempimento, maniglie e spostamento funzionano di nuovo.") },
     { icon: <PenLine size={20} />, title: $t("Portapenne che si gira al bordo"), text: $t("Si mette in piedi quando è lui ad arrivare al bordo, dovunque lo tieni, e resta attaccato lì.") },
     { icon: <ImageIcon size={20} />, title: $t("Immagini più comode"), text: $t("Un tocco su un’immagine, un post-it o un adesivo (col dito o col lazo) lo seleziona: poi si sposta, si ingrandisce o si elimina. Le immagini nuove entrano più grandi, così la scritta di una foto si legge.") },
+    { icon: <AudioLines size={20} />, title: $t("Testo dal vivo che non resta indietro"), text: $t("Mentre registri le parole arrivano di continuo anche sui tablet lenti e non si perdono più frasi intere; le frasi ripetute due volte vengono tolte. In Impostazioni → Funzioni → Trascrizione scegli «Testo dal vivo»: Automatico, Più veloce o Più preciso."), go: settings('trascrizione') },
     ...NEWS['1.9.04'](),
   ],
   // 1.9.04: the fixes from the tests on the tablet (second round).

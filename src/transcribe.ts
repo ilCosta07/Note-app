@@ -50,6 +50,10 @@ export const getLang = () => 'it';
 /** Transcribe as soon as a recording ends (when the model is on the device). */
 export const getAuto = () => get('whisperAuto', '1') === '1';
 export const setAuto = (on: boolean) => set('whisperAuto', on ? '1' : '0');
+/** Live text while recording: 'auto' (by the speed of the device), 'fast' (Base, corrected in the pauses) or 'precise' (Small). */
+export type LiveMode = 'auto' | 'fast' | 'precise';
+export const getLiveMode = (): LiveMode => { const v = get('liveMode', 'auto'); return v === 'fast' || v === 'precise' ? v : 'auto'; };
+export const setLiveMode = (m: LiveMode) => set('liveMode', m);
 /** Words the teacher uses (names, technical terms): Whisper writes them right. */
 export const getWords = () => get('whisperWords', '');
 export const setWords = (w: string) => set('whisperWords', w);
@@ -87,7 +91,17 @@ export function collapseRepetitions(t: string) {
     const g = Array.from({ length: n }, () => w).join('\\s+');
     s = s.replace(new RegExp(`(?<![\\p{L}\\p{N}'])(${g})(?:[\\s,]+\\1(?![\\p{L}\\p{N}'])){2,}`, 'giu'), '$1');
   }
-  return s;
+  // A whole phrase said again right after itself ("la derivata di x è 2x. La derivata di x è 2x."): Whisper stuck on a
+  // piece, or repeating the text it was given as context. Five words or more twice in a row are kept once.
+  const words = s.split(' '), key = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  for (let i = 0; i < words.length; i++) {
+    for (let n = Math.min(20, Math.floor((words.length - i) / 2)); n >= 5; n--) {
+      let same = true;
+      for (let k = 0; k < n && same; k++) same = key(words[i + k]) === key(words[i + n + k]);
+      if (same) { words.splice(i + n, n); n = Math.min(n + 1, Math.floor((words.length - i) / 2) + 1); }
+    }
+  }
+  return words.join(' ');
 }
 export function cleanText(raw: string): string | null {
   const t = collapseRepetitions(raw.trim().replace(/\s+/g, ' '));
@@ -226,7 +240,23 @@ export async function liveModels(): Promise<{ quick: string | null; precise: str
   const quick = ready('base') ? 'base' : ready('small') ? 'small' : ready(getModel()) ? getModel() : null;
   const want = engine === 'desktop' ? getModel() : 'small';
   const precise = ready(want) ? want : ready('small') ? 'small' : null;
+  // Settings → Trascrizione → Testo dal vivo. 'fast': the quick model writes, the precise one corrects in the pauses.
+  // 'precise': the precise model writes at once (half the wrong words, two or three seconds later on a tablet).
+  // 'auto': precise when this device reads with it in less than 55% of the time of the sound (measured on the first
+  // sentences read again; on a slower one the text would fall behind), else fast. Once chosen it stays unless the
+  // device clearly cannot keep up (a single slow reading, the device busy for a moment, does not switch back).
+  const mode = getLiveMode();
+  if (precise && mode === 'auto') autoPrecise = (speed[precise] ?? 1) < (autoPrecise ? 0.8 : 0.55);
+  if (precise && (mode === 'precise' || (mode === 'auto' && autoPrecise))) return { quick: precise, precise: null };
   return { quick, precise: precise && precise !== quick ? precise : null };
+}
+/** How long each model takes for a second of sound, from the live readings of this session (a moving average). */
+const speed: Record<string, number> = {};
+let autoPrecise = false;
+/** The same for the models the live text uses now (null: not measured yet, or no such model). */
+export async function liveSpeeds() {
+  const ms = await liveModels();
+  return { quick: ms.quick ? speed[ms.quick] ?? null : null, precise: ms.precise ? speed[ms.precise] ?? null : null, hasPrecise: !!ms.precise };
 }
 export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' = 'quick', warm = false): Promise<Segment[]> {
   const mock = import.meta.env.MODE === 'test' ? (globalThis as { __liveMock?: (n: number, kind?: string) => string }).__liveMock : undefined;
@@ -250,7 +280,9 @@ export async function transcribeWav(wav: Uint8Array, kind: 'quick' | 'precise' =
       await desk!.transcribe({ id, wav, model, lang: getLang(), prompt: getWords(), live: true });
     }
   } finally { hs.forEach((f) => f()); }
-  liveTimes.push({ ms: Math.round(performance.now() - t0), audioMs: Math.round((wav.length - 44) / 32), model, kind: warm ? 'warm-' + kind : kind });
+  const spent = performance.now() - t0, audio = (wav.length - 44) / 32;
+  if (!warm && audio >= 3000) { const r = Math.min(1, spent / audio); speed[model] = speed[model] == null ? r : speed[model] * 0.7 + r * 0.3; }
+  liveTimes.push({ ms: Math.round(spent), audioMs: Math.round(audio), model, kind: warm ? 'warm-' + kind : kind });
   return clean(out);
 }
 /** How long the last live readings took (for the tablet tests: what each piece costs). */
