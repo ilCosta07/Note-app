@@ -110,4 +110,50 @@ async function pc() {
   await browser.close();
 }
 
-(async () => { await touchDevices(); await withoutFree(); await penStillWrites(); await pc(); })();
+// 1.9.06: un dito il cui «touchend» non arriva (l'elemento toccato è stato ricostruito mentre il dito si muoveva)
+// restava per sempre tra i contatti come «mano appoggiata» e da lì ogni scorrimento con un dito era fermato.
+async function lostTouch() {
+  const W = 1280, H = 800;
+  const { browser, page, errors } = await openInk(W, H, true);
+  await page.evaluate(() => { const el = document.querySelector('.ink-sheet'); const t = new Touch({ identifier: 777, target: el, clientX: 600, clientY: 400 }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t], targetTouches: [t], changedTouches: [t] })); });
+  await page.waitForTimeout(2000);
+  const a = await state(page);
+  await drag(page, W / 2, H * 0.7, 0, -300);
+  const b = await state(page);
+  ok(b.y > a.y + 100, `dito perso: dopo 2 s lo scorrimento col dito va ancora (${a.y} → ${b.y})`);
+  await drag(page, W / 2, H / 2, -300, 0);
+  const c = await state(page);
+  ok(c.sl > b.sl + 100, `dito perso: anche di lato (${b.sl} → ${c.sl})`);
+  // Due dita che toccano insieme restano un tocco a due dita (Annulla di base): il primo dito alzato non si perde.
+  ok(!errors.length, 'dito perso: nessun errore ' + errors.join('|'));
+  await browser.close();
+}
+
+// 1.9.06, Ia: «il foglio non si deve ricentrare, se lo muovo di lato deve restare lì». Riaprendo la nota il
+// centraggio dello scorrimento libero (pensato per la prima apertura) riportava sempre il foglio in mezzo.
+async function staysPut() {
+  const W = 1280, H = 800;
+  const { browser, page, errors } = await openInk(W, H, true);
+  const a = await state(page);
+  await drag(page, W / 2, H / 2, -350, 0);
+  const b = await state(page);
+  ok(b.sl > a.sl + 200, `resta lì: il foglio si sposta di lato (${a.sheetL} → ${b.sheetL})`);
+  await page.waitForTimeout(3000);
+  ok((await state(page)).sl === b.sl, 'resta lì: dopo 3 s il foglio non torna al centro');
+  await page.goBack(); await page.waitForTimeout(1200);
+  await page.locator('article.card').first().click(); await page.waitForTimeout(2000);
+  const c = await state(page);
+  ok(Math.abs(c.sl - b.sl) <= 2, `resta lì: riaprendo la nota il foglio è dove l'avevo lasciato (${b.sheetL} → ${c.sheetL})`);
+  // Spento e riacceso: allora sì, il foglio riparte dal centro.
+  for (const on of [false, true]) {
+    await page.locator('.tb.zoom').first().click(); await page.waitForTimeout(400);
+    await page.locator('.zoom-panel input.switch').last().setChecked(on); await page.waitForTimeout(600);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  }
+  const d = await state(page);
+  ok(Math.abs(d.sl - d.max / 2) <= 2, `resta lì: riacceso l'interruttore, il foglio riparte dal centro (${d.sl}/${d.max})`);
+  ok(!errors.length, 'resta lì: nessun errore ' + errors.join('|'));
+  await browser.close();
+}
+
+(async () => { await staysPut(); await lostTouch(); if (process.env.SOLO) return; await touchDevices(); await withoutFree(); await penStillWrites(); await pc(); })();
