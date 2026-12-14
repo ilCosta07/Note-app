@@ -285,7 +285,8 @@ test('libero', '1.9.06: scorrimento libero col dito vero (adb) dopo pause di 0, 
   await reload({ ...SKIP, gestures: JSON.stringify({ freeScroll: true }) });
   await openFirst('Libero'); await sleep(1500);
   // What the page saw: touches still listed at each touchstart, blocked moves, touchends lost on removed elements.
-  await js(`window.__tl = { starts: [], blocked: 0, lost: 0 }; addEventListener('touchstart', (e) => window.__tl.starts.push(e.touches.length), true);
+  await js(`window.__tl = { starts: [], blocked: 0, lost: 0 }; addEventListener('touchstart', (e) => { const t = e.target; window.__tl.starts.push(e.touches.length + ':' + String(t.className?.baseVal ?? t.className ?? t.tagName).slice(0, 30) + (t.closest?.('.ink-pages') ? '' : ' FUORI')); }, true);
+    window.__tl.scrolls = 0; addEventListener('scroll', () => window.__tl.scrolls++, true);
     addEventListener('touchmove', (e) => { if (e.defaultPrevented) window.__tl.blocked++; }, false); addEventListener('touchend', (e) => { if (!e.target.isConnected) window.__tl.lost++; }, true); return 1;`);
   const pos = () => js(`const p = document.querySelector('.ink-pages'); return { x: Math.round(p?.scrollLeft ?? 0), y: Math.round(scrollY + (p?.scrollTop ?? 0)), dpr: devicePixelRatio, w: innerWidth, h: innerHeight, max: p ? p.scrollWidth - p.clientWidth : -1, ox: p ? getComputedStyle(p).overflowX : '', pad: p ? getComputedStyle(p.firstElementChild).paddingLeft : '', free: !!document.querySelector('.free-scroll') };`);
   // A real finger: adb's touchscreen swipe (physical pixels), the system's own touch, not the debug protocol's.
