@@ -286,7 +286,7 @@ function HomeLookCard() {
   return (
     <Card id="home" title={$t("Schermata iniziale")}>
       <Toggle title={$t("Note recenti in alto")} hint={$t("Nella pagina iniziale, le note su cui hai lavorato per ultime")} get={getRecentsOn} set={setRecentsOn} />
-      <Toggle title={$t("Tasto Home nelle note")} hint={$t("Accanto alla freccia indietro: porta subito alla schermata principale, da qualsiasi cartella")} get={getNoteHomeOn} set={setNoteHomeOn} />
+      <Toggle title={$t("Tasto Home nelle note")} hint={$t("In alto nella nota: porta subito alla schermata principale, da qualsiasi cartella. Spento, al suo posto c’è la freccia indietro")} get={getNoteHomeOn} set={setNoteHomeOn} />
       <Toggle title={$t("Barra in basso sul telefono")} hint={$t("Note, Preferite, Cestino e Impostazioni sempre a portata di pollice")} get={getBottomNavOn} set={setBottomNavOn} />
     </Card>
   );
