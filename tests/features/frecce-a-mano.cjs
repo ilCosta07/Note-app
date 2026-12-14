@@ -129,7 +129,17 @@ const STILI = ['uno', 'uno-ritorno', 'linea+V', 'linea+V-rovescia', 'mezza+stang
     const out = await p.evaluate((list) => window.__pipe(list), st.map((s) => s.pts));
     fTot++; if (out.some((o) => o.arrow)) fFrecce.push(`${f} (x ${xh}, disordine ${mess})`);
   }
-  console.log(`${fFrecce.length ? 'FAIL' : 'OK  '} formule a mano senza frecce: ${fTot - fFrecce.length}/${fTot}${fFrecce.length ? ' — ' + fFrecce.slice(0, 8).join(', ') : ''}`);
+  // Derivatives, integrals and words of analysis in the hands of the calculation tests (shaky, fast, crooked): the stem
+  // of an f with its bar and the prime, the strokes of a y, ∫ with its bound were taken for a line and its head (14 Dec).
+  const ANALISI = ["f'(x)=", "f''(x)=", "f(x)=x^{3}+2x", "y'=2x+5", 'Taylor sin(x)', 'MacLaurin e^{x}', '∫_{0}^{1}x^{2}dx=', '∫(2x+1)dx', 'lim x→0 sin(x)/x', 'primitiva di 3x^{2}'];
+  for (const f of ANALISI) for (const xh of [6, 8, 10, 12]) for (const mess of [1, 1.3]) for (const hand of [{ tremor: 1 }, { fast: 1 }, { crooked: 1, tremor: 0.4 }]) for (const seed of [1, 2, 3]) {
+    const st = write(f, { x: 40, y: 300, xh, mess, seed: seed * 53 + xh * 3 + mess * 10 + f.length, ...hand });
+    const out = await p.evaluate((list) => window.__pipe(list), st.map((s) => s.pts));
+    // (lim x→0: the arrow written in the limit may become a neat arrow, the rest must not.)
+    const n = out.filter((o) => o.arrow).length;
+    fTot++; if (n > (f.includes('→') ? 1 : 0)) fFrecce.push(`${f} (x ${xh}, disordine ${mess}, ${Object.keys(hand).join('+')})`);
+  }
+  console.log(`${fFrecce.length ? 'FAIL' : 'OK  '} formule a mano senza frecce: ${fTot - fFrecce.length}/${fTot}${fFrecce.length ? ' — ' + fFrecce.slice(0, 12).join(', ') : ''}`);
   fp += fFrecce.length;
   fp += frecce.length;
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));

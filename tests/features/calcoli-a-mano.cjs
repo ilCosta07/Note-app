@@ -136,9 +136,31 @@ if (MIA) {
     const tr = await import('/src/textrec.ts'), ec = await import('/src/exactcalc.ts'), mi = await import('/src/mathintent.ts'),
       ms = await import('/src/mathspot.ts'), qc = await import('/src/quickcalc.ts'), cas = await import('/src/cas/index.ts');
     // Come il bottone «Risultato» accanto al calcolo (InkPage solveSpot): calcolo esatto, altrimenti il motore.
+    const sh = await import('/src/shapes.ts');
+    // Come la pagina quando si alza la penna (InkPage, gesti accesi di base): scarabocchio che cancella, freccia,
+    // puntino pieno, fila di trattini. Sul tablet un 9 scritto veloce diventava una freccia (14 dicembre): un segno
+    // del calcolo trasformato così non arriva più com'era al riconoscitore, e il calcolo conta come sbagliato.
+    const penUp = (list) => {
+      let page = []; const chain = { strokes: [], merged: null }; let now = 1000; const gesti = [];
+      for (const st of list) {
+        now += 150;
+        if (sh.isScribble(st)) { const gone = new Set(sh.scribbled(st, page)); if (gone.size) { page = page.filter((x) => !gone.has(x)); gesti.push('scarabocchio ' + st.ch + ' su ' + [...gone].map((x) => x.ch).join('')); chain.strokes = []; continue; } }
+        const ah = sh.handArrow(st, page);
+        if (ah) { const gone = new Set(ah.remove); page = [...page.filter((x) => !gone.has(x)), ah.add]; gesti.push('freccia da ' + [...ah.remove, st].map((x) => x.ch).join('')); chain.strokes = []; continue; }
+        const dot = sh.asDot(st, page);
+        if (dot) { page.push(dot); gesti.push('puntino da ' + st.ch); chain.strokes = []; continue; }
+        if (!(chain.merged ? page.includes(chain.merged) : chain.strokes.every((x) => page.includes(x)))) { chain.strokes = []; chain.merged = null; }
+        const tidy = sh.extendDashes(chain, st, now);
+        if (tidy) { const drop = new Set([...chain.strokes, ...(chain.merged ? [chain.merged] : [])]); chain.merged = tidy; page = [...page.filter((x) => !drop.has(x)), tidy]; gesti.push('trattini da ' + [...drop].map((x) => x.ch).join('')); continue; }
+        page.push(st);
+      }
+      return { page, gesti };
+    };
     window.__solve = async (raw, seed) => {
       window.__mockSeed(seed); window.__reads = [];
       const strokes = raw.map((s) => ({ tool: 'pen', color: '#000', size: 1.2, pressure: false, pts: s.pts, ch: s.ch, g: s.g, bar: s.bar }));
+      const { gesti } = penUp(strokes);
+      if (gesti.length) return { text: '', equals: false, out: null, how: 'gesto della penna: ' + gesti.join(', ') };
       const { text, equals, valid } = await tr.recognizeMathInfo(strokes);
       if (!valid) return { text, equals, out: null, how: 'lettura non valida letture ' + JSON.stringify(window.__reads) };
       const input = text.replace(/=\s*$/, '');
