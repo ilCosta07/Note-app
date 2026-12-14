@@ -2112,3 +2112,22 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 .chips .chip { min-height: 34px; }
 /* «Pulsanti grandi»: the width too, not only the height. */
 .big-touch .chip, .big-touch .seg.mini button, .big-touch .side-row { min-width: 44px; min-height: 44px; }
+
+/* 1.9.07 (giro grafico): open tabs 36 high with a 32 px close button; «Apri affiancata» is in the tab's menu. */
+.tab { min-height: 36px; border-radius: 10px; }
+.tab-x { width: 32px; height: 32px; border-radius: 8px; }
+/* Pen case: buttons 44 on their short side, handle and «Riduci» 32. */
+.pencase .pen-btn.small, .pencase .pc-name { min-width: 32px; min-height: 32px; }
+@media (min-width: 600px) {
+  .pencase:not(.vertical) .pen-btn.art { width: 44px; }
+  .pencase.vertical .pen-btn.art { height: 44px; }
+  .pencase .pen-btn.add { width: 44px; height: 44px; }
+}
+/* Lasso bar: Elimina in red and set apart; names under the icons where there is room (tablet, PC). */
+.sel-bar .sel-l { display: none; }
+.sel-bar button.sel-del { color: var(--danger); margin-left: 6px; position: relative; }
+.sel-bar button.sel-del::before { content: ''; position: absolute; left: -4px; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
+@media (min-width: 900px) and (pointer: coarse), (min-width: 1100px) {
+  .sel-bar > button { width: auto; min-width: 52px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 6px; }
+  .sel-bar > button .sel-l { display: block; font-size: 0.72rem; line-height: 1; color: inherit; white-space: nowrap; }
+}

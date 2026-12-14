@@ -197,18 +197,18 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       </div>
       {!t && (
         <div ref={barRef} className="sel-bar" style={{ left: pos?.left ?? L, top: pos?.top ?? T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
-          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
-          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
-          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /></button>}
-          {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
-          <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /></button>
-          {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /></button>}
-          {(onCard || onAssist || onSolve) && <button className={grp === 'study' ? 'on' : ''} onClick={() => toggleGrp('study')} title={$t("Studia: flashcard, risolvi, riassumi, spiega, traduci")} aria-label={$t("Studia")} aria-expanded={grp === 'study'}><GraduationCap size={17} /></button>}
-          {onLink && <button className={grp === 'link' ? 'on' : ''} onClick={() => toggleGrp('link')} title={$t("Collega")} aria-label={$t("Collega")} aria-expanded={grp === 'link'}><Link2 size={17} /></button>}
-          <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
-          <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
+          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /><span className="sel-l">{$t("Copia")}</span></button>
+          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /><span className="sel-l">{$t("Taglia")}</span></button>
+          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /><span className="sel-l">{$t("Duplica")}</span></button>
+          {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /><span className="sel-l">{$t("Colore")}</span></button>}
+          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /><span className="sel-l">{$t("Grafico")}</span></button>}
+          {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /><span className="sel-l">{$t("Testo")}</span></button>}
+          <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /><span className="sel-l">{$t("Misura")}</span></button>
+          {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /><span className="sel-l">{$t("Scrittura")}</span></button>}
+          {(onCard || onAssist || onSolve) && <button className={grp === 'study' ? 'on' : ''} onClick={() => toggleGrp('study')} title={$t("Studia: flashcard, risolvi, riassumi, spiega, traduci")} aria-label={$t("Studia")} aria-expanded={grp === 'study'}><GraduationCap size={17} /><span className="sel-l">{$t("Studia")}</span></button>}
+          {onLink && <button className={grp === 'link' ? 'on' : ''} onClick={() => toggleGrp('link')} title={$t("Collega")} aria-label={$t("Collega")} aria-expanded={grp === 'link'}><Link2 size={17} /><span className="sel-l">{$t("Collega")}</span></button>}
+          <button className="sel-del" onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /><span className="sel-l">{$t("Elimina")}</span></button>
+          <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /><span className="sel-l">{$t("Fine")}</span></button>
           {grp === 'move' && (
             <div className="sel-colors link-menu sel-group">
               {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}

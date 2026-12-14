@@ -32,6 +32,14 @@ Rapporti: `Note-prove\utenti\novizio\rapporto.md` (29 problemi) ed `esperto\rapp
 | N10 | «Note 1.9.03 (sviluppo)» nell'app di prova | Numero preso dalla versione delle funzioni, «(versione di prova)» |
 | N24, E19 | Pulsanti piccoli | Chiudi scheda e Apri affiancata 32 px; viste e filtri più alti; con «Pulsanti grandi» anche la larghezza |
 
+## Dal giro grafico (rapporto-estetica.md, punti assegnati a questo ramo)
+
+- 20: schede alte 36 con un solo pulsante (Chiudi, 32 px, icona 16); «Apri affiancata» nel menu della scheda (tienila premuta o tasto destro).
+- 21: portapenne con pulsanti di 44 sul lato corto, maniglia e «Riduci» 32. Le penne che escono dal bordo dei pulsanti sono il disegno «astuccio» (penne infilate): lasciate così, da decidere con Ia.
+- 23: barra del lazo con i nomi sotto le icone su tablet e PC; Elimina rossa e separata.
+- 1: la freccia indietro è tolta nella PR #55 (ancora da unire in dev).
+- 10 (due famiglie di finestre) e 15 (menu): restano, insieme alla scala unica del giro grafico.
+
 ## Non riprodotti o da guardare sul tablet
 
 - E11 «Prima di ogni lezione» spenta dopo aver spento e riacceso i promemoria: nel codice le sotto-opzioni restano salvate a parte; da riprovare sul tablet.

@@ -157,4 +157,26 @@ const back = (page) => page.evaluate(() => window.__androidBack ? window.__andro
     await browser.close();
   }
 
+
+  // ---- 8. Giro grafico: barra del lazo con nomi ed Elimina separata; menu della scheda ----
+  {
+    const { browser, page, errors } = await b.open();
+    await seed(page, { text: 0, ink: 2, pages: 2, spp: 6, pts: 30 });
+    await page.reload(); await page.waitForTimeout(1500);
+    await openFirst(page);
+    await page.locator('.ink-topbar button[aria-label^="Lazo"]').click(); await page.waitForTimeout(200);
+    await b.draw(page, [[150, 220], [900, 220], [900, 700], [150, 700], [150, 220]]); await page.waitForTimeout(800);
+    const names = await page.locator('.sel-bar > button .sel-l').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.textContent));
+    b.ok(names.includes('Copia') && names.includes('Elimina'), 'barra del lazo con i nomi sotto le icone: ' + names.join(', '));
+    const red = await page.locator('.sel-bar .sel-del').evaluate((e) => getComputedStyle(e).color);
+    b.ok(red !== await page.locator('.sel-bar > button').first().evaluate((e) => getComputedStyle(e).color), 'Elimina di un altro colore (' + red + ')');
+    b.ok((await back(page)) === true && await page.locator('.sel-bar').count() === 0, 'Indietro chiude la selezione del lazo');
+    await page.evaluate(() => history.back()); await page.waitForTimeout(800);
+    await page.locator('.card').nth(1).click(); await page.waitForTimeout(1200);
+    b.ok(await page.locator('.tab-x[aria-label="Apri affiancata"]').count() === 0, 'nella scheda resta solo il pulsante Chiudi');
+    await page.locator('.tab:not(.on) .tab-title').first().click({ button: 'right' }); await page.waitForTimeout(300);
+    b.ok((await page.locator('.dlg-choice').allTextContents()).includes('Apri affiancata'), '«Apri affiancata» nel menu della scheda');
+    b.ok(errors.length === 0, 'nessun errore: ' + errors.join(' | '));
+    await browser.close();
+  }
 })();
