@@ -83,7 +83,7 @@ export default function FontMaker({ onClose }: { onClose: () => void }) {
         <span className="muted small">{$t("{0} di {1}", [done, all.length])}</span>
       </header>
       <main className="fm-main">
-        <p className="muted small">{$t("Scrivi la lettera indicata appoggiandola sulla riga più scura, come sul quaderno. Poi “Salva” passa alla prossima. Con le lettere scritte, il lazo → “Riscrivi in bella” riscrive i tuoi appunti con la tua grafia, ordinata.")}</p>
+        <p className="muted small">{$t("Scrivi la lettera indicata appoggiandola sulla riga più scura, come sul quaderno. Poi “Salva” passa alla prossima. Con le lettere scritte, il lazo > “Riscrivi in bella” riscrive i tuoi appunti con la tua grafia, ordinata.")}</p>
         <div className="fm-pad">
           <div className="fm-char">{ch === ' ' ? '␣' : ch}</div>
           <canvas ref={cv} className="fm-cv" style={{ touchAction: 'none' }}

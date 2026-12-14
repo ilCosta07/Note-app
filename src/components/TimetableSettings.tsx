@@ -3,7 +3,7 @@
 // make it longer or shorter (steps of 15 minutes). The old list stays below, for reading at a glance.
 import { colorName } from './colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarPlus, Copy, Plus, Trash2, X } from 'lucide-react';
+import { CalendarPlus, Plus, Trash2, X, CopyPlus } from 'lucide-react';
 import { Card } from './ui';
 import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
@@ -168,7 +168,7 @@ export default function TimetableSettings() {
             {toMin(edit.end) <= toMin(edit.start) && <p className="small" style={{ color: 'var(--danger, #c33)' }}>{$t("La fine deve venire dopo l’inizio.")}</p>}
             <div className="ttw-actions">
               {!isNew && <button className="text-btn danger" onClick={() => remove(edit.id)}><Trash2 size={15} /> {$t("Elimina")}</button>}
-              {!isNew && <button className="text-btn" onClick={() => { setIsNew(true); setEdit({ ...edit, id: newId(), day: edit.day < days ? edit.day + 1 : 1 }); }} title={$t("Stessa lezione in un altro giorno")}><Copy size={15} /> {$t("Duplica")}</button>}
+              {!isNew && <button className="text-btn" onClick={() => { setIsNew(true); setEdit({ ...edit, id: newId(), day: edit.day < days ? edit.day + 1 : 1 }); }} title={$t("Stessa lezione in un altro giorno")}><CopyPlus size={15} /> {$t("Duplica")}</button>}
               <span className="spacer" />
               <button className="btn primary" disabled={!edit.subject.trim() || toMin(edit.end) <= toMin(edit.start)} onClick={() => void save(edit)}>{$t("Salva")}</button>
             </div>

@@ -26,7 +26,7 @@ async function open(theme, view) {
 // Runs in the page: what the eye sees on the current screen.
 const audit = () => {
   const L = (c) => { const v = c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-  const parse = (s) => { const m = s.match(/[\d.]+/g); if (!m) return null; const a = m.map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
+  const parse = (s) => { const m = s.match(/[\d.]+/g); if (!m) return null; const a = m.map(Number); const k = s.startsWith('color(') ? 255 : 1; return [a[0] * k, a[1] * k, a[2] * k, a.length > 3 ? a[3] : 1]; };
   const over = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
   const bgOf = (el) => { const stack = []; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); const c = parse(s.backgroundColor); if (c && c[3] > 0) { stack.push(c); if (c[3] >= 1) break; } if (s.backgroundImage !== 'none' && e !== el) return null; } let b = [255, 255, 255, 1]; for (const c of stack.reverse()) b = over(c, b); return b; };
   const opac = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };

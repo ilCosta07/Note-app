@@ -1,4 +1,4 @@
-import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch } from 'lucide-react';
+import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch, SquarePlus } from 'lucide-react';
 import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
@@ -12,7 +12,7 @@ import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState 
 import { onBackKey } from '../backkey';
 import { colorName } from './colors';
 const MathPanel = lazy(() => import('./MathPanel'));
-import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, ImagePlus, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
+import { Triangle, Hand, PenLine as PenLineIcon, PenLine, ZoomIn, Timer as TimerIcon, LayoutGrid, ArrowDown, ArrowUp, BookOpen, ClipboardPaste, Maximize2, Ruler, Image as ImageIcon, MoreHorizontal, SlidersHorizontal, ChevronDown, ChevronUp, Copy, Eye, EyeOff, GripVertical, Grid3x3, Layers, Lock, Minimize2, Minus, PanelLeft, Plus, Redo2, RotateCw, Trash2, Undo2, X } from 'lucide-react';
 import { uid } from '../db';
 import { useCurrentPage } from './PageNav';
 import type { InkBlock, PageItem } from '../db';
@@ -107,7 +107,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       if (i === null) return;
       setTools({ fingerDraws: i === 1 });
       try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ }
-      void notify($t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito."));
+      void notify($t("Puoi cambiarlo quando vuoi da Altro > Penna/dito."));
     }, 600);
     return () => clearTimeout(t);
   }, []);
@@ -216,7 +216,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
-    { id: 'insert', label: $t("Inserisci"), icon: <ImagePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'insert', label: $t("Inserisci"), icon: <SquarePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
     { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={19} />, on: recState.state !== 'idle', show: !!sheet,
       run: () => { if (recState.state === 'idle') dispatchEvent(new Event('rec-start')); } },
     { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
@@ -1350,7 +1350,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
         <button className="btn" disabled={!clipboard.strokes.length && !clipboard.items.length} onClick={() => send({ paste: true })}><ClipboardPaste size={16} /> {$t("Incolla")}</button>
         <button className="btn" onClick={async () => {
           const { hasFont } = await import('../handfont');
-          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni → Funzioni → Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
+          if (!hasFont()) { void notify($t("Prima crea il tuo carattere: Impostazioni > Funzioni > Il mio carattere. Poi il testo copiato si incolla scritto con la tua grafia.")); return; }
           // The copied text (the system may ask permission); if it cannot be read, it is typed in.
           let t = '';
           try { t = (await navigator.clipboard?.readText()) ?? ''; } catch { /* not allowed */ }
@@ -1672,7 +1672,7 @@ function SignaturePanel({ block, onDone }: { block: InkBlock; onDone: () => void
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, strokes, w: s.w * k, h: s.h * k } }));
     onDone();
   };
-  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni → Scrivere a mano.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
+  if (draw) return <div className="opts"><p className="set-hint">{$t("Disegna la tua firma: la salvo e poi la metti con un tocco, anche sui PDF. La ritrovi in Impostazioni > Scrivere a mano.")}</p><SignaturePad onDone={() => setDraw(false)} /></div>;
   return (
     <div className="opts">
       {sig && <div className="sig-saved"><SignaturePreview sig={sig} height={70} /></div>}

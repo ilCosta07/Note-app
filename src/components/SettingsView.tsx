@@ -12,7 +12,7 @@ import { GESTURE_ACTIONS, getGestures, setGestures, type GestureAction, type Ges
 import type { View } from '../App';
 import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
-import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock } from 'lucide-react';
+import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock, ToggleRight } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
 import { NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
 import Guide from './Guide';
@@ -65,7 +65,7 @@ const SECTIONS = [
   { id: 'aspetto', label: $t("Aspetto"), hint: $t("Tema, grandezza del testo"), icon: <Palette size={20} /> },
   { id: 'scrittura', label: $t("Scrivere a mano"), hint: isAndroid ? $t("Penna o dito, mano, tasto S Pen, gesti, nota rapida") : hasTouch ? $t("Penna o dito, mano, gesti, nota rapida") : $t("Mano con cui scrivi, nota rapida, firma"), icon: <PenLine size={20} /> },
   { id: 'strumenti', label: $t("Strumenti e forme"), hint: $t("Barra strumenti, lazo, aiuti per le forme"), icon: <Shapes size={20} /> },
-  { id: 'funzioni', label: $t("Funzioni"), hint: $t("IA, trascrizione, orario, calcoli e le altre: ognuna si accende e si spegne"), icon: <Sparkles size={20} /> },
+  { id: 'funzioni', label: $t("Funzioni"), hint: $t("IA, trascrizione, orario, calcoli e le altre: ognuna si accende e si spegne"), icon: <ToggleRight size={20} /> },
   { id: 'dati', label: $t("I tuoi dati"), hint: $t("Account, backup, cartella sicura, blocco dell’app"), icon: <Cloud size={20} /> },
   { id: 'aiuto', label: $t("Aiuto"), hint: $t("Tutorial, guida, novità, collaudo"), icon: <CircleHelp size={20} /> },
 ];
@@ -506,7 +506,7 @@ function TextCard() {
 function PenFingerCard() {
   const st = useTools();
   return (
-    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche da Altro (⋯) → Penna/dito nella barra strumenti. Vale solo su questo dispositivo.")}>
+    <Card id="dito" title={$t("Penna o dito")} hint={$t("Si cambia al volo anche da Altro > Penna/dito nella barra strumenti. Vale solo su questo dispositivo.")}>
       <Seg full value={st.fingerDraws ? 'f' : 'p'}
         options={[{ id: 'p', label: $t("Scrivo con la penna") }, { id: 'f', label: $t("Scrivo anche col dito") }]}
         onChange={(v) => { setTools({ fingerDraws: v === 'f' }); try { localStorage.setItem('fingerChosen', '1'); } catch { /* ignore */ } }} />
@@ -536,7 +536,7 @@ function SPenCard() {
         {seen === 'none' ? $t("Prova: tieni premuto il tasto e appoggia la penna qui.") : seen === 'down' ? $t("Tasto premuto: ricevuto ✓") : $t("Tasto rilasciato ✓")}
       </div>
       <More label={$t("Non funziona?")}>
-        <p className="set-hint">{$t("Se si apre il menu della S Pen di Samsung, disattiva “Air command” in Impostazioni di Android → Funzioni avanzate → S Pen.")}</p>
+        <p className="set-hint">{$t("Se si apre il menu della S Pen di Samsung, disattiva “Air command” in Impostazioni di Android > Funzioni avanzate > S Pen.")}</p>
       </More>
     </Card>
   );
@@ -697,7 +697,7 @@ function QuickNoteCard() {
   const [d, setD] = useState<SheetDefaults>(getDefaultSheet());
   const [open, setOpen] = useState(false);
   return (
-    <Card id="rapida" title={$t("Nota rapida")} hint={$t("Il foglio usato da + → Nota rapida. Vale su tutti i tuoi dispositivi.")}>
+    <Card id="rapida" title={$t("Nota rapida")} hint={$t("Il foglio usato da + > Nota rapida. Vale su tutti i tuoi dispositivi.")}>
       <Opt label={`${PAGE_FORMATS.find((f) => f.id === d.format)?.label ?? d.format}${d.landscape && d.format !== 'infinite' ? ' orizzontale' : ''} · ${paperLabel(d.paper)}`}>
         <button className="btn" onClick={() => setOpen(!open)}>{open ? $t("Fatto") : $t("Cambia")}</button>
       </Opt>

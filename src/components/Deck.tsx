@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toCard, toQuiz, type GenItem } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, Volume2, VolumeX, X, ArrowUpRight } from 'lucide-react';
 import { db, noteText, openNote, saveNote, uid, type Note } from '../db';
 import { drawAll, type Stroke } from '../ink';
 import { logCard } from '../studylog';
@@ -341,7 +341,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
                   {c.off && <span className="muted">{$t("sospesa")}</span>}
                 </div>
               </div>
-              {c.src && <button className="icon" onClick={() => goSrc(c.src!)} title={$t("Vai alla fonte")} aria-label={$t("Vai alla fonte")}><Link2 size={16} /></button>}
+              {c.src && <button className="icon" onClick={() => goSrc(c.src!)} title={$t("Vai alla fonte")} aria-label={$t("Vai alla fonte")}><ArrowUpRight size={16} /></button>}
               <button className="icon" onClick={() => setEdit(c)} aria-label={$t("Modifica")}><Pencil size={16} /></button>
               <button className="icon" onClick={() => void remove(c)} aria-label={$t("Elimina")}><Trash2 size={16} /></button>
             </li>
@@ -365,7 +365,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <div className="opts">
               <button className="dlg-choice" onClick={() => void startQuiz(false)}><b><ListChecks size={16} /> {$t("Dalle carte")}</b><span>{$t("Domande a scelta multipla con le risposte delle tue carte. Subito, senza IA.")}</span></button>
               {ai && <button className="dlg-choice" onClick={() => void startQuiz(true)}><b><Sparkles size={16} /> {$t("Con l’IA")}</b><span>{$t("Domande nuove a scelta multipla e a risposta aperta, corrette con una spiegazione.")}</span></button>}
-              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni → Funzioni → Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
+              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni > Funzioni > Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
             </div>
           </div>
         </div>
@@ -375,7 +375,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-head"><b>{$t("Importa / esporta")}</b><button className="icon" onClick={() => setMode('none')} aria-label={$t("Chiudi")}><X size={20} /></button></div>
             <div className="opts">
-              <p className="set-hint">{$t("Da Anki: File → Esporta → “Note in testo semplice”. Da Quizlet: Esporta, poi copia il testo. Una carta per riga: domanda e risposta separate da tabulazione, virgola o punto e virgola.")}</p>
+              <p className="set-hint">{$t("Da Anki: File > Esporta > “Note in testo semplice”. Da Quizlet: Esporta, poi copia il testo. Una carta per riga: domanda e risposta separate da tabulazione, virgola o punto e virgola.")}</p>
               <button className="btn" onClick={() => fileIn.current?.click()}><Upload size={16} /> {$t("Importa un file (.txt, .csv, .tsv)")}</button>
               <textarea className="deck-paste" rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={$t("Oppure incolla qui le carte, una per riga")} aria-label={$t("Carte da incollare")} />
               <button className="btn" disabled={!paste.trim()} onClick={() => { importText(paste); setPaste(''); setMode('none'); }}><ListChecks size={16} /> {$t("Importa il testo incollato")}</button>
@@ -494,7 +494,7 @@ function Review({ block, folder, onChange, onClose }: { block: CardsBlock; folde
               <hr />
               {card.kind !== 'image' && (card.kind === 'cloze' || card.back) && <div className="sc-a" dangerouslySetInnerHTML={{ __html: rich(answerText(card)) }} />}
               {card.backInk && <InkView strokes={card.backInk} />}
-              {card.src && <button className="text-btn" onClick={() => { onClose(); goSrc(card.src!); }}><Link2 size={14} /> {$t("Vai alla fonte")}{card.src.label ? `: ${card.src.label}` : ''}</button>}
+              {card.src && <button className="text-btn" onClick={() => { onClose(); goSrc(card.src!); }}><ArrowUpRight size={14} /> {$t("Vai alla fonte")}{card.src.label ? `: ${card.src.label}` : ''}</button>}
             </div>}
           </div>
           {!shown ? (
@@ -584,7 +584,7 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
                 </div>}
               </>
             )}
-            {answered && srcCard?.src && <button className="text-btn" onClick={() => { onClose(); goSrc(srcCard.src!); }}><Link2 size={14} /> {$t("Rivedi negli appunti")}</button>}
+            {answered && srcCard?.src && <button className="text-btn" onClick={() => { onClose(); goSrc(srcCard.src!); }}><ArrowUpRight size={14} /> {$t("Rivedi negli appunti")}</button>}
           </div>
           {answered && (judged == null || judged.score >= 0) && <button className="btn primary big" onClick={nextQ}>{i + 1 < questions.length ? <>{$t("Avanti")} <ChevronRight size={16} /></> : $t("Vedi il risultato")}</button>}
         </main>
@@ -676,7 +676,7 @@ function Tutor({ block, folder, onChange, onClose }: { block: CardsBlock; folder
             <div key={i} className={`bubble ${t.who}`}>
               {t.score != null && <span className={t.score >= 0.85 ? 'tb-score ok' : t.score >= 0.5 ? 'tb-score mid' : 'tb-score ko'}>{t.score >= 0.85 ? $t("Giusta") : t.score >= 0.5 ? $t("Quasi") : $t("Da rivedere")}</span>}
               <div dangerouslySetInnerHTML={{ __html: rich(t.text) }} />
-              {src && <button className="text-btn" onClick={() => { onClose(); goSrc(src); }}><Link2 size={13} /> {$t("Rivedi negli appunti")}</button>}
+              {src && <button className="text-btn" onClick={() => { onClose(); goSrc(src); }}><ArrowUpRight size={13} /> {$t("Rivedi negli appunti")}</button>}
             </div>
           );
         })}

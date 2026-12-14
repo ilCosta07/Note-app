@@ -17,3 +17,55 @@
 .ob-skip, .ob-later { min-height: 44px; }
 /* Tutorial: Salta alto come Indietro e Avanti. */
 .tour-card .text-btn, .tour-card .btn { min-height: 44px; }
+
+/* ---- Scala unica (scelta di Ia, 14 dic 2026) ----
+   Testi 12·13·15·17·20·24 (pesi 400/600/700), spazi 4·8·12·16·24·32, angoli 6·10·14·tondo.
+   Le grandezze e gli spazi nei fogli di stile sono già portati sulla scala; qui le misure uniche per tipo. */
+:root {
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-full: 999px;
+  --h-ctl: 44px; --h-compact: 36px; --h-chip: 32px;
+}
+button, input, select, textarea { font: inherit; }
+
+/* Pulsanti con testo: 44 (36 nelle barre compatte), angoli 10, padding 16 di lato. */
+.btn { min-height: var(--h-ctl); padding-block: 0; padding-inline: var(--sp-4); border-radius: var(--r-m); display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); box-sizing: border-box; }
+.btn.big { min-height: 48px; }
+.shape-tools .btn, .sel-bar .btn, .rec-player .btn, .tb-row .btn, .fmt-bar .btn { min-height: var(--h-compact); padding-inline: var(--sp-3); }
+
+/* Scelte a segmenti: una sola misura (36, angoli 10, dentro 6). */
+.seg { border-radius: var(--r-m); }
+.seg button { min-height: var(--h-compact); padding-block: 0; padding-inline: var(--sp-3); border-radius: var(--r-s); }
+
+/* Chip: 32, tondi, padding 12, testo 13 (i filtri della home restano schede sottolineate). */
+.chip:not(.mini) { min-height: var(--h-chip); padding-block: 0; padding-inline: var(--sp-3); border-radius: var(--r-full); font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: var(--sp-1); box-sizing: border-box; }
+.chips-row .chip { border-radius: 0; min-height: 0; padding: var(--sp-2); font-size: var(--fs-md); }
+
+/* Campi: 44 (36 nei pannelli), angoli 10, bordo 1. */
+.sheet input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.dlg input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.sheet textarea, .dlg textarea { border-radius: var(--r-m); }
+.sheet input[type=text], .sheet input[type=search], .sheet input[type=number], .sheet input[type=date], .sheet input[type=time], .sheet input:not([type]),
+.dlg input[type=text], .dlg input:not([type]), .settings input[type=text], .settings input[type=email], .settings input[type=number], .settings input[type=time] { min-height: var(--h-compact); box-sizing: border-box; }
+.search, .set-search { min-height: var(--h-ctl); border-radius: var(--r-m); box-sizing: border-box; }
+.select, select { min-height: var(--h-compact); height: auto; border-radius: var(--r-m); }
+
+/* Voci dei menu: 44 (56 con il sottotitolo), icona 20, padding 12, testo 15. */
+.fab-menu button, .note-menu button, .more-item, .set-menu button { min-height: var(--h-ctl); padding-block: var(--sp-2); padding-inline: var(--sp-3); border-radius: var(--r-m); font-size: var(--fs-md); gap: var(--sp-3); box-sizing: border-box; }
+.fab-menu button > svg, .note-menu button > svg, .more-item > svg, .set-menu button > svg { width: 20px; height: 20px; flex: none; }
+.fab-menu button small, .note-menu button small, .more-item small { font-size: var(--fs-sm); }
+
+/* Titoletti MAIUSCOLI: 12/600, spaziatura 0,04em. */
+.side-head, .set-group, .menu-title { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; }
+
+/* Scelte grandi delle finestre e del primo avvio: angoli 14, padding 12/16. */
+.dlg-choice { border-radius: var(--r-l); padding: var(--sp-3) var(--sp-4); }
+
+/* Schede: angoli 14, bordo sottile, stesse misure per note e cartelle nella griglia. */
+.card, .folder-card { border-radius: var(--r-l); }
+.grid { gap: var(--sp-4); }
+
+/* Icone: tratto 2 ovunque (prima 1,6–2), così gomma, lazo e forme pesano come annulla e inserisci. */
+svg.lucide { stroke-width: 2; }

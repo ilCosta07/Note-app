@@ -103,6 +103,17 @@ function muted(c: ThemeColors): string {
   return c.text;
 }
 
+/** 1.9.07: the accent used as text (tags, chosen tiles, text buttons): darkened or lightened towards the text colour
+ *  just enough to read at 4.6:1 on panels and on the soft accent (before: 3:1, Mare's tags were 3.6:1). */
+function accentInk(c: ThemeColors): string {
+  const soft = mix(c.bg, c.accent, c.dark ? 0.22 : 0.2);
+  for (let t = 0; t <= 1; t += 0.05) {
+    const m = mix(c.accent, c.text, t);
+    if ([c.surface, c.bg, soft].every((b) => contrast(m, b) >= 4.6)) return m;
+  }
+  return c.text;
+}
+
 export function applyTheme() {
   const c = themeColors();
   const el = document.documentElement;
@@ -115,7 +126,7 @@ export function applyTheme() {
     '--border': c.border ?? mix(c.text, c.bg, c.dark ? 0.84 : 0.88),
     '--accent': c.accent, '--accent-text': onColor(c.accent), '--icon': c.icon,
     // Accent used as text colour (links, text buttons): darkened / lightened if it would be hard to read.
-    '--accent-ink': contrast(c.accent, c.surface) >= 3 ? c.accent : mix(c.accent, c.text, 0.55),
+    '--accent-ink': accentInk(c),
     // 1.9.02: soft accent for selected items, side panel, paper and shadows.
     '--accent-soft': mix(c.bg, c.accent, c.dark ? 0.22 : 0.2),
     '--side': c.dark ? mix(c.bg, '#000000', 0.2) : mix(c.bg, '#000000', 0.04),

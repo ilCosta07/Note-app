@@ -64,7 +64,7 @@ export function SpeakCard() {
   const engine = Capacitor.getPlatform() === 'android' || typeof speechSynthesis !== 'undefined';
   return (
     <Card id="voce" title={$t("Leggi ad alta voce")} hint={$t("Con la voce del sistema, senza internet: le note (anche il testo scritto a mano), le risposte dell’IA e le flashcard.")}>
-      <Switch title={$t("Leggi ad alta voce")} hint={$t("Nel menu ⋮ della nota e accanto alle risposte. Pausa, frase prima e dopo, velocità.")} on={p.on} set={(on) => put({ on })} />
+      <Switch title={$t("Leggi ad alta voce")} hint={$t("Nel menu della nota in alto a destra e accanto alle risposte. Pausa, frase prima e dopo, velocità.")} on={p.on} set={(on) => put({ on })} />
       {!engine && <p className="set-hint">{$t("Su questo dispositivo non c’è una voce di sistema.")}</p>}
       {p.on && engine && <>
         <Opt label={$t("Velocità")}>

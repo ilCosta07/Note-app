@@ -63,7 +63,7 @@ function WriteStep({ onNext }: { onNext: () => void }) {
         <button className={!draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={!draws} onClick={() => setDraws(false)}><b>{!draws ? <Check size={18} /> : <PenLine size={18} />} {$t("Con la penna")}</b><span>{$t("Il dito scorre la pagina, il palmo non lascia segni")}</span></button>
         <button className={draws ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={draws} onClick={() => setDraws(true)}><b>{draws ? <Check size={18} /> : <Hand size={18} />} {$t("Con il dito")}</b><span>{$t("Il dito scrive; per scorrere usa due dita")}</span></button>
       </div>
-      <p className="muted small">{$t("Puoi cambiarlo quando vuoi da Altro (⋯) → Penna/dito, nella barra strumenti della nota.")}</p>
+      <p className="muted small">{$t("Puoi cambiarlo quando vuoi da Altro > Penna/dito, nella barra strumenti della nota.")}</p>
       <button className="btn primary ob-next" onClick={next}>{$t("Avanti")}</button>
     </>
   );
@@ -78,7 +78,7 @@ function HandStep({ onNext }: { onNext: () => void }) {
         <button className={h === 'right' ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={h === 'right'} onClick={() => setH('right')}><b>{h === 'right' && <Check size={18} />} {$t("Destra")}</b><span>{$t("Portapenne e menu a sinistra, dove arriva la mano libera")}</span></button>
         <button className={h === 'left' ? 'dlg-choice on' : 'dlg-choice'} aria-pressed={h === 'left'} onClick={() => setH('left')}><b>{h === 'left' && <Check size={18} />} {$t("Sinistra")}</b><span>{$t("Portapenne e menu a destra, così la mano che scrive non li copre")}</span></button>
       </div>
-      <p className="muted small">{$t("Si cambia quando vuoi in Impostazioni → Scrivere a mano.")}</p>
+      <p className="muted small">{$t("Si cambia quando vuoi in Impostazioni > Scrivere a mano.")}</p>
       <button className="btn primary ob-next" onClick={() => { setHand(h); onNext(); }}>{$t("Avanti")}</button>
     </>
   );

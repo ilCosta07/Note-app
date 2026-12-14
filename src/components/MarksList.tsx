@@ -21,7 +21,7 @@ export default function MarksList({ note, onClose, onToggle }: { note: Note; onC
       <div className="sheet marks-list" onPointerDown={(e) => e.stopPropagation()} role="dialog" aria-label={$t("Promemoria della nota")}>
         <div className="sheet-handle" />
         <div className="panel-head"><b>{$t("Promemoria della nota")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
-        {!marks.length && <p className="muted small">{$t("Nessun promemoria. Si aggiungono da Inserisci → Promemoria, nel punto della pagina che vuoi ritrovare.")}</p>}
+        {!marks.length && <p className="muted small">{$t("Nessun promemoria. Si aggiungono da Inserisci > Promemoria, nel punto della pagina che vuoi ritrovare.")}</p>}
         {marks.map(({ pageId, page, item }) => {
           const info = markInfo(item.mark);
           const Icon = item.mark === 'important' ? Star : item.mark === 'question' ? CircleHelp : item.mark === 'missing' ? CircleAlert : ListTodo;
