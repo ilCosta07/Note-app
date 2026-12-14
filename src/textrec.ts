@@ -222,7 +222,13 @@ export function handPlausible(t: string, row?: Stroke[]): boolean {
   return true;
 }
 /** As recognizeMath, also telling whether the calculation ended with "=" (a question waiting for its result). */
+/** Why the last reading of a calculation was set aside, and the shapes found in its strokes (for the tests on a device). */
+let why: string[] = [];
+export const mathWhy = () => why.join(' | ');
+/** The boxes of the strokes of a calculation, rounded (for the tests on a device: the same strokes again on the PC). */
+export const strokeBoxes = (strokes: Stroke[]) => strokes.map((s) => { const p = rawPts(s); return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1])), p.length].map(Math.round).join(','); }).join(' ');
 export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean }> {
+  why = [];
   // Google's reader (and the test reader): integral signs, fractions written as on paper, the raised dot for "times",
   // small raised exponents and primes are found by their shape first, and each piece is read on its own (the reader
   // sees them as separate lines or as a decimal point). Several lines (f(x) = … and under it f′(x) =) are read one by one.
@@ -266,15 +272,16 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
         eq = !!joined[i] && /=\s*\??\s*$/.test(joined[i]);
         rawOut[out.length] = joined[i] ?? '';
         // (f′(x) =, y′ =, F(x) = alone are fine: what f is was written on the line above.)
-        if (t && !validMath(t) && !/^[a-zA-Z]\s*['’′]+\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(t.trim())) bad = true;
+        if (t && !validMath(t) && !/^[a-zA-Z]\s*['’′]+\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(t.trim())) { bad = true; why.push(`non è un calcolo: «${t}»`); }
       }
       // A reading that cannot be what was written (log read as 109, √ as 1, a fraction flattened): no result from it.
-      if (t && !handPlausible(t, row)) bad = true;
+      why.push(`riga ${out.length + 1}: forme ${lay ? lay.map((q) => q.k).join(',') : 'nessuna'}, = in fondo ${eqEnd ? 'sì' : 'no'}, segni bassi ${lowMarks(row)}${shaped ? ', a pezzi «' + shaped + '»' : ''}`);
+      if (t && !handPlausible(t, row)) { bad = true; why.push(`impossibile: «${t}»`); }
       // What the shape of the strokes shows must be in the reading: the fraction bars, exponents and roots read by
       // their shape (the tablet, 13 Dec: 3/4·8/9 read «(3/4)*8», 2⁵−3³ read «2^5-335», 0,5²+0,75 read «0.5+0.75»),
       // and a decimal comma written low on the line (1,25 × 0,8 read «125*98»). Only for numbers: with letters a
       // raised letter or a prime may look like an exponent (s^in, (x³ − x)′).
-      if (t && !fitsShape(t, row, lay, shaped)) bad = true;
+      if (t && !fitsShape(t, row, lay, shaped)) { bad = true; why.push(`non segue la forma: «${t}»`); }
       if (t) { out.push(t); equals = eq; any = true; }
     }
     // f(x) = … and under it f′(x) =: the two rows read together, where the marks of the second are primes (f1x), f,'cx)).
