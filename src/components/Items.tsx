@@ -37,9 +37,11 @@ export function useFileUrl(hash?: string) {
 export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cdeffd', '#d4f5d0', '#ffe2c2', '#e6dcff'];
 
 /** Sticky notes, images and stickers on a page. Ink is drawn above them, so they can be annotated. */
-export default function Items({ items, scale }: { items: PageItem[]; scale: number }) {
+export default function Items({ items, scale, moving }: { items: PageItem[]; scale: number; moving?: boolean }) {
+  // 1.9.06: while they are dragged, turned or resized, pictures are moved by the graphics card (a photo turned at
+  // every frame was drawn again whole each time).
   return (
-    <div className="page-items">
+    <div className={moving ? 'page-items moving' : 'page-items'}>
       {items.map((it) => <Item key={it.id} it={it} scale={scale} />)}
     </div>
   );
