@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon } from 'lucide-react';
 import { $t } from '../i18n';
 
-export const FEATURES_VERSION = '1.9.05';
+export const FEATURES_VERSION = '1.9.06';
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 export const getNewsOn = () => get('newsOn') !== '0';
@@ -15,6 +15,18 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.06: debug of the whole app, handwritten math, free scrolling, shapes and images, live text.
+  '1.9.06': () => [
+    { icon: <Shapes size={20} />, title: $t("Forme sistemate"), text: $t("«Vuota» toglie davvero il riempimento di una forma, e dopo Annulla le maniglie seguono la forma: riempimento, maniglie e spostamento funzionano di nuovo.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne che si gira al bordo"), text: $t("Si mette in piedi quando è lui ad arrivare al bordo, dovunque lo tieni, e resta attaccato lì.") },
+    { icon: <ImageIcon size={20} />, title: $t("Immagini più comode"), text: $t("Un tocco su un’immagine, un post-it o un adesivo (col dito o col lazo) lo seleziona: poi si sposta, si ingrandisce o si elimina. Le immagini nuove entrano più grandi, così la scritta di una foto si legge.") },
+    { icon: <AudioLines size={20} />, title: $t("Testo dal vivo che non resta indietro"), text: $t("Mentre registri le parole arrivano di continuo anche sui tablet lenti e non si perdono più frasi intere; le frasi ripetute due volte vengono tolte. In Impostazioni → Funzioni → Trascrizione scegli «Testo dal vivo»: Automatico, Più veloce o Più preciso."), go: settings('trascrizione') },
+    { icon: <Calculator size={20} />, title: $t("Calcoli a mano letti meglio"), text: $t("Integrali con estremi, limiti, derivate, Taylor, radici, frazioni ed esponenti si leggono meglio anche scritti veloci o storti; un 9 veloce non diventa una freccia e la scrittura tremolante non è più presa per uno scarabocchio. Se la lettura non è sicura non scrive niente.") },
+    { icon: <SpellCheck size={20} />, title: $t("Impara la mia scrittura"), text: $t("Facoltativa e spenta all’inizio: in Impostazioni → Funzioni → Calcoli e tabelle scrivi qualche segno e l’app impara a leggere i tuoi calcoli. Si spegne e si cancella quando vuoi."), go: settings('funzioni') },
+    { icon: <Rows2 size={20} />, title: $t("Scorrimento col dito affidabile"), text: $t("Un tocco perso non blocca più lo scorrimento con un dito, e riaprendo una nota con lo scorrimento libero il foglio resta dove l’avevi lasciato.") },
+    { icon: <ShieldCheck size={20} />, title: $t("Tanti piccoli difetti corretti"), text: $t("Nelle finestre con un campo (nuova cartella, rinomina…) resta tutto quello che scrivi; le note senza titolo si chiamano con la prima riga; in Sposta puoi creare una cartella nuova; sul telefono la barra della nota entra tutta, l’orario mostra tutta la settimana e con il testo grande niente si accavalla.") },
+    ...NEWS['1.9.05'](),
+  ],
   // 1.9.05: the fixes from using 1.9.04 every day.
   '1.9.05': () => [
     { icon: <Rows2 size={20} />, title: $t("Home e indietro nelle note"), text: $t("Accanto alla freccia di una nota c’è la casetta: torna alla schermata principale da qualsiasi cartella (si toglie in Impostazioni → Schermata iniziale). La freccia indietro, anche quella di Android, torna all’elenco o alla cartella da cui hai aperto la nota invece di spostarti tra le note.") },
@@ -25,10 +37,6 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Search size={20} />, title: $t("Cerca nella nota più comodo"), text: $t("Si trova anche scrivendo «cerca» in Cerca strumento; le frecce seguono l’ordine della pagina e il riquadro segna sempre la parola, anche se tra le righe ci sono disegni.") },
     { icon: <Shapes size={20} />, title: $t("Forme senza ritardo"), text: $t("Spostando, ingrandendo o ruotando una forma, una selezione del lazo o un grafico, la figura segue subito la penna invece di comparire al posto nuovo solo alla fine.") },
     { icon: <Rows2 size={20} />, title: $t("Scorrimento libero di nuovo completo"), text: $t("Con lo scorrimento libero acceso la pagina va di nuovo oltre i bordi anche di lato, non solo in alto e in basso.") },
-    { icon: <Shapes size={20} />, title: $t("Forme sistemate"), text: $t("«Vuota» toglie davvero il riempimento di una forma, e dopo Annulla le maniglie seguono la forma: riempimento, maniglie e spostamento funzionano di nuovo.") },
-    { icon: <PenLine size={20} />, title: $t("Portapenne che si gira al bordo"), text: $t("Si mette in piedi quando è lui ad arrivare al bordo, dovunque lo tieni, e resta attaccato lì.") },
-    { icon: <ImageIcon size={20} />, title: $t("Immagini più comode"), text: $t("Un tocco su un’immagine, un post-it o un adesivo (col dito o col lazo) lo seleziona: poi si sposta, si ingrandisce o si elimina. Le immagini nuove entrano più grandi, così la scritta di una foto si legge.") },
-    { icon: <AudioLines size={20} />, title: $t("Testo dal vivo che non resta indietro"), text: $t("Mentre registri le parole arrivano di continuo anche sui tablet lenti e non si perdono più frasi intere; le frasi ripetute due volte vengono tolte. In Impostazioni → Funzioni → Trascrizione scegli «Testo dal vivo»: Automatico, Più veloce o Più preciso."), go: settings('trascrizione') },
     ...NEWS['1.9.04'](),
   ],
   // 1.9.04: the fixes from the tests on the tablet (second round).
