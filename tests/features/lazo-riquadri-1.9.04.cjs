@@ -25,7 +25,9 @@ const only = process.argv[2];
     };
     const lasso = async (x0, y0, x1, y1) => {
       const lb = page.locator('button.tb[aria-label^="Lazo"]').first(); if (!/\bon\b/.test((await lb.getAttribute('class')) || '')) { await lb.click(); await page.waitForTimeout(150); }
-      const c = []; for (let i = 0; i <= 36; i++) { const a = (i / 36) * Math.PI * 2 * 0.97; c.push([(x0 + x1) / 2 + ((x1 - x0) / 2) * Math.cos(a), (y0 + y1) / 2 + ((y1 - y0) / 2) * Math.sin(a)]); }
+      // 1.9.06: the loop starts on its left side, on the page (starting at the right, near the right edge of a phone it
+      // began in the grey margin outside the page, where no lasso starts).
+      const c = []; for (let i = 0; i <= 36; i++) { const a = Math.PI + (i / 36) * Math.PI * 2 * 0.97; c.push([(x0 + x1) / 2 + ((x1 - x0) / 2) * Math.cos(a), (y0 + y1) / 2 + ((y1 - y0) / 2) * Math.sin(a)]); }
       await page.mouse.move(c[0][0], c[0][1]); await page.mouse.down(); for (const p of c.slice(1)) await page.mouse.move(p[0], p[1], { steps: 2 }); await page.mouse.up(); await page.waitForTimeout(500);
     };
     const inside = async (sel, label, what = 'schermo') => {

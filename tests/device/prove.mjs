@@ -67,7 +67,7 @@ async function connect() {
     const d = JSON.parse(m.data);
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     else if (d.method === 'Runtime.exceptionThrown') events.push('ECCEZIONE ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
-    else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300));
+    else if (d.method === 'Runtime.consoleAPICalled' && String(d.params.args?.[0]?.value ?? '').startsWith('[math')) mathLog.push(d.params.args.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, String(d.params.args?.[0]?.value ?? '').startsWith('[math] riquadri') ? 6000 : 1200));
     else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') events.push('console.error ' + d.params.args.map((a) => a.value ?? (a.preview?.properties ? JSON.stringify(Object.fromEntries(a.preview.properties.map((p) => [p.name, p.value]))) : a.description) ?? '').join(' ').slice(0, 400));
   };
   ws.onclose = () => { for (const p of pending.values()) p.rej(new Error('collegamento chiuso (crash?)')); pending.clear(); };
@@ -77,6 +77,9 @@ async function connect() {
   if (NO_ADB && process.env.HWMOCK) await send('Page.addScriptToEvaluateOnNewDocument', { source: `globalThis.__hwMock = () => ${JSON.stringify(process.env.HWMOCK)};` });
 }
 const mathLog = [];
+/** The last reading of the calculation, why it was set aside or kept, and the boxes of its strokes (to write the same
+ *  strokes again on the PC): x0,y0,x1,y1,points of each stroke. */
+const ultime = () => { const last = (k) => [...mathLog].reverse().find((l) => l.startsWith('[math] ' + k)) || null; return { lettoUltimo: last('letto'), perche: last('perché'), riquadri: last('riquadri') }; };
 function send(method, params = {}, timeout = 120000) {
   return new Promise((res, rej) => {
     if (!ws || ws.readyState !== 1) return rej(new Error('collegamento chiuso (crash?)'));
@@ -279,6 +282,35 @@ test('pesante', 'Nota a mano pesante: 20 pagine da 1500 tratti, scorrere, gomma,
   await pinch(450, 700, 120, 350, 20); await sleep(1500); await shot('pesante-zoom'); await pinch(450, 700, 350, 120, 20); await sleep(1000);
   r.stats = await stats(); r.memMB = memInfo();
 });
+test('libero', '1.9.06: scorrimento libero col dito vero (adb) dopo pause di 0, 5, 20 e 60 s, dopo la penna e dopo un dito "perso"', async (r) => {
+  await js(seedJS({ ink: 1, pages: 12, spp: 60, pts: 30, title: 'Libero ' }), 120000);
+  await js(`const s = JSON.parse(localStorage.getItem('penCases') || 'null'); if (s) { s.fingerDraws = false; localStorage.setItem('penCases', JSON.stringify(s)); } return 1;`);
+  await reload({ ...SKIP, gestures: JSON.stringify({ freeScroll: true }) });
+  await openFirst('Libero'); await sleep(1500);
+  // What the page saw: touches still listed at each touchstart, blocked moves, touchends lost on removed elements.
+  await js(`window.__tl = { starts: [], blocked: 0, lost: 0 }; addEventListener('touchstart', (e) => { const t = e.target; window.__tl.starts.push(e.touches.length + ':' + String(t.className?.baseVal ?? t.className ?? t.tagName).slice(0, 30) + (t.closest?.('.ink-pages') ? '' : ' FUORI')); }, true);
+    window.__tl.scrolls = 0; addEventListener('scroll', () => window.__tl.scrolls++, true);
+    addEventListener('touchmove', (e) => { if (e.defaultPrevented) window.__tl.blocked++; }, false); addEventListener('touchend', (e) => { if (!e.target.isConnected) window.__tl.lost++; }, true); return 1;`);
+  const pos = () => js(`const p = document.querySelector('.ink-pages'); return { x: Math.round(p?.scrollLeft ?? 0), y: Math.round(scrollY + (p?.scrollTop ?? 0)), dpr: devicePixelRatio, w: innerWidth, h: innerHeight, max: p ? p.scrollWidth - p.clientWidth : -1, ox: p ? getComputedStyle(p).overflowX : '', pad: p ? getComputedStyle(p.firstElementChild).paddingLeft : '', free: !!document.querySelector('.free-scroll') };`);
+  // A real finger: adb's touchscreen swipe (physical pixels), the system's own touch, not the debug protocol's.
+  const finger = async (dx, dy) => { const a = await pos(); const k = a.dpr; const x = a.w / 2, y = a.h / 2;
+    if (NO_ADB) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= 12; i++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 12, y: y + (dy * i) / 12 }] }); await sleep(16); } await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    else adb('shell', 'input', 'touchscreen', 'swipe', String(Math.round(x * k)), String(Math.round(y * k)), String(Math.round((x + dx) * k)), String(Math.round((y + dy) * k)), '400');
+    await sleep(1200); const b = await pos(); return { dx: b.x - a.x, dy: b.y - a.y }; };
+  const round = async (label) => { const h = await finger(-200, 0), v = await finger(0, -250), h2 = await finger(200, 0); r[label] = { lato: h.dx, giu: v.dy, ritorno: h2.dx, ok: h.dx > 50 && v.dy > 50 && h2.dx < -50 }; };
+  r.inizio = await pos(); r.ua = await js(`return navigator.userAgent`);
+  for (const w of [0, 5000, 20000, 60000]) { await sleep(w); await round('dopo' + w / 1000 + 's'); }
+  const b = await pageBox();
+  await line(Array.from({ length: 20 }, (_, k) => [b.x + 100 + k * 6, b.y + 200 + (k % 4) * 5])); await sleep(1500);
+  await round('dopoPenna'); await sleep(20000); await round('dopoPenna20s');
+  // A finger whose touchend never reached the app (its element was rebuilt while it moved): before 1.9.06 it
+  // became a "resting hand" for good and every later one-finger scroll was stopped.
+  await js(`const el = document.querySelector('.ink-sheet'); const t = new Touch({ identifier: 9999, target: el, clientX: 300, clientY: 300 }); el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [t], targetTouches: [t], changedTouches: [t] })); return 1;`);
+  await sleep(2000); await round('ditoPerso');
+  r.tocchi = await js(`return { ...window.__tl, starts: window.__tl.starts.slice(-30) };`);
+  r.ok = Object.values(r).filter((v) => v && typeof v.ok === 'boolean').every((v) => v.ok);
+  await shot('libero');
+});
 test('molte-note', '2000 note: lista, scorrere, cerca', async (r) => {
   await js(seedJS({ text: 2000, words: 120 }), 300000);
   const t = Date.now(); await reload(SKIP); await home(); r.avvioMs = Date.now() - t;
@@ -427,6 +459,19 @@ function record(name) {
   const p = spawn(ADB, ['shell', 'screenrecord', '--time-limit', '120', '--bit-rate', '6000000', dev], { stdio: 'ignore' });
   return { stop: async () => { adb('shell', 'pkill', '-INT', 'screenrecord'); await new Promise((r) => { p.on('exit', r); setTimeout(r, 4000); }); await sleep(1500); const out = join(OUT, name + '.mp4'); adb('pull', dev, out); adb('shell', 'rm', dev); return existsSync(out) ? out : null; } };
 }
+/** The result written by the app (the «[math] risultato» line) is the expected one: the whole number or expression,
+ *  not a piece of it (\b1\b found the 1 of «1,25»). Signs, spaces, decimal commas and superscripts are put the same. */
+function sameResult(risultato, atteso) {
+  if (!risultato || !atteso) return false;
+  let testo = '';
+  try { testo = JSON.parse(risultato.replace(/^\[math\] risultato\s*/, '')).testo ?? ''; } catch { return false; }
+  const norm = (x) => String(x).replace(/^\s*=\s*/, '').replace(/[−–—]/g, '-').replace(/[×·⋅]/g, '*').replace(/\s+/g, '')
+    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/ˣ/g, '^x').replace(/(\d),(\d)/g, '$1.$2').replace(/\.$/, '');
+  const a = norm(testo), b = norm(atteso);
+  if (a === b) return true;
+  const na = Number(a), nb = Number(b);
+  return Number.isFinite(na) && Number.isFinite(nb) && Math.abs(na - nb) <= 1e-3 * Math.max(1, Math.abs(nb));
+}
 test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali, funzioni), filmati per cercare lo schermo nero', async (r) => {
   r.casi = [];
   for (const [i, [testo, atteso]] of CASI3.entries()) {
@@ -446,8 +491,8 @@ test('calcoli3', 'Calcoli lunghi a mano (frazioni, potenze, parentesi, decimali,
     const msDopoFine = risultato ? Date.now() - tFine : null;
     await sleep(3000); await shot('calc3-' + (i + 1));
     const video = await rec.stop();
-    const giusto = !!(risultato && atteso && new RegExp(`testo[^,]*\\b${atteso.replace('/', '\\/')}\\b`).test(risultato));
-    r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
+    const giusto = sameResult(risultato, atteso);
+    r.casi.push({ testo, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, ...ultime(), calcolo: mathLog.find((l) => l.startsWith('[math] calcolo')) || null,
       risultato, premutoRisultato: premuto, msDopoFine, msTotale: Date.now() - t0, video });
     log(testo, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
     save();
@@ -470,7 +515,7 @@ test('grafici', 'Grafici di funzioni scritte a mano: lettura, punti della curva,
     const t0 = Date.now();
     let opened = false;
     for (let k = 0; k < 30 && !opened; k++) { await sleep(500); opened = await press(/^Un passaggio alla volta/, '.math-spot.two button', false); }
-    c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null;
+    c.letto = mathLog.find((l) => l.startsWith('[math] letto')) || null; Object.assign(c, ultime());
     if (!opened) { c.errore = 'nessun pulsante Passo per passo'; await shot('graf-' + r.casi.length); r.casi.push(c); continue; }
     let img = false;
     for (let k = 0; k < 120 && !img; k++) { await sleep(500); img = await js(`return !!document.querySelector('img.mp-plot');`); }
@@ -523,7 +568,7 @@ test('universita', 'Calcoli di livello universitario scritti a mano: derivate, i
       if (!premuto && k > 4) premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false);
     }
     const testoRis = risultato ? (JSON.parse(risultato.replace('[math] risultato ', '')).testo || '') : '';
-    Object.assign(c, { letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato: testoRis, giusto: !!testoRis && atteso.test(testoRis.replace(/^=\s*/, '')),
+    Object.assign(c, ultime(), { letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato: testoRis, giusto: !!testoRis && atteso.test(testoRis.replace(/^=\s*/, '')),
       premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0,
       forme: await js(`const n = (${idbNotes}).filter((x) => !x.deletedAt).sort((a, b) => b.updatedAt - a.updatedAt)[0]; return (n?.blocks.find((x) => x.type === 'ink')?.pages[0]?.strokes || []).filter((s) => s.shape).map((s) => s.shape.kind + (s.shape.arrow ? '+freccia' : ''));`).catch(() => null) });
     // Nothing on the page and no answer: the calculator (if it opened) is closed for the next one.
@@ -719,9 +764,12 @@ test('disordinati', 'Calcoli piccoli e disordinati: integrali, primitive, f′, 
       if (!premuto && k > 4) { premuto = await press(/^Il risultato scritto subito/, '.math-spot.two button', false); }
     }
     await shot('calcoli3-' + i);
-    r.casi.push({ testo, xh, disordine: mess, atteso, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
-    log(testo, xh, '→', risultato || '(niente)');
+    const giusto = sameResult(risultato, atteso);
+    r.casi.push({ testo, xh, disordine: mess, atteso, giusto, letto: mathLog.find((l) => l.startsWith('[math] letto')) || null, ...ultime(), risultato, premutoRisultato: premuto, msDopoFine: risultato ? Date.now() - tFine : null, msTotale: Date.now() - t0 });
+    log(testo, xh, '→', risultato || '(niente)', giusto ? 'GIUSTO' : '');
   }
+  r.giusti = r.casi.filter((c) => c.giusto).length + '/' + r.casi.length;
+  r.sbagliatiScritti = r.casi.filter((c) => c.risultato && !c.giusto).length;
 });
 test('frecce', 'Frecce disegnate a mano: in un tratto, linea + V, linea + due trattini, curve; e scritte che restano scritte', async (r) => {
   await reload({ ...SKIP }); await newNote('Nota rapida'); await sleep(1200);

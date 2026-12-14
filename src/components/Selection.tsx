@@ -305,7 +305,13 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
   // Ellipse: four points on the curve itself (right, left, bottom, top): each changes only the width or only the
   // height, the opposite side stays put. Other shapes: their corners.
   const handles: Pt[] = isEllipse ? (() => { const e = ell(); return [[e.rx, 0], [-e.rx, 0], [0, e.ry], [0, -e.ry]].map(([dx, dy]) => turnPt([e.c[0] + dx, e.c[1] + dy], e.c, e.r)); })() : closed ? sh.v.slice(0, -1) : sh.v;
-  const withShape = (n: Shape, f = fill): Stroke => ({ ...stroke, shape: n, pts: shapePoints(n), fill: f });
+  // 1.9.06: «Vuota» passed `undefined`, which a default value turns back into the current fill: the fill could never
+  // be taken away. 'none' says it plainly, and an empty shape has no fill (nor its "no outline") at all.
+  const withShape = (n: Shape, f: Stroke['fill'] | 'none' = fill): Stroke => {
+    const st: Stroke = { ...stroke, shape: n, pts: shapePoints(n), fill: f === 'none' ? undefined : f };
+    if (!st.fill) { delete st.fill; delete st.outline; }
+    return st;
+  };
   const center = shapeCenter(sh);
   const setVertex = (i: number, p: Pt): Shape => {
     if (isEllipse) {
@@ -548,7 +554,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         {(closed || isEllipse) && (
           <span className="shape-locks" role="group" aria-label={$t("Riempimento")}>
             {([[undefined, $t("Vuota")], [true, $t("Leggera")], ['solid', $t("Piena")]] as const).map(([f, l]) => (
-              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); const st = withShape(sh, v); if (!v) delete st.outline; onCommit(st); }}>{l}</button>
+              <button key={l} className={(fill ?? undefined) === (f ?? undefined) || (!fill && !f) ? 'on' : ''} onClick={() => { const v = f as Stroke['fill']; setFill(v); onCommit(withShape(sh, v ?? 'none')); }}>{l}</button>
             ))}
             {fill && <button className={stroke.outline === false ? 'on' : ''} aria-pressed={stroke.outline === false} title={$t("Tieni solo il riempimento, senza la linea intorno")}
               onClick={() => { const st = withShape(sh); if (stroke.outline === false) delete st.outline; else st.outline = false; onCommit(st); }}>{$t("Senza contorno")}</button>}
