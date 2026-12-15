@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Eraser, Plus, Undo2 } from 'lucide-react';
 import { drawAll, type Stroke } from '../ink';
 import { addVariant, FONT_SETS, makeGlyph, setGlyph, useFont, writeText } from '../handfont';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 const SET_NAMES: Record<string, () => string> = { minuscole: () => $t("Minuscole"), maiuscole: () => $t("Maiuscole"), accentate: () => $t("Accentate"), numeri: () => $t("Numeri"), segni: () => $t("Segni") };
 // Guide lines of the writing box, as parts of its height.
@@ -109,7 +110,7 @@ export default function FontMaker({ onClose }: { onClose: () => void }) {
           </div>
         ))}
         <p className="set-sub">{$t("Prova")}</p>
-        <input className="fm-sample" value={sample} onChange={(e) => setSample(e.target.value)} aria-label={$t("Frase di prova")} />
+        <TextIn className="fm-sample" value={sample} onChange={(e) => setSample(e.target.value)} aria-label={$t("Frase di prova")} />
         <canvas ref={prev} className="fm-prev" />
       </main>
     </div>

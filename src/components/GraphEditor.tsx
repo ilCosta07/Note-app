@@ -8,6 +8,7 @@ import type { Pt } from '../geometry';
 import { remakeGraph, shapeLabel, type FnRange, type GraphSpec } from '../shapes';
 import { parseFn } from '../fnplot';
 import { $t, decSep } from '../i18n';
+import { TextIn } from './TextField';
 
 const RANGES: [FnRange, string][] = [['pi2', '−2π … 2π'], ['pi', '0 … 2π'], ['five', '−5 … 5'], ['ten', '−10 … 10']];
 
@@ -97,7 +98,7 @@ export function GraphEditor({ scale, strokes, onPreview, onCommit, onClose }: {
         {g.id === 'fn' && <>
           <span className="shape-locks graph-fn">
             <span className="graph-y">y =</span>
-            <input value={text} aria-label={$t("Funzione")} aria-invalid={!fnOk} spellCheck={false} autoCapitalize="off" placeholder="sin x"
+            <TextIn value={text} aria-label={$t("Funzione")} aria-invalid={!fnOk} spellCheck={false} autoCapitalize="off" placeholder="sin x"
               onChange={(e) => { setText(e.target.value); if (parseFn(e.target.value)) { const n = { ...g, fn: e.target.value }; setG(n); onPreview(remakeGraph(n, first)); } }}
               onBlur={() => { if (fnOk && text !== first.graph!.fn) commit({ ...g, fn: text }); }}
               onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />

@@ -6,6 +6,7 @@ import { FolderMark } from './Folders';
 import { ask } from '../dialogs';
 import { hookImportAsk, type ImportReq } from '../importask';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 const cleanTag = (t: string) => t.trim().replace(/^#/, '').toLowerCase();
 
@@ -102,7 +103,7 @@ function Sheet({ req, rest, done }: { req: ImportReq; rest: number; done: (n: Im
         <div className="panel-head"><b><FileDown size={16} style={{ verticalAlign: -2 }} /> {$t("File importato")}</b><button className="icon small" onClick={skip} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         <p className="muted small" style={{ margin: 0 }}>{req.fileName}{pages ? ` · ${pages === 1 ? $t("1 pagina") : $t("{0} pagine", [pages])}` : ''}{rest > 0 ? ` · ${rest === 1 ? $t("ancora 1 file") : $t("ancora {0} file", [rest])}` : ''}</p>
         <label className="muted small">{$t("Titolo")}</label>
-        <input className="import-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={$t("Titolo")} />
+        <TextIn className="import-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={$t("Titolo")} />
         <label className="muted small">{$t("Cartella")}</label>
         <div className="import-folders" role="group" aria-label={$t("Cartella")}>
           <button type="button" className={!folder ? 'chip on' : 'chip'} onClick={() => setFolder('')}><Home size={13} /> {$t("Schermata principale")}</button>
@@ -113,14 +114,14 @@ function Sheet({ req, rest, done }: { req: ImportReq; rest: number; done: (n: Im
         {folder && pathOf(folder).length > 1 && <p className="muted small import-path">{label(folder)}</p>}
         {all && (
           <div className="import-tree">
-            {folders.length > 8 && <input type="search" className="import-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={$t("Cerca una cartella")} aria-label={$t("Cerca una cartella")} />}
+            {folders.length > 8 && <TextIn type="search" className="import-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder={$t("Cerca una cartella")} aria-label={$t("Cerca una cartella")} />}
             <div className="more-list" role="listbox" aria-label={$t("Tutte le cartelle")}>{tree(null, 0)}</div>
           </div>
         )}
         <label className="muted small">{$t("Etichette")}</label>
         <div className="import-tags">
           {tags.map((t) => <button key={t} type="button" className="chip on" onClick={() => toggleTag(t)} aria-label={$t("Togli l'etichetta {0}", [t])}>#{t} <X size={12} /></button>)}
-          <input className="import-tag-in" type="text" placeholder={$t("Nuova etichetta")} value={draft}
+          <TextIn className="import-tag-in" type="text" placeholder={$t("Nuova etichetta")} value={draft}
             onChange={(e) => { const v = e.target.value; if (/[,;]/.test(v)) addTag(v); else setDraft(v); }}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(draft); } }} aria-label={$t("Aggiungi etichetta")} enterKeyHint="done" />
           {d && <button type="button" className="chip add" onClick={() => addTag(draft)}><Plus size={13} /> {$t("Aggiungi")}</button>}

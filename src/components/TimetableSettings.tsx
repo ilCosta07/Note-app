@@ -7,6 +7,7 @@ import { Card } from './ui';
 import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 import '../extras.css';
 
 const STEP = 15; // minutes
@@ -140,7 +141,7 @@ export default function TimetableSettings() {
               <b>{isNew ? $t("Nuova lezione") : $t("Modifica la lezione")}</b>
               <button className="icon small" onClick={() => setEdit(null)} aria-label={$t("Chiudi")}><X size={16} /></button>
             </div>
-            <input className="ttw-subject" autoFocus={isNew} value={edit.subject} onChange={(e) => setEdit({ ...edit, subject: e.target.value })} placeholder={$t("Materia")} aria-label={$t("Materia")}
+            <TextIn className="ttw-subject" autoFocus={isNew} value={edit.subject} onChange={(e) => setEdit({ ...edit, subject: e.target.value })} placeholder={$t("Materia")} aria-label={$t("Materia")}
               onKeyDown={(e) => { if (e.key === 'Enter') save(edit); }} />
             <div className="ttw-days" role="group" aria-label={$t("Giorno")}>
               {DAYS.slice(0, days).map((d, i) => <button key={d} className={edit.day === i + 1 ? 'on' : ''} onClick={() => setEdit({ ...edit, day: i + 1 })} title={d}>{short(d)}</button>)}
@@ -149,7 +150,7 @@ export default function TimetableSettings() {
               <label>{$t("Inizio")}<input type="time" step={STEP * 60} value={edit.start} onChange={(e) => { const len = toMin(edit.end) - toMin(edit.start); const s = toMin(e.target.value); setEdit({ ...edit, start: e.target.value, end: toHHMM(Math.min(24 * 60 - STEP, s + Math.max(STEP, len))) }); }} /></label>
               <label>{$t("Fine")}<input type="time" step={STEP * 60} value={edit.end} onChange={(e) => setEdit({ ...edit, end: e.target.value })} /></label>
             </div>
-            <input value={edit.room ?? ''} onChange={(e) => setEdit({ ...edit, room: e.target.value })} placeholder={$t("Aula (facoltativa)")} aria-label={$t("Aula")} />
+            <TextIn value={edit.room ?? ''} onChange={(e) => setEdit({ ...edit, room: e.target.value })} placeholder={$t("Aula (facoltativa)")} aria-label={$t("Aula")} />
             <select value={edit.folder ?? ''} onChange={(e) => setEdit({ ...edit, folder: e.target.value })} aria-label={$t("Cartella degli appunti")}>
               <option value="">{$t("Nessuna cartella")}</option>
               {orgs.folders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}

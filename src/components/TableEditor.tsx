@@ -3,6 +3,7 @@ import { LineChart, Minus, Plus, X } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { planeFromTable } from '../plane';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 /** Edit a table placed on a handwritten page; with numbers in the first two columns it can become a graph. */
 export default function TableEditor({ item, onSave, onGraph, onClose }: {
@@ -30,7 +31,7 @@ export default function TableEditor({ item, onSave, onGraph, onClose }: {
         <div className="panel-head"><b>{$t("Tabella")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         <div className="te-grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(60px, 1fr))` }}>
           {rows.map((r, i) => Array.from({ length: cols }, (_, j) => (
-            <input key={`${i}-${j}`} className={i === 0 ? 'head' : ''} value={r[j] ?? ''} onChange={(e) => set(i, j, e.target.value)} aria-label={$t("Riga {0}, colonna {1}", [i + 1, j + 1])} />
+            <TextIn key={`${i}-${j}`} className={i === 0 ? 'head' : ''} value={r[j] ?? ''} onChange={(e) => set(i, j, e.target.value)} aria-label={$t("Riga {0}, colonna {1}", [i + 1, j + 1])} />
           )))}
         </div>
         <div className="row wrap">

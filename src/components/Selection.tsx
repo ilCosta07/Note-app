@@ -8,8 +8,9 @@ import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
+import { Slider } from './Slider';
 import { KindIcon } from './icons';
-import { KINDS, freshGroups, type DrawKind, type Kind } from '../ink';
+import { KINDS, freshGroups, currentCase, toolUnits, useTools, type DrawKind, type Kind, type PenTool } from '../ink';
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
@@ -70,6 +71,15 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
+  const [sizePct, setSizePct] = useState(100);
+  const [widthPct, setWidthPct] = useState(100);
+  const sizeBase = useRef<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
+  const widthBase = useRef<number[] | null>(null);
+  const toolsNow = useTools();
+  const casePens = currentCase(toolsNow).tools.filter((p) => (SEL_KINDS as Kind[]).includes(p.kind));
+  // A menu opened again starts from what the selection is now (100%).
+  useEffect(() => { sizeBase.current = null; setSizePct(100); }, [grp]);
+  useEffect(() => { widthBase.current = null; setWidthPct(100); }, [colors]);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect } | null>(null);
   // While dragging: the transformation, and the box it gives (worked out once per frame, not at every render).
   const [live, setLive] = useState<{ t: Xf; box: Box } | null>(null);
@@ -170,12 +180,44 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     applyMove();
     drag.current = null; lastPt.current = null;
     setLive(null); setTurn(null);
+    // Moved, resized or turned by hand: the sliders start again from here.
+    sizeBase.current = null; setSizePct(100);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
   };
 
-  const resizeBy = (k: number) => {
-    const tr = identity(cx, cy); tr.k = k;
-    onCommit(strokes.map((s) => transformStroke(s, tr, !scaleWidth)), items.map((i) => transformItem(i, tr)), true);
+  // 1.9.07: size and thickness with a slider, in percent of what the selection was when the menu opened: the page
+  // follows the finger (preview) and the change is kept, with one undo, when the finger lifts.
+  const sizeOf = (pct: number, base: { strokes: Stroke[]; items: PageItem[] }) => {
+    const b = boxOf(base.strokes, base.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+    const tr = identity(b ? (b.x0 + b.x1) / 2 : cx, b ? (b.y0 + b.y1) / 2 : cy); tr.k = pct / 100;
+    return { s: base.strokes.map((st) => transformStroke(st, tr, !scaleWidth)), i: base.items.map((it) => transformItem(it, tr)) };
+  };
+  // Only the thickness is taken from when the menu opened (a colour or pen chosen meanwhile stays).
+  const widthOf = (pct: number, base: number[]) => strokes.map((st, n) => (st.tool === 'tape' ? st : { ...st, size: Math.max(0.05, Math.round((base[n] ?? st.size) * pct) / 100) }));
+  const setSize = (pct: number, done: boolean) => {
+    const base = sizeBase.current ?? (sizeBase.current = { strokes, items });
+    setSizePct(pct);
+    const r = sizeOf(pct, base);
+    if (done) onCommit(r.s, r.i, true); else onPreview(r.s, r.i);
+  };
+  const setWidth = (pct: number, done: boolean) => {
+    if (widthBase.current && widthBase.current.length !== strokes.length) widthBase.current = null;
+    const base = widthBase.current ?? (widthBase.current = strokes.map((st) => st.size));
+    setWidthPct(pct);
+    const r = widthOf(pct, base);
+    if (done) onCommit(r, items, true); else onPreview(r, items);
+  };
+  /** Retrace the selected writing with one of the pens of the pen case in use: its kind, colour, thickness and look. */
+  const retrace = (p: PenTool) => {
+    widthBase.current = null; setWidthPct(100);
+    onCommit(strokes.map((st) => {
+      if (st.tool === 'tape') return st;
+      const { opacity: _o, cap: _c, dash: _d, ...rest } = st;
+      return {
+        ...rest, tool: p.kind as DrawKind, color: p.color, size: Math.round(toolUnits(p, scale) * 1000) / 1000, pressure: p.kind === 'highlighter' ? false : p.pressure,
+        ...(p.opacity && p.opacity !== 1 ? { opacity: p.opacity } : {}), ...(p.kind === 'highlighter' && p.cap === 'round' ? { cap: 'round' as const } : {}), ...(p.dash ? { dash: p.dash } : {}),
+      };
+    }), items, true);
   };
   const copy = () => { clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i })); };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
@@ -205,8 +247,13 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {grp === 'move' && (
             <div className="sel-colors link-menu sel-group">
               {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
-              <button onClick={() => resizeBy(1 / 1.2)}><Minus size={16} /> {$t("Rimpicciolisci")}</button>
-              <button onClick={() => resizeBy(1.2)}><Plus size={16} /> {$t("Ingrandisci")}</button>
+              <div className="sel-slider">
+                <span>{$t("Dimensione")}</span>
+                <Slider label={$t("Dimensione della selezione")} unit="%" value={sizePct} min={10} max={500} step={1}
+                  onChange={(v) => setSize(v, false)} onDone={(v) => setSize(v, true)} />
+              </div>
+              <button onClick={() => setSize(Math.max(10, Math.round(sizePct / 1.2)), true)}><Minus size={16} /> {$t("Rimpicciolisci")}</button>
+              <button onClick={() => setSize(Math.min(500, Math.round(sizePct * 1.2)), true)}><Plus size={16} /> {$t("Ingrandisci")}</button>
               {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
                 onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
                 title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")}><Baseline size={16} /> {$t("Ingrandisci anche lo spessore")}</button>}
@@ -243,6 +290,23 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {colors && (
             <div className="sel-colors sel-pen">
               {/* Like Samsung Notes: the selected writing can change colour, kind of pen and thickness. */}
+              {casePens.length > 0 && (
+                <div className="sel-case">
+                  <span>{$t("Ripassa con una penna del portapenne")}</span>
+                  <div className="sel-case-pens">
+                    {casePens.map((p) => {
+                      const same = strokes.every((st) => st.tool === 'tape' || (st.tool === p.kind && st.color === p.color));
+                      const name = `${kindLabel(p.kind)}, ${p.color === 'ink' ? $t("inchiostro") : p.color}`;
+                      return (
+                        <button key={p.id} className={same ? 'on' : ''} title={name} aria-label={$t("Ripassa con: {0}", [name])} onClick={() => retrace(p)}>
+                          <KindIcon kind={p.kind} size={17} />
+                          <i style={{ background: p.color === 'ink' ? 'var(--ink-auto, var(--text))' : p.color }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="sw-row">
                 {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
                   onClick={() => onCommit(strokes.map((s) => ({ ...s, color: c })), items, true)} />)}
@@ -255,10 +319,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
                   </button>
                 ))}
               </div>
-              <div className="sel-size">
+              <div className="sel-slider">
                 <span>{$t("Spessore")}</span>
-                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.max(0.2, Math.round(s.size * 0.8 * 100) / 100) })), items, true)} aria-label={$t("Più sottile")} title={$t("Più sottile")}><Minus size={15} /></button>
-                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.round(s.size * 1.25 * 100) / 100 })), items, true)} aria-label={$t("Più spesso")} title={$t("Più spesso")}><Plus size={15} /></button>
+                <Slider label={$t("Spessore della selezione")} unit="%" value={widthPct} min={10} max={500} step={1}
+                  onChange={(v) => setWidth(v, false)} onDone={(v) => setWidth(v, true)} />
               </div>
             </div>
           )}

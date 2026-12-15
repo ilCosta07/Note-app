@@ -47,6 +47,7 @@ import { tiltSupported, HL_ALPHA, TAPE_PATTERNS, type TapePattern, getLaser, set
 import { SheetEditor } from './PaperEditor';
 import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { $t, decSep } from '../i18n';
+import { TextIn } from './TextField';
 
 interface Props {
   sheet: InkBlock | null;
@@ -758,7 +759,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
             <button className="layer-name" onClick={() => set(layers, l.id)} onDoubleClick={async () => { const n = await ask($t("Nome del livello"), l.name); if (n) upd(l.id, { name: n }); }}>
               {l.name} <small className="muted">{l.pageId ? $t("solo pagina {0}", [pageNo(l.pageId)]) : $t("tutta la nota")} · {(counts.get(l.id) ?? 0) === 1 ? $t("1 tratto") : $t("{0} tratti", [counts.get(l.id) ?? 0])}</small>
             </button>
-            <Slider className="layer-opacity" label={$t("Opacità del livello")} unit="%" value={l.opacity} min={0} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
+            <Slider className="layer-opacity" noSteps label={$t("Opacità del livello")} unit="%" value={l.opacity} min={0} max={1} step={0.01} show={(v) => Math.round(v * 100)} parse={(t) => t / 100}
               onChange={(opacity) => upd(l.id, { opacity })} />
             <button className="icon small" onClick={() => move(i, 1)} disabled={i === layers.length - 1} aria-label={$t("Sposta sopra")} title={$t("Sposta sopra")}><ArrowUp size={15} /></button>
             <button className="icon small" onClick={() => move(i, -1)} disabled={i === 0} aria-label={$t("Sposta sotto")} title={$t("Sposta sotto")}><ArrowDown size={15} /></button>
@@ -780,13 +781,9 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
 const MIN_PCT = 10, MAX_PCT = 1600;
 
 
-// Slider positions map to sizes on a log scale (fine steps for thin pens).
+// 1.9.07: the thickness slider is linear (same movement, same change); precision comes from the slow drag and − / +.
 const MIN_MM = 0.1;
-const toSlider = (mm: number, max: number) => Math.round((Math.log(mm / MIN_MM) / Math.log(max / MIN_MM)) * 1000);
-const fromSlider = (v: number, max: number) => { const mm = MIN_MM * Math.pow(max / MIN_MM, v / 1000); return mm < 1 ? Math.round(mm * 100) / 100 : Math.round(mm * 10) / 10; };
 const pxRange = (eraser: boolean) => (eraser ? [2, 300] : [0.3, 60]);
-const pxToSlider = (px: number, eraser: boolean) => { const [a, b] = pxRange(eraser); return Math.round((Math.log(px / a) / Math.log(b / a)) * 1000); };
-const pxFromSlider = (v: number, eraser: boolean) => { const [a, b] = pxRange(eraser); const px = a * Math.pow(b / a, v / 1000); return px < 10 ? Math.round(px * 10) / 10 : Math.round(px); };
 /** The thickness written as a number (comma or point), kept within what the pen allows. */
 function SizeInput({ value, unit, min, max, onChange }: { value: number; unit: string; min: number; max: number; onChange: (v: number) => void }) {
   const fmt = (v: number) => String(Math.round(v * 100) / 100).replace('.', decSep());
@@ -796,7 +793,7 @@ function SizeInput({ value, unit, min, max, onChange }: { value: number; unit: s
   const commit = (t: string) => { const v = parseFloat(t.replace(',', '.')); if (v > 0) onChange(Math.min(max, Math.max(min, Math.round(v * 100) / 100))); };
   return (
     <label className="size-input">
-      <input className="num" inputMode="decimal" value={text} aria-label={$t("Spessore in {0}", [unit])}
+      <TextIn className="num" inputMode="decimal" value={text} aria-label={$t("Spessore in {0}", [unit])}
         onFocus={(e) => { setFocus(true); e.target.select(); }}
         onChange={(e) => { setText(e.target.value); const v = parseFloat(e.target.value.replace(',', '.')); if (v >= min && v <= max) onChange(Math.round(v * 100) / 100); }}
         onBlur={(e) => { setFocus(false); commit(e.target.value); }}
@@ -907,7 +904,7 @@ function FnOptions({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) =>
   return (
     <>
       <p className="set-sub">{$t("Funzione: y =")}</p>
-      <input className="fn-input" value={text} placeholder="sin x" aria-label={$t("Funzione")} aria-invalid={!ok}
+      <TextIn className="fn-input" value={text} placeholder="sin x" aria-label={$t("Funzione")} aria-invalid={!ok}
         onChange={(e) => { setText(e.target.value); if (parseFn(e.target.value)) set({ fn: e.target.value }); }} />
       {!ok && <p className="muted small">{$t("Non riesco a leggerla: prova per esempio sin x, arctan(x), x^2, e^x, |x|, 1/x")}</p>}
       <div className="ink-row wrap">
@@ -1072,7 +1069,7 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
                 <>
                   <ColorWheel value={/^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1e88e5'} onChange={(c) => { set({ color: c }); setHex(c); }} />
                   <label className="hex-row"><span className="sw" style={{ background: /^#[0-9a-f]{6}$/i.test(hex) ? hex : 'transparent' }} />
-                    <input className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
+                    <TextIn className="hex" value={hex} placeholder="#RRGGBB" maxLength={7} aria-label={$t("Codice esadecimale del colore")}
                       onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setHex(v); if (/^#[0-9a-f]{6}$/i.test(v)) set({ color: v.toLowerCase() }); }}
                       onBlur={() => /^#[0-9a-f]{6}$/i.test(hex) && rememberColor(hex.toLowerCase())} />
                   </label>
@@ -1101,10 +1098,8 @@ function ToolEditor({ tool, canDelete }: { tool: PenTool; canDelete: boolean }) 
             </div>
           )}
           {screen
-            ? <Slider noInput label={$t("Spessore")} value={tool.px ?? 3} min={pxRange(isEraser)[0]} max={pxRange(isEraser)[1]} onChange={(px) => set({ px })}
-                toPos={(v) => pxToSlider(v, isEraser) / 1000} fromPos={(q) => pxFromSlider(q * 1000, isEraser)} />
-            : <Slider noInput label={$t("Spessore")} value={tool.mm} min={MIN_MM} max={max} onChange={(mm) => set({ mm })}
-                toPos={(v) => toSlider(v, max) / 1000} fromPos={(q) => fromSlider(q * 1000, max)} />}
+            ? <Slider noInput label={$t("Spessore")} value={tool.px ?? 3} min={pxRange(isEraser)[0]} max={pxRange(isEraser)[1]} step={isEraser ? 1 : 0.1} onChange={(px) => set({ px })} />
+            : <Slider noInput label={$t("Spessore")} value={tool.mm} min={MIN_MM} max={max} step={isEraser ? 0.1 : 0.05} onChange={(mm) => set({ mm })} />}
         </div>
       )}
 
@@ -1404,7 +1399,7 @@ function ToolSearch({ items, onRun, onKind }: { items: BarItem[]; onRun: (run: (
   const r = useToolResults(q, items);
   return (
     <div className="opts">
-      <input className="search" autoFocus placeholder={$t("Es. gomma, righello, grafico…")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Nome dello strumento")} />
+      <TextIn className="search" autoFocus placeholder={$t("Es. gomma, righello, grafico…")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Nome dello strumento")} />
       <ToolResults {...r} onRun={onRun} onKind={onKind} />
     </div>
   );
@@ -1423,7 +1418,7 @@ function BarSearch({ items, up, onOpen, onRun, onKind }: { items: BarItem[]; up:
   return (
     <div className="tb-search" onClick={(e) => { if (!(e.target as HTMLElement).closest('.tb-search-res, .tb-search-catch, .tb-search-x')) field.current?.focus(); }}>
       <Search size={16} />
-      <input ref={field} value={q} placeholder={$t("Cerca strumento")} aria-label={$t("Cerca uno strumento")} enterKeyHint="go"
+      <TextIn ref={field} value={q} placeholder={$t("Cerca strumento")} aria-label={$t("Cerca uno strumento")} enterKeyHint="go"
         onFocus={(e) => { onOpen?.(); setBox(e.currentTarget.getBoundingClientRect()); }}
         onChange={(e) => { setQ(e.target.value); setBox(e.currentTarget.getBoundingClientRect()); }}
         onKeyDown={(e) => {
@@ -1465,7 +1460,7 @@ function FloatPanel({ onDone }: { onDone: () => void }) {
   return (
     <div className="opts">
       <p className="set-hint">{$t("Un video o un sito restano in una finestrella sopra la nota mentre scrivi: la sposti dalla barra, la ingrandisci dall’angolo e la riduci a una striscia. Niente viene scaricato.")}</p>
-      <input className="search" autoFocus inputMode="url" placeholder={$t("Indirizzo di un video (YouTube, Vimeo…) o di un sito")} value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} aria-label={$t("Indirizzo da aprire")} />
+      <TextIn className="search" autoFocus inputMode="url" placeholder={$t("Indirizzo di un video (YouTube, Vimeo…) o di un sito")} value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && go()} aria-label={$t("Indirizzo da aprire")} />
       <button className="btn primary" disabled={!url.trim()} onClick={go}>{$t("Apri nella finestra")}</button>
       <button className="btn" onClick={() => file.current?.click()}><Film size={16} /> {$t("Video o audio dal dispositivo")}</button>
       <input ref={file} type="file" accept="video/*,audio/*,.mkv,.avi,.mov,.m4v" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { floatFile(f); onDone(); } }} />
@@ -1505,8 +1500,8 @@ function LinkPanel({ block, onDone }: { block: InkBlock; onDone: () => void }) {
   };
   return (
     <div className="opts">
-      <input className="search" autoFocus inputMode="url" placeholder={linkClipboard ? $t("Indirizzo, oppure lascia vuoto per “{0}”", [linkClipboard.label]) : $t("Indirizzo del sito o del video")} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo")} />
-      <input className="search" placeholder={style === 'card' ? $t("Titolo (facoltativo: lo prendo dalla pagina)") : $t("Testo da mostrare (facoltativo)")} value={text} onChange={(e) => setText(e.target.value)} aria-label={$t("Testo del link")} />
+      <TextIn className="search" autoFocus inputMode="url" placeholder={linkClipboard ? $t("Indirizzo, oppure lascia vuoto per “{0}”", [linkClipboard.label]) : $t("Indirizzo del sito o del video")} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo")} />
+      <TextIn className="search" placeholder={style === 'card' ? $t("Titolo (facoltativo: lo prendo dalla pagina)") : $t("Testo da mostrare (facoltativo)")} value={text} onChange={(e) => setText(e.target.value)} aria-label={$t("Testo del link")} />
       <div className="link-styles">
         {LINK_STYLES.map((s) => (
           <button key={s.id} className={style === s.id ? 'link-style on' : 'link-style'} onClick={() => setStyle(s.id)} aria-pressed={style === s.id}>
@@ -1573,7 +1568,7 @@ function PlaneData({ block, id, onChange }: { block: InkBlock; id: string; onCha
   return (
     <div className="opts">
       <div className="plane-table">
-        <div className="pt-head"><input value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label={$t("Nome dell’asse x")} /><input value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label={$t("Nome dell’asse y")} /><span /></div>
+        <div className="pt-head"><TextIn value={p.xLabel} onChange={(e) => set({ xLabel: e.target.value })} aria-label={$t("Nome dell’asse x")} /><TextIn value={p.yLabel} onChange={(e) => set({ yLabel: e.target.value })} aria-label={$t("Nome dell’asse y")} /><span /></div>
         {rows.map(([x, y], i) => (
           <div key={i} className="pt-row">
             <input inputMode="decimal" defaultValue={String(x).replace('.', decSep())} onBlur={(e) => set({ pts: p.pts.map((q, j) => (j === i ? [num(e.target.value), q[1]] : q)) })} aria-label={$t("x del punto {0}", [i + 1])} />
@@ -1627,7 +1622,7 @@ function PlaneFns({ p, set }: { p: PlaneSpec; set: (np: Partial<PlaneSpec>) => v
         </div>
       ))}
       <div className="pt-row fn-add">
-        <input value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="x^2 - 1" aria-label={$t("Nuova funzione")} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
+        <TextIn value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="x^2 - 1" aria-label={$t("Nuova funzione")} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
         <button className="btn" onClick={() => void add()}><Plus size={15} /> {$t("Disegna")}</button>
       </div>
       {err && <p className="mp-error small">{err}</p>}

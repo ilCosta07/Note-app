@@ -41,6 +41,7 @@ import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
 import { getNoteHomeOn } from '../access';
 import { sanitizeHtml } from '../textfmt';
 import { $t, locale } from '../i18n';
+import { TextIn, TextArea } from './TextField';
 
 /** One page as it was; entries with the same group are undone together (e.g. "Cancella tutto" on many pages). */
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[]; group?: string };
@@ -221,7 +222,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const f = (e: Event) => {
       if ((e as CustomEvent).detail !== id || pending.current) return;
-      db.notes.get(id).then(async (n) => { if (n) setNote(compactInk(await openNote(n))); });
+      // 1.9.07: checked again when the note has been read: something typed meanwhile (the title…) is not lost.
+      db.notes.get(id).then(async (n) => { if (!n) return; const o = compactInk(await openNote(n)); if (!pending.current) setNote(o); });
     };
     addEventListener('note-updated', f);
     return () => removeEventListener('note-updated', f);
@@ -969,7 +971,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       )}
 
       <main className="page" ref={mainRef}>
-        <input className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
+        <TextIn className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
@@ -1059,7 +1061,7 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
         <div key={it.id} className={it.done ? 'check done' : 'check'}>
           <input type="checkbox" checked={it.done} aria-label={$t("Fatto")}
             onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-          <textarea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
+          <TextArea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
             onChange={(e) => { grow(e.target); setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value.replace(/\n/g, ' ') } : x))); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -1101,7 +1103,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
       {tags.map((t) => (
         <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
-      <input placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+      <TextIn placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>
   );
 }

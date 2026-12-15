@@ -8,6 +8,7 @@ import { RefreshCw, Sparkles, ThumbsDown, ThumbsUp, Upload, X } from 'lucide-rea
 import { DEFAULT_GEN, Series, type GenFormat, type GenItem, type GenLevel, type GenOptions } from '../aigen';
 import { NumBox } from './Slider';
 import { $t } from '../i18n';
+import { TextIn, TextArea } from './TextField';
 
 const FORMATS: { id: GenFormat; label: string }[] = [
   { id: 'mix', label: $t("Misto") }, { id: 'qa', label: $t("Domanda e risposta") }, { id: 'mc', label: $t("Scelta multipla") },
@@ -86,9 +87,9 @@ export default function GenPanel({ title, material, purpose, onCards, onQuiz, on
             <p className="set-sub">{$t("Difficoltà")}</p>
             <div className="ink-row wrap">{LEVELS.map((l) => <button key={l.id} className={o.level === l.id ? 'chip on' : 'chip'} onClick={() => set({ level: l.id })}>{l.label}</button>)}</div>
             <p className="set-sub">{$t("Concentrati su (facoltativo)")}</p>
-            <input className="gen-input" value={o.focus} onChange={(e) => set({ focus: e.target.value })} placeholder={$t("Per esempio: acidi e basi, pH")} aria-label={$t("Argomenti su cui concentrarsi")} />
+            <TextIn className="gen-input" value={o.focus} onChange={(e) => set({ focus: e.target.value })} placeholder={$t("Per esempio: acidi e basi, pH")} aria-label={$t("Argomenti su cui concentrarsi")} />
             <p className="set-sub">{$t("Domande di esempio (facoltative)")}</p>
-            <textarea className="gen-input" rows={3} value={o.examples} onChange={(e) => set({ examples: e.target.value })} placeholder={$t("Incolla qui domande come quelle del tuo professore: l’IA ne imita lo stile e il livello, non gli argomenti")} aria-label={$t("Domande di esempio")} />
+            <TextArea className="gen-input" rows={3} value={o.examples} onChange={(e) => set({ examples: e.target.value })} placeholder={$t("Incolla qui domande come quelle del tuo professore: l’IA ne imita lo stile e il livello, non gli argomenti")} aria-label={$t("Domande di esempio")} />
             <div className="ink-row wrap">
               <button className="chip" onClick={() => file.current?.click()}><Upload size={14} /> {$t("Carica da un file di testo")}</button>
               <input ref={file} type="file" accept=".txt,.md,.csv,text/plain" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void loadExamples(f); e.target.value = ''; }} />

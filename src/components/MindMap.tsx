@@ -5,6 +5,7 @@ import { CornerDownRight, Plus, Trash2 } from 'lucide-react';
 import { uid, type MindBlock, type MindNode } from '../db';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 const COLORS = ['#1f6feb', '#e5484d', '#f59e0b', '#3cb371', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
 const MAXW = 170, MINW = 110, H = 40, GX = 46, GY = 14;
@@ -89,7 +90,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
             if (!p) return null;
             const st = { left: p.x, top: p.y, width: W, height: H, borderColor: colorOf(n), ...(n.parent === null ? { background: colorOf(n), color: '#fff' } : {}) };
             return editing === n.id ? (
-              <input key={n.id} ref={input} autoFocus onFocus={(e) => e.target.select()} className="mind-node edit" style={st} value={n.text} placeholder={n.parent === null ? $t("Argomento centrale") : $t("Idea")}
+              <TextIn key={n.id} ref={input} autoFocus onFocus={(e) => e.target.select()} className="mind-node edit" style={st} value={n.text} placeholder={n.parent === null ? $t("Argomento centrale") : $t("Idea")}
                 onChange={(e) => set(block.nodes.map((x) => (x.id === n.id ? { ...x, text: e.target.value } : x)))}
                 onBlur={() => setEditing(null)}
                 onKeyDown={(e) => {

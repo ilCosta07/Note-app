@@ -5,6 +5,7 @@ import '../extras.css';
 import type { PageItem } from '../db';
 import { MARK_KINDS } from '../marks';
 import { $t } from '../i18n';
+import { TextArea } from './TextField';
 
 /** The note of a reminder mark: what is missing or to do, its kind, done or not. */
 export default function MarkPopover({ item, scale, pageW, onChange, onDelete, onClose, onFix }: {
@@ -40,7 +41,7 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
         ))}
       </div>
       {getNotifyPrefs().on && <When at={item.at} onChange={(at) => onChange({ at })} />}
-      <textarea autoFocus value={text} placeholder={$t("Per esempio: manca la slide 13")} onChange={(e) => setText(e.target.value)} onBlur={save} />
+      <TextArea autoFocus value={text} placeholder={$t("Per esempio: manca la slide 13")} onChange={(e) => setText(e.target.value)} onBlur={save} />
       <div className="row">
         <button className={item.done ? 'btn on' : 'btn'} onClick={() => { save(); onChange({ done: !item.done }); }}><Check size={15} /> {item.done ? $t("Fatto") : $t("Segna come fatto")}</button>
         <button className="btn" onClick={onDelete} aria-label={$t("Elimina")}><Trash2 size={15} /></button>
