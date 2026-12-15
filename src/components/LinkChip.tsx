@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Columns2, Globe, Link2, PlayCircle, X } from 'lucide-react';
+import { Globe, Link2, PlayCircle, X } from 'lucide-react';
 import { db, firstLine, type LinkTarget } from '../db';
 import { isVideo, openTarget, openUrl } from '../links';
 import { confirmAsk } from '../dialogs';
@@ -28,6 +28,16 @@ export function Tabs({ ids, current, currentTitle, onTab, onClose, onSplit }: { 
   const loaded = got && ids.map((x) => (x === current ? (currentTitle === undefined ? undefined : { title: currentTitle, enc: false, deletedAt: null, purged: false }) : got[others.indexOf(x)]));
   const notes = loaded ?? [];
   const bar = useRef<HTMLDivElement>(null);
+  const holdT = useRef(0), held = useRef(false);
+  const tabMenu = async (id: string) => {
+    const { choose } = await import('../dialogs');
+    const opts = [
+      ...(id !== current && onSplit ? [{ label: $t("Apri affiancata"), run: () => onSplit(id) }] : []),
+      { label: $t("Chiudi scheda"), run: () => onClose?.(id) },
+    ];
+    const i = await choose($t("Scheda"), opts.map((o) => ({ label: o.label })));
+    if (i != null && i >= 0) opts[i].run();
+  };
   useEffect(() => { bar.current?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [current, ids.length]);
   return (
     <div className="tabs" ref={bar}>
@@ -38,9 +48,12 @@ export function Tabs({ ids, current, currentTitle, onTab, onClose, onSplit }: { 
         const title = n ? (n.enc ? $t("Nota privata") : n.title || $t("Senza titolo")) : '…';
         return (
           <span key={id} className={id === current ? 'tab on' : 'tab'}>
-            <button className="tab-title" onClick={() => onTab?.(id)} title={title}>{title}</button>
-            {id !== current && onSplit && <button className="tab-x" onClick={() => onSplit(id)} title={$t("Apri affiancata")} aria-label={$t("Apri affiancata")}><Columns2 size={13} /></button>}
-            <button className="tab-x" onClick={() => onClose?.(id)} title={$t("Chiudi scheda")} aria-label={$t("Chiudi scheda")}><X size={13} /></button>
+            {/* 1.9.07 (giro grafico): one small button per tab (Chiudi); «Apri affiancata» is in the tab's menu (hold the tab, or right click). */}
+            <button className="tab-title" onClick={() => { if (held.current) { held.current = false; return; } onTab?.(id); }} title={title}
+              onPointerDown={() => { clearTimeout(holdT.current); held.current = false; holdT.current = window.setTimeout(() => { held.current = true; void tabMenu(id); }, 500); }}
+              onPointerUp={() => clearTimeout(holdT.current)} onPointerLeave={() => clearTimeout(holdT.current)} onPointerCancel={() => clearTimeout(holdT.current)}
+              onContextMenu={(e) => { e.preventDefault(); clearTimeout(holdT.current); void tabMenu(id); }}>{title}</button>
+            <button className="tab-x" onClick={() => onClose?.(id)} title={$t("Chiudi scheda")} aria-label={$t("Chiudi scheda")}><X size={16} /></button>
           </span>
         );
       })}

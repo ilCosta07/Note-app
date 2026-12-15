@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Copy, FilePlus2, Trash2, X } from 'lucide-react';
 import { uid, type InkBlock, type InkPage } from '../db';
 import { drawAll, layersFor } from '../ink';
 import { autoInk, pageSize, paperStyle, PAPER_KINDS, type PaperKind } from '../paper';
-import { renderPdfRegion } from '../files';
+import { renderPdfRegionNow } from '../files';
 import { newPage } from './InkBlock';
 import { confirmAsk, notify } from '../dialogs';
 import { $t } from '../i18n';
@@ -160,7 +160,7 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
         {block.pages.map((p, i) => (
           <div key={p.id} className={i === current ? 'thumb on' : 'thumb'}>
             <button className="thumb-btn" onClick={() => goToPage(block.id, i)} aria-label={$t("Vai alla pagina {0}", [i + 1])}>
-              <PageThumb block={block} page={p} />
+              <LazyThumb block={block} page={p} />
               <span>{i + 1}</span>
             </button>
             {i === current && (
@@ -204,6 +204,30 @@ export function PageSidebar({ block, onChange, onClose }: { block: InkBlock; onC
   );
 }
 
+
+// 1.9.07: PDF thumbnails go through a small queue (at most two drawn together, the newest first, the ones that
+// scrolled away dropped) and stay in a cache of 240 pictures, so scrolling back shows them at once.
+const thumbCache = new Map<string, ImageBitmap>();
+function remember(key: string, bmp: ImageBitmap) {
+  thumbCache.set(key, bmp);
+  while (thumbCache.size > 240) { const k = thumbCache.keys().next().value as string; thumbCache.get(k)?.close(); thumbCache.delete(k); }
+}
+const jobs: { run: () => Promise<void>; dead: boolean }[] = [];
+let running = 0;
+function pump() {
+  while (running < 2 && jobs.length) {
+    const j = jobs.pop()!;
+    if (j.dead) continue;
+    running++;
+    void j.run().catch(() => {}).finally(() => { running--; pump(); });
+  }
+}
+function thumbJob(run: () => Promise<void>) {
+  const j = { run, dead: false };
+  jobs.push(j); setTimeout(pump, 0);
+  return () => { j.dead = true; };
+}
+
 export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page: InkPage; width?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { w: bw, h: ph } = pageSize(block.format, block.landscape, block.custom);
@@ -212,9 +236,17 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
   const bgRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     if (!page.bg || !bgRef.current) return;
-    const c = bgRef.current, dpr = window.devicePixelRatio || 1;
-    c.width = W * dpr; c.height = h * (W / w) * dpr;
-    return renderPdfRegion(page.bg.file, page.bg.page, c, W, 0, 0, dpr);
+    const c = bgRef.current, dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(W * dpr); c.height = Math.round(h * (W / w) * dpr);
+    const key = `${page.bg.file}:${page.bg.page}:${c.width}`;
+    const hit = thumbCache.get(key);
+    if (hit) { c.getContext('2d')!.drawImage(hit, 0, 0); return; }
+    const { file, page: no } = page.bg;
+    // 1.9.07: one or two PDF thumbnails at a time (a fast scroll used to start dozens together: 6 frames a second).
+    return thumbJob(async () => {
+      await renderPdfRegionNow(file, no, c, W, 0, 0, dpr);
+      try { remember(key, await createImageBitmap(c)); } catch { /* old WebView: no cache */ }
+    });
   }, [page.bg?.file, page.bg?.page]);
   const W = width;
   const scale = W / w;
@@ -237,17 +269,51 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
   return <canvas ref={ref} className="thumb-canvas" style={{ ...size, ...paperStyle(page.paper ?? block.paper, scale, { w, h }, page.tpl) }} />;
 }
 
+/** 1.9.07: a thumbnail drawn only once it comes near the screen. The grid of a 500-page PDF drew 1500 canvases at once
+ *  (8.5 s on the tablet); now it opens at once and the pages appear while scrolling. */
+export function LazyThumb(p: { block: InkBlock; page: InkPage; width?: number }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    // Drawn only if it stays near the screen for a moment: a fast scroll passes over the pages without drawing them all.
+    let t = 0;
+    const io = new IntersectionObserver((e) => {
+      clearTimeout(t);
+      if (e[e.length - 1].isIntersecting) t = window.setTimeout(() => { setNear(true); io.disconnect(); }, 120);
+    }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, [near]);
+  if (near) return <PageThumb {...p} />;
+  const { w: bw, h: ph } = pageSize(p.block.format, p.block.landscape, p.block.custom);
+  const W = p.width ?? 110, w = p.page.w ?? bw, h = p.block.format === 'infinite' ? p.page.height ?? 1100 : p.page.h ?? ph;
+  return <span ref={box} className="thumb-canvas thumb-wait" style={{ display: 'block', width: W, height: (h * W) / w }} />;
+}
+
 /** All pages as a grid: tap to select (several at once), drag to reorder, then move / copy / delete. */
 export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChange: (b: InkBlock) => void; onClose: () => void }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [drag, setDrag] = useState<{ id: string; over: number } | null>(null);
-  const start = useRef<{ id: string; x: number; y: number; moved: boolean } | null>(null);
+  const start = useRef<{ id: string; x: number; y: number; moved: boolean; armed: boolean; held?: boolean; t: number } | null>(null);
   const toggle = (id: string) => setSel((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // The grid scrolls with the finger; only a page held (long press) is dragged instead.
+  const gridEl = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = gridEl.current;
+    if (!el) return;
+    const f = (e: TouchEvent) => { if (start.current?.held) e.preventDefault(); };
+    el.addEventListener('touchmove', f, { passive: false });
+    return () => el.removeEventListener('touchmove', f);
+  }, []);
   const pages = block.pages;
   const selected = pages.filter((p) => sel.has(p.id));
   const set = (ps: InkPage[]) => onChange({ ...block, pages: ps });
   const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
-  const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
+  // 1.9.07: after «Duplica» the copies stay selected (the choice used to vanish).
+  const dup = () => { const out: InkPage[] = [], copies = new Set<string>(); for (const p of pages) { out.push(p); if (sel.has(p.id)) { const id = uid(); copies.add(id); out.push({ ...p, id, strokes: p.strokes.map((s) => ({ ...s })) }); } } set(out); setSel(copies); };
   /** A blank page next to the selected page(s), same size as the one next to it. */
   const addNear = (after: boolean) => {
     const idx = pages.map((p, i) => (sel.has(p.id) ? i : -1)).filter((i) => i >= 0);
@@ -287,31 +353,52 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
       <header className="bar">
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
         <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} selezionate", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} pagine", [pages.length]))}</h1>
-        {sel.size > 0 && <>
-          {block.format !== 'infinite' && <>
-            <button className="text-btn grid-add-before" onClick={() => addNear(false)}>{$t("Nuova prima")}</button>
-            <button className="text-btn grid-add-after" onClick={() => addNear(true)}>{$t("Nuova dopo")}</button>
-          </>}
-          <button className="text-btn" onClick={() => moveTo(true)}>{$t("All'inizio")}</button>
-          <button className="text-btn" onClick={() => moveTo(false)}>{$t("Alla fine")}</button>
-          <button className="icon" onClick={dup} title={$t("Duplica")} aria-label={$t("Duplica")}><Copy size={19} /></button>
-          <button className="icon" onClick={del} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={19} /></button>
-        </>}
+        {sel.size < pages.length && <button className="text-btn" onClick={() => setSel(new Set(pages.map((p) => p.id)))}>{$t("Seleziona tutte")}</button>}
+        {sel.size > 0 && <button className="text-btn" onClick={() => setSel(new Set())}>{$t("Annulla selezione")}</button>}
       </header>
-      <p className="muted small grid-hint">{$t("Tocca per selezionare, tieni premuto e trascina per spostare. Doppio tocco per aprire la pagina.")}</p>
-      <div className="grid-pages">
+      <p className="muted small grid-hint">{$t("Tocca una pagina per aprirla. Tieni premuto per selezionarla (poi trascinala per spostarla, o tocca altre pagine).")}</p>
+      {/* 1.9.07: the actions sit at the bottom, away from the corner where the note has its ⋮ menu (a tap there deleted pages). */}
+      {sel.size > 0 && <div className="pick-bar grid-actions" role="toolbar" aria-label={$t("Pagine selezionate")}>
+        {block.format !== 'infinite' && <>
+          <button className="pick-act grid-add-before" onClick={() => addNear(false)}><FilePlus2 size={18} /><span>{$t("Nuova prima")}</span></button>
+          <button className="pick-act grid-add-after" onClick={() => addNear(true)}><FilePlus2 size={18} /><span>{$t("Nuova dopo")}</span></button>
+        </>}
+        <button className="pick-act" onClick={() => moveTo(true)}><ArrowUp size={18} /><span>{$t("All'inizio")}</span></button>
+        <button className="pick-act" onClick={() => moveTo(false)}><ArrowDown size={18} /><span>{$t("Alla fine")}</span></button>
+        <button className="pick-act" onClick={dup}><Copy size={18} /><span>{$t("Duplica")}</span></button>
+        <button className="pick-act danger" onClick={del}><Trash2 size={18} /><span>{$t("Elimina")}</span></button>
+      </div>}
+      <div className="grid-pages" ref={gridEl}>
         {pages.map((p, i) => (
           <div key={p.id} data-grid-i={i} className={`grid-page${sel.has(p.id) ? ' on' : ''}${drag?.over === i ? ' over' : ''}${drag?.id === p.id ? ' dragging' : ''}`}
-            onPointerDown={(e) => { try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } start.current = { id: p.id, x: e.clientX, y: e.clientY, moved: false }; }}
+            // 1.9.07: a tap opens the page (as everywhere else); a long press selects it and then it can be dragged.
+            // While some pages are selected, a tap adds or removes a page. Moving before the long press scrolls.
+            onPointerDown={(e) => {
+              const el = e.currentTarget as HTMLElement, pid = e.pointerId;
+              const s: { id: string; x: number; y: number; moved: boolean; armed: boolean; held?: boolean; t: number } = { id: p.id, x: e.clientX, y: e.clientY, moved: false, armed: sel.size > 0, t: 0 };
+              s.t = window.setTimeout(() => { s.armed = true; s.held = true; try { el.setPointerCapture(pid); } catch { /* gone */ } setSel((x) => new Set(x).add(p.id)); try { navigator.vibrate?.(15); } catch { /* ignore */ } }, 450);
+              start.current = s;
+            }}
             onPointerMove={(e) => {
               const s = start.current;
               if (!s) return;
-              if (!s.moved && Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) { s.moved = true; setDrag({ id: s.id, over: i }); }
+              const far = Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10;
+              if (!s.held && far) { clearTimeout(s.t); start.current = null; return; }
+              if (s.held && !s.moved && far) { s.moved = true; setDrag({ id: s.id, over: i }); }
               if (s.moved) { const t = indexAt(e.clientX, e.clientY); if (t !== null) setDrag({ id: s.id, over: t }); }
             }}
-            onPointerUp={() => { const s = start.current; start.current = null; if (s?.moved) drop(); else toggle(p.id); }}
-            onDoubleClick={() => { onClose(); setTimeout(() => goToPage(block.id, i), 80); }}>
-            <PageThumb block={block} page={p} width={130} />
+            onPointerCancel={() => { const s = start.current; if (s) clearTimeout(s.t); start.current = null; setDrag(null); }}
+            onPointerUp={() => {
+              const s = start.current; start.current = null;
+              if (!s) return;
+              clearTimeout(s.t);
+              if (s.moved) drop();
+              else if (s.held) { /* selected by the long press */ }
+              else if (sel.size > 0) toggle(p.id);
+              else { onClose(); setTimeout(() => goToPage(block.id, i), 80); }
+            }}
+            onContextMenu={(e) => e.preventDefault()}>
+            <LazyThumb block={block} page={p} width={130} />
             <span className="grid-no">{i + 1}</span>
           </div>
         ))}

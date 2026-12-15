@@ -9,7 +9,7 @@ const TIPS: Record<Pending['kind'], { title: string; text: string }[]> = {
   gemma: [
     { title: $t("Calcoli scritti a mano"), text: $t("Scrivi un esercizio sulla pagina e fermati: accanto compaiono “Passo per passo” e “Risultato”. L’IA legge anche gli esercizi difficili da riconoscere.") },
     { title: $t("Chiedi alle tue note"), text: $t("Scrivi una domanda nella ricerca della schermata iniziale e tocca “Chiedi all’IA”: risponde solo con quello che hai scritto e ti dice da dove lo prende.") },
-    { title: $t("Riassunti, quiz e flashcard"), text: $t("Dal menu ⋮ della nota → Studia: riassunto della nota, quiz su misura e “Chiedi alle tue note”. Col lazo e il cappello da laureato riassumi, spieghi o traduci solo una parte.") },
+    { title: $t("Riassunti, quiz e flashcard"), text: $t("Dal menu della nota in alto a destra > Studia: riassunto della nota, quiz su misura e “Chiedi alle tue note”. Col lazo e «Studia» (il libro aperto) riassumi, spieghi o traduci solo una parte.") },
   ],
   whisper: [
     { title: $t("Registra la lezione"), text: $t("Tocca il microfono nella barra della nota: mentre registri vedi il testo dal vivo, alla fine arriva quello preciso.") },

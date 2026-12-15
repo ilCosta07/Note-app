@@ -79,6 +79,19 @@ export function startLive(stream: MediaStream, elapsed: () => number, paused: ()
   timer = window.setInterval(() => void step(), 200);
 }
 
+/** Is there speech in these samples (16 kHz)? Frames of 30 ms clearly louder than the room's own noise, for at least
+ *  a third of a second in all. A steady noise (a fan, a quiet room with the microphone turned up) is not speech. */
+export function hasSpeech(a: Float32Array, rate = RATE): boolean {
+  const n = Math.round(rate * 0.03);
+  const rms: number[] = [];
+  for (let i = 0; i + n <= a.length; i += n) { let e = 0; for (let k = i; k < i + n; k += 2) e += a[k] * a[k]; rms.push(Math.sqrt(e / (n / 2))); }
+  if (!rms.length) return false;
+  const sorted = [...rms].sort((x, y) => x - y);
+  const floor = sorted[Math.floor(sorted.length * 0.2)];
+  const loud = rms.filter((r) => r > Math.max(0.004, floor * 3)).length;
+  return loud * 0.03 >= 0.33;
+}
+
 /** Which listening a reading belongs to: a reading that ends after stopLive gave up on it is dropped. */
 let gen = 0;
 async function step(final = false) {
@@ -90,7 +103,9 @@ async function step(final = false) {
   const dur = (all.length / RATE) * 1000, start = bufStart;
   // Silence is not sent (it would only produce invented words); a long silence just moves the window on.
   let peak = 0; for (let i = 0; i < all.length; i += 16) peak = Math.max(peak, Math.abs(all[i]));
-  if (peak < 0.01) { if (dur > 3000 || final) { drop(all.length); state = { ...state, tail: [] }; tell(); } return; }
+  // 1.9.07: with the stronger microphone (Aula, Aula grande) a quiet room is above that level, and Whisper made up a
+  // sentence from it («Il video è stato scoperto…»). Now a window is read only if it has some speech in it.
+  if (peak < 0.01 || !hasSpeech(all)) { if (dur > 3000 || final) { drop(all.length); state = { ...state, tail: [] }; tell(); } return; }
   state = { ...state, working: true }; tell();
   const p = transcribeWav(wav16k(all)).catch(() => [] as Segment[]);
   liveWork.pending = p;

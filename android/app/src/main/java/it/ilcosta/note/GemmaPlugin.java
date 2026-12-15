@@ -58,7 +58,8 @@ public class GemmaPlugin extends Plugin {
     /** The model takes from 1 to 3 GB of memory while loaded: it is let go after 10 minutes without questions, or
      *  1 minute after the app went to the background (Android would otherwise close the whole app sooner, and the
      *  notes would start from scratch). It loads again by itself at the next question. */
-    static final long IDLE_MS = 10 * 60_000L, BACKGROUND_MS = 60_000L;
+    // 1.9.07: the model (over 2 GB) is let go after 3 idle minutes (it was 10: memory stayed above 3 GB after the AI).
+    static final long IDLE_MS = 3 * 60_000L, BACKGROUND_MS = 60_000L;
     private final Handler idle = new Handler(Looper.getMainLooper());
     private volatile boolean inBackground = false;
     private final Runnable freeIdle = () -> worker.execute(() -> { if (running == null && engine != null) closeEngine(); });
@@ -244,6 +245,7 @@ public class GemmaPlugin extends Plugin {
         engine = null;
         backendUsed = "";
         engineVision = false;
+        System.gc(); // gives back the Java side of the buffers at once
     }
 
     /** Load the model into memory (GPU when possible, otherwise CPU). Takes from a few seconds to a minute.

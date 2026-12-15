@@ -8,6 +8,7 @@ import { pageSize } from '../paper';
 import { groupLines, pdfWords } from '../textrec';
 import { scrollerOf } from '../scroll';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Hit =
@@ -283,7 +284,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
 
   return (
     <div className="find-bar" role="search">
-      <input ref={input} className="find-input" value={q} placeholder={$t("Cerca nella nota")} aria-label={$t("Cerca nella nota")}
+      <TextIn ref={input} className="find-input" value={q} placeholder={$t("Cerca nella nota")} aria-label={$t("Cerca nella nota")}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowUp' || e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') onClose(); }} />
       <span className="find-count" aria-live="polite">{q.trim() ? (busy ? '…' : hits.length ? `${i + 1} / ${hits.length}` : $t("Nessuno")) : ''}</span>

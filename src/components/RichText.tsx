@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { colorName } from './colors';
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Heading, Highlighter, Italic, List, ListOrdered, Minus, Plus, RemoveFormatting, Strikethrough, Underline } from 'lucide-react';
 import type { TextBlock } from '../db';
 import { escapeHtml, FONTS, fontCss, getTextDefaults, sanitizeHtml, SIZES } from '../textfmt';
@@ -39,6 +40,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
     save();
     force((x) => x + 1);
   };
+  const inList = () => { const n = getSelection()?.anchorNode; const e = n && (n.nodeType === 1 ? n as Element : n.parentElement); return !!e?.closest('li'); };
   const inHeading = () => { const n = getSelection()?.anchorNode; const e = n && (n.nodeType === 1 ? n as Element : n.parentElement); return !!e?.closest('h1, h2, h3') && el.current?.contains(e); };
   const state = (c: string) => { try { return document.queryCommandState(c); } catch { return false; } };
   const font = block.font ?? defs.font, size = block.size ?? defs.size;
@@ -64,11 +66,11 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
           <button className={state('strikeThrough') ? 'on' : ''} onClick={() => cmd('strikeThrough')} aria-label={$t("Barrato")} title={$t("Barrato")}><Strikethrough size={17} /></button>
           <i className="fmt-sep" />
           <span className="fmt-colors" aria-label={$t("Colore del testo")}>
-            {COLORS.map((c) => <button key={c || 'auto'} className="fmt-sw" style={{ background: c || 'var(--text)' }} onClick={() => cmd('foreColor', c || getComputedStyle(document.body).color)} aria-label={c ? $t("Colore {0}", [c]) : $t("Colore normale")} />)}
+            {COLORS.map((c) => <button key={c || 'auto'} className="fmt-sw" style={{ background: c || 'var(--text)' }} onClick={() => cmd('foreColor', c || getComputedStyle(document.body).color)} aria-label={c ? $t("Colore {0}", [colorName(c).toLowerCase()]) : $t("Colore normale")} />)}
           </span>
           <span className="fmt-colors" aria-label={$t("Evidenzia")}>
             <Highlighter size={15} className="muted" />
-            {MARKS.map((c) => <button key={c || 'none'} className={c ? 'fmt-sw' : 'fmt-sw none'} style={{ background: c || 'transparent' }} onClick={() => cmd('hiliteColor', c || 'transparent')} aria-label={c ? $t("Evidenzia {0}", [c]) : $t("Togli evidenziatura")} />)}
+            {MARKS.map((c) => <button key={c || 'none'} className={c ? 'fmt-sw' : 'fmt-sw none'} style={{ background: c || 'transparent' }} onClick={() => cmd('hiliteColor', c || 'transparent')} aria-label={c ? $t("Evidenzia in {0}", [colorName(c).toLowerCase()]) : $t("Togli evidenziatura")} />)}
           </span>
           <i className="fmt-sep" />
           <button className={inHeading() ? 'on' : ''} onClick={() => cmd('formatBlock', inHeading() ? 'div' : 'h2')} aria-label={$t("Titolo")} title={$t("Titolo (compare nell'indice della nota)")}><Heading size={17} /></button>
@@ -93,7 +95,25 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
           if (!document.hasFocus()) hide(); else addEventListener('pointerup', hide, true);
           setTimeout(hide, 600);
         }}
-        onInput={save}
+        onInput={(e) => {
+          // 1.9.07: «- », «* » or «1. » at the start of a line becomes a list (as in most note apps); Annulla undoes it.
+          const ie = e.nativeEvent as InputEvent;
+          if (ie.inputType === 'insertText' && ie.data === ' ' && !inList()) {
+            const sel = getSelection(), n = sel?.anchorNode;
+            if (n && n.nodeType === 3 && sel!.anchorOffset <= 3) {
+              const before = (n.textContent ?? '').slice(0, sel!.anchorOffset);
+              const kind = /^[-*•]\s$/.test(before) ? 'insertUnorderedList' : /^1[.)]\s$/.test(before) ? 'insertOrderedList' : '';
+              const lineStart = !n.previousSibling || (n.previousSibling as Element).tagName === 'BR';
+              if (kind && lineStart) {
+                const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, sel!.anchorOffset);
+                sel!.removeAllRanges(); sel!.addRange(r);
+                document.execCommand('delete');
+                document.execCommand(kind);
+              }
+            }
+          }
+          save();
+        }}
         onKeyUp={() => force((x) => x + 1)}
         onPaste={(e) => {
           // Pasted text arrives clean (no styles from web pages).

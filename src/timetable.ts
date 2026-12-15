@@ -53,4 +53,4 @@ export async function lessonNote(l: Lesson, now = new Date()): Promise<Note> {
   await saveNote(n);
   return n;
 }
-export const lessonLabel = (l: Lesson) => `${l.subject}${l.room ? ` · ${$t("aula {0}", [l.room])}` : ''} · ${l.start}–${l.end}`;
+export const lessonLabel = (l: Lesson) => `${l.subject}${l.room ? ` · ${/^aula\b/i.test(l.room) ? l.room : $t("aula {0}", [l.room])}` : ''} · ${l.start}–${l.end}`;

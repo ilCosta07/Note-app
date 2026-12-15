@@ -6,6 +6,7 @@ import { GUIDE } from '../guide';
 import { $t } from '../i18n';
 import { confirmAsk, toast } from '../dialogs';
 import { Capacitor } from '@capacitor/core';
+import { TextArea } from './TextField';
 
 type State = 'ok' | 'ko' | 'meh';
 interface Mark { s?: State; note?: string; at?: number }
@@ -71,7 +72,7 @@ export default function Collaudo() {
                 </div>
                 {open === i.key && <div className="cl-more">
                   <p className="muted small">{i.d}</p>
-                  <textarea rows={2} value={m.note ?? ''} onChange={(e) => set(i.key, { note: e.target.value })} placeholder={$t("Cosa è successo? Cosa miglioreresti?")} aria-label={$t("Nota")} />
+                  <TextArea rows={2} value={m.note ?? ''} onChange={(e) => set(i.key, { note: e.target.value })} placeholder={$t("Cosa è successo? Cosa miglioreresti?")} aria-label={$t("Nota")} />
                 </div>}
               </div>
             </li>

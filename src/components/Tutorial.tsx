@@ -14,11 +14,11 @@ interface Step { sel?: string; title: string; text: string; finger?: boolean; ac
 const LIST_TOUR: Step[] = [
   { title: $t("Benvenuto in Note"), text: $t("Appunti a mano e digitati, PDF da annotare, tutto sincronizzato su telefono, tablet e computer. Ti mostro le cose principali in un minuto: puoi saltare quando vuoi.") },
   { sel: '.fab', title: $t("Il pulsante +"), text: $t("Da qui crei tutto: “Nota rapida” apre subito una nota a mano col tuo foglio preferito; poi Testo, Checklist, Flashcard, “Importa file” per PDF, e-book, Word e immagini, e “Altro foglio o modello” per scegliere formato, righe o agenda.") },
-  { sel: '.bar [aria-label="Altro"]', title: $t("Il menu ⋮"), text: $t("Nuova cartella (anche come quaderno con copertina), timer di studio, cartella sicura e cestino.") },
+  { sel: '.bar [aria-label="Altro"]', title: $t("Il menu"), text: $t("Nuova cartella (anche come quaderno con copertina), timer di studio, cartella sicura e cestino.") },
   { sel: '.bar .search', title: $t("Cerca"), text: $t("Trova le note per titolo, testo, etichette, testo dei PDF e scrittura a mano. Se l’IA è scaricata, puoi anche fare una domanda: “Chiedi all’IA” risponde citando le tue note.") },
   { sel: '.bar [aria-label="Impostazioni"], .bnav button:last-child', title: $t("Impostazioni"), text: $t("Sei aree: Aspetto, Scrivere a mano, Strumenti e forme, Funzioni (ognuna si accende e si spegne), I tuoi dati e Aiuto. Le scelte meno comuni stanno in “Avanzate”; in cima c’è la ricerca.") },
   // The AI runs on the device, so it has to be downloaded once: suggest it (only where it exists).
-  ...(engine === 'android' ? [{ title: $t("Intelligenza artificiale"), text: $t("Scarica una volta le intelligenze artificiali e funzionano anche senza internet: una legge gli esercizi scritti a mano, spiega i passaggi, riassume le lezioni e ti segnala le parole scritte di fretta; l’altra trascrive le registrazioni. Puoi farlo anche più tardi da Impostazioni → Funzioni."), action: { label: $t("Scaricale ora"), section: 'ia' } }]
+  ...(engine === 'android' ? [{ title: $t("Intelligenza artificiale"), text: $t("Scarica una volta le intelligenze artificiali e funzionano anche senza internet: una legge gli esercizi scritti a mano, spiega i passaggi, riassume le lezioni e ti segnala le parole scritte di fretta; l’altra trascrive le registrazioni. Puoi farlo anche più tardi da Impostazioni > Funzioni."), action: { label: $t("Scaricale ora"), section: 'ia' } }]
     : engine === 'desktop' ? [{ title: $t("Trascrizione"), text: $t("Scarica una volta il modello di trascrizione: le registrazioni diventano testo sul computer, anche senza internet. Puoi farlo anche più tardi da Impostazioni."), action: { label: $t("Scaricalo ora"), section: 'trascrizione' } }] : []),
   { title: $t("Pronto!"), text: $t("Crea una nota a mano: la prima volta ti mostro anche il portapenne e gli strumenti.") },
 ];
@@ -26,9 +26,9 @@ const LIST_TOUR: Step[] = [
 // 1.9.04: four short steps (there were nine, all at the first opening: too much at once). The rest is in the guide.
 const NOTE_TOUR: Step[] = [
   { sel: '.pencase', title: $t("Scrivi"), text: $t("Scegli una penna e scrivi. Toccala di nuovo per colore e spessore; trascina il portapenne dove ti è comodo.") },
-  { sel: '.pencase', title: $t("Penna o dito"), text: $t("Come scrivi su questo dispositivo? Lo cambi quando vuoi da Altro (⋯) → Penna/dito."), finger: true },
-  { sel: '.ink-topbar', title: $t("La barra"), text: $t("A sinistra annulla, ripeti e gli strumenti, a destra lo zoom, Altro (⋯) e la ricerca. Tieni il dito su un’icona per vederne il nome; in Impostazioni scegli cosa mettere e dove.") },
-  { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Tutto il resto"), text: $t("In Altro (⋯) ci sono gli altri strumenti, divisi per gruppi, e «Modifica la barra» per scegliere cosa tenere in vista. Il menu ⋮ in alto ha Condividi, Cerca e le azioni sulla nota; la guida spiega ogni funzione.") },
+  { sel: '.pencase', title: $t("Penna o dito"), text: $t("Come scrivi su questo dispositivo? Lo cambi quando vuoi da Altro > Penna/dito."), finger: true },
+  { sel: '.ink-topbar', title: $t("La barra"), text: $t("A sinistra annulla, ripeti e gli strumenti, a destra lo zoom, Altro e la ricerca. Tieni il dito su un’icona per vederne il nome; in Impostazioni scegli cosa mettere e dove.") },
+  { sel: '.ink-topbar [aria-label="Altro"]', title: $t("Tutto il resto"), text: $t("In Altro ci sono gli altri strumenti, divisi per gruppi, e «Modifica la barra» per scegliere cosa tenere in vista. Il menu in alto ha Condividi, Cerca e le azioni sulla nota; la guida spiega ogni funzione.") },
 ];
 
 export default function Tutorial() {
@@ -152,6 +152,8 @@ export function maybeTour(key: 'tourList' | 'tourNote') {
     if (localStorage.getItem(key)) return false;
     // A fresh install starts with the first-run screens, which start the tour at the end.
     if (key === 'tourList' && !localStorage.getItem('onboarded')) return false;
+    // 1.9.07: the note's tour never comes before the welcome and the main screen's tour (it arrived first).
+    if (key === 'tourNote' && (!localStorage.getItem('onboarded') || !localStorage.getItem('tourList'))) return false;
   } catch { return false; }
   setTimeout(() => dispatchEvent(new Event(key === 'tourList' ? 'tour-list' : 'tour-note')), 700);
   return true;

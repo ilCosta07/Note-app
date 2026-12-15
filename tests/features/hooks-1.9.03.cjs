@@ -91,10 +91,10 @@ const shot = process.env.SHOTS || '/tmp/claude-0/t4';
 
   // 5. timetable → export
   await p.evaluate(() => dispatchEvent(new CustomEvent('open-settings', { detail: 'orario' }))); await p.waitForTimeout(800);
-  await p.getByRole('button', { name: 'Esporta (.ics)' }).click(); await p.waitForTimeout(500);
+  await p.getByRole('button', { name: 'Esporta nel calendario' }).click(); await p.waitForTimeout(500);
   ok(await p.getByText(/Non c’è nulla da esportare/).count() === 1, 'niente da esportare senza lezioni');
   await p.evaluate(() => { localStorage.setItem('timetable', JSON.stringify([{ id: 'l1', day: 1, start: '09:00', end: '11:00', subject: 'Analisi', room: 'Aula 3', folder: '' }])); dispatchEvent(new Event('timetable')); });
-  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.getByRole('button', { name: 'Esporta (.ics)' }).click()]);
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.getByRole('button', { name: 'Esporta nel calendario' }).click()]);
   ok(!!dl, 'file .ics scaricato');
   if (dl) { const fs = require('fs'); const f = await dl.path(); const s = fs.readFileSync(f, 'utf8'); ok(/BEGIN:VCALENDAR/.test(s) && /SUMMARY:Analisi/.test(s) && /RRULE:FREQ=WEEKLY/.test(s) && /TRIGGER:-PT10M/.test(s), 'contenuto .ics'); }
   await p.locator('.ttw-export').screenshot({ path: shot + '/export.png' });
@@ -108,6 +108,7 @@ const shot = process.env.SHOTS || '/tmp/claude-0/t4';
 
   // 7. what's new after updating from 1.9.02
   await p.evaluate(() => { localStorage.setItem('newsSeen', '1.9.02'); localStorage.setItem('newsOn', '1'); }); await p.reload(); await p.waitForTimeout(2000);
+  if (await p.locator('.news-all').count()) { await p.locator('.news-all').click(); await p.waitForTimeout(300); }
   const news = await p.locator('body').innerText();
   ok(/Promemoria con notifica/.test(news) && /Scansiona fogli/.test(news) && /Piano verso l’esame/.test(news), 'novità 1.9.03 con le funzioni nuove');
   await p.screenshot({ path: shot + '/news.png' });

@@ -14,15 +14,15 @@
 
 /* anteprime nelle schede: un solo bordo (la scheda), l'anteprima è un foglio appoggiato */
 .card .np { border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
-.card .np-text span { font-size: 0.7rem; line-height: 1.45; color: #4a4f4c; }
+.card .np-text span { font-size: 0.75rem; line-height: 1.45; color: #4a4f4c; }
 .ink-thumb { border: 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent); }
 
 /* note colorate: il colore resta riconoscibile ma non riempie lo schermo a piena forza */
 .editor:not(.c-none), .editor:not(.c-none) .bar, .editor:not(.c-none) > .panel { background: color-mix(in srgb, var(--note) 45%, var(--bg)); }
 
 /* nota: un solo «+ Aggiungi» al posto di otto pulsanti sempre in vista */
-.add-row.closed { padding-top: 6px; }
-.add-row .add-more { color: var(--muted); background: transparent; box-shadow: none; padding: 6px 10px 6px 6px; }
+.add-row.closed { padding-top: 8px; }
+.add-row .add-more { color: var(--muted); background: transparent; box-shadow: none; padding: 8px 12px 8px 8px; }
 .add-row .add-more svg { color: var(--muted); }
 .add-row .add-more:hover { color: var(--text); background: var(--accent-soft); }
 
@@ -39,30 +39,30 @@ textarea.check-text { resize: none; overflow: hidden; font: inherit; color: inhe
 
 /* mappe: i nomi lunghi su due righe invece dei puntini; i comandi compaiono sotto la mappa solo con un'idea scelta
    (sotto, così la mappa non si sposta mentre la tocchi) */
-button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.86rem; padding: 0 8px; }
+button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.8125rem; padding: 0 8px; }
 .mind-block { display: flex; flex-direction: column; border: 0; box-shadow: 0 1px 2px var(--shadow); }
-.mind-block .mind-tools { order: 2; border-bottom: 0; border-top: 1px solid var(--border); margin: 6px 0 0; padding: 6px 0 0; }
+.mind-block .mind-tools { order: 2; border-bottom: 0; border-top: 1px solid var(--border); margin: 8px 0 0; padding: 8px 0 0; }
 
 /* telefono: anteprime delle schede un po' più basse, si vedono più note per schermata */
 @media (max-width: 600px) { .card .np { height: 128px; } }
 
 /* lazo: la selezione con angoli arrotondati e un tratteggio morbido (trattini lunghi con le punte tonde)
    nel colore del tema, invece del rettangolo blu "tecnico" */
-.sel-box { border: 0; border-radius: 12px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.sel-box { border: 0; border-radius: 14px; background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .sel-box::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--accent);
   --lasso: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3e%3crect x='1.5' y='1.5' width='calc(100%25 - 3px)' height='calc(100%25 - 3px)' rx='11' fill='none' stroke='%23000' stroke-width='2.2' stroke-dasharray='10 8' stroke-linecap='round'/%3e%3c/svg%3e");
   -webkit-mask: var(--lasso) no-repeat 0 0 / 100% 100%; mask: var(--lasso) no-repeat 0 0 / 100% 100%; }
 .sel-handle { border-color: var(--accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); }
-.sel-handle.rotate { color: var(--accent); }
+.sel-handle.rotate { color: var(--accent-ink, var(--accent)); }
 
 /* menu del + (nuova nota) più piccolo e discreto: larghezza fissa contenuta, righe più basse, spiegazioni più piccole;
    sul telefono sta sopra al +, a destra, invece di occupare tutta la larghezza e finirci sotto */
 .fab { width: 54px; height: 54px; }
-.fab-menu:not(.top-menu) { width: min(320px, calc(100vw - 24px)); min-width: 0; max-width: none; padding: 6px; border-radius: 18px; }
-.fab-menu:not(.top-menu) button { padding: 8px 12px; gap: 12px; font-size: 0.95rem; }
+.fab-menu:not(.top-menu) { width: min(320px, calc(100vw - 24px)); min-width: 0; max-width: none; padding: 8px; border-radius: 14px; }
+.fab-menu:not(.top-menu) button { padding: 8px 12px; gap: 12px; font-size: 0.9375rem; }
 .fab-menu:not(.top-menu) button svg { flex: none; width: 18px; height: 18px; }
 .fab-menu:not(.top-menu) .mi { min-width: 0; }
-.fab-menu:not(.top-menu) .mi small { font-size: 0.72rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fab-menu:not(.top-menu) .mi small { font-size: 0.75rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Debug 1.9.06: on a phone the descriptions were cut in the middle of a word; two lines are enough for all of them. */
 @media (max-width: 480px) { .fab-menu:not(.top-menu) .mi small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 .fab-menu:not(.top-menu) { bottom: calc(env(safe-area-inset-bottom) + 20px + 54px + 10px); }

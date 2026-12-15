@@ -308,7 +308,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
       c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
       c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
-      const out = c.getContext('2d', { desynchronized: true })!;
+      // 1.9.07: not low-latency (see place): a desynchronized page canvas was copied again at every frame while scrolling.
+      const out = c.getContext('2d')!;
       out.setTransform(1, 0, 0, 1, 0, 0);
       out.globalCompositeOperation = 'copy';
       out.drawImage(bmp, 0, 0);
@@ -607,11 +608,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, [scale]);
   // What was left outside the sheet for a while is removed (Settings → Penna e scrittura; "Torna com'era").
   const offTimer = useRef(0);
+  // True while the lasso frame is open: what is selected is not trimmed under the hand.
+  const selOpen = useRef(false);
   useEffect(() => {
     clearTimeout(offTimer.current);
     if (page.height !== undefined || !getOffClean()) return; // the infinite page grows instead
     const check = () => {
-      if (active.current) { offTimer.current = window.setTimeout(check, 5000); return; }
+      if (active.current || selOpen.current) { offTimer.current = window.setTimeout(check, 5000); return; }
       const { page: pg, width: W, height: H } = props.current;
       const c = clipToSheet(pg.strokes, pg.items ?? [], W, H);
       if (!c) return;
@@ -708,6 +711,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     setTsel(null);
   };
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
+  selOpen.current = !!sel;
   // Annulla/Ripeti (or anything else) changed the page under the selection: the frame would point at writing
   // that is no longer there, so it closes.
   useEffect(() => {
@@ -1985,7 +1989,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     if (a.mode === 'draw' && !a.shaped && a.stroke!.tool !== 'highlighter' && a.stroke!.tool !== 'tape') {
       if (getShapePref('scribble') && isScribble(a.stroke!)) {
         const gone = new Set(scribbled(a.stroke!, pg.strokes.filter(mineLayer)));
-        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni → Strumenti e forme.")); return; }
+        if (gone.size) { onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes); dashChain.current.strokes = []; afterErase(new Map()); tip('scribble', $t("Uno scarabocchio a zig-zag sopra la scrittura la cancella. Se non lo vuoi, si spegne in Impostazioni > Strumenti e forme.")); return; }
       }
       if (getShapePref('arrows')) {
         // An arrow in one go, a line and then its head (a V, or two short strokes), straight or curved.
@@ -2118,7 +2122,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
             if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
-            void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci → Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci → Incolla collegamento."));
+            void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci > Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci > Incolla collegamento."));
           }}
           onCard={async () => {
             // The circled part becomes the answer (handwriting kept as it is, plus its text); the question is typed.
@@ -2142,7 +2146,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
             toast($t("Leggo la selezione…"));
             let text = '';
             try { text = await selectionText(sel); } catch { /* none */ }
-            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni → Funzioni).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
+            // 1.9.07: scribbles read as «VVVI»: the AI answered like a chat («incolla il testo…»). A selection with no real
+            // word (two letters or more, with a vowel) is not sent.
+            const real = (text.match(/[\p{L}]{2,}/gu) ?? []).filter((w) => /[aeiouàèéìòóù]/i.test(w) && !/^(.)\1+$/i.test(w));
+            if (text && real.length < 2 && mode !== 'traduci') { notify($t("Non riesco a leggere la scrittura selezionata: prova a scrivere più chiaro o a selezionare meno.")); return; }
+            if (!text) { notify(sel.strokes.length && !hwAvailable() ? $t("Per leggere la scrittura a mano serve il riconoscimento della scrittura (Impostazioni > Funzioni).") : $t("Nella selezione non ho trovato testo da leggere.")); return; }
             dispatchEvent(new CustomEvent('ai-assist', { detail: { mode, text, note: linkRef.current?.note } }));
           }}
           onText={async () => {
@@ -2167,12 +2175,12 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           } : undefined}
           onWords={sel.strokes.length && hwAvailable() ? () => { void wordCheck(sel.strokes); } : undefined}
           onNeat={sel.strokes.length && hwAvailable() ? async () => {
-            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni → Funzioni → Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
+            if (!hasFont()) { notify($t("Prima crea il tuo carattere: Impostazioni > Funzioni > Il mio carattere. Scrivi una volta ogni lettera, poi l’app potrà riscrivere i tuoi appunti in bella.")); return; }
             toast($t("Riscrivo in bella…"));
             try {
               const r = await rewriteNeatly(sel.strokes);
               if (r.done) showTidy(r.strokes, $t("Riscritto in bella"));
-              if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni → Funzioni → Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
+              if (r.missing.length) notify($t("Mancano queste lettere nel tuo carattere: {0}. Aggiungile in Impostazioni > Funzioni > Il mio carattere; le righe che le usano sono rimaste com’erano.", [r.missing.join(' ')]));
             } catch (e) { notify(e instanceof Error ? e.message : String(e)); }
           } : undefined}
           onOrder={(to) => {

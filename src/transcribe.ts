@@ -83,6 +83,10 @@ const HALLUCINATIONS: [RegExp, RegExp | null][] = [
   [/iscriviti al canale|iscrivetevi al canale/i, null],
   [/thank(s| you) for watching|subtitles by|amara\.org/i, null],
 ];
+const ALONE = [
+  /^(e )?(alla prossima|ci vediamo( alla prossima)?|a presto|buona visione|buona serata|buonanotte|ciao( a tutti)?|grazie( (a tutti|mille|dell'attenzione|per l'attenzione))?)[\s.!…]*$/i,
+  /^il video è stato\b/i, /^(questo|il) video\b.*\b(canale|iscriv|like)\b/i, /^musica\b[\s.!…]*$/i, /^(applausi|risate)[\s.!…]*$/i,
+];
 /** "di di di di" → "di"; "va bene va bene va bene" → "va bene" (Whisper getting stuck). */
 export function collapseRepetitions(t: string) {
   let s = t;
@@ -109,6 +113,8 @@ export function cleanText(raw: string): string | null {
   if (/^[[(*♪].*[\])*♪]$/.test(t)) return null; // only "[Musica]", "(applausi)"
   if (!/[\p{L}\p{N}]/u.test(t)) return null;
   for (const [a, b] of HALLUCINATIONS) if (a.test(t) && (!b || b.test(t))) return null;
+  // 1.9.07: phrases Whisper writes on a silent stretch when they are the whole piece (seen on the tablet).
+  if (ALONE.some((r) => r.test(t))) return null;
   return t;
 }
 const clean = (segs: Segment[]) => segs.map((s) => ({ ...s, text: cleanText(s.text) ?? '' })).filter((s) => s.text);
@@ -344,7 +350,7 @@ async function next() {
     }
     job.phase = 'error';
     if (msg === 'cancelled' || msg.includes('no audio')) dropPending(job.recId);
-    job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni → Funzioni → Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
+    job.error = msg === 'cancelled' ? $t("Trascrizione interrotta.") : msg.includes('model missing') ? $t("Scarica prima il modello in Impostazioni > Funzioni > Trascrizione.") : msg.includes('no audio') ? $t("Il file non contiene audio.") : $t("Trascrizione non riuscita: {0}", [msg]);
     if (job.segs.length) await deliver(job, true);
   } finally {
     hs.forEach((f) => f());

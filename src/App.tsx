@@ -12,6 +12,7 @@ import FloatWin from './components/FloatWin';
 import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
 import { lazy, Suspense } from 'react';
+import { backKey } from './backkey';
 const Editor = lazy(() => import('./components/Editor'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
 const SecureView = lazy(() => import('./components/SecureView'));
@@ -153,7 +154,12 @@ export default function App() {
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
   /** The main screen (the list at the top, out of every folder), from wherever: «Home» in a note. */
   const home = () => {
-    const n = stackRef.current.length - 1;
+    // 1.9.07: from a note opened inside a folder the house goes back to that folder (the list it came from);
+    // from a note opened on the main screen, to the main screen.
+    const st = stackRef.current;
+    let at = 0;
+    for (let i = st.length - 2; i >= 0; i--) { const v = st[i] as { name: string; folder?: string; trash?: boolean }; if (v.name === 'list') { at = v.folder && !v.trash ? i : 0; break; } }
+    const n = st.length - 1 - at;
     if (n <= 0) return;
     popN.current = n;
     history.go(-n);
@@ -206,6 +212,12 @@ export default function App() {
     return () => removeEventListener('share-in', check);
   }, []);
   const [timerSheet, setTimerSheet] = useState(false);
+  // 1.9.07: the Android back key (MainActivity asks the page first; false = the app goes to the background).
+  useEffect(() => {
+    const w = window as unknown as { __androidBack?: () => boolean };
+    w.__androidBack = () => backKey(() => stackRef.current.length, () => history.back());
+    return () => { delete w.__androidBack; };
+  }, []);
   // Esc (keyboard on PC) closes the sheet on top.
   useEffect(() => {
     const f = (e: KeyboardEvent) => {

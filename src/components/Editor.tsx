@@ -16,7 +16,7 @@ import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasI
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Volume2, Network, Plus, Sparkles, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X, Tag, Bell, ScrollText } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -37,10 +37,11 @@ import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
-import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
+import { ask, confirmAsk, notify, toast, toastUndo } from '../dialogs';
 import { getNoteHomeOn } from '../access';
 import { sanitizeHtml } from '../textfmt';
 import { $t, locale } from '../i18n';
+import { TextIn, TextArea } from './TextField';
 
 /** One page as it was; entries with the same group are undone together (e.g. "Cancella tutto" on many pages). */
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[]; group?: string };
@@ -173,6 +174,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
+  // 1.9.07: the page list opens on the side away from the pen case, so the case never covers the thumbnails.
+  const [sideFlip, setSideFlip] = useState(false);
+  useEffect(() => {
+    if (!sidebar) return;
+    const t = setTimeout(() => {
+      const r = document.querySelector('.pencase')?.getBoundingClientRect();
+      const lefty = document.documentElement.classList.contains('lefty');
+      setSideFlip(!!r && r.width > 0 && (lefty ? r.right > innerWidth - 220 : r.left < 220));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [sidebar]);
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
 
   const restored = useRef(false);
@@ -221,7 +233,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     const f = (e: Event) => {
       if ((e as CustomEvent).detail !== id || pending.current) return;
-      db.notes.get(id).then(async (n) => { if (n) setNote(compactInk(await openNote(n))); });
+      // 1.9.07: checked again when the note has been read: something typed meanwhile (the title…) is not lost.
+      db.notes.get(id).then(async (n) => { if (!n) return; const o = compactInk(await openNote(n)); if (!pending.current) setNote(o); });
     };
     addEventListener('note-updated', f);
     return () => removeEventListener('note-updated', f);
@@ -554,7 +567,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
       l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number;
       /** Pages' box on screen and the page's left / width inside the pages (for keeping it centred). */
-      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number };
+      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number; many?: boolean };
     let g: G | null = null;
     /** Start (or start again, after a sharp redraw in the middle of the gesture) from the layout as it is now. */
     const seed = (pages: HTMLElement, inner: HTMLElement, mx: number, my: number, d: number, old?: G): G => {
@@ -640,8 +653,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!g.raf) g.raf = requestAnimationFrame(paint);
       clearTimeout(g.timer);
       if (Math.abs(g.k - 1) > 0.02) {
-        if (performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
-        else g.timer = window.setTimeout(midCommit, 140);
+        // 1.9.07: in a long note (a 500-page PDF) a sharp redraw lays out every page again: there it waits for the
+        // fingers to pause, and the movement itself stays a smooth stretch (it went at 4–16 frames a second).
+        const long = (g.many ??= g.inner.querySelectorAll('.page-wrap').length > 24);
+        if (!long && performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
+        else g.timer = window.setTimeout(midCommit, long ? 260 : 140);
       }
     };
     const onEnd = (e: TouchEvent) => {
@@ -842,6 +858,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const toTrash = async () => {
     await flush();
     await saveNote({ ...note, deletedAt: Date.now() });
+    // 1.9.07: the note goes to the bin with a way back (before, nothing said where it went).
+    const id0 = note.id;
+    toast($t("Nota spostata nel cestino"), { label: $t("Annulla"), run: () => { void db.notes.get(id0).then(async (n) => { if (n) await saveNote({ ...(await openNote(n)), deletedAt: null }); }); } });
     onBack();
   };
   const deleteForever = async () => {
@@ -854,9 +873,10 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const inTrash = !!note.deletedAt;
 
   return (
-    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
+    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' + (sideFlip ? ' side-flip' : '') : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
+        {/* La freccia indietro faceva la stessa cosa della casetta accanto: resta solo se la casetta non c'è. */}
+        {(side || !onHome || !getNoteHomeOn()) && <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>}
         {!side && onHome && getNoteHomeOn() && <button className="icon note-home" onClick={onHome} title={$t("Schermata principale")} aria-label={$t("Schermata principale")}><Home size={20} /></button>}
         {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title || firstLine(note)} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
@@ -885,15 +905,15 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }} className={note.pinned ? 'on' : ''} aria-pressed={!!note.pinned} title={note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /><span>{$t("Fissa")}</span></button>
             </div>
             <p className="note-menu-group">{$t("Organizza")}</p>
-            <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
+            <button onClick={() => setPanel('tags')}><Tag size={18} />{$t("Etichette")}</button>
             <button onClick={() => setPanel('color')}><Palette size={18} />{$t("Colore")}</button>
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
-            {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
+            {currentInk && <button onClick={() => setPanel('marks')}><Bell size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {gemmaAvailable() && <>
               <p className="note-menu-group">{$t("Studia")}</p>
-              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
-                else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
-              <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
+              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteTextParts(note); if (m.noteText(note).trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
+                else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><ScrollText size={18} />{$t("Riassunto della nota")}</button>
+              <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><ListChecks size={18} />{$t("Quiz dalla nota")}</button>
               <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', note: note.id } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>
@@ -968,7 +988,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       )}
 
       <main className="page" ref={mainRef}>
-        <input className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
+        <TextIn className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) =>
           b.type === 'text' ? (
@@ -1058,7 +1078,7 @@ function Checklist({ block, onChange, onRemove, autoFocus }: { block: ChecklistB
         <div key={it.id} className={it.done ? 'check done' : 'check'}>
           <input type="checkbox" checked={it.done} aria-label={$t("Fatto")}
             onChange={() => setItems(block.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} />
-          <textarea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
+          <TextArea rows={1} ref={grow} className="check-text" data-id={it.id} value={it.text} placeholder={$t("Elemento")} autoFocus={focusId === it.id}
             onChange={(e) => { grow(e.target); setItems(block.items.map((x) => (x.id === it.id ? { ...x, text: e.target.value.replace(/\n/g, ' ') } : x))); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
@@ -1100,7 +1120,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
       {tags.map((t) => (
         <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
-      <input placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+      <TextIn autoFocus placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>
   );
 }

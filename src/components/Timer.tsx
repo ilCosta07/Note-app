@@ -3,6 +3,7 @@ import { Pause, Play, Plus, SkipForward, Square, Timer as TimerIcon, Trash2, X }
 import { allSteps, getCustomSeqs, left, next, pause, PRESETS, resume, setCustomSeqs, start, stop, useTimer, type Sequence, type Step } from '../timer';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 const fmt = (ms: number) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const total = (s: Sequence) => allSteps(s).reduce((a, b) => a + b.min, 0);
@@ -41,10 +42,10 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
     const setStep = (i: number, p: Partial<Step>) => set({ steps: edit.steps.map((s, j) => (j === i ? { ...s, ...p } : s)) });
     return (
       <Sheet title={$t("Timer personalizzato")} onClose={onClose}>
-        <input className="secret-pw" value={edit.name} onChange={(e) => set({ name: e.target.value })} placeholder={$t("Nome (es. Studio di fisica)")} />
+        <TextIn className="secret-pw" value={edit.name} onChange={(e) => set({ name: e.target.value })} placeholder={$t("Nome (es. Studio di fisica)")} />
         {edit.steps.map((s, i) => (
           <div key={i} className="step-row">
-            <input value={s.label} onChange={(e) => setStep(i, { label: e.target.value })} placeholder={$t("Nome del passo")} />
+            <TextIn value={s.label} onChange={(e) => setStep(i, { label: e.target.value })} placeholder={$t("Nome del passo")} />
             <input className="num" type="number" min={1} max={240} value={s.min} onChange={(e) => setStep(i, { min: Math.max(1, Number(e.target.value)) })} aria-label={$t("Minuti")} />
             <span className="muted small">{$t("min")}</span>
             <select className="select" value={s.kind} onChange={(e) => setStep(i, { kind: e.target.value as Step['kind'] })}><option value="study">{$t("Studio")}</option><option value="break">{$t("Pausa")}</option></select>
@@ -69,7 +70,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
     <div key={s.id} className="seq">
       <button className="seq-main" onClick={() => go(s)}>
         <b>{s.name}</b>
-        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.min}′ ${x.label}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ×${s.repeat}` : ''} · {total(s)} {$t("min")}</span>
+        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.label} ${x.min} ${$t("min")}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ${$t("{0} cicli", [String(s.repeat)])}` : ''} · {total(s)} {$t("min")}</span>
       </button>
       {!s.preset && <>
         <button className="text-btn" onClick={() => setEdit(s)}>{$t("Modifica")}</button>

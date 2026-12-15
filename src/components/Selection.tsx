@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Maximize2, WrapText, Sparkles, BringToFront, SendToBack, Minus, Plus, GraduationCap, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X } from 'lucide-react';
+import { colorName } from './colors';
+import { onBackKey } from '../backkey';
+import { Maximize2, WrapText, BringToFront, SendToBack, Minus, Plus, BookOpen, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X, Layers, ScrollText, Lightbulb, Languages } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, type Box, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
 import { useShapePref } from '../shapeprefs';
@@ -8,8 +10,9 @@ import { ask, toast } from '../dialogs';
 import type { Stroke } from '../ink';
 import { $t, decSep } from '../i18n';
 import { HeadSlider } from './HeadSlider';
+import { Slider } from './Slider';
 import { KindIcon } from './icons';
-import { KINDS, freshGroups, type DrawKind, type Kind } from '../ink';
+import { KINDS, freshGroups, currentCase, toolUnits, useTools, type DrawKind, type Kind, type PenTool } from '../ink';
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
@@ -68,8 +71,22 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   // 1.9.02: the less used actions are grouped; one group open at a time.
   const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
+  // 1.9.07: Android back closes the open group first, then the selection (not the app).
+  const grpRef = useRef(grp); grpRef.current = grp;
+  const colRef = useRef(false);
+  useEffect(() => onBackKey(() => { if (grpRef.current || colRef.current) { setGrp(''); setColors(false); } else onClose(); return true; }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const box = boxOf(strokes, [...items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })), ...(area ? [area] : [])]);
   const [colors, setColors] = useState(false);
+  colRef.current = colors;
+  const [sizePct, setSizePct] = useState(100);
+  const [widthPct, setWidthPct] = useState(100);
+  const sizeBase = useRef<{ strokes: Stroke[]; items: PageItem[] } | null>(null);
+  const widthBase = useRef<number[] | null>(null);
+  const toolsNow = useTools();
+  const casePens = currentCase(toolsNow).tools.filter((p) => (SEL_KINDS as Kind[]).includes(p.kind));
+  // A menu opened again starts from what the selection is now (100%).
+  useEffect(() => { sizeBase.current = null; setSizePct(100); }, [grp]);
+  useEffect(() => { widthBase.current = null; setWidthPct(100); }, [colors]);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect } | null>(null);
   // While dragging: the transformation, and the box it gives (worked out once per frame, not at every render).
   const [live, setLive] = useState<{ t: Xf; box: Box } | null>(null);
@@ -170,12 +187,44 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     applyMove();
     drag.current = null; lastPt.current = null;
     setLive(null); setTurn(null);
+    // Moved, resized or turned by hand: the sliders start again from here.
+    sizeBase.current = null; setSizePct(100);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
   };
 
-  const resizeBy = (k: number) => {
-    const tr = identity(cx, cy); tr.k = k;
-    onCommit(strokes.map((s) => transformStroke(s, tr, !scaleWidth)), items.map((i) => transformItem(i, tr)), true);
+  // 1.9.07: size and thickness with a slider, in percent of what the selection was when the menu opened: the page
+  // follows the finger (preview) and the change is kept, with one undo, when the finger lifts.
+  const sizeOf = (pct: number, base: { strokes: Stroke[]; items: PageItem[] }) => {
+    const b = boxOf(base.strokes, base.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+    const tr = identity(b ? (b.x0 + b.x1) / 2 : cx, b ? (b.y0 + b.y1) / 2 : cy); tr.k = pct / 100;
+    return { s: base.strokes.map((st) => transformStroke(st, tr, !scaleWidth)), i: base.items.map((it) => transformItem(it, tr)) };
+  };
+  // Only the thickness is taken from when the menu opened (a colour or pen chosen meanwhile stays).
+  const widthOf = (pct: number, base: number[]) => strokes.map((st, n) => (st.tool === 'tape' ? st : { ...st, size: Math.max(0.05, Math.round((base[n] ?? st.size) * pct) / 100) }));
+  const setSize = (pct: number, done: boolean) => {
+    const base = sizeBase.current ?? (sizeBase.current = { strokes, items });
+    setSizePct(pct);
+    const r = sizeOf(pct, base);
+    if (done) onCommit(r.s, r.i, true); else onPreview(r.s, r.i);
+  };
+  const setWidth = (pct: number, done: boolean) => {
+    if (widthBase.current && widthBase.current.length !== strokes.length) widthBase.current = null;
+    const base = widthBase.current ?? (widthBase.current = strokes.map((st) => st.size));
+    setWidthPct(pct);
+    const r = widthOf(pct, base);
+    if (done) onCommit(r, items, true); else onPreview(r, items);
+  };
+  /** Retrace the selected writing with one of the pens of the pen case in use: its kind, colour, thickness and look. */
+  const retrace = (p: PenTool) => {
+    widthBase.current = null; setWidthPct(100);
+    onCommit(strokes.map((st) => {
+      if (st.tool === 'tape') return st;
+      const { opacity: _o, cap: _c, dash: _d, ...rest } = st;
+      return {
+        ...rest, tool: p.kind as DrawKind, color: p.color, size: Math.round(toolUnits(p, scale) * 1000) / 1000, pressure: p.kind === 'highlighter' ? false : p.pressure,
+        ...(p.opacity && p.opacity !== 1 ? { opacity: p.opacity } : {}), ...(p.kind === 'highlighter' && p.cap === 'round' ? { cap: 'round' as const } : {}), ...(p.dash ? { dash: p.dash } : {}),
+      };
+    }), items, true);
   };
   const copy = () => { clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i })); };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
@@ -190,23 +239,28 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       </div>
       {!t && (
         <div ref={barRef} className="sel-bar" style={{ left: pos?.left ?? L, top: pos?.top ?? T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /></button>
-          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /></button>
-          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /></button>
-          {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /></button>}
-          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /></button>}
-          {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /></button>}
-          <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /></button>
-          {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /></button>}
-          {(onCard || onAssist || onSolve) && <button className={grp === 'study' ? 'on' : ''} onClick={() => toggleGrp('study')} title={$t("Studia: flashcard, risolvi, riassumi, spiega, traduci")} aria-label={$t("Studia")} aria-expanded={grp === 'study'}><GraduationCap size={17} /></button>}
-          {onLink && <button className={grp === 'link' ? 'on' : ''} onClick={() => toggleGrp('link')} title={$t("Collega")} aria-label={$t("Collega")} aria-expanded={grp === 'link'}><Link2 size={17} /></button>}
-          <button onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /></button>
-          <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /></button>
+          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /><span className="sel-l">{$t("Copia")}</span></button>
+          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /><span className="sel-l">{$t("Taglia")}</span></button>
+          <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /><span className="sel-l">{$t("Duplica")}</span></button>
+          {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /><span className="sel-l">{$t("Colore")}</span></button>}
+          {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /><span className="sel-l">{$t("Grafico")}</span></button>}
+          {items.length === 1 && (items[0].type === 'sticky' || items[0].type === 'table') && <button onClick={() => onEditText(items[0])} title={items[0].type === 'table' ? $t("Modifica tabella") : $t("Modifica testo")} aria-label={$t("Modifica testo")}><Type size={17} /><span className="sel-l">{$t("Testo")}</span></button>}
+          <button className={grp === 'move' ? 'on' : ''} onClick={() => toggleGrp('move')} title={$t("Dimensione e ordine")} aria-label={$t("Dimensione e ordine")} aria-expanded={grp === 'move'}><Maximize2 size={17} /><span className="sel-l">{$t("Misura")}</span></button>
+          {(onText || onAlign || onReflow || onWords || onNeat) && <button className={grp === 'write' ? 'on' : ''} onClick={() => toggleGrp('write')} title={$t("Scrittura: riconosci, allinea, riscrivi in bella")} aria-label={$t("Scrittura")} aria-expanded={grp === 'write'}><ScanText size={17} /><span className="sel-l">{$t("Scrittura")}</span></button>}
+          {(onCard || onAssist || onSolve) && <button className={grp === 'study' ? 'on' : ''} onClick={() => toggleGrp('study')} title={$t("Studia: flashcard, risolvi, riassumi, spiega, traduci")} aria-label={$t("Studia")} aria-expanded={grp === 'study'}><BookOpen size={17} /><span className="sel-l">{$t("Studia")}</span></button>}
+          {onLink && <button className={grp === 'link' ? 'on' : ''} onClick={() => toggleGrp('link')} title={$t("Collega")} aria-label={$t("Collega")} aria-expanded={grp === 'link'}><Link2 size={17} /><span className="sel-l">{$t("Collega")}</span></button>}
+          <button className="sel-del" onClick={() => { onCommit([], []); onClose(); }} title={$t("Elimina")} aria-label={$t("Elimina")}><Trash2 size={17} /><span className="sel-l">{$t("Elimina")}</span></button>
+          <button onClick={onClose} title={$t("Fine")} aria-label={$t("Fine selezione")}><X size={17} /><span className="sel-l">{$t("Fine")}</span></button>
           {grp === 'move' && (
             <div className="sel-colors link-menu sel-group">
               {/* Smaller / bigger in steps, also when the corner handle is off the screen after enlarging. */}
-              <button onClick={() => resizeBy(1 / 1.2)}><Minus size={16} /> {$t("Rimpicciolisci")}</button>
-              <button onClick={() => resizeBy(1.2)}><Plus size={16} /> {$t("Ingrandisci")}</button>
+              <div className="sel-slider">
+                <span>{$t("Dimensione")}</span>
+                <Slider label={$t("Dimensione della selezione")} unit="%" value={sizePct} min={10} max={500} step={1}
+                  onChange={(v) => setSize(v, false)} onDone={(v) => setSize(v, true)} />
+              </div>
+              <button onClick={() => setSize(Math.max(10, Math.round(sizePct / 1.2)), true)}><Minus size={16} /> {$t("Rimpicciolisci")}</button>
+              <button onClick={() => setSize(Math.min(500, Math.round(sizePct * 1.2)), true)}><Plus size={16} /> {$t("Ingrandisci")}</button>
               {strokes.length > 0 && <button className={scaleWidth ? 'on' : ''} aria-pressed={scaleWidth}
                 onClick={() => { const v = !scaleWidth; setScaleWidth(v); try { localStorage.setItem('selScaleWidth', v ? '1' : '0'); } catch { /* ignore */ } toast(v ? $t("Ingrandendo cresce anche lo spessore del tratto") : $t("Ingrandendo lo spessore del tratto resta uguale")); }}
                 title={scaleWidth ? $t("Lo spessore cresce con la dimensione") : $t("Lo spessore resta uguale")}><Baseline size={16} /> {$t("Ingrandisci anche lo spessore")}</button>}
@@ -225,17 +279,17 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           )}
           {grp === 'study' && (
             <div className="sel-colors link-menu sel-group">
-              {onCard && <button onClick={() => { setGrp(''); onCard(); }}><GraduationCap size={16} /> {$t("Fai una flashcard")}</button>}
+              {onCard && <button onClick={() => { setGrp(''); onCard(); }}><Layers size={16} /> {$t("Fai una flashcard")}</button>}
               {onSolve && <button onClick={() => { setGrp(''); onSolve(); }}><Calculator size={16} /> {$t("Risolvi l’esercizio")}</button>}
               {onAssist && <>
-                <button onClick={() => { setGrp(''); onAssist('riassunto'); }}><Sparkles size={16} /> {$t("Riassumi")}</button>
-                <button onClick={() => { setGrp(''); onAssist('spiega'); }}><Sparkles size={16} /> {$t("Spiegami")}</button>
-                <button onClick={() => { setGrp(''); onAssist('traduci'); }}><Sparkles size={16} /> {$t("Traduci")}</button>
+                <button onClick={() => { setGrp(''); onAssist('riassunto'); }}><ScrollText size={16} /> {$t("Riassumi")}</button>
+                <button onClick={() => { setGrp(''); onAssist('spiega'); }}><Lightbulb size={16} /> {$t("Spiegami")}</button>
+                <button onClick={() => { setGrp(''); onAssist('traduci'); }}><Languages size={16} /> {$t("Traduci")}</button>
               </>}
             </div>
           )}
           {grp === 'link' && onLink && (
-            <div className="sel-colors link-menu">
+            <div className="sel-colors link-menu sel-group">
               <button onClick={() => { onLink(false); setGrp(''); }}>{$t("Copia collegamento a questa parte")}</button>
               <button onClick={() => { onLink(true); setGrp(''); }}>{$t("Copia come estratto collegato")}</button>
             </div>
@@ -243,8 +297,25 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
           {colors && (
             <div className="sel-colors sel-pen">
               {/* Like Samsung Notes: the selected writing can change colour, kind of pen and thickness. */}
+              {casePens.length > 0 && (
+                <div className="sel-case">
+                  <span>{$t("Ripassa con una penna del portapenne")}</span>
+                  <div className="sel-case-pens">
+                    {casePens.map((p) => {
+                      const same = strokes.every((st) => st.tool === 'tape' || (st.tool === p.kind && st.color === p.color));
+                      const name = `${kindLabel(p.kind)}, ${p.color === 'ink' ? $t("inchiostro") : p.color}`;
+                      return (
+                        <button key={p.id} className={same ? 'on' : ''} title={name} aria-label={$t("Ripassa con: {0}", [name])} onClick={() => retrace(p)}>
+                          <KindIcon kind={p.kind} size={17} />
+                          <i style={{ background: p.color === 'ink' ? 'var(--ink-auto, var(--text))' : p.color }} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="sw-row">
-                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={c}
+                {QUICK.map((c) => <button key={c} className="sw" style={{ background: c === 'ink' ? 'var(--ink-auto, var(--text))' : c }} aria-label={colorName(c)} title={colorName(c)}
                   onClick={() => onCommit(strokes.map((s) => ({ ...s, color: c })), items, true)} />)}
               </div>
               <div className="sel-kinds">
@@ -255,10 +326,10 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
                   </button>
                 ))}
               </div>
-              <div className="sel-size">
+              <div className="sel-slider">
                 <span>{$t("Spessore")}</span>
-                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.max(0.2, Math.round(s.size * 0.8 * 100) / 100) })), items, true)} aria-label={$t("Più sottile")} title={$t("Più sottile")}><Minus size={15} /></button>
-                <button onClick={() => onCommit(strokes.map((s) => ({ ...s, size: Math.round(s.size * 1.25 * 100) / 100 })), items, true)} aria-label={$t("Più spesso")} title={$t("Più spesso")}><Plus size={15} /></button>
+                <Slider label={$t("Spessore della selezione")} unit="%" value={widthPct} min={10} max={500} step={1}
+                  onChange={(v) => setWidth(v, false)} onDone={(v) => setWidth(v, true)} />
               </div>
             </div>
           )}

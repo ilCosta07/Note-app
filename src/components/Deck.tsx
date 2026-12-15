@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toCard, toQuiz, type GenItem } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { ImagePlus, Image as ImageIcon, Mic, Send, Square, MessagesSquare, BookOpenCheck, CalendarClock, Check, ChevronRight, Download, EyeOff, Eraser, GraduationCap, Link2, ListChecks, PenLine, Pencil, Plus, Sparkles, Trash2, Undo2, Upload, Volume2, VolumeX, X, ArrowUpRight } from 'lucide-react';
 import { db, noteText, openNote, saveNote, uid, type Note } from '../db';
 import { drawAll, type Stroke } from '../ink';
 import { logCard } from '../studylog';
@@ -13,6 +13,7 @@ import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
 import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, examPlan, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
+import { TextIn, TextArea } from './TextField';
 
 const tr = (s: string, a?: (string | number)[]) => $t(s, a);
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -176,14 +177,14 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
                 <MaskEditor image={d.image} masks={d.masks ?? []} onChange={(m) => set({ masks: m })} />
                 <div className="row"><button className="btn" onClick={() => imgIn.current?.click()}><ImageIcon size={16} /> {$t("Cambia immagine")}</button><span className="muted small">{$t("{0} parti coperte", [d.masks?.length ?? 0])}</span></div>
               </> : <button className="btn" onClick={() => imgIn.current?.click()}><ImagePlus size={16} /> {$t("Scegli un’immagine")}</button>}
-              <input value={d.front} onChange={(e) => set({ front: e.target.value })} className="ce-caption" placeholder={$t("Domanda (facoltativa), es. “Nomina le parti del cuore”")} aria-label={$t("Domanda")} />
+              <TextIn value={d.front} onChange={(e) => set({ front: e.target.value })} className="ce-caption" placeholder={$t("Domanda (facoltativa), es. “Nomina le parti del cuore”")} aria-label={$t("Domanda")} />
               <input ref={imgIn} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await storePic(f); }} />
             </div>
           )}
           {d.kind !== 'image' && <div className="ce-side">
             <div className="ce-label"><span>{d.kind === 'cloze' ? $t("Frase") : $t("Domanda")}</span>
               {d.kind === 'basic' && <button className={pen.front ? 'chip on' : 'chip'} onClick={() => setPen({ ...pen, front: !pen.front })}><PenLine size={14} /> {$t("A mano")}</button>}</div>
-            <textarea ref={ta} autoFocus={!d.front} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
+            <TextArea ref={ta} autoFocus={!d.front} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
               placeholder={d.kind === 'cloze' ? $t("Scrivi la frase, seleziona una parola e tocca “Nascondi”") : $t("Cosa vuoi chiederti?")} aria-label={d.kind === 'cloze' ? $t("Frase") : $t("Domanda")} />
             {d.kind === 'cloze' && <div className="row"><button className="btn" onClick={hide}><EyeOff size={16} /> {$t("Nascondi la parola selezionata")}</button><span className="muted small">{$t("Una carta per ogni parola nascosta")}</span></div>}
             {d.kind === 'basic' && pen.front && <InkPad strokes={d.frontInk} onChange={(s) => set({ frontInk: s })} />}
@@ -192,7 +193,7 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
             <div className="ce-side">
               <div className="ce-label"><span>{$t("Risposta")}</span>
                 <button className={pen.back ? 'chip on' : 'chip'} onClick={() => setPen({ ...pen, back: !pen.back })}><PenLine size={14} /> {$t("A mano")}</button></div>
-              <textarea rows={3} value={d.back} onChange={(e) => set({ back: e.target.value })} placeholder={$t("La risposta")} aria-label={$t("Risposta")} />
+              <TextArea rows={3} value={d.back} onChange={(e) => set({ back: e.target.value })} placeholder={$t("La risposta")} aria-label={$t("Risposta")} />
               {pen.back && <InkPad strokes={d.backInk} onChange={(s) => set({ backInk: s })} />}
             </div>
           )}
@@ -245,9 +246,11 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
     put(block.cards.filter((x) => !sameGroup(x, c)));
   };
   const genFromNote = async () => {
-    const all = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && !n.enc && n.id !== note.id && !isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 12);
+    const all = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && !n.enc && n.id !== note.id && !isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt);
     if (!all.length) { void notify($t("Non ci sono note da cui creare le carte.")); return; }
-    const i = await choose($t("Da quale nota creo le carte?"), all.map((n) => ({ label: n.title || $t("Senza titolo"), hint: new Date(n.updatedAt).toLocaleDateString() })));
+    const folderName = new Map((await import('../orgs')).getOrgs().folders.map((f) => [f.id, f.name] as const));
+    // 1.9.07: every note (not only the 12 newest), with its folder, a search field and a list that scrolls.
+    const i = await choose($t("Da quale nota creo le carte?"), all.map((n) => ({ label: n.title || $t("Senza titolo"), hint: [n.folder ? (folderName.get(n.folder) ?? '') : '', new Date(n.updatedAt).toLocaleDateString()].filter(Boolean).join(' · ') })));
     if (i == null || i < 0) return;
     const src = await openNote(all[i]);
     const text = noteText(src).trim();
@@ -321,7 +324,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
         {!!block.quizzes?.length && <p className="muted small">{$t("Ultimo quiz: {0}%", [Math.round(block.quizzes.at(-1)!.score * 100)])}</p>}
       </div>
 
-      {block.cards.length > 6 && <input className="search deck-search" placeholder={$t("Cerca tra le carte")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca tra le carte")} />}
+      {block.cards.length > 6 && <TextIn className="search deck-search" placeholder={$t("Cerca tra le carte")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca tra le carte")} />}
       <ul className="deck-list">
         {list.map((c) => {
           const n = c.kind !== 'basic' ? block.cards.filter((x) => sameGroup(x, c)).length : 0;
@@ -339,7 +342,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
                   {c.off && <span className="muted">{$t("sospesa")}</span>}
                 </div>
               </div>
-              {c.src && <button className="icon" onClick={() => goSrc(c.src!)} title={$t("Vai alla fonte")} aria-label={$t("Vai alla fonte")}><Link2 size={16} /></button>}
+              {c.src && <button className="icon" onClick={() => goSrc(c.src!)} title={$t("Vai alla fonte")} aria-label={$t("Vai alla fonte")}><ArrowUpRight size={16} /></button>}
               <button className="icon" onClick={() => setEdit(c)} aria-label={$t("Modifica")}><Pencil size={16} /></button>
               <button className="icon" onClick={() => void remove(c)} aria-label={$t("Elimina")}><Trash2 size={16} /></button>
             </li>
@@ -363,7 +366,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <div className="opts">
               <button className="dlg-choice" onClick={() => void startQuiz(false)}><b><ListChecks size={16} /> {$t("Dalle carte")}</b><span>{$t("Domande a scelta multipla con le risposte delle tue carte. Subito, senza IA.")}</span></button>
               {ai && <button className="dlg-choice" onClick={() => void startQuiz(true)}><b><Sparkles size={16} /> {$t("Con l’IA")}</b><span>{$t("Domande nuove a scelta multipla e a risposta aperta, corrette con una spiegazione.")}</span></button>}
-              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni → Funzioni → Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
+              {!ai && <p className="set-hint">{$t("Con l’intelligenza artificiale scaricata (Impostazioni > Funzioni > Intelligenza artificiale, sull’app Android) il quiz ha anche domande nuove e a risposta aperta, corrette con una spiegazione.")}</p>}
             </div>
           </div>
         </div>
@@ -373,9 +376,9 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-head"><b>{$t("Importa / esporta")}</b><button className="icon" onClick={() => setMode('none')} aria-label={$t("Chiudi")}><X size={20} /></button></div>
             <div className="opts">
-              <p className="set-hint">{$t("Da Anki: File → Esporta → “Note in testo semplice”. Da Quizlet: Esporta, poi copia il testo. Una carta per riga: domanda e risposta separate da tabulazione, virgola o punto e virgola.")}</p>
+              <p className="set-hint">{$t("Da Anki: File > Esporta > “Note in testo semplice”. Da Quizlet: Esporta, poi copia il testo. Una carta per riga: domanda e risposta separate da tabulazione, virgola o punto e virgola.")}</p>
               <button className="btn" onClick={() => fileIn.current?.click()}><Upload size={16} /> {$t("Importa un file (.txt, .csv, .tsv)")}</button>
-              <textarea className="deck-paste" rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={$t("Oppure incolla qui le carte, una per riga")} aria-label={$t("Carte da incollare")} />
+              <TextArea className="deck-paste" rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={$t("Oppure incolla qui le carte, una per riga")} aria-label={$t("Carte da incollare")} />
               <button className="btn" disabled={!paste.trim()} onClick={() => { importText(paste); setPaste(''); setMode('none'); }}><ListChecks size={16} /> {$t("Importa il testo incollato")}</button>
               <button className="btn" disabled={!block.cards.length} onClick={async () => { const { shareFile } = await import('../exporter'); await shareFile(new Blob([exportCards(block)], { type: 'text/plain' }), note.title || $t("Mazzo"), 'txt'); }}><Download size={16} /> {$t("Esporta per Anki")}</button>
               <input ref={fileIn} type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { importText(await f.text()); setMode('none'); } }} />
@@ -422,7 +425,7 @@ function ExamPlan({ block, now }: { block: CardsBlock; now: number }) {
           {plan.map((d, i) => (
             <li key={d.day} className={i === 0 ? 'today' : ''}>
               <b>{day(d.day, i)}</b>
-              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? $t("{0} ripassi", [d.reviews]) : '', d.fresh ? $t("{0} carte nuove", [d.fresh]) : ''].filter(Boolean).join(' · ') || $t("Riposo")}</span>
+              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? (d.reviews === 1 ? $t("1 ripasso") : $t("{0} ripassi", [d.reviews])) : '', d.fresh ? (d.fresh === 1 ? $t("1 carta nuova") : $t("{0} carte nuove", [d.fresh])) : ''].filter(Boolean).join(' · ') || ((block.exam ?? 0) - d.day <= 5 * 864e5 ? $t("Ripasso delle carte più difficili") : $t("Riposo"))}</span>
               {!!d.notes.length && <span className="exam-notes">{$t("Rileggi:")} {d.notes.map((n, k) => <button key={n.id} className="link" onClick={() => goSrc({ note: n.id })}>{n.label || $t("Nota")}{k < d.notes.length - 1 ? ',' : ''}</button>)}</span>}
             </li>
           ))}
@@ -492,7 +495,7 @@ function Review({ block, folder, onChange, onClose }: { block: CardsBlock; folde
               <hr />
               {card.kind !== 'image' && (card.kind === 'cloze' || card.back) && <div className="sc-a" dangerouslySetInnerHTML={{ __html: rich(answerText(card)) }} />}
               {card.backInk && <InkView strokes={card.backInk} />}
-              {card.src && <button className="text-btn" onClick={() => { onClose(); goSrc(card.src!); }}><Link2 size={14} /> {$t("Vai alla fonte")}{card.src.label ? `: ${card.src.label}` : ''}</button>}
+              {card.src && <button className="text-btn" onClick={() => { onClose(); goSrc(card.src!); }}><ArrowUpRight size={14} /> {$t("Vai alla fonte")}{card.src.label ? `: ${card.src.label}` : ''}</button>}
             </div>}
           </div>
           {!shown ? (
@@ -573,7 +576,7 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
               </div>
             ) : (
               <>
-                <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={judged != null} placeholder={$t("Rispondi con parole tue")} aria-label={$t("La tua risposta")} />
+                <TextArea rows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={judged != null} placeholder={$t("Rispondi con parole tue")} aria-label={$t("La tua risposta")} />
                 {!judged && <button className="btn" disabled={!text.trim() || checking} onClick={() => void check()}>{checking ? $t("Correggo…") : $t("Verifica")}</button>}
                 {judged && <div className="quiz-judge">
                   {judged.score >= 0 && <p className={judged.score >= 0.6 ? 'ok' : 'ko'}><b>{judged.score >= 0.8 ? $t("Giusta") : judged.score >= 0.6 ? $t("Quasi giusta") : $t("Da rivedere")}</b> {judged.comment}</p>}
@@ -582,7 +585,7 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
                 </div>}
               </>
             )}
-            {answered && srcCard?.src && <button className="text-btn" onClick={() => { onClose(); goSrc(srcCard.src!); }}><Link2 size={14} /> {$t("Rivedi negli appunti")}</button>}
+            {answered && srcCard?.src && <button className="text-btn" onClick={() => { onClose(); goSrc(srcCard.src!); }}><ArrowUpRight size={14} /> {$t("Rivedi negli appunti")}</button>}
           </div>
           {answered && (judged == null || judged.score >= 0) && <button className="btn primary big" onClick={nextQ}>{i + 1 < questions.length ? <>{$t("Avanti")} <ChevronRight size={16} /></> : $t("Vedi il risultato")}</button>}
         </main>
@@ -674,14 +677,14 @@ function Tutor({ block, folder, onChange, onClose }: { block: CardsBlock; folder
             <div key={i} className={`bubble ${t.who}`}>
               {t.score != null && <span className={t.score >= 0.85 ? 'tb-score ok' : t.score >= 0.5 ? 'tb-score mid' : 'tb-score ko'}>{t.score >= 0.85 ? $t("Giusta") : t.score >= 0.5 ? $t("Quasi") : $t("Da rivedere")}</span>}
               <div dangerouslySetInnerHTML={{ __html: rich(t.text) }} />
-              {src && <button className="text-btn" onClick={() => { onClose(); goSrc(src); }}><Link2 size={13} /> {$t("Rivedi negli appunti")}</button>}
+              {src && <button className="text-btn" onClick={() => { onClose(); goSrc(src); }}><ArrowUpRight size={13} /> {$t("Rivedi negli appunti")}</button>}
             </div>
           );
         })}
         {thinking && <div className="bubble tutor typing"><i /><i /><i /></div>}
       </div>
       <div className="tutor-input">
-        <textarea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={voice === 'rec' ? $t("Ti ascolto… tocca di nuovo per finire") : voice === 'reading' ? $t("Trascrivo…") : $t("Rispondi o fai una domanda")}
+        <TextArea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={voice === 'rec' ? $t("Ti ascolto… tocca di nuovo per finire") : voice === 'reading' ? $t("Trascrivo…") : $t("Rispondi o fai una domanda")}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} aria-label={$t("La tua risposta")} />
         {voice !== 'off' && <button className={voice === 'rec' ? 'icon mic on' : 'icon mic'} disabled={voice === 'reading' || thinking} onClick={() => void mic()} aria-label={voice === 'rec' ? $t("Finisci di parlare") : $t("Rispondi a voce")}>{voice === 'rec' ? <Square size={18} /> : <Mic size={20} />}</button>}
         <button className="icon send" disabled={!text.trim() || thinking} onClick={() => send()} aria-label={$t("Invia")}><Send size={18} /></button>

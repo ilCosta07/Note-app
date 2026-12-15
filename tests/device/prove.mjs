@@ -158,7 +158,7 @@ async function reload(ls, pen = true) {
 let lastTool = null;
 // newsOn '0': the «Novità» sheet never covers the page, whatever version the test app is.
 const SKIP = { newsOn: '0', newsSeen: '1.9.03', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' };
-async function home() { for (let i = 0; i < 4; i++) { if (await where('Nuova nota')) return; if (!(await press('Indietro', undefined, false))) await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } }
+async function home() { for (let i = 0; i < 4; i++) { if (await where('Nuova nota')) return; if (!(await press('Schermata principale', undefined, false)) && !(await press('Indietro', undefined, false))) await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } }
 const seedJS = (cfg) => `
   const cfg = ${JSON.stringify(cfg)};
   const rnd = (a, b) => a + Math.random() * (b - a);

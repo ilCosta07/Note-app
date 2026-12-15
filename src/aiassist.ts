@@ -66,7 +66,7 @@ export function assistText(kind: Assist, text: string, onText?: (t: string) => v
   // A long text arrives as the key sentences of every part, joined by "…": the AI is told so.
   const note = long ? 'Il testo è molto lungo: qui sotto ci sono le frasi principali di tutte le sue parti, in ordine, separate da «…». ' : '';
   const prompt = kind === 'riassunto'
-    ? `${note}Riassumi in italiano, con un elenco puntato breve dei punti principali e una frase finale di sintesi:\n\n${t}`
+    ? `${note}Riassumi in italiano, con un elenco puntato breve dei punti principali e una frase finale di sintesi.${/^\[(Testo|Scritto|Registrazione|Elenco|Mappa)/m.test(t) ? ' Il testo ha più parti, indicate tra parentesi quadre (testo scritto, scrittura a mano, registrazioni): riassumile tutte, non solo la più lunga.' : ''} Non scrivere frasi introduttive come «Ecco il riassunto».\n\n${t}`
     : kind === 'spiega'
       ? `${note}Spiega in italiano, in modo semplice come a uno studente, cosa significa questo testo; se ci sono termini difficili o formule, spiegali uno per uno:\n\n${t}`
       : `Traduci in ${to} questo testo. Scrivi solo la traduzione, mantenendo gli a capo e le formule:\n\n${t}`;
@@ -232,6 +232,29 @@ export async function askNotes(q: string, onText?: (t: string) => void, o: AskOp
 // ---- quiz from a note ----
 /** All the text of a note (typed, handwriting read, PDF, recordings), for a quiz or a summary. */
 export const noteText = (n: Note) => pieces(n, 0).map((p) => p.text).join('\n\n');
+/** 1.9.07: the same, with each kind of content named («Testo», «Scritto a mano, pagina 2», «Registrazione»), so a
+ *  summary covers all of them: on the tablet it summarised only the recording and left out the typed text and the
+ *  handwriting. */
+export function noteTextParts(n: Note): string {
+  const out: string[] = [];
+  for (const b of n.blocks) {
+    if (b.type === 'text' && b.text.trim()) out.push(`[Testo scritto]\n${b.text.trim()}`);
+    else if (b.type === 'checklist' && b.items.length) out.push(`[Elenco]\n${b.items.map((i) => '- ' + i.text).join('\n')}`);
+    else if (b.type === 'mind') out.push(`[Mappa]\n${mindLines(b).map((l) => '  '.repeat(l.depth) + l.text).join('\n')}`);
+    else if (b.type === 'ink') {
+      const ink = b as InkBlock;
+      (ink.pages ?? []).forEach((p, i) => {
+        if (p.hw?.trim()) out.push(`[Scritto a mano, pagina ${i + 1}]\n${[p.title, p.hw].filter(Boolean).join('\n')}`);
+        if (p.text?.trim()) out.push(`[Testo della pagina ${i + 1}]\n${p.text.trim()}`);
+      });
+      for (const r of ink.audio ?? []) {
+        const t = (r.transcript ?? []).map((x) => x.text).join(' ').trim();
+        if (t) out.push(`[Registrazione${r.title ? ': ' + r.title : ''}]\n${t}`);
+      }
+    }
+  }
+  return out.join('\n\n');
+}
 
 /** Questions and answers from a text: "D: … / R: …" pairs read from Gemma's answer. */
 export async function quizFrom(text: string, count = 6, onText?: (t: string) => void): Promise<{ front: string; back: string }[]> {

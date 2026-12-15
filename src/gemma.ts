@@ -156,7 +156,7 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
 export const tooLong = (e: unknown) => /context|exceed|too (long|many)|max.?num.?tokens|input.*token|token.*limit/i.test(e instanceof Error ? e.message : String(e));
 function friendly(e: unknown): Error {
   const m = e instanceof Error ? e.message : String(e);
-  if (/model missing/i.test(m)) return new Error($t("il modello non è pronto: riscaricalo in Impostazioni → Funzioni → Intelligenza artificiale"));
+  if (/model missing/i.test(m)) return new Error($t("il modello non è pronto: riscaricalo in Impostazioni > Funzioni > Intelligenza artificiale"));
   return e instanceof Error ? e : new Error(m);
 }
 
@@ -165,6 +165,6 @@ export function stageLabel(st: GemmaStage | null, now = Date.now()): string {
   if (!st || !st.stage || st.stage === 'writing') return '';
   const sec = Math.max(0, Math.round((now - st.since) / 1000));
   if (st.stage === 'loading') return $t("Carico l’IA nella memoria… {0} s (dopo l’apertura dell’app può volerci fino a un minuto)", [sec]);
-  if (st.stage === 'cpu') return $t("La scheda grafica non risponde: passo al processore, che è più lento ma sicuro…");
-  return $t("Leggo gli appunti… {0} s ({1})", [sec, st.backend === 'cpu' ? $t("con il processore: più è lungo il materiale, più ci vuole") : $t("scheda grafica")]);
+  if (st.stage === 'cpu') return $t("Il modo veloce non risponde: passo al modo lento, che funziona sempre…");
+  return $t("Leggo gli appunti… {0} s ({1})", [sec, st.backend === 'cpu' ? $t("modo lento: più è lungo il materiale, più ci vuole") : $t("modo veloce")]);
 }
