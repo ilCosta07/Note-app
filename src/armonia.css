@@ -115,3 +115,23 @@ svg.lucide { stroke-width: 2; }
 .ink-topbar .tb-scroll { gap: var(--sp-1); }
 @media (max-width: 480px) { .ink-topbar:not(.labels):not(.at-left):not(.at-right) .tb { min-width: min(44px, calc((100vw - 52px) / 10)); } .ink-topbar .tb-scroll { gap: 0; } }
 @media (max-width: 480px) { .tb-gap { min-width: var(--sp-1); } .tb-gap.fix { width: var(--sp-1); } }
+
+/* 1.9.07, Ia: le strisce della home (lezione, Da studiare oggi, statistiche) erano larghe e alte a caso.
+   Ora sono tutte uguali: stessi bordi delle schede (12 dai lati, come la griglia), alte almeno 72, stessi angoli,
+   stesso bordo e la stessa icona in un quadrato da 36. */
+.lesson-now, .study-banner, .stats-box.stats-box {
+  box-sizing: border-box; width: calc(100% - 24px); margin: 0 12px 12px; min-height: 72px; padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-l); border: 1px solid var(--hair, var(--border)); background: var(--surface); box-shadow: none; gap: var(--sp-3) var(--sp-4);
+}
+.lesson-now .lesson-l { gap: var(--sp-3); }
+.study-banner > svg:first-child, .stats-box.stats-box > svg:first-child, .lesson-ic {
+  flex: none; width: 36px; height: 36px; padding: 8px; box-sizing: border-box; border-radius: var(--r-s); background: var(--accent-soft); color: var(--accent-ink, var(--accent));
+}
+.lesson-ic svg { width: 20px; height: 20px; }
+.study-banner b, .lesson-now .lesson-l b { font-size: 0.9375rem; }
+.study-banner small, .lesson-now .lesson-l small { font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+.stats-box.stats-box .sb-num b { font-size: 1.0625rem; }
+.stats-box.stats-box .sb-num span { font-size: 0.8125rem; }
+.stats-box.stats-box .sb-bars i { border-radius: 2px 2px 0 0; }
+/* Schede della griglia tutte alte uguali: il nome della cartella sta su una riga. */
+.grid:not(.as-list) .folder-card .folder-info b { -webkit-line-clamp: 1; }
