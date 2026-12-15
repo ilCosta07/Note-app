@@ -57,6 +57,20 @@ const report = async (page, name, all) => {
   ok(a.sizes.every((s) => s >= 12), `${name}: nessun testo sotto 12 px ${JSON.stringify(a.sizes.filter((s) => s < 12))}`);
   if (OUT) await page.screenshot({ path: `${OUT}/${name}.png` });
 };
+// 1.9.07, Ia: portapenne fuori posto. Ogni penna al centro del suo pulsante, cerchio dello spessore centrato e staccato
+// dalla penna, tutto dentro il pulsante; cerchi delle opzioni tutti uguali.
+async function penCheck(page, label) {
+  const r = await page.evaluate(() => [...document.querySelectorAll('.pencase .pen-btn.art')].filter((b) => b.querySelector('.pen-art')).map((b) => {
+    const v = b.closest('.pencase').classList.contains('vertical');
+    const a = b.getBoundingClientRect(), p = b.querySelector('.pen-art').getBoundingClientRect(), d = b.querySelector('.size-dot')?.getBoundingClientRect();
+    const mid = (x) => v ? x.top + x.height / 2 : x.left + x.width / 2;
+    const gap = !d ? 99 : v ? Math.max(d.left - p.right, p.left - d.right) : Math.max(d.top - p.bottom, p.top - d.bottom);
+    return { pen: Math.abs(mid(p) - mid(a)), dot: d ? Math.abs(mid(d) - mid(a)) : 0, gap, inside: p.left >= a.left - 0.5 && p.right <= a.right + 0.5 && p.top >= a.top - 0.5 && p.bottom <= a.bottom + 0.5 && (!d || (d.left >= a.left && d.right <= a.right && d.top >= a.top && d.bottom <= a.bottom)) };
+  }));
+  ok(r.length >= 3 && r.every((x) => x.pen <= 1 && x.dot <= 1), `${label}: penne e cerchi centrati nei pulsanti ${JSON.stringify(r.map((x) => [Math.round(x.pen), Math.round(x.dot)]))}`);
+  ok(r.every((x) => x.gap >= 1), `${label}: il cerchio dello spessore non tocca la penna ${JSON.stringify(r.map((x) => Math.round(x.gap)))}`);
+  ok(r.every((x) => x.inside), `${label}: penne e cerchi interi dentro i pulsanti`);
+}
 const btn = async (page, name) => { await page.getByRole('button', { name }).first().click({ timeout: 4000 }); await page.waitForTimeout(450); };
 const settings = async (page, sec) => { await page.evaluate((s) => dispatchEvent(new CustomEvent('open-settings', { detail: s })), sec); await page.waitForTimeout(800); };
 
@@ -76,6 +90,18 @@ const settings = async (page, sec) => { await page.evaluate((s) => dispatchEvent
     await page.goto(`http://localhost:${PORT}/`); await page.waitForTimeout(1000);
     await btn(page, 'Nuova nota'); await page.getByRole('button', { name: /^Nota rapida/ }).first().click(); await page.waitForTimeout(1200);
     await report(page, `${theme}-nota`, all);
+    if (theme === 'salvia') {
+      await penCheck(page, 'portapenne sdraiato');
+      await page.click('.pencase .pen-btn.art.on'); await page.waitForTimeout(600);
+      const q = await page.evaluate(() => [...document.querySelectorAll('.size-quick button')].map((b) => { const x = b.getBoundingClientRect(); return [Math.round(x.width), Math.round(x.height)]; }));
+      ok(q.length >= 3 && q.every((x) => x[0] === 44 && x[1] === 44), `opzioni della penna: cerchi dello spessore tutti da 44 ${JSON.stringify(q)}`);
+      await page.keyboard.press('Escape'); const x = await page.$('.sheet-head button[aria-label=Chiudi]'); if (x) await x.click(); await page.waitForTimeout(500);
+      const g = await page.locator('.pencase .grip').boundingBox();
+      await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down();
+      for (let i = 1; i <= 20; i++) { await page.mouse.move(g.x + (1270 - g.x) * i / 20, g.y - 200 * i / 20); await page.waitForTimeout(16); }
+      await page.mouse.up(); await page.waitForTimeout(800);
+      await penCheck(page, 'portapenne in piedi');
+    }
     await btn(page, 'Altro'); await report(page, `${theme}-altro`, all);
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     ok(errors.length === 0, `${theme}: nessun errore ${errors.join(' | ')}`);

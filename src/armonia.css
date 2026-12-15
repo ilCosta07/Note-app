@@ -135,3 +135,32 @@ svg.lucide { stroke-width: 2; }
 .stats-box.stats-box .sb-bars i { border-radius: 2px 2px 0 0; }
 /* Schede della griglia tutte alte uguali: il nome della cartella sta su una riga. */
 .grid:not(.as-list) .folder-card .folder-info b { -webkit-line-clamp: 1; }
+
+/* 1.9.07, Ia: con le penne intere il cerchio dello spessore finiva sopra il fondo della penna e le penne non erano centrate.
+   Ora ogni penna (19 x 48, stesse proporzioni del disegno) sta al centro del suo pulsante; il cerchio ha il suo posto
+   fisso, centrato, a 10 px dal bordo, e la penna finisce 20 px prima del bordo. La penna scelta sale di 5 px. */
+.pencase.pencase:not(.vertical) .pen-btn.art .pen-art { width: 19.2px; height: 48px; left: calc(50% - 9.6px); right: auto; top: auto; bottom: 20px; }
+.pencase.pencase:not(.vertical) .pen-btn.art.on .pen-art { bottom: 25px; }
+.pencase.pencase:not(.vertical) .pen-btn.art .size-dot { left: 50%; right: auto; top: auto; bottom: 10px; transform: translate(-50%, 50%); }
+.pencase.pencase.tips-down:not(.vertical) .pen-btn.art .pen-art { bottom: auto; top: 20px; }
+.pencase.pencase.tips-down:not(.vertical) .pen-btn.art.on .pen-art { top: 25px; }
+.pencase.pencase.tips-down:not(.vertical) .pen-btn.art .size-dot { bottom: auto; top: 10px; transform: translate(-50%, -50%); }
+.pencase.pencase.vertical .pen-btn.art .pen-art { width: 48px; height: 19.2px; top: calc(50% - 9.6px); bottom: auto; left: auto; right: 20px; }
+.pencase.pencase.vertical .pen-btn.art.on .pen-art { right: 25px; }
+.pencase.pencase.vertical .pen-btn.art .size-dot { top: 50%; bottom: auto; left: auto; right: 10px; transform: translate(50%, -50%); }
+.pencase.pencase.vertical.tips-right .pen-btn.art .pen-art { right: auto; left: 20px; }
+.pencase.pencase.vertical.tips-right .pen-btn.art.on .pen-art { left: 25px; }
+.pencase.pencase.vertical.tips-right .pen-btn.art .size-dot { right: auto; left: 10px; transform: translate(-50%, -50%); }
+/* Opzioni della penna: cerchi dello spessore tutti da 44, la scelta segnata dentro il cerchio (prima il cerchio scelto
+   sembrava più grande e spostava la fila); colori da 36 con lo stesso segno interno; cursore largo quanto la finestra. */
+.size-quick { gap: var(--sp-2); margin-bottom: var(--sp-2); align-items: center; }
+.size-quick button { width: 44px; height: 44px; box-sizing: border-box; border: 1px solid var(--border); box-shadow: none; }
+.size-quick button.on { border: 2px solid var(--accent); box-shadow: none; background: var(--accent-soft); }
+.opts .sw-row:not(.tight) { gap: var(--sp-3); }
+.opts .sw-row:not(.tight) .sw { width: 36px; height: 36px; }
+.sw.on, .size-quick button.on { outline: none; }
+.sw.on { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--surface); border-color: var(--accent); }
+.chip.more-col { border: 1px solid var(--border); margin-top: var(--sp-2); }
+.opts .slider-row { max-width: none; }
+.size-head { min-height: 44px; }
+.size-quick .size-dot { box-shadow: none; }
