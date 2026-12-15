@@ -132,6 +132,8 @@ const NEWS_OLD: Record<string, () => Item[]> = {
 
 export default function WhatsNew() {
   const [items, setItems] = useState<Item[] | null>(null);
+  // 1.9.07: the list was 60+ entries long; the first five, then all of them on request.
+  const [all, setAll] = useState(false);
   useEffect(() => {
     const seen = get('newsSeen');
     // A fresh install starts from this version: nothing is "new" yet.
@@ -147,13 +149,14 @@ export default function WhatsNew() {
     return () => removeEventListener('show-news', f);
   }, []);
   if (!items) return null;
-  const close = () => { set('newsSeen', FEATURES_VERSION); setItems(null); };
+  const close = () => { set('newsSeen', FEATURES_VERSION); setItems(null); setAll(false); };
+  const shown = all ? items : items.slice(0, 5);
   return (
     <div className="sheet-backdrop" onPointerDown={close}>
       <div className="sheet news" role="dialog" aria-label={$t("Novità")} onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-head"><b>{$t("Novità della versione {0}", [FEATURES_VERSION])}</b><button className="icon" onClick={close} aria-label={$t("Chiudi")}><X size={20} /></button></div>
         <ul className="news-list">
-          {items.map((it) => (
+          {shown.map((it) => (
             <li key={it.title}>
               <span className="news-ic">{it.icon}</span>
               <span className="news-t"><b>{it.title}</b><small>{it.text}</small></span>
@@ -161,6 +164,7 @@ export default function WhatsNew() {
             </li>
           ))}
         </ul>
+        {!all && items.length > 5 && <button className="text-btn news-all" onClick={() => setAll(true)}>{$t("Tutte le novità ({0})", [String(items.length)])}</button>}
         <div className="row">
           <button className="btn primary" onClick={close}>{$t("Ho capito")}</button>
           <button className="text-btn" onClick={() => { setNewsOn(false); close(); }}>{$t("Non mostrare più le novità")}</button>

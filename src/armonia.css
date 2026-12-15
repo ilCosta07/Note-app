@@ -87,3 +87,31 @@ svg.lucide { stroke-width: 2; }
 /* Rosso leggibile anche nei temi scuri; contatori arancioni con il bianco a 4,8:1 (prima 2,7). */
 .chip.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
 .menu-count, .mark-badge { background: #b35900; }
+
+/* 1.9.07, giro di controllo: misure ancora fuori scala */
+/* Barra delle note: pulsanti 44 x 40 (la barra resta alta 46), spazio fisso 4 tra i pulsanti e 16 tra i gruppi. */
+.ink-topbar { gap: var(--sp-1); }
+.tb { height: 40px; min-width: var(--h-ctl); }
+.tb-gap { min-width: var(--sp-3); }
+.tb-gap.fix { width: var(--sp-4); }
+.ink-topbar.at-left, .ink-topbar.at-right { width: 52px; }
+.ink-topbar.at-left .tb, .ink-topbar.at-right .tb { min-width: 44px; }
+.tb-search { height: 36px; border-radius: var(--r-m); }
+@media (max-width: 760px) { .ink-topbar .tb { min-width: 36px; } .tb-gap.fix { width: var(--sp-2); } }
+/* Barra del testo: pulsanti 36, icone 20. */
+.fmt-bar { gap: var(--sp-1); }
+.fmt-bar > button, .fmt-size button { width: 36px; height: 36px; }
+.fmt-bar > button svg, .fmt-size button svg { width: 20px; height: 20px; }
+/* Colonna laterale: righe da 40. */
+.side-row { min-height: 40px; }
+/* Cartelle e quaderni alti come le note (250) nella griglia. */
+.grid:not(.as-list) .folder-card.look .nb-cover, .grid:not(.as-list) .folder-card.look .fold { aspect-ratio: auto; height: 196px; }
+.news-all { align-self: flex-start; margin: var(--sp-2) 0; min-height: var(--h-ctl); }
+/* Tema scuro: le scelte attive non diventano chip quasi bianchi (abbagliano), usano il colore d'accento. */
+[data-dark] .chip.on:not(.chips-row .chip) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* Un solo pulsante «+» in tutta l'app: 56, angoli 14. */
+.fab { width: 56px; height: 56px; border-radius: var(--r-l) !important; }
+.ink-topbar:not(.labels) .tb { min-width: var(--h-ctl); }
+.ink-topbar .tb-scroll { gap: var(--sp-1); }
+@media (max-width: 480px) { .ink-topbar:not(.labels):not(.at-left):not(.at-right) .tb { min-width: min(44px, calc((100vw - 52px) / 10)); } .ink-topbar .tb-scroll { gap: 0; } }
+@media (max-width: 480px) { .tb-gap { min-width: var(--sp-1); } .tb-gap.fix { width: var(--sp-1); } }

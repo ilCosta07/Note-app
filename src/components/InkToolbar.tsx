@@ -193,47 +193,47 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, item } }));
   } : undefined;
   const items: BarItem[] = [
-    { id: 'finger', label: st.fingerDraws ? $t("Il dito scrive (tocca per scorrere col dito)") : $t("Il dito scorre (tocca per scrivere col dito)"), icon: st.fingerDraws ? <Hand size={19} /> : <PenLineIcon size={19} />, run: fingerToggle, on: st.fingerDraws, show: true },
+    { id: 'finger', label: st.fingerDraws ? $t("Il dito scrive (tocca per scorrere col dito)") : $t("Il dito scorre (tocca per scrivere col dito)"), icon: st.fingerDraws ? <Hand size={20} /> : <PenLineIcon size={20} />, run: fingerToggle, on: st.fingerDraws, show: true },
     ...(['eraser', 'lasso', 'shapes'] as Kind[]).map((k): BarItem => {
       const t = toolOfKind(k)!;
-      return { id: k, label: kindLabel(k) + (tool.id === t?.id ? $t(" — tocca di nuovo per le opzioni") : ''), icon: <KindIcon kind={k} size={19} />, on: tool.id === t?.id, show: !!sheet && !!t,
+      return { id: k, label: kindLabel(k) + (tool.id === t?.id ? $t(" — tocca di nuovo per le opzioni") : ''), icon: <KindIcon kind={k} size={20} />, on: tool.id === t?.id, show: !!sheet && !!t,
         run: () => { if (tool.id === t.id) toggle('tool'); else { selectTool(t.id); if (open === 'tool') setOpen('none'); } } };
     }),
-    { id: 'pick', label: $t("Strumento al volo (senza cambiare il portapenne)"), icon: <PenToolIcon size={19} />, run: () => toggle('pick'), on: open === 'pick' || (!!st.extra && tool.id === st.extra.id), show: !!sheet },
-    { id: 'search', label: $t("Cerca uno strumento"), icon: <Search size={19} />, run: () => toggle('search'), on: open === 'search', show: true },
+    { id: 'pick', label: $t("Strumento al volo (senza cambiare il portapenne)"), icon: <PenToolIcon size={20} />, run: () => toggle('pick'), on: open === 'pick' || (!!st.extra && tool.id === st.extra.id), show: !!sheet },
+    { id: 'search', label: $t("Cerca uno strumento"), icon: <Search size={20} />, run: () => toggle('search'), on: open === 'search', show: true },
     // 1.9.05: «Cerca nella nota» (Ctrl+F) is a tool too: Ia looked for it with «Cerca strumento» and did not find it.
-    { id: 'find', label: $t("Cerca nella nota"), icon: <TextSearch size={19} />, run: () => { setOpen('none'); onFind?.(); }, show: !!onFind },
-    { id: 'link', label: $t("Link"), icon: <Link2 size={19} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
-    { id: 'plane', label: $t("Piano cartesiano"), icon: <ChartSpline size={19} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
-    { id: 'float', label: $t("Finestra mobile (video e siti)"), icon: <PictureInPicture2 size={19} />, run: () => toggle('float'), on: open === 'float', show: true },
-    { id: 'textsel', label: textSel ? $t("Seleziona testo del PDF: attivo (tocca per tornare a scrivere)") : $t("Seleziona testo del PDF"), icon: <TextSelect size={19} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast($t("Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo")); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
-    { id: 'highlights', label: $t("Evidenziature"), icon: <Highlighter size={19} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
-    { id: 'signature', label: $t("Firma"), icon: <Signature size={19} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
-    { id: 'undo', label: $t("Annulla"), icon: <Undo2 size={19} />, run: onUndo, disabled: !canUndo, show: true },
-    { id: 'redo', label: $t("Ripeti"), icon: <Redo2 size={19} />, run: onRedo, disabled: !canRedo, show: true },
+    { id: 'find', label: $t("Cerca nella nota"), icon: <TextSearch size={20} />, run: () => { setOpen('none'); onFind?.(); }, show: !!onFind },
+    { id: 'link', label: $t("Link"), icon: <Link2 size={20} />, run: () => toggle('link'), on: open === 'link', show: !!sheet },
+    { id: 'plane', label: $t("Piano cartesiano"), icon: <ChartSpline size={20} />, run: () => toggle('plane'), on: open === 'plane', show: !!sheet },
+    { id: 'float', label: $t("Finestra mobile (video e siti)"), icon: <PictureInPicture2 size={20} />, run: () => toggle('float'), on: open === 'float', show: true },
+    { id: 'textsel', label: textSel ? $t("Seleziona testo del PDF: attivo (tocca per tornare a scrivere)") : $t("Seleziona testo del PDF"), icon: <TextSelect size={20} />, run: () => { const n = !textSel; setTextSel(n); if (n) toast($t("Trascina sul testo del PDF per evidenziarlo, sottolinearlo o copiarlo")); }, on: textSel, show: !!sheet && sheet.pages.some((p) => !!p.bg) },
+    { id: 'highlights', label: $t("Evidenziature"), icon: <Highlighter size={20} />, run: () => toggle('highlights'), on: open === 'highlights', show: !!sheet },
+    { id: 'signature', label: $t("Firma"), icon: <Signature size={20} />, run: () => toggle('signature'), on: open === 'signature', show: !!sheet },
+    { id: 'undo', label: $t("Annulla"), icon: <Undo2 size={20} />, run: onUndo, disabled: !canUndo, show: true },
+    { id: 'redo', label: $t("Ripeti"), icon: <Redo2 size={20} />, run: onRedo, disabled: !canRedo, show: true },
     { id: 'zoom', label: $t("Zoom {0}%: tocca per le opzioni", [Math.round(zoom * 100)]), icon: <>{getZoomPrefs().locked && <Lock size={11} />}{Math.round(zoom * 100)}%</>, run: () => toggle('zoom'), on: open === 'zoom', show: true },
-    { id: 'freescroll', label: free ? $t("Scorrimento libero: attivo (tocca per spegnerlo)") : $t("Scorrimento libero: spento (tocca per attivarlo)"), icon: <Move size={19} />, run: freeToggle, on: free, show: true },
-    { id: 'layers', label: $t("Livelli"), icon: <Layers size={19} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
-    { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={19} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={19} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={19} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
-    { id: 'insert', label: $t("Inserisci"), icon: <SquarePlus size={19} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
-    { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={19} />, on: recState.state !== 'idle', show: !!sheet,
+    { id: 'freescroll', label: free ? $t("Scorrimento libero: attivo (tocca per spegnerlo)") : $t("Scorrimento libero: spento (tocca per attivarlo)"), icon: <Move size={20} />, run: freeToggle, on: free, show: true },
+    { id: 'layers', label: $t("Livelli"), icon: <Layers size={20} />, run: () => toggle('layers'), on: open === 'layers', show: !!sheet },
+    { id: 'pages', label: $t("Pagine (barra laterale)"), icon: <PanelLeft size={20} />, run: onSidebar, on: sidebar, show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={20} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={20} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
+    { id: 'insert', label: $t("Inserisci"), icon: <SquarePlus size={20} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={20} />, on: recState.state !== 'idle', show: !!sheet,
       run: () => { if (recState.state === 'idle') dispatchEvent(new Event('rec-start')); } },
-    { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={19} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
-    { id: 'ruler', label: $t("Righello"), icon: <Ruler size={19} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
-    { id: 'square', label: $t("Squadra"), icon: <Triangle size={19} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
+    { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={20} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
+    { id: 'ruler', label: $t("Righello"), icon: <Ruler size={20} />, run: () => toggleMeasure('ruler'), on: rulerOn, show: !!sheet },
+    { id: 'square', label: $t("Squadra"), icon: <Triangle size={20} />, run: () => toggleMeasure('square45'), on: squareOn, show: !!sheet },
     { id: 'protractor', label: $t("Goniometro"), icon: <ProtractorIcon />, run: () => toggleMeasure('protractor'), on: protOn, show: !!sheet },
-    { id: 'extend', label: $t("Allarga la pagina"), icon: <Maximize2 size={19} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
-    { id: 'magnifier', label: $t("Lente per scrivere"), icon: <ZoomIn size={19} />, on: magOn, show: !!sheet, run: () => {
+    { id: 'extend', label: $t("Allarga la pagina"), icon: <Maximize2 size={20} />, run: () => toggle('extend'), on: open === 'extend', show: !!sheet && sheet.format !== 'infinite' },
+    { id: 'magnifier', label: $t("Lente per scrivere"), icon: <ZoomIn size={20} />, on: magOn, show: !!sheet, run: () => {
       if (getMag().on) { setMag({ on: false }); return; }
       const els = Array.from(document.querySelectorAll<HTMLElement>(`.ink-pages[data-block="${sheet!.id}"] .page-wrap`));
       const mid = innerHeight / 2;
       const el = els.find((x) => { const r = x.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; }) ?? els[0];
       setMag({ on: true, pageId: el?.dataset.pageId ?? sheet!.pages[0].id, x: 60, y: 120 });
     } },
-    { id: 'timer', label: $t("Timer di studio"), icon: <TimerIcon size={19} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
-    { id: 'reading', label: $t("Modalità lettura e concentrazione"), icon: <BookOpen size={19} />, run: () => { document.documentElement.classList.add('reading'); void import('../access').then((m) => m.tip('reading', $t("Restano solo la pagina e il portapenne. Per far tornare le barre tocca la × in alto o la pagina con tre dita."))); }, show: true },
+    { id: 'timer', label: $t("Timer di studio"), icon: <TimerIcon size={20} />, run: () => dispatchEvent(new Event('open-timer')), show: true },
+    { id: 'reading', label: $t("Modalità lettura e concentrazione"), icon: <BookOpen size={20} />, run: () => { document.documentElement.classList.add('reading'); void import('../access').then((m) => m.tip('reading', $t("Restano solo la pagina e il portapenne. Per far tornare le barre tocca la × in alto o la pagina con tre dita."))); }, show: true },
     ...extraItems.map((x) => ({ ...x, show: x.show ?? true })),
   ];
   // A finger held on an icon of the bar says its name (no names written under the icons: calmer); that tap does nothing else.
@@ -291,7 +291,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             const right = (it: BarItem) => cut >= 0 ? bar.indexOf(it.id) > cut : barZone(it.id) === 'end';
             const left = shown.filter((it) => !right(it)), end = shown.filter(right);
             const search = flat && end.find((it) => it.id === 'search');
-            const more = <button key="more" className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={19} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={19} />}</button>;
+            const more = <button key="more" className={open === 'more' ? 'tb on' : 'tb'} onClick={() => toggle('more')} title={$t("Altri strumenti")} aria-label={$t("Altro")}>{labels ? <><span className="tb-ic"><MoreHorizontal size={20} /></span><span className="tb-l">{$t("Altro")}</span></> : <MoreHorizontal size={20} />}</button>;
             return <>
               <div className="tb-scroll" ref={overRef} onScroll={(e) => markOver(e.currentTarget)}>
                 {left.map((it, i) => barZone(it.id) === 'start' && left[i + 1] && barZone(left[i + 1].id) !== 'start' ? <Fragment key={it.id}>{btn(it)}<span className="tb-gap fix" /></Fragment> : btn(it))}
@@ -988,7 +988,7 @@ function ToolPicker({ onPick }: { onPick: (k: Kind) => void }) {
         <div key={g.name}>
           <p className="set-sub">{g.name}</p>
           <div className="kind-row">
-            {g.kinds.map((k) => <button key={k} className="kind" title={kindLabel(k)} aria-label={kindLabel(k)} onClick={() => onPick(k)}><KindIcon kind={k} size={19} /><small>{SHORT[k]}</small></button>)}
+            {g.kinds.map((k) => <button key={k} className="kind" title={kindLabel(k)} aria-label={kindLabel(k)} onClick={() => onPick(k)}><KindIcon kind={k} size={20} /><small>{SHORT[k]}</small></button>)}
           </div>
         </div>
       ))}
@@ -1036,7 +1036,7 @@ function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: 
         const pickKind = (k: Kind) => set({ kind: k, pressure: PRESSURE_KINDS.has(k) ? (tool.pressure || k === 'brush' || k === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' });
         const kindBtn = (k: Kind) => (
           <button key={k} className={tool.kind === k ? 'kind on' : 'kind'} title={kindLabel(k)} aria-label={kindLabel(k)} onClick={() => pickKind(k)}>
-            <KindIcon kind={k} size={19} /><small>{SHORT[k]}</small>
+            <KindIcon kind={k} size={20} /><small>{SHORT[k]}</small>
           </button>
         );
         const main = MAIN_KINDS.includes(tool.kind) ? MAIN_KINDS : [...MAIN_KINDS, tool.kind];
@@ -1047,7 +1047,7 @@ function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: 
             <div className="kind-row">
               {main.map(kindBtn)}
               <button className={kinds ? 'kind more on' : 'kind more'} onClick={() => setKinds(!kinds)} aria-expanded={kinds} title={$t("Altri tipi")}>
-                <MoreHorizontal size={19} /><small>{$t("Altri {0}", [others.length])}</small>
+                <MoreHorizontal size={20} /><small>{$t("Altri {0}", [others.length])}</small>
               </button>
             </div>
             {kinds && KIND_GROUPS.map((g) => {
@@ -1408,7 +1408,7 @@ function ToolResults({ tools, kinds, onRun, onKind }: { tools: BarItem[]; kinds:
       ))}
       {kinds.map((k) => (
         <button key={k.id} className="res-row" onClick={() => onKind(k.id)}>
-          <span className="more-ic"><KindIcon kind={k.id} size={19} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
+          <span className="more-ic"><KindIcon kind={k.id} size={20} /></span><span>{k.label}</span><small>{$t("Portapenne")}</small>
         </button>
       ))}
       {!tools.length && !kinds.length && <p className="set-hint">{$t("Nessuno strumento con questo nome.")}</p>}
