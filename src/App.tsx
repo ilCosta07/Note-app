@@ -154,7 +154,12 @@ export default function App() {
   const back = () => (stackRef.current.length > 1 ? history.back() : undefined);
   /** The main screen (the list at the top, out of every folder), from wherever: «Home» in a note. */
   const home = () => {
-    const n = stackRef.current.length - 1;
+    // 1.9.07: from a note opened inside a folder the house goes back to that folder (the list it came from);
+    // from a note opened on the main screen, to the main screen.
+    const st = stackRef.current;
+    let at = 0;
+    for (let i = st.length - 2; i >= 0; i--) { const v = st[i] as { name: string; folder?: string; trash?: boolean }; if (v.name === 'list') { at = v.folder && !v.trash ? i : 0; break; } }
+    const n = st.length - 1 - at;
     if (n <= 0) return;
     popN.current = n;
     history.go(-n);

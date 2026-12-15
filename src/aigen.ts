@@ -179,6 +179,15 @@ export function parseItems(t: string, part: number): GenItem[] {
   return out;
 }
 
+/** 1.9.07: two questions on the same idea (about half of a quiz on the tablet): almost the same words, or
+ *  the same answer to a differently worded question (true/false and multiple choice compared by the asked fact). */
+function sameIdea(x: GenItem, g: GenItem): boolean {
+  if (likeness(x.q, g.q) > 0.5) return true;
+  const n = (t: string) => t.toLowerCase().replace(/^(vero|falso)\s*[—-]\s*/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const a = n(x.a), b = n(g.a);
+  return a.length > 3 && a === b && x.kind !== 'tf' && g.kind !== 'tf';
+}
+
 /**
  * One series of questions. Its options (examples included) stay inside it: "Altre domande" and the
  * replacements of the questions judged 👎 use them; a new series starts from new options.
@@ -199,7 +208,7 @@ export class Series {
     const kept: GenItem[] = [];
     for (const g of got) {
       if (kept.length >= want) break;
-      if ([...this.items, ...kept].some((x) => likeness(x.q, g.q) > 0.6)) continue; // near-duplicate
+      if ([...this.items, ...kept].some((x) => sameIdea(x, g))) continue; // near-duplicate
       kept.push(g);
     }
     return kept;
@@ -210,7 +219,7 @@ export class Series {
     for (let left = n; left > 0; left -= PER_CALL) {
       if (this.stopped) break;
       const batch = await this.askOnce(part, Math.min(PER_CALL, left), avoid);
-      got.push(...batch.filter((g) => ![...this.items, ...got].some((x) => likeness(x.q, g.q) > 0.6)));
+      got.push(...batch.filter((g) => ![...this.items, ...got].some((x) => sameIdea(x, g))));
     }
     return got;
   }

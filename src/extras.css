@@ -5,7 +5,7 @@
 .exam-days li { display: grid; grid-template-columns: 7.5em 1fr; gap: 2px 12px; padding: 8px 8px; border-radius: 10px; }
 .exam-days li.today { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .exam-days .exam-notes { grid-column: 2; color: var(--muted); }
-.exam-days .link { background: none; border: 0; padding: 0 2px; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.exam-days .link { background: none; border: 0; padding: 0 2px; color: var(--accent-ink, var(--accent)); text-decoration: underline; cursor: pointer; font: inherit; }
 
 .stats-box { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 0 0 12px; }
 .stats-box .sb-num { display: flex; flex-direction: column; min-width: 64px; }
@@ -15,7 +15,7 @@
 .stats-box .sb-bars i { width: 10px; border-radius: 3px 3px 0 0; background: var(--accent); min-height: 2px; opacity: 0.85; }
 .stats-box .sb-bars i.zero { opacity: 0.25; }
 .stats-box .sb-behind { flex: 1 1 220px; font-size: 0.8125rem; color: var(--muted); }
-.stats-box .sb-behind button { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; padding: 0 2px; }
+.stats-box .sb-behind button { background: none; border: 0; color: var(--accent-ink, var(--accent)); text-decoration: underline; cursor: pointer; font: inherit; padding: 0 2px; }
 .stats-box .sb-close { margin-left: auto; }
 
 .speak-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 8px; padding: 8px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 24px rgba(0,0,0,0.18); }

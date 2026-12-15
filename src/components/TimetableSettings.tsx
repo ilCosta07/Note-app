@@ -34,7 +34,7 @@ export default function TimetableSettings() {
   const first = Math.min(8 * 60, ...lessons.map((l) => Math.floor(toMin(l.start) / 60) * 60));
   const last = Math.max(19 * 60, ...lessons.map((l) => Math.ceil(toMin(l.end) / 60) * 60));
   const hours = useMemo(() => Array.from({ length: (last - first) / 60 }, (_, i) => first + i * 60), [first, last]);
-  const HOUR = 48; // px per hour
+  const HOUR = 64; // px per hour (1.9.07: 48 cut the second line of a lesson)
   const [edit, setEdit] = useState<Lesson | null>(null);
   const [isNew, setIsNew] = useState(false);
   const grid = useRef<HTMLDivElement>(null);

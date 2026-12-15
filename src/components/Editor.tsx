@@ -37,7 +37,7 @@ import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
-import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
+import { ask, confirmAsk, notify, toast, toastUndo } from '../dialogs';
 import { getNoteHomeOn } from '../access';
 import { sanitizeHtml } from '../textfmt';
 import { $t, locale } from '../i18n';
@@ -858,6 +858,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const toTrash = async () => {
     await flush();
     await saveNote({ ...note, deletedAt: Date.now() });
+    // 1.9.07: the note goes to the bin with a way back (before, nothing said where it went).
+    const id0 = note.id;
+    toast($t("Nota spostata nel cestino"), { label: $t("Annulla"), run: () => { void db.notes.get(id0).then(async (n) => { if (n) await saveNote({ ...(await openNote(n)), deletedAt: null }); }); } });
     onBack();
   };
   const deleteForever = async () => {
@@ -1117,7 +1120,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
       {tags.map((t) => (
         <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
-      <TextIn placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+      <TextIn autoFocus placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>
   );
 }

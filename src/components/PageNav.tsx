@@ -312,7 +312,8 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   const selected = pages.filter((p) => sel.has(p.id));
   const set = (ps: InkPage[]) => onChange({ ...block, pages: ps });
   const moveTo = (front: boolean) => { const rest = pages.filter((p) => !sel.has(p.id)); set(front ? [...selected, ...rest] : [...rest, ...selected]); };
-  const dup = () => { const out: InkPage[] = []; for (const p of pages) { out.push(p); if (sel.has(p.id)) out.push({ ...p, id: uid(), strokes: p.strokes.map((s) => ({ ...s })) }); } set(out); setSel(new Set()); };
+  // 1.9.07: after «Duplica» the copies stay selected (the choice used to vanish).
+  const dup = () => { const out: InkPage[] = [], copies = new Set<string>(); for (const p of pages) { out.push(p); if (sel.has(p.id)) { const id = uid(); copies.add(id); out.push({ ...p, id, strokes: p.strokes.map((s) => ({ ...s })) }); } } set(out); setSel(copies); };
   /** A blank page next to the selected page(s), same size as the one next to it. */
   const addNear = (after: boolean) => {
     const idx = pages.map((p, i) => (sel.has(p.id) ? i : -1)).filter((i) => i >= 0);
@@ -352,6 +353,7 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
       <header className="bar">
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
         <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} selezionate", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} pagine", [pages.length]))}</h1>
+        {sel.size < pages.length && <button className="text-btn" onClick={() => setSel(new Set(pages.map((p) => p.id)))}>{$t("Seleziona tutte")}</button>}
         {sel.size > 0 && <button className="text-btn" onClick={() => setSel(new Set())}>{$t("Annulla selezione")}</button>}
       </header>
       <p className="muted small grid-hint">{$t("Tocca una pagina per aprirla. Tieni premuto per selezionarla (poi trascinala per spostarla, o tocca altre pagine).")}</p>

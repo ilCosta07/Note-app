@@ -152,6 +152,8 @@ export function maybeTour(key: 'tourList' | 'tourNote') {
     if (localStorage.getItem(key)) return false;
     // A fresh install starts with the first-run screens, which start the tour at the end.
     if (key === 'tourList' && !localStorage.getItem('onboarded')) return false;
+    // 1.9.07: the note's tour never comes before the welcome and the main screen's tour (it arrived first).
+    if (key === 'tourNote' && (!localStorage.getItem('onboarded') || !localStorage.getItem('tourList'))) return false;
   } catch { return false; }
   setTimeout(() => dispatchEvent(new Event(key === 'tourList' ? 'tour-list' : 'tour-note')), 700);
   return true;

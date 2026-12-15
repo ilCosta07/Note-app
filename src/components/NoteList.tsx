@@ -401,7 +401,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       </div>
       </div>
 
-      {picked && <PickBar ids={picked} notes={notes} trash={trash} onAll={() => setPicked(new Set(notes.map((n) => n.id)))} onDone={() => setPicked(null)} />}
+      {picked && <PickBar ids={picked} notes={notes} allTags={tags} trash={trash} onAll={() => setPicked(new Set(notes.map((n) => n.id)))} onDone={() => setPicked(null)} />}
       {!trash && !secure && !picked && <BottomNav kind={kind} home={!folder && !tag && kind === 'all'} onHome={() => { setTag(null); setKind('all'); go({ name: 'list' }); }} onFav={() => { setTag(null); setKind('fav'); }} onTrash={() => go({ name: 'list', trash: true })} onSettings={() => go({ name: 'settings' })} />}
       {menu === 'paper' && (
         <NewSheet onClose={() => setMenu('closed')} onCreateNote={(n) => void create('text', undefined, n)} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
@@ -572,7 +572,7 @@ function NotesByDate({ notes, render }: { notes: Note[]; render: (n: Note) => Re
         </div>
       </div>
       <div className="nbd-list">
-        <p className="set-sub">{label} · {$t("{0} note", [list.length])}</p>
+        <p className="set-sub">{label} · {list.length === 1 ? $t("1 nota") : $t("{0} note", [list.length])}</p>
         <main className="grid">{list.length ? list.map(render) : <p className="empty">{$t("Nessuna nota in questo periodo.")}</p>}</main>
       </div>
     </div>
@@ -620,7 +620,7 @@ function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
 }
 
 /** 1.9.07: the bar of a selection of notes (long press on a card, or «Seleziona»). */
-function PickBar({ ids, notes, trash, onAll, onDone }: { ids: Set<string>; notes: Note[]; trash: boolean; onAll: () => void; onDone: () => void }) {
+function PickBar({ ids, notes, allTags, trash, onAll, onDone }: { ids: Set<string>; notes: Note[]; allTags: string[]; trash: boolean; onAll: () => void; onDone: () => void }) {
   const list = notes.filter((n) => ids.has(n.id));
   const n = list.length;
   const each = async (f: (x: Note) => Note) => { for (const x of list) await saveNote(f(x)); };
@@ -635,7 +635,8 @@ function PickBar({ ids, notes, trash, onAll, onDone }: { ids: Set<string>; notes
     onDone();
   };
   const tagIt = async () => {
-    const tags = [...new Set(notes.flatMap((x) => x.tags))].sort((a, b) => a.localeCompare(b, locale()));
+    // 1.9.07: every tag of the app (not only those already used in this folder).
+    const tags = [...allTags].sort((a, b) => a.localeCompare(b, locale()));
     const i = tags.length ? await choose($t("Quale etichetta metto a {0} note?", [n]), [...tags.map((t) => ({ label: '#' + t })), { label: $t("Nuova etichetta…") }]) : tags.length;
     if (i == null || i < 0) return;
     const t = i < tags.length ? tags[i] : (await ask($t("Nome della nuova etichetta")))?.trim().replace(/^#/, '');

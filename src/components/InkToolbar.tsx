@@ -73,7 +73,7 @@ interface Props {
 }
 
 
-type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights' | 'float' | 'pick';
+type Sheet = 'none' | 'tool' | 'case' | 'paper' | 'zoom' | 'layers' | 'more' | 'customize' | 'extend' | 'insert' | 'search' | 'link' | 'plane' | 'signature' | 'planeData' | 'highlights' | 'float' | 'pick' | 'add';
 
 // Position of the floating pen case: remembered on this device.
 interface Float { x: number; y: number; vertical: boolean; collapsed: boolean; /** Where the tips point (set by itself near the edges). */ tips?: 'up' | 'down' | 'left' | 'right' }
@@ -154,6 +154,8 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
   // Leaving the note, or picking a pen, goes back to writing.
   useEffect(() => () => setTextSel(false), []);
   useEffect(() => { if (textSel) setTextSel(false); }, [st.toolId]);
+  // 1.9.07: «Promemoria» in the note's menu can open Inserisci straight away (it only said where to go).
+  useEffect(() => { const f = () => { setHidden(false); setOpen('insert'); }; addEventListener('open-insert', f); return () => removeEventListener('open-insert', f); }, []);
   // Gestures and other screens can show / hide the bar.
   useEffect(() => {
     const t = () => setHidden((h) => { const n = !h; try { localStorage.setItem('toolbarHidden', n ? '1' : '0'); } catch { /* ignore */ } return n; });
@@ -313,18 +315,20 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       )}
 
       <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label={$t("Esci dalla modalità lettura")} title={$t("Esci dalla modalità lettura")}><X size={18} /></button>
-      <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} />
+      <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} openAdd={() => toggle('add')} />
 
       {open !== 'none' && (
         <div className="sheet-backdrop" onPointerDown={() => setOpen('none')}>
           <div className="sheet" onPointerDown={(e) => e.stopPropagation()}>
             <div className="sheet-handle" />
             <div className="panel-head">
-              <b>{open === 'float' ? $t("Finestra mobile") : open === 'highlights' ? $t("Evidenziature") : open === 'planeData' ? $t("Dati del grafico") : open === 'search' ? $t("Cerca uno strumento") : open === 'link' ? $t("Link") : open === 'plane' ? $t("Piano cartesiano") : open === 'signature' ? $t("Firma") : open === 'insert' ? $t("Inserisci") : open === 'extend' ? $t("Allarga la pagina") : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? $t("Portapenne") : open === 'zoom' ? $t("Zoom") : open === 'layers' ? $t("Livelli") : open === 'more' ? $t("Altri strumenti") : open === 'pick' ? $t("Strumento al volo") : $t("Pagina e foglio")}</b>
+              <b>{open === 'float' ? $t("Finestra mobile") : open === 'highlights' ? $t("Evidenziature") : open === 'planeData' ? $t("Dati del grafico") : open === 'search' ? $t("Cerca uno strumento") : open === 'link' ? $t("Link") : open === 'plane' ? $t("Piano cartesiano") : open === 'signature' ? $t("Firma") : open === 'insert' ? $t("Inserisci") : open === 'extend' ? $t("Allarga la pagina") : open === 'tool' ? kindLabel(tool.kind) : open === 'case' ? $t("Portapenne") : open === 'zoom' ? $t("Zoom") : open === 'layers' ? $t("Livelli") : open === 'more' ? $t("Altri strumenti") : open === 'pick' ? $t("Strumento al volo") : open === 'add' ? $t("Aggiungi al portapenne") : $t("Pagina e foglio")}</b>
               <button className="icon small" onClick={() => setOpen('none')} aria-label={$t("Chiudi")}><X size={18} /></button>
             </div>
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} onRemoved={() => setOpen('none')} />}
             {open === 'pick' && <ToolPicker onPick={(k) => { pickExtra(k); setOpen('tool'); }} />}
+            {/* 1.9.07: «+» asks which tool to add (it used to add a ballpoint pen at once). */}
+            {open === 'add' && <ToolPicker add onPick={(k) => { addTool(k); setOpen('tool'); }} />}
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
@@ -386,7 +390,7 @@ function barName(id: string, fingerDraws: boolean, label: string) {
 export interface BarItem { id: string; label: string; icon: React.ReactNode; run: () => void; on?: boolean; disabled?: boolean; show?: boolean }
 
 /** The floating pen case: drag it by its handle, turn it vertical, or shrink it to one round button. */
-function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool: PenTool; ink?: string; openTool: () => void; openCase: () => void }) {
+function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenCase; tool: PenTool; ink?: string; openTool: () => void; openCase: () => void; openAdd: () => void }) {
   const [fl, setFl] = useState<Float>(loadFloat);
   const box = useRef<HTMLDivElement>(null);
   const flRef = useRef(fl);
@@ -657,7 +661,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase }: { pc: PenCase; tool
       {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(t)} />)}
       {/* The tool picked "al volo" from the bar: shown here while it is in use, it is not part of the case. */}
       {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(extraT)} /></span>}
-      <button className="pen-btn add" onClick={() => { addTool(); openTool(); }} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
+      <button className="pen-btn add" onClick={openAdd} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title={$t("Riduci")} aria-label={$t("Riduci portapenne")}><Minimize2 size={15} /></button>
     </div>
   );
@@ -980,10 +984,10 @@ function StrokePreview({ tool }: { tool: PenTool }) {
 }
 
 /** A tool for this moment only: picked from the bar, used without changing the pen case. */
-function ToolPicker({ onPick }: { onPick: (k: Kind) => void }) {
+function ToolPicker({ onPick, add }: { onPick: (k: Kind) => void; add?: boolean }) {
   return (
     <div className="opts">
-      <p className="muted small">{$t("Scegli uno strumento da usare adesso: il portapenne resta com'è. Dalle sue opzioni puoi poi aggiungerlo al portapenne.")}</p>
+      <p className="muted small">{add ? $t("Quale strumento aggiungo al portapenne? Dopo puoi sceglierne colore e spessore.") : $t("Scegli uno strumento da usare adesso: il portapenne resta com'è. Dalle sue opzioni puoi poi aggiungerlo al portapenne.")}</p>
       {KIND_GROUPS.map((g) => (
         <div key={g.name}>
           <p className="set-sub">{g.name}</p>

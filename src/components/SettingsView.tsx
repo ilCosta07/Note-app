@@ -83,7 +83,7 @@ const labelOf = (id: string) => SECTIONS.find((s) => s.id === id)?.label ?? SUBP
 
 /** Every setting, to find it by name from the search at the top. */
 const INDEX: { label: string; keys: string; section: string; card: string }[] = [
-  { label: $t("Tema"), keys: 'colori chiaro scuro grigio aspetto temi', section: 'aspetto', card: 'tema' },
+  { label: $t("Tema"), keys: 'colori chiaro scuro buio notte nero dark grigio aspetto temi', section: 'aspetto', card: 'tema' },
   { label: $t("Il tuo tema (colori personalizzati)"), keys: 'personalizza esadecimale hex pulsanti icone sfondo', section: 'aspetto', card: 'tema' },
   { label: $t("Grandezza del testo e dei pulsanti"), keys: 'accessibilità grande piccolo zoom interfaccia leggibilità ipovedenti', section: 'aspetto', card: 'dimensioni' },
   { label: $t("Contrasto alto, pulsanti grandi, più spazio"), keys: 'accessibilità contrasto pulsanti spazio ipovedenti leggibilità', section: 'aspetto', card: 'leggibilita' },
@@ -105,14 +105,14 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'scrittura', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai intelligenza artificiale gemma risolvi esercizi spiegazione calcolatrice modello scarica riassunto quiz chiedi', section: 'ia', card: 'ia' },
   { label: $t("Microfono: voce lontana"), keys: 'microfono registra registrazione sensibilità volume piano debole lontano professore aula voce più chiara', section: 'trascrizione', card: 'microfono' },
-  { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura', section: 'trascrizione', card: 'trascrizione' },
+  { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura lingua', section: 'trascrizione', card: 'trascrizione' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
   { label: $t("Promemoria e avvisi"), keys: 'notifiche notifica sveglia promemoria ripasso esame lezione avviso ricorda', section: 'funzioni', card: 'avvisi' },
   { label: $t("Statistiche di studio"), keys: 'statistiche giorni di fila serie carte minuti progressi grafico', section: 'funzioni', card: 'statistiche' },
   { label: $t("Leggi ad alta voce"), keys: 'voce lettura ascolta sintesi vocale tts parla velocità', section: 'funzioni', card: 'voce' },
   { label: $t("Scansione di fogli"), keys: 'scansiona fotocamera foto foglio fotocopia lavagna scanner documento pdf', section: 'funzioni', card: 'scansione' },
   { label: $t("Esporta orario ed esami nel calendario"), keys: 'calendario ics google outlook esporta lezioni esami', section: 'orario', card: 'orario' },
-  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte', section: 'funzioni', card: 'hw' },
+  { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte lingua', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
   { label: $t("Proponi di risolvere i calcoli"), keys: 'calcolatrice equazioni risolvi matematica esercizi', section: 'funzioni', card: 'spot' },
   { label: $t("Impara la mia scrittura"), keys: 'scrittura calcoli campioni riconoscimento grafia cifre segni impara', section: 'funzioni', card: 'spot' },
@@ -129,7 +129,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Portapenne: penne, colori e posizione"), keys: 'portapenne penne colori spessore astuccio', section: 'scrittura', card: 'pannello' },
   { label: $t("Account e sincronizzazione"), keys: 'accedi email password sync', section: 'dati', card: 'account' },
   { label: $t("Backup automatico"), keys: 'copia salvataggio', section: 'dati', card: 'autobackup' },
-  { label: $t("Esporta o importa tutte le note"), keys: 'backup file zip', section: 'dati', card: 'file' },
+  { label: $t("Esporta o importa tutte le note"), keys: 'backup file zip stampa stampare pdf esporta', section: 'dati', card: 'file' },
   { label: $t("Cartella sicura"), keys: 'privata nascosta pin password', section: 'dati', card: 'cartella' },
   { label: $t("PIN dell’app"), keys: 'blocco codice', section: 'dati', card: 'pin' },
   { label: $t("Tutorial"), keys: 'guida visita aiuto', section: 'aiuto', card: 'tutorial' },
@@ -352,6 +352,12 @@ function SizeCard() {
   return (
     <Card id="dimensioni" title={$t("Grandezza")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
       <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
+      {/* 1.9.07: the usual sizes with one tap (130% took six taps on − / +). */}
+      <div className="seg size-presets" role="group" aria-label={$t("Grandezze pronte")}>
+        {([[100, $t("Normale")], [115, $t("Grande")], [130, $t("Più grande")], [150, $t("Enorme")]] as const).map(([v, l]) => (
+          <button key={v} className={a.text === v ? 'on' : ''} aria-pressed={a.text === v} onClick={() => setAccess({ text: v })}>{l}</button>
+        ))}
+      </div>
       <Slider label={$t("Grandezza del testo")} unit="%" value={a.text} min={85} max={160} step={5} onChange={() => { /* applied when let go */ }} onDone={(text) => setAccess({ text })} />
       <p className="small">{$t("Grandezza di pulsanti, barre e pannelli: {0}", [pct(a.ui)])}</p>
       <Slider label={$t("Grandezza dell’interfaccia")} unit="%" value={a.ui} min={85} max={150} step={5} onChange={() => { /* applied when let go: the page would change size under the finger */ }} onDone={(ui) => setAccess({ ui })} />

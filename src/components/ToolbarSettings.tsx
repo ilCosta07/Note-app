@@ -64,11 +64,13 @@ export default function ToolbarSettings() {
       </section>
       <section className="set-card">
         <h2>{$t("Da aggiungere")}</h2>
+        <p className="set-hint">{$t("Apri un gruppo e accendi gli strumenti da mettere nella barra.")}</p>
         {TOOL_GROUPS.map((g) => {
           const rest = g.tools.filter((t) => !bar.includes(t.id));
           return rest.length ? (
-            <div key={g.name}>
-              <p className="set-sub">{g.name}</p>
+            // 1.9.07: one folded group per kind of tool (the card was almost three screens long).
+            <details key={g.name} className="tool-group">
+              <summary><span>{g.name}</span><small>{rest.length}</small></summary>
               <div className="more-list">
                 {rest.map((t) => (
                   <div key={t.id} className="cust-row">
@@ -78,7 +80,7 @@ export default function ToolbarSettings() {
                   </div>
                 ))}
               </div>
-            </div>
+            </details>
           ) : null;
         })}
       </section>

@@ -608,11 +608,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   }, [scale]);
   // What was left outside the sheet for a while is removed (Settings → Penna e scrittura; "Torna com'era").
   const offTimer = useRef(0);
+  // True while the lasso frame is open: what is selected is not trimmed under the hand.
+  const selOpen = useRef(false);
   useEffect(() => {
     clearTimeout(offTimer.current);
     if (page.height !== undefined || !getOffClean()) return; // the infinite page grows instead
     const check = () => {
-      if (active.current) { offTimer.current = window.setTimeout(check, 5000); return; }
+      if (active.current || selOpen.current) { offTimer.current = window.setTimeout(check, 5000); return; }
       const { page: pg, width: W, height: H } = props.current;
       const c = clipToSheet(pg.strokes, pg.items ?? [], W, H);
       if (!c) return;
@@ -709,6 +711,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     setTsel(null);
   };
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
+  selOpen.current = !!sel;
   // Annulla/Ripeti (or anything else) changed the page under the selection: the frame would point at writing
   // that is no longer there, so it closes.
   useEffect(() => {

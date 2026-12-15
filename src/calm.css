@@ -53,7 +53,7 @@ button.mind-node { white-space: normal; line-height: 1.15; font-size: 0.8125rem;
   --lasso: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3e%3crect x='1.5' y='1.5' width='calc(100%25 - 3px)' height='calc(100%25 - 3px)' rx='11' fill='none' stroke='%23000' stroke-width='2.2' stroke-dasharray='10 8' stroke-linecap='round'/%3e%3c/svg%3e");
   -webkit-mask: var(--lasso) no-repeat 0 0 / 100% 100%; mask: var(--lasso) no-repeat 0 0 / 100% 100%; }
 .sel-handle { border-color: var(--accent); box-shadow: 0 1px 4px rgb(0 0 0 / 0.18); }
-.sel-handle.rotate { color: var(--accent); }
+.sel-handle.rotate { color: var(--accent-ink, var(--accent)); }
 
 /* menu del + (nuova nota) più piccolo e discreto: larghezza fissa contenuta, righe più basse, spiegazioni più piccole;
    sul telefono sta sopra al +, a destra, invece di occupare tutta la larghezza e finirci sotto */
