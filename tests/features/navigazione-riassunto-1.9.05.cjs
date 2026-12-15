@@ -41,7 +41,8 @@ const orgs = JSON.stringify({ folders: [{ id: 'f1', name: 'Scuola', parent: null
   await openFolder('Scuola'); await openFolder('Storia'); await openNote('Roma antica');
   let w = await where();
   ok(w.editor && w.note === 'A', 'nota aperta da Scuola › Storia');
-  ok(await page.locator('.note-home').count() === 1, 'tasto Home accanto alla freccia');
+  ok(await page.locator('.note-home').count() === 1, 'tasto Home nella nota');
+  ok(await page.getByRole('button', { name: 'Indietro', exact: true }).count() === 0, 'nessuna freccia indietro accanto alla casetta (1.9.07)');
   // A note opened from a link inside A.
   await page.evaluate(() => dispatchEvent(new CustomEvent('open-link', { detail: { note: 'B' } })));
   await page.waitForTimeout(1200);
@@ -49,9 +50,9 @@ const orgs = JSON.stringify({ folders: [{ id: 'f1', name: 'Scuola', parent: null
   const sideBySide = await page.locator('.pane.side').count();
   if (!sideBySide) {
     ok(w.note === 'B', 'link: si apre la nota B');
-    await page.getByRole('button', { name: 'Indietro', exact: true }).first().click(); await page.waitForTimeout(900);
+    await page.goBack(); await page.waitForTimeout(900);
     w = await where();
-    ok(!w.editor && /Storia/.test(w.head), 'freccia da B (aperta da A) torna alla cartella Storia, non ad A: ' + w.head);
+    ok(!w.editor && /Storia/.test(w.head), 'indietro da B (aperta da A) torna alla cartella Storia, non ad A: ' + w.head);
     await openNote('Roma antica');
   } else ok(true, 'link: B affiancata (schermo largo)');
   // Hardware back (Android) from a note opened by a link: also to the folder.
@@ -72,12 +73,13 @@ const orgs = JSON.stringify({ folders: [{ id: 'f1', name: 'Scuola', parent: null
   ok(!w.editor && atRoot > 0, 'Home: schermata principale con le cartelle');
   // Simple path: list → note → back
   await openNote('Grecia');
-  await page.getByRole('button', { name: 'Indietro', exact: true }).first().click(); await page.waitForTimeout(800);
-  ok(!(await where()).editor, 'elenco → nota → freccia: elenco');
+  await page.goBack(); await page.waitForTimeout(800);
+  ok(!(await where()).editor, 'elenco → nota → indietro: elenco');
   // Settings: Home can be turned off.
   await page.evaluate(() => localStorage.setItem('noteHome', '0'));
   await openNote('Grecia');
   ok(await page.locator('.note-home').count() === 0, 'Home spento in Impostazioni: non c’è');
+  ok(await page.getByRole('button', { name: 'Indietro', exact: true }).count() === 1, 'senza casetta torna la freccia indietro');
   await page.evaluate(() => localStorage.removeItem('noteHome'));
   await page.getByRole('button', { name: 'Indietro', exact: true }).first().click(); await page.waitForTimeout(800);
 

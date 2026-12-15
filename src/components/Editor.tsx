@@ -867,7 +867,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   return (
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' + (sideFlip ? ' side-flip' : '') : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
-        <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>
+        {/* La freccia indietro faceva la stessa cosa della casetta accanto: resta solo se la casetta non c'è. */}
+        {(side || !onHome || !getNoteHomeOn()) && <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>}
         {!side && onHome && getNoteHomeOn() && <button className="icon note-home" onClick={onHome} title={$t("Schermata principale")} aria-label={$t("Schermata principale")}><Home size={20} /></button>}
         {!side && tabs.length >= 1 ? <Tabs ids={tabs} current={id} currentTitle={note.encrypt ? $t("Nota privata") : note.title || firstLine(note)} onTab={onTab} onClose={onCloseTab} onSplit={onSplit} /> : <span className="spacer" />}
         {inTrash ? (
