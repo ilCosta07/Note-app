@@ -1,10 +1,12 @@
 // Mind map block: the central idea, ideas branching from it, laid out by themselves from left to right.
 // Tap an idea to select it: "Sotto-idea" (or Tab), "Idea sorella" (or Enter), colour, delete; type to change it.
+import { colorName } from './colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownRight, Plus, Trash2 } from 'lucide-react';
 import { uid, type MindBlock, type MindNode } from '../db';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { textOn } from '../contrast';
 import { TextIn } from './TextField';
 
 const COLORS = ['#1f6feb', '#e5484d', '#f59e0b', '#3cb371', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
@@ -71,7 +73,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
       {cur && <div className="mind-tools">
         <button className="text-btn" disabled={!cur} onClick={() => cur && add(cur.id)} title={$t("Sotto-idea (tasto Tab)")}><CornerDownRight size={15} /> {$t("Sotto-idea")}</button>
         <button className="text-btn" disabled={!cur || cur.parent === null} onClick={() => cur && add(cur.parent, cur.id)} title={$t("Idea sorella (tasto Invio)")}><Plus size={15} /> {$t("Idea sorella")}</button>
-        {cur && <span className="mind-colors">{COLORS.map((c) => <button key={c} className={cur.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set(block.nodes.map((x) => (x.id === cur.id ? { ...x, color: c } : x)))} />)}</span>}
+        {cur && <span className="mind-colors">{COLORS.map((c) => <button key={c} className={cur.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => set(block.nodes.map((x) => (x.id === cur.id ? { ...x, color: c } : x)))} />)}</span>}
         <span className="spacer" />
         {cur && <button className="icon small" onClick={() => void remove(cur.id)} aria-label={$t("Elimina l’idea")} title={$t("Elimina l’idea")}><Trash2 size={15} /></button>}
       </div>}
@@ -88,7 +90,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
           {block.nodes.map((n) => {
             const p = pos.get(n.id);
             if (!p) return null;
-            const st = { left: p.x, top: p.y, width: W, height: H, borderColor: colorOf(n), ...(n.parent === null ? { background: colorOf(n), color: '#fff' } : {}) };
+            const st = { left: p.x, top: p.y, width: W, height: H, borderColor: colorOf(n), ...(n.parent === null ? { background: colorOf(n), color: textOn(colorOf(n)) } : {}) };
             return editing === n.id ? (
               <TextIn key={n.id} ref={input} autoFocus onFocus={(e) => e.target.select()} className="mind-node edit" style={st} value={n.text} placeholder={n.parent === null ? $t("Argomento centrale") : $t("Idea")}
                 onChange={(e) => set(block.nodes.map((x) => (x.id === n.id ? { ...x, text: e.target.value } : x)))}

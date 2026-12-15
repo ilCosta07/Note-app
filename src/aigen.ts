@@ -1,3 +1,4 @@
+import { plainMath } from './plainmath';
 // Questions written by Gemma (on the device) for flashcards and quizzes, with choices:
 // how many, which format, how hard, what to focus on, and example questions to imitate.
 //
@@ -106,7 +107,7 @@ const ANGLES = ['definizioni e significati', 'cause e conseguenze (perché)', 'c
 const KINDS: Exclude<GenFormat, 'mix'>[] = ['qa', 'mc', 'tf', 'cloze'];
 
 const uidq = () => Math.random().toString(36).slice(2, 10);
-const SYSTEM = 'Prepari domande di verifica per uno studente, solo dal materiale fornito, corrette e senza inventare. Rispondi sempre e solo con JSON valido.';
+const SYSTEM = 'Prepari domande di verifica per uno studente, solo dal materiale fornito, corrette e senza inventare. Prima di scrivere una risposta controlla che sia giusta secondo il materiale (per vero/falso: scrivi prima la spiegazione, poi decidi). Scrivi tutto in italiano, mai parole inglesi come true o false. Formule in testo semplice (x², √x, ∫, →), mai LaTeX. Rispondi sempre e solo con JSON valido.';
 
 function prompt(part: string, n: number, o: GenOptions, kinds: Exclude<GenFormat, 'mix'>[], made: string[], angle: string, avoid?: string) {
   const ex = o.examples.trim();
@@ -120,7 +121,7 @@ function prompt(part: string, n: number, o: GenOptions, kinds: Exclude<GenFormat
     avoid ? `Questa domanda non è piaciuta, scrivine una diversa: ${avoid}` : '',
     // Examples: only how to ask (style, length, level), never what to ask about.
     ex ? `Esempi di domande da imitare SOLO nello stile, nella lunghezza e nel livello (NON usarne gli argomenti, i dati o le parole: le domande devono riguardare solo il materiale sopra):\n<<<\n${ex.slice(0, 1000)}\n>>>` : '',
-    'Rispondi solo con un array JSON: [{"tipo": "qa|mc|tf|cloze", "d": "domanda", "r": "risposta", "opzioni": ["…"] (solo mc), "giusta": 0 (indice, solo mc), "vero": true|false (solo tf)}]',
+    'Rispondi solo con un array JSON: [{"tipo": "qa|mc|tf|cloze", "d": "domanda", "r": "risposta (per tf: la spiegazione, che comincia con Vero o Falso)", "opzioni": ["…"] (solo mc), "giusta": 0 (indice, solo mc), "vero": true|false (solo tf)}]',
   ].filter(Boolean).join('\n\n');
 }
 
@@ -149,7 +150,10 @@ export function parseItems(t: string, part: number): GenItem[] {
   for (const x of arr as Record<string, unknown>[]) {
     if (!x || typeof x.d !== 'string' || !x.d.trim()) continue;
     const kind = (['qa', 'mc', 'tf', 'cloze'].includes(String(x.tipo)) ? x.tipo : 'qa') as GenItem['kind'];
-    const r = String(x.r ?? '').trim();
+    // 1.9.07: formulas in plain text (no LaTeX), and no «Vero o falso?» repeated by the model (toCard adds it).
+    const q = plainMath(x.d).replace(/^\s*(vero\s+o\s+falso\s*[?:.]\s*)+/i, '').trim();
+    if (Array.isArray(x.opzioni)) x.opzioni = x.opzioni.map((o) => plainMath(String(o)));
+    let r = plainMath(String(x.r ?? '').trim());
     if (kind === 'mc') {
       const opts = Array.isArray(x.opzioni) ? x.opzioni.map(String).filter(Boolean) : [];
       // The small model often copies the «giusta: 0» of the format: when its own answer text names exactly one
@@ -159,12 +163,18 @@ export function parseItems(t: string, part: number): GenItem[] {
       const hit = nr ? opts.map((o, k) => [norm(o), k] as const).filter(([o]) => o && (o === nr || (o.length > 3 && nr.includes(o)) || (nr.length > 3 && o.includes(nr)))) : [];
       const exact = hit.filter(([o]) => o === nr);
       const g = exact.length === 1 ? exact[0][1] : hit.length === 1 ? hit[0][1] : Number(x.giusta);
-      if (opts.length >= 2 && g >= 0 && g < opts.length) { out.push({ id: uidq(), kind, q: x.d.trim(), a: opts[g], options: opts, correct: g, part }); continue; }
-      if (r) out.push({ id: uidq(), kind: 'qa', q: x.d.trim(), a: r, part });
+      if (opts.length >= 2 && g >= 0 && g < opts.length) { out.push({ id: uidq(), kind, q, a: opts[g], options: opts, correct: g, part }); continue; }
+      if (r) out.push({ id: uidq(), kind: 'qa', q, a: r, part });
     } else if (kind === 'tf') {
-      const v = x.vero === true || /^v(ero)?$/i.test(String(x.vero ?? ''));
-      out.push({ id: uidq(), kind, q: x.d.trim(), a: (v ? 'Vero' : 'Falso') + (r ? ' — ' + r : ''), options: ['Vero', 'Falso'], correct: v ? 0 : 1, part });
-    } else if (r) out.push({ id: uidq(), kind, q: x.d.trim(), a: r, part });
+      let v = x.vero === true || /^(v(ero)?|true|s[iì])$/i.test(String(x.vero ?? '').trim());
+      // The explanation is written before the verdict: when it begins with «Vero»/«Falso», that is what the model meant.
+      const said = /^\s*(vero|falso)\b/i.exec(r);
+      if (said) v = said[1].toLowerCase() === 'vero';
+      // «false»/«true» alone (in English) is no explanation.
+      r = r.replace(/^\s*(vero|falso|true|false)\s*[.,:;—–-]*\s*/i, '').trim();
+      if (/^(true|false)$/i.test(r)) r = '';
+      out.push({ id: uidq(), kind, q, a: (v ? 'Vero' : 'Falso') + (r ? ' — ' + r : ''), options: ['Vero', 'Falso'], correct: v ? 0 : 1, part });
+    } else if (r) out.push({ id: uidq(), kind, q, a: r, part });
   }
   return out;
 }

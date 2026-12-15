@@ -12,6 +12,7 @@ import FloatWin from './components/FloatWin';
 import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
 import { lazy, Suspense } from 'react';
+import { backKey } from './backkey';
 const Editor = lazy(() => import('./components/Editor'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
 const SecureView = lazy(() => import('./components/SecureView'));
@@ -206,6 +207,12 @@ export default function App() {
     return () => removeEventListener('share-in', check);
   }, []);
   const [timerSheet, setTimerSheet] = useState(false);
+  // 1.9.07: the Android back key (MainActivity asks the page first; false = the app goes to the background).
+  useEffect(() => {
+    const w = window as unknown as { __androidBack?: () => boolean };
+    w.__androidBack = () => backKey(() => stackRef.current.length, () => history.back());
+    return () => { delete w.__androidBack; };
+  }, []);
   // Esc (keyboard on PC) closes the sheet on top.
   useEffect(() => {
     const f = (e: KeyboardEvent) => {

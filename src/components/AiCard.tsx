@@ -38,18 +38,18 @@ export default function AiCard() {
         <p className="muted small">{gemmaOnPc ? $t("Questo computer non ha abbastanza memoria per l’IA (servono almeno 8 GB di RAM). La calcolatrice funziona lo stesso.") : $t("Questo dispositivo non ha abbastanza memoria per l’IA (servono almeno 6 GB di RAM). La calcolatrice funziona lo stesso.")}</p>
       ) : st.state === 'ready' ? (
         <>
-          <p className="ai-ok">{$t("Gemma è pronta e funziona senza internet.")}{st.backend && <span className="muted small"> · {st.backend === 'gpu' ? $t("usa la GPU") : $t("usa il processore")}</span>}</p>
+          <p className="ai-ok">{$t("L’IA è pronta e funziona senza internet.")}{st.backend && <span className="muted small"> · {st.backend === 'gpu' ? $t("modo veloce") : $t("modo lento")}</span>}</p>
           {!gemmaOnPc && (
             // Some tablets' graphics chips never answer: the processor is slower but works everywhere.
             // Chosen by itself when the GPU gets stuck; it can be changed here.
             <label className="opt">
-              <span className="opt-l"><span>{$t("Usa solo il processore")}</span><small>{$t("Più lento ma funziona su tutti i dispositivi. Si attiva da solo se la scheda grafica non risponde.")}</small></span>
+              <span className="opt-l"><span>{$t("Usa sempre il modo lento")}</span><small>{$t("Funziona su tutti i dispositivi. Si attiva da solo se il modo veloce non risponde.")}</small></span>
               <input type="checkbox" className="switch" checked={!!st.cpu} onChange={async (e) => { setErr(''); try { await gemmaUseCpu(e.target.checked); } catch (x) { setErr(x instanceof Error ? x.message : String(x)); } refresh(); }} />
             </label>
           )}
           {st.lastError && <p className="muted small">{$t("Ultimo errore dell’IA: {0}", [st.lastError])}</p>}
           {err && <p className="mp-error small">{err}</p>}
-          <button className="btn" onClick={async () => { if (await confirmAsk($t("Eliminare Gemma da questo dispositivo? Potrai scaricarla di nuovo quando vuoi."), { ok: $t("Elimina") })) { await gemmaRemove(); refresh(); } }}>
+          <button className="btn" onClick={async () => { if (await confirmAsk($t("Eliminare l’IA da questo dispositivo? Potrai scaricarla di nuovo quando vuoi."), { ok: $t("Elimina") })) { await gemmaRemove(); refresh(); } }}>
             <Trash2 size={16} /> {$t("Elimina (libera {0} GB)", [gb(st.total)])}</button>
         </>
       ) : st.state === 'downloading' ? (
@@ -77,7 +77,7 @@ export default function AiCard() {
             // On the PC the call lasts as long as the download: the progress is read meanwhile.
             try { const p = gemmaDownload(wifi, $t("Intelligenza artificiale per le note")); setTimeout(refresh, 600); await p; refresh(); }
             catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
-          }}><Download size={16} /> {$t("Scarica Gemma ({0} GB)", [gb(st.total)])}</button>
+          }}><Download size={16} /> {$t("Scarica l’IA ({0} GB)", [gb(st.total)])}</button>
           <p className="muted small">{$t("Gemma 4 E2B di Google, licenza Apache 2.0, dalla pagina dei modelli di questa app. Si scarica una volta sola; poi funziona senza internet e puoi eliminarla quando vuoi.")}</p>
           {err && <p className="mp-error small">{err}</p>}
         </>

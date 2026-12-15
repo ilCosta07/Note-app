@@ -3,7 +3,7 @@
 // remembers when (tap it to hear that moment). Player: play/pause, jump ±10 s, speed, and
 // "Ripercorri la scrittura": the writing appears moment by moment, what was not written yet stays faded.
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, AudioLines, ListPlus, GraduationCap, Bookmark, BookmarkPlus, Pencil, GripVertical } from 'lucide-react';
+import { Mic, Pause, Play, Square, X, RotateCcw, RotateCw, PenLine, Crosshair, Trash2, FileText, Copy, RefreshCw, Sparkles, Check, AudioLines, ListPlus, Bookmark, BookmarkPlus, Pencil, GripVertical, ScrollText, Layers } from 'lucide-react';
 import { gemmaOnDevice, gemmaReady } from '../gemma';
 import { cancelTranscription, engine as sttEngine, getWords, jobEta, modelReady, segAt, setWords, transcribeLater, useTranscribeJob } from '../transcribe';
 import { addMark, fmtTime, micLevel, onClock, pauseRecording, play, rec, recElapsed, resumeRecording, setClock, startRecording, stopAndSave, useRecorder, type Recording } from '../recorder';
@@ -202,7 +202,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   }, [curSeg]);
   const startText = async () => {
     if (!live) return;
-    if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni → Funzioni → Trascrizione (una volta sola, poi funziona senza internet).")); return; }
+    if (!(await modelReady())) { notify($t("Per trascrivere serve il modello sul dispositivo: scaricalo in Impostazioni > Funzioni > Trascrizione (una volta sola, poi funziona senza internet).")); return; }
     // The clearer voice, when chosen, is also easier to transcribe.
     const f = live.useClean && live.clean ? live.clean : live.file;
     const b = await getFile(f);
@@ -210,7 +210,10 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
   };
   const makeSummary = async () => {
     if (!live || !segs) return;
-    if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale.")); return; }
+    if (!(await gemmaReady())) { notify($t("Il riassunto usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni > Funzioni > Intelligenza artificiale.")); return; }
+    // 1.9.07: a recording with (almost) no words is not summarised: the AI built key points on a single invented sentence.
+    const words = segs.map((x) => x.text).join(' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    if (words < 25) { notify($t("In questa registrazione ho sentito troppo poche parole per fare un riassunto.")); return; }
     const recId = live.id;
     setSum({ id: recId, p: 0 });
     try {
@@ -297,14 +300,14 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
             <>
               {onUpdate && showText && <button className={`chip${fixing ? ' on' : ''}`} onClick={() => setFixing((v) => !v)} title={$t("Tocca una frase per correggerla; le parole corrette aiutano le prossime trascrizioni")}>{fixing ? <Check size={15} /> : <Pencil size={15} />} {fixing ? $t("Fine") : $t("Correggi")}</button>}
               <button className="icon" title={$t("Copia il testo")} aria-label={$t("Copia il testo")} onClick={() => { void navigator.clipboard?.writeText(segs.map((x) => x.text).join(' ')); }}><Copy size={16} /></button>
-              {gemmaOnDevice && !live?.summary && <button className="chip" disabled={!!sum} onClick={() => void makeSummary()}><Sparkles size={15} /> {sum ? $t("Riassumo… {0}%", [Math.round(sum.p * 100)]) : $t("Riassunto")}</button>}
-              {live?.summary && <button className={`chip${showSum ? ' on' : ''}`} onClick={() => setShowSum((v) => !v)}><Sparkles size={15} /> {$t("Riassunto")}</button>}
+              {gemmaOnDevice && !live?.summary && <button className="chip" disabled={!!sum} onClick={() => void makeSummary()}><ScrollText size={15} /> {sum ? $t("Riassumo… {0}%", [Math.round(sum.p * 100)]) : $t("Riassunto")}</button>}
+              {live?.summary && <button className={`chip${showSum ? ' on' : ''}`} onClick={() => setShowSum((v) => !v)}><ScrollText size={15} /> {$t("Riassunto")}</button>}
               {showText && <button className="chip" title={$t("La frase che stai ascoltando (o quella toccata) diventa la risposta di una flashcard")} onClick={async () => {
                 const i = Math.max(0, curSeg), x = segs[i];
                 if (!x) return;
                 const { newCardFrom } = await import('./Deck');
                 newCardFrom({ kind: 'basic', back: [x.text, segs[i + 1]?.text].filter(Boolean).join(' '), src: { note: noteId, rec: cur.id, t: x.t0, label: `${cur.title || $t("Registrazione")} · ${fmtTime(x.t0)}` } });
-              }}><GraduationCap size={15} /> {$t("Flashcard")}</button>}
+              }}><Layers size={15} /> {$t("Flashcard")}</button>}
               <button className="icon" title={$t("Trascrivi di nuovo")} aria-label={$t("Trascrivi di nuovo")} onClick={() => void startText()}><RefreshCw size={16} /></button>
             </>
           )}
@@ -313,7 +316,7 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
       {live?.summary && showSum && (
         <div className="rp-text rp-sum">
           <SummaryText text={live.summary} onTime={seekText} />
-          {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><GraduationCap size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
+          {definitions(live.summary).length > 0 && <button className="chip" onClick={() => void import('./Deck').then((m) => m.addCardsTo(definitions(live.summary!), { note: noteId, rec: live.id, label: noteTitle }, noteTitle))}><Layers size={15} /> {$t("Fai le flashcard dei concetti ({0})", [definitions(live.summary).length])}</button>}
           <button className="chip" onClick={() => dispatchEvent(new CustomEvent('append-text', { detail: { note: noteId, text: aiPlain(live.summary!), html: aiNoteHtml(live.summary!) } }))}><ListPlus size={15} /> {$t("Aggiungi alla nota")}</button>
         </div>
       )}

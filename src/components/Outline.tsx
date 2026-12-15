@@ -7,6 +7,7 @@ import { markInfo, noteMarks } from '../marks';
 import { fmtTime, seekTo } from '../recorder';
 import { ask } from '../dialogs';
 import { $t } from '../i18n';
+import { textOn } from '../contrast';
 
 const firstLine = (s?: string) => (s ?? '').split('\n').map((l) => l.trim()).find((l) => l.length > 1)?.slice(0, 70) ?? '';
 
@@ -77,7 +78,7 @@ export default function Outline({ note, onClose, onRenamePage }: { note: Note; o
           {marks.map(({ pageId, page, item }) => (
             <div key={item.id} className={item.done ? 'ol-row done' : 'ol-row'}>
               <button className="ol-main" onClick={() => toPage(pageId, () => { document.querySelector<HTMLElement>(`[data-mark="${item.id}"]`)?.scrollIntoView({ block: 'center' }); })}>
-                <span className="ol-ic" style={{ background: markInfo(item.mark).color, color: '#fff' }}><ListTodo size={13} /></span>
+                <span className="ol-ic" style={{ background: markInfo(item.mark).color, color: textOn(markInfo(item.mark).color) }}><ListTodo size={13} /></span>
                 <span><b>{item.text || markInfo(item.mark).label}</b><small>{$t("Pagina {0}", [page + 1])}</small></span>
               </button>
             </div>

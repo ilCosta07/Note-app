@@ -15,20 +15,20 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'undo', label: $t("Annulla"), short: $t("Annulla"), group: '' },
     { id: 'redo', label: $t("Ripeti"), short: $t("Ripeti"), group: '' },
     { id: 'zoom', label: $t("Zoom"), short: $t("Zoom"), group: '' },
-    { id: 'freescroll', label: $t("Scorrimento libero"), short: $t("Sposta libero"), group: '' },
+    { id: 'freescroll', label: $t("Scorrimento libero"), short: $t("Scorri libero"), group: '' },
   ] },
   { name: $t("Strumenti"), tools: [
     { id: 'eraser', label: $t("Gomma"), short: $t("Gomma"), group: '' },
     { id: 'lasso', label: $t("Lazo"), short: $t("Lazo"), group: '' },
     { id: 'shapes', label: $t("Forme"), short: $t("Forme"), group: '' },
-    { id: 'pick', label: $t("Strumento al volo"), short: $t("Al volo"), group: '' },
+    { id: 'pick', label: $t("Strumento al volo"), short: $t("Penna al volo"), group: '' },
   ] },
   { name: $t("Pagine"), tools: [
     { id: 'pages', label: $t("Pagine (barra laterale)"), short: $t("Pagine"), group: '' },
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), short: $t("Griglia"), group: '' },
     { id: 'paper', label: $t("Pagina e foglio"), short: $t("Foglio"), group: '' },
     { id: 'layers', label: $t("Livelli"), short: $t("Livelli"), group: '' },
-    { id: 'extend', label: $t("Allarga la pagina"), short: $t("Allarga"), group: '' },
+    { id: 'extend', label: $t("Allarga la pagina"), short: $t("Allarga pagina"), group: '' },
   ] },
   { name: $t("Inserisci"), tools: [
     { id: 'insert', label: $t("Inserisci"), short: $t("Inserisci"), group: '' },
@@ -44,11 +44,11 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
     { id: 'protractor', label: $t("Goniometro"), short: $t("Goniometro"), group: '' },
   ] },
   { name: $t("Studio e vista"), tools: [
-    { id: 'float', label: $t("Finestra mobile (video e siti)"), short: $t("Finestra"), group: '' },
+    { id: 'float', label: $t("Finestra mobile (video e siti)"), short: $t("Video e siti"), group: '' },
     { id: 'textsel', label: $t("Seleziona testo del PDF"), short: $t("Testo PDF"), group: '' },
     { id: 'highlights', label: $t("Evidenziature"), short: $t("Evidenziate"), group: '' },
     { id: 'magnifier', label: $t("Lente per scrivere"), short: $t("Lente"), group: '' },
-    { id: 'reading', label: $t("Modalità lettura"), short: $t("Lettura"), group: '' },
+    { id: 'reading', label: $t("Modalità lettura"), short: $t("Concentrazione"), group: '' },
     { id: 'timer', label: $t("Timer di studio"), short: $t("Timer"), group: '' },
   ] },
 ];

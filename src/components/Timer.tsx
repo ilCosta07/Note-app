@@ -70,7 +70,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
     <div key={s.id} className="seq">
       <button className="seq-main" onClick={() => go(s)}>
         <b>{s.name}</b>
-        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.min}′ ${x.label}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ×${s.repeat}` : ''} · {total(s)} {$t("min")}</span>
+        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.label} ${x.min} ${$t("min")}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ${$t("{0} cicli", [String(s.repeat)])}` : ''} · {total(s)} {$t("min")}</span>
       </button>
       {!s.preset && <>
         <button className="text-btn" onClick={() => setEdit(s)}>{$t("Modifica")}</button>

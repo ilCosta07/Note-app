@@ -1,0 +1,117 @@
+/* 1.9.07 — giro grafico sul tablet (docs/Grafica-1.9.07.md): correzioni pratiche di misure e leggibilità.
+   Caricato per ultimo: solo misure e colori, nessuna struttura. */
+
+/* Chiudi dei pannelli e delle finestre: sempre 44×44 con la X di 20 (prima 32 e X 18 in metà dei pannelli),
+   senza far crescere la testata. */
+.panel-head > button.icon, .sheet-head > button.icon { min-width: 44px; width: 44px; height: 44px; margin: -6px -10px -6px 0; flex: none; }
+.panel-head > button.icon svg, .sheet-head > button.icon svg { width: 20px; height: 20px; }
+
+/* Orario: testo delle lezioni mai sotto 12 px (il colore lo sceglie textOn: scuro sui colori chiari). */
+.ttw-ev b { font-size: 0.8125rem; }
+
+/* Primo avvio: riquadro della stessa altezza a ogni passo, «Avanti» sempre nello stesso punto in basso
+   (prima saltava fino a 42 px); «Salta» e «Più tardi» alti come gli altri pulsanti. */
+.ob-card { min-height: min(600px, calc(100dvh - 32px)); box-sizing: border-box; }
+.ob-card > .ob-next, .ob-card > .ob-later { margin-top: 0; }
+.ob-card .ob-next:first-of-type { margin-top: auto; }
+.ob-skip, .ob-later { min-height: 44px; }
+/* Tutorial: Salta alto come Indietro e Avanti. */
+.tour-card .text-btn, .tour-card .btn { min-height: 44px; }
+
+/* ---- Scala unica (scelta di Ia, 14 dic 2026) ----
+   Testi 12·13·15·17·20·24 (pesi 400/600/700), spazi 4·8·12·16·24·32, angoli 6·10·14·tondo.
+   Le grandezze e gli spazi nei fogli di stile sono già portati sulla scala; qui le misure uniche per tipo. */
+:root {
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.9375rem; --fs-lg: 1.0625rem; --fs-xl: 1.25rem; --fs-2xl: 1.5rem;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-s: 6px; --r-m: 10px; --r-l: 14px; --r-full: 999px;
+  --h-ctl: 44px; --h-compact: 36px; --h-chip: 32px;
+}
+button, input, select, textarea { font: inherit; }
+
+/* Pulsanti con testo: 44 (36 nelle barre compatte), angoli 10, padding 16 di lato. */
+.btn { min-height: var(--h-ctl); padding-block: 0; padding-inline: var(--sp-4); border-radius: var(--r-m); display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); box-sizing: border-box; }
+.btn.big { min-height: 48px; }
+.shape-tools .btn, .sel-bar .btn, .rec-player .btn, .tb-row .btn, .fmt-bar .btn { min-height: var(--h-compact); padding-inline: var(--sp-3); }
+
+/* Scelte a segmenti: una sola misura (36, angoli 10, dentro 6). */
+.seg { border-radius: var(--r-m); }
+.seg button { min-height: var(--h-compact); padding-block: 0; padding-inline: var(--sp-3); border-radius: var(--r-s); }
+
+/* Chip: 32, tondi, padding 12, testo 13 (i filtri della home restano schede sottolineate). */
+.chip:not(.mini) { min-height: var(--h-chip); padding-block: 0; padding-inline: var(--sp-3); border-radius: var(--r-full); font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: var(--sp-1); box-sizing: border-box; }
+.chips-row .chip { border-radius: 0; min-height: 0; padding: var(--sp-2); font-size: var(--fs-md); }
+
+/* Campi: 44 (36 nei pannelli), angoli 10, bordo 1. */
+.sheet input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.dlg input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.settings input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.switch),
+.sheet textarea, .dlg textarea { border-radius: var(--r-m); }
+.sheet input[type=text], .sheet input[type=search], .sheet input[type=number], .sheet input[type=date], .sheet input[type=time], .sheet input:not([type]),
+.dlg input[type=text], .dlg input:not([type]), .settings input[type=text], .settings input[type=email], .settings input[type=number], .settings input[type=time] { min-height: var(--h-compact); box-sizing: border-box; }
+.search, .set-search { min-height: var(--h-ctl); border-radius: var(--r-m); box-sizing: border-box; }
+.select, select { min-height: var(--h-compact); height: auto; border-radius: var(--r-m); }
+
+/* Voci dei menu: 44 (56 con il sottotitolo), icona 20, padding 12, testo 15. */
+.fab-menu button, .note-menu button, .more-item, .set-menu button { min-height: var(--h-ctl); padding-block: var(--sp-2); padding-inline: var(--sp-3); border-radius: var(--r-m); font-size: var(--fs-md); gap: var(--sp-3); box-sizing: border-box; }
+.fab-menu button > svg, .note-menu button > svg, .more-item > svg, .set-menu button > svg { width: 20px; height: 20px; flex: none; }
+.fab-menu button small, .note-menu button small, .more-item small { font-size: var(--fs-sm); }
+
+/* Titoletti MAIUSCOLI: 12/600, spaziatura 0,04em. */
+.side-head, .set-group, .menu-title { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.04em; }
+
+/* Scelte grandi delle finestre e del primo avvio: angoli 14, padding 12/16. */
+.dlg-choice { border-radius: var(--r-l); padding: var(--sp-3) var(--sp-4); }
+
+/* Schede: angoli 14, bordo sottile, stesse misure per note e cartelle nella griglia. */
+.card, .folder-card { border-radius: var(--r-l); }
+.grid { gap: var(--sp-4); }
+
+/* Icone: tratto 2 ovunque (prima 1,6–2), così gomma, lazo e forme pesano come annulla e inserisci. */
+svg.lucide { stroke-width: 2; }
+
+/* Orario: orario e aula su due righe (prima «09:00–10:00 · Aula 3» era tagliato in 101 px). */
+.ttw-ev { padding: var(--sp-1) 6px; }
+.ttw-ev b, .ttw-ev small { min-width: 0; }
+
+/* Menu +: i sottotitoli vanno su due righe anche sul tablet (prima 5 finivano con i puntini). */
+.fab-menu:not(.top-menu) .mi small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 481px) { .fab-menu:not(.top-menu) { min-width: 300px; } }
+
+/* Lettore delle registrazioni: più largo sul tablet, così i comandi stanno su una riga; icone della riga a 36. */
+.rec-player { width: min(660px, calc(100vw - 32px)); }
+.rec-player .rp-row > .icon:not(.rp-play) { min-width: 36px; width: 36px; height: 36px; }
+.rec-player .rp-row > .icon svg { width: 18px; height: 18px; }
+.rec-player .rp-mark .chip svg { width: 16px; height: 16px; }
+
+/* Rosso leggibile anche nei temi scuri; contatori arancioni con il bianco a 4,8:1 (prima 2,7). */
+.chip.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+.menu-count, .mark-badge { background: #b35900; }
+
+/* 1.9.07, giro di controllo: misure ancora fuori scala */
+/* Barra delle note: pulsanti 44 x 40 (la barra resta alta 46), spazio fisso 4 tra i pulsanti e 16 tra i gruppi. */
+.ink-topbar { gap: var(--sp-1); }
+.tb { height: 40px; min-width: var(--h-ctl); }
+.tb-gap { min-width: var(--sp-3); }
+.tb-gap.fix { width: var(--sp-4); }
+.ink-topbar.at-left, .ink-topbar.at-right { width: 52px; }
+.ink-topbar.at-left .tb, .ink-topbar.at-right .tb { min-width: 44px; }
+.tb-search { height: 36px; border-radius: var(--r-m); }
+@media (max-width: 760px) { .ink-topbar .tb { min-width: 36px; } .tb-gap.fix { width: var(--sp-2); } }
+/* Barra del testo: pulsanti 36, icone 20. */
+.fmt-bar { gap: var(--sp-1); }
+.fmt-bar > button, .fmt-size button { width: 36px; height: 36px; }
+.fmt-bar > button svg, .fmt-size button svg { width: 20px; height: 20px; }
+/* Colonna laterale: righe da 40. */
+.side-row { min-height: 40px; }
+/* Cartelle e quaderni alti come le note (250) nella griglia. */
+.grid:not(.as-list) .folder-card.look .nb-cover, .grid:not(.as-list) .folder-card.look .fold { aspect-ratio: auto; height: 196px; }
+.news-all { align-self: flex-start; margin: var(--sp-2) 0; min-height: var(--h-ctl); }
+/* Tema scuro: le scelte attive non diventano chip quasi bianchi (abbagliano), usano il colore d'accento. */
+[data-dark] .chip.on:not(.chips-row .chip) { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* Un solo pulsante «+» in tutta l'app: 56, angoli 14. */
+.fab { width: 56px; height: 56px; border-radius: var(--r-l) !important; }
+.ink-topbar:not(.labels) .tb { min-width: var(--h-ctl); }
+.ink-topbar .tb-scroll { gap: var(--sp-1); }
+@media (max-width: 480px) { .ink-topbar:not(.labels):not(.at-left):not(.at-right) .tb { min-width: min(44px, calc((100vw - 52px) / 10)); } .ink-topbar .tb-scroll { gap: 0; } }
+@media (max-width: 480px) { .tb-gap { min-width: var(--sp-1); } .tb-gap.fix { width: var(--sp-1); } }

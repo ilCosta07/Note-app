@@ -1,14 +1,16 @@
 // Settings → Orario delle lezioni (1.9.03): the week as a calendar, like Google Calendar. Tap an empty hour to add
 // a lesson there, tap a lesson to change or remove it, drag it to another hour or day, drag its lower edge to
 // make it longer or shorter (steps of 15 minutes). The old list stays below, for reading at a glance.
+import { colorName } from './colors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarPlus, Copy, Plus, Trash2, X } from 'lucide-react';
+import { CalendarPlus, Plus, Trash2, X, CopyPlus } from 'lucide-react';
 import { Card } from './ui';
 import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
 import '../extras.css';
+import { textOn } from '../contrast';
 
 const STEP = 15; // minutes
 const COLORS = ['#5b8def', '#e0795a', '#3fa780', '#b07ad8', '#d9a23c', '#d0607f', '#4fa9b8', '#8c9a4f'];
@@ -38,8 +40,14 @@ export default function TimetableSettings() {
   const grid = useRef<HTMLDivElement>(null);
 
   const open = (l: Lesson, fresh: boolean) => { setEdit({ ...l }); setIsNew(fresh); };
-  const save = (l: Lesson) => {
+  const save = async (l: Lesson) => {
     if (!l.subject.trim() || toMin(l.end) <= toMin(l.start)) return;
+    // 1.9.07: two lessons at the same time on the same day were accepted without a word.
+    const clash = lessons.find((x) => x.id !== l.id && x.day === l.day && toMin(x.start) < toMin(l.end) && toMin(l.start) < toMin(x.end));
+    if (clash) {
+      const { confirmAsk } = await import('../dialogs');
+      if (!(await confirmAsk($t("A quest’ora c’è già «{0}» ({1}–{2}). Salvare lo stesso?", [clash.subject, clash.start, clash.end]), { ok: $t("Salva lo stesso"), danger: false }))) return;
+    }
     const clean: Lesson = { ...l, subject: l.subject.trim(), room: l.room?.trim() || undefined, folder: l.folder || undefined };
     setLessons(isNew ? [...lessons, clean] : lessons.map((x) => (x.id === l.id ? clean : x)));
     setEdit(null);
@@ -108,11 +116,11 @@ export default function TimetableSettings() {
               {shown.filter((l) => l.day === day).map((l) => {
                 const top = (toMin(l.start) - first) / 60 * HOUR, h = Math.max(18, (toMin(l.end) - toMin(l.start)) / 60 * HOUR);
                 return (
-                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: lessonColor(l) }}
+                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: lessonColor(l), color: textOn(lessonColor(l)) }}
                     onPointerDown={(e) => onDown(e, l, 'move')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') open(l, false); }}
                     aria-label={`${DAYS[l.day - 1]} ${l.start}–${l.end} · ${l.subject}`}>
                     <b>{l.subject}</b>
-                    <small>{l.start}–{l.end}{l.room ? ` · ${l.room}` : ''}</small>
+                    <small>{l.start}–{l.end}</small>{l.room && <small>{l.room}</small>}
                     <span className="ttw-size" onPointerDown={(e) => onDown(e, l, 'size')} aria-hidden />
                   </div>
                 );
@@ -127,7 +135,7 @@ export default function TimetableSettings() {
           <summary>{$t("Elenco delle lezioni")} ({sorted.length})</summary>
           {sorted.map((l) => (
             <div key={l.id} className="tt-row">
-              <span><b>{DAYS[l.day - 1]}</b> {l.start}–{l.end} · {l.subject}{l.room ? ` · ${$t("aula {0}", [l.room])}` : ''}{l.folder ? ` · ${orgs.folders.find((x) => x.id === l.folder)?.name ?? ''}` : ''}</span>
+              <span><b>{DAYS[l.day - 1]}</b> {l.start}–{l.end} · {l.subject}{l.room ? ` · ${/^aula\b/i.test(l.room) ? l.room : $t("aula {0}", [l.room])}` : ''}{l.folder ? ` · ${orgs.folders.find((x) => x.id === l.folder)?.name ?? ''}` : ''}</span>
               <button className="icon small" onClick={() => remove(l.id)} aria-label={$t("Togli la lezione")} title={$t("Togli la lezione")}><Trash2 size={15} /></button>
             </div>
           ))}
@@ -142,7 +150,7 @@ export default function TimetableSettings() {
               <button className="icon small" onClick={() => setEdit(null)} aria-label={$t("Chiudi")}><X size={16} /></button>
             </div>
             <TextIn className="ttw-subject" autoFocus={isNew} value={edit.subject} onChange={(e) => setEdit({ ...edit, subject: e.target.value })} placeholder={$t("Materia")} aria-label={$t("Materia")}
-              onKeyDown={(e) => { if (e.key === 'Enter') save(edit); }} />
+              onKeyDown={(e) => { if (e.key === 'Enter') void save(edit); }} />
             <div className="ttw-days" role="group" aria-label={$t("Giorno")}>
               {DAYS.slice(0, days).map((d, i) => <button key={d} className={edit.day === i + 1 ? 'on' : ''} onClick={() => setEdit({ ...edit, day: i + 1 })} title={d}>{short(d)}</button>)}
             </div>
@@ -156,14 +164,14 @@ export default function TimetableSettings() {
               {orgs.folders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
             <div className="ttw-colors" role="group" aria-label={$t("Colore")}>
-              {COLORS.map((c) => <button key={c} className={lessonColor(edit) === c ? 'on' : ''} style={{ background: c }} onClick={() => setEdit({ ...edit, color: c })} aria-label={c} />)}
+              {COLORS.map((c) => <button key={c} className={lessonColor(edit) === c ? 'on' : ''} style={{ background: c }} onClick={() => setEdit({ ...edit, color: c })} aria-label={colorName(c)} title={colorName(c)} />)}
             </div>
             {toMin(edit.end) <= toMin(edit.start) && <p className="small" style={{ color: 'var(--danger, #c33)' }}>{$t("La fine deve venire dopo l’inizio.")}</p>}
             <div className="ttw-actions">
               {!isNew && <button className="text-btn danger" onClick={() => remove(edit.id)}><Trash2 size={15} /> {$t("Elimina")}</button>}
-              {!isNew && <button className="text-btn" onClick={() => { setIsNew(true); setEdit({ ...edit, id: newId(), day: edit.day < days ? edit.day + 1 : 1 }); }} title={$t("Stessa lezione in un altro giorno")}><Copy size={15} /> {$t("Duplica")}</button>}
+              {!isNew && <button className="text-btn" onClick={() => { setIsNew(true); setEdit({ ...edit, id: newId(), day: edit.day < days ? edit.day + 1 : 1 }); }} title={$t("Stessa lezione in un altro giorno")}><CopyPlus size={15} /> {$t("Duplica")}</button>}
               <span className="spacer" />
-              <button className="btn primary" disabled={!edit.subject.trim() || toMin(edit.end) <= toMin(edit.start)} onClick={() => save(edit)}>{$t("Salva")}</button>
+              <button className="btn primary" disabled={!edit.subject.trim() || toMin(edit.end) <= toMin(edit.start)} onClick={() => void save(edit)}>{$t("Salva")}</button>
             </div>
           </div>
         </div>
@@ -193,7 +201,7 @@ function ExportCal() {
       <label className="ttw-we"><input type="checkbox" checked={lessons} onChange={(e) => setL(e.target.checked)} /> {$t("Lezioni (ogni settimana)")}</label>
       <label className="ttw-we"><input type="checkbox" checked={exams} onChange={(e) => setE(e.target.checked)} /> {$t("Date degli esami dei mazzi")}</label>
       <label className="ttw-we"><input type="checkbox" checked={alarm} onChange={(e) => setAlarm(e.target.checked)} /> {$t("Avviso 10 minuti prima")}</label>
-      <button className="btn" disabled={!lessons && !exams} onClick={() => void go()}>{$t("Esporta (.ics)")}</button>
+      <button className="btn" disabled={!lessons && !exams} onClick={() => void go()}>{$t("Esporta nel calendario")}</button>
       {msg && <p className="set-hint">{msg}</p>}
     </div>
   );

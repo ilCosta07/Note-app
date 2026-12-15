@@ -25,7 +25,7 @@ const MAP: Record<string, React.ComponentType<LucideProps>> = Object.fromEntries
 
 export default function FolderIcon({ name, ...p }: { name?: string } & LucideProps) {
   const I = MAP[name ?? 'folder'] ?? Folder;
-  return <I strokeWidth={1.8} {...p} />;
+  return <I strokeWidth={2} {...p} />;
 }
 
 /** Icons by subject, for choosing the icon of a folder or a tag. */

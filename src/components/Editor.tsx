@@ -16,7 +16,7 @@ import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasI
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Volume2, Network, Plus, Sparkles, GraduationCap, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, ListTodo, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, Hash, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X } from 'lucide-react';
+import { Volume2, Network, Plus, Sparkles, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X, Tag, Bell, ScrollText } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -174,6 +174,17 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   zoomRef.current = zoom;
   const mainRef = useRef<HTMLElement>(null);
   const [sidebar, setSidebar] = useState(() => { try { return localStorage.getItem('pageSidebar') === '1'; } catch { return false; } });
+  // 1.9.07: the page list opens on the side away from the pen case, so the case never covers the thumbnails.
+  const [sideFlip, setSideFlip] = useState(false);
+  useEffect(() => {
+    if (!sidebar) return;
+    const t = setTimeout(() => {
+      const r = document.querySelector('.pencase')?.getBoundingClientRect();
+      const lefty = document.documentElement.classList.contains('lefty');
+      setSideFlip(!!r && r.width > 0 && (lefty ? r.right > innerWidth - 220 : r.left < 220));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [sidebar]);
   const toggleSidebar = () => setSidebar((v) => { try { localStorage.setItem('pageSidebar', v ? '0' : '1'); } catch { /* ignore */ } return !v; });
 
   const restored = useRef(false);
@@ -856,7 +867,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const inTrash = !!note.deletedAt;
 
   return (
-    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' : ''}${freeScroll ? ' free-scroll' : ''}`}>
+    <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' + (sideFlip ? ' side-flip' : '') : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
         {/* La freccia indietro faceva la stessa cosa della casetta accanto: resta solo se la casetta non c'è. */}
         {(side || !onHome || !getNoteHomeOn()) && <button className="icon" onClick={onBack} aria-label={side ? $t("Chiudi nota affiancata") : $t("Indietro")}>{side ? <X size={20} /> : <ArrowLeft size={22} />}</button>}
@@ -888,15 +899,15 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }} className={note.pinned ? 'on' : ''} aria-pressed={!!note.pinned} title={note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /><span>{$t("Fissa")}</span></button>
             </div>
             <p className="note-menu-group">{$t("Organizza")}</p>
-            <button onClick={() => setPanel('tags')}><Hash size={18} />{$t("Etichette")}</button>
+            <button onClick={() => setPanel('tags')}><Tag size={18} />{$t("Etichette")}</button>
             <button onClick={() => setPanel('color')}><Palette size={18} />{$t("Colore")}</button>
             {(note.secure || (sec.config && sec.unlocked)) && <button onClick={() => setPanel('secure')}><ShieldCheck size={18} />{$t("Privacy")}</button>}
-            {currentInk && <button onClick={() => setPanel('marks')}><ListTodo size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
+            {currentInk && <button onClick={() => setPanel('marks')}><Bell size={18} />{$t("Promemoria")}{openMarks(note) > 0 && <span className="menu-count">{openMarks(note)}</span>}</button>}
             {gemmaAvailable() && <>
               <p className="note-menu-group">{$t("Studia")}</p>
-              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteText(note); if (t.trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
-                else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><Sparkles size={18} />{$t("Riassunto della nota")}</button>
-              <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><GraduationCap size={18} />{$t("Quiz dalla nota")}</button>
+              <button onClick={() => { setPanel('none'); flush(); void import('../aiassist').then((m) => { const t = m.noteTextParts(note); if (m.noteText(note).trim().length < 40) notify($t("In questa nota c’è troppo poco testo da riassumere (la scrittura a mano viene letta dopo qualche secondo)."));
+                else dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'riassunto', text: t, note: note.id } })); }); }}><ScrollText size={18} />{$t("Riassunto della nota")}</button>
+              <button onClick={() => { setPanel('none'); flush(); setTimeout(() => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'quiz', note: note.id } })), 450); }}><ListChecks size={18} />{$t("Quiz dalla nota")}</button>
               <button onClick={() => { setPanel('none'); dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask', note: note.id } })); }}><MessageCircleQuestion size={18} />{$t("Chiedi alle tue note")}</button>
             </>}
             <p className="note-menu-group">{$t("In questa nota")}</p>

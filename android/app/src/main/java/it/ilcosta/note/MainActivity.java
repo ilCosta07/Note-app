@@ -11,6 +11,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import android.view.MotionEvent;
 import com.getcapacitor.BridgeActivity;
+import androidx.activity.OnBackPressedCallback;
 
 public class MainActivity extends BridgeActivity {
     private boolean spenDown = false;
@@ -25,6 +26,18 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TtsPlugin.class);
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
+        // 1.9.07: the back key. Without this Android closed the app (open tabs and Annulla/Ripeti were lost).
+        // The page closes what is on top or goes back one screen; on the first screen the app only goes to the
+        // background, like the Home key, so nothing is lost.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge == null || bridge.getWebView() == null) { moveTaskToBack(true); return; }
+                bridge.getWebView().evaluateJavascript(
+                    "(function(){try{return !!(window.__androidBack&&window.__androidBack());}catch(e){return false;}})()",
+                    v -> { if (!"true".equals(v)) moveTaskToBack(true); });
+            }
+        });
     }
 
     @Override

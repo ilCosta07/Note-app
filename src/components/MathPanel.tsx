@@ -1,4 +1,4 @@
-import { GraduationCap } from 'lucide-react';
+import { ListOrdered } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 const BaseConverter = lazy(() => import('./BaseConverter'));
 import katex from 'katex';
@@ -21,7 +21,7 @@ import { TextIn, TextArea } from './TextField';
 type Op = CasRequest['op'] | 'bases';
 const OPS: { id: Op; label: () => string }[] = [
   { id: 'auto', label: () => $t("Calcola") },
-  { id: 'bases', label: () => $t("Converti tra basi (bin, oct, dec, hex, CA2)") },
+  { id: 'bases', label: () => $t("Converti tra basi (binario, decimale, esadecimale…)") },
   { id: 'simplify', label: () => $t("Semplifica") },
   { id: 'factor', label: () => $t("Scomponi") },
   { id: 'expand', label: () => $t("Sviluppa") },
@@ -310,7 +310,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
             {reading ? <p className="muted small">{$t("Leggo l’esercizio…")}</p>
               : aiReady ? <button className="chip" onClick={() => void readImage()}><Sparkles size={14} /> {$t("Leggi di nuovo")}</button>
               : <p className="muted small">{gemmaOnDevice
-                ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale."))
+                ? (ai?.state === 'downloading' || ai?.state === 'verifying' ? $t("L’IA si sta scaricando: quando è pronta potrai farle leggere l’esercizio.") : $t("Per leggere la scrittura a mano serve l’IA sul dispositivo: scaricala in Impostazioni > Funzioni > Intelligenza artificiale."))
                 : $t("La lettura della scrittura a mano funziona nell’app Android. Intanto puoi scrivere l’esercizio qui sotto.")}</p>}
           </div>
         )}
@@ -348,7 +348,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
           <div className="mp-toggles">
           <button className={learn ? 'chip on' : 'chip'} aria-pressed={learn} title={$t("Per i calcoli con più passaggi mostra un passaggio alla volta, il risultato solo alla fine")}
             onClick={() => { const v = !learn; setLearn(v); setShown(1); try { localStorage.setItem('mathLearn', v ? '1' : '0'); } catch { /* ignore */ } }}>
-            <GraduationCap size={14} /> {$t("Impara passo per passo")}</button>
+            <ListOrdered size={14} /> {$t("Impara passo per passo")}</button>
           {op === 'auto' && <button className={opts.complex ? 'chip on' : 'chip'} aria-pressed={opts.complex} onClick={() => setOpts({ ...opts, complex: !opts.complex })}>{$t("Soluzioni complesse")}</button>}
           {op === 'auto' && <button className={opts.var ? 'chip on' : 'chip'} onClick={async () => { const v = await askVar(opts.var); if (v !== null) setOpts({ ...opts, var: v.trim() }); }}>{opts.var ? $t("Incognita: {0}", [opts.var]) : $t("Incognita")}</button>}
           {aiReady && <button className={words !== null ? 'chip on' : 'chip'} onClick={() => setWords(words === null ? '' : null)} aria-pressed={words !== null}><MessageSquareText size={14} /> {$t("Problema a parole")}</button>}
@@ -404,7 +404,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
               {onInsert && plane && <button className="btn" onClick={insertPlot}><LineChart size={16} /> {$t("Metti il grafico nella nota")}</button>}
               {onWrite && !plane && resultPlain(res.lines) && <button className="btn primary" onClick={() => { onWrite(resultPlain(res.lines)!); onClose(); }}><PenLine size={16} /> {$t("Scrivi sulla pagina con la tua grafia")}</button>}
               {onInsert && !plane && <button className="btn" onClick={() => void insertResult()}><ImagePlus size={16} /> {$t("Inserisci nella nota")}</button>}
-              {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia (LaTeX)")}</button>}
+              {!plane && <button className="btn" onClick={copy}><Copy size={16} /> {$t("Copia la formula")}</button>}
             </div>
           </div>
         )}

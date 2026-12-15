@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { colorName } from './colors';
 import { ChevronRight, Folder as FolderI, FolderPlus, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
 import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, getOrgs, isNotebook, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
@@ -7,6 +8,7 @@ import { useFileUrl } from './Items';
 import { ask, confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { textOn } from '../contrast';
 
 /** Cover background for a folder: preset pattern in the folder colour, or an own photo. */
 function useCover(f: Folder): React.CSSProperties {
@@ -28,7 +30,7 @@ export function FolderFace({ f, big }: { f: Folder; big?: boolean }) {
   const cover = useCover(f);
   if (isNotebook(f)) return (
     <div className={'nb-cover' + (f.band === false ? ' noband' : '') + (big ? ' big' : '')} style={cover}>
-      {f.showName !== false && <span className="nb-name">{f.name}</span>}
+      {f.showName !== false && <span className="nb-name" style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
     </div>
   );
   return (
@@ -89,7 +91,7 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
           <button className={nb ? '' : 'on'} onClick={() => set({ kind: 'folder' })}>{$t("Cartella")}</button>
         </div>
         <p className="panel-label">{$t("Colore")}</p>
-        <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={f.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => set({ color: c })} />)}
+        <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={f.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => set({ color: c })} />)}
           <label className="sw wheel" title={$t("Altri colori")}><input type="color" value={/^#[0-9a-f]{6}$/i.test(f.color) ? f.color : '#4f7fb8'} onChange={(e) => set({ color: e.target.value })} aria-label={$t("Altri colori")} /></label>
         </div>
         {nb && <>
@@ -179,7 +181,7 @@ export function TagSheet({ tags, onClose }: { tags: string[]; onClose: () => voi
                 </button>
                 {open === t && (
                   <div className="tag-edit">
-                    <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={m?.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={c} onClick={() => setTagMeta(t, { color: c, icon: m?.icon })} />)}</div>
+                    <div className="sw-row">{FOLDER_COLORS.map((c) => <button key={c} className={m?.color === c ? 'sw on' : 'sw'} style={{ background: c }} aria-label={colorName(c)} title={colorName(c)} onClick={() => setTagMeta(t, { color: c, icon: m?.icon })} />)}</div>
                     <IconPicker value={m?.icon} size={16} onPick={(i) => setTagMeta(t, { color: m?.color ?? FOLDER_COLORS[0], icon: i })} />
                     <div className="row"><button className="text-btn" onClick={() => rename(t)}>{$t("Rinomina")}</button>{m && <button className="text-btn" onClick={() => setTagMeta(t, null)}>{$t("Togli colore")}</button>}</div>
                   </div>

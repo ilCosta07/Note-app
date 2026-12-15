@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, firstLine, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine, Check, CheckSquare, FolderInput, Hash, X, Layers } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -24,6 +24,8 @@ import { getScanOn } from '../scan';
 import { getStatsOn } from '../studylog';
 import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
+import { onBackKey } from '../backkey';
+import { textOn } from '../contrast';
 import { TextIn } from './TextField';
 const StatsBox = lazy(() => import('./StatsBox'));
 
@@ -97,11 +99,18 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     .filter((n) => kind === 'all' || (kind === 'todo' ? openMarks(n) > 0 : kind === 'fav' ? !!n.fav : kind === 'pdf' ? isPdf(n) : kind === 'ink' ? isInk(n) && !isPdf(n) : !isInk(n)))
     .filter((n) => matches(n, q))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned)
-      || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', locale()) : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
+      || (sort === 'title' ? (a.title || '\uffff').localeCompare(b.title || '\uffff', locale(), { numeric: true, sensitivity: 'base' }) : sort === 'created' ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
 
   // Cards appear in batches as you scroll, so hundreds of notes open quickly.
   const goRef = useRef(go); goRef.current = go;
-  const openCard = useCallback((id: string) => goRef.current({ name: 'edit', id, secure }), [secure]);
+  // 1.9.07: several notes at once (long press on a card, or «Seleziona»): move, tag, favourite, trash, restore.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const pickedRef = useRef(picked); pickedRef.current = picked;
+  const togglePick = useCallback((id: string) => setPicked((p) => { const n = new Set(p ?? []); if (n.has(id)) n.delete(id); else n.add(id); return n; }), []);
+  useEffect(() => { if (!picked) return; return onBackKey(() => { setPicked(null); return true; }); }, [!!picked]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setPicked(null); }, [folder, trash, secure]);
+  const openCard = useCallback((id: string) => { if (pickedRef.current) togglePick(id); else goRef.current({ name: 'edit', id, secure }); }, [secure, togglePick]);
+  const longPick = useCallback((id: string) => setPicked((p) => { const n = new Set(p ?? []); n.add(id); return n; }), []);
   const [shown, setShown] = useState(60);
   const more = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -168,6 +177,10 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         }
         const n = await noteFrom(file);
         n.src = { hash, name: file.name };
+        // 1.9.07: imported from inside a folder (or a tag), the file stays there, also when the details are skipped
+        // (before it went to the main screen).
+        if (folder && !n.folder) n.folder = folder;
+        if (tag && !(n.tags ?? []).includes(tag)) n.tags = [...(n.tags ?? []), tag];
         setBusy('');
         // Just imported: ask where to put it and how to mark it (folder, tags, title, favourite).
         // 1.9.05: «Stessa cartella ed etichette anche per gli altri file»: asked once for all of them.
@@ -282,7 +295,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           {tags.map((t) => {
             const m = orgs.tags[t];
             return (
-              <button key={t} className={tag === t ? 'chip on' : 'chip'} style={m ? { borderColor: m.color, ...(tag === t ? { background: m.color, color: '#fff' } : {}) } : undefined} onClick={() => setTag(tag === t ? null : t)}>
+              <button key={t} className={tag === t ? 'chip on' : 'chip'} style={m ? { borderColor: m.color, ...(tag === t ? { background: m.color, color: textOn(m.color) } : {}) } : undefined} onClick={() => setTag(tag === t ? null : t)}>
                 {m?.icon ? <FolderIcon name={m.icon} size={13} /> : '#'}{t}
               </button>
             );
@@ -295,6 +308,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             { label: $t("Modificate di recente"), hint: sort === 'updated' ? $t("in uso") : undefined, v: () => setSort('updated') },
             { label: $t("Create di recente"), hint: sort === 'created' ? $t("in uso") : undefined, v: () => setSort('created') },
             { label: $t("Titolo (A–Z)"), hint: sort === 'title' ? $t("in uso") : undefined, v: () => setSort('title') },
+            { label: $t("Seleziona più note"), v: () => setPicked(new Set()) },
             { label: $t("Vista a griglia"), hint: view === 'grid' ? $t("in uso") : undefined, v: () => setView('grid') },
             { label: $t("Vista per giorno"), hint: view === 'list' ? $t("in uso") : undefined, v: () => setView('list') },
             { label: $t("Calendario"), hint: view === 'cal' ? $t("in uso") : undefined, v: () => setView('cal') },
@@ -308,6 +322,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             <option value="created">{$t("Create di recente")}</option>
             <option value="title">{$t("Titolo (A–Z)")}</option>
           </select>
+          <button className={picked ? 'chip on' : 'chip'} onClick={() => setPicked(picked ? null : new Set())} title={$t("Seleziona più note insieme (anche tenendo premuta una nota)")}><CheckSquare size={14} /> {$t("Seleziona")}</button>
           <div className="seg mini" role="group" aria-label={$t("Vista")}>
             <button className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')} aria-label={$t("Vista a griglia")} title={$t("Griglia")}><LayoutGrid size={15} /></button>
             <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label={$t("Vista per giorno")} title={$t("Per giorno")}><List size={15} /></button>
@@ -334,7 +349,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             const i = await choose($t("Quale mazzo ripassi?"), decks.map((x) => ({ label: x.n.title || $t("Mazzo senza titolo"), hint: $t("{0} carte", [x.k]) })));
             if (i != null && i >= 0) go({ name: 'edit', id: decks[i].n.id, secure });
           }}>
-            <GraduationCap size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
+            <Layers size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
           </button>
         );
       })()}
@@ -358,7 +373,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <Sparkles size={18} /><span><b>{$t("Chiedi all’IA")}</b><small>{$t("«{0}» — risponde citando nota, pagina e minuto", [q.trim()])}</small></span>
         </button>
       )}
-      {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} /></CardGuard>} />}
+      {view === 'cal' && !trash && <NotesByDate notes={notes} render={(n) => <CardGuard key={n.id}><Card note={n} trash={false} onOpen={openCard} onLong={longPick} picked={picked ? picked.has(n.id) : undefined} /></CardGuard>} />}
       {!(view === 'cal' && !trash) && <main className={view === 'list' && !trash ? 'grid as-list' : 'grid'}>
         {!flat && childrenOf(folder).map((f) => (
           <FolderCard key={f.id} f={f} count={all.filter((n) => !n.deletedAt && !n.purged && n.folder && subtree(f.id).has(n.folder)).length}
@@ -373,7 +388,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           const field = sort === 'created' ? 'createdAt' : 'updatedAt';
           let last = '';
           return notes.slice(0, shown).flatMap((n) => {
-            const card = <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} q={q} /></CardGuard>;
+            const card = <CardGuard key={n.id}><Card note={n} trash={trash} onOpen={openCard} onLong={longPick} picked={picked ? picked.has(n.id) : undefined} q={q} /></CardGuard>;
             if (!byDay) return [card];
             const g = n.pinned ? $t("Fissate") : dayGroup(n[field]);
             if (g === last) return [card];
@@ -386,7 +401,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       </div>
       </div>
 
-      {!trash && !secure && <BottomNav kind={kind} home={!folder && !tag && kind === 'all'} onHome={() => { setTag(null); setKind('all'); go({ name: 'list' }); }} onFav={() => { setTag(null); setKind('fav'); }} onTrash={() => go({ name: 'list', trash: true })} onSettings={() => go({ name: 'settings' })} />}
+      {picked && <PickBar ids={picked} notes={notes} trash={trash} onAll={() => setPicked(new Set(notes.map((n) => n.id)))} onDone={() => setPicked(null)} />}
+      {!trash && !secure && !picked && <BottomNav kind={kind} home={!folder && !tag && kind === 'all'} onHome={() => { setTag(null); setKind('all'); go({ name: 'list' }); }} onFav={() => { setTag(null); setKind('fav'); }} onTrash={() => go({ name: 'list', trash: true })} onSettings={() => go({ name: 'settings' })} />}
       {menu === 'paper' && (
         <NewSheet onClose={() => setMenu('closed')} onCreateNote={(n) => void create('text', undefined, n)} onCreate={(paper, format, landscape, c) => create('text', undefined, { ...newNote(), blocks: [newInkBlock(paper, format, landscape, c)] })} />
       )}
@@ -430,13 +446,24 @@ class CardGuard extends Component<{ children: ReactNode }, { bad: boolean }> {
 }
 
 // Memoised: typing in the search box or opening a menu does not redraw every card.
-const Card = memo(function Card({ note, trash, onOpen: open, q = '' }: { note: Note; trash: boolean; onOpen: (id: string) => void; q?: string }) {
+const Card = memo(function Card({ note, trash, onOpen: open, onLong, picked, q = '' }: { note: Note; trash: boolean; onOpen: (id: string) => void; onLong?: (id: string) => void; picked?: boolean; q?: string }) {
   const hits = q.trim() && !note.enc ? whereIn(note, q) : [];
-  const onOpen = () => open(note.id);
+  // Long press (half a second, without moving) selects the note; the click that follows is not an «open».
+  const press = useRef<{ t: number; x: number; y: number; fired: boolean } | null>(null);
+  const onOpen = () => { if (press.current?.fired) { press.current = null; return; } open(note.id); };
+  const down = (e: React.PointerEvent) => {
+    if (!onLong || e.button > 0) return;
+    const p = { t: 0, x: e.clientX, y: e.clientY, fired: false };
+    p.t = window.setTimeout(() => { p.fired = true; onLong(note.id); try { navigator.vibrate?.(15); } catch { /* ignore */ } }, 500);
+    press.current = p;
+  };
+  const cancel = (e: React.PointerEvent) => { const p = press.current; if (p && !p.fired && (e.type !== 'pointermove' || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10)) { clearTimeout(p.t); press.current = null; } };
   const checklists = note.blocks.filter((b) => b.type === 'checklist').flatMap((b) => (b.type === 'checklist' ? b.items : []));
   const done = checklists.filter((i) => i.done).length;
   return (
-    <article className={`card c-${note.color}`} onClick={onOpen}>
+    <article className={`card c-${note.color}${picked ? ' picked' : ''}${picked !== undefined ? ' picking' : ''}`} onClick={onOpen} onPointerDown={down} onPointerMove={cancel} onPointerUp={cancel} onPointerCancel={cancel}
+      onContextMenu={(e) => { if (onLong) e.preventDefault(); }} aria-pressed={picked}>
+      {picked !== undefined && <span className="pick-mark" aria-hidden>{picked && <Check size={15} />}</span>}
       {note.fav && <span className="fav-mark" title={$t("Preferita")}><Star size={14} fill="currentColor" /></span>}
       {note.pinned && <span className="pin-mark" title={$t("Fissata")}><Pin size={14} fill="currentColor" /></span>}
       <NotePreview note={note} />
@@ -445,7 +472,7 @@ const Card = memo(function Card({ note, trash, onOpen: open, q = '' }: { note: N
         <time className="card-date" dateTime={new Date(note.updatedAt).toISOString()}>{fmtDate(note.updatedAt)}</time>
         {openMarks(note) > 0 && <span className="mark-badge" title={$t("Promemoria da completare")}><ListTodo size={12} /> {openMarks(note)}</span>}
         {checklists.length > 0 && <span className="muted check-count"><ListChecks size={13} /> {done}/{checklists.length}</span>}
-        {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: '#fff' } : undefined}>#{t}</span>; })}
+        {note.tags.map((t) => { const m = getOrgs().tags[t]; return <span key={t} className="tag" style={m ? { background: m.color, color: textOn(m.color) } : undefined}>#{t}</span>; })}
         {trash && (
           <button className="text-btn" onClick={(e) => { e.stopPropagation(); saveNote({ ...note, deletedAt: null }); }}>{$t("Ripristina")}</button>
         )}
@@ -589,5 +616,63 @@ function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
         <button className="chip" onClick={() => void open(true)}><Mic size={15} /> {$t("Registra")}</button>
       </span>
     </section>
+  );
+}
+
+/** 1.9.07: the bar of a selection of notes (long press on a card, or «Seleziona»). */
+function PickBar({ ids, notes, trash, onAll, onDone }: { ids: Set<string>; notes: Note[]; trash: boolean; onAll: () => void; onDone: () => void }) {
+  const list = notes.filter((n) => ids.has(n.id));
+  const n = list.length;
+  const each = async (f: (x: Note) => Note) => { for (const x of list) await saveNote(f(x)); };
+  const move = async () => {
+    const fs = getOrgs().folders;
+    const label = (id: string) => pathOf(id).map((f) => f.name).join(' › ');
+    const opts = [{ label: $t("Schermata principale"), id: '' }, ...fs.map((f) => ({ label: label(f.id), id: f.id })).sort((a, b) => a.label.localeCompare(b.label, locale(), { numeric: true }))];
+    const i = await choose($t("Dove sposto {0} note?", [n]), opts.map((o) => ({ label: o.label })));
+    if (i == null || i < 0) return;
+    await each((x) => ({ ...x, folder: opts[i].id || undefined }));
+    toast($t("{0} note spostate in «{1}»", [n, opts[i].label]));
+    onDone();
+  };
+  const tagIt = async () => {
+    const tags = [...new Set(notes.flatMap((x) => x.tags))].sort((a, b) => a.localeCompare(b, locale()));
+    const i = tags.length ? await choose($t("Quale etichetta metto a {0} note?", [n]), [...tags.map((t) => ({ label: '#' + t })), { label: $t("Nuova etichetta…") }]) : tags.length;
+    if (i == null || i < 0) return;
+    const t = i < tags.length ? tags[i] : (await ask($t("Nome della nuova etichetta")))?.trim().replace(/^#/, '');
+    if (!t) return;
+    await each((x) => (x.tags.includes(t) ? x : { ...x, tags: [...x.tags, t] }));
+    toast($t("Etichetta «{0}» messa a {1} note", [t, n]));
+    onDone();
+  };
+  const allFav = n > 0 && list.every((x) => x.fav);
+  const fav = async () => { await each((x) => ({ ...x, fav: allFav ? undefined : true })); onDone(); };
+  const toTrash = async () => {
+    if (!(await confirmAsk($t("Spostare {0} note nel cestino?", [n]), { ok: $t("Sposta nel cestino"), danger: true }))) return;
+    const now = Date.now();
+    await each((x) => ({ ...x, deletedAt: now }));
+    toast($t("{0} note nel cestino", [n]), { label: $t("Annulla"), run: () => { for (const x of list) void saveNote({ ...x, deletedAt: null }); } });
+    onDone();
+  };
+  const restore = async () => { await each((x) => ({ ...x, deletedAt: null })); toast($t("{0} note ripristinate", [n])); onDone(); };
+  const purge = async () => {
+    if (!(await confirmAsk($t("Eliminare definitivamente {0} note? Non si potranno più recuperare.", [n]), { ok: $t("Elimina"), danger: true }))) return;
+    await purgeNotes(list);
+    onDone();
+  };
+  return (
+    <div className="pick-bar" role="toolbar" aria-label={$t("Note selezionate")}>
+      <button className="icon" onClick={onDone} aria-label={$t("Fine selezione")} title={$t("Fine selezione")}><X size={20} /></button>
+      <b className="pick-count">{n ? $t("{0} selezionate", [n]) : $t("Tocca le note da selezionare")}</b>
+      <button className="chip" onClick={onAll}>{$t("Tutte")}</button>
+      {trash ? <>
+        <button className="pick-act" disabled={!n} onClick={() => void restore()}><ArrowLeft size={18} /><span>{$t("Ripristina")}</span></button>
+        <button className="pick-act danger" disabled={!n} onClick={() => void purge()}><Trash2 size={18} /><span>{$t("Elimina")}</span></button>
+      </> : <>
+        <button className="pick-act" disabled={!n} onClick={() => void move()}><FolderInput size={18} /><span>{$t("Sposta")}</span></button>
+        <button className="pick-act" disabled={!n} onClick={() => void tagIt()}><Hash size={18} /><span>{$t("Etichetta")}</span></button>
+        <button className="pick-act" disabled={!n} onClick={() => void fav()}><Star size={18} fill={allFav ? 'currentColor' : 'none'} /><span>{allFav ? $t("Togli preferita") : $t("Preferita")}</span></button>
+        <button className="pick-act danger" disabled={!n} onClick={() => void toTrash()}><Trash2 size={18} /><span>{$t("Cestino")}</span></button>
+      </>}
+    </div>
   );
 }

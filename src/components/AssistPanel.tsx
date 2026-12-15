@@ -6,7 +6,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toCard } from '../aigen';
 const GenPanel = lazy(() => import('./GenPanel'));
-import { Volume2, Check, Copy, FolderOpen, GraduationCap, ListPlus, MessageCircleQuestion, RotateCcw, Sparkles, Square, X } from 'lucide-react';
+import { Volume2, Check, Copy, FolderOpen, ListPlus, MessageCircleQuestion, RotateCcw, Sparkles, Square, X, Layers, ListChecks } from 'lucide-react';
 import { gemmaReady, gemmaOnDevice, gemmaCancel, warmGemma } from '../gemma';
 import { useGemmaStage } from './useGemmaStage';
 import { db, scanNotes } from '../db';
@@ -57,7 +57,7 @@ export default function AssistPanel() {
     const f = async (e: Event) => {
       const d = (e as CustomEvent<Req>).detail;
       if (!(await gemmaReady())) {
-        notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni → Funzioni → Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
+        notify(gemmaOnDevice ? $t("Questa funzione usa l’intelligenza artificiale sul dispositivo: scaricala in Impostazioni > Funzioni > Intelligenza artificiale (una volta sola, poi funziona senza internet).") : $t("L’intelligenza artificiale funziona nell’app Android e nell’app per PC."));
         return;
       }
       warmGemma();
@@ -160,7 +160,7 @@ export default function AssistPanel() {
     <div className="sheet-backdrop" onPointerDown={(e) => { e.stopPropagation(); if (!busy && !out) close(); }}>
       <div className="sheet assist" role="dialog" aria-label={TITLES[req.mode]} onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
-        <div className="panel-head"><b>{req.mode === 'ask' ? <MessageCircleQuestion size={17} /> : req.mode === 'quiz' ? <GraduationCap size={17} /> : <Sparkles size={17} />} {TITLES[req.mode]}</b>
+        <div className="panel-head"><b>{req.mode === 'ask' ? <MessageCircleQuestion size={17} /> : req.mode === 'quiz' ? <ListChecks size={17} /> : <Sparkles size={17} />} {TITLES[req.mode]}</b>
           <button className="icon small" onClick={close} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         {req.mode === 'traduci' && (
           <div className="ink-row wrap">
@@ -192,7 +192,7 @@ export default function AssistPanel() {
         )}
         {!busy && out && (
           <div className="ink-row wrap">
-            {cards.length > 0 && note && <button className="btn primary" onClick={() => void import('./Deck').then(async (m) => { const n = await db.notes.get(note); await m.addCardsTo(cards, { note, label: n?.title || $t("Nota") }, $t("Quiz: {0}", [n?.title || $t("Nota")])); })}><GraduationCap size={16} /> {$t("Tienile come flashcard")}</button>}
+            {cards.length > 0 && note && <button className="btn primary" onClick={() => void import('./Deck').then(async (m) => { const n = await db.notes.get(note); await m.addCardsTo(cards, { note, label: n?.title || $t("Nota") }, $t("Quiz: {0}", [n?.title || $t("Nota")])); })}><Layers size={16} /> {$t("Tienile come flashcard")}</button>}
             {note && cards.length === 0 && <button className="btn" onClick={() => { dispatchEvent(new CustomEvent('append-text', { detail: { note, text: plain(), html: aiNoteHtml(out.replace(/\[\d+\]/g, '')) } })); close(); }}><ListPlus size={16} /> {$t("Aggiungi alla nota")}</button>}
             <button className="btn" onClick={() => void navigator.clipboard?.writeText(cards.length ? cards.map((c) => `D: ${c.front}\nR: ${c.back}`).join('\n\n') : plain())}><Copy size={16} /> {$t("Copia")}</button>
             {redoable && <button className="btn" onClick={redo} title={$t("Scrivi di nuovo da capo")}><RotateCcw size={16} /> {$t("Rifai")}</button>}
