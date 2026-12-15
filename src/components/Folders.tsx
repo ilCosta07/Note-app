@@ -8,6 +8,7 @@ import { useFileUrl } from './Items';
 import { ask, confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { textOn } from '../contrast';
 
 /** Cover background for a folder: preset pattern in the folder colour, or an own photo. */
 function useCover(f: Folder): React.CSSProperties {
@@ -29,7 +30,7 @@ export function FolderFace({ f, big }: { f: Folder; big?: boolean }) {
   const cover = useCover(f);
   if (isNotebook(f)) return (
     <div className={'nb-cover' + (f.band === false ? ' noband' : '') + (big ? ' big' : '')} style={cover}>
-      {f.showName !== false && <span className="nb-name">{f.name}</span>}
+      {f.showName !== false && <span className="nb-name" style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
     </div>
   );
   return (

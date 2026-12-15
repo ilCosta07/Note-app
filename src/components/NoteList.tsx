@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, firstLine, matches, newNote, openNote, purgeNotes, saveNote, scanNotes, slimNote, type Note, type NoteKind } from '../db';
 import { getSecureConfig, lock, useSecure } from '../secure';
 import { SecureSettings } from './SecureView';
-import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine, Check, CheckSquare, FolderInput, Hash, X } from 'lucide-react';
+import { CalendarDays, ChevronLeft, GraduationCap, Home, ListTodo, LayoutGrid, List, Type, Zap, Timer as TimerIcon, ChevronRight, FolderPlus, Palette, Pencil, ArrowLeft, FileUp, FileText, ListChecks, Lock, PenLine, Pin, Plus, Star, Settings, ShieldCheck, Trash2 , EllipsisVertical, ArrowDownUp, Sparkles, CalendarClock, Mic, ScanLine, Check, CheckSquare, FolderInput, Hash, X, Layers } from 'lucide-react';
 import { lessonLabel, lessonNote, lessonNow, useLessons } from '../timetable';
 import { gemmaAvailable } from '../gemma';
 import { getDefaultSheet, PAGE_FORMATS, paperLabel, type PaperSpec } from '../paper';
@@ -349,7 +349,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
             const i = await choose($t("Quale mazzo ripassi?"), decks.map((x) => ({ label: x.n.title || $t("Mazzo senza titolo"), hint: $t("{0} carte", [x.k]) })));
             if (i != null && i >= 0) go({ name: 'edit', id: decks[i].n.id, secure });
           }}>
-            <GraduationCap size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
+            <Layers size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
           </button>
         );
       })()}

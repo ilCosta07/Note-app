@@ -289,7 +289,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
             </div>
           )}
           {grp === 'link' && onLink && (
-            <div className="sel-colors link-menu">
+            <div className="sel-colors link-menu sel-group">
               <button onClick={() => { onLink(false); setGrp(''); }}>{$t("Copia collegamento a questa parte")}</button>
               <button onClick={() => { onLink(true); setGrp(''); }}>{$t("Copia come estratto collegato")}</button>
             </div>

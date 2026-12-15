@@ -875,7 +875,7 @@ function ShapePicker({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) 
           <div className="shape-row">
             {g.ids.map((id) => (
               <button key={id} className={cur === id ? 'shape-btn on' : 'shape-btn'} onClick={() => set({ shape: id })} title={shapeLabel(id)} aria-label={shapeLabel(id)} aria-pressed={cur === id}>
-                <svg viewBox="0 0 24 24" width={26} height={26} aria-hidden><path d={shapeIconPath(id)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" /></svg>
+                <svg viewBox="0 0 24 24" width={24} height={24} aria-hidden><path d={shapeIconPath(id)} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" /></svg>
               </button>
             ))}
           </div>

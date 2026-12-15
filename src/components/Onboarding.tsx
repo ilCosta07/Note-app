@@ -144,7 +144,7 @@ function SheetStep({ onNext }: { onNext: () => void }) {
 function GuideStep({ onOpen, onLater }: { onOpen: () => void; onLater: () => void }) {
   return (
     <>
-      <BookOpen size={40} strokeWidth={1.6} style={{ color: 'var(--accent)', alignSelf: 'center' }} aria-hidden />
+      <BookOpen size={40} strokeWidth={2} style={{ color: 'var(--accent)', alignSelf: 'center' }} aria-hidden />
       <h2>{$t("La tua guida è pronta")}</h2>
       <p className="muted small">{$t("Un quaderno con una pagina per ogni funzione, da sfogliare e da provare: ogni pagina ha un riquadro «Prova qui». Resta in cima alla schermata iniziale finché vuoi.")}</p>
       <button className="btn primary ob-next" onClick={onOpen}>{$t("Apri la guida")}</button>

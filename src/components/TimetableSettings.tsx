@@ -120,7 +120,7 @@ export default function TimetableSettings() {
                     onPointerDown={(e) => onDown(e, l, 'move')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') open(l, false); }}
                     aria-label={`${DAYS[l.day - 1]} ${l.start}–${l.end} · ${l.subject}`}>
                     <b>{l.subject}</b>
-                    <small>{l.start}–{l.end}{l.room ? ` · ${l.room}` : ''}</small>
+                    <small>{l.start}–{l.end}</small>{l.room && <small>{l.room}</small>}
                     <span className="ttw-size" onPointerDown={(e) => onDown(e, l, 'size')} aria-hidden />
                   </div>
                 );

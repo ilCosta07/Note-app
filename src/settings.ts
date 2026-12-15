@@ -22,7 +22,7 @@ export const luminance = (h: string) => { const [r, g, b] = rgb(h).map((v) => { 
 export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 // 1.9.07 (giro grafico): white text stays on the accent only while it reads well (≥ 3.8:1, so Salvia, Mare,
 // Pesca keep it); on lighter accents (Ardesia, Menta, Tramonto, the dark themes' light accents) the text turns dark.
-export const onColor = (h: string) => (1.05 / (luminance(h) + 0.05) >= 3.8 ? '#ffffff' : '#111111');
+export const onColor = (h: string) => (1.05 / (luminance(h) + 0.05) >= 3 ? '#ffffff' : '#111111');
 export const isHex = (v: string) => /^#[0-9a-f]{6}$/i.test(v);
 
 export type Theme = string;
@@ -114,8 +114,17 @@ function accentInk(c: ThemeColors): string {
   return c.text;
 }
 
+/** 1.9.07: a mid accent that keeps white text (Salvia, Mare, Pesca, Verde…) is darkened just enough for 4.5:1,
+ *  so «Ripassa», «Segui» and the other filled buttons read well and still look the same colour. */
+function readableAccent(a: string): string {
+  if (contrast(a, '#ffffff') >= 4.5 || contrast(a, '#ffffff') < 3) return a;
+  for (let t = 0.02; t <= 0.4; t += 0.02) { const m = mix(a, '#000000', t); if (contrast(m, '#ffffff') >= 4.5) return m; }
+  return a;
+}
+
 export function applyTheme() {
-  const c = themeColors();
+  const c0 = themeColors();
+  const c = { ...c0, accent: readableAccent(c0.accent) };
   const el = document.documentElement;
   // Light / dark decides the note colours, paper lines and code colours (in the style sheet).
   el.setAttribute('data-theme', c.dark ? 'dark' : 'light');
@@ -125,6 +134,8 @@ export function applyTheme() {
     '--muted': muted(c),
     '--border': c.border ?? mix(c.text, c.bg, c.dark ? 0.84 : 0.88),
     '--accent': c.accent, '--accent-text': onColor(c.accent), '--icon': c.icon,
+    // 1.9.07: red that reads on dark themes too (#c62828 was 2:1 on dark grey).
+    '--danger': c.dark ? '#ff8a80' : '#c62828',
     // Accent used as text colour (links, text buttons): darkened / lightened if it would be hard to read.
     '--accent-ink': accentInk(c),
     // 1.9.02: soft accent for selected items, side panel, paper and shadows.

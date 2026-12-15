@@ -156,7 +156,7 @@ async function generateOne(o: { system: string; prompt: string; image?: string; 
 export const tooLong = (e: unknown) => /context|exceed|too (long|many)|max.?num.?tokens|input.*token|token.*limit/i.test(e instanceof Error ? e.message : String(e));
 function friendly(e: unknown): Error {
   const m = e instanceof Error ? e.message : String(e);
-  if (/model missing/i.test(m)) return new Error($t("il modello non è pronto: riscaricalo in Impostazioni → Funzioni → Intelligenza artificiale"));
+  if (/model missing/i.test(m)) return new Error($t("il modello non è pronto: riscaricalo in Impostazioni > Funzioni > Intelligenza artificiale"));
   return e instanceof Error ? e : new Error(m);
 }
 

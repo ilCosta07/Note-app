@@ -19,7 +19,7 @@ const MAP: Record<Kind, React.ComponentType<LucideProps>> = {
 
 export function KindIcon({ kind, ...props }: { kind: Kind } & LucideProps) {
   const I = MAP[kind];
-  return <I strokeWidth={1.75} {...props} />;
+  return <I strokeWidth={2} {...props} />;
 }
 
 /**
@@ -53,8 +53,8 @@ export function PenArt({ kind, color, ink, left, dir }: { kind: Kind; color: str
       <ellipse cx={12} cy={40} rx={9} ry={3.6} fill={c} /><ellipse cx={12} cy={40} rx={9} ry={3.6} fill="rgb(255 255 255 / 0.25)" /><ellipse cx={12} cy={40} rx={4.2} ry={1.7} fill={B} /></>);
     case 'laser': return svg(<>{body(8, 8, 15, 4)}<rect x={8} y={11} width={8} height={6} rx={2} fill={M} /><circle cx={12} cy={7} r={3.6} fill="#e0463a" opacity={0.2} /><circle cx={12} cy={7} r={1.8} fill="#e0463a" /><rect x={10.3} y={25} width={3.4} height={5} rx={1} fill="#e0463a" opacity={0.8} /></>);
     case 'eraser': return svg(<><rect x={5} y={9} width={14} height={20} rx={3.5} fill={R} />{body(4.5, 15, 27, 2)}<rect x={4.5} y={33} width={15} height={1.2} fill="rgb(255 255 255 / 0.12)" /></>);
-    case 'lasso': return <span className="pen-art icon-art"><Lasso size={22} strokeWidth={1.75} /></span>;
-    case 'shapes': return <span className="pen-art icon-art" style={{ color: c }}><Shapes size={22} strokeWidth={1.75} /></span>;
+    case 'lasso': return <span className="pen-art icon-art"><Lasso size={22} strokeWidth={2} /></span>;
+    case 'shapes': return <span className="pen-art icon-art" style={{ color: c }}><Shapes size={22} strokeWidth={2} /></span>;
   }
 }
 
