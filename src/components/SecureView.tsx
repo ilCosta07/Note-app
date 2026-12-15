@@ -7,6 +7,7 @@ import NoteList from './NoteList';
 import SecretInput from './SecretInput';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 const KINDS: { id: SecretKind; label: string }[] = [
   { id: 'pin', label: $t("PIN") },
@@ -52,7 +53,7 @@ export function AccessSettings({ value, onChange }: { value: Pick<SecureConfig, 
       <label className="check-opt"><input type="checkbox" checked={a.longpress} onChange={(e) => setA({ longpress: e.target.checked })} />{$t("Tieni premuto 2 secondi il titolo “Note” nella schermata principale")}</label>
       <label className="check-opt"><input type="checkbox" checked={a.taps} onChange={(e) => setA({ taps: e.target.checked })} />{$t("Tocca 5 volte di fila il titolo “Note”")}</label>
       <label className="check-opt"><input type="checkbox" checked={!!a.code} onChange={(e) => setA({ code: e.target.checked ? 'apriti' : '' })} />{$t("Scrivi un codice nella ricerca")}</label>
-      {!!a.code && <input className="secret-pw" value={a.code} onChange={(e) => setA({ code: e.target.value.trim() })} placeholder={$t("Codice da scrivere nella ricerca")} />}
+      {!!a.code && <TextIn className="secret-pw" value={a.code} onChange={(e) => setA({ code: e.target.value.trim() })} placeholder={$t("Codice da scrivere nella ricerca")} />}
       <label className="check-opt"><input type="checkbox" checked={a.visible} onChange={(e) => setA({ visible: e.target.checked })} />{$t("Mostra la cartella (icona nella schermata principale): non è nascosta")}</label>
       {!a.longpress && !a.taps && !a.code && !a.visible && <p className="warn small">{$t("Scegli almeno un modo, altrimenti non potrai più aprirla.")}</p>}
       <p className="panel-label">{$t("Blocca di nuovo la cartella")}</p>

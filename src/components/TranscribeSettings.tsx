@@ -7,6 +7,7 @@ import { getLive, setLive } from '../livestt';
 import { getMicMode, getVoiceFilter, setMicMode, setVoiceFilter, type MicMode } from '../voicefilter';
 import { downloadModel, engine, getAuto, getLiveMode, getModel, getWords, listModels, modelText, removeModel, setAuto, setLiveMode, setModel, setWords, type LiveMode, type ModelInfo } from '../transcribe';
 import { $t } from '../i18n';
+import { TextArea } from './TextField';
 
 const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
@@ -74,7 +75,7 @@ export default function TranscribeSettings() {
           <p className="muted small">{lmode === 'auto' ? $t("Sceglie da solo in base alla velocità del dispositivo: Small se riesce a stare al passo, altrimenti Base.") : lmode === 'fast' ? $t("Base: le parole arrivano quasi subito; ogni frase viene riletta e corretta con Small nelle pause.") : $t("Small: circa la metà delle parole sbagliate, ma il testo arriva due o tre secondi dopo (di più sui tablet lenti).")} {$t("Servono i modelli Base e Small scaricati qui sopra.")}</p>
         </>}
         <p className="small">{$t("Parole che si sentono spesso")}</p>
-        <textarea className="stt-words" rows={2} value={words} placeholder={$t("Nomi, termini tecnici, sigle… separati da virgole")} onChange={(e) => { setW(e.target.value); setWords(e.target.value); }} />
+        <TextArea className="stt-words" rows={2} value={words} placeholder={$t("Nomi, termini tecnici, sigle… separati da virgole")} onChange={(e) => { setW(e.target.value); setWords(e.target.value); }} />
         <p className="muted small">{$t("Aiutano a scriverle giuste. Anche il titolo della nota viene usato come suggerimento.")}</p>
       </Card>
     </>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { $t } from './i18n';
+import { TextIn } from './components/TextField';
 
 /**
  * In-app dialogs replacing the browser's prompt / confirm / alert:
@@ -92,7 +93,7 @@ function Dialog({ req, done }: { req: Req; done: (v: string | boolean | number |
       <div className="dlg" role="dialog" aria-modal="true">
         <p className="dlg-msg">{req.message}</p>
         {req.kind === 'ask' && (
-          <input ref={input} className="dlg-input" value={v} onChange={(e) => setV(e.target.value)}
+          <TextIn ref={input} className="dlg-input" value={v} onChange={(e) => setV(e.target.value)}
             type={req.secret ? 'password' : 'text'} inputMode={req.numeric ? 'numeric' : undefined}
             onKeyDown={(e) => { if (e.key === 'Enter') ok(); }} />
         )}

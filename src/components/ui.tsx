@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 // ---- building blocks: every setting looks the same ----
 
@@ -48,7 +49,7 @@ export function PasswordField({ className, wrapClass, ...rest }: React.InputHTML
   const [show, setShow] = useState(false);
   return (
     <span className={'pw-field' + (wrapClass ? ' ' + wrapClass : '')}>
-      <input {...rest} className={className} type={show ? 'text' : 'password'} />
+      <TextIn {...rest} className={className} type={show ? 'text' : 'password'} />
       <button type="button" className="pw-eye" onClick={() => setShow(!show)} aria-pressed={show}
         aria-label={show ? $t("Nascondi password") : $t("Mostra password")} title={show ? $t("Nascondi password") : $t("Mostra password")}>
         {show ? <EyeOff size={20} /> : <Eye size={20} />}
