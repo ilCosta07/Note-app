@@ -164,3 +164,5 @@ svg.lucide { stroke-width: 2; }
 .opts .slider-row { max-width: none; }
 .size-head { min-height: 44px; }
 .size-quick .size-dot { box-shadow: none; }
+/* 1.9.07: griglia delle pagine, il browser salta il lavoro per le pagine fuori dallo schermo. */
+.grid-page { content-visibility: auto; contain-intrinsic-size: auto 220px; }

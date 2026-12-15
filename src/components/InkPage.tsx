@@ -308,7 +308,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
       c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
       c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
-      const out = c.getContext('2d', { desynchronized: true })!;
+      // 1.9.07: not low-latency (see place): a desynchronized page canvas was copied again at every frame while scrolling.
+      const out = c.getContext('2d')!;
       out.setTransform(1, 0, 0, 1, 0, 0);
       out.globalCompositeOperation = 'copy';
       out.drawImage(bmp, 0, 0);
