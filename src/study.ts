@@ -1,4 +1,5 @@
 import { plainMath } from './plainmath';
+import { $t } from './i18n';
 // Flashcards and quizzes. A deck is a note with a "cards" block, so it syncs, goes to the trash, sits in
 // folders and can be encrypted like every other note. Reviews are planned with FSRS (the algorithm Anki
 // uses today); with an exam date the intervals shrink so everything is seen again before that day.
@@ -287,9 +288,15 @@ export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string)
   const list = cards.filter(wordy).slice(0, 30);
   const material = list.map((c, i) => `[${i + 1}] ${askText(c).replace(/\[…\]/g, '___')} — ${answerText(c).replace(/\*\*/g, '')}`).join('\n');
   const talk = history.slice(-8).map((t) => `${t.who === 'tutor' ? 'Tutor' : 'Studente'}: ${t.text}`).join('\n') || '(ancora niente: comincia con la prima domanda)';
+  // 1.9.07: «non lo so» got no solution (on 7×8 the AI spoke of a division). The right answer of the card just asked
+  // is given by the app itself, then the AI goes on with the next question.
+  const last = history[history.length - 1], asked = [...history].reverse().find((t) => t.who === 'tutor' && t.card);
+  const idk = last?.who === 'me' && /^\s*(non\s+(lo\s+)?so|non\s+ricordo|non\s+mi\s+ricordo|boh|\?+|passo|aiuto|dimmelo)\b/i.test(last.text);
+  const idkCard = idk && asked ? cards.find((c) => c.id === asked.card) : undefined;
+  const idkAnswer = idkCard ? answerText(idkCard).replace(/\*\*/g, '').trim() : '';
   const out = await askGemma({
     system: `Sei un tutor caloroso ed esigente, ${ONLY_IT} Interroghi uno studente SOLO sulle sue flashcard. Fai una domanda alla volta, con parole tue (non leggere la carta), e preferisci domande «perché» e «spiega». Giudica le risposte dal significato, non dalle parole: di' in breve cosa era giusto e cosa mancava, poi fai la domanda successiva. Se lo studente chiede qualcosa, rispondi solo da quello che c'è nelle carte; se le carte non lo dicono, dillo.`,
-    prompt: `Carte:\n${material}\n\nConversazione:\n${talk}\n\nScrivi in italiano il prossimo messaggio del tutor. Rispondi solo con un oggetto JSON: {"say": "il tuo messaggio in italiano", "card": numero della carta su cui è la nuova domanda (0 se nessuna), "judged": numero della carta di cui hai appena giudicato la risposta (0 se nessuna), "score": da 0.0 a 1.0 per quella risposta, oppure null}`,
+    prompt: `Carte:\n${material}\n\nConversazione:\n${talk}\n\n${idkAnswer ? `Lo studente non sa la risposta: la soluzione («${idkAnswer}») gliela mostra già l'app. Non ripeterla e non correggerla: fai subito la domanda successiva, su un'altra carta.\n\n` : ''}Scrivi in italiano il prossimo messaggio del tutor. Rispondi solo con un oggetto JSON: {"say": "il tuo messaggio in italiano", "card": numero della carta su cui è la nuova domanda (0 se nessuna), "judged": numero della carta di cui hai appena giudicato la risposta (0 se nessuna), "score": da 0.0 a 1.0 per quella risposta, oppure null}`,
     temperature: 0.5, maxTokens: 500,
   });
   const m = out.match(/\{[\s\S]*\}/);
@@ -298,6 +305,10 @@ export async function aiTutor(cards: Card[], history: TutorTurn[], lang: string)
   const pick = (v: unknown) => { const n = Number(v); return n >= 1 && n <= list.length ? list[n - 1].id : undefined; };
   const score = o.score == null || o.score === '' || Number.isNaN(Number(o.score)) ? undefined : Math.max(0, Math.min(1, Number(o.score)));
   const judged = pick(o.judged);
+  if (idkCard) {
+    const next = String(o.say ?? '').trim();
+    return { who: 'tutor', text: $t("Nessun problema. La risposta è: {0}", [idkAnswer]) + (next ? '\n\n' + next : ''), card: pick(o.card), score: 0, judged: idkCard.id };
+  }
   return { who: 'tutor', text: String(o.say ?? '').trim() || '…', card: pick(o.card), ...(judged && score != null ? { score, judged } : {}) };
 }
 

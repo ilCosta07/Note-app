@@ -40,6 +40,7 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
     save();
     force((x) => x + 1);
   };
+  const inList = () => { const n = getSelection()?.anchorNode; const e = n && (n.nodeType === 1 ? n as Element : n.parentElement); return !!e?.closest('li'); };
   const inHeading = () => { const n = getSelection()?.anchorNode; const e = n && (n.nodeType === 1 ? n as Element : n.parentElement); return !!e?.closest('h1, h2, h3') && el.current?.contains(e); };
   const state = (c: string) => { try { return document.queryCommandState(c); } catch { return false; } };
   const font = block.font ?? defs.font, size = block.size ?? defs.size;
@@ -94,7 +95,25 @@ export default function RichText({ block, onChange, onRemove, autoFocus }: { blo
           if (!document.hasFocus()) hide(); else addEventListener('pointerup', hide, true);
           setTimeout(hide, 600);
         }}
-        onInput={save}
+        onInput={(e) => {
+          // 1.9.07: «- », «* » or «1. » at the start of a line becomes a list (as in most note apps); Annulla undoes it.
+          const ie = e.nativeEvent as InputEvent;
+          if (ie.inputType === 'insertText' && ie.data === ' ' && !inList()) {
+            const sel = getSelection(), n = sel?.anchorNode;
+            if (n && n.nodeType === 3 && sel!.anchorOffset <= 3) {
+              const before = (n.textContent ?? '').slice(0, sel!.anchorOffset);
+              const kind = /^[-*•]\s$/.test(before) ? 'insertUnorderedList' : /^1[.)]\s$/.test(before) ? 'insertOrderedList' : '';
+              const lineStart = !n.previousSibling || (n.previousSibling as Element).tagName === 'BR';
+              if (kind && lineStart) {
+                const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, sel!.anchorOffset);
+                sel!.removeAllRanges(); sel!.addRange(r);
+                document.execCommand('delete');
+                document.execCommand(kind);
+              }
+            }
+          }
+          save();
+        }}
         onKeyUp={() => force((x) => x + 1)}
         onPaste={(e) => {
           // Pasted text arrives clean (no styles from web pages).

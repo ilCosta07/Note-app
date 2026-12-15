@@ -75,6 +75,8 @@ export function setTagMeta(name: string, meta: TagMeta | null) {
 
 // 1.9.02: softer colours that look good together (the old ones stay valid for existing folders and tags).
 export const FOLDER_COLORS = ['#4f7fb8', '#2f5a8a', '#3f8f73', '#6f8f4f', '#c4a043', '#c47a4c', '#b0504a', '#b0697a', '#8a6aa6', '#3a3f45'];
+/** 1.9.07: each folder colour with a name of its own (two were both «Verde», two «Blu»). */
+export const FOLDER_COLOR_NAMES: Record<string, string> = { '#4f7fb8': 'Azzurro', '#2f5a8a': 'Blu', '#3f8f73': 'Verde acqua', '#6f8f4f': 'Verde oliva', '#c4a043': 'Ocra', '#c47a4c': 'Terracotta', '#b0504a': 'Rosso mattone', '#b0697a': 'Rosa antico', '#8a6aa6': 'Viola', '#3a3f45': 'Grafite' };
 // Folder and tag icons: see ICON_GROUPS in components/FolderIcon.tsx.
 const W = (a: number) => `rgb(255 255 255 / ${a})`;
 /** Ready-made notebook covers: a light pattern over the folder colour, or a picture-like preset. */

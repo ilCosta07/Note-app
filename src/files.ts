@@ -158,24 +158,42 @@ export function releasePdfPage(hash: string, pageNo: number) {
   void p.then((doc) => doc?.getPage(pageNo)).then((pg) => pg?.cleanup()).catch(() => {});
 }
 
+// 1.9.07: PDF pages are drawn one at a time, the newest request first. pdf.js draws on the page's own thread in
+// slices: with many pages started together during a fast scroll every frame carried several slices (a 500-page
+// PDF scrolled at 18–23 frames a second). A page that leaves the screen before its turn is never drawn.
+const pdfQueue: { run: () => Promise<void>; dead: boolean; drop: () => void }[] = [];
+let pdfBusy = false;
+function pdfNext() {
+  while (!pdfBusy && pdfQueue.length) {
+    const j = pdfQueue.pop()!;
+    if (j.dead) { j.drop(); continue; }
+    pdfBusy = true;
+    void j.run().finally(() => { pdfBusy = false; setTimeout(pdfNext, 0); });
+  }
+}
 /** onDone runs only when the drawing finished (not when it was cancelled). */
 export function renderPdfRegion(hash: string, pageNo: number, canvas: HTMLCanvasElement, cssW: number, x0: number, y0: number, dpr: number, onDone?: () => void) {
   let task: { cancel: () => void; promise: Promise<void> } | null = null;
   let cancelled = false;
   hold(hash, 1);
-  (async () => {
-    const doc = await getPdf(hash);
-    if (!doc || cancelled) return;
-    const page = await doc.getPage(pageNo);
-    if (cancelled) return;
-    const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
-    const ctx = canvas.getContext('2d')!;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(-x0 * dpr, -y0 * dpr, vp.width, vp.height); // white only where the PDF page is
-    task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
-    try { await task.promise; if (!cancelled) onDone?.(); } catch { /* cancelled */ }
-  })().catch(() => {}).finally(() => hold(hash, -1));
-  return () => { cancelled = true; task?.cancel(); };
+  const run = async () => {
+    try {
+      const doc = await getPdf(hash);
+      if (!doc || cancelled) return;
+      const page = await doc.getPage(pageNo);
+      if (cancelled) return;
+      const vp = page.getViewport({ scale: (cssW / page.getViewport({ scale: 1 }).width) * dpr });
+      const ctx = canvas.getContext('2d')!;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(-x0 * dpr, -y0 * dpr, vp.width, vp.height); // white only where the PDF page is
+      task = page.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -x0 * dpr, -y0 * dpr] });
+      try { await task.promise; if (!cancelled) onDone?.(); } catch { /* cancelled */ }
+    } catch { /* file gone */ } finally { hold(hash, -1); }
+  };
+  const job = { run, dead: false, drop: () => hold(hash, -1) };
+  pdfQueue.push(job);
+  setTimeout(pdfNext, 0);
+  return () => { cancelled = true; job.dead = true; task?.cancel(); };
 }

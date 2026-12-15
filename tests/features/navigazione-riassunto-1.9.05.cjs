@@ -69,8 +69,14 @@ const orgs = JSON.stringify({ folders: [{ id: 'f1', name: 'Scuola', parent: null
   }
   await page.locator('.note-home').click(); await page.waitForTimeout(1000);
   w = await where();
+  ok(!w.editor && /Storia/.test(w.head), 'Home da una nota aperta in Storia: torna alla cartella Storia: ' + w.head);
+  // From the root, the house goes to the main screen.
+  for (let i = 0; i < 4 && (await where()).head !== 'principale'; i++) { await page.goBack(); await page.waitForTimeout(700); }
+  await openNote('Grecia');
+  await page.locator('.note-home').click(); await page.waitForTimeout(1000);
+  w = await where();
   const atRoot = await page.locator('.folder-card', { hasText: 'Scuola' }).count();
-  ok(!w.editor && atRoot > 0, 'Home: schermata principale con le cartelle');
+  ok(!w.editor && atRoot > 0, 'Home da una nota della schermata principale: schermata principale con le cartelle');
   // Simple path: list → note → back
   await openNote('Grecia');
   await page.goBack(); await page.waitForTimeout(800);

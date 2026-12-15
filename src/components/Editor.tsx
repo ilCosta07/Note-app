@@ -37,7 +37,7 @@ import { hwSig, queueHw, recognizeNote, setOpenNote } from '../hwindex';
 import { MoveSheet } from './Folders';
 import History from './History';
 import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } from './PageNav';
-import { ask, confirmAsk, notify, toastUndo } from '../dialogs';
+import { ask, confirmAsk, notify, toast, toastUndo } from '../dialogs';
 import { getNoteHomeOn } from '../access';
 import { sanitizeHtml } from '../textfmt';
 import { $t, locale } from '../i18n';
@@ -567,7 +567,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     type G = { d: number; z: number; pages: HTMLElement; inner: HTMLElement; sc: HTMLElement | null; px: number; py: number;
       l0: number; t0: number; sl0: number; st0: number; sy0: number; mx: number; my: number; k: number; raf: number; ref: HTMLElement; wx: number; wy: number;
       /** Pages' box on screen and the page's left / width inside the pages (for keeping it centred). */
-      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number };
+      pl: number; pw: number; qx: number; qw: number; busy?: boolean; last: number; timer: number; many?: boolean };
     let g: G | null = null;
     /** Start (or start again, after a sharp redraw in the middle of the gesture) from the layout as it is now. */
     const seed = (pages: HTMLElement, inner: HTMLElement, mx: number, my: number, d: number, old?: G): G => {
@@ -653,8 +653,11 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       if (!g.raf) g.raf = requestAnimationFrame(paint);
       clearTimeout(g.timer);
       if (Math.abs(g.k - 1) > 0.02) {
-        if (performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
-        else g.timer = window.setTimeout(midCommit, 140);
+        // 1.9.07: in a long note (a 500-page PDF) a sharp redraw lays out every page again: there it waits for the
+        // fingers to pause, and the movement itself stays a smooth stretch (it went at 4–16 frames a second).
+        const long = (g.many ??= g.inner.querySelectorAll('.page-wrap').length > 24);
+        if (!long && performance.now() - g.last > 500 && Math.abs(g.k - 1) > 0.15) midCommit();
+        else g.timer = window.setTimeout(midCommit, long ? 260 : 140);
       }
     };
     const onEnd = (e: TouchEvent) => {
@@ -855,6 +858,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const toTrash = async () => {
     await flush();
     await saveNote({ ...note, deletedAt: Date.now() });
+    // 1.9.07: the note goes to the bin with a way back (before, nothing said where it went).
+    const id0 = note.id;
+    toast($t("Nota spostata nel cestino"), { label: $t("Annulla"), run: () => { void db.notes.get(id0).then(async (n) => { if (n) await saveNote({ ...(await openNote(n)), deletedAt: null }); }); } });
     onBack();
   };
   const deleteForever = async () => {
@@ -1114,7 +1120,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
       {tags.map((t) => (
         <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
-      <TextIn placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
+      <TextIn autoFocus placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>
   );
 }

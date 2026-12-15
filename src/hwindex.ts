@@ -16,6 +16,21 @@ export function useHwStatus() {
   return s;
 }
 
+// 1.9.07: reading the writing of a long note ran while the user scrolled (groupLines on every page): scrolling
+// went at 20 frames a second. Now each page waits until hands have been still for a moment.
+let lastInput = 0;
+if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'pointermove', 'wheel', 'touchmove', 'scroll', 'keydown'])
+  addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
+/** Resolves once there has been no touch, scroll or key for `ms`, at an idle moment of the page. */
+export async function waitQuiet(ms = 1200) {
+  for (;;) {
+    const left = lastInput + ms - performance.now();
+    if (left <= 0) break;
+    await new Promise((r) => setTimeout(r, left + 20));
+  }
+  await new Promise<void>((r) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => r(), { timeout: 1000 }) : setTimeout(r, 0)));
+}
+
 /** Fingerprint of a page's writing: when it changes, the page is read again. */
 export const hwSig = (p: { strokes: { pts: number[] }[] }) => `${p.strokes.length}:${p.strokes[p.strokes.length - 1]?.pts.length ?? 0}`;
 
@@ -38,6 +53,7 @@ export async function recognizeNote(n: Note): Promise<Note | null> {
     for (const p of nb.pages) {
       const sig = hwSig(p);
       if (p.hwSig === sig) { pages.push(p); continue; }
+      if (p.strokes.length) await waitQuiet();
       const text = p.strokes.length ? await recognizeStrokes(p.strokes) : '';
       pages.push({ ...p, hw: text, hwSig: sig });
       changed = true;
@@ -53,6 +69,7 @@ async function run() {
   try {
     for (const id of Array.from(queue)) {
       if (id === openId) continue;
+      await waitQuiet();
       queue.delete(id);
       set({ state: 'working', left: queue.size });
       const raw = await db.notes.get(id);
@@ -85,6 +102,7 @@ async function run() {
 /** At start-up: every note with handwriting not read yet goes in the queue. */
 export async function catchUpHw() {
   if (!hwAvailable()) return;
+  await waitQuiet(2000);
   // One note at a time: at start-up the notes are never all in memory together.
   const pending = await scanNotes((n) => !n.deletedAt && !n.purged && !n.enc && n.blocks.some((b) => b.type === 'ink' && normInk(b as InkBlock).pages.some((p) => p.strokes.length && p.hwSig !== hwSig(p))) && n.id);
   for (const id of pending) queue.add(id);

@@ -5,7 +5,7 @@
 // 3. Lazo: slider di dimensione e di spessore, «Ripassa con una penna del portapenne».
 const { open, ok } = require('./base.cjs'); const { seed } = require('./seed.cjs');
 (async () => {
-  const { browser, page, errors } = await open({ viewport: { width: 1280, height: 800 } });
+  const { browser, page, errors } = await open({ viewport: { width: 1280, height: 1800 } }); // the whole sheet on screen: the lasso reaches every stroke
   await seed(page, { text: 0, ink: 1, pages: 1, spp: 6, pts: 30 });
   await page.reload(); await page.waitForTimeout(1500);
   const cdp = await page.context().newCDPSession(page);
@@ -151,17 +151,20 @@ const { open, ok } = require('./base.cjs'); const { seed } = require('./seed.cjs
   const caseTools = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('penCases')); return (s.cases.find((c) => c.id === s.caseId) || s.cases[0]).tools; });
   ok(await pens.count() === caseTools.filter((t) => ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'].includes(t.kind)).length, 'lazo: le penne del portapenne in uso (' + await pens.count() + ')');
   const pick = caseTools.findIndex((t) => t.color === '#9b3b33');
-  await pens.nth(pick).click(); await page.waitForTimeout(1500);
+  await pens.nth(pick).click(); await page.waitForTimeout(800);
   let st = (await db()).blocks[0].pages[0].strokes;
+  // The save comes after a pause: under load it can take a few seconds.
+  for (let i = 0; i < 12 && !st.every((s) => s.color === '#9b3b33'); i++) { await page.waitForTimeout(500); st = (await db()).blocks[0].pages[0].strokes; }
   ok(st.every((s) => s.tool === caseTools[pick].kind && s.color === '#9b3b33'), 'lazo: ripassata con la penna scelta (tipo e colore)');
   const size1 = st[0].size;
   ok(st.every((s) => Math.abs(s.size - size1) < 1e-6), 'lazo: anche lo spessore è quello della penna (' + size1 + ')');
   ok(await pens.nth(pick).evaluate((e) => e.classList.contains('on')), 'lazo: la penna usata è evidenziata');
   const ws = page.locator('[role=slider][aria-label="Spessore della selezione"]'); const wb = await ws.boundingBox();
   const wx = (p) => wb.x + 11 + (wb.width - 22) * (p - 10) / 490;
-  await page.mouse.move(wx(100), wb.y + wb.height / 2); await page.mouse.down(); await page.mouse.move(wx(200), wb.y + wb.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(1500);
+  await page.mouse.move(wx(100), wb.y + wb.height / 2); await page.mouse.down(); await page.mouse.move(wx(200), wb.y + wb.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(800);
   const wp = +(await ws.getAttribute('aria-valuenow'));
   st = (await db()).blocks[0].pages[0].strokes;
+  for (let i = 0; i < 12 && !st.every((s) => Math.abs(s.size - size1 * wp / 100) < 0.011); i++) { await page.waitForTimeout(500); st = (await db()).blocks[0].pages[0].strokes; }
   ok(Math.abs(wp - 200) <= 1 && st.every((s) => Math.abs(s.size - size1 * wp / 100) < 0.011) && st.every((s) => s.color === '#9b3b33'), 'lazo: slider dello spessore ' + wp + '% (colore della penna rimasto)');
   await page.screenshot({ path: require('os').tmpdir() + '/lazo-penne-1.9.07.png' });
 

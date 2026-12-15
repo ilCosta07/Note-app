@@ -440,10 +440,33 @@ export function matches(n: Note, q: string): boolean {
   // Accents and capitals do not count: "citta" finds "Città".
   const fold = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const hay = fold(n.title + '\n' + noteText(n) + '\n' + n.tags.join(' '));
-  return fold(q)
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((w) => hay.includes(w));
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (words.every((w) => hay.includes(w))) return true;
+  // 1.9.07: a typo is forgiven: a word of 5+ letters also finds words one letter away (two from 8 letters),
+  // e.g. «fotosintsi» finds «fotosintesi».
+  let list: string[] | null = null;
+  return words.every((w) => {
+    if (hay.includes(w)) return true;
+    if (w.length < 5) return false;
+    list ??= [...new Set(hay.split(/[^\p{L}\p{N}]+/u))];
+    const max = w.length >= 8 ? 2 : 1;
+    return list.some((h) => Math.abs(h.length - w.length) <= max && near(h, w, max));
+  });
+}
+/** True when a and b are at most `max` edits apart (insert, delete, change a letter). */
+function near(a: string, b: string, max: number): boolean {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return false;
+    prev = cur;
+  }
+  return prev[b.length] <= max;
 }
 
 /** Goes through the stored notes one at a time (a cursor), so they are never all in memory together:

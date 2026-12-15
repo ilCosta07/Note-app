@@ -207,7 +207,10 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
       <div className="ink-pages" data-block={block.id} style={{ marginLeft: -bleed.l, marginRight: -bleed.r }}>
         <div className={cols > 1 ? 'ink-pages-inner cols' : 'ink-pages-inner'} style={infinite ? undefined : cols > 1 ? { gridTemplateColumns: `repeat(${cols}, max-content)`, columnGap: GAP } : side}>
           {scale > 0 && block.pages.map((p, i) => (
-            <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}>
+            // 1.9.07: the empty sheets far from the screen are skipped by the browser when it paints (a 500-page PDF
+            // scrolled and zoomed at 4–20 frames a second); their size stays exact, so nothing moves.
+            <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}
+              style={!near.has(p.id) && !infinite ? { contentVisibility: 'auto', containIntrinsicSize: `${ew(p) * scale}px ${eh(p) * scale}px` } : undefined}>
               {!near.has(p.id) ? (
                 <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(p.paper ?? block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
               ) : <PageGuard key={p.id}><InkPage page={p} width={ew(p)} height={eh(p)} bgWidth={pw(p)} scale={scale} paper={p.paper ?? block.paper}

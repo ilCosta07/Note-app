@@ -16,6 +16,17 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.07: three rounds on the tablet (beginner, expert, look): smoother, one scale of sizes, more comfortable.
+  '1.9.07': () => [
+    { icon: <Rows2 size={20} />, title: $t("Più fluida"), text: $t("Le note lunghe e i PDF scorrono senza scatti, lo zoom con due dita sui PDF grandi è fluido e la griglia delle pagine si apre subito. La scrittura viene letta per la ricerca solo quando le mani sono ferme.") },
+    { icon: <Palette size={20} />, title: $t("Aspetto uniforme"), text: $t("Testi, spazi, angoli e pulsanti seguono una sola scala in tutta l’app; scritte leggibili su ogni colore; nella home strisce e schede tutte uguali; icone con il significato giusto e niente simboli strani.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne in ordine"), text: $t("Penne intere e centrate nei pulsanti, con il cerchio dello spessore al suo posto. Il «+» chiede quale strumento aggiungere; nelle opzioni i cerchi dello spessore sono tutti uguali.") },
+    { icon: <ListChecks size={20} />, title: $t("Più note insieme"), text: $t("Tieni premuta una nota (o tocca «Seleziona») per spostarne, etichettarne o mandarne nel cestino più di una. Nella griglia delle pagine c’è «Seleziona tutte».") },
+    { icon: <ShieldCheck size={20} />, title: $t("Più comoda"), text: $t("Il tasto Indietro di Android torna indietro invece di chiudere l’app; il cestino ha «Annulla»; la casetta riporta alla cartella; la ricerca perdona gli errori di battitura; «- » all’inizio di una riga diventa un elenco; la grandezza del testo si sceglie con un tocco.") },
+    { icon: <GraduationCap size={20} />, title: $t("Studiare con l’IA"), text: $t("Interrogami parla italiano e, se non sai rispondere, ti dà la soluzione; quiz e flashcard con meno domande ripetute e formule leggibili; il riassunto usa testo, scrittura e registrazioni.") },
+    { icon: <Search size={20} />, title: $t("Impostazioni più chiare"), text: $t("La ricerca nelle impostazioni trova parole intere (anche «buio», «stampa», «lingua»); in «Strumenti e forme» gli strumenti da aggiungere sono divisi in gruppi; meno parole tecniche."), go: settings('') },
+    ...NEWS['1.9.06'](),
+  ],
   // 1.9.06: debug of the whole app, handwritten math, free scrolling, shapes and images, live text.
   '1.9.06': () => [
     { icon: <Shapes size={20} />, title: $t("Forme sistemate"), text: $t("«Vuota» toglie davvero il riempimento di una forma, e dopo Annulla le maniglie seguono la forma: riempimento, maniglie e spostamento funzionano di nuovo.") },
