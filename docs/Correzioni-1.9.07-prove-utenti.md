@@ -35,7 +35,7 @@ Rapporti: `Note-prove\utenti\novizio\rapporto.md` (29 problemi) ed `esperto\rapp
 ## Dal giro grafico (rapporto-estetica.md, punti assegnati a questo ramo)
 
 - 20: schede alte 36 con un solo pulsante (Chiudi, 32 px, icona 16); «Apri affiancata» nel menu della scheda (tienila premuta o tasto destro).
-- 21: portapenne con pulsanti di 44 sul lato corto, maniglia e «Riduci» 32. Le penne che escono dal bordo dei pulsanti sono il disegno «astuccio» (penne infilate): lasciate così, da decidere con Ia.
+- 21: portapenne con pulsanti di 44 sul lato corto, maniglia e «Riduci» 32. Scelta di Ia: le penne sono disegnate intere dentro i pulsanti (disegno ridotto a 56 px, prima 75 px usciva dal pulsante di 74).
 - 23: barra del lazo con i nomi sotto le icone su tablet e PC; Elimina rossa e separata.
 - 1: la freccia indietro è tolta nella PR #55 (ancora da unire in dev).
 - 10 (due famiglie di finestre) e 15 (menu): restano, insieme alla scala unica del giro grafico.

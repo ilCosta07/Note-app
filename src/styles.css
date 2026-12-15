@@ -2131,3 +2131,6 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
   .sel-bar > button { width: auto; min-width: 52px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 8px; }
   .sel-bar > button .sel-l { display: block; font-size: 0.75rem; line-height: 1; color: inherit; white-space: nowrap; }
 }
+/* 1.9.07, Ia: the pens are whole inside their buttons (before the drawing, 75 px, came out of the 74 px button). */
+.pencase.pencase.vertical .pen-btn.art .pen-art { width: 56px; height: 22.4px; top: calc(50% - 11.2px); }
+.pencase.pencase:not(.vertical) .pen-btn.art .pen-art { width: 22.4px; height: 56px; left: calc(50% - 11.2px); }
