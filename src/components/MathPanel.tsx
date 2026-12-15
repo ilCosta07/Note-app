@@ -16,6 +16,7 @@ import { mathIntent } from '../mathintent';
 import { hwAvailable, recognizeMath, validMath } from '../textrec';
 import type { Stroke } from '../ink';
 import { drawAll } from '../ink';
+import { TextIn, TextArea } from './TextField';
 
 type Op = CasRequest['op'] | 'bases';
 const OPS: { id: Op; label: () => string }[] = [
@@ -282,7 +283,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
   const copy = () => { const t = [...(res?.lines ?? [])].join('\n'); void navigator.clipboard?.writeText(t); };
 
   const field = (k: keyof typeof opts, lab: string, w = 70, ph = '') => (
-    <label className="mp-opt"><span>{lab}</span><input value={String(opts[k])} placeholder={ph} style={{ width: w }} onChange={(e) => setOpts({ ...opts, [k]: e.target.value })} /></label>
+    <label className="mp-opt"><span>{lab}</span><TextIn value={String(opts[k])} placeholder={ph} style={{ width: w }} onChange={(e) => setOpts({ ...opts, [k]: e.target.value })} /></label>
   );
 
   return (
@@ -299,7 +300,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
               : readingHand && !text.trim() ? <span className="mp-ph">{$t("Leggo la scrittura…")}</span>
               : <span className="mp-ph">{$t("Per esempio: {0}", [EXAMPLES[op] ?? ''])}</span>}
           </div>
-          <textarea ref={input} dir="ltr" className="mp-input" rows={1} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+          <TextArea ref={input} dir="ltr" className="mp-input" rows={1} value={text} spellCheck={false} autoCapitalize="off" autoCorrect="off"
             inputMode={pad === 'text' ? 'text' : 'none'} aria-label={$t("Calcolo")}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void run(); } }} />
@@ -355,7 +356,7 @@ export default function MathPanel({ onClose, onInsert, initial = '', image, lear
         )}
         {words !== null && (
           <div className="mp-words">
-            <textarea className="mp-input" rows={3} value={words} onChange={(e) => setWords(e.target.value)}
+            <TextArea className="mp-input" rows={3} value={words} onChange={(e) => setWords(e.target.value)}
               placeholder={$t("Per esempio: un treno parte alle 8 a 90 km/h, un altro alle 9 a 120 km/h: quando lo raggiunge?")} />
             <button className="btn" disabled={!words.trim() || reading} onClick={() => void readWords()}><Sparkles size={16} /> {reading ? $t("Imposto il problema…") : $t("Imposta il problema")}</button>
           </div>

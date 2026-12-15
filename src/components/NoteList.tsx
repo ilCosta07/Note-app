@@ -24,6 +24,7 @@ import { getScanOn } from '../scan';
 import { getStatsOn } from '../studylog';
 import { whereIn } from '../search';
 import { $t, locale } from '../i18n';
+import { TextIn } from './TextField';
 const StatsBox = lazy(() => import('./StatsBox'));
 
 export default function NoteList({ trash, secure = false, folder = null, go, onBack }: { trash: boolean; secure?: boolean; folder?: string | null; go: (v: View) => void; onBack: () => void }) {
@@ -205,7 +206,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           <>
             <button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button>
             <span className="app-title secure-badge"><ShieldCheck size={18} /> {$t("Cartella sicura")}</span>
-            <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => setQ(e.target.value)} />
+            <TextIn className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => setQ(e.target.value)} />
             <button className="icon" onClick={() => go({ name: 'list', trash: true, secure: true })} aria-label={$t("Cestino")} title={$t("Cestino")}><Trash2 size={20} /></button>
             <button className="icon" onClick={() => setSecSettings(!secSettings)} aria-label={$t("Impostazioni cartella")} title={$t("Impostazioni cartella")}><Settings size={20} /></button>
             <button className="icon" onClick={() => lock()} aria-label={$t("Blocca")} title={$t("Blocca")}><Lock size={20} /></button>
@@ -219,7 +220,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         ) : (
           <>
             <span className="app-title" onPointerDown={titleDown} onPointerUp={titleUp} onPointerLeave={() => clearTimeout(press.current)} onContextMenu={(e) => e.preventDefault()}>{$t("Note")}</span>
-            <input className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => onSearch(e.target.value)} />
+            <TextIn className="search" type="search" placeholder={$t("Cerca")} value={q} onChange={(e) => onSearch(e.target.value)} />
             {sync.state !== 'off' && (
               <span className={`sync-dot s-${sync.state}`} title={SYNC_LABEL[sync.state]} aria-label={SYNC_LABEL[sync.state]} />
             )}

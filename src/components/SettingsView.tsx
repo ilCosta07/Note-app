@@ -50,6 +50,7 @@ import { getAutoAlign, setAutoAlign } from '../handtidy';
 import { getOffClean, setOffClean } from '../offsheet';
 import { getBottomNavOn, getNoteHomeOn, getRecentsOn, setAccess, setBottomNavOn, setNoteHomeOn, setRecentsOn, useAccess } from '../access';
 import { getWordCheck, setWordCheck } from '../wordcheck';
+import { TextIn } from './TextField';
 
 // What this device cannot use is not shown at all: the S Pen key, handwriting reading and the on-device AI
 // live in the Android app; "pen or finger" means nothing without a touch screen.
@@ -190,7 +191,7 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
           <>
             <div className="set-search">
               <Search size={18} />
-              <input type="search" placeholder={$t("Cerca un’impostazione")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca un’impostazione")} />
+              <TextIn type="search" placeholder={$t("Cerca un’impostazione")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca un’impostazione")} />
               {q && <button className="icon small" onClick={() => setQ('')} aria-label={$t("Cancella ricerca")}><X size={16} /></button>}
             </div>
             {t ? (
@@ -435,7 +436,7 @@ function HexRow({ label, hint, value, onChange }: { label: string; hint: string;
       <label className="hex-pick" style={{ background: value }} aria-label={$t("Scegli il colore: {0}", [label])}>
         <input type="color" value={value} onChange={(e) => onChange(e.target.value)} />
       </label>
-      <input className="hex" value={txt} maxLength={7} aria-label={$t("Codice esadecimale: {0}", [label])}
+      <TextIn className="hex" value={txt} maxLength={7} aria-label={$t("Codice esadecimale: {0}", [label])}
         onChange={(e) => { const v = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value; setTxt(v); if (isHex(v)) onChange(v.toLowerCase()); }} />
     </Opt>
   );
@@ -803,8 +804,8 @@ function ServerSetup() {
         <li>{$tx("In {0} copia l’indirizzo del progetto e la chiave {1}, e incollali qui.", [<b key="a">Project Settings → API</b>, <b key="b">publishable</b>])}</li>
       </ol>
       <button className="btn" onClick={async () => { const { default: sql } = await import('../../supabase/schema.sql?raw'); try { await navigator.clipboard.writeText(sql); setMsg($t("Script copiato: incollalo nello SQL Editor di Supabase.")); } catch { setMsg(sql); } }}>{$t("Copia lo script di configurazione")}</button>
-      <input className="search" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo del server")} />
-      <input className="search" placeholder="sb_publishable_…" value={key} onChange={(e) => setKey(e.target.value)} aria-label={$t("Chiave publishable")} />
+      <TextIn className="search" placeholder="https://xxxx.supabase.co" value={url} onChange={(e) => setUrl(e.target.value)} aria-label={$t("Indirizzo del server")} />
+      <TextIn className="search" placeholder="sb_publishable_…" value={key} onChange={(e) => setKey(e.target.value)} aria-label={$t("Chiave publishable")} />
       <div className="row">
         <button className="btn primary" disabled={!url || !key} onClick={() => void apply({ url, key })}>{$t("Usa questo server")}</button>
         {usingCustomServer && <button className="btn" onClick={() => void apply(null)}>{$t("Torna al server dell’app")}</button>}
@@ -843,7 +844,7 @@ function Account() {
   return (
     <Card id="account" title={$t("Accedi")} hint={$t("Con lo stesso account su telefono, tablet e computer hai le stesse note ovunque. Le note già presenti qui vengono caricate.")}>
       <form className="login" onSubmit={(e) => { e.preventDefault(); run(() => signIn(mail, pw)); }}>
-        <input type="email" autoComplete="email" placeholder={$t("Email")} value={mail} onChange={(e) => setMail(e.target.value)} required />
+        <TextIn type="email" autoComplete="email" placeholder={$t("Email")} value={mail} onChange={(e) => setMail(e.target.value)} required />
         <PasswordField autoComplete="current-password" placeholder={$t("Password (almeno 6 caratteri)")} value={pw} onChange={(e) => setPw(e.target.value)} required minLength={6} />
         <div className="row">
           <button className="btn primary" disabled={busy} type="submit">{$t("Accedi")}</button>
@@ -897,7 +898,7 @@ function ResetSecure() {
         <div className="reset-box">
           <p className="small"><b>{$t("Attenzione:")}</b> {$t("se esiste una cartella sicura, tutte le sue note (cifrate e non) vengono eliminate definitivamente da questo dispositivo e dal server di sincronizzazione, e il suo codice viene cancellato. Le altre note non vengono toccate. Gli altri dispositivi le eliminano alla prossima sincronizzazione. Eventuali file di backup salvati da te fuori dall'app non contengono le note della cartella sicura.")}</p>
           <p className="small">{$t("Per confermare scrivi")} <b>{$t("ELIMINA")}</b>:</p>
-          <input className="secret-pw" value={word} onChange={(e) => setWord(e.target.value)} placeholder={$t("ELIMINA")} />
+          <TextIn className="secret-pw" value={word} onChange={(e) => setWord(e.target.value)} placeholder={$t("ELIMINA")} />
           <div className="row">
             <button className="btn danger" disabled={word.trim().toLocaleUpperCase(locale()) !== $t('ELIMINA').toLocaleUpperCase(locale())} onClick={run}>{$t("Elimina tutto e reimposta")}</button>
             <button className="btn" onClick={() => { setOpen(false); setWord(''); }}>{$t("Annulla")}</button>

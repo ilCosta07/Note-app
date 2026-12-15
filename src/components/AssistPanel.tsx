@@ -16,6 +16,7 @@ import { notify } from '../dialogs';
 import { canSpeak, speak } from '../speak';
 import { $t } from '../i18n';
 import { aiHtml, aiNoteHtml, aiPlain } from '../aimd';
+import { TextIn } from './TextField';
 
 type Req = { mode: Assist; text: string; note?: string } | { mode: 'ask'; q?: string; note?: string } | { mode: 'quiz'; note: string };
 type Brief = { id: string; title: string; folder?: string; updatedAt: number };
@@ -168,7 +169,7 @@ export default function AssistPanel() {
         )}
         {req.mode === 'ask' && (
           <form className="assist-ask" onSubmit={(e) => { e.preventDefault(); void ask(); }}>
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Per esempio: cos’è la derivata di una funzione composta?")} aria-label={$t("Domanda")} />
+            <TextIn autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Per esempio: cos’è la derivata di una funzione composta?")} aria-label={$t("Domanda")} />
             {/* Two different buttons (keys): one reused would turn into "Chiedi" during the click and ask again. */}
             {busy ? <button key="stop" type="button" className="btn" onClick={(e) => { e.preventDefault(); stop(); }}><Square size={14} /> {$t("Ferma")}</button> : <button key="ask" className="btn primary" disabled={!q.trim()}>{$t("Chiedi")}</button>}
           </form>
@@ -241,7 +242,7 @@ function AskOptions({ only, setOnly, here, style, setStyle, general, setGeneral,
       )}
       {picking && (
         <div className="ask-pick">
-          <input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={$t("Cerca una nota")} aria-label={$t("Cerca una nota")} />
+          <TextIn type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={$t("Cerca una nota")} aria-label={$t("Cerca una nota")} />
           {folders.length > 0 && !f && (
             <div className="ink-row wrap">{folders.map((fo) => {
               const ids = inFolder(fo.id), all = ids.length > 0 && ids.every((id) => only.includes(id));

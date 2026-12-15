@@ -12,6 +12,7 @@ import { ask, notify, confirmAsk, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { aiHtml, aiNoteHtml, aiPlain } from '../aimd';
 import { useLiveText } from '../livestt';
+import { Slider } from './Slider';
 
 export function RecBar() {
   const r = useRecorder();
@@ -252,9 +253,9 @@ export function Player({ recs, noteId, noteTitle, onDelete, onSummary, onUpdate,
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button>
       </div>
       <div className="rp-seekbox">
-        <input className="rp-seek" type="range" min={0} max={Math.max(1, Math.round(dur))} value={Math.min(play.t, dur)} aria-label={$t("Posizione")}
-          onChange={(e) => { const t = Number(e.target.value); if (a) a.currentTime = t / 1000; setClock({ t }); }} />
-        {(live?.marks ?? []).map((m, i) => <i key={i} className="rp-tick" style={{ left: `${(m.t / Math.max(1, dur)) * 100}%` }} />)}
+        <Slider className="rp-seek" noInput noSteps label={$t("Posizione")} min={0} max={Math.max(1, Math.round(dur))} step={100} value={Math.min(play.t, dur)}
+          onChange={(t) => { if (a) a.currentTime = t / 1000; setClock({ t }); }} />
+        {(live?.marks ?? []).map((m, i) => <i key={i} className="rp-tick" style={{ left: `calc(11px + ${m.t / Math.max(1, dur)} * (100% - 22px))` }} />)}
       </div>
       {(live?.marks?.length ?? 0) > 0 && (
         <div className="rp-marks">

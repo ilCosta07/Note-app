@@ -6,6 +6,7 @@ import FolderIcon, { IconPicker } from './FolderIcon';
 import { useFileUrl } from './Items';
 import { ask, confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 /** Cover background for a folder: preset pattern in the folder colour, or an own photo. */
 function useCover(f: Folder): React.CSSProperties {
@@ -81,7 +82,7 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
         <div className="sheet-handle" />
         <div className="panel-head"><b>{nb ? $t("Quaderno") : $t("Cartella")}</b><button className="icon small" onClick={close} aria-label={$t("Chiudi")}><X size={18} /></button></div>
         <div className="folder-preview look"><FolderFace f={f} big /></div>
-        <input className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={$t("Nome")}
+        <TextIn className="secret-pw" value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={$t("Nome")}
           onBlur={tidyName} />
         <div className="seg full" role="group" aria-label={$t("Tipo")}>
           <button className={nb ? 'on' : ''} onClick={() => set({ kind: 'notebook', cover: f.cover && f.cover !== 'plain' ? f.cover : f.cover ?? 'plain' })}>{$t("Quaderno")}</button>

@@ -13,6 +13,7 @@ import { ask, choose, confirmAsk, notify, toast } from '../dialogs';
 import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
 import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, examPlan, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
+import { TextIn, TextArea } from './TextField';
 
 const tr = (s: string, a?: (string | number)[]) => $t(s, a);
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
@@ -176,14 +177,14 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
                 <MaskEditor image={d.image} masks={d.masks ?? []} onChange={(m) => set({ masks: m })} />
                 <div className="row"><button className="btn" onClick={() => imgIn.current?.click()}><ImageIcon size={16} /> {$t("Cambia immagine")}</button><span className="muted small">{$t("{0} parti coperte", [d.masks?.length ?? 0])}</span></div>
               </> : <button className="btn" onClick={() => imgIn.current?.click()}><ImagePlus size={16} /> {$t("Scegli un’immagine")}</button>}
-              <input value={d.front} onChange={(e) => set({ front: e.target.value })} className="ce-caption" placeholder={$t("Domanda (facoltativa), es. “Nomina le parti del cuore”")} aria-label={$t("Domanda")} />
+              <TextIn value={d.front} onChange={(e) => set({ front: e.target.value })} className="ce-caption" placeholder={$t("Domanda (facoltativa), es. “Nomina le parti del cuore”")} aria-label={$t("Domanda")} />
               <input ref={imgIn} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await storePic(f); }} />
             </div>
           )}
           {d.kind !== 'image' && <div className="ce-side">
             <div className="ce-label"><span>{d.kind === 'cloze' ? $t("Frase") : $t("Domanda")}</span>
               {d.kind === 'basic' && <button className={pen.front ? 'chip on' : 'chip'} onClick={() => setPen({ ...pen, front: !pen.front })}><PenLine size={14} /> {$t("A mano")}</button>}</div>
-            <textarea ref={ta} autoFocus={!d.front} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
+            <TextArea ref={ta} autoFocus={!d.front} rows={d.kind === 'cloze' ? 4 : 2} value={d.front} onChange={(e) => set({ front: e.target.value })}
               placeholder={d.kind === 'cloze' ? $t("Scrivi la frase, seleziona una parola e tocca “Nascondi”") : $t("Cosa vuoi chiederti?")} aria-label={d.kind === 'cloze' ? $t("Frase") : $t("Domanda")} />
             {d.kind === 'cloze' && <div className="row"><button className="btn" onClick={hide}><EyeOff size={16} /> {$t("Nascondi la parola selezionata")}</button><span className="muted small">{$t("Una carta per ogni parola nascosta")}</span></div>}
             {d.kind === 'basic' && pen.front && <InkPad strokes={d.frontInk} onChange={(s) => set({ frontInk: s })} />}
@@ -192,7 +193,7 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
             <div className="ce-side">
               <div className="ce-label"><span>{$t("Risposta")}</span>
                 <button className={pen.back ? 'chip on' : 'chip'} onClick={() => setPen({ ...pen, back: !pen.back })}><PenLine size={14} /> {$t("A mano")}</button></div>
-              <textarea rows={3} value={d.back} onChange={(e) => set({ back: e.target.value })} placeholder={$t("La risposta")} aria-label={$t("Risposta")} />
+              <TextArea rows={3} value={d.back} onChange={(e) => set({ back: e.target.value })} placeholder={$t("La risposta")} aria-label={$t("Risposta")} />
               {pen.back && <InkPad strokes={d.backInk} onChange={(s) => set({ backInk: s })} />}
             </div>
           )}
@@ -321,7 +322,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
         {!!block.quizzes?.length && <p className="muted small">{$t("Ultimo quiz: {0}%", [Math.round(block.quizzes.at(-1)!.score * 100)])}</p>}
       </div>
 
-      {block.cards.length > 6 && <input className="search deck-search" placeholder={$t("Cerca tra le carte")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca tra le carte")} />}
+      {block.cards.length > 6 && <TextIn className="search deck-search" placeholder={$t("Cerca tra le carte")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={$t("Cerca tra le carte")} />}
       <ul className="deck-list">
         {list.map((c) => {
           const n = c.kind !== 'basic' ? block.cards.filter((x) => sameGroup(x, c)).length : 0;
@@ -375,7 +376,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
             <div className="opts">
               <p className="set-hint">{$t("Da Anki: File → Esporta → “Note in testo semplice”. Da Quizlet: Esporta, poi copia il testo. Una carta per riga: domanda e risposta separate da tabulazione, virgola o punto e virgola.")}</p>
               <button className="btn" onClick={() => fileIn.current?.click()}><Upload size={16} /> {$t("Importa un file (.txt, .csv, .tsv)")}</button>
-              <textarea className="deck-paste" rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={$t("Oppure incolla qui le carte, una per riga")} aria-label={$t("Carte da incollare")} />
+              <TextArea className="deck-paste" rows={5} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={$t("Oppure incolla qui le carte, una per riga")} aria-label={$t("Carte da incollare")} />
               <button className="btn" disabled={!paste.trim()} onClick={() => { importText(paste); setPaste(''); setMode('none'); }}><ListChecks size={16} /> {$t("Importa il testo incollato")}</button>
               <button className="btn" disabled={!block.cards.length} onClick={async () => { const { shareFile } = await import('../exporter'); await shareFile(new Blob([exportCards(block)], { type: 'text/plain' }), note.title || $t("Mazzo"), 'txt'); }}><Download size={16} /> {$t("Esporta per Anki")}</button>
               <input ref={fileIn} type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { importText(await f.text()); setMode('none'); } }} />
@@ -573,7 +574,7 @@ function Quiz({ questions, block, ai, onChange, onClose }: { questions: QuizQues
               </div>
             ) : (
               <>
-                <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={judged != null} placeholder={$t("Rispondi con parole tue")} aria-label={$t("La tua risposta")} />
+                <TextArea rows={3} value={text} onChange={(e) => setText(e.target.value)} disabled={judged != null} placeholder={$t("Rispondi con parole tue")} aria-label={$t("La tua risposta")} />
                 {!judged && <button className="btn" disabled={!text.trim() || checking} onClick={() => void check()}>{checking ? $t("Correggo…") : $t("Verifica")}</button>}
                 {judged && <div className="quiz-judge">
                   {judged.score >= 0 && <p className={judged.score >= 0.6 ? 'ok' : 'ko'}><b>{judged.score >= 0.8 ? $t("Giusta") : judged.score >= 0.6 ? $t("Quasi giusta") : $t("Da rivedere")}</b> {judged.comment}</p>}
@@ -681,7 +682,7 @@ function Tutor({ block, folder, onChange, onClose }: { block: CardsBlock; folder
         {thinking && <div className="bubble tutor typing"><i /><i /><i /></div>}
       </div>
       <div className="tutor-input">
-        <textarea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={voice === 'rec' ? $t("Ti ascolto… tocca di nuovo per finire") : voice === 'reading' ? $t("Trascrivo…") : $t("Rispondi o fai una domanda")}
+        <TextArea rows={1} value={text} onChange={(e) => setText(e.target.value)} placeholder={voice === 'rec' ? $t("Ti ascolto… tocca di nuovo per finire") : voice === 'reading' ? $t("Trascrivo…") : $t("Rispondi o fai una domanda")}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} aria-label={$t("La tua risposta")} />
         {voice !== 'off' && <button className={voice === 'rec' ? 'icon mic on' : 'icon mic'} disabled={voice === 'reading' || thinking} onClick={() => void mic()} aria-label={voice === 'rec' ? $t("Finisci di parlare") : $t("Rispondi a voce")}>{voice === 'rec' ? <Square size={18} /> : <Mic size={20} />}</button>}
         <button className="icon send" disabled={!text.trim() || thinking} onClick={() => send()} aria-label={$t("Invia")}><Send size={18} /></button>

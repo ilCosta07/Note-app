@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { GUIDE } from '../guide';
 import { $t } from '../i18n';
+import { TextIn } from './TextField';
 
 /** Every function of the app explained briefly, with a search. */
 export default function Guide() {
@@ -12,7 +13,7 @@ export default function Guide() {
   return (
     <section>
       <h2>{$t("Guida alle funzioni")}</h2>
-      <input className="search guide-search" type="search" placeholder={$t("Cerca una funzione")} value={q} onChange={(e) => setQ(e.target.value)} />
+      <TextIn className="search guide-search" type="search" placeholder={$t("Cerca una funzione")} value={q} onChange={(e) => setQ(e.target.value)} />
       {sections.map((s) => {
         const isOpen = !!t || open === s.title;
         return (

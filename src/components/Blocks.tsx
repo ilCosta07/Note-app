@@ -3,6 +3,7 @@ import { Check, ChevronDown, Copy, Minus, Plus, Search, Trash2 } from 'lucide-re
 import type { CodeBlock, TableBlock } from '../db';
 import { confirmAsk } from '../dialogs';
 import { $t } from '../i18n';
+import { TextIn, TextArea } from './TextField';
 
 /** Languages by group (id, name, grammar, words to find it by). */
 const GROUPS: { name: string; langs: [string, string, unknown, string?][] }[] = [
@@ -33,7 +34,7 @@ function LangPicker({ value, onPick, onClose }: { value: string; onPick: (id: st
   const groups = [...(!n && rec.length ? [{ name: $t("Usati di recente"), langs: rec }] : []), ...GROUPS.map((g) => ({ name: g.name, langs: g.langs.filter(hit) }))].filter((g) => g.langs.length);
   return (
     <div className="lang-pick" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <label className="lang-search"><Search size={15} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Cerca un linguaggio")} aria-label={$t("Cerca un linguaggio")}
+      <label className="lang-search"><Search size={15} /><TextIn autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={$t("Cerca un linguaggio")} aria-label={$t("Cerca un linguaggio")}
         onKeyDown={(e) => { if (e.key === 'Enter') { const f = LANGS.find(hit); if (f) onPick(f[0]); } }} /></label>
       <div className="lang-list">
         {groups.map((g) => <div key={g.name} className="lang-group"><p>{g.name}</p>{g.langs.map(row)}</div>)}
@@ -115,7 +116,7 @@ function CodeEditorBox({ block, onChange, onRemove, autoFocus }: CodeProps) {
       {pick && <div ref={pickRef}><LangPicker value={block.lang} onClose={() => setPick(false)} onPick={(id) => { rememberLang(id); onChange({ ...block, lang: id }); setPick(false); }} /></div>}
       <div className="code-area">
         <pre className="hljs" aria-hidden dangerouslySetInnerHTML={{ __html: html }} />
-        <textarea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder={$t("Scrivi il codice…")}
+        <TextArea ref={ta} autoFocus={autoFocus} spellCheck={false} autoCapitalize="off" autoCorrect="off" value={block.code} placeholder={$t("Scrivi il codice…")}
           onChange={(e) => onChange({ ...block, code: e.target.value })}
           onKeyDown={(e) => {
             // Tab inserts spaces instead of leaving the box.
@@ -148,7 +149,7 @@ export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: T
               <tr key={r} className={r === 0 && block.header ? 'th' : ''}>
                 {row.map((cell, c) => (
                   <td key={c}>
-                    <textarea rows={1} value={cell} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
+                    <TextArea rows={1} value={cell} ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }} autoFocus={autoFocus && r === 0 && c === 0} onFocus={() => setFocus([r, c])}
                       onChange={(e) => { setCell(r, c, e.target.value); e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} />
                   </td>
                 ))}
