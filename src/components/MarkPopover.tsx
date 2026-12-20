@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, Check, Trash2, X } from 'lucide-react';
+import { MarkIcon } from './MarkIcon';
 import { getNotifyPrefs } from '../notify';
 import '../extras.css';
 import type { PageItem } from '../db';
-import { MARK_KINDS } from '../marks';
+import { MARK_KINDS, isLate, quickTimes, whenLabel } from '../marks';
 import { $t } from '../i18n';
 import { TextArea } from './TextField';
 
@@ -16,6 +17,13 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
   const [text, setText] = useState(item.text ?? '');
   useEffect(() => setText(item.text ?? ''), [item.id]);
   const save = () => { if (text !== (item.text ?? '')) onChange({ text }); };
+  // The text is kept even when the box is closed by touching the page (it used to be lost without a blur).
+  const latest = useRef({ text, saved: item.text ?? '', onChange });
+  latest.current = { text, saved: item.text ?? '', onChange };
+  useEffect(() => () => { const l = latest.current; if (l.text !== l.saved) l.onChange({ text: l.text }); }, []);
+  const box = useRef<HTMLDivElement>(null);
+  // Always fully on screen, also for a mark near the bottom of the page.
+  useEffect(() => { requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); }, [item.id]);
   const cx = (item.x + item.w / 2) * scale, cy = (item.y + item.h / 2) * scale;
   if (item.mark === 'word' && item.word) {
     const w = item.word;
@@ -34,13 +42,13 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
     );
   }
   return (
-    <div className="mark-pop" style={{ left: Math.max(4, Math.min(cx - 20, pageW - 310)), top: cy + 22 }} onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={box} className="mark-pop" style={{ left: Math.max(4, Math.min(cx - 20, pageW - 310)), top: cy + 22 }} onPointerDown={(e) => e.stopPropagation()}>
       <div className="mark-kinds">
         {MARK_KINDS.map((k) => (
-          <button key={k.id} className={(item.mark ?? 'todo') === k.id ? 'on' : ''} onClick={() => onChange({ mark: k.id })}><i style={{ background: k.color }} /> {k.label}</button>
+          <button key={k.id} className={(item.mark ?? 'todo') === k.id ? 'on' : ''} onClick={() => onChange({ mark: k.id })}><MarkIcon kind={k.id} size={14} color={k.color} /> {k.label}</button>
         ))}
       </div>
-      {getNotifyPrefs().on && <When at={item.at} onChange={(at) => onChange({ at })} />}
+      <When at={item.at} late={isLate(item)} onChange={(at) => onChange({ at })} />
       <TextArea autoFocus value={text} placeholder={$t("Per esempio: manca la slide 13")} onChange={(e) => setText(e.target.value)} onBlur={save} />
       <div className="row">
         <button className={item.done ? 'btn on' : 'btn'} onClick={() => { save(); onChange({ done: !item.done }); }}><Check size={15} /> {item.done ? $t("Fatto") : $t("Segna come fatto")}</button>
@@ -51,18 +59,24 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
   );
 }
 
-/** Day and time of the reminder, with two quick choices. */
-function When({ at, onChange }: { at?: number; onChange: (at: number | undefined) => void }) {
+/** Day and time of the reminder: ready-made choices, or any day and time. */
+function When({ at, late, onChange }: { at?: number; late: boolean; onChange: (at: number | undefined) => void }) {
   const local = (t: number) => { const d = new Date(t); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
-  const quick = (days: number, h: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
-  const tonight = quick(0, 20), tomorrow = quick(1, 9);
+  const [other, setOther] = useState(false);
+  const quick = quickTimes();
   return (
     <div className="mark-when">
-      <Bell size={15} />
-      <input type="datetime-local" value={at ? local(at) : ''} aria-label={$t("Ricordamelo il")} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).getTime() : undefined)} />
-      {!at && tonight > Date.now() && <button className="chip" onClick={() => onChange(tonight)}>{$t("Stasera alle 20")}</button>}
-      {!at && <button className="chip" onClick={() => onChange(tomorrow)}>{$t("Domani alle 9")}</button>}
-      {!!at && <button className="icon" onClick={() => onChange(undefined)} aria-label={$t("Nessun promemoria")}><X size={14} /></button>}
+      <div className="mw-line">
+        <Bell size={15} />
+        {at ? <b className={late ? 'late' : ''}>{whenLabel(at)}</b> : <span className="muted">{$t("Ricordamelo")}</span>}
+        {!!at && <button className="icon" onClick={() => onChange(undefined)} aria-label={$t("Nessun promemoria")}><X size={14} /></button>}
+      </div>
+      <div className="mw-quick">
+        {quick.map((q) => <button key={q.label} className={at === q.at ? 'chip on' : 'chip'} onClick={() => onChange(q.at)}>{q.label}</button>)}
+        <button className={other ? 'chip on' : 'chip'} onClick={() => setOther(!other)}>{$t("Altro giorno")}</button>
+      </div>
+      {other && <input type="datetime-local" value={at ? local(at) : ''} aria-label={$t("Ricordamelo il")} onChange={(e) => onChange(e.target.value ? new Date(e.target.value).getTime() : undefined)} />}
+      {!!at && !getNotifyPrefs().on && <p className="muted small">{$t("Per ricevere la notifica accendi Promemoria e avvisi in Impostazioni > Funzioni.")}</p>}
     </div>
   );
 }

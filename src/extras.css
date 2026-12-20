@@ -35,7 +35,17 @@
 .scan .btn.primary { background: var(--accent); color: var(--accent-text); }
 .scan .btn.on { outline: 2px solid var(--accent); }
 
-.mark-when { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8125rem; }
+.mark-when { display: flex; flex-direction: column; gap: 6px; font-size: 0.8125rem; }
+.mark-when .mw-line { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.mark-when .mw-line b.late, .ml-when.late { color: #c62828; }
+.mark-when .mw-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.mark-when .chip { min-height: 32px; }
+.mark-when p { margin: 0; }
+.mark-kinds button { min-height: 34px; }
+.marks-list .ml-new { display: flex; gap: 8px; margin: 8px 0; }
+.marks-list .ml-new input { flex: 1; min-width: 0; font: inherit; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.marks-list .ml-sec { margin: 12px 0 2px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ml-when { display: inline-flex; align-items: center; gap: 4px; }
 .mark-when .icon { width: 28px; height: 28px; padding: 0; flex: none; }
 .mark-when input { flex: 1 1 150px; min-width: 0; font: inherit; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
 

@@ -113,6 +113,9 @@ export function matchLines(texts: string[], lines: Stroke[][]): number[] | null 
   return out;
 }
 
+const hasHighlights = () => typeof CSS !== 'undefined' && !!(CSS as any).highlights && typeof (window as any).Highlight === 'function';
+const clearHit = () => { if (hasHighlights()) (CSS as any).highlights.delete('find-hit'); };
+
 async function findAll(note: Note, q: string): Promise<Hit[]> {
   const needle = fold(q.trim());
   if (!needle) return [];
@@ -215,7 +218,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     input.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', esc);
-    return () => { removeEventListener('keydown', esc); mark.current?.remove(); };
+    return () => { removeEventListener('keydown', esc); mark.current?.remove(); clearHit(); };
   }, []);
   useEffect(() => {
     let stop = false;
@@ -231,8 +234,8 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
 
   const show = (h: Hit) => {
     mark.current?.remove();
+    clearHit();
     if (h.kind === 'field') {
-      getSelection()?.removeAllRanges();
       // Marked around the field (selecting inside it would take the cursor away from the search).
       h.el.scrollIntoView({ block: 'center' });
       const host = h.el.offsetParent as HTMLElement | null;
@@ -248,10 +251,13 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
       const r = document.createRange();
       try { r.setStart(h.node, h.start); r.setEnd(h.node, h.end); } catch { return; }
       h.el.scrollIntoView({ block: 'center' });
+      // 1.9.08: the word is lit with the page's highlight, not selected: a selection in the text took the focus away
+      // from the search box (the keyboard closed at the first letter typed).
+      if (hasHighlights()) { (CSS as any).highlights.set('find-hit', new (window as any).Highlight(r)); return; }
       const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r);
+      keepFocus();
       return;
     }
-    getSelection()?.removeAllRanges();
     const wrap = document.querySelectorAll<HTMLElement>(`[data-note="${note.id}"] .ink-pages[data-block="${h.block}"] .page-wrap`)[h.page];
     const sheet = wrap?.querySelector<HTMLElement>('.ink-sheet');
     if (!sheet) return;
@@ -280,10 +286,12 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     sheet.appendChild(m);
     mark.current = m;
   };
+  /** Old browsers without the highlight: the selection took the focus, give it back (no scrolling, the keyboard stays). */
+  const keepFocus = () => { const el = input.current; if (el && document.activeElement !== el) el.focus({ preventScroll: true }); };
   const step = (d: number) => { if (!hits.length) return; const n = (i + d + hits.length) % hits.length; setI(n); show(hits[n]); };
 
   return (
-    <div className="find-bar" role="search">
+    <div className="find-bar" role="search" onPointerDown={(e) => { if ((e.target as Element).closest('button')) e.preventDefault(); }}>
       <TextIn ref={input} className="find-input" value={q} placeholder={$t("Cerca nella nota")} aria-label={$t("Cerca nella nota")}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowUp' || e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') onClose(); }} />

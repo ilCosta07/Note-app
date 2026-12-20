@@ -943,7 +943,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
       }} />}
       {panel === 'tags' && <TagPanel tags={note.tags} onChange={(tags) => update({ tags })} />}
-      {panel === 'marks' && <MarksList note={note} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
+      {panel === 'marks' && <MarksList note={note} pageId={currentInk?.pages[Math.min(curPageInfo.page, currentInk.pages.length - 1)]?.id} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });
       }} />}
       {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={async (v) => { await flush(); setNote({ ...v }); pending.current = { ...v }; void flush(); setPanel('none'); }} />}
