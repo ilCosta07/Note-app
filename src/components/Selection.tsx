@@ -20,6 +20,32 @@ import { fitMenu, obstacles, onViewChange, placeNear, visibleBounds } from '../f
 
 // Clipboard shared by every page and note.
 export const clipboard: { strokes: Stroke[]; items: PageItem[] } = { strokes: [], items: [] };
+/** 1.9.08: what was copied changes (the «Incolla» button appears, see PasteBar). */
+export function setClip(strokes: Stroke[], items: PageItem[]) {
+  clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i }));
+  dispatchEvent(new Event('ink-clip'));
+}
+export const clipEmpty = () => !clipboard.strokes.length && !clipboard.items.length;
+/** 1.9.08: «Incolla» button after Copia / Taglia, and «Incolla qui» tapping an empty spot with the lasso (on by default). */
+export const getPasteBarOn = () => { try { return localStorage.getItem('pasteBar') !== '0'; } catch { return true; } };
+export const setPasteBarOn = (on: boolean) => { try { localStorage.setItem('pasteBar', on ? '1' : '0'); } catch { /* ignore */ } dispatchEvent(new Event('ink-clip')); };
+
+/** 1.9.08: the page under a point of the screen (any note on screen, also the one beside with the split screen), or
+ *  the nearest one when the pen lifts in the gap between two pages. */
+export function sheetAt(x: number, y: number, near = 40): HTMLElement | null {
+  for (const el of document.elementsFromPoint(x, y)) {
+    const sh = (el as HTMLElement).closest?.('.ink-sheet[data-page]') as HTMLElement | null;
+    if (sh) return sh;
+  }
+  let best: HTMLElement | null = null, bd = near;
+  for (const sh of Array.from(document.querySelectorAll<HTMLElement>('.ink-sheet[data-page]'))) {
+    const r = sh.getBoundingClientRect();
+    if (!r.width) continue;
+    const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < bd) { bd = d; best = sh; }
+  }
+  return best;
+}
 
 const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#ffeb3b', '#9e9e9e'];
 
@@ -61,13 +87,17 @@ interface SelProps {
   onGraph?: () => void;
   /** Put the selection above everything else on the page, or below. */
   onOrder?: (to: 'front' | 'back') => void;
+  /** 1.9.08: the selection was dragged onto another page (of this note or of the note beside): moved there. */
+  onMoveTo?: (pageId: string, strokes: Stroke[], items: PageItem[]) => void;
+  /** Draws strokes as on the page (for the copy that follows the pen outside the page). */
+  drawGhost?: (ctx: CanvasRenderingContext2D, strokes: Stroke[]) => void;
   /** Selected area with nothing in it (on a PDF), for reading its text. */
   area?: { x0: number; y0: number; x1: number; y1: number };
   onClose: () => void;
 }
 
 /** Box around the selection: drag to move, corner to resize, top handle to rotate, plus actions. */
-export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onGraph, onClose }: SelProps) {
+export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit, onAdd, onEditText, onLink, onText, onSolve, onAlign, onNeat, onWords, onCard, onOrder, onAssist, onReflow, onGraph, onMoveTo, drawGhost, onClose }: SelProps) {
   // 1.9.02: the less used actions are grouped; one group open at a time.
   const [grp, setGrp] = useState<'' | 'move' | 'write' | 'study' | 'link'>('');
   const toggleGrp = (g: typeof grp) => { setGrp(grp === g ? '' : g); setColors(false); };
@@ -87,7 +117,25 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   // A menu opened again starts from what the selection is now (100%).
   useEffect(() => { sizeBase.current = null; setSizePct(100); }, [grp]);
   useEffect(() => { widthBase.current = null; setWidthPct(100); }, [colors]);
-  const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect } | null>(null);
+  const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect; sheet: HTMLElement; ghost?: HTMLDivElement | null; out?: boolean } | null>(null);
+  // 1.9.08: Ctrl+C / Ctrl+X on the PC copy or cut the selection (then Ctrl+V or «Incolla» puts it anywhere).
+  const keyRef = useRef<{ copy: () => void; cut: () => void } | null>(null);
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k !== 'c' && k !== 'x') return;
+      const tg = e.target as HTMLElement | null;
+      if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+      if (window.getSelection()?.toString()) return;
+      e.preventDefault();
+      if (k === 'c') keyRef.current?.copy(); else keyRef.current?.cut();
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  }, []);
+  // The copy that follows the pen outside the page is removed if the selection goes away mid-drag.
+  useEffect(() => () => { drag.current?.ghost?.remove(); }, []);
   // While dragging: the transformation, and the box it gives (worked out once per frame, not at every render).
   const [live, setLive] = useState<{ t: Xf; box: Box } | null>(null);
   // Resizing: the line thickness follows the size (on) or stays as it is (off). Remembered on this device.
@@ -138,7 +186,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     e.stopPropagation(); e.preventDefault();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     const sheetEl = (e.currentTarget as HTMLElement).closest('.ink-sheet') as HTMLElement;
-    drag.current = { mode, sx: e.clientX, sy: e.clientY, t: identity(cx, cy), r: sheetEl.getBoundingClientRect() };
+    drag.current = { mode, sx: e.clientX, sy: e.clientY, t: identity(cx, cy), r: sheetEl.getBoundingClientRect(), sheet: sheetEl };
   };
   // The pen sends many more positions than the screen can show: only the newest one is worked out, once per
   // frame (a transformation of all the strokes at each position made the selection stutter). The last one is
@@ -152,7 +200,26 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     const px = (q[0] - d.r.left) / scale, py = (q[1] - d.r.top) / scale;
     const sx = (d.sx - d.r.left) / scale, sy = (d.sy - d.r.top) / scale;
     const tr = identity(cx, cy);
-    if (d.mode === 'move') { tr.dx = px - sx; tr.dy = py - sy; }
+    if (d.mode === 'move') {
+      tr.dx = px - sx; tr.dy = py - sy;
+      // 1.9.08: out of its page, the selection is shown by a copy above everything (the page would hide it, and
+      // the next page would cover it): it can be taken to another page or to the note beside.
+      const out = !!onMoveTo && (q[0] < d.r.left || q[0] > d.r.right || q[1] < d.r.top || q[1] > d.r.bottom);
+      if (out) {
+        if (!d.ghost) d.ghost = makeGhost(d);
+        if (d.ghost) {
+          d.ghost.style.display = '';
+          d.ghost.style.transform = `translate(${tr.dx * scale}px, ${tr.dy * scale}px)`;
+          d.sheet.classList.add('sel-out');
+          if (!d.out) { const far = identity(cx, cy); far.dx = -1e5; onPreview(strokes.map((s) => transformStroke(s, far, true)), items.map((i) => transformItem(i, far))); }
+          d.out = true; d.t = tr;
+          const tgt = sheetAt(q[0], q[1]);
+          for (const sh of Array.from(document.querySelectorAll('.ink-sheet.sel-drop'))) if (sh !== tgt) sh.classList.remove('sel-drop');
+          if (tgt && tgt !== d.sheet) tgt.classList.add('sel-drop');
+          return;
+        }
+      } else if (d.out) { d.out = false; if (d.ghost) d.ghost.style.display = 'none'; d.sheet.classList.remove('sel-out'); clearDrop(); }
+    }
     else if (d.mode === 'scale') tr.k = Math.max(0.05, Math.hypot(px - cx, py - cy) / Math.max(1, Math.hypot(sx - cx, sy - cy)));
     else {
       tr.a = Math.atan2(py - cy, px - cx) - Math.atan2(sy - cy, sx - cx);
@@ -171,6 +238,40 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     setLive({ t: tr, box: boxOf(ps, pi.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h }))) ?? box });
     onPreview(ps, pi);
   };
+  const clearDrop = () => { for (const sh of Array.from(document.querySelectorAll('.ink-sheet.sel-drop'))) sh.classList.remove('sel-drop'); };
+  /** How much to shift [a, b] so that it stays inside [0, size] (the start wins if it is bigger). */
+  const inside = (a: number, b: number, size: number) => (a < 0 ? -a : b > size ? Math.max(-a, size - b) : 0);
+  /** The selection drawn once, above everything, to follow the pen outside its page. */
+  const makeGhost = (d: NonNullable<typeof drag.current>): HTMLDivElement | null => {
+    const b = box; if (!b) return null;
+    const g = document.createElement('div');
+    g.className = 'sel-ghost';
+    g.style.left = `${d.r.left}px`; g.style.top = `${d.r.top}px`;
+    const p = pad, x0 = b.x0 - p, y0 = b.y0 - p, w = b.x1 - b.x0 + 2 * p, h = b.y1 - b.y0 + 2 * p;
+    if (strokes.length && drawGhost) {
+      const c = document.createElement('canvas');
+      let k = scale * Math.min(2, devicePixelRatio || 1);
+      if (w * k > 4096 || h * k > 4096) k = Math.min(4096 / w, 4096 / h);
+      c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      Object.assign(c.style, { left: `${x0 * scale}px`, top: `${y0 * scale}px`, width: `${w * scale}px`, height: `${h * scale}px` });
+      const ctx = c.getContext('2d');
+      if (ctx) { ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); try { drawGhost(ctx, strokes); } catch { /* the frame still shows */ } }
+      g.appendChild(c);
+    }
+    for (const it of items) {
+      const el = d.sheet.querySelector(`[data-iid="${it.id}"]`) as HTMLElement | null;
+      if (!el) continue;
+      const cl = el.cloneNode(true) as HTMLElement;
+      cl.style.left = `${it.x * scale}px`; cl.style.top = `${it.y * scale}px`;
+      g.appendChild(cl);
+    }
+    const fr = document.createElement('div');
+    fr.className = 'sel-ghost-frame';
+    Object.assign(fr.style, { left: `${x0 * scale}px`, top: `${y0 * scale}px`, width: `${w * scale}px`, height: `${h * scale}px` });
+    g.appendChild(fr);
+    document.body.appendChild(g);
+    return g;
+  };
   const move = (e: React.PointerEvent) => {
     if (!drag.current) return;
     e.stopPropagation();
@@ -185,8 +286,31 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     if (frame.current) cancelAnimationFrame(frame.current);
     if (e.type !== 'pointercancel') lastPt.current = [e.clientX, e.clientY];
     applyMove();
+    const q = lastPt.current;
     drag.current = null; lastPt.current = null;
     setLive(null); setTurn(null);
+    if (d.ghost) { d.ghost.remove(); d.ghost = null; }
+    d.sheet.classList.remove('sel-out'); clearDrop();
+    if (d.mode === 'move' && d.out && q && e.type !== 'pointercancel') {
+      const ps = strokes.map((s) => transformStroke(s, d.t, true)), pi = items.map((i) => transformItem(i, d.t));
+      const tgt = sheetAt(q[0], q[1]);
+      if (tgt && tgt !== d.sheet && tgt.dataset.page && onMoveTo) {
+        // Dropped on another page: the point under the pen stays under the pen; the size stays the same (in
+        // page units) and the selection is kept inside the new page.
+        const r = tgt.getBoundingClientRect(), tw = Number(tgt.dataset.w) || 800, th = Number(tgt.dataset.h) || 1131, ts = r.width / tw || scale;
+        let ox = (q[0] - r.left) / ts - (q[0] - d.r.left) / scale, oy = (q[1] - r.top) / ts - (q[1] - d.r.top) / scale;
+        const b = boxOf(ps, pi.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+        if (b) { ox += inside(b.x0 + ox, b.x1 + ox, tw); oy += inside(b.y0 + oy, b.y1 + oy, th); }
+        const sh = identity(cx, cy); sh.dx = ox; sh.dy = oy;
+        haptic();
+        onMoveTo(tgt.dataset.page, ps.map((s) => transformStroke(s, sh, true)), pi.map((i) => transformItem(i, sh)));
+        return;
+      }
+      // Dropped outside every page: it comes back inside its own page (it used to stay hidden under the next one).
+      const b = boxOf(ps, pi.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+      const pw = Number(d.sheet.dataset.w) || d.r.width / scale, ph = Number(d.sheet.dataset.h) || d.r.height / scale;
+      if (b) { d.t.dx += inside(b.x0, b.x1, pw); d.t.dy += inside(b.y0, b.y1, ph); }
+    }
     // Moved, resized or turned by hand: the sliders start again from here.
     sizeBase.current = null; setSizePct(100);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);
@@ -226,7 +350,13 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       };
     }), items, true);
   };
-  const copy = () => { clipboard.strokes = strokes.map((s) => ({ ...s })); clipboard.items = items.map((i) => ({ ...i })); };
+  const copy = (quiet = false) => {
+    setClip(strokes, items);
+    // With the «Incolla» button the button itself says it (a message would cover it).
+    if (!quiet && !getPasteBarOn()) toast($t("Copiato. Per incollare: Inserisci > Incolla."));
+  };
+  const cut = () => { copy(true); onCommit([], []); onClose(); if (!getPasteBarOn()) toast($t("Tagliato. Per incollare: Inserisci > Incolla.")); };
+  keyRef.current = { copy: () => copy(), cut };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
 
   return (
@@ -239,8 +369,8 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       </div>
       {!t && (
         <div ref={barRef} className="sel-bar" style={{ left: pos?.left ?? L, top: pos?.top ?? T + H + 12 }} onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={copy} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /><span className="sel-l">{$t("Copia")}</span></button>
-          <button onClick={() => { copy(); onCommit([], []); onClose(); }} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /><span className="sel-l">{$t("Taglia")}</span></button>
+          <button onClick={() => copy()} title={$t("Copia")} aria-label={$t("Copia")}><Copy size={17} /><span className="sel-l">{$t("Copia")}</span></button>
+          <button onClick={cut} title={$t("Taglia")} aria-label={$t("Taglia")}><Scissors size={17} /><span className="sel-l">{$t("Taglia")}</span></button>
           <button onClick={() => onAdd(freshGroups(strokes.map((s) => transformStroke({ ...s, layer: s.layer }, shift))), items.map((i) => ({ ...transformItem(i, shift), id: uid() })))} title={$t("Duplica")} aria-label={$t("Duplica")}><CopyPlus size={17} /><span className="sel-l">{$t("Duplica")}</span></button>
           {strokes.length > 0 && <button className={colors ? 'on' : ''} onClick={() => { setColors(!colors); setGrp(''); }} title={$t("Colore, penna e spessore")} aria-label={$t("Colore, penna e spessore")}><Palette size={17} /><span className="sel-l">{$t("Colore")}</span></button>}
           {onGraph && <button onClick={onGraph} title={$t("Modifica il grafico")} aria-label={$t("Modifica il grafico")}><ChartSpline size={17} /><span className="sel-l">{$t("Grafico")}</span></button>}

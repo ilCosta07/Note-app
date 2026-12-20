@@ -18,7 +18,7 @@ import { getMathSpot, looksLikeMath } from '../mathspot';
 import { mathIntent } from '../mathintent';
 import { asDot, handArrow, extendDashes, isScribble, makeShape, scribbled, snapDrag, type DashChain } from '../shapes';
 import { getShapePref } from '../shapeprefs';
-import { Calculator, LineChart, Table2, Undo2, X } from 'lucide-react';
+import { Calculator, ClipboardPaste, LineChart, Table2, Undo2, X } from 'lucide-react';
 import { getTableSpot, guessTable } from '../tablespot';
 import TableEditor from './TableEditor';
 import MarkPopover from './MarkPopover';
@@ -31,7 +31,8 @@ import { useMag } from '../magnifier';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
-import { clipboard, SelectionBox, ShapeEditor } from './Selection';
+import { clipboard, clipEmpty, getPasteBarOn, setClip, SelectionBox, ShapeEditor } from './Selection';
+import { withUndoGroup } from '../undogroup';
 import { GraphEditor } from './GraphEditor';
 import { useState } from 'react';
 import { releasePdfPage, renderPdfRegion } from '../files';
@@ -714,6 +715,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     setTsel(null);
   };
   const [sel, setSel] = useState<{ strokes: Stroke[]; items: PageItem[]; area?: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
+  // 1.9.08: tapping an empty spot with the lasso after Copia: «Incolla qui» right there.
+  const [pasteSpot, setPasteSpot] = useState<{ x: number; y: number } | null>(null);
   selOpen.current = !!sel;
   // Annulla/Ripeti (or anything else) changed the page under the selection: the frame would point at writing
   // that is no longer there, so it closes.
@@ -1318,6 +1321,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     freeLiveLater();
     // Writing, erasing or starting a new loop outside the selection ends it (inside, the selection box takes the touch).
     if (sel) setSel(null);
+    if (pasteSpot) setPasteSpot(null);
     if (pdfSel) { startTextSel(e); return; }
     const tool: PenTool = currentTool(st);
     const pc = currentCase(st);
@@ -1741,7 +1745,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const [x, y] = poly[0];
       const hit = [...pg.strokes].reverse().find((s) => s.shape && s.shape.kind !== 'path' && mineLayer(s) && strokeHit(s, x, y, 8 / props.current.scale));
       if (hit) setShapeEdit(hit);
-      else { const gr = graphAt(x, y, true); const ti = gr ? null : tapItem(x, y); if (gr) openGraph(gr); else if (ti) selectItem(ti); }
+      else { const gr = graphAt(x, y, true); const ti = gr ? null : tapItem(x, y); if (gr) openGraph(gr); else if (ti) selectItem(ti); else if (!clipEmpty() && getPasteBarOn()) setPasteSpot({ x, y }); }
       return;
     }
     const xs = poly.map((p) => p[0]), ys = poly.map((p) => p[1]);
@@ -1810,11 +1814,22 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // Paste and insert (sticky notes, stickers, images) on this page.
   useEffect(() => {
     const onIns = (ev: Event) => {
-      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number; handText?: string };
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number; handText?: string; at?: [number, number]; moved?: { strokes: Stroke[]; items: PageItem[] } };
       if (d.pageId !== props.current.page.id) return;
       const pg = props.current.page;
       const v = visible();
       const cx = ((v.x0 + v.x1) / 2) / props.current.scale, cy = ((v.y0 + v.y1) / 2) / props.current.scale;
+      const myLayer = props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined;
+      if (d.moved) {
+        // 1.9.08: brought here with the lasso from another page (or from the note beside): it stays selected. A layer
+        // this page does not have (another note, a layer of one page only) becomes the layer in use here.
+        const ok = (l?: string) => !l || props.current.layers.some((x) => x.id === l && (!x.pageId || x.pageId === pg.id));
+        const strokes = d.moved.strokes.map((s) => (ok(s.layer) ? s : { ...s, layer: myLayer }));
+        const items = d.moved.items;
+        onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: items.length ? [...(pg.items ?? []), ...items] : pg.items }, pg.strokes);
+        setSel({ strokes, items });
+        return;
+      }
       if (d.link && linkClipboard) {
         // A link here, and a link back on the page it points to.
         const lc = linkClipboard;
@@ -1857,9 +1872,24 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         return;
       }
       if (d.paste) {
-        // Moved a little (shapes with their corners too, see shiftStrokes), each group of the copy is a new group.
-        const strokes = freshGroups(shiftStrokes(clipboard.strokes, 20, 20)).map((s) => ({ ...s, layer: props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined }));
-        const items = clipboard.items.map((i) => ({ ...i, id: uid(), x: i.x + 20, y: i.y + 20 }));
+        // Where: the point tapped («Incolla», «Incolla qui», Ctrl+V), or a little lower and to the right of the
+        // original when it is in view on this page, otherwise in the middle of what is on screen (1.9.08: a copy
+        // from another page used to land where it was there, often out of view). Always inside the page.
+        const cb = boxOf(clipboard.strokes, clipboard.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
+        let dx = 20, dy = 20;
+        if (cb) {
+          const sc = props.current.scale, W = props.current.width, H = props.current.height;
+          const bx = (cb.x0 + cb.x1) / 2, by = (cb.y0 + cb.y1) / 2;
+          if (d.at) {
+            const r = sheet.current!.getBoundingClientRect();
+            dx = (d.at[0] - r.left) / sc - bx; dy = (d.at[1] - r.top) / sc - by;
+          } else if (!(cb.x0 + 20 >= v.x0 / sc && cb.x1 + 20 <= v.x1 / sc && cb.y0 + 20 >= v.y0 / sc && cb.y1 + 20 <= v.y1 / sc)) { dx = cx - bx; dy = cy - by; }
+          const fit = (a: number, b: number, size: number) => (a < 0 ? -a : b > size ? Math.max(-a, size - b) : 0);
+          dx += fit(cb.x0 + dx, cb.x1 + dx, W); dy += fit(cb.y0 + dy, cb.y1 + dy, H);
+        }
+        // Moved (shapes with their corners too, see shiftStrokes), each group of the copy is a new group.
+        const strokes = freshGroups(shiftStrokes(clipboard.strokes, dx, dy)).map((s) => ({ ...s, layer: myLayer }));
+        const items = clipboard.items.map((i) => ({ ...i, id: uid(), x: i.x + dx, y: i.y + dy }));
         onChange({ ...pg, strokes: [...pg.strokes, ...strokes], items: [...(pg.items ?? []), ...items] }, pg.strokes);
         setSel({ strokes, items });
       } else if (d.item) {
@@ -2059,7 +2089,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
 
   return (
-    <div ref={sheet} className={textSel && page.bg ? 'ink-sheet tsel' : 'ink-sheet'} style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
+    <div ref={sheet} data-page={page.id} data-w={width} data-h={height} className={textSel && page.bg ? 'ink-sheet tsel' : 'ink-sheet'} style={{ width: cssW, height: cssH, ...(page.bg && !page.ext ? { background: '#fff' } : paperStyle(paper, scale, { w: bgWidth ?? width, h: height - (page.ext?.b ?? 0) }, page.tpl)) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onContextMenu={(e) => e.preventDefault()}>
       <div ref={loWrap} className="ink-lo" aria-hidden>
         {page.bg && <canvas ref={loPdf} className="lo-pdf" />}
@@ -2139,18 +2169,35 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           onSticky={() => { const t = selText(tsel.words, tsel.a, tsel.b); dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: props.current.page.id, item: { id: uid(), type: 'sticky', color: '#fff3a3', text: t, x: 0, y: 0, w: 260, h: 160 } } })); setTsel(null); }}
           onClose={() => setTsel(null)} />;
       })()}
+      {pasteSpot && !sel && (
+        <button className="paste-here" style={{ left: pasteSpot.x * scale, top: pasteSpot.y * scale, ...(pasteSpot.y * scale < 60 ? { transform: "translate(-50%, 30%)" } : {}) }} onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => { const r = sheet.current!.getBoundingClientRect(); const at = [r.left + pasteSpot.x * scale, r.top + pasteSpot.y * scale]; setPasteSpot(null); dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: props.current.page.id, paste: true, at } })); }}>
+          <ClipboardPaste size={16} /> {$t("Incolla qui")}
+        </button>
+      )}
       {sel && (
         <SelectionBox scale={scale} strokes={sel.strokes} items={sel.items} area={!sel.strokes.length && !sel.items.length ? sel.area : undefined}
           // Only moved strokes: drawn straight away, without making the whole page again (React) at every move.
           onPreview={(st, it) => { if (it.length) setPreview({ strokes: st, items: it }); else showMoving(sel.strokes, st); }}
           onCommit={(st, it, keep) => replaceSel(st, it, keep)}
           onAdd={(st, it) => replaceSel(st, it, false, true)}
+          drawGhost={(ctx, st) => drawAll(ctx, st, props.current.auto, props.current.layers)}
+          onMoveTo={(pageId, st, it) => {
+            // 1.9.08: taken off this page and put on the other one; on the same note one Annulla brings both back.
+            const pg = props.current.page, gone = new Set(sel.strokes), ids = new Set(sel.items.map((i) => i.id));
+            const rest = (pg.items ?? []).filter((i) => !ids.has(i.id));
+            setSel(null); setPreview(null);
+            withUndoGroup(() => {
+              onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)), items: rest.length ? rest : undefined }, pg.strokes);
+              dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId, moved: { strokes: st, items: it } } }));
+            });
+          }}
           onGraph={!sel.items.length && sel.strokes.length && sel.strokes.every((x) => x.graph && (x.group ?? x) === (sel.strokes[0].group ?? sel.strokes[0])) ? () => openGraph(sel.strokes[0]) : undefined}
           onLink={(excerpt) => {
             if (!linkInfo) { notify($t("Questa pagina non si può collegare: apri la nota dall’elenco e riprova.")); return; }
             const b = sel.area ?? boxOf(sel.strokes, sel.items.map((i) => ({ x0: i.x, y0: i.y, x1: i.x + i.w, y1: i.y + i.h })));
             setLinkClipboard({ target: { note: linkInfo.note, page: linkInfo.page, x: b?.x1, y: b?.y0 }, label: linkInfo.label });
-            if (excerpt) { clipboard.strokes = sel.strokes.map((s) => ({ ...s })); clipboard.items = sel.items.map((i) => ({ ...i })); }
+            if (excerpt) setClip(sel.strokes, sel.items);
             void notify(excerpt ? $t("Estratto copiato. In un'altra nota: Inserisci > Incolla estratto con collegamento.") : $t("Collegamento copiato. In un'altra nota: Inserisci > Incolla collegamento."));
           }}
           onCard={async () => {

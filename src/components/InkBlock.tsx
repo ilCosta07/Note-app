@@ -198,6 +198,9 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     }
     // Undo restores the page's strokes and its objects (sticky notes, images, stickers) together.
     const prevItems = shift ? shiftItems(b.pages[i]?.items, shift.dx, shift.dy) : b.pages[i]?.items;
+    // 1.9.08: two pages changed one after the other (the lasso moving something to another page) must both stay:
+    // the second change starts from the first, not from the block of the last drawing.
+    blockRef.current = { ...b, pages };
     onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev, items: prevItems } : undefined, shift);
   };
   const deleteSheet = async () => { if (await confirmAsk($t("Eliminare questo foglio a mano?"))) onRemove(); };

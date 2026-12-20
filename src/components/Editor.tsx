@@ -1,6 +1,7 @@
 import MarksList from './MarksList';
 import Outline from './Outline';
 import { FindBar } from './FindBar';
+import PasteBar from './PasteBar';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -12,6 +13,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView })));
 const MathPanel = lazy(() => import('./MathPanel'));
 import { canSpeak, speak } from '../speak';
+import { undoGroupNow } from '../undogroup';
 import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
@@ -761,7 +763,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     const mv = (e: UndoEntry): UndoEntry => (shift && e.blockId === b.id && e.pageId === shift.pageId
       ? { ...e, strokes: shiftStrokes(e.strokes, shift.dx, shift.dy), items: shiftItems(e.items, shift.dx, shift.dy) } : e);
     if (shift) { setUndo((s) => s.map(mv)); setRedo((s) => s.map(mv)); }
-    if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u }]); setRedo([]); } // u is already in the new place
+    const ug = undoGroupNow();
+    if (u) { setUndo((s) => [...s.slice(-99), { blockId: b.id, ...u, ...(ug ? { group: ug } : {}) }]); setRedo([]); } // u is already in the new place
     else {
       // Writing changed without an undo step (pages moved, a table…): "Ripeti" would put back an older page over it.
       const old = note?.blocks.find((x) => x.id === b.id);
@@ -939,6 +942,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
         </div>
       )}
       {find && <FindBar note={note} onClose={() => setFind(false)} />}
+      {!side && <PasteBar />}
       {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
       }} />}

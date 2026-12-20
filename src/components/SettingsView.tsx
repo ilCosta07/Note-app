@@ -26,6 +26,7 @@ import {
   type BlueLight, type Theme, type ThemeColors,
 } from '../settings';
 import { getLassoMode, setLassoMode } from '../geometry';
+import { getPasteBarOn, setPasteBarOn } from './Selection';
 import { FONTS, fontCss, getTextDefaults, setTextDefaults, SIZES } from '../textfmt';
 import { getQuoteOn, setQuoteOn } from '../quotes';
 import { useSignature, setSignature } from '../signature';
@@ -100,7 +101,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Firma"), keys: 'firmare autografa', section: 'scrittura', card: 'firma' },
   { label: $t("Prova della penna: pressione, inclinazione, ritardo, mano appoggiata"), keys: 'test penna stilo pressione inclinazione ritardo latenza palmo lento', section: 'scrittura', card: 'provapenna' },
   { label: $t("Barra strumenti"), keys: 'posizione strumenti sopra sotto gomma lazo forme al volo portapenne barra', section: 'strumenti', card: 'toolbar' },
-  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente', section: 'strumenti', card: 'lazo' },
+  { label: $t("Lazo: cosa seleziona"), keys: 'selezione parzialmente incolla copia taglia', section: 'strumenti', card: 'lazo' },
   { label: $t("Aiuti per le forme"), keys: 'forme calamita spigoli angoli orizzonte trattini tratteggiata frecce misure puntini scarabocchio cerchia', section: 'strumenti', card: 'forme' },
   { label: $t("Ciò che resta fuori dal foglio"), keys: 'fuori foglio bordo togli pulisci', section: 'scrittura', card: 'fuori' },
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai intelligenza artificiale gemma risolvi esercizi spiegazione calcolatrice modello scarica riassunto quiz chiedi', section: 'ia', card: 'ia' },
@@ -555,6 +556,7 @@ function LassoCard() {
     <Card id="lazo" title={$t("Lazo")} hint={$t("Il lazo seleziona quando chiudi il giro.")}>
       <Seg full value={m} options={[{ id: 'partial', label: $t("Anche ciò che tocca in parte") }, { id: 'full', label: $t("Solo ciò che è dentro") }]}
         onChange={(v) => { setLassoMode(v); setM(v); }} />
+      <Toggle title={$t("Tasto Incolla dopo Copia")} hint={$t("Dopo Copia o Taglia compare «Incolla» in basso: toccalo, poi tocca il punto dove metterlo, in qualsiasi pagina o nota (anche quella affiancata). Con il lazo, un tocco in un punto vuoto propone «Incolla qui».")} get={getPasteBarOn} set={setPasteBarOn} />
     </Card>
   );
 }
