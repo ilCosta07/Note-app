@@ -1336,7 +1336,11 @@ button.shape-label:disabled { cursor: default; }
 .card .np-text span { display: block; font-size: 0.75rem; line-height: 1.35; white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
 .card h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
 .grid:not(.as-list) .card footer { margin-top: auto; padding: 0 4px; flex-wrap: nowrap; overflow: hidden; }
-.card footer .tag { white-space: nowrap; flex: none; }
+/* Data e ora restano su una riga sola (prima si incolonnavano e la scheda diventava più alta delle altre);
+   se manca spazio si accorciano le etichette, non la data. */
+.card footer { min-height: 22px; }
+.card footer .card-date, .card footer .mark-badge, .card footer .check-count { white-space: nowrap; flex: none; }
+.card footer .tag { white-space: nowrap; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .card .fav-mark, .card .pin-mark { z-index: 1; background: var(--surface); border-radius: 50%; padding: 4px; display: grid; place-items: center; }
 .grid.as-list .card { grid-template-areas: 'title thumb' 'foot thumb'; }
 .grid.as-list .card .np { grid-area: thumb; width: 64px; height: 80px; margin: 0; }
