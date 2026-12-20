@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, CircleAlert, CircleHelp, ListTodo, Star } from 'lucide-react';
-import { markInfo } from '../marks';
+import { Bell, Check } from 'lucide-react';
+import { MarkIcon } from './MarkIcon';
+import { isLate, markInfo } from '../marks';
 import type { PageItem } from '../db';
 import { getFile } from '../files';
 import { stickerSrc } from '../stickers';
@@ -113,7 +114,7 @@ function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
     );
   }
   const info = markInfo(it.mark);
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean; dx: number; dy: number; raf: number } | null>(null);
   // While dragged, the mark is moved on screen directly (a translate, no redraw): it stays under the pen
   // instead of trailing behind it; the page gets the new place when the pen lifts.
   const shift = (el: HTMLElement, dx: number, dy: number) => { el.style.translate = dx || dy ? `${dx}px ${dy}px` : ''; };
@@ -121,28 +122,32 @@ function MarkItem({ it, scale }: { it: PageItem; scale: number }) {
   // The new place arrived from the page: the temporary shift is no longer needed (no jump back in between).
   useLayoutEffect(() => { if (btn.current && !drag.current) shift(btn.current, 0, 0); }, [it.x, it.y, scale]);
   const cx = (it.x + it.w / 2) * scale, cy = (it.y + it.h / 2) * scale;
-  const Icon = it.mark === 'important' ? Star : it.mark === 'question' ? CircleHelp : it.mark === 'missing' ? CircleAlert : ListTodo;
   return (
     <button ref={btn} className={it.done ? 'mark-item done' : 'mark-item'} data-mark={it.id} style={{ left: cx, top: cy, background: info.color }}
       title={it.text || info.label} aria-label={`${info.label}: ${it.text ?? ''}`}
-      onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { x: e.clientX, y: e.clientY, moved: false }; }}
+      onPointerDown={(e) => { e.stopPropagation(); try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* pointer already gone */ } drag.current = { x: e.clientX, y: e.clientY, moved: false, dx: 0, dy: 0, raf: 0 }; }}
       onPointerMove={(e) => {
         const d = drag.current; if (!d) return;
         const dx = e.clientX - d.x, dy = e.clientY - d.y;
-        if (Math.hypot(dx, dy) > 6) d.moved = true;
-        if (d.moved) shift(e.currentTarget as HTMLElement, dx, dy);
+        if (!d.moved && Math.hypot(dx, dy) > 4) d.moved = true;
+        if (!d.moved) return;
+        // One move on screen per frame, however many events the pen sends (a pen sends hundreds a second).
+        d.dx = dx; d.dy = dy;
+        if (!d.raf) { const el = e.currentTarget as HTMLElement; d.raf = requestAnimationFrame(() => { d.raf = 0; shift(el, d.dx, d.dy); }); }
       }}
-      onPointerCancel={(e) => { drag.current = null; shift(e.currentTarget as HTMLElement, 0, 0); }}
+      onPointerCancel={(e) => { const d = drag.current; if (d) cancelAnimationFrame(d.raf); drag.current = null; shift(e.currentTarget as HTMLElement, 0, 0); }}
       onPointerUp={(e) => {
         const d = drag.current; drag.current = null;
         const el = e.currentTarget as HTMLElement;
         if (!d) return;
+        cancelAnimationFrame(d.raf);
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
         // Moved: it stays where the pen left it until the page puts it there for good.
-        if (d.moved) { shift(el, e.clientX - d.x, e.clientY - d.y); setTimeout(() => { if (!drag.current) shift(el, 0, 0); }, 600); }
-        if (d.moved) dispatchEvent(new CustomEvent('mark-move', { detail: { id: it.id, dx: (e.clientX - d.x) / scale, dy: (e.clientY - d.y) / scale } }));
+        if (d.moved) { shift(el, dx, dy); setTimeout(() => { if (!drag.current) shift(el, 0, 0); }, 600); dispatchEvent(new CustomEvent('mark-move', { detail: { id: it.id, dx: dx / scale, dy: dy / scale } })); }
         else dispatchEvent(new CustomEvent('mark-open', { detail: it.id }));
       }}>
-      <Icon size={16} strokeWidth={2.2} />
+      <MarkIcon kind={it.mark} size={16} strokeWidth={2.2} />
+      {!!it.at && !it.done && <Bell className={isLate(it) ? 'mark-bell late' : 'mark-bell'} size={11} strokeWidth={3} />}
       {it.done && <Check className="mark-done" size={11} strokeWidth={3} />}
     </button>
   );

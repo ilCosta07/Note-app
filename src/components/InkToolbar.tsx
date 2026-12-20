@@ -2,6 +2,7 @@ import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch, SquarePl
 import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
+import { MarkIcon } from './MarkIcon';
 import type { LineType } from '../ink';
 import { SHAPE_GROUPS, shapeIconPath, shapeLabel, type ShapeId } from '../shapes';
 import { Capacitor } from '@capacitor/core';
@@ -1325,7 +1326,7 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <p className="panel-label">{$t("Promemoria")}</p>
       <div className="mark-kinds ins-marks">
         {MARK_KINDS.map((k) => (
-          <button key={k.id} onClick={() => send({ item: { id: id(), type: 'mark', mark: k.id, text: '', x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE } })}><i style={{ background: k.color }} /> {k.label}</button>
+          <button key={k.id} onClick={() => send({ item: { id: id(), type: 'mark', mark: k.id, text: '', x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE } })}><MarkIcon kind={k.id} size={14} color={k.color} /> {k.label}</button>
         ))}
       </div>
       <p className="panel-label">{$t("Post-it")}</p>
