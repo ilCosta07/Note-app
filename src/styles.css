@@ -381,7 +381,20 @@ html, body { overflow-x: clip; }
   padding: 4px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.2); touch-action: none;
   max-width: calc(100vw - 8px); flex-wrap: wrap;
 }
-.pencase.vertical { flex-direction: column; flex-wrap: wrap; max-height: calc(100vh - 8px); }
+.pencase.vertical { flex-direction: column; flex-wrap: nowrap; max-height: calc(100vh - 8px); }
+/* 1.9.08: the tools scroll in a strip of their own (by JS: a swipe along the case, the wheel); the rest stays put. */
+.pc-tools { position: relative; display: flex; align-items: center; gap: inherit; flex: 0 1 auto; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pencase.vertical .pc-tools { flex-direction: column; }
+.pc-tools.more-before.more-after { mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.pc-tools.more-before:not(.more-after) { mask-image: linear-gradient(to right, transparent, #000 22px); }
+.pc-tools.more-after:not(.more-before) { mask-image: linear-gradient(to left, transparent, #000 22px); }
+.pencase.vertical .pc-tools.more-before.more-after { mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.pencase.vertical .pc-tools.more-before:not(.more-after) { mask-image: linear-gradient(to bottom, transparent, #000 22px); }
+.pencase.vertical .pc-tools.more-after:not(.more-before) { mask-image: linear-gradient(to top, transparent, #000 22px); }
+.pc-tools.sorting { mask-image: none; }
+.pc-tools .pen-btn.art { transition: transform 0.12s ease; }
+.pc-tools.sorting .pen-btn.art.lifted { transition: none; z-index: 2; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); box-shadow: 0 4px 14px var(--shadow, rgb(0 0 0 / 0.2)); }
+.pen-btn.add.full { opacity: 0.45; }
 .pencase .grip { width: 18px; height: 36px; }
 .pencase.vertical .grip { width: 36px; height: 18px; }
 .pencase.vertical .grip svg { transform: rotate(90deg); }
@@ -949,14 +962,14 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .hl-head { font-size: 0.8125rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .hl-text { font-size: 0.9375rem; line-height: 1.4; }
 .hl-img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
-.pencase:not(.vertical):not(.mini) { flex-wrap: nowrap; max-width: calc(100vw - 12px); overflow-x: auto; scrollbar-width: none; }
+.pencase:not(.vertical):not(.mini) { flex-wrap: nowrap; max-width: calc(100vw - 12px); }
+.ui-scaled .pencase:not(.vertical):not(.mini) { max-width: calc((100vw - 12px) / var(--ui, 1)); }
 @media (max-width: 600px) {
   .pencase:not(.vertical) .pen-btn.art { width: 30px; }
   .pencase:not(.vertical) .pen-btn.art .pen-art { left: 3px; }
   .pencase:not(.vertical) { gap: 1px; padding-left: 4px; padding-right: 4px; }
   .pencase .pc-name { width: 26px; height: 26px; }
 }
-.pencase.scrolls:not(.vertical):not(.mini) { touch-action: pan-x; }
 .pencase .grip { touch-action: none; }
 .opts > input.search { flex: none; height: 46px; }
 
@@ -2148,3 +2161,10 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 /* 1.9.07, Ia: the pens are whole inside their buttons (before the drawing, 75 px, came out of the 74 px button). */
 .pencase.pencase.vertical .pen-btn.art .pen-art { width: 56px; height: 22.4px; top: calc(50% - 11.2px); }
 .pencase.pencase:not(.vertical) .pen-btn.art .pen-art { width: 22.4px; height: 56px; left: calc(50% - 11.2px); }
+
+/* 1.9.08: order of the tools in the pen case options. */
+.case-order { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+.case-order-row { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-radius: 10px; }
+.case-order-row:nth-child(odd) { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.case-order-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--border); }
+.case-order-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
