@@ -80,6 +80,20 @@ type Active = {
 const BUFFER = 200;
 /** Pages up to this many device pixels are drawn whole (≈ an A4 page filling a tablet screen, at full sharpness). */
 const WHOLE_PAGE_PX = 9e6;
+/**
+ * 1.9.08: finished pictures (the page from the drawing worker, the blurry copy, the PDF) are shown on canvases
+ * that only show pictures ("bitmaprenderer"). A drawing canvas on screen is copied again by the browser at every
+ * frame in which anything on the page changes (the scroll cursor, the page number…): with two or three pages on
+ * screen that took longer than a frame, which was the lag while scrolling from page to page.
+ * localStorage pageBitmaps='0' goes back to the old way.
+ */
+const BITMAPS = typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap === 'function' && typeof ImageBitmapRenderingContext !== 'undefined'
+  && (() => { try { return localStorage.getItem('pageBitmaps') !== '0'; } catch { return true; } })();
+const showBitmap = (c: HTMLCanvasElement, bmp: ImageBitmap) => {
+  if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
+  (c.getContext('bitmaprenderer') as ImageBitmapRenderingContext).transferFromImageBitmap(bmp);
+};
+const clearBitmap = (c: HTMLCanvasElement) => { (c.getContext('bitmaprenderer') as ImageBitmapRenderingContext | null)?.transferFromImageBitmap(null); };
 
 /**
  * One handwritten page. Only the part of the page that is on screen (plus a margin) is drawn,
@@ -125,6 +139,9 @@ function writingHeight(bs: number[][]): number {
 export default function InkPage({ linkInfo, page, width, height, bgWidth, scale, paper, layers, activeLayer, onChange, onActivate, onUndo }: Props) {
   const sheet = useRef<HTMLDivElement>(null);
   const base = useRef<HTMLCanvasElement>(null);
+  /** The finished picture from the drawing worker, shown as it is (see showBitmap). */
+  const shown = useRef<HTMLCanvasElement>(null);
+  const shownOn = useRef(false);
   const pdf = useRef<HTMLCanvasElement>(null);
   const cancelPdf = useRef<() => void>();
   const live = useRef<HTMLCanvasElement>(null);
@@ -197,25 +214,39 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const at = { ...reg };
     const off = document.createElement('canvas');
     off.width = w; off.height = h;
+    let dead = false;
+    const put = () => {
+      c.style.left = `${at.x0}px`; c.style.top = `${at.y0}px`;
+      c.style.width = `${at.x1 - at.x0}px`; c.style.height = `${at.y1 - at.y0}px`;
+      c.style.visibility = '';
+    };
     const stop = renderPdfRegion(bg.file, bg.page, off, (props.current.bgWidth ?? props.current.width) * props.current.scale, at.x0, at.y0, dpr, () => {
+      if (BITMAPS) {
+        // Shown as a finished picture: no copy of the whole PDF page at every frame while scrolling.
+        void createImageBitmap(off).then((bmp) => {
+          off.width = 0; off.height = 0;
+          if (dead || !pdf.current) { bmp.close(); return; }
+          showBitmap(c, bmp); put();
+        }, () => { off.width = 0; off.height = 0; });
+        return;
+      }
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       const ctx = c.getContext('2d')!;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.drawImage(off, 0, 0);
-      c.style.left = `${at.x0}px`; c.style.top = `${at.y0}px`;
-      c.style.width = `${at.x1 - at.x0}px`; c.style.height = `${at.y1 - at.y0}px`;
-      c.style.visibility = '';
+      put();
       off.width = 0; off.height = 0;
     });
-    cancelPdf.current = () => { stop(); off.width = 0; off.height = 0; };
+    cancelPdf.current = () => { dead = true; stop(); off.width = 0; off.height = 0; };
   };
   const renderBuf = useRef<HTMLCanvasElement | null>(null);
   /** The strokes the sharp canvas shows now (to know if it can stand in for them). */
   const baseFor = useRef<Stroke[] | null>(null);
   /** Give back the big canvases' memory at once (the browser would otherwise wait for its next clean-up). */
   const freeCanvases = (all = false) => {
-    for (const c of [base.current, live.current, pdf.current, hl.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+    hideShown();
+    for (const c of [base.current, live.current, pdf.current, hl.current, renderBuf.current, ...(all ? [loInk.current, loPdf.current] : [])]) if (c) { if (BITMAPS && (c === pdf.current || c === loInk.current || c === loPdf.current)) clearBitmap(c); c.width = 0; c.height = 0; c.style.width = '0px'; }
     hlDrawn.current = null;
     liveUsed.current = false;
     baseFor.current = null;
@@ -305,16 +336,29 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       region.current = reg;
       if (!bmp) { renderHere(all); clearLive(); clipLo(); return; } // the worker could not draw it
       const c = base.current;
-      if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
-      c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
-      c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
-      // 1.9.07: not low-latency (see place): a desynchronized page canvas was copied again at every frame while scrolling.
-      const out = c.getContext('2d')!;
-      out.setTransform(1, 0, 0, 1, 0, 0);
-      out.globalCompositeOperation = 'copy';
-      out.drawImage(bmp, 0, 0);
-      out.globalCompositeOperation = 'source-over';
-      bmp.close();
+      const s = shown.current;
+      if (BITMAPS && s) {
+        // 1.9.08: the picture is shown as it is, on a canvas that only shows pictures. A drawing canvas that
+        // shows the page was copied again at every frame while scrolling (about 6 ms for each page on screen,
+        // most of the lag between the pages), and handing the picture over costs nothing, where copying it
+        // onto the canvas was the slowest step of every page that scrolls in.
+        s.style.left = `${reg.x0}px`; s.style.top = `${reg.y0}px`;
+        s.style.width = `${reg.x1 - reg.x0}px`; s.style.height = `${reg.y1 - reg.y0}px`;
+        if (c.width > 0) { c.width = 0; c.height = 0; c.style.width = '0px'; }
+        showBitmap(s, bmp);
+        shownOn.current = true;
+      } else {
+        if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
+        c.style.left = `${reg.x0}px`; c.style.top = `${reg.y0}px`;
+        c.style.width = `${reg.x1 - reg.x0}px`; c.style.height = `${reg.y1 - reg.y0}px`;
+        // 1.9.07: not low-latency (see place): a desynchronized page canvas was copied again at every frame while scrolling.
+        const out = c.getContext('2d')!;
+        out.setTransform(1, 0, 0, 1, 0, 0);
+        out.globalCompositeOperation = 'copy';
+        out.drawImage(bmp, 0, 0);
+        out.globalCompositeOperation = 'source-over';
+        bmp.close();
+      }
       baseFor.current = all;
       clearLive(); clipLo();
       // Written (or changed) while it was being drawn: only the new lines are added, or it is asked for again.
@@ -332,7 +376,28 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // Same for writing under a piece of tape (tape is drawn on top) or on a layer below another one.
     && !n.slice(a.length).some((s) => s.tool === 'highlighter' || strokeLayer(s) !== topLayer())
     && !a.some((s) => s.tool === 'tape');
+  /** What the page shows is moved onto the ink canvas, to draw on it (new lines, a part drawn again). */
+  const unfreeze = () => {
+    const s = shown.current, c = base.current;
+    if (!shownOn.current || !s || !c) return;
+    if (c.width !== s.width || c.height !== s.height) { c.width = s.width; c.height = s.height; }
+    c.style.left = s.style.left; c.style.top = s.style.top; c.style.width = s.style.width; c.style.height = s.style.height;
+    const out = c.getContext('2d')!;
+    out.setTransform(1, 0, 0, 1, 0, 0);
+    out.globalCompositeOperation = 'copy';
+    out.drawImage(s, 0, 0);
+    out.globalCompositeOperation = 'source-over';
+    hideShown();
+  };
+  function hideShown() {
+    shownOn.current = false;
+    const s = shown.current;
+    if (s && s.width > 0) { clearBitmap(s); s.width = 0; s.height = 0; s.style.width = '0px'; }
+  }
+  /** The page has a sharp picture (on the ink canvas, or shown as it came from the worker). */
+  const hasSharp = () => shownOn.current || (base.current?.width ?? 0) > 0;
   const drawOnTop = (add: Stroke[]) => {
+    unfreeze();
     const reg = region.current, b = base.current;
     if (!reg || !b || b.width <= 0) return;
     const dpr = b.width / (reg.x1 - reg.x0), sc = props.current.scale;
@@ -349,12 +414,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     // A page with nothing written on it (most slides) needs no ink canvas at all.
     const fresh = baseFor.current === null;
     baseFor.current = null;
-    if (!strokes.length) { if (base.current.width > 0) { base.current.width = 0; base.current.height = 0; base.current.style.width = '0px'; } return; }
+    if (!strokes.length) { hideShown(); if (base.current.width > 0) { base.current.width = 0; base.current.height = 0; base.current.style.width = '0px'; } return; }
     // A page that shows nothing yet (it is scrolling in) is drawn straight on its canvas: there is nothing that
     // could blink, and the copy from the hidden canvas was the slowest step of every page that scrolls in.
     if (fresh && !liveUsed.current) {
       drawAll(place(base.current, reg), strokes, props.current.auto, props.current.layers, view());
       baseFor.current = all;
+      hideShown();
       return;
     }
     // Drawn on a hidden canvas first, then copied over in one go: the screen never shows the page cleared
@@ -371,6 +437,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     out.drawImage(buf, 0, 0);
     out.globalCompositeOperation = 'source-over';
     baseFor.current = all;
+    hideShown(); // drawn here: the picture from the worker is not shown any more (same task, so no blink)
     // The hidden copy stays only on the page being written on (it is as big as the page).
     if (!liveUsed.current) { buf.width = 0; buf.height = 0; }
   };
@@ -460,8 +527,11 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const { width, height, page, auto, layers, bgWidth } = props.current;
     const k = Math.min(1.25, Math.sqrt(2.4e6 / (width * height)));
     const w = Math.max(1, Math.round(width * k)), h = Math.max(1, Math.round(height * k));
-    const ctx = c.getContext('2d')!;
-    const b = base.current, reg = region.current, sc = props.current.scale;
+    // 1.9.08: drawn aside and shown as a finished picture (see showBitmap), not on a canvas copied at every frame.
+    const scratch = BITMAPS ? new OffscreenCanvas(w, h) : null;
+    const ctx = (scratch ? scratch.getContext('2d') : c.getContext('2d'))! as CanvasRenderingContext2D;
+    const done = () => { if (scratch) showBitmap(c, scratch.transferToImageBitmap()); };
+    const b = shownOn.current ? shown.current : base.current, reg = region.current, sc = props.current.scale;
     loGen.current++;
     if (b && b.width > 0 && baseFor.current === page.strokes && !(play.replay && play.rec) && reg && reg.x0 <= 0 && reg.y0 <= 0 && reg.x1 >= width * sc - 1 && reg.y1 >= height * sc - 1) {
       // The whole page is already drawn sharp: the blurry copy is that picture made smaller (one copy instead of
@@ -473,13 +543,22 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const hc = hl.current; // PDF pages: the highlighter is on its own canvas, under the ink
       if (hc && hc.width > 0 && page.bg) ctx.drawImage(hc, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
       ctx.drawImage(b, -reg.x0 * dpr, -reg.y0 * dpr, width * sc * dpr, height * sc * dpr, 0, 0, w, h);
+      done();
     } else if (page.strokes.length && useWorker()) {
       // Drawn in the worker: the old copy stays until the new one is ready.
       const g = loGen.current, strokes = page.strokes;
       void renderInWorker(wkey.current, 'lo', strokes, { w, h, m: [k, 0, 0, k, 0, 0], auto, layers, tapes: tapesOn(strokes), prio: prioOf() + 0.5 }).then((bmp) => {
         if (loGen.current !== g || !loInk.current) { bmp?.close(); return; }
         const lc = loInk.current;
-        if (!bmp) { lc.width = w; lc.height = h; const x = lc.getContext('2d')!; x.setTransform(k, 0, 0, k, 0, 0); drawAll(x, strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height }); return; }
+        if (!bmp) {
+          const o = BITMAPS ? new OffscreenCanvas(w, h) : null;
+          if (!o) { lc.width = w; lc.height = h; }
+          const x = (o ? o.getContext('2d') : lc.getContext('2d'))! as CanvasRenderingContext2D;
+          x.setTransform(k, 0, 0, k, 0, 0); drawAll(x, strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
+          if (o) showBitmap(lc, o.transferToImageBitmap());
+          return;
+        }
+        if (BITMAPS) { showBitmap(lc, bmp); return; }
         if (lc.width !== w || lc.height !== h) { lc.width = w; lc.height = h; }
         const x = lc.getContext('2d')!;
         x.setTransform(1, 0, 0, 1, 0, 0);
@@ -487,23 +566,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         bmp.close();
       });
     } else {
-      c.width = w; c.height = h;
+      if (!scratch) { c.width = w; c.height = h; }
       ctx.setTransform(k, 0, 0, k, 0, 0);
       drawAll(ctx, page.strokes, auto, layers, { x0: 0, y0: 0, x1: width, y1: height });
+      done();
     }
     const pc = loPdf.current;
     if (pc && page.bg) {
       lo.current.cancel?.();
-      pc.width = Math.round((bgWidth ?? width) * k); pc.height = h;
       pc.style.width = `${((bgWidth ?? width) / width) * 100}%`;
-      lo.current.cancel = renderPdfRegion(page.bg.file, page.bg.page, pc, (bgWidth ?? width) * k, 0, 0, 1);
+      if (BITMAPS) {
+        const off = document.createElement('canvas'), g = loGen.current;
+        off.width = Math.round((bgWidth ?? width) * k); off.height = h;
+        let dead = false;
+        const stop = renderPdfRegion(page.bg.file, page.bg.page, off, (bgWidth ?? width) * k, 0, 0, 1, () => {
+          void createImageBitmap(off).then((bmp) => { off.width = 0; off.height = 0; if (dead || loGen.current !== g || !loPdf.current) bmp.close(); else showBitmap(loPdf.current, bmp); }, () => {});
+        });
+        lo.current.cancel = () => { dead = true; stop(); };
+      } else {
+        pc.width = Math.round((bgWidth ?? width) * k); pc.height = h;
+        lo.current.cancel = renderPdfRegion(page.bg.file, page.bg.page, pc, (bgWidth ?? width) * k, 0, 0, 1);
+      }
     }
     lo.current.dirty = false; lo.current.has = true;
   };
   const freeLo = () => {
     lo.current.cancel?.();
     loGen.current++;
-    for (const c of [loInk.current, loPdf.current]) if (c) { c.width = 1; c.height = 1; }
+    for (const c of [loInk.current, loPdf.current]) if (c) { if (BITMAPS) clearBitmap(c); c.width = 1; c.height = 1; }
     lo.current.has = false; lo.current.dirty = true;
   };
   /** Keep the copy only for pages near the screen (memory), and redraw it shortly after changes. */
@@ -596,7 +686,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const k = scale / lastScale.current;
     lastScale.current = scale;
     if (!(k > 0) || k === 1) return;
-    for (const c of [pdf.current, hl.current, base.current, live.current]) {
+    for (const c of [pdf.current, hl.current, base.current, shown.current, live.current]) {
       if (!c || !c.style.width) continue;
       const px = (v: string) => parseFloat(v) || 0;
       c.style.left = `${px(c.style.left) * k}px`; c.style.top = `${px(c.style.top) * k}px`;
@@ -638,7 +728,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const reg = region.current, b = base.current;
     if (prev && prev.key === key && reg && b && !active.current && !zoomGate.busy) {
       const a = prev.strokes, n = page.strokes;
-      if (appendedTo(a, n) && b.width > 0) { drawOnTop(inkOf(n.slice(a.length))); if (baseFor.current === a) baseFor.current = n; }
+      if (appendedTo(a, n) && hasSharp()) { drawOnTop(inkOf(n.slice(a.length))); if (baseFor.current === a) baseFor.current = n; }
       else render();
       return;
     }
@@ -1419,6 +1509,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
    *  whole page has to be drawn instead. */
   const partBuf = useRef<HTMLCanvasElement | null>(null);
   const renderPart = (strokes: Stroke[], box: [number, number, number, number]) => {
+    unfreeze();
     const reg = region.current, c = base.current;
     if (!reg || !c || !strokes.length || !baseFor.current || c.width <= 1) return false;
     const sc = props.current.scale, dpr = c.width / (reg.x1 - reg.x0);
@@ -2039,6 +2130,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
       {!!(page.items?.length) && <Items moving={!!(preview && sel)} items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
+      <canvas ref={shown} className="ink-canvas" />
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />
       {markOpen && (() => { const it = (page.items ?? []).find((i) => i.id === markOpen); return it ? (
