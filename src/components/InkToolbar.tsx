@@ -33,7 +33,6 @@ import { getMag, setMag, useMag } from '../magnifier';
 import { FN_COLORS, newPlane, niceStep, planeIconSvg, planeRange, type PlaneSpec } from '../plane';
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
-import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
 import { clipboard } from './Selection';
 import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
@@ -1333,10 +1332,6 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <div className="sw-row">
         {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label={$t("Post-it")}
           onClick={async () => { const t = await ask($t("Testo del post-it"), ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
-      </div>
-      <p className="panel-label">{$t("Adesivi")}</p>
-      <div className="stickers">
-        {STICKERS.map((st) => <button key={st.id} className="sticker" title={st.label} aria-label={st.label} onClick={() => send({ item: { id: id(), type: 'sticker', sticker: st.id, x: 0, y: 0, w: 90, h: 90 } })}><img src={st.src} alt="" /></button>)}
       </div>
       <p className="panel-label">{$t("Collegamenti")}</p>
       <div className="row">

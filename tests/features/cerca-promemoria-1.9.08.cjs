@@ -27,6 +27,7 @@ const putNote = (page, n) => page.evaluate((n) => new Promise((res) => { const q
     await page.evaluate(() => dispatchEvent(new Event('open-insert'))); await page.waitForTimeout(300);
     ok(!(await page.locator('.ins-marks i').count()), 'Promemoria: niente pallini colorati, solo icone');
     ok((await page.locator('.ins-marks svg').count()) >= 4, 'Promemoria: icone per i 4 tipi');
+    ok(!(await page.locator('.stickers .sticker').count()), 'Inserisci: niente adesivi tipo emoji accanto ai promemoria');
     await page.locator('.ins-marks button').first().click(); await page.waitForTimeout(500);
     ok(await page.locator('.mark-pop').isVisible(), 'Promemoria: un nuovo promemoria apre il riquadro');
     ok((await page.locator('.mark-when .chip').count()) >= 3, 'Promemoria: orari pronti sempre visibili');
