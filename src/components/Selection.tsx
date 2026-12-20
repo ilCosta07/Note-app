@@ -411,8 +411,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     ? [{ id: undefined, label: $t("Libera") }, { id: 'circle', label: $t("Cerchio") }]
     : nCorners === 3
     ? [{ id: undefined, label: $t("Libero") }, { id: 'right', label: $t("Rettangolo") }, { id: 'iso', label: $t("Isoscele") }, { id: 'equi', label: $t("Equilatero") }]
-    : nCorners === 4 ? [{ id: undefined, label: $t("Libero") }, { id: 'rect', label: $t("Rettangolo") }, { id: 'square', label: $t("Quadrato") }] : [];
-  const setLock = (l: ShapeLock | undefined) => { const n = lockShape(sh, l); setSh(n); onCommit(withShape(n)); };
+    : nCorners === 4 ? [{ id: undefined, label: $t("Libero") }, { id: 'rect', label: $t("Rettangolo") }, { id: 'square', label: $t("Quadrato") }, { id: 'para', label: $t("Parallelogramma") }, { id: 'rhombus', label: $t("Rombo") }] : [];
+  // Almost level figures come out exactly level (with «Orizzonte» on), never slightly tilted.
+  const setLock = (l: ShapeLock | undefined) => { const n = lockShape(sh, l, horizon); setSh(n); onCommit(withShape(n)); };
+  const makeRegular = (sides?: number) => { const n = regularize(sh, sides, horizon); if (n) { setSh(n); onCommit(withShape(n)); } };
   const mm = (u: number) => (u * 210) / 800;
   const unit = (mmv: number) => (mmv * 800) / 210;
   const label = (n: number) => (n >= 100 ? `${(n / 10).toFixed(1)} cm` : `${n.toFixed(0)} mm`).replace('.', decSep());
@@ -638,10 +640,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         )}
         {closed && (
           <span className="shape-locks" role="group" aria-label={$t("Figura regolare")}>
-            <button onClick={() => { const n = regularize(sh); if (n) { setSh(n); onCommit(withShape(n)); } }} title={$t("Tutti i lati e gli angoli uguali ({0} lati)", [handles.length])}>{$t("Regolare")}</button>
-            <button disabled={handles.length <= 3} onClick={() => { const n = regularize(sh, handles.length - 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in meno")} title={$t("Figura regolare con un lato in meno")}>−</button>
+            <button onClick={() => makeRegular()} title={$t("Tutti i lati e gli angoli uguali ({0} lati)", [handles.length])}>{$t("Regolare")}</button>
+            <button disabled={handles.length <= 3} onClick={() => makeRegular(handles.length - 1)} aria-label={$t("Un lato in meno")} title={$t("Figura regolare con un lato in meno")}>−</button>
             <span className="sides-n" aria-live="polite">{$t("{0} lati", [handles.length])}</span>
-            <button disabled={handles.length >= 12} onClick={() => { const n = regularize(sh, handles.length + 1); if (n) { setSh(n); onCommit(withShape(n)); } }} aria-label={$t("Un lato in più")} title={$t("Figura regolare con un lato in più")}>+</button>
+            <button disabled={handles.length >= 12} onClick={() => makeRegular(handles.length + 1)} aria-label={$t("Un lato in più")} title={$t("Figura regolare con un lato in più")}>+</button>
           </span>
         )}
         {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}

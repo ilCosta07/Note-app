@@ -166,8 +166,8 @@ function makeParts(id: ShapeId, a: Pt, b: Pt, base: Base): Stroke[] {
     case 'ellipse': { const sh: Shape = { kind: 'ellipse', v: [[x0, y0], [x1, y1]], ...(Math.abs(w - h) < 0.5 ? { lock: 'circle' as const } : {}) }; return [st(sh, along(arc(cx, cy, w / 2, h / 2, 0, Math.PI * 2, 72)))]; }
     case 'triangle': return [poly([[cx, y0], [x1, y1], [x0, y1]], 'iso', 0)];
     case 'rtriangle': return [poly([[x0, y0], [x1, y1], [x0, y1]], 'right', 2)];
-    case 'rhombus': return [poly([[cx, y0], [x1, cy], [cx, y1], [x0, cy]])];
-    case 'parallelogram': { const d = w * 0.25; return [poly([[x0 + d, y0], [x1, y0], [x1 - d, y1], [x0, y1]])]; }
+    case 'rhombus': return [poly([[cx, y0], [x1, cy], [cx, y1], [x0, cy]], 'rhombus', 0)];
+    case 'parallelogram': { const d = w * 0.25; return [poly([[x0 + d, y0], [x1, y0], [x1 - d, y1], [x0, y1]], 'para', 0)]; }
     case 'trapezoid': { const d = w * 0.22; return [poly([[x0 + d, y0], [x1 - d, y0], [x1, y1], [x0, y1]])]; }
     case 'pentagon': return [poly(regular(cx, cy, w / 2, h / 2, 5))];
     case 'hexagon': return [poly(regular(cx, cy, w / 2, h / 2, 6, 0))];
