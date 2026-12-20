@@ -6,7 +6,7 @@ import { BlendMode, degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type
 import { stickerSrc } from './stickers';
 import { normInk, type InkBlock, type InkPage, type Note, type PageItem , mindLines } from './db';
 import { getFile, renderPdfRegion } from './files';
-import { contentBox, drawAll, layersFor, shiftItems, shiftStrokes, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
+import { closedShape, contentBox, drawAll, layersFor, shiftItems, shiftStrokes, MM_PER_UNIT, nib, PRESSURE_KINDS, revealedTapes, strokeLayer, width as inkWidth, type Layer, type Stroke } from './ink';
 import { autoInk, isTemplate, pageSize, pageSvg, paperIsDark, templateFor, type PaperSpec } from './paper';
 import type { AgendaTpl } from './agenda';
 import { richParas, type Para, type Run } from './richmodel';
@@ -67,7 +67,8 @@ function drawStrokePdf(page: PDFPage, s: Stroke, auto: string, layerAlpha: numbe
   } else {
     let w = s.size;
     if (s.pressure !== false && s.tool === 'pencil') { let t = 0; for (let i = 2; i < p.length; i += 3) t += p[i]; w = s.size * (0.5 + t / (p.length / 3)); }
-    page.drawSvgPath(s.shape && s.shape.kind !== 'ellipse' ? straightPath(p) : strokePath(p), { ...opts, borderWidth: w });
+    // A closed figure is closed in the file too: its first corner is joined like the others.
+    page.drawSvgPath((s.shape && s.shape.kind !== 'ellipse' ? straightPath(p) : strokePath(p)) + (closedShape(s) ? ' Z' : ''), { ...opts, borderWidth: w, ...(s.shape?.arrow ? { borderLineCap: LineCapStyle.Round } : {}) });
   }
 }
 
