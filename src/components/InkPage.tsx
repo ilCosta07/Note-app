@@ -73,7 +73,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -405,6 +405,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const m = moving.current, reg = region.current, c = live.current;
     if (!m || !reg || !c) return;
     liveUsed.current = true;
+    // A highlighter figure being changed on a PDF stays under the text, as it is once done (it covered the text
+    // while its handles were dragged).
+    c.style.mixBlendMode = props.current.page.bg && m.now.length && m.now.every((s) => s.tool === 'highlighter') ? 'multiply' : '';
     const ctx = place(c, reg);
     drawAll(ctx, m.now, props.current.auto, props.current.layers, view());
   };
@@ -1381,6 +1384,9 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         const now = performance.now(), late = now - (cur.holdTick ?? now) > 250;
         cur.holdTick = now;
         if (late) { cur.lastMove = Math.max(cur.lastMove ?? 0, now - 300); return; }
+        // The S Pen button is held (or was pressed while drawing): the pen stays still to press it, which is not
+        // "hold to make a shape". Before, the line became a figure and the button then moved it instead of erasing.
+        if (cur.btn || isSPenDown()) { cur.lastMove = now; cur.holdArmed = undefined; return; }
         if (now - (cur.lastMove ?? 0) < 600) { cur.holdArmed = undefined; return; }
         // Still for 0.6 s: checked once more a little later, after any pen movement that was still on its way.
         if (!cur.holdArmed) { cur.holdArmed = now; return; }
@@ -1388,7 +1394,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
         { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
           for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
-          if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * 5, 16 / props.current.scale)) return; }
+          // (The highlighter is wide: five widths were 2.5 cm, and a short straight stroke over a word stayed crooked.)
+        if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * (cur.stroke!.tool === 'highlighter' ? 2.5 : 5), 16 / props.current.scale)) return; }
         let sh: Shape | null = null;
         // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
         try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
@@ -1397,6 +1404,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         cur.shaped = true;
         const p = cur.stroke!.pts;
         cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
+        cur.raw = cur.stroke; cur.shapedAt = now;
         cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
         haptic();
         tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
@@ -1540,14 +1548,35 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     const minStep = 0.6 / props.current.scale; // ~0.6 screen px, whatever the zoom
     // The S Pen button can be reported a moment after the pen touches: a line that has just
     // started becomes an eraser stroke (when the pen case uses the button as eraser).
-    if (a.mode === 'draw' && e.pointerType === 'pen' && (isSPenDown() || (!hasNativeSPen() && (e.buttons & 2))) && !a.shaped && (a.stroke?.pts.length ?? 0) < 60) {
+    if (a.mode === 'draw' && !a.btn && e.pointerType === 'pen' && (isSPenDown() || (!hasNativeSPen() && (e.buttons & 2)))) {
+      a.btn = true;
+      clearInterval(a.hold);
       const pc = currentCase(getTools());
-      const eraser = toolOfKind('eraser');
+      // Pressed a moment after the line became a figure: the pen was held still to press the button, not to
+      // make a shape. The line goes back to how it was drawn.
+      if (a.shaped && a.raw && performance.now() - (a.shapedAt ?? 0) < 900) {
+        a.stroke = a.raw; a.shaped = false; a.shapeBase = undefined;
+      }
       if (pc.spen === 'eraser') {
-        a.mode = 'erase'; a.stroke = undefined; clearInterval(a.hold);
+        const eraser = toolOfKind('eraser');
+        // What was drawn before the button stays on the page (just started: it is dropped, as before), the
+        // rest of the movement erases. Never a figure that follows the pen.
+        if (a.shaped || (a.stroke?.pts.length ?? 0) >= 60) {
+          const pg = props.current.page, st = a.stroke!;
+          let maxY = 0; for (let i = 1; i < st.pts.length; i += 3) maxY = Math.max(maxY, st.pts[i]);
+          const next = [...pg.strokes, st];
+          onChange({ ...pg, strokes: next }, pg.strokes, maxY);
+          if (st.tool !== 'highlighter' && st.tool !== 'tape' && !st.shape) noteStroke(st);
+          a.strokes = a.before = next;
+        }
+        a.mode = 'erase'; a.stroke = undefined; a.shaped = false; a.shapeBase = undefined;
         a.eraserR = (eraser ? toolUnits(eraser, props.current.scale) : 5 / (210 / 800)) / 2;
         a.eraseMode = eraser?.eraseMode ?? 'area';
-        drawLive();
+        clearLive();
+      } else if (a.shaped) {
+        // Another use of the button (lasso, highlighter, undo…): the figure stays as it is, it no longer
+        // follows the pen.
+        a.shapeBase = undefined;
       }
     }
     if (a.mode === 'draw') {
