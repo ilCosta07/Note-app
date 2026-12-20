@@ -167,7 +167,8 @@ export interface Shape {
   kind: ShapeKind; v: Pt[];
   /** Turn from the shape's natural position, in radians. Ellipses keep v unturned around their centre and are drawn turned by rot. */
   rot?: number;
-  /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square',
+  /** Kept while corners are dragged: triangles 'right' / 'iso' / 'equi' (k = the special corner), quadrilaterals 'rect' / 'square' /
+   *  'para' (parallelogram) / 'rhombus',
    *  ellipses 'circle' (both radii stay equal). */
   lock?: ShapeLock;
   k?: number;
@@ -176,7 +177,7 @@ export interface Shape {
   /** Size of the arrow heads (1 = normal). */
   headK?: number;
 }
-export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square' | 'circle';
+export type ShapeLock = 'right' | 'iso' | 'equi' | 'rect' | 'square' | 'para' | 'rhombus' | 'circle';
 
 // ---- locked shapes: the corners move, the kind of figure stays ----
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
@@ -200,8 +201,72 @@ function pickCorner(c: Pt[], lock: ShapeLock): number {
   return best;
 }
 
-/** The figure made exactly of its kind (right, isosceles, equilateral, rectangle, square), changing as little as possible. */
-export function lockShape(sh: Shape, lock: ShapeLock | undefined): Shape {
+/**
+ * A figure that is almost straight with the page (a side within tolDeg of the horizontal or the vertical) is turned
+ * around its centre so that side lies exactly on it. Hand-drawn figures are never perfectly level: without this the
+ * exact figure made from them comes out slightly, and visibly, tilted.
+ */
+export function levelShape(sh: Shape, tolDeg = 8): Shape {
+  if (sh.kind !== 'polygon') return sh;
+  let off = Infinity;
+  for (let i = 0; i < sh.v.length - 1; i++) {
+    const [ax, ay] = sh.v[i], [bx, by] = sh.v[i + 1];
+    if (Math.hypot(bx - ax, by - ay) < 1e-6) continue;
+    const o = offHorizon(Math.atan2(by - ay, bx - ax));
+    if (Math.abs(o) < Math.abs(off)) off = o;
+  }
+  if (!isFinite(off) || Math.abs(off) < 1e-9 || Math.abs(off) > (tolDeg * Math.PI) / 180) return sh;
+  const c = shapeCenter(sh), co = Math.cos(-off), si = Math.sin(-off);
+  const v = sh.v.map(([x, y]) => [c[0] + (x - c[0]) * co - (y - c[1]) * si, c[1] + (x - c[0]) * si + (y - c[1]) * co] as Pt);
+  return { ...sh, v, ...(sh.rot !== undefined ? { rot: sh.rot - off } : {}) };
+}
+
+/** Of the corner orders of `want` (any start, either direction), the one closest to `c` corner by corner. */
+function matchOrder(c: Pt[], want: Pt[]): Pt[] {
+  const n = c.length;
+  let best = want, d = Infinity;
+  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+    const w = c.map((_, i) => want[(((s + dir * i) % n) + n) % n]);
+    const e = w.reduce((a, p, i) => a + (p[0] - c[i][0]) ** 2 + (p[1] - c[i][1]) ** 2, 0);
+    if (e < d) { d = e; best = w; }
+  }
+  return best;
+}
+
+/** Direction of a quadrilateral's sides, taken from all four (weighted by length), not from the first one alone. */
+function quadAngle(c: Pt[]): number {
+  let sx = 0, sy = 0;
+  c.forEach((p, i) => { const q = c[(i + 1) % c.length], a = Math.atan2(q[1] - p[1], q[0] - p[0]), L = Math.hypot(q[0] - p[0], q[1] - p[1]); sx += L * Math.cos(4 * a); sy += L * Math.sin(4 * a); });
+  return Math.atan2(sy, sx) / 4;
+}
+
+/** The exact quadrilateral of a kind closest to the drawn one (same centre, size and turn; corners in the same order). */
+function fitQuad(c: Pt[], lock: 'rect' | 'square' | 'para' | 'rhombus'): Pt[] {
+  const m: Pt = [(c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4, (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4];
+  if (lock === 'para') {
+    // The parallelogram nearest to it: its diagonals cut each other in half (c0 + c2 = c1 + c3).
+    const e = mul(sub(add2(c[0], c[2]), add2(c[1], c[3])), 0.25);
+    return [sub(c[0], e), add2(c[1], e), sub(c[2], e), add2(c[3], e)];
+  }
+  if (lock === 'rhombus') {
+    // Diagonals through the centre, at right angles, each as long as it was; both turn by half the difference.
+    const d1 = mul(sub(c[0], c[2]), 0.5), d2 = mul(sub(c[1], c[3]), 0.5);
+    const a1 = Math.atan2(d1[1], d1[0]), a2 = Math.atan2(d2[1], d2[0]);
+    const s = Math.sin(a2 - a1) >= 0 ? 1 : -1;
+    let dl = a1 + (s * Math.PI) / 2 - a2; dl = Math.atan2(Math.sin(dl), Math.cos(dl));
+    const e1 = turn(d1, -dl / 2), e2 = turn(d2, dl / 2);
+    return [add2(m, e1), add2(m, e2), sub(m, e1), sub(m, e2)];
+  }
+  const t = quadAngle(c);
+  const loc = c.map((p) => turn(sub(p, m), -t));
+  let hw = loc.reduce((a, p) => a + Math.abs(p[0]), 0) / 4, hh = loc.reduce((a, p) => a + Math.abs(p[1]), 0) / 4;
+  if (lock === 'square') hw = hh = (hw + hh) / 2;
+  const box: Pt[] = ([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]] as Pt[]).map((p) => add2(m, turn(p, t)));
+  return matchOrder(c, box);
+}
+
+/** The figure made exactly of its kind (right, isosceles, equilateral, rectangle, square, parallelogram, rhombus), changing as little as possible. */
+export function lockShape(sh: Shape, lock: ShapeLock | undefined, level = true): Shape {
   if (sh.kind === 'ellipse') {
     if (lock !== 'circle') return { ...sh, lock: undefined, k: undefined };
     // An oval becomes the circle with the same centre and the average of its two radii.
@@ -210,11 +275,16 @@ export function lockShape(sh: Shape, lock: ShapeLock | undefined): Shape {
   }
   if (!lock || sh.kind !== 'polygon') return { ...sh, lock: undefined, k: undefined };
   const c = corners(sh);
-  if (c.length === 3 && (lock === 'right' || lock === 'iso' || lock === 'equi')) {
-    const k = lock === 'equi' ? 0 : pickCorner(c, lock);
-    return dragLocked({ ...sh, lock, k }, (k + 1) % 3, c[(k + 1) % 3]);
+  const lv = (n: Shape) => (level ? levelShape(n) : n);
+  if (c.length === 3 && lock === 'equi') {
+    const r = regularize(sh, 3, level);
+    return r ? { ...r, lock, k: 0 } : sh;
   }
-  if (c.length === 4 && (lock === 'rect' || lock === 'square')) return dragLocked({ ...sh, lock, k: 0 }, 2, c[2]);
+  if (c.length === 3 && (lock === 'right' || lock === 'iso')) {
+    const k = pickCorner(c, lock);
+    return lv(dragLocked({ ...sh, lock, k }, (k + 1) % 3, c[(k + 1) % 3]));
+  }
+  if (c.length === 4 && (lock === 'rect' || lock === 'square' || lock === 'para' || lock === 'rhombus')) return lv({ ...sh, lock, k: 0, v: close(fitQuad(c, lock)) });
   return sh;
 }
 
@@ -260,6 +330,19 @@ export function dragLocked(sh: Shape, i: number, p: Pt): Shape {
     const next = (i + 1) % 4, prev = (i + 3) % 4;
     const swap = len2(sub(cand[0], c[next])) + len2(sub(cand[1], c[prev])) > len2(sub(cand[1], c[next])) + len2(sub(cand[0], c[prev]));
     c[i] = pi; c[next] = swap ? cand[1] : cand[0]; c[prev] = swap ? cand[0] : cand[1];
+  } else if (n === 4 && sh.lock === 'para') {
+    // The side opposite the dragged corner stays where it is; the side through it moves with the pen, still parallel.
+    const o = (i + 2) % 4, next = (i + 1) % 4, prev = (i + 3) % 4;
+    c[i] = p; c[next] = add2(p, sub(c[o], c[prev]));
+  } else if (n === 4 && sh.lock === 'rhombus') {
+    // The opposite corner stays; the other diagonal stays as long, at right angles through the middle.
+    const o = c[(i + 2) % 4], next = (i + 1) % 4, prev = (i + 3) % 4;
+    const half = len2(sub(c[next], c[prev])) / 2, s0 = Math.sign(cross(sub(c[i], o), sub(c[next], o))) || 1;
+    const u = sub(p, o), L = len2(u) || 1, m = mul(add2(p, o), 0.5);
+    const nrm: Pt = [-u[1] / L, u[0] / L];
+    let a = add2(m, mul(nrm, half)), b = sub(m, mul(nrm, half));
+    if (Math.sign(cross(sub(p, o), sub(a, o))) !== s0) [a, b] = [b, a];
+    c[i] = p; c[next] = a; c[prev] = b;
   } else {
     c[i] = p;
   }
@@ -359,7 +442,7 @@ export function recognize(raw: number[], snap = true): Shape | null {
     const straight = polyErr < diag * 0.035;
     if (straight || (corners.length <= 4 && polyErr < diag * 0.08 && ellErr >= 0.06)) {
       let v = corners;
-      if (v.length === 4) v = squareUp(v);
+      if (v.length === 4) { const sq = squareUp(v); v = sq !== v ? sq : nearParallelogram(v) ? fitQuad(v, 'para') : v; }
       return { kind: 'polygon', v: [...v, v[0]] };
     }
   }
@@ -495,6 +578,17 @@ function spiralOf(pts: Pt[]): Shape | null {
   return { kind: 'line', v };
 }
 
+/** Opposite sides almost parallel (within 7°) and almost as long (within 15%): meant as a parallelogram. */
+function nearParallelogram(v: Pt[]): boolean {
+  for (const i of [0, 1]) {
+    const a = sub(v[i + 1], v[i]), b = sub(v[(i + 3) % 4], v[(i + 2) % 4]);
+    const la = len2(a), lb = len2(b);
+    if (!la || !lb || Math.abs(la - lb) > Math.max(la, lb) * 0.15) return false;
+    if (Math.abs(cross(a, b)) / (la * lb) > Math.sin((7 * Math.PI) / 180) || a[0] * b[0] + a[1] * b[1] > 0) return false;
+  }
+  return true;
+}
+
 /** A 4-corner shape that is almost an axis-aligned rectangle becomes exactly one. */
 function squareUp(v: Pt[]): Pt[] {
   const angles = v.map((p, i) => { const q = v[(i + 1) % 4]; return Math.abs(((Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI + 360) % 90); });
@@ -622,9 +716,11 @@ export function vertexAngle(v: Pt[], i: number) {
 
 /**
  * The regular polygon with as many sides as this closed one, in the same place and of about the same size: centre
- * at the middle of the corners, corners at their average distance, the first corner where it was.
+ * at the middle of the corners, corners at their average distance. With the same number of sides it is turned to
+ * lie over the drawn corners as well as it can (all of them count, not only the first); with a side more or less it
+ * stands on a flat side, as tilted as the figure was. Almost level, it is made exactly level (level = false: never).
  */
-export function regularize(sh: Shape, sides?: number): Shape | null {
+export function regularize(sh: Shape, sides?: number, level = true): Shape | null {
   const v = sh.v;
   if (sh.kind !== 'polygon' || v.length < 4 || v[0][0] !== v[v.length - 1][0] || v[0][1] !== v[v.length - 1][1]) return null;
   const c = v.slice(0, -1), m = c.length, n = Math.max(3, Math.min(24, sides ?? m));
@@ -632,8 +728,33 @@ export function regularize(sh: Shape, sides?: number): Shape | null {
   const r = c.reduce((a, p) => a + Math.hypot(p[0] - cx, p[1] - cy), 0) / m;
   // Keep the turning direction of the drawing.
   let area = 0; for (let i = 0; i < m; i++) { const p = c[i], q = c[(i + 1) % m]; area += p[0] * q[1] - q[0] * p[1]; }
-  const dir = area >= 0 ? 1 : -1, a0 = Math.atan2(c[0][1] - cy, c[0][0] - cx);
-  const out: Pt[] = Array.from({ length: n }, (_, i) => [Math.round((cx + r * Math.cos(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100, Math.round((cy + r * Math.sin(a0 + (dir * i * 2 * Math.PI) / n)) * 100) / 100] as Pt);
+  const dir = area >= 0 ? 1 : -1, step = (dir * 2 * Math.PI) / n;
+  let a0: number;
+  if (n === m) {
+    // The turn that brings the regular corners nearest to the drawn ones (least squares over all corners).
+    let sc = 0, ss = 0;
+    c.forEach((p, i) => { const ux = Math.cos(i * step), uy = Math.sin(i * step), px = p[0] - cx, py = p[1] - cy; sc += ux * px + uy * py; ss += ux * py - uy * px; });
+    a0 = Math.atan2(ss, sc);
+  } else {
+    // A flat side at the bottom (the page's y grows downwards), turned as much as the drawing's straightest side.
+    const tilt = levelOff(sh);
+    a0 = Math.PI / 2 + Math.PI / n + tilt;
+  }
+  const out: Pt[] = Array.from({ length: n }, (_, i) => [cx + r * Math.cos(a0 + i * step), cy + r * Math.sin(a0 + i * step)] as Pt);
   const { lock: _l, k: _k, ...rest } = sh;
-  return { ...rest, v: [...out, out[0]] };
+  let res: Shape = { ...rest, v: [...out, out[0]] };
+  if (level) res = levelShape(res);
+  return { ...res, v: res.v.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100] as Pt) };
+}
+
+/** Signed turn (radians) of the side closest to the page's horizontal or vertical. */
+function levelOff(sh: Shape): number {
+  let off = 0, best = Infinity;
+  for (let i = 0; i < sh.v.length - 1; i++) {
+    const [ax, ay] = sh.v[i], [bx, by] = sh.v[i + 1];
+    if (Math.hypot(bx - ax, by - ay) < 1e-6) continue;
+    const o = offHorizon(Math.atan2(by - ay, bx - ax));
+    if (Math.abs(o) < best) { best = Math.abs(o); off = o; }
+  }
+  return off;
 }
