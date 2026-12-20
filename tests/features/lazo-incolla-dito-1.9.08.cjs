@@ -33,7 +33,9 @@ const { open, ok } = require('./base.cjs');
   for (let i = 1; i <= 10; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 15 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(800);
   ok((await strokesOf()).join() === '1,0' && await page.locator('.paste-bar.armed').count() === 1, 'scorrere col dito non incolla e Incolla resta pronto');
-  await page.touchscreen.tap(x, 450); await page.waitForTimeout(1500);
+  // Dopo lo scorrimento la pagina può essere salita (1.9.08: ora lo scorrimento riesce sempre): il tocco va dentro la pagina, non a un'altezza fissa.
+  const ty = await page.evaluate(() => { const r = document.querySelector('.ink-sheet[data-page]').getBoundingClientRect(); return Math.round(Math.min(r.bottom - 40, Math.max(r.top + 40, 450))); });
+  await page.touchscreen.tap(x, ty); await page.waitForTimeout(1500);
   const s = await strokesOf();
   ok(s[0] + s[1] === 2, 'un tocco col dito incolla (' + s.join(',') + ')');
   ok(await page.locator('.paste-bar').count() === 0, 'poi il tasto sparisce');
