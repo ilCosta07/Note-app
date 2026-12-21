@@ -114,7 +114,12 @@ async function makePdf(file, pages) {
     const pages = await page.locator('.ink-page, .pdf-page, [data-page]').count();
     b.ok(pages >= 3, 'PDF: le 3 pagine sono nella nota (' + pages + ')');
     await home(page);
-    await page.locator('input[type=file]').first().setInputFiles(txt); await confirm();
+    await page.locator('input[type=file]').first().setInputFiles(txt);
+    for (let i = 0; i < 20 && !(await page.getByRole('button', { name: 'Conferma' }).count()); i++) await page.waitForTimeout(300);
+    // Indietro sulla finestra «File importato» = Salta: la nota resta con il nome del file (1.9.08)
+    b.ok((await page.evaluate(() => window.__androidBack())) === true, 'Importa: Indietro è gestito con la finestra aperta');
+    await page.waitForTimeout(1500);
+    b.ok(await page.getByRole('button', { name: 'Conferma' }).count() === 0, 'Importa: Indietro chiude la finestra come «Salta»');
     notes = await all(page);
     const t = notes.find((x) => /spesa/i.test(x.title) || JSON.stringify(x.blocks).includes('Latte'));
     b.ok(!!t && JSON.stringify(t.blocks).includes('Uova'), 'Testo importato: nota con il contenuto del file');
@@ -300,6 +305,14 @@ async function makePdf(file, pages) {
     b.ok(await has('.font-maker'), 'Il mio carattere: si apre');
     await back();
     b.ok(!(await has('.font-maker')) && await page.getByRole('button', { name: 'Crea il mio carattere' }).count() === 1, 'Indietro chiude «Il mio carattere» e resta in Funzioni');
+    // Orario: finestra della lezione
+    await page.getByRole('button', { name: 'Indietro' }).first().click(); await page.waitForTimeout(500);
+    await page.locator('.set-row', { hasText: 'Funzioni' }).click(); await page.waitForTimeout(600);
+    await page.locator('.set-row', { hasText: 'Orario delle lezioni' }).click(); await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Aggiungi la lezione' }).first().click(); await page.waitForTimeout(500);
+    b.ok(await has('.ttw-sheet-back'), 'Orario: la finestra della lezione si apre');
+    await back();
+    b.ok(!(await has('.ttw-sheet-back')) && await page.getByRole('button', { name: 'Aggiungi la lezione' }).count() >= 1, 'Indietro chiude la finestra della lezione e resta nell’orario');
     // Tutorial
     await page.evaluate(() => dispatchEvent(new Event('start-tutorial'))); await page.waitForTimeout(800);
     b.ok(await has('.tour'), 'Tutorial: parte');

@@ -1,0 +1,98 @@
+# Debug completo 1.9.08 (21 dicembre 2026)
+
+Versione provata: `dev` a 200ed2e, con le PR #63–#69 già unite. Correzioni sul ramo `claude/project-thread-ep8tat`, PR verso `dev`.
+Niente unito in `main`, niente pubblicato.
+
+## Come è stato provato
+
+- **A = prova automatica**: Playwright sulla build `--mode test`, con tablet (1280×800) e telefono (390×800, tocco).
+- **S = solo con lo schermo**: schermate guardate a occhio, senza un controllo scritto nella prova.
+- **T = serve il tablet vero**: cose che il browser non riproduce (S Pen con pressione e tasto, lag sull'hardware, tasto Indietro di sistema).
+
+Prove nuove:
+
+- `tests/features/giro-completo-1.9.08.cjs`: per ogni schermata (Home, cestino, Impostazioni e ogni sua pagina, Funzioni › Registrazioni,
+  Funzioni › Orario, nota a mano, nota di testo, nota di testo mentre si scrive; tablet e telefono) preme **ogni pulsante visibile**
+  uno alla volta ripartendo da capo, e dentro ogni menu o finestra che si apre preme **ogni voce**. Dopo ogni tocco controlla:
+  nessun errore nella pagina, niente che esce di lato, nessuna finestra più alta dello schermo che non scorre, e che **Indietro**
+  chiuda ciò che si è aperto senza lasciare la schermata e senza mandare l'app in secondo piano.
+  Esito finale: **294 pulsanti e tutte le voci dei loro menu, nessun problema** (un solo avviso falso: il pulsante «Titolo» del testo
+  crea un'intestazione e la prova lo scambia per un cambio di schermata).
+- `tests/features/funzioni-1.9.08.cjs`: le funzioni dall'inizio alla fine, **71 controlli, tutti OK** (elenco sotto).
+
+Prove esistenti rilanciate (34): tutte OK tranne `calcoli-a-mano` (24/48) e `frecce-a-mano` (11/22), che sono le soglie lunghe dei
+calcoli a mano già note (obiettivo 97% di lungo periodo). `misure-forme-1.9.06` passa se nella cartella c'è `foto.jpg` (la prova lo chiede).
+
+## Bug trovati e corretti
+
+Tutti riguardano il **tasto Indietro di Android**: alcune finestre non erano collegate al tasto, così Indietro muoveva la schermata
+sotto (o usciva dalla nota) lasciando la finestra aperta, oppure mandava l'app in secondo piano.
+
+| # | Dove | Prima | Ora | File |
+|---|------|-------|-----|------|
+| 1 | Tutorial (Impostazioni › Aiuto › Rivedi il tutorial, primo avvio) | Indietro cambiava schermata sotto il tutorial, che restava sopra | Indietro torna al passo prima; al primo passo chiude il tutorial | `Tutorial.tsx` |
+| 2 | Nota › Altre azioni › Condividi (e Colore, Etichette, Indice, Sposta, Cronologia…) | Indietro chiudeva la nota con il pannello aperto | Indietro chiude il pannello e resta nella nota | `Editor.tsx` |
+| 3 | Nota › Cerca nella nota | Indietro chiudeva la nota | Indietro chiude la barra di ricerca | `FindBar.tsx` |
+| 4 | Home › + › Altro foglio o modello… | Indietro mandava l'app in secondo piano con la finestra aperta | Indietro chiude la finestra | `NewSheet.tsx` |
+| 5 | Impostazioni › Funzioni › Scansiona | Indietro non chiudeva lo scanner | Indietro chiude come la X | `ScanPanel.tsx` |
+| 6 | Impostazioni › Funzioni › Crea il mio carattere | Indietro usciva dalle Impostazioni lasciando aperto l'editor delle lettere | Indietro torna a Funzioni | `FontMaker.tsx` |
+| 7 | Impostazioni › Funzioni › Orario › Aggiungi la lezione | Indietro usciva dall'orario con la finestra aperta | Indietro chiude la finestra della lezione | `TimetableSettings.tsx` |
+| 8 | Finestra «File importato» (titolo, cartella, etichette) | Indietro mandava l'app in secondo piano con la finestra aperta | Indietro = «Salta» (la nota resta con il nome del file) | `ImportSheet.tsx` |
+| 9 | Riquadro di un promemoria/segno e barra dei segni sul testo | Nessun collegamento al tasto | Indietro chiude come la X (il testo scritto si salva comunque) | `MarkPopover.tsx`, `TextMarkBar.tsx` |
+
+Per tutti c'è un solo aiuto nuovo, `useBackClose` in `src/backkey.ts`: una finestra disegnata da sola (senza lo sfondo scuro dei
+fogli) si chiude con Indietro come con il suo pulsante di chiusura. I casi 1–8 hanno un controllo nella prova `funzioni-1.9.08.cjs`;
+il 9 è corretto nel codice ma provato solo a mano (serve un promemoria aperto).
+
+## Funzioni: cosa ci si aspetta, cosa succede, esito
+
+| Funzione | Ci si aspetta | Succede | Esito | Prova |
+|---|---|---|---|---|
+| Home: elenco, schede A mano/Testo/PDF, etichette, Preferite | Filtri e viste cambiano senza errori | Così | OK | A (giro completo) |
+| Home: vista griglia, elenco, per giorno, calendario | Il calendario mostra il mese e le note del giorno | Così (21 dicembre con 4 note) | OK | A + S |
+| Home: Ordina, Seleziona più note | Menu e selezione si aprono e si chiudono con Indietro | Così | OK | A |
+| Home: cerca | Trova una nota da una parola del testo | Trova «covalente» | OK | A |
+| Nuova nota di testo | Si apre, titolo e testo salvati, Ctrl+Z annulla | Così | OK | A |
+| Nuova nota a mano (Nota rapida) | Il tratto resta dopo averla chiusa | Così | OK | A |
+| Checklist | Le voci scritte restano | Così | OK | A |
+| Penna, Annulla, Ripeti | 2 tratti → Annulla 1 → Ripeti 2 | Così | OK | A |
+| Gomma (ad area, la scelta di base) | Toglie il pezzo toccato | Divide il tratto in due pezzi | OK | A |
+| Evidenziatore dal portapenne | Tratto da evidenziatore | Così | OK | A (+ `evidenziatore-forme-1.9.08`) |
+| Opzioni di penna, matita, evidenziatore, gomma, lazo, forme (secondo tocco) | Si apre il foglio delle opzioni, Indietro lo chiude | Così su tablet e telefono | OK | A + S |
+| Portapenne (aggiungi, riduci, ordine, limite 15) | Come nella PR #65 | Così | OK | A (`portapenne-1.9.08`, giro completo) |
+| Lazo (riquadri, trascinamento, tra pagine, incolla, figure) | Come nelle PR #36 e #68 | Così (327 + 36 + 12 + 6 controlli) | OK | A |
+| Forme, parallelogramma, immagini | Come nelle PR #37, #49, #66 | Così | OK | A |
+| Barra della nota: Inserisci, Zoom, Altro, Cerca strumento, Registra | Ogni voce si apre senza errori e si chiude con Indietro | Così | OK | A |
+| Cerca nella nota | Trova e chiude con Indietro | Prima chiudeva la nota (bug 3) | Corretto | A |
+| Promemoria | Orari, campanello, elenco | Così | OK | A (`cerca-promemoria-1.9.08`) |
+| Importare un PDF | Chiede titolo e cartella, poi la nota con tutte le pagine | Così (3 pagine) | OK | A |
+| Importare un file di testo | Nota con il contenuto | Così | OK | A |
+| PDF di 500 pagine | Scorrimento fluido | 60 fps (CPU 4× più lenta); zoom a due dita 21 fps, come dopo la PR #69 | OK, zoom da migliorare | A (`tests/perf/pdf-500.cjs`) |
+| Nota lunga piena | Scorrimento fluido | 60 fps, fotogramma peggiore 17 ms | OK | A (`tests/perf/scorrimento-nota.cjs`) |
+| Flashcard: nuova carta, ripasso, risposta | La carta torna più avanti dopo «Bene» | Così (la carta passa a un ripasso successivo) | OK | A |
+| Backup in un file e ritorno | Esporta .zip, reimporta tutte le note | 6 note su 6 | OK | A |
+| Esportare la nota: PDF, Word, pagina web, Markdown, testo | Si scarica il file giusto | Così; il PDF è un PDF vero | OK | A |
+| Cestino | Nota eliminata → nel cestino → Ripristina | Così | OK | A |
+| Cartelle | Nuova cartella visibile, nota spostata | Così | OK | A |
+| Impostazioni: Aspetto, Scrivere a mano, Strumenti e forme, Funzioni, I tuoi dati, Aiuto | Ogni interruttore, scelta e pulsante senza errori, niente fuori schermo | Così (177 controlli) | OK | A |
+| Impostazioni › Funzioni › Registrazioni e Orario | Come sopra | Prima Indietro non chiudeva la lezione (bug 7) | Corretto | A |
+| Impostazioni › Intelligenza artificiale | — | Nel browser la pagina non c'è (compare solo su Android e PC) | Non provata qui | T |
+| Tutorial e guida | Il tutorial scorre i passi, la guida si apre | Prima Indietro non chiudeva il tutorial (bug 1) | Corretto | A |
+| Tasto Indietro | Chiude ciò che è aperto, poi torna indietro; nella Home l'app va solo in secondo piano | Così dopo le correzioni | Corretto | A (simulato) + T |
+
+## Cosa serve il tablet vero
+
+1. **Tasto Indietro di sistema**: nelle prove è simulato chiamando lo stesso codice del tasto (`__androidBack`); sul tablet va
+   premuto davvero nei 9 punti della tabella dei bug.
+2. **S Pen**: pressione, palmo appoggiato, tasto laterale (gomma o lazo), evidenziatore che non si trasforma in forma.
+3. **Lag**: zoom a due dita su un PDF lungo (qui 21 fps con la CPU rallentata), scorrimento tra le pagine dopo la PR #69.
+4. **IA, voce e trascrizione**: i modelli veri (Gemma, Whisper) non girano nel browser di prova.
+5. **Scansione con la fotocamera**, notifiche dei promemoria ad app chiusa, widget.
+
+## File toccati
+
+- `src/backkey.ts` (nuovo aiuto `useBackClose`)
+- `src/components/Tutorial.tsx`, `Editor.tsx`, `FindBar.tsx`, `NewSheet.tsx`, `ScanPanel.tsx`, `FontMaker.tsx`,
+  `TimetableSettings.tsx`, `ImportSheet.tsx`, `MarkPopover.tsx`, `TextMarkBar.tsx`
+- Prove: `tests/features/giro-completo-1.9.08.cjs`, `tests/features/funzioni-1.9.08.cjs` (nuove), `tests/features/base.cjs`
+  (porta scelta con `PORT`, come in `tests/perf`)
