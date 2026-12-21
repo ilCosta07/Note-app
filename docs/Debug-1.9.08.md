@@ -80,6 +80,23 @@ il 9 è corretto nel codice ma provato solo a mano (serve un promemoria aperto).
 | Tutorial e guida | Il tutorial scorre i passi, la guida si apre | Prima Indietro non chiudeva il tutorial (bug 1) | Corretto | A |
 | Tasto Indietro | Chiude ciò che è aperto, poi torna indietro; nella Home l'app va solo in secondo piano | Così dopo le correzioni | Corretto | A (simulato) + T |
 
+## Prove sul tablet vero (21 dicembre, app di prova prova-1.9.08-debug)
+
+- **Tasto Indietro vero** (adb, tasto di sistema): 9 casi su 9. Dalla Home l'app va in secondo piano senza chiudersi.
+- **Fluidità** su pagine con 2.812 tratti: 74–81 fotogrammi al secondo scorrendo, 51–58 con lo zoom a due dita; scatto peggiore 0,17 s scorrendo con la pagina ingrandita.
+- **Prove generali** (`tests/device/prove.mjs`): 37 su 39, nessun crash. **IA**: Gemma 10 domande giuste su 10 sui documenti da 500 pagine; Whisper trascrive bene i file audio.
+- Due difetti trovati e corretti nella stessa PR:
+  1. **Prima forma di una nota nuova**: con la penna ferma non si raddrizzava (6 volte su 6), dalla seconda sì. Appena aperta la nota la
+     pagina è occupata, i controlli della penna ferma arrivavano in ritardo e venivano saltati. Ora, quando la penna si alza, se
+     dai tempi degli eventi della penna risulta ferma da 0,8 s (e il tasto della S Pen non è premuto) la forma si fa lo stesso
+     (`holdShape` in `InkPage.tsx`). Riprodotto qui con la pagina occupata: prima 0 su 4, ora 4 su 4.
+  2. **Calcoli a mano con risultato sbagliato**: 1,25 × 0,8 + 3 letto «125*0.8+3» scriveva 103: la virgola scritta in fretta è lunga e
+     scende sotto la riga, e non era contata (`lowMarks` in `textrec.ts`, ora fino a metà cifra se scende sotto la riga). Con la
+     grafia disordinata delle prove la virgola è riconosciuta in 30 casi su 40 invece di 19. Un «+» letto «t» tra due numeri,
+     senza altre lettere, ora è un più (`mathText`). Prova `tests/features/calcoli-1.9.08.cjs`.
+- I calcoli scritti piccoli e in disordine restano letti giusti circa 1 volta su 4 (come a metà dicembre): è il lavoro di lungo periodo.
+- Non provati: trascrizione dal vivo (volume del tablet a 0), primo avvio (cancellerebbe le note dell'app di prova), S Pen (a mano).
+
 ## Cosa serve il tablet vero
 
 1. **Tasto Indietro di sistema**: nelle prove è simulato chiamando lo stesso codice del tasto (`__androidBack`); sul tablet va
@@ -92,7 +109,8 @@ il 9 è corretto nel codice ma provato solo a mano (serve un promemoria aperto).
 ## File toccati
 
 - `src/backkey.ts` (nuovo aiuto `useBackClose`)
+- `src/components/InkPage.tsx` (forma alla penna alzata), `src/textrec.ts` (virgole lunghe, «t» come più)
 - `src/components/Tutorial.tsx`, `Editor.tsx`, `FindBar.tsx`, `NewSheet.tsx`, `ScanPanel.tsx`, `FontMaker.tsx`,
   `TimetableSettings.tsx`, `ImportSheet.tsx`, `MarkPopover.tsx`, `TextMarkBar.tsx`
-- Prove: `tests/features/giro-completo-1.9.08.cjs`, `tests/features/funzioni-1.9.08.cjs` (nuove), `tests/features/base.cjs`
+- Prove: `tests/features/giro-completo-1.9.08.cjs`, `tests/features/funzioni-1.9.08.cjs`, `tests/features/calcoli-1.9.08.cjs` (nuove), `letture-tablet.cjs` (la «t» del caso |3/4|+|2/5| ora dà il risultato giusto), `tests/features/base.cjs`
   (porta scelta con `PORT`, come in `tests/perf`)

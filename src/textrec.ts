@@ -146,7 +146,10 @@ function lowMarks(row: Stroke[]): number {
   const hs = tallB.map((b) => b[3] - b[1]).sort((a, b) => a - b), ref = hs[hs.length >> 1] ?? 0;
   if (!ref || tallB.length < 3) return 0;
   return bx.filter((b) => {
-    if (Math.max(b[2] - b[0], b[3] - b[1]) > ref * 0.3 || b[2] - b[0] >= Math.max(0.5, b[3] - b[1]) * 2) return false; // (a short minus is flat)
+    // 1.9.08: a comma written quickly is longer (up to about half a digit) and comes down under the line: on the
+    // tablet 1,25 × 0,8 + 3 read «125*0.8+3» wrote 103, because that comma was too big to be counted.
+    const big = Math.max(b[2] - b[0], b[3] - b[1]);
+    if (big > ref * 0.6 || b[2] - b[0] >= Math.max(0.5, b[3] - b[1]) * 2) return false; // (a short minus is flat)
     // (A piece of a bigger sign, the foot of a "[": not alone.)
     const gap = (o: number[]) => Math.max(o[0] - b[2], b[0] - o[2], o[1] - b[3], b[1] - o[3], 0);
     if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) > ref * 0.3 && gap(o) < ref * 0.08 && o[3] >= (b[1] + b[3]) / 2)) return false;
@@ -157,6 +160,8 @@ function lowMarks(row: Stroke[]): number {
     const l = near.filter((o) => o[2] <= b[0] + ref * 0.2), r = near.filter((o) => o[0] >= b[2] - ref * 0.2);
     if (!l.length || !r.length) return false;
     const bot = Math.max(...near.map((o) => o[3])), top = Math.min(...near.map((o) => o[1]));
+    // (A longer mark counts only as a comma: thin, going down below the bottom of the digits beside it.)
+    if (big > ref * 0.3 && (b[3] <= bot + ref * 0.05 || b[2] - b[0] > (b[3] - b[1]) * 0.9)) return false;
     return (b[1] + b[3]) / 2 > bot - (bot - top) * 0.25;
   }).length;
 }
@@ -874,6 +879,9 @@ export function mathText(raw: string): string {
     // "3x3=" or "3 x 3": with nothing to find after "=", x between numbers is a times sign.
   const question = /=\s*\??\s*$/.test(t) || !t.includes('=');
   if (question && !/[a-wyzA-WYZ]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*[xX]\s*(?=[\d(/])/g, '$1*');
+  // 1.9.08: a «+» written fast is read «t» (tablet: 1/2 + 1/3 read «1/2t1/3», no result). Between two numbers,
+  // with no other letter around, it can only be a plus (t as a variable has a letter or a power next to it).
+  if (!/[a-su-zA-Z]/.test(t.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) t = t.replace(/(\d|\))\s*t\s*(?=[\d(])/g, '$1+');
   t = t.replace(/X/g, 'x');
   t = hurried(t);
   t = oneVar(t, /∫/.test(t));

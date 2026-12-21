@@ -16,7 +16,8 @@ const CASI = [
   ['lim x-0(2x+1)/(x+3)', null],
   ['2.3+(4-1)+1111=', null],
   // calcoli3, build 1088b91
-  ['(3/4)t(2/5)=', null],
+  // (scritto |3/4|+|2/5|: dal 1.9.08 la «t» tra due numeri è il più, e il risultato è quello giusto)
+  ['(3/4)t(2/5)=', '(3/4)+(2/5)'],
   ['log_10(1000) +11 111=', null],
   // disordinati, build 1088b91
   ['sqrt(16)+3^2r', null],

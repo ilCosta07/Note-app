@@ -74,7 +74,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastMoveTs?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -1462,7 +1462,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const edge = rulerEdge(e.clientX, e.clientY);
       if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
       setRuler({ pxPerMm: sc / (210 / 800) });
-      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastMoveTs: e.timeStamp, holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
       // On a PDF the highlighter shows under the text while it is drawn too (see hl); the laser, the lasso and the
       // other tools on this canvas stay as they are.
@@ -1485,27 +1485,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // Still for 0.6 s: checked once more a little later, after any pen movement that was still on its way.
         if (!cur.holdArmed) { cur.holdArmed = now; return; }
         if (now - cur.holdArmed < 180) return;
-        // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
-        { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-          for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
-          // (The highlighter is wide: five widths were 2.5 cm, and a short straight stroke over a word stayed crooked.)
-        if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * (cur.stroke!.tool === 'highlighter' ? 2.5 : 5), 16 / props.current.scale)) return; }
-        let sh: Shape | null = null;
-        // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
-        try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
+        const made = holdShape(cur, now);
+        if (made === 'small') return;
         clearInterval(cur.hold);
-        if (!sh) return;
-        cur.shaped = true;
-        const p = cur.stroke!.pts;
-        cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
-        cur.raw = cur.stroke; cur.shapedAt = now;
-        cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
-        haptic();
-        tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
-        drawLive();
+        if (made) drawLive();
       }, 100);
       drawLive();
     }
+  };
+
+  /** Draw and hold the pen still: the line becomes a neat shape (true when it did). Also used when the pen lifts. */
+  const holdShape = (cur: Active, now: number): boolean | 'small' => {
+    // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
+    { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+      // (The highlighter is wide: five widths were 2.5 cm, and a short straight stroke over a word stayed crooked.)
+      if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * (cur.stroke!.tool === 'highlighter' ? 2.5 : 5), 16 / props.current.scale)) return 'small'; }
+    let sh: Shape | null = null;
+    // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
+    try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
+    if (!sh) return false;
+    cur.shaped = true;
+    const p = cur.stroke!.pts;
+    cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
+    cur.raw = cur.stroke; cur.shapedAt = now;
+    cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
+    haptic();
+    tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
+    return true;
   };
 
   // Tap on a piece of tape to uncover / cover what is underneath.
@@ -1689,7 +1696,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         }
         return;
       }
-      if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }
+      if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastMoveTs = e.timeStamp; a.lastX = e.clientX; a.lastY = e.clientY; }
     }
     for (const ev of events.length ? events : [e.nativeEvent]) {
       let { x, y } = toPage(ev);
@@ -2079,6 +2086,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     active.current = null;
     freeLiveLater();
     if (a.hold) clearInterval(a.hold);
+    // 1.9.08: on the tablet, right after a note opened the page is busy (it loads), the checks of the held pen
+    // came late and were skipped, and the first figure stayed crooked. The pen events keep their own times: if
+    // the pen stood still for 0.8 s before lifting (and the S Pen button was not pressed), the figure is made now.
+    if (a.hold && a.mode === 'draw' && !a.shaped && !cancelled && a.stroke && !a.btn && !isSPenDown() && e.timeStamp - (a.lastMoveTs ?? e.timeStamp) >= 780) holdShape(a, performance.now());
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
     if (a.mode === 'text') { setTsel((t) => (t ? { ...t, done: true } : t)); return; }
