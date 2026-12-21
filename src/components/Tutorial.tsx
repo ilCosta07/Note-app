@@ -3,6 +3,7 @@ import { Check, Hand, PenLine } from 'lucide-react';
 import { setTools } from '../ink';
 import { engine } from '../transcribe';
 import { $t } from '../i18n';
+import { onBackKey } from '../backkey';
 
 /**
  * A short guided tour, in two parts so it can point at the real buttons:
@@ -54,6 +55,11 @@ export default function Tutorial() {
   }, []);
 
   const step = tour?.steps[i];
+  // 1.9.08: the Android back key goes back one step of the tour (on the first step it closes it), instead of
+  // moving the screen underneath while the tour stayed on top.
+  const backRef = useRef<() => void>(() => {});
+  backRef.current = () => { if (!tour) return; if (i > 0) setI(i - 1); else { try { localStorage.setItem(tour.key, '1'); } catch { /* ignore */ } setTour(null); } };
+  useEffect(() => { if (!tour) return; return onBackKey(() => { backRef.current(); return true; }); }, [tour]);
   useLayoutEffect(() => {
     if (!step?.sel) { setRect(null); return; }
     // Several matches (e.g. eraser, lasso and shapes) are highlighted together.

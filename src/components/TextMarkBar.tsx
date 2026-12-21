@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { obstacles, placeNear, visibleBounds } from '../fitbox';
 import { Copy, Highlighter, StickyNote, Strikethrough, Underline, X } from 'lucide-react';
 import { $t } from '../i18n';
+import { useBackClose } from '../backkey';
 
 export type MarkKind = 'highlight' | 'underline' | 'strike';
 
@@ -16,6 +17,7 @@ export default function TextMarkBar({ x, y, below, maxX, onMark, onCopy, onStick
   x: number; y: number; below: number; maxX: number;
   onMark: (k: MarkKind, color: string) => void; onCopy: () => void; onSticky: () => void; onClose: () => void;
 }) {
+  useBackClose(onClose);
   const [last, setLast] = useState(load);
   const pick = (kind: MarkKind, color?: string) => {
     const n = { ...last, kind, ...(color ? (kind === 'highlight' ? { hl: color } : { pen: color }) : {}) };

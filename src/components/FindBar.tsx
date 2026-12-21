@@ -9,6 +9,7 @@ import { groupLines, pdfWords } from '../textrec';
 import { scrollerOf } from '../scroll';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { useBackClose } from '../backkey';
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Hit =
@@ -208,6 +209,7 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
 }
 
 export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) {
+  useBackClose(onClose);
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [i, setI] = useState(0);
