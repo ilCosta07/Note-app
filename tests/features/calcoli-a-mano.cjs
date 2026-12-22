@@ -161,7 +161,7 @@ if (MIA) {
       const strokes = raw.map((s) => ({ tool: 'pen', color: '#000', size: 1.2, pressure: false, pts: s.pts, ch: s.ch, g: s.g, bar: s.bar }));
       const { gesti } = penUp(strokes);
       if (gesti.length) return { text: '', equals: false, out: null, how: 'gesto della penna: ' + gesti.join(', ') };
-      const { text, equals, valid } = await tr.recognizeMathInfo(strokes);
+      const { text, equals, valid, sure } = await tr.recognizeMathInfo(strokes);
       if (!valid) return { text, equals, out: null, how: 'lettura non valida letture ' + JSON.stringify(window.__reads) };
       const input = text.replace(/=\s*$/, '');
       let out = null, how = '';
@@ -174,10 +174,10 @@ if (MIA) {
         out = r.ok ? qc.resultPlain(r.lines, r.nums, !/[a-z]/i.test(input.replace(/sqrt|pi|sin|cos|tan|log|ln/g, ''))) : null;
         how = (it?.op ?? 'auto') + (r.ok ? '' : ' ' + r.error) + (out ? '' : ' ' + JSON.stringify(r.lines));
       }
-      return { text, equals, out, how: how + ' letture ' + JSON.stringify(window.__reads) };
+      return { text, equals, out, sure, why: tr.mathWhy(), how: how + ' letture ' + JSON.stringify(window.__reads) };
     };
   });
-  let tot = 0, okN = 0; const bySize = {}, byMess = {}, byHand = {};
+  let tot = 0, okN = 0, unsureOk = 0, unsureBad = 0, badOut = 0; const bySize = {}, byMess = {}, byHand = {};
   const per = [];
   for (const c of CASI) {
     if (solo && !c.r.join(' ').includes(solo)) continue;
@@ -192,6 +192,8 @@ if (MIA) {
       n++;
       const ok = [c.want, ...(c.alt ?? [])].some((w) => norm(res.out) === norm(w));
       const k1 = 'xh ' + xh, k2 = 'disordine ' + mess, k3 = VECCHIE ? 'mano ' + hand : hand === 1 ? 'tremolante' : hand === 2 ? 'veloce' : 'storta'; bySize[k1] = bySize[k1] ?? [0, 0]; byMess[k2] = byMess[k2] ?? [0, 0]; byHand[k3] = byHand[k3] ?? [0, 0]; bySize[k1][1]++; byMess[k2][1]++; byHand[k3][1]++; if (ok) { bySize[k1][0]++; byMess[k2][0]++; byHand[k3][0]++; }
+      if (ok && res.sure === false) { unsureOk++; if (process.env.INCERTI) console.log("   incerto giusto: " + c.r.join(" / ") + " letto «" + res.text + "» " + (res.why.match(/incerta: [^|]*/) || [""])[0]); }
+      if (!ok && res.out) { badOut++; if (res.sure === false) unsureBad++; }
       if (ok) good++; else bad.push(`xh ${xh} disordine ${mess} ${k3}: letto «${res.text}» → ${res.out ?? '(niente)'} [${res.how}]`);
     }
     tot += n; okN += good;
@@ -200,6 +202,8 @@ if (MIA) {
     if (args.includes('--vedi') || good < n) bad.slice(0, args.includes('--vedi') ? 20 : 3).forEach((x) => console.log('        ' + x));
   }
   console.log(`\nTotale: ${okN}/${tot} (${Math.round((okN / tot) * 100)}%)`);
+  // 1.9.08: «Solo se la lettura è sicura» (giusti che non verrebbero scritti da soli, sbagliati fermati)
+  console.log(`  giusti ma incerti: ${unsureOk}; risultati sbagliati: ${badOut}, di cui incerti: ${unsureBad}`);
   for (const [k, [g, n]] of [...Object.entries(bySize), ...Object.entries(byMess), ...Object.entries(byHand)]) console.log(`  ${k}: ${g}/${n} (${Math.round((g / n) * 100)}%)`);
   if (errs.length) console.log('Errori della pagina:', errs.slice(0, 5));
   if (okN < tot) process.exitCode = 1;

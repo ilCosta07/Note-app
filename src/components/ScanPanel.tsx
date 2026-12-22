@@ -5,6 +5,7 @@ import { saveNote } from '../db';
 import { $t, locale } from '../i18n';
 import { notify } from '../dialogs';
 import '../extras.css';
+import { useBackClose } from '../backkey';
 
 const FILTERS: { id: ScanFilter; label: () => string }[] = [
   { id: 'documento', label: () => $t("Documento") },
@@ -14,6 +15,7 @@ const FILTERS: { id: ScanFilter; label: () => string }[] = [
 
 /** The scanner: photo → corners (moved by hand if needed) → straightened and cleaned page → next photo or done. */
 export default function ScanPanel({ onClose }: { onClose: () => void }) {
+  useBackClose(onClose);
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null);
   const [queue, setQueue] = useState<File[]>([]);
   const [photo, setPhoto] = useState<HTMLCanvasElement | null>(null);

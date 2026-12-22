@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { colorName } from './colors';
 import { onBackKey } from '../backkey';
+import { deleteKey } from '../shortcuts';
 import { Maximize2, WrapText, BringToFront, SendToBack, Minus, Plus, BookOpen, AlignLeft, SpellCheck, WandSparkles, AlignHorizontalSpaceAround, Baseline, Calculator, ChartSpline, ScanText, Copy, CopyPlus, Link2, FlipHorizontal2, FlipVertical2, Magnet, Palette, Radius, RotateCw, Scissors, Trash2, Type, X, Layers, ScrollText, Lightbulb, Languages } from 'lucide-react';
 import { uid, type PageItem } from '../db';
 import { regularize, alignOff, apply, boxOf, type Box, dragLocked, flipShape, identity, lockShape, offHorizon, rotateShape, shapeCenter, shapeOrientation, shapePoints, transformStroke, vertexAngle, type Pt, type Shape, type ShapeLock, type Xf } from '../geometry';
@@ -122,9 +123,11 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
   useEffect(() => { widthBase.current = null; setWidthPct(100); }, [colors]);
   const drag = useRef<{ mode: 'move' | 'scale' | 'rotate'; sx: number; sy: number; t: Xf; r: DOMRect; sheet: HTMLElement; ghost?: HTMLDivElement | null; out?: boolean } | null>(null);
   // 1.9.08: Ctrl+C / Ctrl+X on the PC copy or cut the selection (then Ctrl+V or «Incolla» puts it anywhere).
-  const keyRef = useRef<{ copy: () => void; cut: () => void } | null>(null);
+  const keyRef = useRef<{ copy: () => void; cut: () => void; del: () => void } | null>(null);
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
+      // Canc: like «Elimina» (one Annulla brings it back). With two selections (split screen) one key, one deletion.
+      if (deleteKey(e) && !e.defaultPrevented) { e.preventDefault(); keyRef.current?.del(); return; }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k !== 'c' && k !== 'x') return;
@@ -361,7 +364,7 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
     if (!quiet && !getPasteBarOn()) toast($t("Copiato. Per incollare: Inserisci > Incolla."));
   };
   const cut = () => { copy(true); onCommit([], []); onClose(); if (!getPasteBarOn()) toast($t("Tagliato. Per incollare: Inserisci > Incolla.")); };
-  keyRef.current = { copy: () => copy(), cut };
+  keyRef.current = { copy: () => copy(), cut, del: () => { if (strokes.length || items.length) onCommit([], []); onClose(); } };
   const shift = identity(); shift.dx = 20; shift.dy = 20;
 
   return (

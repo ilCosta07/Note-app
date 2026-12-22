@@ -28,6 +28,7 @@ const exp = () => import('../exporter');
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
+import { toolKey } from '../shortcuts';
 import { currentCase, currentTool, getTools, onSPen, selectTool, shiftItems, shiftStrokes, spenSwitch, toolOfKind } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
@@ -44,6 +45,7 @@ import { InsertPageSheet, PageGrid, PageScroller, PageSidebar, useCurrentPage } 
 import { ask, confirmAsk, notify, toast, toastUndo } from '../dialogs';
 import { getNoteHomeOn } from '../access';
 import { sanitizeHtml } from '../textfmt';
+import { onBackKey } from '../backkey';
 import { $t, locale } from '../i18n';
 import { TextIn, TextArea } from './TextField';
 
@@ -105,6 +107,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     if (pane === 'side') return;
     const f = (e: KeyboardEvent) => {
+      // P, G, L, E pick the tool on a handwritten page (Impostazioni → Funzioni → Scorciatoie da tastiera).
+      if (document.querySelector('.ink-sheet') && toolKey(e)) { e.preventDefault(); return; }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 'f') { e.preventDefault(); setFind(true); return; }
@@ -121,6 +125,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   }, [pane]);
   const [panel, setPanel] = useState<'none' | 'menu' | 'color' | 'tags' | 'secure' | 'export' | 'move' | 'history' | 'marks' | 'outline'>('none');
   const [exporting, setExporting] = useState('');
+  // 1.9.08: the Android back key closes the panel under the top bar (Condividi, Colore, Etichette, Indice…)
+  // instead of leaving the note with the panel still open.
+  useEffect(() => { if (panel === 'none') return; return onBackKey(() => { setPanel('none'); return true; }); }, [panel]);
   const sec = useSecure();
   const [inkId, setInkId] = useState<string | undefined>();
   const curPageInfo = useCurrentPage(inkId);

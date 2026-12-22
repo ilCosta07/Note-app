@@ -7,6 +7,7 @@ import type { PageItem } from '../db';
 import { MARK_KINDS, isLate, quickTimes, whenLabel } from '../marks';
 import { $t } from '../i18n';
 import { TextArea } from './TextField';
+import { useBackClose } from '../backkey';
 
 /** The note of a reminder mark: what is missing or to do, its kind, done or not. */
 export default function MarkPopover({ item, scale, pageW, onChange, onDelete, onClose, onFix }: {
@@ -14,6 +15,7 @@ export default function MarkPopover({ item, scale, pageW, onChange, onDelete, on
   /** A word to check: rewrite it correctly (with "Il mio carattere"); null when the font lacks its letters. */
   onFix?: (() => void) | null;
 }) {
+  useBackClose(onClose);
   const [text, setText] = useState(item.text ?? '');
   useEffect(() => setText(item.text ?? ''), [item.id]);
   const save = () => { if (text !== (item.text ?? '')) onChange({ text }); };

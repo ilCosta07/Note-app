@@ -14,7 +14,7 @@ import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
 import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock, ToggleRight } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
-import { NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
+import { KeysCard, NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -34,7 +34,7 @@ import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { ask, confirmAsk, notify, toast } from '../dialogs';
 import { Card, More, Opt, PasswordField, Seg } from './ui';
 import { getMathSpot, setMathSpot } from '../mathspot';
-import { getLiveCalc, setLiveCalc } from '../quickcalc';
+import { getCalcSure, getLiveCalc, setCalcSure, setLiveCalc } from '../quickcalc';
 import { getResultForm, setResultForm, type ResultForm } from '../exactcalc';
 import { getNewsOn, setNewsOn } from './WhatsNew';
 import { getHwEngine, hasMlkit, setHwEngine, type HwEngine } from '../textrec';
@@ -112,6 +112,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Statistiche di studio"), keys: 'statistiche giorni di fila serie carte minuti progressi grafico', section: 'funzioni', card: 'statistiche' },
   { label: $t("Leggi ad alta voce"), keys: 'voce lettura ascolta sintesi vocale tts parla velocità', section: 'funzioni', card: 'voce' },
   { label: $t("Scansione di fogli"), keys: 'scansiona fotocamera foto foglio fotocopia lavagna scanner documento pdf', section: 'funzioni', card: 'scansione' },
+  { label: $t("Scorciatoie da tastiera"), keys: 'tasti tastiera scorciatoia ctrl canc windows pc computer comandi rapidi', section: 'funzioni', card: 'tasti' },
   { label: $t("Esporta orario ed esami nel calendario"), keys: 'calendario ics google outlook esporta lezioni esami', section: 'orario', card: 'orario' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte lingua', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
@@ -291,6 +292,7 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
       {useful('spot') && <CalcCard />}
       <FontCard />
       <p className="set-group">{$t("Altro")}</p>
+      <KeysCard />
       <SmallFeaturesCard />
     </>
   );
@@ -337,6 +339,7 @@ function CalcCard() {
     <Card id="spot" title={$t("Calcoli e tabelle")} hint={$t("Quello che scrivi a mano viene letto sul dispositivo: per questo servono la lettura della scrittura o Gemma.")}>
       <Toggle title={$t("Proponi di risolvere i calcoli")} hint={$t("Quando smetti di scrivere un calcolo o un’equazione, accanto compaiono “Passo per passo” e “Risultato”: il risultato viene scritto sulla pagina con la tua grafia. Non ti interrompe: sparisce appena riprendi a scrivere.")} get={getMathSpot} set={setMathSpot} />
       <Toggle title={$t("Risultato dei calcoli scritto da solo")} hint={$t("Un calcolo con soli numeri seguito da “=” (12 × 4 =, 3 · 3 =, 2³ =, una frazione come 3 sopra 6): appena ti fermi, il risultato compare dopo l’uguale, scritto a mano. Annulla per toglierlo.")} get={getLiveCalc} set={setLiveCalc} />
+      <Toggle title={$t("Solo se la lettura è sicura")} hint={$t("Il risultato viene scritto da solo solo quando nella lettura c’è tutto quello che hai scritto (ogni meno, ogni esponente). Se manca qualcosa compare solo il suggerimento con la lettura, da controllare: così non resta sulla pagina un risultato sbagliato.")} get={getCalcSure} set={setCalcSure} />
       <MyHandCard />
       <p className="small">{$t("Risultati che non sono numeri esatti (come 1/3)")}</p>
       <Seg full value={form} options={[{ id: 'auto', label: $t("Automatico") }, { id: 'fraction', label: $t("In frazione") }, { id: 'number', label: $t("In numero") }]} onChange={(v) => { setResultForm(v as ResultForm); setForm(v as ResultForm); }} />

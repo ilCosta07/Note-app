@@ -33,6 +33,7 @@ import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from 
 import Items from './Items';
 import TextBoxEditor from './TextBox';
 import { isTextBox, lastStyle } from '../textbox';
+import { deleteKey } from '../shortcuts';
 import { clipboard, clipEmpty, getPasteBarOn, setClip, SelectionBox, ShapeEditor } from './Selection';
 import { withUndoGroup } from '../undogroup';
 import { GraphEditor } from './GraphEditor';
@@ -42,7 +43,7 @@ import { ask, choose, notify, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
-import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
+import { formatResult, getCalcSure, getLiveCalc, quickCalc } from '../quickcalc';
 import { approxCalc, exactCalc, isFractionForm, otherForm, resultText, setResultForm, type Frac } from '../exactcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
@@ -76,7 +77,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastMoveTs?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -821,6 +822,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
   // A graph of the Shapes tool open for changes (one of its strokes).
   const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
+  // Canc on the PC with a shape or a graph open for changes: it is taken off the page (Annulla brings it back).
+  useEffect(() => {
+    if (!shapeEdit && !graphEdit) return;
+    const f = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !deleteKey(e)) return;
+      e.preventDefault();
+      const pg = props.current.page, gone = new Set(graphEdit ? graphMembers(graphEdit) : [shapeEdit!]);
+      setShapeEdit(null); setGraphEdit(null);
+      endMoving();
+      onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes);
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  });
   useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
   // 1.9.06: after Annulla / Ripeti the shape being changed is another object (the one of before): the handles kept
   // the old one, and every change after that (fill, handles, moving) went nowhere. They follow the shape now, or close.
@@ -1085,27 +1100,30 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        let { text, equals, valid } = await recognizeMathInfo(strokes);
+        let { text, equals, valid, sure } = await recognizeMathInfo(strokes);
         // f′(x) =, y′ =, F(x) = alone: what f (or y) is was written on the line above. That line is read too.
         if (/^[a-zA-Z]\s*(?:['’′]+|[1l/,]{1,2})\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(text.trim())) {
           const above = lineAbove(strokes, box);
-          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; } }
+          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; sure = t2.sure; } }
         }
-        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid }));
+        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid, sure }));
         if (dbg) { console.log('[math] perché', mathWhy()); console.log('[math] riquadri', strokeBoxes(strokes)); }
         // A reading that is not a calculation (stray letters, signs in a row): nothing is written, not a wrong result.
         if (!valid) return;
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
+        // A reading that leaves out something the strokes show (a minus, a raised digit): no result written by itself,
+        // only the suggestion with the reading, to check before asking for the result.
+        const auto = sure || !getCalcSure();
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
-        const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
+        const bc = auto && getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
         if (bc && (equals || /→|->/.test(text))) {
           { const w = writeNear(strokes, bc, 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         const q = quickCalc(text);
         // Numbers only (powers, brackets, fractions, the dot for "times"): worked out exactly and at once, without
         // waiting for the math engine. A result that is not a short decimal stays a simplified fraction.
-        const ex = equals && getLiveCalc() ? exactCalc(text) : null;
+        const ex = auto && equals && getLiveCalc() ? exactCalc(text) : null;
         if (dbg) console.log('[math] calcolo', JSON.stringify({ esatto: ex ? resultText(ex.value, false) : null, op: !!ex?.op, veloce: q ? formatResult(q.value) : null, vivi: getLiveCalc() }));
         if (ex?.op) {
           const shown = resultText(ex.value, /\//.test(text));
@@ -1114,13 +1132,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w, ex.value, shown); return; }
         }
         // Logarithms, e and π (log 100, ln 1, e², 2π): worked out at once too, as a decimal when it is not exact.
-        const ap = equals && getLiveCalc() && !ex ? approxCalc(text) : null;
+        const ap = auto && equals && getLiveCalc() && !ex ? approxCalc(text) : null;
         if (ap !== null) {
           const w = writeNear(strokes, formatResult(ap), 'after');
           if (dbg) console.log('[math] decimale', ap, 'scritto', !!w);
           if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; }
         }
-        if (q && equals && getLiveCalc()) {
+        if (auto && q && equals && getLiveCalc()) {
           { const w = writeNear(strokes, formatResult(q.value), 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above
@@ -1475,7 +1493,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       const edge = rulerEdge(e.clientX, e.clientY);
       if (edge) { const [sx, sy] = snapToEdge(edge, e.clientX, e.clientY); const r = sheet.current!.getBoundingClientRect(); stroke.pts[0] = (sx - r.left) / sc; stroke.pts[1] = (sy - r.top) / sc; }
       setRuler({ pxPerMm: sc / (210 / 800) });
-      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
+      const a: Active = { id: e.pointerId, mode: 'draw', eraserR, eraseMode, stroke, strokes, before: strokes, edge, t0: performance.now(), lastMove: performance.now(), lastMoveTs: e.timeStamp, holdTick: performance.now(), lastX: e.clientX, lastY: e.clientY };
       active.current = a;
       // On a PDF the highlighter shows under the text while it is drawn too (see hl); the laser, the lasso and the
       // other tools on this canvas stay as they are.
@@ -1498,27 +1516,34 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // Still for 0.6 s: checked once more a little later, after any pen movement that was still on its way.
         if (!cur.holdArmed) { cur.holdArmed = now; return; }
         if (now - cur.holdArmed < 180) return;
-        // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
-        { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-          for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
-          // (The highlighter is wide: five widths were 2.5 cm, and a short straight stroke over a word stayed crooked.)
-        if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * (cur.stroke!.tool === 'highlighter' ? 2.5 : 5), 16 / props.current.scale)) return; }
-        let sh: Shape | null = null;
-        // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
-        try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
+        const made = holdShape(cur, now);
+        if (made === 'small') return;
         clearInterval(cur.hold);
-        if (!sh) return;
-        cur.shaped = true;
-        const p = cur.stroke!.pts;
-        cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
-        cur.raw = cur.stroke; cur.shapedAt = now;
-        cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
-        haptic();
-        tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
-        drawLive();
+        if (made) drawLive();
       }, 100);
       drawLive();
     }
+  };
+
+  /** Draw and hold the pen still: the line becomes a neat shape (true when it did). Also used when the pen lifts. */
+  const holdShape = (cur: Active, now: number): boolean | 'small' => {
+    // A dot or a tiny mark held still (thinking with the pen down) stays exactly as it is: never a shape.
+    { const q = cur.stroke!.pts; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < q.length; i += 3) { x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+      // (The highlighter is wide: five widths were 2.5 cm, and a short straight stroke over a word stayed crooked.)
+      if (Math.hypot(x1 - x0, y1 - y0) < Math.max(12, cur.stroke!.size * (cur.stroke!.tool === 'highlighter' ? 2.5 : 5), 16 / props.current.scale)) return 'small'; }
+    let sh: Shape | null = null;
+    // Whatever goes wrong while reading the drawing, the writing stays as it is (never a crash).
+    try { sh = recognize(cur.stroke!.pts, getShapePref('horizon')); } catch { sh = null; }
+    if (!sh) return false;
+    cur.shaped = true;
+    const p = cur.stroke!.pts;
+    cur.shapeBase = { shape: sh, at: [p[p.length - 3], p[p.length - 2]] };
+    cur.raw = cur.stroke; cur.shapedAt = now;
+    cur.stroke = { ...cur.stroke!, pts: shapePoints(sh), shape: sh, pressure: false };
+    haptic();
+    tip('shape-hold', $t("Appena la forma diventa precisa, senza alzare la penna puoi ancora allungarla, ingrandirla o ruotarla."));
+    return true;
   };
 
   // Tap on a piece of tape to uncover / cover what is underneath.
@@ -1702,7 +1727,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         }
         return;
       }
-      if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }
+      if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastMoveTs = e.timeStamp; a.lastX = e.clientX; a.lastY = e.clientY; }
     }
     for (const ev of events.length ? events : [e.nativeEvent]) {
       let { x, y } = toPage(ev);
@@ -2102,6 +2127,10 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     active.current = null;
     freeLiveLater();
     if (a.hold) clearInterval(a.hold);
+    // 1.9.08: on the tablet, right after a note opened the page is busy (it loads), the checks of the held pen
+    // came late and were skipped, and the first figure stayed crooked. The pen events keep their own times: if
+    // the pen stood still for 0.8 s before lifting (and the S Pen button was not pressed), the figure is made now.
+    if (a.hold && a.mode === 'draw' && !a.shaped && !cancelled && a.stroke && !a.btn && !isSPenDown() && e.timeStamp - (a.lastMoveTs ?? e.timeStamp) >= 780) holdShape(a, performance.now());
     if (a.mode === 'laser') { laser.current = a.trail ?? []; laserLoop(); return; }
     if (a.mode === 'lasso') { clearLive(); finishLasso(a.poly!); return; }
     if (a.mode === 'text') { setTsel((t) => (t ? { ...t, done: true } : t)); return; }
