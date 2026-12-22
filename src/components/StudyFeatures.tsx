@@ -8,6 +8,7 @@ import { askNotifyPermission, exactAlarmsOff, getNotifyPrefs, openExactAlarmSett
 import { getSpeakPrefs, sayNow, setSpeakPrefs, type SpeakPrefs } from '../speak';
 import { getScanOn, setScanOn } from '../scan';
 import { getStatsOn, setStatsOn } from '../studylog';
+import { getKeysOn, getLettersOn, setKeysOn, setLettersOn } from '../shortcuts';
 
 function Switch({ title, hint, on, set }: { title: string; hint?: string; on: boolean; set: (on: boolean) => void }) {
   return (
@@ -98,6 +99,20 @@ export function StatsCard() {
       <Switch title={$t("Statistiche nella pagina iniziale")} on={on} set={(v) => { setStatsOn(v); setOn(v); }} />
       <div className="opt"><span className="opt-l"><span>{$t("Azzera le statistiche")}</span><small>{cleared ? $t("Fatto: si riparte da oggi.") : $t("Le carte e le note restano come sono")}</small></span>
         <button className="btn" disabled={cleared} onClick={() => { try { localStorage.removeItem('studyLog'); } catch { /* ignore */ } dispatchEvent(new Event('studylog')); setCleared(true); }}>{$t("Azzera")}</button>
+      </div>
+    </Card>
+  );
+}
+
+export function KeysCard() {
+  const [on, setOn] = useState(getKeysOn);
+  const [letters, setLetters] = useState(getLettersOn);
+  return (
+    <Card id="tasti" title={$t("Scorciatoie da tastiera")} hint={$t("Per chi usa l’app al PC: un tasto per ogni strumento, Canc, Ctrl+N. Annulla, copia, incolla, cerca e zoom funzionano sempre.")}>
+      <Switch title={$t("Scorciatoie da tastiera")} hint={$t("Canc elimina ciò che è selezionato, Ctrl+N crea una nota rapida, F1 apre l’elenco")} on={on} set={(v) => { setKeysOn(v); setOn(v); }} />
+      {on && <Switch title={$t("Un tasto per strumento")} hint={$t("P penna, E evidenziatore, G gomma, L lazo; mai mentre scrivi in un campo di testo")} on={letters} set={(v) => { setLettersOn(v); setLetters(v); }} />}
+      <div className="opt"><span className="opt-l"><span>{$t("Tutte le scorciatoie")}</span></span>
+        <button className="btn" onClick={() => dispatchEvent(new Event('open-shortcuts'))}>{$t("Mostra")}</button>
       </div>
     </Card>
   );

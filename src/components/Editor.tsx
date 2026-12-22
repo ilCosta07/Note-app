@@ -26,6 +26,7 @@ const exp = () => import('../exporter');
 import { useSecure } from '../secure';
 import { COLORS } from './colors';
 import InkBlock, { runSPenAction } from './InkBlock';
+import { toolKey } from '../shortcuts';
 import { currentCase, currentTool, getTools, onSPen, selectTool, shiftItems, shiftStrokes, spenSwitch, toolOfKind } from '../ink';
 import { getGestures, type GestureAction } from '../gestures';
 import InkToolbar from './InkToolbar';
@@ -104,6 +105,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   useEffect(() => {
     if (pane === 'side') return;
     const f = (e: KeyboardEvent) => {
+      // P, G, L, E pick the tool on a handwritten page (Impostazioni → Funzioni → Scorciatoie da tastiera).
+      if (document.querySelector('.ink-sheet') && toolKey(e)) { e.preventDefault(); return; }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 'f') { e.preventDefault(); setFind(true); return; }
