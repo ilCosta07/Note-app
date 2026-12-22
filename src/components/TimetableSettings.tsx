@@ -8,6 +8,7 @@ import { Card } from './ui';
 import { DAYS, setLessons, useLessons, type Lesson } from '../timetable';
 import { useOrgs } from '../orgs';
 import { $t } from '../i18n';
+import { useBackClose } from '../backkey';
 import { TextIn } from './TextField';
 import '../extras.css';
 import { textOn } from '../contrast';
@@ -36,6 +37,8 @@ export default function TimetableSettings() {
   const hours = useMemo(() => Array.from({ length: (last - first) / 60 }, (_, i) => first + i * 60), [first, last]);
   const HOUR = 64; // px per hour (1.9.07: 48 cut the second line of a lesson)
   const [edit, setEdit] = useState<Lesson | null>(null);
+  // 1.9.08: the Android back key closes the lesson window (before it left Settings with the window open).
+  useBackClose(() => setEdit(null), !!edit);
   const [isNew, setIsNew] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
 

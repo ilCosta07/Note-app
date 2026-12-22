@@ -7,6 +7,7 @@ import { ask } from '../dialogs';
 import { hookImportAsk, type ImportReq } from '../importask';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { useBackClose } from '../backkey';
 
 const cleanTag = (t: string) => t.trim().replace(/^#/, '').toLowerCase();
 
@@ -76,6 +77,8 @@ function Sheet({ req, rest, done }: { req: ImportReq; rest: number; done: (n: Im
     saveFolder({ id, name, parent: folder || null, color: FOLDER_COLORS[folders.length % FOLDER_COLORS.length], icon: 'folder', cover: 'plain', order: Date.now() });
     setFolder(id); setAll(false);
   };
+  // 1.9.08: the Android back key works like X («Salta»): before, the app went to the background with the window open.
+  useBackClose(skip);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.dlg-backdrop')) { e.stopPropagation(); skip(); } };
     addEventListener('keydown', key, true);

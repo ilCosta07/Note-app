@@ -13,6 +13,9 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - Per i sottocompiti di ricerca e test scegliere modelli più economici.
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
+## Stato al 21 dicembre 2026
+- **Debug completo 1.9.08** su `dev` con PR #63–#69 (ramo `claude/project-thread-ep8tat`, PR verso `dev`): 9 finestre che non si chiudevano col tasto Indietro (aiuto `useBackClose` in `src/backkey.ts`). Rapporto `docs/Debug-1.9.08.md`; prove `tests/features/giro-completo-1.9.08.cjs` (ogni pulsante e ogni voce di menu, con Indietro) e `funzioni-1.9.08.cjs`. `base.cjs` accetta `PORT`.
+
 ## Stato al 15 dicembre 2026
 - **1.9.07** (release da `dev` → `main`): PR #55–#60 (freccia indietro, correzioni dei giri novizio/esperto, scala unica `src/armonia.css`, caselle/slider/lazo, home uniforme, portapenne) + scorrevolezza (riconoscimento in sottofondo che aspetta la quiete `waitQuiet` in `hwindex.ts`, miniature PDF in coda con cache in `PageNav.tsx`, `content-visibility` sulle pagine lontane) e correzioni del secondo giro (cestino con Annulla, casetta che torna alla cartella, «+» del portapenne che chiede lo strumento, ricerca che perdona un errore, elenchi automatici, Interrogami con «non lo so»). `FEATURES_VERSION='1.9.07'`. Prove `tests/features/grafica-1.9.07.cjs`, `correzioni-1.9.07.cjs`, misure di fluidità `tests/perf/`.
 

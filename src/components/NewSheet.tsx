@@ -6,6 +6,7 @@ import { newNote, type Note } from '../db';
 import { PAGE_FORMATS, PAPER_PRESETS, getDefaultSheet, isTemplate, pageSize, paperLabel, paperStyle, setDefaultSheet, type PageFormat, type PaperSpec } from '../paper';
 import PaperEditor from './PaperEditor';
 import { $t, decSep } from '../i18n';
+import { useBackClose } from '../backkey';
 
 const MAIN_FORMATS: PageFormat[] = ['A4', 'A5', 'A3', 'infinite', 'letter', 'slide169'];
 const MORE_FORMATS: PageFormat[] = ['A6', 'B5', 'B4', 'square', 'slide43', 'legal', 'executive', 'tabloid', 'custom'];
@@ -22,6 +23,7 @@ export default function NewSheet({ onClose, onCreate, onCreateNote }: {
   onCreate: (paper: PaperSpec, format: PageFormat, landscape: boolean, custom?: { w: number; h: number }) => void;
   onCreateNote: (n: Note) => void;
 }) {
+  useBackClose(onClose);
   const [tab, setTab] = useState<'ink' | 'text'>('ink');
   const thisYear = new Date().getFullYear() + (new Date().getMonth() > 8 ? 1 : 0);
   const [agenda, setAgenda] = useState<number | null>(null);
