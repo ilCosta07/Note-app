@@ -175,6 +175,61 @@ export function fitsShape(t: string, row: Stroke[], lay: LayPart[] | null, shape
   if (c(t, /\//g) < c(sh, /\//g) || c(t, /sqrt/g) < c(sh, /sqrt/g) || c(t, /\^/g) < c(sh, /\^/g)) return false;
   return lowMarks(row) <= c(t, /[.,]/g) + lay.filter((p) => p.k === 'dot').length;
 }
+/** 1.9.08: what the strokes show and the reading of a calculation of numbers leaves out, though the reading is a
+ *  calculation (on the tablet, 22 Dec 2026, these wrote a wrong result): a minus read as a 1 ((2−5)² read «(215)^2»
+ *  gave 46225), a small raised digit lost (√16 + 3² read «sqrt(16)+3» gave 7), a «/» where no fraction bar was drawn
+ *  and no «:» was read (ln(1) read «11/11», brackets read «/»). The reading is then not sure: no result is written by
+ *  itself (the suggestion still is). An empty list: nothing missing. */
+export function shapeDoubts(t: string, row: Stroke[], lay: LayPart[] | null, raw: string): string[] {
+  if (/[a-df-wyz]/i.test(t.replace(/sqrt|pi|log|ln|exp/g, ''))) return [];
+  const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
+    const p = rawPts(s);
+    return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1]))];
+  });
+  const tall = bx.filter((b) => b[3] - b[1] > (b[2] - b[0]) * 0.8).map((b) => b[3] - b[1]).sort((a, b) => a - b);
+  const ref = tall[tall.length >> 1] ?? 0;
+  if (!ref || tall.length < 2) return [];
+  const out: string[] = [];
+  const ov = (a: number[], b: number[]) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const w = (b: number[]) => Math.max(0.5, b[2] - b[0]);
+  // Strokes written one over the other (the bar of a 5 or a 7, the two strokes of a +, a fraction and its bar) are one sign.
+  const groups: number[][] = [];
+  // (Each group: its box, how many strokes, how many of them flat.)
+  for (const b of [...bx].sort((a, c) => a[0] - c[0])) {
+    const fl = b[2] - b[0] >= Math.max(0.5, b[3] - b[1]) * 2.2 ? 1 : 0;
+    const g = groups.find((q) => ov(q, b) > Math.min(w(q), w(b)) * 0.6);
+    if (g) { g[0] = Math.min(g[0], b[0]); g[1] = Math.min(g[1], b[1]); g[2] = Math.max(g[2], b[2]); g[3] = Math.max(g[3], b[3]); g[4]++; g[5] += fl; }
+    else groups.push([...b, 1, fl]);
+  }
+  // A minus: one flat stroke alone.
+  // (Not the bar of a 5 or a 7 written apart: a minus is halfway up the digits beside it, not at their top.)
+  const tallG = groups.filter((g) => g[3] - g[1] >= ref * 0.6 && g[3] - g[1] < ref * 1.6);
+  const minus = groups.filter((g) => {
+    if (g[4] !== 1 || g[2] - g[0] < Math.max(0.5, g[3] - g[1]) * 2.2 || g[2] - g[0] <= ref * 0.25) return false;
+    const near = tallG.filter((o) => Math.abs((o[0] + o[2]) - (g[0] + g[2])) / 2 < ref * 1.5);
+    const cy = (g[1] + g[3]) / 2;
+    if (tallG.some((o) => ov(o, g) > -ref * 0.15 && Math.abs(cy - o[1]) < ref * 0.3)) return false; // on top of a digit
+    return !near.length || cy > Math.min(...near.map((o) => o[1])) + ref * 0.3;
+  }).length;
+  if ((t.match(/[-−–]/g) ?? []).length < minus) out.push(`meno non letti (${minus})`);
+  // A raised digit (or a few, as in ²⁰): small, not a dot nor a bar, in the upper part of the sign before it.
+  let up = 0, base: number[] | null = null, prevUp = false;
+  for (const g of groups) {
+    const gw = g[2] - g[0], gh = g[3] - g[1], bh = base ? base[3] - base[1] : 0;
+    // (An «=» is two flat strokes: not an exponent.)
+    const small = Math.max(gw, gh) >= ref * 0.3 && gh < ref * 0.75 && gw < Math.max(0.5, gh) * 2.2 && g[5] < g[4];
+    // (The upper dot of a «:» has the other one under it.)
+    const colon = groups.some((o) => o !== g && o[1] > g[3] && Math.min(o[2], g[2]) - Math.max(o[0], g[0]) > -ref * 0.3 && Math.max(o[2] - o[0], o[3] - o[1]) < ref * 0.6);
+    if (base && small && !colon && g[3] <= base[1] + bh * 0.6 && g[1] < base[1] + bh * 0.3) { if (!prevUp) up++; prevUp = true; continue; }
+    prevUp = false;
+    // (Only a sign on one line has an exponent: not a fraction, a bracket around it.)
+    if (gh >= ref * 0.6) base = gh < ref * 1.6 && g[4] < 4 ? g : null;
+  }
+  if ((t.match(/\^|'/g) ?? []).length < up) out.push(`esponenti non letti (${up})`);
+  const fr = lay ? lay.filter((p) => p.k === 'frac').length : 0;
+  if ((t.match(/\//g) ?? []).length > fr + (raw.match(/[:÷]/g) ?? []).length) out.push('«/» senza linea di frazione');
+  return out;
+}
 /** The row ends with an "=": two flat strokes one over the other, the last things written. */
 function endsWithEq(row: Stroke[]): boolean {
   const bx = row.filter((s) => s.tool !== 'highlighter' && s.tool !== 'tape').map((s) => {
@@ -232,14 +287,14 @@ let why: string[] = [];
 export const mathWhy = () => why.join(' | ');
 /** The boxes of the strokes of a calculation, rounded (for the tests on a device: the same strokes again on the PC). */
 export const strokeBoxes = (strokes: Stroke[]) => strokes.map((s) => { const p = rawPts(s); return [Math.min(...p.map((q) => q[0])), Math.min(...p.map((q) => q[1])), Math.max(...p.map((q) => q[0])), Math.max(...p.map((q) => q[1])), p.length].map(Math.round).join(','); }).join(' ');
-export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean }> {
+export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Promise<{ text: string; equals: boolean; valid: boolean; sure: boolean }> {
   why = [];
   // Google's reader (and the test reader): integral signs, fractions written as on paper, the raised dot for "times",
   // small raised exponents and primes are found by their shape first, and each piece is read on its own (the reader
   // sees them as separate lines or as a decimal point). Several lines (f(x) = … and under it f′(x) =) are read one by one.
   if (hwMock || getHwEngine() === 'mlkit') {
     const out: string[] = [], rawOut: string[] = [];
-    let equals = false, any = false, bad = false;
+    let equals = false, any = false, bad = false, unsure = false;
     strokes.forEach((s, i) => drawn.set(s, i));
     for (const row of mathRows(level(strokes))) {
       let lay = mathLayout(row);
@@ -287,14 +342,15 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
       // and a decimal comma written low on the line (1,25 × 0,8 read «125*98»). Only for numbers: with letters a
       // raised letter or a prime may look like an exponent (s^in, (x³ − x)′).
       if (t && !fitsShape(t, row, lay, shaped)) { bad = true; why.push(`non segue la forma: «${t}»`); }
+      if (t && !bad) { const d = shapeDoubts(t, row, lay, rawOut[out.length] ?? ''); if (d.length) { unsure = true; why.push(`incerta: ${d.join(', ')}`); } }
       if (t) { out.push(t); equals = eq; any = true; }
     }
     // f(x) = … and under it f′(x) =: the two rows read together, where the marks of the second are primes (f1x), f,'cx)).
     if (out.length === 2) {
       const both = mathText(`${out[0]}; ${rawOut[1] ?? ''}`);
-      if (/^f\(x\)=[^;]+; (?:f'+|F)\(x\)$/.test(both) && validMath(both)) return { text: both, equals: true, valid: true };
+      if (/^f\(x\)=[^;]+; (?:f'+|F)\(x\)$/.test(both) && validMath(both)) return { text: both, equals: true, valid: true, sure: !unsure };
     }
-    if (any) return { text: joinRows(out), equals, valid: !bad };
+    if (any) return { text: joinRows(out), equals, valid: !bad, sure: !unsure };
   }
   const ls = await recognizeLines(strokes, lang);
   let equals = false;
@@ -305,7 +361,7 @@ export async function recognizeMathInfo(strokes: Stroke[], lang = hwLang()): Pro
     return norm[i] ?? '';
   };
   const picked = ls.map(pick).filter(Boolean);
-  return { text: picked.join('; '), equals, valid: picked.length > 0 && picked.every(validMath) };
+  return { text: picked.join('; '), equals, valid: picked.length > 0 && picked.every(validMath), sure: true };
 }
 
 /** The pieces of a calculation read and put together as text (before mathText). */

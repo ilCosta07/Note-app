@@ -40,7 +40,7 @@ import { ask, choose, notify, toast, toastUndo } from '../dialogs';
 import { $t } from '../i18n';
 import { alignWriting, getAutoAlign, rewriteNeatly, straightenLine } from '../handtidy';
 import { fontWithSigns, hasFont, missingChars, writeParagraphs, writeText } from '../handfont';
-import { formatResult, getLiveCalc, quickCalc } from '../quickcalc';
+import { formatResult, getCalcSure, getLiveCalc, quickCalc } from '../quickcalc';
 import { approxCalc, exactCalc, isFractionForm, otherForm, resultText, setResultForm, type Frac } from '../exactcalc';
 import { checkWords, getWordCheck, noteTranscripts, wordPrompt } from '../wordcheck';
 import { MARK_SIZE } from '../marks';
@@ -1072,27 +1072,30 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (dbg) console.log('[math] tratti', strokes.length, 'occupato', !!active.current);
       if (!box || strokes.length < 3 || strokes.length > 120 || active.current) return;
       try {
-        let { text, equals, valid } = await recognizeMathInfo(strokes);
+        let { text, equals, valid, sure } = await recognizeMathInfo(strokes);
         // f′(x) =, y′ =, F(x) = alone: what f (or y) is was written on the line above. That line is read too.
         if (/^[a-zA-Z]\s*(?:['’′]+|[1l/,]{1,2})\s*(?:\([^)]*\))?$|^[A-Z]\s*\(\s*[a-z]\s*\)$/.test(text.trim())) {
           const above = lineAbove(strokes, box);
-          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; } }
+          if (above.length) { const t2 = await recognizeMathInfo([...above, ...strokes]); if (mathIntent(t2.text)) { text = t2.text; valid = t2.valid; sure = t2.sure; } }
         }
-        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid }));
+        if (dbg) console.log('[math] letto', JSON.stringify({ text, equals, valid, sure }));
         if (dbg) { console.log('[math] perché', mathWhy()); console.log('[math] riquadri', strokeBoxes(strokes)); }
         // A reading that is not a calculation (stray letters, signs in a row): nothing is written, not a wrong result.
         if (!valid) return;
         if (burst.current.strokes.length !== strokes.length || active.current) return; // writing went on
+        // A reading that leaves out something the strokes show (a minus, a raised digit): no result written by itself,
+        // only the suggestion with the reading, to check before asking for the result.
+        const auto = sure || !getCalcSure();
         // "Calcoli vivi": one operation between two numbers, ended with "=", gets its result written at once.
         // Number bases written by hand ("1011₂ =", "0x1F =", "13 → bin"): the converted number is written after it.
-        const bc = getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
+        const bc = auto && getLiveCalc() ? baseCalc(text + (equals && !/=\s*$/.test(text) ? '=' : '')) : null;
         if (bc && (equals || /→|->/.test(text))) {
           { const w = writeNear(strokes, bc, 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         const q = quickCalc(text);
         // Numbers only (powers, brackets, fractions, the dot for "times"): worked out exactly and at once, without
         // waiting for the math engine. A result that is not a short decimal stays a simplified fraction.
-        const ex = equals && getLiveCalc() ? exactCalc(text) : null;
+        const ex = auto && equals && getLiveCalc() ? exactCalc(text) : null;
         if (dbg) console.log('[math] calcolo', JSON.stringify({ esatto: ex ? resultText(ex.value, false) : null, op: !!ex?.op, veloce: q ? formatResult(q.value) : null, vivi: getLiveCalc() }));
         if (ex?.op) {
           const shown = resultText(ex.value, /\//.test(text));
@@ -1101,13 +1104,13 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w, ex.value, shown); return; }
         }
         // Logarithms, e and π (log 100, ln 1, e², 2π): worked out at once too, as a decimal when it is not exact.
-        const ap = equals && getLiveCalc() && !ex ? approxCalc(text) : null;
+        const ap = auto && equals && getLiveCalc() && !ex ? approxCalc(text) : null;
         if (ap !== null) {
           const w = writeNear(strokes, formatResult(ap), 'after');
           if (dbg) console.log('[math] decimale', ap, 'scritto', !!w);
           if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; }
         }
-        if (q && equals && getLiveCalc()) {
+        if (auto && q && equals && getLiveCalc()) {
           { const w = writeNear(strokes, formatResult(q.value), 'after'); if (w) { burst.current.strokes = []; burst.current.box = null; offerResult(w); return; } }
         }
         // Fractions and other two-storey writing are often misread as text: a horizontal bar with writing above

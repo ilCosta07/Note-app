@@ -5,6 +5,10 @@ import { locale } from './i18n';
 /** On by default; Settings → Scrittura intelligente. */
 export const getLiveCalc = () => { try { return localStorage.getItem('liveCalc') !== '0'; } catch { return true; } };
 export const setLiveCalc = (on: boolean) => { try { localStorage.setItem('liveCalc', on ? '1' : '0'); } catch { /* ignore */ } };
+/** 1.9.08: a result is written by itself only when the reading of the handwriting is sure (nothing that the strokes
+ *  show is missing from it); otherwise only the suggestion appears. On unless turned off. */
+export const getCalcSure = () => { try { return localStorage.getItem('calcSure') !== '0'; } catch { return true; } };
+export const setCalcSure = (on: boolean) => { try { localStorage.setItem('calcSure', on ? '1' : '0'); } catch { /* ignore */ } };
 
 // A number: 3, 3,5, 3.5, or with the thousands written the Italian way (1.000, 12.500,75).
 const NUM = '(-?(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?))';

@@ -104,7 +104,19 @@ il 9 è corretto nel codice ma provato solo a mano (serve un promemoria aperto).
   - Corretto: il «+» letto «t» (3/4+2/5 dà 23/20).
   - Ancora sbagliati: 1,25×0,8+3 → 12253 (la virgola si perde ancora); (3+5)·(12−7):4 → 22; e^2+ln(1) → 8,3891; 0,5^2+0,75 → 1,25; (2−5)^2 → 46225; √16+3^2 → 7. Gli esponenti e le virgole letti male si ripetono a ogni giro.
   - Effetto nuovo: 144:12:3 e 2^10:2^8 sono letti giusti ma non danno più risultato (prima 144:12:3 dava 4). Causa: il puntino basso di un «:» scritto grande era preso per una virgola mancante. Corretto (`lowMarks`, il puntino sopra conta fino a mezza cifra), prova in `calcoli-1.9.08.cjs`; da riprovare sul tablet.
-- Resta aperto: un calcolo letto male scrive comunque un risultato. Proposta: non scriverlo quando la lettura è incerta (esponenti, virgole, segni bassi non spiegati), con la scelta in Impostazioni.
+- **«Solo se la lettura è sicura»** (Impostazioni > Funzioni > Calcoli e tabelle, acceso di base; chiesto da Ia il 22 dicembre).
+  Il risultato si scrive da solo solo se nella lettura c'è tutto quello che si vede nei tratti (`shapeDoubts` in `textrec.ts`):
+  ogni meno (un tratto piatto da solo, a metà altezza, non la stanghetta di un 5), ogni esponente (un segno piccolo in alto
+  dopo una cifra, non un «=» o il puntino di «:»), nessuna «/» senza linea di frazione o «:». Altrimenti compaiono solo
+  «Passo per passo» e «Risultato» con la lettura, da controllare. Spento: tutto come prima.
+  - Sulle 26 letture vere del tablet che hanno scritto un risultato (21 e 22 dicembre, coi riquadri veri dei tratti):
+    13 giusti su 13 restano scritti, 8 sbagliati su 13 non vengono più scritti ((2−5)² → 46225, √16 + 3² → 7 due volte,
+    e² + ln(1) → 8,39, 7 × (8 − 3)² due volte, 0,5² + 0,75 → 1,25, 2⁵ − 3³ → −1).
+  - Restano scritti 5 sbagliati dove una cifra è letta come un'altra (7 letto 1, 1 letto 7, + letto ×) o la virgola si perde
+    attaccata alla cifra: i tratti non mostrano che manca qualcosa.
+  - Sulla scrittura finta di `calcoli-a-mano.cjs`: 6 giusti su 1.248 diventerebbero solo suggerimento.
+  - Prove `tests/features/calcoli-sicuri-1.9.08.cjs` (letture vere) e `calcoli-sicuri-app-1.9.08.cjs` (nell'app: acceso
+    niente risultato e suggerimento, spento il risultato scritto). Da riprovare sul tablet; novità da aggiungere alla release.
 
 ## Cosa serve il tablet vero
 
