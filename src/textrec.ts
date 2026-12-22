@@ -154,7 +154,7 @@ function lowMarks(row: Stroke[]): number {
     const gap = (o: number[]) => Math.max(o[0] - b[2], b[0] - o[2], o[1] - b[3], b[1] - o[3], 0);
     if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) > ref * 0.3 && gap(o) < ref * 0.08 && o[3] >= (b[1] + b[3]) / 2)) return false;
     // (The lower dot of a ":" has the other one over it.)
-    if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) <= ref * 0.3 && Math.abs((o[0] + o[2]) - (b[0] + b[2])) / 2 < ref * 0.4 && o[3] < b[1])) return false;
+    if (bx.some((o) => o !== b && Math.max(o[2] - o[0], o[3] - o[1]) <= ref * 0.6 && Math.abs((o[0] + o[2]) - (b[0] + b[2])) / 2 < ref * 0.4 && o[3] < b[1])) return false;
     // The line where it is: the bottoms of the tall strokes on each side of it, close by.
     const near = tallB.filter((o) => Math.abs((o[0] + o[2]) / 2 - (b[0] + b[2]) / 2) < ref * 1.5 && o[3] - o[1] > ref * 0.6);
     const l = near.filter((o) => o[2] <= b[0] + ref * 0.2), r = near.filter((o) => o[0] >= b[2] - ref * 0.2);

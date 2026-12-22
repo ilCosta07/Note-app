@@ -103,7 +103,7 @@ il 9 è corretto nel codice ma provato solo a mano (serve un promemoria aperto).
 - **Calcoli: migliorati solo in parte.** Calcoli lunghi 3 giusti su 17 (prima 4), 5 risultati sbagliati scritti (prima 4). Calcoli disordinati 10 giusti su 30 (prima 8), 3 sbagliati scritti (come prima). Il riconoscitore legge in modo un po' diverso a ogni giro: uno o due calcoli di differenza non contano.
   - Corretto: il «+» letto «t» (3/4+2/5 dà 23/20).
   - Ancora sbagliati: 1,25×0,8+3 → 12253 (la virgola si perde ancora); (3+5)·(12−7):4 → 22; e^2+ln(1) → 8,3891; 0,5^2+0,75 → 1,25; (2−5)^2 → 46225; √16+3^2 → 7. Gli esponenti e le virgole letti male si ripetono a ogni giro.
-  - Effetto nuovo: 144:12:3 e 2^10:2^8 sono letti giusti ma non danno più risultato (prima 144:12:3 dava 4).
+  - Effetto nuovo: 144:12:3 e 2^10:2^8 sono letti giusti ma non danno più risultato (prima 144:12:3 dava 4). Causa: il puntino basso di un «:» scritto grande era preso per una virgola mancante. Corretto (`lowMarks`, il puntino sopra conta fino a mezza cifra), prova in `calcoli-1.9.08.cjs`; da riprovare sul tablet.
 - Resta aperto: un calcolo letto male scrive comunque un risultato. Proposta: non scriverlo quando la lettura è incerta (esponenti, virgole, segni bassi non spiegati), con la scelta in Impostazioni.
 
 ## Cosa serve il tablet vero
