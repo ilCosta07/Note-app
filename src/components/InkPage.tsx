@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { zoomGate } from '../zoom';
 import type { InkPage as InkPageT } from '../db';
 import {
-  currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, eraseArea, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
+  currentCase, currentTool, toolOfKind, drawAll, strokeBox, tiltAmount, drawStroke, getTools, hasNativeSPen, isSPenDown, notePenSeen, revealedTapes, strokeHit, strokeLayer,
   toolUnits, type DrawKind, type EraseMode, type Layer, type PenTool, type Stroke, type View,
   onTools,
   shiftStrokes, shiftItems,
   freshGroups,
   getLaser,
 } from '../ink';
+import { Eraser } from '../eraser';
 import { autoInk, paperStyle, type PaperSpec } from '../paper';
 import { runSPenAction } from './InkBlock';
 import { boxOf, getLassoMode, lassoClosed, rectInLasso, recognize, shapePoints, snapLine, strokeInLasso, type Pt, type Shape } from '../geometry';
@@ -74,7 +75,7 @@ interface Props {
 
 type Active = {
     id: number; mode: 'draw' | 'erase' | 'laser' | 'lasso' | 'text' | 'shape'; eraserR: number; eraseMode: EraseMode; stroke?: Stroke; strokes: Stroke[]; before: Stroke[];
-    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; split?: Map<Stroke, Stroke[]>; t0?: number; dirty?: [number, number, number, number]; eLast?: [number, number];
+    trail?: number[][]; poly?: Pt[]; edge?: ReturnType<typeof rulerEdge>; lastMove?: number; lastX?: number; lastY?: number; shaped?: boolean; shapeBase?: { shape: Shape; at: [number, number] }; raw?: Stroke; shapedAt?: number; btn?: boolean; hold?: number; holdTick?: number; holdArmed?: number; eraser?: Eraser; t0?: number; eLast?: [number, number];
 };
 
 /** Extra area rendered around what is on screen, so short scrolls need no redraw. */
@@ -1452,7 +1453,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
     }
     if (erase) {
       active.current = { id: e.pointerId, mode: 'erase', eraserR, eraseMode, strokes, before: strokes, eLast: [x, y] };
-      eraseAt(x, y);
+      eraseAt(x, y); eraserRing(x, y);
     } else {
       const stroke: Stroke = {
         tool: tool.kind as DrawKind, color: tool.color, size: Math.round(toolUnits(tool, sc) * 1000) / 1000, pressure: tool.pressure, ...(tool.opacity && tool.opacity !== 1 ? { opacity: tool.opacity } : {}), ...((tool.kind === 'highlighter' || tool.kind === 'tape') && tool.cap === 'round' ? { cap: 'round' as const } : {}), ...(tool.kind === 'tape' && tool.pattern ? { pattern: tool.pattern } : {}), ...(tool.dash && tool.kind !== 'tape' ? { dash: tool.dash } : {}),
@@ -1553,51 +1554,28 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const eraseRaf = useRef(0);
   const eraseAt = (x: number, y: number) => {
     const a = active.current!;
-    const r = a.eraserR;
-    const layer = props.current.activeLayer;
-    const mine = (s: Stroke) => strokeLayer(s) === layer || (layer === 'base' && !props.current.layers.some((l) => l.id === strokeLayer(s)));
-    let changed = false;
-    let left: Stroke[];
-    // A drawing made of several pieces (axes, solids…) goes away whole, with either eraser.
-    const groups = new Set(a.strokes.filter((s) => s.group && mine(s) && strokeHit(s, x, y, r)).map((s) => s.group!));
-    if (a.eraseMode === 'stroke') {
-      left = a.strokes.filter((s) => !mine(s) || (!strokeHit(s, x, y, r) && !(s.group && groups.has(s.group))));
-      changed = left.length !== a.strokes.length;
-    } else {
-      left = [];
-      for (const s of a.strokes) {
-        if (s.group && groups.has(s.group)) { changed = true; continue; }
-        const pieces = mine(s) ? eraseArea(s, x, y, r) : null;
-        if (pieces) { changed = true; left.push(...pieces); a.split = a.split ?? new Map(); a.split.set(s, pieces); } else left.push(s);
-      }
+    if (!a.eraser) {
+      const layer = props.current.activeLayer, layers = props.current.layers;
+      a.eraser = new Eraser(a.strokes, a.eraseMode === 'stroke', a.eraserR, (s) => strokeLayer(s) === layer || (layer === 'base' && !layers.some((l) => l.id === strokeLayer(s))));
     }
-    if (changed) {
-      // Where the page changed: around the eraser for cut lines, the whole box of a line that went away.
-      const kept = new Set(left);
-      const d = a.dirty ?? [Infinity, Infinity, -Infinity, -Infinity];
-      const grow = (b: readonly number[]) => { if (b[0] < d[0]) d[0] = b[0]; if (b[1] < d[1]) d[1] = b[1]; if (b[2] > d[2]) d[2] = b[2]; if (b[3] > d[3]) d[3] = b[3]; };
-      for (const s of a.strokes) {
-        if (kept.has(s)) continue;
-        if (a.split?.get(s) && !(s.group && groups.has(s.group))) { const m = r + s.size * 1.5 + 2; grow([x - m, y - m, x + m, y + m]); } else grow(strokeBox(s));
-      }
-      a.dirty = d;
-      a.strokes = left;
-      // One redraw per frame, however many pointer events arrive, and only of the part that changed (1.9.03:
-      // redrawing and copying the whole page at every move made the eraser crawl on pages with many lines).
-      cancelAnimationFrame(eraseRaf.current);
-      eraseRaf.current = requestAnimationFrame(() => {
-        if (active.current !== a) return;
-        const box = a.dirty; a.dirty = undefined;
-        if (!box || !renderPart(a.strokes, box)) render(a.strokes);
-      });
-    }
-    // Show the eraser outline.
-    if (region.current && live.current) {
-      const ctx = place(live.current, region.current);
-      const sc = props.current.scale;
-      ctx.save(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1 / sc; ctx.setLineDash([3 / sc, 3 / sc]);
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-    }
+    if (!a.eraser.at(x, y)) return;
+    // One redraw per frame, however many pointer events arrive, and only of the part that changed (1.9.03:
+    // redrawing and copying the whole page at every move made the eraser crawl on pages with many lines).
+    cancelAnimationFrame(eraseRaf.current);
+    eraseRaf.current = requestAnimationFrame(() => {
+      if (active.current !== a || !a.eraser) return;
+      const box = a.eraser.takeBox();
+      a.strokes = a.eraser.now();
+      if (!box || !renderPart(a.strokes, box)) render(a.strokes);
+    });
+  };
+  /** The eraser's outline, on the drawing canvas. */
+  const eraserRing = (x: number, y: number) => {
+    if (!region.current || !live.current) return;
+    const ctx = place(live.current, region.current);
+    const sc = props.current.scale;
+    ctx.save(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1 / sc; ctx.setLineDash([3 / sc, 3 / sc]);
+    ctx.beginPath(); ctx.arc(x, y, active.current!.eraserR, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   };
 
   // The line being drawn: the canvas is prepared once per line; at every move only the area around the line
@@ -1691,6 +1669,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       }
       if (Math.hypot(e.clientX - (a.lastX ?? 0), e.clientY - (a.lastY ?? 0)) > 3) { a.lastMove = performance.now(); a.lastX = e.clientX; a.lastY = e.clientY; }
     }
+    let ring = false;
     for (const ev of events.length ? events : [e.nativeEvent]) {
       let { x, y } = toPage(ev);
       if (a.edge) { const [sx, sy] = snapToEdge(a.edge, ev.clientX, ev.clientY); const r = sheet.current!.getBoundingClientRect(); x = (sx - r.left) / props.current.scale; y = (sy - r.top) / props.current.scale; }
@@ -1701,7 +1680,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         // A fast swipe gives points far apart: the eraser also passes over the gap between them.
         const [lx, ly] = a.eLast ?? [x, y], d = Math.hypot(x - lx, y - ly), step = Math.max(2, a.eraserR * 0.8);
         for (let k = Math.min(200, Math.ceil(d / step)) - 1; k > 0; k--) { const t = 1 - k / Math.ceil(d / step); eraseAt(lx + (x - lx) * t, ly + (y - ly) * t); }
-        eraseAt(x, y); a.eLast = [x, y];
+        eraseAt(x, y); a.eLast = [x, y]; ring = true;
       }
       else {
         const p = a.stroke!.pts;
@@ -1713,6 +1692,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         p.push(Math.round(sx * 100) / 100, Math.round(sy * 100) / 100, Math.round(pressure(ev) * 100) / 100);
       }
     }
+    if (ring) eraserRing(...a.eLast!);
     if (a.mode === 'draw') drawLive();
     if (a.mode === 'lasso') drawLasso(a.poly!);
     if (a.mode === 'shape' && region.current && live.current) {
@@ -2129,7 +2109,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       if (!a.shaped && !a.edge && (getTools().stabilize ?? 0) > 0 && Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > 0.5) p.push(Math.round(x * 100) / 100, Math.round(y * 100) / 100, p[p.length - 1]);
     }
     if (a.mode === 'erase') {
-      if (a.strokes !== a.before) { onChange({ ...pg, strokes: a.strokes }, a.before); afterErase(a.split ?? new Map()); }
+      if (a.eraser) a.strokes = a.eraser.now();
+      if (a.strokes !== a.before) { onChange({ ...pg, strokes: a.strokes }, a.before); afterErase(a.eraser?.split ?? new Map()); }
       return;
     }
     let maxY = 0;
