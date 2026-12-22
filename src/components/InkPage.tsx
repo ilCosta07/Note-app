@@ -32,6 +32,7 @@ import { useMag } from '../magnifier';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
+import { deleteKey } from '../shortcuts';
 import { clipboard, clipEmpty, getPasteBarOn, setClip, SelectionBox, ShapeEditor } from './Selection';
 import { withUndoGroup } from '../undogroup';
 import { GraphEditor } from './GraphEditor';
@@ -820,6 +821,20 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   const [shapeEdit, setShapeEdit] = useState<Stroke | null>(null);
   // A graph of the Shapes tool open for changes (one of its strokes).
   const [graphEdit, setGraphEdit] = useState<Stroke | null>(null);
+  // Canc on the PC with a shape or a graph open for changes: it is taken off the page (Annulla brings it back).
+  useEffect(() => {
+    if (!shapeEdit && !graphEdit) return;
+    const f = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !deleteKey(e)) return;
+      e.preventDefault();
+      const pg = props.current.page, gone = new Set(graphEdit ? graphMembers(graphEdit) : [shapeEdit!]);
+      setShapeEdit(null); setGraphEdit(null);
+      endMoving();
+      onChange({ ...pg, strokes: pg.strokes.filter((s) => !gone.has(s)) }, pg.strokes);
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  });
   useEffect(() => { if (graphEdit && !page.strokes.includes(graphEdit)) setGraphEdit(null); }, [page.strokes]);
   // 1.9.06: after Annulla / Ripeti the shape being changed is another object (the one of before): the handles kept
   // the old one, and every change after that (fill, handles, moving) went nowhere. They follow the shape now, or close.

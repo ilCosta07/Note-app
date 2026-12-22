@@ -141,6 +141,14 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
     go({ name: 'edit', id: n.id, secure });
   };
 
+  // Ctrl+N on the PC (App.tsx): a quick note made here, like from the + button.
+  useEffect(() => {
+    if (trash) return;
+    const f = () => void create('ink');
+    addEventListener('new-ink-note', f);
+    return () => removeEventListener('new-ink-note', f);
+  });
+
   const fileInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState('');
   useEffect(() => { if (!secure && !trash) maybeTour('tourList'); }, []); // eslint-disable-line react-hooks/exhaustive-deps

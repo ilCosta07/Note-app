@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { Settings, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon, ListChecks, Layers } from 'lucide-react';
+import { Settings, Keyboard, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon, ListChecks, Layers } from 'lucide-react';
 import { $t } from '../i18n';
 
 export { FEATURES_VERSION } from '../version';
@@ -19,6 +19,7 @@ const NEWS: Record<string, () => Item[]> = {
   // 1.9.08: shapes (parallelogram and rhombus, exact figures that are no longer tilted).
   '1.9.08': () => [
     { icon: <Shapes size={20} />, title: $t("Parallelogramma e rombo"), text: $t("Nel menu di un quadrilatero ci sono anche «Parallelogramma» e «Rombo»: trascinando gli spigoli la figura resta quella. Un parallelogramma disegnato a mano diventa esatto. «Rettangolo», «Quadrato», i triangoli e «Regolare» non escono più inclinati: una figura quasi dritta diventa dritta, una girata apposta resta girata.") },
+    { icon: <Keyboard size={20} />, title: $t("Scorciatoie da tastiera"), text: $t("Al PC: P penna, E evidenziatore, G gomma, L lazo; Canc elimina ciò che è selezionato, Ctrl+N crea una nota rapida, F1 mostra l’elenco. Si spengono in Impostazioni > Funzioni."), go: settings('funzioni') },
     ...NEWS['1.9.07'](),
   ],
   // 1.9.07: three rounds on the tablet (beginner, expert, look): smoother, one scale of sizes, more comfortable.
