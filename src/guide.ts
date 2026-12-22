@@ -1,6 +1,7 @@
 import { $t } from './i18n';
 // The guide to every function of the app: shown in Settings → Aiuto and used for the printable summary.
-export interface GuideItem { t: string; d: string }
+/** `open`: an event that opens what the item talks about, with the text of its button. */
+export interface GuideItem { t: string; d: string; open?: { event: string; label: string } }
 export interface GuideSection { title: string; items: GuideItem[] }
 
 export const GUIDE: GuideSection[] = [
@@ -113,6 +114,7 @@ export const GUIDE: GuideSection[] = [
     { t: $t("Spostare tra pagine e note, Copia e Incolla"), d: $t("Col lazo trascina la selezione su un’altra pagina della nota (o sulla nota aperta accanto, con lo schermo diviso): mentre la porti si vede sopra a tutto e la pagina di arrivo si illumina; lasciata lì, passa su quella pagina e resta selezionata. Un solo Annulla la riporta dov’era. Se la lasci fuori dalle pagine torna dentro la sua. Dopo Copia o Taglia compare «Incolla» in basso: toccalo, poi tocca il punto dove metterla, in qualsiasi pagina o nota (anche dopo aver cambiato nota). Col lazo, un tocco in un punto vuoto propone «Incolla qui». Sul PC: Ctrl+C, Ctrl+X e Ctrl+V (incolla sotto il mouse). Il tasto si spegne in Impostazioni > Strumenti e forme > Lazo; Inserisci > Incolla resta sempre.") },
     { t: $t("Inserisci"), d: $t("Post-it, adesivi, immagini tue, link a siti o video, link a una pagina e incolla. Un’immagine, un post-it, un adesivo o una tabella si prendono con un tocco (col dito, se non scrive, o col lazo): poi si spostano trascinandoli, si ingrandiscono dalla maniglia, si girano o si eliminano. Ciò che ci scrivi o colori sopra si toglie con la gomma o con Annulla.") },
     { t: $t("Lente per scrivere"), d: $t("Scrivi grande in un riquadro in basso e il tratto finisce piccolo sulla pagina; il riquadro avanza da solo.") },
+    { t: $t("Scorciatoie da tastiera"), d: $t("Al PC, su una pagina a mano: P penna, E evidenziatore, G gomma, L lazo; Canc elimina ciò che è selezionato (Annulla lo riporta). Ovunque: Ctrl+N crea una nota rapida nella cartella in cui sei, F1 apre l’elenco completo. Annulla (Ctrl+Z), Ripeti (Ctrl+Y), Copia, Taglia e Incolla (Ctrl+C, X, V), Cerca (Ctrl+F) e lo zoom (Ctrl + e Ctrl −) funzionano sempre; le altre si spengono in Impostazioni > Funzioni > Scorciatoie da tastiera, tutte o solo le lettere."), open: { event: 'open-shortcuts', label: $t("Mostra le scorciatoie") } },
     { t: $t("Modalità lettura"), d: $t("Mostra solo le pagine, senza barre.") },
     { t: $t("Timer di studio"), d: $t("Pomodoro, concentrazione o sequenze tue con passi e nomi; resta visibile in alto anche cambiando nota.") },
   ] },

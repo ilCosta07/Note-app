@@ -14,7 +14,7 @@ import { disableBiometric, lock, setSecureConfig, useSecure } from '../secure';
 import { purgeNotes } from '../db';
 import { Shapes, WandSparkles, ArrowLeft, AudioLines, ClipboardCheck, Check, ChevronDown, ChevronRight, CircleHelp, Cloud, Hand, HardDriveDownload, Palette, PenLine, Search, ShieldCheck, SlidersHorizontal, Sparkles, X , CalendarClock, ToggleRight } from 'lucide-react';
 import ToolbarSettings from './ToolbarSettings';
-import { NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
+import { KeysCard, NotifyCard, ScanCard, SpeakCard, StatsCard } from './StudyFeatures';
 import Guide from './Guide';
 import { currentCase, getSPenMode, onSPen, setSPenMode, setTools, SPEN_ACTIONS, updateCase, useTools, type SPenMode } from '../ink';
 import { SheetEditor } from './PaperEditor';
@@ -112,6 +112,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Statistiche di studio"), keys: 'statistiche giorni di fila serie carte minuti progressi grafico', section: 'funzioni', card: 'statistiche' },
   { label: $t("Leggi ad alta voce"), keys: 'voce lettura ascolta sintesi vocale tts parla velocità', section: 'funzioni', card: 'voce' },
   { label: $t("Scansione di fogli"), keys: 'scansiona fotocamera foto foglio fotocopia lavagna scanner documento pdf', section: 'funzioni', card: 'scansione' },
+  { label: $t("Scorciatoie da tastiera"), keys: 'tasti tastiera scorciatoia ctrl canc windows pc computer comandi rapidi', section: 'funzioni', card: 'tasti' },
   { label: $t("Esporta orario ed esami nel calendario"), keys: 'calendario ics google outlook esporta lezioni esami', section: 'orario', card: 'orario' },
   { label: $t("Riconoscimento della scrittura a mano"), keys: 'cerca ricerca testo ocr parole scritte lingua', section: 'funzioni', card: 'hw' },
   { label: $t("Parole scritte di fretta"), keys: 'parole poco chiare correggi suggerisci ia registrazione', section: 'funzioni', card: 'hw' },
@@ -291,6 +292,7 @@ function FunctionsSection({ open }: { open: (id: string) => void }) {
       {useful('spot') && <CalcCard />}
       <FontCard />
       <p className="set-group">{$t("Altro")}</p>
+      <KeysCard />
       <SmallFeaturesCard />
     </>
   );
