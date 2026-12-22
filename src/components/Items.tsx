@@ -11,6 +11,7 @@ import { planeDataUrl } from '../plane';
 import { openTarget, openUrl } from '../links';
 import { $t } from '../i18n';
 import { FONTS } from '../textfmt';
+import { FILL_PAD } from '../textbox';
 
 /** The text with some phrases marked like a highlighter pen (the guide's key words). */
 function highlighted(text: string, hl?: string[]) {
@@ -38,17 +39,17 @@ export function useFileUrl(hash?: string) {
 export const STICKY_COLORS = ['#fff3a3', '#ffd6e0', '#cdeffd', '#d4f5d0', '#ffe2c2', '#e6dcff'];
 
 /** Sticky notes, images and stickers on a page. Ink is drawn above them, so they can be annotated. */
-export default function Items({ items, scale, moving }: { items: PageItem[]; scale: number; moving?: boolean }) {
+export default function Items({ items, scale, moving, auto }: { items: PageItem[]; scale: number; moving?: boolean; /** The sheet's automatic ink, for text boxes. */ auto?: string }) {
   // 1.9.06: while they are dragged, turned or resized, pictures are moved by the graphics card (a photo turned at
   // every frame was drawn again whole each time).
   return (
     <div className={moving ? 'page-items moving' : 'page-items'}>
-      {items.map((it) => <Item key={it.id} it={it} scale={scale} />)}
+      {items.map((it) => <Item key={it.id} it={it} scale={scale} auto={auto} />)}
     </div>
   );
 }
 
-function Item({ it, scale }: { it: PageItem; scale: number }) {
+function Item({ it, scale, auto }: { it: PageItem; scale: number; auto?: string }) {
   const url = useFileUrl(it.type === 'image' ? it.file : undefined);
   const style: React.CSSProperties = {
     left: it.x * scale, top: it.y * scale, width: it.w * scale, height: it.h * scale,
@@ -90,9 +91,9 @@ function Item({ it, scale }: { it: PageItem; scale: number }) {
   }
   if (it.type === 'sticky') {
     const font = it.font ? FONTS.find((f) => f.id === it.font)?.css : undefined;
-    const look: React.CSSProperties = it.plain ? { background: 'transparent', boxShadow: 'none', padding: 0, overflow: 'visible' } : { background: it.color ?? STICKY_COLORS[0] };
+    const look: React.CSSProperties = it.plain ? { background: it.fill ?? 'transparent', boxShadow: it.fill ? `0 0 0 ${FILL_PAD * scale}px ${it.fill}` : 'none', padding: 0, overflow: 'visible', fontStyle: it.ital ? 'italic' : undefined, textAlign: it.al } : { background: it.color ?? STICKY_COLORS[0] };
     return (
-      <div data-iid={it.id} className="item sticky" style={{ ...style, ...look, fontSize: (it.fs ?? 13) * scale, fontFamily: font, fontWeight: it.fw, color: it.tc,
+      <div data-iid={it.id} className="item sticky" style={{ ...style, ...look, fontSize: (it.fs ?? 13) * scale, fontFamily: font, fontWeight: it.fw, color: it.tc ?? (it.plain && !it.fill ? auto : undefined),
         lineHeight: it.font === 'hand' ? 1.05 : undefined }}>
         {it.text ? highlighted(it.text, it.hl) : <span className="sticky-empty">{$t("Post-it")}</span>}
       </div>

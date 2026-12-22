@@ -37,6 +37,8 @@ export interface PageItem {
   /** Sticky notes used as plain writing on the page (the guide): font (see textfmt FONTS), size and weight in page units,
    *  text colour, phrases shown highlighted, and `plain` = no paper, no shadow, no padding. */
   font?: string; fs?: number; fw?: number; tc?: string; hl?: string[]; plain?: boolean;
+  /** Text boxes (`plain`, 1.9.08): italic, alignment, colour behind the text (none = the page shows through). */
+  ital?: boolean; al?: 'left' | 'center' | 'right'; fill?: string;
   file?: string;                   // images (file id)
   sticker?: string;                // built-in sticker name
   url?: string;                    // web / video links
@@ -103,7 +105,8 @@ export function mindLines(b: MindBlock): { depth: number; text: string }[] {
   return out;
 }
 export type WebBlock = { id: string; type: 'web'; url: string; title: string; file: string; savedAt: number };
-export type Block = TextBlock | ChecklistBlock | InkBlock | LinkBlock | TableBlock | CodeBlock | WebBlock | CardsBlock | MindBlock;
+/** `at`: typed blocks placed between the pages of a handwritten block or of a PDF (see between.ts). */
+export type Block = (TextBlock | ChecklistBlock | InkBlock | LinkBlock | TableBlock | CodeBlock | WebBlock | CardsBlock | MindBlock) & { at?: import('./between').Between };
 
 export type NoteColor = 'none' | 'red' | 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink';
 
