@@ -31,6 +31,8 @@ import { useMag } from '../magnifier';
 import { rulerEdge, setRuler, snapToEdge } from '../ruler';
 import { uid, type InkBlock as InkBlockT, type LinkTarget, type PageItem } from '../db';
 import Items from './Items';
+import TextBoxEditor from './TextBox';
+import { isTextBox, lastStyle } from '../textbox';
 import { deleteKey } from '../shortcuts';
 import { clipboard, clipEmpty, getPasteBarOn, setClip, SelectionBox, ShapeEditor } from './Selection';
 import { withUndoGroup } from '../undogroup';
@@ -924,6 +926,17 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   };
   useEffect(() => () => clearTimeout(tableTimer.current), []);
   const [tableEdit, setTableEdit] = useState<PageItem | null>(null);
+  // 1.9.08: the text box being written (its first change is the step for Annulla, the next ones belong to it).
+  const [textEdit, setTextEdit] = useState<PageItem | null>(null);
+  const textStep = useRef(false);
+  const openText = (it: PageItem) => { textStep.current = false; setSel(null); setTextEdit(it); };
+  const saveText = (id: string, it: PageItem | null) => {
+    const pg = props.current.page, items = pg.items ?? [], had = items.some((x) => x.id === id);
+    if (!it && !had) return;
+    const ni = !it ? items.filter((x) => x.id !== id) : had ? items.map((x) => (x.id === id ? it : x)) : [...items, it];
+    onChange({ ...pg, items: ni.length ? ni : undefined }, textStep.current ? undefined : pg.strokes);
+    textStep.current = true;
+  };
   // ---- words written in a hurry: suggestions as marks next to them ----
   const wordCheck = async (strokes: Stroke[], quiet = false) => {
     if (!hwAvailable()) return 0;
@@ -1930,12 +1943,22 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
   // Paste and insert (sticky notes, stickers, images) on this page.
   useEffect(() => {
     const onIns = (ev: Event) => {
-      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number; handText?: string; at?: [number, number]; moved?: { strokes: Stroke[]; items: PageItem[] } };
+      const d = (ev as CustomEvent).detail as { pageId: string; paste?: boolean; item?: PageItem; link?: boolean; excerpt?: boolean; strokes?: Stroke[]; w?: number; h?: number; handText?: string; at?: [number, number]; textBox?: boolean; moved?: { strokes: Stroke[]; items: PageItem[] } };
       if (d.pageId !== props.current.page.id) return;
       const pg = props.current.page;
       const v = visible();
       const cx = ((v.x0 + v.x1) / 2) / props.current.scale, cy = ((v.y0 + v.y1) / 2) / props.current.scale;
       const myLayer = props.current.activeLayer !== 'base' ? props.current.activeLayer : undefined;
+      if (d.textBox) {
+        const r = sheet.current!.getBoundingClientRect(), sc = props.current.scale, W = props.current.width;
+        const x = d.at ? (d.at[0] - r.left) / sc : cx - 150, y = d.at ? (d.at[1] - r.top) / sc : cy;
+        const there = tapItem(x, y);
+        if (there && isTextBox(there)) { openText(there); return; }
+        const st = lastStyle(sc), fs = st.fs ?? 18, w = Math.min(W - 20, Math.max(160, fs * 14));
+        // The tap is where the first line is written; near the right edge the box moves left to stay in the page.
+        openText({ id: uid(), type: 'sticky', plain: true, text: '', ...st, x: Math.max(10, Math.min(x, W - w - 10)), y: Math.max(0, y - fs * 0.65), w, h: fs * 1.3 });
+        return;
+      }
       if (d.moved) {
         // 1.9.08: brought here with the lasso from another page (or from the note beside): it stays selected. A layer
         // this page does not have (another note, a layer of one page only) becomes the layer in use here.
@@ -2217,7 +2240,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
       </div>
       {page.bg && <canvas ref={pdf} className="ink-canvas" />}
       {page.bg && <canvas ref={hl} className="ink-canvas hl" />}
-      {!!(page.items?.length) && <Items moving={!!(preview && sel)} items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : page.items!} scale={scale} />}
+      {!!(page.items?.length) && <Items moving={!!(preview && sel)} auto={auto} items={preview && sel ? (page.items ?? []).map((it) => { const k = sel.items.findIndex((x) => x.id === it.id); return k >= 0 ? preview.items[k] : it; }) : textEdit ? page.items!.filter((it) => it.id !== textEdit.id) : page.items!} scale={scale} />}
       <canvas ref={shown} className="ink-canvas" />
       <canvas ref={base} className="ink-canvas" />
       <canvas key={liveKey} ref={live} className="ink-canvas live" />
@@ -2225,6 +2248,8 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
         <MarkPopover item={it} scale={scale} pageW={cssW} onChange={(p) => updateMark(it.id, p)} onDelete={() => { updateMark(it.id, null); setMarkOpen(null); }} onClose={() => setMarkOpen(null)}
           onFix={it.word && !missingChars(it.word.suggested.replace(/\s+/g, '')).length ? () => { fixWord(it); setMarkOpen(null); } : null} />
       ) : null; })()}
+      {textEdit && <TextBoxEditor key={textEdit.id} item={textEdit} scale={scale} pageW={width} pageH={height} auto={auto}
+        onSave={(it) => saveText(textEdit.id, it)} onClose={() => setTextEdit(null)} />}
       {tableEdit && (
         <TableEditor item={tableEdit} onClose={() => setTableEdit(null)}
           onSave={(it) => { const pg = props.current.page; onChange({ ...pg, items: (pg.items ?? []).map((x) => (x.id === it.id ? it : x)) }, pg.strokes); setSel(null); }}
@@ -2407,6 +2432,7 @@ export default function InkPage({ linkInfo, page, width, height, bgWidth, scale,
           }}
           onEditText={async (it) => {
             if (it.type === 'table') { setTableEdit(it); return; }
+            if (isTextBox(it)) { openText(it); return; }
             const t = await ask($t("Testo del post-it"), it.text ?? ''); if (t !== null) replaceSel(sel.strokes, sel.items.map((x) => (x.id === it.id ? { ...x, text: t } : x)), true);
           }}
           onClose={() => setSel(null)} />

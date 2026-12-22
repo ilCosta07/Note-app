@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ClipboardPaste, X } from 'lucide-react';
 import { $t } from '../i18n';
 import { haptic } from '../access';
-import { onBackKey } from '../backkey';
+import { useTapSpot } from '../tapspot';
 import { clipEmpty, getPasteBarOn, sheetAt } from './Selection';
 
 // 1.9.08: after Copia or Taglia with the lasso, an «Incolla» button at the bottom of the note: tap it, then tap the
@@ -54,40 +54,7 @@ export default function PasteBar() {
   }, []);
 
   // Ready to paste: the next tap on a page (pen, finger or mouse) chooses the spot; nothing is written with it.
-  // A finger that scrolls the page instead does not paste.
-  useEffect(() => {
-    if (!armed) return;
-    let down: { id: number; x: number; y: number } | null = null;
-    const onDown = (e: PointerEvent) => {
-      const tg = e.target as HTMLElement | null;
-      if (!tg?.closest?.('.ink-sheet[data-page]') || tg.closest('.paste-bar')) return;
-      e.stopPropagation();
-      down = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    };
-    const onUp = (e: PointerEvent) => {
-      const d = down;
-      if (!d || d.id !== e.pointerId) return;
-      down = null;
-      e.stopPropagation();
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14 && pasteAt(e.clientX, e.clientY)) done();
-    };
-    const onCancel = () => { down = null; };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setArmed(false); };
-    addEventListener('pointerdown', onDown, true);
-    addEventListener('pointerup', onUp, true);
-    addEventListener('pointercancel', onCancel, true);
-    addEventListener('keydown', onKey);
-    document.body.classList.add('paste-armed');
-    const offBack = onBackKey(() => { setArmed(false); return true; });
-    return () => {
-      removeEventListener('pointerdown', onDown, true);
-      removeEventListener('pointerup', onUp, true);
-      removeEventListener('pointercancel', onCancel, true);
-      removeEventListener('keydown', onKey);
-      document.body.classList.remove('paste-armed');
-      offBack();
-    };
-  }, [armed]);
+  useTapSpot(armed, (x, y) => { const ok = pasteAt(x, y); if (ok) done(); return ok; }, () => setArmed(false));
 
   // Just above the tool bar of the note (or at the bottom of the screen).
   useLayoutEffect(() => {

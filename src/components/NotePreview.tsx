@@ -1,6 +1,7 @@
 // Preview of a note for the home page: the first page as it looks (handwriting on its sheet, the PDF or
 // slide underneath, the page items), or a small page of text for typed notes. Drawn once when the card
 // comes near the screen and kept as a picture, so scrolling through hundreds of notes stays light.
+import { drawTextBox, isTextBox } from '../textbox';
 import { useEffect, useRef, useState } from 'react';
 import { db, normInk, noteText, type InkBlock, type Note } from '../db';
 import { drawAll, strokeBox } from '../ink';
@@ -46,6 +47,12 @@ async function drawInk(note: Note, b: InkBlock): Promise<string | null> {
   drawAll(ctx, page.strokes, autoInk(nb.paper), ls.length ? ls : undefined);
   // Pictures placed on the page.
   for (const it of page.items ?? []) {
+    if (isTextBox(it)) {
+      ctx.save(); ctx.translate(it.x + it.w / 2, it.y + it.h / 2); ctx.rotate(((it.rot ?? 0) * Math.PI) / 180); ctx.translate(-it.w / 2, -it.h / 2);
+      await drawTextBox(ctx, it, autoInk(nb.paper));
+      ctx.restore();
+      continue;
+    }
     if (it.type !== 'image' || !it.file) continue;
     try {
       const { getFile } = await import('../files');

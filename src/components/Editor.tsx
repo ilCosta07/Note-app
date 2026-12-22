@@ -2,6 +2,8 @@ import MarksList from './MarksList';
 import Outline from './Outline';
 import { FindBar } from './FindBar';
 import PasteBar from './PasteBar';
+import { TextBoxPlacer } from './TextBox';
+import { blocksAt, keepPlaces, placeBetween, putAt, step } from '../between';
 import { Player, useRecStart } from './RecPanel';
 import { takeDraft, type Recording } from '../recorder';
 import { setNoteTranscripts } from '../wordcheck';
@@ -18,7 +20,7 @@ import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasI
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
-import { Volume2, Network, Plus, Sparkles, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X, Tag, Bell, ScrollText } from 'lucide-react';
+import { ArrowDown, ArrowDownToLine, ArrowUp, Volume2, Network, Plus, Sparkles, MessageCircleQuestion, Search, ListTree, SpellCheck, AudioLines, FileAudio, Calculator, MoreVertical, Code2, Globe, Link2, ListChecks, PenLine, Sheet, Type, History as HistoryIcon, FolderInput, ArrowLeft, Home, FileDown, ImageDown, Lock, LockOpen, Palette, Pin, Star, Share2, ShieldCheck, ShieldOff, Trash2, X, Tag, Bell, ScrollText } from 'lucide-react';
 const MindMap = lazy(() => import('./MindMap'));
 import { gemmaAvailable } from '../gemma';
 // PDF / image export is loaded only when the user exports (it is large).
@@ -481,7 +483,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       // was rebuilt while the finger moved): kept, they turned into a "resting hand" that blocked every later
       // one-finger scroll for good.
       forgetGone(e.touches);
-      if (!(e.target as Element).closest?.('.ink-pages')) return;
+      // (Typing in a block between the pages, or in a text box, is not a gesture on the page.)
+      if (!(e.target as Element).closest?.('.ink-pages') || (e.target as Element).closest('.between-gap, .tbox-edit, .tbox-bar')) return;
       const now = performance.now();
       // A finger that stays down longer than a tap becomes a resting contact.
       for (const [id, v] of live) if (!v.rest && now - v.t0 > 250) { v.rest = true; group = group.filter((g) => g !== id); }
@@ -549,6 +552,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   const [freeScroll, setFreeScroll] = useState(getGestures().freeScroll);
   freeScrollRef.current = freeScroll;
   const [grid, setGrid] = useState(false);
+  const insRef = useRef<(d: { kind: string; ink: string; page: string }) => void>(() => {});
+  useEffect(() => { const f = (e: Event) => insRef.current((e as CustomEvent).detail); addEventListener('insert-between', f); return () => removeEventListener('insert-between', f); }, []);
   const [insPage, setInsPage] = useState<'before' | 'after' | null>(null);
   useEffect(() => { const f = (e: Event) => setInsPage((e as CustomEvent).detail === 'before' ? 'before' : 'after'); addEventListener('insert-page', f); return () => removeEventListener('insert-page', f); }, []);
   useEffect(() => { const f = () => setGrid(true); addEventListener('page-grid', f); return () => removeEventListener('page-grid', f); }, []);
@@ -706,6 +711,8 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
     setNote((prev) => {
       if (!prev) return prev;
       const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
+      // Blocks between the pages follow the pages: one whose page is deleted goes after the page before it.
+      next.blocks = keepPlaces(prev.blocks, next.blocks);
       pending.current = next;
       window.clearTimeout(timer.current);
       // A very long handwritten note takes long to save (it is copied whole): it is saved after a longer pause,
@@ -750,18 +757,25 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
   }, []);
   if (!note) return <div className="screen"><header className="bar"><button className="icon" onClick={onBack} aria-label={$t("Indietro")}><ArrowLeft size={22} /></button></header></div>;
 
-  const setBlock = (i: number, b: Block) => update({ blocks: note.blocks.map((x, j) => (j === i ? b : x)) });
-  const removeBlock = (i: number) => {
-    const blocks = note.blocks.filter((_, j) => j !== i);
-    update({ blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] });
-  };
   // By id on the latest note: right even for a block that was not drawn again (code blocks, tables).
-  const setBlockById = (b: Block) => update((n) => ({ blocks: n.blocks.map((x) => (x.id === b.id ? b : x)) }));
+  // Its place between the pages is the note's: a late save of the text must not put a block just moved back where it was.
+  const setBlockById = (b: Block) => update((n) => ({ blocks: n.blocks.map((x) => { if (x.id !== b.id) return x; const { at: _at, ...rest } = b; return (x.at ? { ...rest, at: x.at } : rest) as Block; }) }));
   const removeById = (id: string) => update((n) => {
     const blocks = n.blocks.filter((x) => x.id !== id);
     return { blocks: blocks.length ? blocks : [{ id: uid(), type: 'text', text: '' }] };
   });
   const addBlock = (b: Block) => { setJustAdded(b.id); update({ blocks: [...note.blocks, b] }); };
+
+  // «Inserisci» > a typed block after the page on screen.
+  insRef.current = (d) => {
+    if (!note.blocks.some((b) => b.id === d.ink)) return;
+    const b: Block = d.kind === 'table' ? { id: uid(), type: 'table', header: true, rows: [['', '', ''], ['', '', ''], ['', '', '']] }
+      : d.kind === 'code' ? { id: uid(), type: 'code', lang: localStorage.getItem('lastLang') || 'python', code: '' }
+        : d.kind === 'checklist' ? { id: uid(), type: 'checklist', items: [{ id: uid(), text: '', done: false }] } : { id: uid(), type: 'text', text: '' };
+    setJustAdded(b.id);
+    update((n) => ({ blocks: putAt([...n.blocks, b], b.id, { ink: d.ink, page: d.page }) }));
+    setTimeout(() => mainRef.current?.querySelector(`[data-between="${b.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+  };
 
   // Ink changes arrive from pointer events, so update by id on the latest state.
   const setInk = (b: InkBlockT, u?: { pageId: string; strokes: Stroke[]; items?: PageItem[] }, shift?: { pageId: string; dx: number; dy: number }) => {
@@ -882,6 +896,61 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
 
   const inTrash = !!note.deletedAt;
 
+  const drawBlock = (b: Block) => (
+          b.type === 'text' ? (
+            <RichText key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && !b.text)}
+              onChange={(nb) => setBlockById(nb)}
+              onRemove={note.blocks.length > 1 ? () => removeById(b.id) : undefined} />
+          ) : b.type === 'ink' ? (
+            <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeById(b.id)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} between={note.blocks.some((x) => x.at?.ink === b.id) ? (page) => { const list = blocksAt(note.blocks, b.id, page); return list.length ? list.map((x) => movable(x)) : null; } : undefined} />
+          ) : b.type === 'table' ? (
+            <TableEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlockById(nb)} onRemove={() => removeById(b.id)} />
+          ) : b.type === 'code' ? (
+            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={setBlockById} onRemove={() => removeById(b.id)} />
+          ) : b.type === 'web' ? (
+            <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeById(b.id)} />
+          ) : b.type === 'cards' ? (
+            <Suspense key={b.id} fallback={null}><DeckView note={note} block={b} onChange={(nb) => setBlockById(nb)} /></Suspense>
+          ) : b.type === 'mind' ? (
+            <Suspense key={b.id} fallback={null}><MindMap block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlockById(nb)} onRemove={() => removeById(b.id)} /></Suspense>
+          ) : b.type === 'link' ? (
+            <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeById(b.id)} />
+          ) : (
+            <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlockById(nb)} onRemove={() => removeById(b.id)} />
+          )
+  );
+  // 1.9.08: blocks between the pages (and those under them, which can go up there): a small bar while they are in use.
+  const moveBlock = (id: string, dir: -1 | 1 | 0) => {
+    update((n) => ({ blocks: (dir ? step(n.blocks, id, dir) : putAt(n.blocks, id, null)) ?? n.blocks }));
+    // The block is drawn again in its new place: it takes the focus back, so its bar stays for the next step.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = mainRef.current?.querySelector<HTMLElement>(`[data-between="${id}"]`);
+      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }));
+  };
+  const deleteBlock = (b: Block) => {
+    const at = note.blocks.indexOf(b);
+    removeById(b.id);
+    toast($t("Blocco eliminato"), { label: $t("Annulla"), run: () => update((n) => (n.blocks.some((x) => x.id === b.id) ? {} : { blocks: [...n.blocks.slice(0, at), b, ...n.blocks.slice(at)] })) });
+  };
+  const movable = (b: Block) => {
+    const placed = !!placeBetween(note.blocks, b), can = (d: -1 | 1) => !inTrash && !!step(note.blocks, b.id, d);
+    return (
+      <div key={b.id} className={placed ? 'between' : 'between under'} data-between={b.id} tabIndex={-1}>
+        {drawBlock(b)}
+        {!inTrash && (
+          <div className="between-bar" role="toolbar" aria-label={$t("Posizione del blocco")} onMouseDown={(e) => e.preventDefault()}>
+            <button disabled={!can(-1)} onClick={() => moveBlock(b.id, -1)} title={$t("Sposta più su tra le pagine")} aria-label={$t("Sposta più su tra le pagine")}><ArrowUp size={16} /></button>
+            {placed && <button disabled={!can(1)} onClick={() => moveBlock(b.id, 1)} title={$t("Sposta più giù tra le pagine")} aria-label={$t("Sposta più giù tra le pagine")}><ArrowDown size={16} /></button>}
+            {placed && <button onClick={() => moveBlock(b.id, 0)} title={$t("Metti sotto tutte le pagine")} aria-label={$t("Metti sotto tutte le pagine")}><ArrowDownToLine size={16} /></button>}
+            {placed && <button onClick={() => deleteBlock(b)} title={$t("Elimina il blocco")} aria-label={$t("Elimina il blocco")}><Trash2 size={16} /></button>}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div data-note={note.id} className={`screen editor c-${note.color}${sidebar && currentInk ? ' with-sidebar' + (sideFlip ? ' side-flip' : '') : ''}${freeScroll ? ' free-scroll' : ''}`}>
       <header className="bar">
@@ -950,6 +1019,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       )}
       {find && <FindBar note={note} onClose={() => setFind(false)} />}
       {!side && <PasteBar />}
+      {!side && <TextBoxPlacer />}
       {panel === 'outline' && <Outline note={note} onClose={() => setPanel('none')} onRenamePage={(pageId, title) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, title: title || undefined })) })) });
       }} />}
@@ -1001,29 +1071,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       <main className="page" ref={mainRef}>
         <TextIn className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
-        {note.blocks.map((b, i) =>
-          b.type === 'text' ? (
-            <RichText key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && !b.text)}
-              onChange={(nb) => setBlock(i, nb)}
-              onRemove={note.blocks.length > 1 ? () => removeBlock(i) : undefined} />
-          ) : b.type === 'ink' ? (
-            <InkBlock key={b.id} block={b} zoom={zoom} noteId={note.id} noteTitle={note.title} onChange={setInk} onRemove={() => removeBlock(i)} onActivate={() => setActiveInk(b.id)} onUndo={() => undoRef.current()} />
-          ) : b.type === 'table' ? (
-            <TableEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
-          ) : b.type === 'code' ? (
-            <CodeEditor key={b.id} block={b} autoFocus={justAdded === b.id} onChange={setBlockById} onRemove={() => removeById(b.id)} />
-          ) : b.type === 'web' ? (
-            <WebSnapshot key={b.id} block={b} noteId={note.id} onRemove={() => removeBlock(i)} />
-          ) : b.type === 'cards' ? (
-            <Suspense key={b.id} fallback={null}><DeckView note={note} block={b} onChange={(nb) => setBlock(i, nb)} /></Suspense>
-          ) : b.type === 'mind' ? (
-            <Suspense key={b.id} fallback={null}><MindMap block={b} autoFocus={justAdded === b.id} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} /></Suspense>
-          ) : b.type === 'link' ? (
-            <LinkChip key={b.id} label={b.label} url={b.url} target={b.target} onRemove={() => removeBlock(i)} />
-          ) : (
-            <Checklist key={b.id} block={b} autoFocus={justAdded === b.id || (note.blocks.length === 1 && !note.title && b.items.length === 1 && !b.items[0].text)} onChange={(nb) => setBlock(i, nb)} onRemove={() => removeBlock(i)} />
-          ),
-        )}
+        {note.blocks.map((b, i) => (placeBetween(note.blocks, b) ? null : b.type !== 'ink' && !inTrash && note.blocks.slice(0, i).some((x) => x.type === 'ink' && x.format !== 'infinite') ? movable(b) : drawBlock(b)))}
         {/* One quiet "+ Aggiungi" under the note; the eight kinds of block appear only when asked for (1.9.03). */}
         {!inTrash && !note.blocks.some((b) => b.type === 'cards') && !addOpen && (
           <div className="add-row closed">

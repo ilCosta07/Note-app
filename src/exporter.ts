@@ -1,3 +1,5 @@
+import { readingOrder } from './between';
+import { drawTextBox, FILL_PAD, isTextBox, lineK, wrapLines } from './textbox';
 import { tableSvgUrl } from './tablespot';
 // Export a note as PDF (real page sizes, vector ink) or a page as PNG, then share / save it.
 import { planeDataUrl } from './plane';
@@ -322,7 +324,7 @@ async function pngOf(src: string, w: number, h: number): Promise<Uint8Array | nu
   const b = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
   return b ? new Uint8Array(await b.arrayBuffer()) : null;
 }
-async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt: number, font: PDFFont) {
+async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt: number, font: PDFFont, fonts: PdfFonts, auto: string) {
   for (const it of items) {
     const w = it.w * PT_PER_UNIT, h = it.h * PT_PER_UNIT;
     // PDF rotates around the corner; place the corner so the item turns around its centre.
@@ -336,6 +338,7 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
       if (it.linkStyle === 'card' && it.desc) page.drawText(safe(it.desc.slice(0, 120)), { x, y: y + h * 0.3 - 11, size: 8, font, color: rgb(0.35, 0.35, 0.35) });
       continue;
     }
+    if (isTextBox(it)) { await pdfTextBox(doc, page, it, hPt, fonts, auto); continue; }
     if (it.type === 'sticky') {
       if (!it.plain) page.drawRectangle({ x, y, width: w, height: h, color: hex(it.color ?? '#fff3a3'), rotate });
       const size = (it.fs ?? 13) * PT_PER_UNIT;
@@ -372,6 +375,37 @@ async function drawItems(doc: PDFDocument, page: PDFPage, items: PageItem[], hPt
   }
 }
 
+/** A text box, as text (it can be selected and searched in the PDF), with its font, colours and alignment. */
+async function pdfTextBox(doc: PDFDocument, page: PDFPage, it: PageItem, hPt: number, fonts: PdfFonts, auto: string) {
+  const k = PT_PER_UNIT, w = it.w * k, h = it.h * k, fs = it.fs ?? 13, size = fs * k, lh = size * lineK(it);
+  const th = (-(it.rot ?? 0) * Math.PI) / 180, c = Math.cos(th), sn = Math.sin(th), rotate = degrees(-(it.rot ?? 0));
+  const cx = it.x * k + w / 2, cy = hPt - it.y * k - h / 2;
+  /** A point of the box, from its top left corner, on the turned page. */
+  const at = (x: number, y: number) => { const dx = x - w / 2, dy = h / 2 - y; return { x: cx + dx * c - dy * sn, y: cy + dx * sn + dy * c }; };
+  const pad = FILL_PAD * k;
+  if (it.fill) page.drawRectangle({ ...at(-pad, h + pad), width: w + 2 * pad, height: h + 2 * pad, color: hex(it.fill), rotate });
+  const color = it.tc ?? (it.fill ? '#222222' : auto), text = it.text ?? '', bold = (it.fw ?? 400) >= 600;
+  if (foreign(text)) {
+    // Letters the PDF fonts do not have (Greek, emoji…): the box as a picture, drawn as on screen.
+    const q = 4, cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.ceil(it.w * q)); cv.height = Math.max(1, Math.ceil(it.h * q));
+    const g = cv.getContext('2d')!;
+    g.scale(q, q);
+    await drawTextBox(g, { ...it, fill: undefined, tc: color }, auto);
+    const b = await new Promise<Blob | null>((res) => cv.toBlob(res, 'image/png'));
+    if (b) page.drawImage(await doc.embedPng(new Uint8Array(await b.arrayBuffer())), { ...at(0, h), width: w, height: h, rotate });
+    return;
+  }
+  const { font: f, std } = await fonts.get(it.font, bold, !!it.ital);
+  const has = std ? null : new Set(f.getCharacterSet());
+  const clean = (t: string) => (std ? safe(t) : Array.from(t.replace(/\t/g, '    ')).map((ch) => (ch === '\n' || has!.has(ch.codePointAt(0)!) ? ch : safe(ch))).join(''));
+  wrapLines(clean(text), w + 0.5, (t) => f.widthOfTextAtSize(t, size)).forEach((l, i) => {
+    if (!l) return;
+    const free = w - f.widthOfTextAtSize(l, size);
+    page.drawText(l, { ...at(it.al === 'center' ? free / 2 : it.al === 'right' ? free : 0, i * lh + lh / 2 + size * 0.34), size, font: f, color: hex(color), rotate });
+  });
+}
+
 const sources = new Map<string, Promise<PDFDocument | null>>();
 function sourcePdf(hash: string) {
   if (!sources.has(hash)) sources.set(hash, getFile(hash).then(async (b) => (b ? PDFDocument.load(await b.arrayBuffer(), { ignoreEncryption: true }) : null)).catch(() => null));
@@ -391,7 +425,8 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
   // The title goes on the first text page; notes made only of handwriting (or an imported PDF) get no extra page.
   let titled = !note.title;
   const title = async () => { if (!titled) { titled = true; await flow.line(note.title, 18, true); flow.gap(); } };
-  for (const b of note.blocks) {
+  // Typed blocks between the handwritten pages (or the PDF's) come out in their place.
+  for (const { b } of readingOrder(note.blocks)) {
     if (b.type !== 'ink') await title();
     if (b.type === 'text') { if (b.text.trim()) { await flow.rich(richParas(b), fonts, b.font ?? defs.font, b.size ?? defs.size); flow.gap(); } }
     else if (b.type === 'checklist') { for (const it of b.items) if (it.text.trim()) await flow.line(`${it.done ? '[x]' : '[  ]'} ${it.text}`, 11, false, 6); flow.gap(); }
@@ -417,7 +452,7 @@ export async function notePdf(note: Note): Promise<Uint8Array> {
           const src = await sourcePdf(p.bg.file);
           if (src) { const [emb] = await doc.embedPdf(src, [p.bg.page - 1]); page.drawPage(emb, { x: 0, y: hPt - baseH, width: baseW, height: baseH }); }
         } else await drawPaperAny(doc, page, p.paper ?? blk.paper, wPt, hPt, p.tpl);
-        if (p.items?.length) await drawItems(doc, page, p.items, hPt, font);
+        if (p.items?.length) await drawItems(doc, page, p.items, hPt, font, fonts, autoInk(p.paper ?? blk.paper));
         drawInk(page, p.strokes, layersFor(blk.layers!, p.id), autoInk(p.paper ?? blk.paper), hPt);
       }
     }
@@ -473,7 +508,8 @@ export async function pagePng(blkRaw: InkBlock, pageIndex: number, px = 2000): P
     ctx.translate(it.x + it.w / 2, it.y + it.h / 2);
     if (it.rot) ctx.rotate((it.rot * Math.PI) / 180);
     ctx.translate(-it.w / 2, -it.h / 2);
-    if (it.type === 'sticky') {
+    if (isTextBox(it)) await drawTextBox(ctx, it, autoInk(p.paper ?? blk.paper));
+    else if (it.type === 'sticky') {
       const fs = it.fs ?? 13, pad = it.plain ? 0 : 8, lh = Math.round(fs * (it.font === 'hand' ? 1.1 : 1.3));
       if (!it.plain) {
         ctx.fillStyle = it.color ?? '#fff3a3'; ctx.shadowColor = 'rgba(0,0,0,0.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
