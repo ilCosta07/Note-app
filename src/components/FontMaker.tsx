@@ -6,12 +6,14 @@ import { drawAll, type Stroke } from '../ink';
 import { addVariant, FONT_SETS, makeGlyph, setGlyph, useFont, writeText } from '../handfont';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { useBackClose } from '../backkey';
 
 const SET_NAMES: Record<string, () => string> = { minuscole: () => $t("Minuscole"), maiuscole: () => $t("Maiuscole"), accentate: () => $t("Accentate"), numeri: () => $t("Numeri"), segni: () => $t("Segni") };
 // Guide lines of the writing box, as parts of its height.
 const ASC = 0.12, XL = 0.42, BASE = 0.68, DESC = 0.9;
 
 export default function FontMaker({ onClose }: { onClose: () => void }) {
+  useBackClose(onClose);
   const font = useFont();
   const all = FONT_SETS.flatMap((g) => [...g.chars]);
   const [ch, setCh] = useState(() => all.find((c) => !font[c]) ?? all[0]);
