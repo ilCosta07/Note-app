@@ -16,6 +16,7 @@ import { KINDS, freshGroups, currentCase, toolUnits, useTools, type DrawKind, ty
 const kindLabel = (k: Kind) => KINDS.find((x) => x.id === k)?.label ?? k;
 const SEL_KINDS: DrawKind[] = ['pen', 'fountain', 'pencil', 'marker', 'calligraphy', 'brush', 'highlighter'];
 import { haptic, tip } from '../access';
+import { isTextBox } from '../textbox';
 import { fitMenu, obstacles, onViewChange, placeNear, visibleBounds } from '../fitbox';
 
 // Clipboard shared by every page and note.
@@ -52,7 +53,9 @@ const QUICK = ['ink', '#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#f
 export function transformItem(it: PageItem, t: Xf): PageItem {
   const [cx, cy] = apply(t, it.x + it.w / 2, it.y + it.h / 2);
   const w = it.w * t.k, h = it.h * t.k;
-  return { ...it, x: cx - w / 2, y: cy - h / 2, w, h, rot: ((it.rot ?? 0) + (t.a * 180) / Math.PI) % 360 };
+  // A text box grows with its text, like the handwriting selected with it (its width alone: the handle while writing).
+  const fs = isTextBox(it) && t.k !== 1 ? { fs: Math.round((it.fs ?? 13) * t.k * 100) / 100 } : {};
+  return { ...it, ...fs, x: cx - w / 2, y: cy - h / 2, w, h, rot: ((it.rot ?? 0) + (t.a * 180) / Math.PI) % 360 };
 }
 
 interface SelProps {
@@ -311,6 +314,8 @@ export function SelectionBox({ area, scale, strokes, items, onPreview, onCommit,
       const pw = Number(d.sheet.dataset.w) || d.r.width / scale, ph = Number(d.sheet.dataset.h) || d.r.height / scale;
       if (b) { d.t.dx += inside(b.x0, b.x1, pw); d.t.dy += inside(b.y0, b.y1, ph); }
     }
+    // A tap on the text box already selected: write in it.
+    if (d.mode === 'move' && q && e.type === 'pointerup' && !strokes.length && items.length === 1 && isTextBox(items[0]) && Math.hypot(q[0] - d.sx, q[1] - d.sy) < 5) { onPreview(strokes, items); onEditText(items[0]); return; }
     // Moved, resized or turned by hand: the sliders start again from here.
     sizeBase.current = null; setSizePct(100);
     onCommit(strokes.map((s) => transformStroke(s, d.t, !scaleWidth)), items.map((i) => transformItem(i, d.t)), true);

@@ -1,4 +1,4 @@
-import { Mic, PenTool as PenToolIcon, TextSearch, SquarePlus } from 'lucide-react';
+import { Mic, PenTool as PenToolIcon, TextSearch, SquarePlus, Type } from 'lucide-react';
 import { KindIcon } from './icons';
 import { ArrowDown, ArrowUp, BookOpen, Highlighter, ChartSpline, Grid3x3, Hand, Layers, LayoutGrid, Link2, Maximize2, PanelLeft, Redo2, Ruler, ScanSearch, Search, Signature, Timer as TimerIcon, Triangle, Undo2, ZoomIn, TextSelect, PictureInPicture2, Calculator, Move } from 'lucide-react';
 import { BAR_SPLIT, DEFAULT_BAR, TOOL_GROUPS, setBar, useBar, type BarPos } from '../toolbar';
@@ -14,7 +14,7 @@ export const TOOL_ICONS: Record<string, React.ReactNode> = {
   finger: <Hand size={19} />, search: <Search size={19} />, find: <TextSearch size={19} />, link: <Link2 size={19} />, plane: <ChartSpline size={19} />, signature: <Signature size={19} />, textsel: <TextSelect size={19} />, float: <PictureInPicture2 size={19} />,
   undo: <Undo2 size={19} />, redo: <Redo2 size={19} />, zoom: <ScanSearch size={19} />, freescroll: <Move size={19} />,
   pages: <PanelLeft size={19} />, grid: <LayoutGrid size={19} />, paper: <Grid3x3 size={19} />, layers: <Layers size={19} />, extend: <Maximize2 size={19} />,
-  insert: <SquarePlus size={19} />,
+  insert: <SquarePlus size={19} />, textbox: <Type size={19} />,
   calc: <Calculator size={19} />, record: <Mic size={19} />, eraser: <KindIcon kind="eraser" size={19} />, lasso: <KindIcon kind="lasso" size={19} />, shapes: <KindIcon kind="shapes" size={19} />, pick: <PenToolIcon size={19} />, ruler: <Ruler size={19} />, square: <Triangle size={19} />, protractor: <ProtractorIcon />,
   highlights: <Highlighter size={19} />, magnifier: <ZoomIn size={19} />, reading: <BookOpen size={19} />, timer: <TimerIcon size={19} />,
 };

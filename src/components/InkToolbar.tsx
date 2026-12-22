@@ -34,10 +34,11 @@ import { FN_COLORS, newPlane, niceStep, planeIconSvg, planeRange, type PlaneSpec
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKY_COLORS } from './Items';
+import { startTextBox } from '../textbox';
 import { clipboard } from './Selection';
 import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
 import Highlights from './Highlights';
-import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect, PictureInPicture2, Film } from 'lucide-react';
+import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, Type, Sheet as SheetIcon, Code2, ListChecks, TextSelect, PictureInPicture2, Film } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -220,6 +221,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={20} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={20} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: $t("Inserisci"), icon: <SquarePlus size={20} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'textbox', label: $t("Casella di testo"), icon: <Type size={20} />, run: () => { setOpen('none'); startTextBox(); }, show: !!sheet },
     { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={20} />, on: recState.state !== 'idle', show: !!sheet,
       run: () => { if (recState.state === 'idle') dispatchEvent(new Event('rec-start')); } },
     { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={20} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
@@ -1446,6 +1448,13 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <div className="row ins-quick">
         <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
+        <button className="btn" onClick={() => { onDone(); startTextBox(); }}><Type size={16} /> {$t("Casella di testo")}</button>
+      </div>
+      <p className="panel-label">{block.format === 'infinite' ? $t("Sotto il foglio") : $t("Blocchi dopo questa pagina")}</p>
+      <div className="row ins-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {([['text', Type, $t("Testo")], ['checklist', ListChecks, $t("Checklist")], ['table', SheetIcon, $t("Tabella")], ['code', Code2, $t("Codice")]] as const).map(([k, Icon, l]) => (
+          <button key={k} className="btn" onClick={() => { onDone(); dispatchEvent(new CustomEvent('insert-between', { detail: { kind: k, ink: block.id, page: pageId } })); }}><Icon size={16} /> {l}</button>
+        ))}
       </div>
       {block.format !== 'infinite' && <>
         <p className="panel-label">{$t("Pagina")}</p>

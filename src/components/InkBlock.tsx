@@ -1,4 +1,4 @@
-import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import { normInk, uid, type InkBlock as InkBlockT, type InkPage as InkPageT, type PageItem } from '../db';
 import { MM_PER_UNIT, currentCase, getTools, hasTool, layersFor, selectTool, contentBox, shiftItems, shiftStrokes, type Stroke } from '../ink';
@@ -41,6 +41,8 @@ interface Props {
   /** Note this block belongs to (for links). */
   noteId?: string;
   noteTitle?: string;
+  /** 1.9.08: the typed blocks that come after a page ('' = before the first one). */
+  between?: (pageId: string) => ReactNode;
 }
 
 /** Writing below this fraction of the last page adds a new blank page under it. */
@@ -51,7 +53,7 @@ const EDGE_NEAR = 150, EDGE_FAR = 300, GROW = 800;
 
 export const newPage = (infinite: boolean): InkPageT => ({ id: uid(), strokes: [], ...(infinite ? { height: 1100 } : {}) });
 
-export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo, noteId, noteTitle }: Props) {
+export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActivate, onUndo, noteId, noteTitle, between }: Props) {
   const block = normInk(raw);
   const wrap = useRef<HTMLDivElement>(null);
   const [availW, setAvailW] = useState(0);
@@ -203,16 +205,24 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
     blockRef.current = { ...b, pages };
     onChange({ ...b, pages }, prev ? { pageId: p.id, strokes: prev, items: prevItems } : undefined, shift);
   };
+  // Typed blocks between the pages: as wide as the text column, not as the enlarged page, and always in view when the
+  // page is scrolled sideways (they are read and written at their own size).
+  const gap = (pageId: string) => {
+    const c = between?.(pageId);
+    return c ? <div className="between-gap" style={{ width: availW, left: bleed.l, right: bleed.r }}>{c}</div> : null;
+  };
   const deleteSheet = async () => { if (await confirmAsk($t("Eliminare questo foglio a mano?"))) onRemove(); };
 
   return (
     <div className={infinite ? 'block ink-block infinite' : 'block ink-block'} ref={wrap}>
       <div className="ink-pages" data-block={block.id} style={{ marginLeft: -bleed.l, marginRight: -bleed.r }}>
         <div className={cols > 1 ? 'ink-pages-inner cols' : 'ink-pages-inner'} style={infinite ? undefined : cols > 1 ? { gridTemplateColumns: `repeat(${cols}, max-content)`, columnGap: GAP } : side}>
+          {scale > 0 && gap('')}
           {scale > 0 && block.pages.map((p, i) => (
             // 1.9.07: the empty sheets far from the screen are skipped by the browser when it paints (a 500-page PDF
             // scrolled and zoomed at 4–20 frames a second); their size stays exact, so nothing moves.
-            <div key={p.id} className="page-wrap" data-page={i} data-page-id={p.id}
+            <Fragment key={p.id}>
+            <div className="page-wrap" data-page={i} data-page-id={p.id}
               style={!near.has(p.id) && !infinite ? { contentVisibility: 'auto', containIntrinsicSize: `${ew(p) * scale}px ${eh(p) * scale}px` } : undefined}>
               {!near.has(p.id) ? (
                 <div className="ink-sheet page-later" style={{ width: ew(p) * scale, height: eh(p) * scale, ...(p.bg ? { background: '#fff' } : paperStyle(p.paper ?? block.paper, scale, { w: pw(p), h: ph(p) }, p.tpl)) }} />
@@ -222,6 +232,8 @@ export default function InkBlock({ block: raw, zoom, onChange, onRemove, onActiv
                 onChange={(np, prev, lastY) => setPage(i, np, prev, lastY)} onActivate={onActivate} onUndo={onUndo}
                 linkInfo={noteId ? { note: noteId, page: p.id, label: `${noteTitle || $t('Nota')} · ${$t('p. {0}', [i + 1])}` } : undefined} /></PageGuard>}
             </div>
+            {gap(p.id)}
+            </Fragment>
           ))}
         </div>
       </div>

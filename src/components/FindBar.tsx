@@ -134,6 +134,8 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
       const base = pageSize(b.format, b.landscape, b.custom);
       for (const [pi, p] of b.pages.entries()) {
         const pw = p.w ?? base.w, unitsW = pw + (p.ext?.r ?? 0);
+        // 1.9.08: text boxes and sticky notes: the whole box.
+        for (const it of p.items ?? []) if (it.type === 'sticky' && it.text && fold(it.text).includes(needle)) hits.push({ kind: 'ink', block: b.id, page: pi, unitsW, what: 'hw', box: { x0: it.x, y0: it.y, x1: it.x + it.w, y1: it.y + it.h } });
         // Imported PDF: its own words, with their places.
         if (p.bg && p.text && fold(p.text).includes(needle)) {
           const words = await pdfWords(p.bg.file, p.bg.page, pw).catch(() => []);
@@ -179,7 +181,7 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
   }
   // Typed text: straight in the page (text blocks, checklists, tables, code).
   if (root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('.ink-pages, .bar, .find-bar, .ink-topbar, button, .tabs, textarea, pre[aria-hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest((n.parentElement.closest('.between-gap') ? '' : '.ink-pages, ') + '.bar, .find-bar, .ink-topbar, button, .tabs, textarea, pre[aria-hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
       const ft = fold(n.data);
       let at = ft.indexOf(needle);
