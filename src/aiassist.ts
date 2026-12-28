@@ -6,6 +6,8 @@ import type { InkBlock, Note } from './db';
 import { mindLines, scanNotes } from './db';
 import { fmtTime } from './recorder';
 import { $t } from './i18n';
+/** What is typed in the text boxes and sticky notes of a page. */
+const boxText = (p: { items?: { type: string; text?: string }[] }) => (p.items ?? []).filter((i) => i.type === 'sticky' && i.text?.trim()).map((i) => i.text!.trim()).join('\n');
 
 export type Assist = 'riassunto' | 'spiega' | 'traduci';
 export const TRANSLATE_TO: { id: string; label: string }[] = [
@@ -94,7 +96,7 @@ function pieces(n: Note, over = 200): Omit<Source, 'n'>[] {
     else if (b.type === 'ink') {
       const ink = b as InkBlock;
       (ink.pages ?? []).forEach((p, i) => {
-        const t = [p.title, p.hw, p.text].filter(Boolean).join('\n');
+        const t = [p.title, p.hw, boxText(p), p.text].filter(Boolean).join('\n');
         // Long PDF pages are split, so the part that answers is found.
         for (let k = 0; k < t.length; k += step) out.push({ note: n.id, title, page: p.id, pageNo: i + 1, text: t.slice(k, k + step + over) });
       });
@@ -245,6 +247,8 @@ export function noteTextParts(n: Note): string {
       const ink = b as InkBlock;
       (ink.pages ?? []).forEach((p, i) => {
         if (p.hw?.trim()) out.push(`[Scritto a mano, pagina ${i + 1}]\n${[p.title, p.hw].filter(Boolean).join('\n')}`);
+        const boxes = boxText(p);
+        if (boxes) out.push(`[Caselle di testo, pagina ${i + 1}]\n${boxes}`);
         if (p.text?.trim()) out.push(`[Testo della pagina ${i + 1}]\n${p.text.trim()}`);
       });
       for (const r of ink.audio ?? []) {

@@ -23,7 +23,7 @@ export default function Guide() {
             </button>
             {isOpen && (
               <dl className="guide-list">
-                {s.items.map((i) => <div key={i.t}><dt>{i.t}</dt><dd>{i.d}</dd></div>)}
+                {s.items.map((i) => <div key={i.t}><dt>{i.t}</dt><dd>{i.d}{i.open && <><br /><button className="text-btn" onClick={() => dispatchEvent(new Event(i.open!.event))}>{i.open.label}</button></>}</dd></div>)}
               </dl>
             )}
           </div>

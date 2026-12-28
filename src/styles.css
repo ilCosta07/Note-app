@@ -381,7 +381,20 @@ html, body { overflow-x: clip; }
   padding: 4px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.2); touch-action: none;
   max-width: calc(100vw - 8px); flex-wrap: wrap;
 }
-.pencase.vertical { flex-direction: column; flex-wrap: wrap; max-height: calc(100vh - 8px); }
+.pencase.vertical { flex-direction: column; flex-wrap: nowrap; max-height: calc(100vh - 8px); }
+/* 1.9.08: the tools scroll in a strip of their own (by JS: a swipe along the case, the wheel); the rest stays put. */
+.pc-tools { position: relative; display: flex; align-items: center; gap: inherit; flex: 0 1 auto; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pencase.vertical .pc-tools { flex-direction: column; }
+.pc-tools.more-before.more-after { mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.pc-tools.more-before:not(.more-after) { mask-image: linear-gradient(to right, transparent, #000 22px); }
+.pc-tools.more-after:not(.more-before) { mask-image: linear-gradient(to left, transparent, #000 22px); }
+.pencase.vertical .pc-tools.more-before.more-after { mask-image: linear-gradient(to bottom, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.pencase.vertical .pc-tools.more-before:not(.more-after) { mask-image: linear-gradient(to bottom, transparent, #000 22px); }
+.pencase.vertical .pc-tools.more-after:not(.more-before) { mask-image: linear-gradient(to top, transparent, #000 22px); }
+.pc-tools.sorting { mask-image: none; }
+.pc-tools .pen-btn.art { transition: transform 0.12s ease; }
+.pc-tools.sorting .pen-btn.art.lifted { transition: none; z-index: 2; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); box-shadow: 0 4px 14px var(--shadow, rgb(0 0 0 / 0.2)); }
+.pen-btn.add.full { opacity: 0.45; }
 .pencase .grip { width: 18px; height: 36px; }
 .pencase.vertical .grip { width: 36px; height: 18px; }
 .pencase.vertical .grip svg { transform: rotate(90deg); }
@@ -949,14 +962,14 @@ body:has(.sheet-backdrop) .fab, body:has(.dlg-backdrop) .fab { visibility: hidde
 .hl-head { font-size: 0.8125rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .hl-text { font-size: 0.9375rem; line-height: 1.4; }
 .hl-img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--border); }
-.pencase:not(.vertical):not(.mini) { flex-wrap: nowrap; max-width: calc(100vw - 12px); overflow-x: auto; scrollbar-width: none; }
+.pencase:not(.vertical):not(.mini) { flex-wrap: nowrap; max-width: calc(100vw - 12px); }
+.ui-scaled .pencase:not(.vertical):not(.mini) { max-width: calc((100vw - 12px) / var(--ui, 1)); }
 @media (max-width: 600px) {
   .pencase:not(.vertical) .pen-btn.art { width: 30px; }
   .pencase:not(.vertical) .pen-btn.art .pen-art { left: 3px; }
   .pencase:not(.vertical) { gap: 1px; padding-left: 4px; padding-right: 4px; }
   .pencase .pc-name { width: 26px; height: 26px; }
 }
-.pencase.scrolls:not(.vertical):not(.mini) { touch-action: pan-x; }
 .pencase .grip { touch-action: none; }
 .opts > input.search { flex: none; height: 46px; }
 
@@ -1269,6 +1282,9 @@ button.shape-label:disabled { cursor: default; }
 /* Reminder marks: always the same size on screen, centred on their spot. */
 .mark-item { position: absolute; z-index: 4; width: 30px; height: 30px; margin: -16px 0 0 -16px; border-radius: 50%; border: 2px solid #fff; color: #fff; display: grid; place-items: center; padding: 0; pointer-events: auto; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.3); touch-action: none; }
 .mark-item.done { opacity: 0.45; }
+.mark-item { will-change: translate; }
+.mark-item .mark-bell { position: absolute; right: -5px; top: -5px; background: #1e5fae; border-radius: 50%; padding: 2px; color: #fff; box-sizing: content-box; }
+.mark-item .mark-bell.late { background: #c62828; }
 .mark-item .mark-done { position: absolute; right: -4px; bottom: -4px; background: #2e7d32; border-radius: 50%; padding: 1px; color: #fff; }
 .mark-pop { position: absolute; z-index: 6; width: min(300px, 86vw); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.22); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .mark-pop textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--border); border-radius: 10px; padding: 8px 8px; font: inherit; background: var(--bg, transparent); color: var(--text); }
@@ -1282,7 +1298,7 @@ button.shape-label:disabled { cursor: default; }
 .marks-list .ml-row.done b { text-decoration: line-through; opacity: 0.55; }
 .ml-check { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--border); background: transparent; display: grid; place-items: center; color: #2e7d32; flex: none; }
 .ml-main { flex: 1; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--text); text-align: start; padding: 4px; font: inherit; cursor: pointer; }
-.ml-main span:last-child { display: flex; flex-direction: column; }
+.ml-main > span:last-child { display: flex; flex-direction: column; }
 .ml-main small { color: var(--muted); }
 .ml-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .mark-badge { display: inline-flex; align-items: center; gap: 4px; background: #f57c00; color: #fff; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 700; }
@@ -1336,7 +1352,11 @@ button.shape-label:disabled { cursor: default; }
 .card .np-text span { display: block; font-size: 0.75rem; line-height: 1.35; white-space: pre-wrap; word-break: break-word; overflow: hidden; height: 100%; }
 .card h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
 .grid:not(.as-list) .card footer { margin-top: auto; padding: 0 4px; flex-wrap: nowrap; overflow: hidden; }
-.card footer .tag { white-space: nowrap; flex: none; }
+/* Data e ora restano su una riga sola (prima si incolonnavano e la scheda diventava più alta delle altre);
+   se manca spazio si accorciano le etichette, non la data. */
+.card footer { min-height: 22px; }
+.card footer .card-date, .card footer .mark-badge, .card footer .check-count { white-space: nowrap; flex: none; }
+.card footer .tag { white-space: nowrap; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .card .fav-mark, .card .pin-mark { z-index: 1; background: var(--surface); border-radius: 50%; padding: 4px; display: grid; place-items: center; }
 .grid.as-list .card { grid-template-areas: 'title thumb' 'foot thumb'; }
 .grid.as-list .card .np { grid-area: thumb; width: 64px; height: 80px; margin: 0; }
@@ -1643,6 +1663,7 @@ b.cz { color: var(--accent-ink, var(--accent)); }
 .find-count { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; min-width: 44px; text-align: right; }
 .find-mark { position: absolute; z-index: 4; pointer-events: none; border-radius: 6px; background: rgb(255 200 0 / 0.28); box-shadow: 0 0 0 2px #f5a623; animation: find-pulse 1.2s ease-out 2; }
 /* On a page: a thin highlighter stroke just around the word (1.9.04: it was a thick, wide box). */
+::highlight(find-hit) { background: rgb(255 200 0 / 0.55); color: inherit; }
 .find-mark.ink { border-radius: 3px; background: rgb(255 210 0 / 0.38); box-shadow: 0 0 0 1px rgb(230 150 0 / 0.9); mix-blend-mode: multiply; animation: find-blink 0.9s ease-out 2; }
 @keyframes find-pulse { 0% { box-shadow: 0 0 0 8px rgb(245 166 35 / 0.6); } 100% { box-shadow: 0 0 0 2px #f5a623; } }
 @keyframes find-blink { 0% { box-shadow: 0 0 0 3px rgb(230 150 0 / 0.5); } 100% { box-shadow: 0 0 0 1px rgb(230 150 0 / 0.9); } }
@@ -2148,3 +2169,55 @@ html:has(.page-scroller)::-webkit-scrollbar, .pane:has(.page-scroller)::-webkit-
 /* 1.9.07, Ia: the pens are whole inside their buttons (before the drawing, 75 px, came out of the 74 px button). */
 .pencase.pencase.vertical .pen-btn.art .pen-art { width: 56px; height: 22.4px; top: calc(50% - 11.2px); }
 .pencase.pencase:not(.vertical) .pen-btn.art .pen-art { width: 22.4px; height: 56px; left: calc(50% - 11.2px); }
+
+/* 1.9.08: order of the tools in the pen case options. */
+.case-order { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+.case-order-row { display: flex; align-items: center; gap: 8px; padding: 2px 4px; border-radius: 10px; }
+.case-order-row:nth-child(odd) { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.case-order-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px var(--border); }
+.case-order-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 1.9.08: the lasso moving to another page or note, and the «Incolla» button. */
+.sel-ghost { position: fixed; width: 0; height: 0; overflow: visible; pointer-events: none; z-index: 1000; will-change: transform; }
+.sel-ghost > canvas, .sel-ghost > .item, .sel-ghost-frame { position: absolute; }
+.sel-ghost-frame { border: 1.5px dashed #1f6feb; background: rgb(31 111 235 / 0.06); border-radius: 2px; }
+.ink-sheet.sel-out .sel-box { visibility: hidden; }
+.ink-sheet.sel-drop { outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -3px; }
+.paste-bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 4px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.18); }
+.paste-bar .paste-go { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px;
+  background: var(--accent); color: var(--on-accent, #fff); font-weight: 600; font-size: 0.95rem; }
+.paste-bar .paste-x { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.paste-bar { padding-left: 14px; gap: 8px; }
+.paste-bar.armed { padding: 6px 6px 6px 16px; gap: 10px; border-color: var(--accent); }
+.paste-bar .paste-hint { font-size: 0.92rem; }
+body.paste-armed .ink-sheet[data-page] { cursor: copy; }
+.paste-here { position: absolute; z-index: 5; transform: translate(-50%, -120%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; min-height: 40px; background: var(--surface); color: var(--text);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); font-size: 0.9rem; }
+
+/* ---- 1.9.08: text boxes on the page ---- */
+.tbox-edit { position: absolute; z-index: 5; outline: 1.5px dashed var(--accent); outline-offset: 5px; transform-origin: center; }
+.tbox-edit textarea { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; resize: none; overflow: hidden; white-space: pre-wrap; word-break: break-word; min-height: 0; }
+.tbox-edit textarea::placeholder { color: inherit; opacity: 0.45; }
+.tbox-grip, .tbox-width { position: absolute; touch-action: none; }
+.tbox-grip { left: -5px; top: -31px; width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: var(--on-accent, #fff); display: grid; place-items: center; cursor: move; }
+.tbox-grip::after { content: ''; position: absolute; inset: -9px; }
+.tbox-width { right: -13px; top: 50%; width: 14px; height: 28px; margin-top: -14px; border-radius: 7px; background: var(--surface); border: 2px solid var(--accent); cursor: ew-resize; }
+.tbox-width::after { content: ''; position: absolute; inset: -9px; }
+.fmt-bar.tbox-bar { position: absolute; z-index: 6; margin: 0; width: max-content; }
+
+/* ---- 1.9.08: typed blocks between the pages ---- */
+.between-gap { position: sticky; box-sizing: border-box; margin: 0 auto 16px; }
+.ink-pages-inner.cols .between-gap { grid-column: 1 / -1; }
+.between-gap:focus-within { z-index: 3; } /* its bar comes over the next page */
+.between { position: relative; outline: none; }
+.between-gap .between { padding: 4px 0; }
+.between-gap .fmt-bar { position: static; }
+.between-bar { position: absolute; right: 0; top: 100%; z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 3px 12px var(--shadow, rgb(0 0 0 / 0.18)); visibility: hidden; }
+.between:focus-within > .between-bar, .between:focus > .between-bar { visibility: visible; }
+.between-bar button { width: 36px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--icon, var(--text)); display: grid; place-items: center; }
+.between-bar button:hover:not(:disabled) { background: var(--accent-soft); }
+.between-bar button:disabled { opacity: 0.35; }
+.ink-pages-inner > .between-gap:last-child:focus-within { margin-bottom: 52px; }
+.reading .between-bar { display: none; }

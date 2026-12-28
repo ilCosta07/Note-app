@@ -2,6 +2,7 @@ import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch, SquarePl
 import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
 import { MARK_KINDS, MARK_SIZE } from '../marks';
+import { MarkIcon } from './MarkIcon';
 import type { LineType } from '../ink';
 import { SHAPE_GROUPS, shapeIconPath, shapeLabel, type ShapeId } from '../shapes';
 import { Capacitor } from '@capacitor/core';
@@ -18,7 +19,7 @@ import { useCurrentPage } from './PageNav';
 import type { InkBlock, PageItem } from '../db';
 import { getZoomPrefs, setZoomPrefs, useZoomPrefs } from '../zoom';
 import {
-  addTool, drawStroke, isShared, keepExtra, pickExtra, toolOfKind, getSPenMode, getTools, setSPenMode, toolUnits, type DrawKind, PRESSURE_KINDS, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
+  addTool, caseFull, caseFullMsg, MAX_CASE_TOOLS, moveTool, drawStroke, isShared, keepExtra, pickExtra, toolOfKind, getSPenMode, getTools, setSPenMode, toolUnits, type DrawKind, PRESSURE_KINDS, currentCase, currentTool, fmtMm, fmtPx, fmtSize, KINDS, onSPen, PALETTE, rememberColor, removeTool, selectTool,
   setTools, SPEN_ACTIONS, updateCase, updateTool, useTools, type Kind, type PenCase, type PenTool,
 } from '../ink';
 import { paperLabel, type PageFormat, type PaperSpec } from '../paper';
@@ -32,12 +33,12 @@ import { getMag, setMag, useMag } from '../magnifier';
 import { FN_COLORS, newPlane, niceStep, planeIconSvg, planeRange, type PlaneSpec } from '../plane';
 import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
-import { STICKERS } from '../stickers';
 import { STICKY_COLORS } from './Items';
+import { startTextBox } from '../textbox';
 import { clipboard } from './Selection';
 import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
 import Highlights from './Highlights';
-import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, TextSelect, PictureInPicture2, Film } from 'lucide-react';
+import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, Type, Sheet as SheetIcon, Code2, ListChecks, TextSelect, PictureInPicture2, Film } from 'lucide-react';
 /** The note a handwriting block belongs to (read from the editor on screen). */
 const noteIdOf = (blockId: string) => document.querySelector(`.ink-pages[data-block="${blockId}"]`)?.closest('[data-note]')?.getAttribute('data-note') ?? '';
 import ColorWheel from './ColorWheel';
@@ -220,6 +221,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
     { id: 'grid', label: $t("Tutte le pagine (griglia)"), icon: <LayoutGrid size={20} />, run: () => dispatchEvent(new Event('page-grid')), show: !!sheet && sheet.format !== 'infinite' },
     { id: 'paper', label: $t("Pagina e foglio"), icon: <Grid3x3 size={20} />, run: () => toggle('paper'), on: open === 'paper', show: !!sheet },
     { id: 'insert', label: $t("Inserisci"), icon: <SquarePlus size={20} />, run: () => toggle('insert'), on: open === 'insert', show: !!sheet },
+    { id: 'textbox', label: $t("Casella di testo"), icon: <Type size={20} />, run: () => { setOpen('none'); startTextBox(); }, show: !!sheet },
     { id: 'record', label: recState.state !== 'idle' ? $t("Registrazione in corso") : $t("Registra audio"), icon: <Mic size={20} />, on: recState.state !== 'idle', show: !!sheet,
       run: () => { if (recState.state === 'idle') dispatchEvent(new Event('rec-start')); } },
     { id: 'calc', label: $t("Calcolatrice"), icon: <Calculator size={20} />, run: () => { setCalcImage(undefined); setCalc(true); }, on: calc, show: true },
@@ -315,7 +317,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
       )}
 
       <button className="reading-exit" onClick={() => document.documentElement.classList.remove('reading')} aria-label={$t("Esci dalla modalità lettura")} title={$t("Esci dalla modalità lettura")}><X size={18} /></button>
-      <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} openAdd={() => toggle('add')} />
+      <PenCaseFloat pc={pc} tool={tool} ink={sheet ? autoInk(sheet.paper) : undefined} openTool={() => toggle('tool')} openCase={() => toggle('case')} openAdd={() => { if (caseFull(pc) && open !== 'add') { void import('../dialogs').then((d) => d.toast(caseFullMsg())); return; } toggle('add'); }} />
 
       {open !== 'none' && (
         <div className="sheet-backdrop" onPointerDown={() => setOpen('none')}>
@@ -328,7 +330,7 @@ export default function InkToolbar({ sheet, onSheet, onBlock, sidebar, onSidebar
             {open === 'tool' && <ToolEditor key={tool.id} tool={tool} canDelete={pc.tools.length > 1} onRemoved={() => setOpen('none')} />}
             {open === 'pick' && <ToolPicker onPick={(k) => { pickExtra(k); setOpen('tool'); }} />}
             {/* 1.9.07: «+» asks which tool to add (it used to add a ballpoint pen at once). */}
-            {open === 'add' && <ToolPicker add onPick={(k) => { addTool(k); setOpen('tool'); }} />}
+            {open === 'add' && <ToolPicker add onPick={(k) => { if (addTool(k)) setOpen('tool'); else { setOpen('none'); void import('../dialogs').then((d) => d.toast(caseFullMsg())); } }} />}
             {open === 'case' && <CaseEditor pc={pc} />}
             {open === 'paper' && sheet && <SheetEditor paper={sheet.paper} format={sheet.format} landscape={!!sheet.landscape} custom={sheet.custom} onChange={onSheet} />}
             {open === 'layers' && sheet && <LayersPanel block={sheet} onChange={onBlock} />}
@@ -403,10 +405,8 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
    * The case never covers the note's header or the tool bar (wherever the bar is: top, bottom, left, right),
    * nor the tab that shows the bar again: it is pushed just outside them, on the nearest free side.
    */
-  const avoidBars = (x: number, y: number, w: number, h: number): [number, number] => {
-    // 1.9.05 (Ia: «si muove in modo strano, specialmente quando viene spostato in alto»): the bars that cross the
-    // screen (the note's header, the tool bar at the top or at the bottom) are a ceiling or a floor: pushed up
-    // against them the case slides along under them, it no longer jumps to the nearest free side of each bar.
+  /** The free band between the bars that cross the screen (ceiling and floor), and the small bars inside it. */
+  const lanes = () => {
     let top = 4, bottom = innerHeight - 4;
     const small: DOMRect[] = [];
     document.querySelectorAll<HTMLElement>('.editor > header.bar, .ink-topbar, .bar-show').forEach((el) => {
@@ -416,6 +416,13 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
         if (b.top + b.height / 2 < innerHeight / 2) top = Math.max(top, b.bottom + 4); else bottom = Math.min(bottom, b.top - 4);
       } else small.push(b);
     });
+    return { top, bottom, small };
+  };
+  const avoidBars = (x: number, y: number, w: number, h: number): [number, number] => {
+    // 1.9.05 (Ia: «si muove in modo strano, specialmente quando viene spostato in alto»): the bars that cross the
+    // screen (the note's header, the tool bar at the top or at the bottom) are a ceiling or a floor: pushed up
+    // against them the case slides along under them, it no longer jumps to the nearest free side of each bar.
+    const { top, bottom, small } = lanes();
     if (bottom - top >= h) y = Math.min(Math.max(y, top), bottom - h);
     for (let pass = 0; pass < 2; pass++) {
       for (const b of small) {
@@ -442,11 +449,22 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
   };
   // Only when its tools do not fit (narrow phone) does a sideways swipe scroll them; otherwise any swipe on the
   // case moves it (before, a sideways swipe was taken by the browser and the case stopped halfway).
+  // 1.9.08 (Ia): the tools are in a strip of their own that scrolls (lying or standing) when they do not fit on the
+  // screen; the handle, the case's letter, «+» and «Riduci» stay where they are.
+  const strip = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   useLayoutEffect(() => {
     const el = box.current;
-    const sc = !!el && !fl.vertical && !fl.collapsed && el.scrollWidth > el.clientWidth + 1;
+    if (el && !fl.collapsed) {
+      // Standing, the case is never taller than the band between the bars (with the interface scale applied).
+      const k = el.offsetHeight ? el.getBoundingClientRect().height / el.offsetHeight || 1 : 1;
+      const mh = fl.vertical ? `${Math.max(120, Math.floor((lanes().bottom - lanes().top) / k))}px` : '';
+      if (el.style.maxHeight !== mh) el.style.maxHeight = mh;
+    }
+    const st = strip.current;
+    const sc = !!st && !fl.collapsed && (fl.vertical ? st.scrollHeight > st.clientHeight + 1 : st.scrollWidth > st.clientWidth + 1);
     if (sc !== scrolls) setScrolls(sc);
+    if (st) edges();
     if (dragging.current) { place(flRef.current.x, flRef.current.y); return; }
     const c = clamp(fl);
     if (c !== fl) setFl(c);
@@ -604,24 +622,121 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
   const extraT = useTools().extra;
   // The whole case can be dragged, also with a finger (the handle alone is too small to hit with it):
   // a press that moves more than a few pixels moves the case; a short tap still picks the tool.
-  const pend = useRef<{ id: number; sx: number; sy: number } | null>(null);
+  // 1.9.08: on the tools, a swipe along the case scrolls them (when they do not fit), a swipe across it moves the case;
+  // holding a tool still for a moment picks it up, and it is put in another place by dragging it along the case.
+  type Pend = { id: number; sx: number; sy: number; tid?: string; inStrip: boolean; sl: number; st: number; mode?: 'scroll' | 'sort'; timer?: number; lx?: number; ly?: number };
+  const pend = useRef<Pend | null>(null);
   const noClick = useRef(false);
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [sorting, setSorting] = useState<string | null>(null);
+  const orderRef = useRef<string[] | null>(null);
+  const auto = useRef(0);
+  /** Shows a soft edge on the side where more tools are hidden. */
+  const edges = () => {
+    const st = strip.current;
+    if (!st) return;
+    const v = !!flRef.current.vertical;
+    const pos = v ? st.scrollTop : st.scrollLeft, max = v ? st.scrollHeight - st.clientHeight : st.scrollWidth - st.clientWidth;
+    st.classList.toggle('more-before', max > 1 && pos > 1);
+    st.classList.toggle('more-after', max > 1 && pos < max - 1);
+  };
+  const along = (x: number, y: number) => (flRef.current.vertical ? y : x);
+  /** Where the tool held would go, from the finger's place along the strip (natural places, not the moved ones). */
+  const sortAt = (x: number, y: number) => {
+    const st = strip.current, p = pend.current;
+    if (!st || !p?.tid) return;
+    const v = !!flRef.current.vertical, r = st.getBoundingClientRect();
+    const k = (v ? r.height / (st.offsetHeight || 1) : r.width / (st.offsetWidth || 1)) || 1;
+    const btns = [...st.querySelectorAll<HTMLElement>('[data-tid]')];
+    const start = (v ? r.top : r.left) - (v ? st.scrollTop : st.scrollLeft) * k;
+    const mid = (b: HTMLElement) => start + ((v ? b.offsetTop : b.offsetLeft) + (v ? b.offsetHeight : b.offsetWidth) / 2) * k;
+    const pos = along(x, y);
+    const others = btns.filter((b) => b.dataset.tid !== p.tid);
+    const idx = others.filter((b) => mid(b) < pos).length;
+    const cur = orderRef.current ?? pc.tools.map((t) => t.id);
+    const ids = cur.filter((id) => id !== p.tid);
+    ids.splice(idx, 0, p.tid);
+    if (ids.join() !== cur.join()) { orderRef.current = ids; setOrder(ids); }
+    // The tool held follows the finger.
+    const held = btns.find((b) => b.dataset.tid === p.tid);
+    if (held) held.style.transform = `translate${v ? 'Y' : 'X'}(${(pos - mid(held)) / k}px) scale(1.12)`;
+  };
+  // After the order changed, the held tool is placed under the finger again (its natural place moved).
+  useLayoutEffect(() => { const p = pend.current; if (p?.mode === 'sort' && p.lx != null) sortAt(p.lx, p.ly!); }, [order]);
+  /** Near the ends of the strip, while a tool is held, the strip scrolls by itself. */
+  const autoScroll = () => {
+    cancelAnimationFrame(auto.current);
+    const step = () => {
+      const st = strip.current, p = pend.current;
+      if (!st || p?.mode !== 'sort' || p.lx == null) return;
+      const v = !!flRef.current.vertical, r = st.getBoundingClientRect(), pos = along(p.lx, p.ly!);
+      const a = v ? r.top : r.left, b = v ? r.bottom : r.right, zone = 36;
+      const sp = pos < a + zone ? -Math.ceil((a + zone - pos) / 4) : pos > b - zone ? Math.ceil((pos - b + zone) / 4) : 0;
+      if (sp) {
+        if (v) st.scrollTop += sp; else st.scrollLeft += sp;
+        sortAt(p.lx, p.ly!);
+        edges();
+      }
+      auto.current = requestAnimationFrame(step);
+    };
+    auto.current = requestAnimationFrame(step);
+  };
+  const endSort = (keep: boolean) => {
+    const p = pend.current;
+    cancelAnimationFrame(auto.current);
+    strip.current?.querySelectorAll<HTMLElement>('[data-tid]').forEach((b) => { b.style.transform = ''; });
+    const ids = orderRef.current;
+    orderRef.current = null;
+    setOrder(null); setSorting(null);
+    if (keep && p?.tid && ids) moveTool(p.tid, ids.indexOf(p.tid));
+  };
   const caseDown = (e: React.PointerEvent) => {
     e.stopPropagation();
-    pend.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
+    const st = strip.current;
+    const inStrip = !!st && st.contains(e.target as Node);
+    const tid = inStrip ? (e.target as HTMLElement).closest<HTMLElement>('[data-tid]')?.dataset.tid : undefined;
+    if (pend.current?.timer) clearTimeout(pend.current.timer);
+    const p: Pend = { id: e.pointerId, sx: e.clientX, sy: e.clientY, tid, inStrip, sl: st?.scrollLeft ?? 0, st: st?.scrollTop ?? 0 };
+    if (tid && e.button === 0) {
+      p.timer = window.setTimeout(() => {
+        if (pend.current !== p || p.mode || drag.current) return;
+        p.mode = 'sort'; p.lx = p.sx; p.ly = p.sy;
+        noClick.current = true;
+        try { box.current?.setPointerCapture(p.id); } catch { /* ignore */ }
+        try { navigator.vibrate?.(12); } catch { /* ignore */ }
+        orderRef.current = pc.tools.map((t) => t.id);
+        setSorting(tid);
+        autoScroll();
+      }, 420);
+    }
+    pend.current = p;
   };
   const caseMove = (e: React.PointerEvent) => {
     const p = pend.current;
+    if (p && p.id === e.pointerId) {
+      if (p.mode === 'sort') { p.lx = e.clientX; p.ly = e.clientY; sortAt(e.clientX, e.clientY); return; }
+      if (p.mode === 'scroll') {
+        const st = strip.current;
+        if (st) { if (flRef.current.vertical) st.scrollTop = p.st - (e.clientY - p.sy); else st.scrollLeft = p.sl - (e.clientX - p.sx); edges(); }
+        return;
+      }
+    }
     if (p && p.id === e.pointerId && !drag.current && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) {
+      clearTimeout(p.timer);
       try { box.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      drag.current = { dx: p.sx - flRef.current.x, dy: p.sy - flRef.current.y, sx: p.sx, sy: p.sy, moved: true };
       noClick.current = true;
+      const dAlong = Math.abs(along(e.clientX - p.sx, e.clientY - p.sy)), dAcross = Math.abs(flRef.current.vertical ? e.clientX - p.sx : e.clientY - p.sy);
+      if (p.inStrip && scrolls && dAlong >= dAcross) { p.mode = 'scroll'; p.sx = e.clientX; p.sy = e.clientY; return; }
+      drag.current = { dx: p.sx - flRef.current.x, dy: p.sy - flRef.current.y, sx: p.sx, sy: p.sy, moved: true };
     }
     if (drag.current && (!p || p.id === e.pointerId)) move(e);
   };
   const caseUp = (e: React.PointerEvent) => {
-    if (pend.current?.id !== e.pointerId) return;
+    const p = pend.current;
+    if (p?.id !== e.pointerId) return;
+    clearTimeout(p.timer);
     pend.current = null;
+    if (p.mode === 'sort') { pend.current = p; endSort(e.type === 'pointerup'); pend.current = null; }
     if (drag.current) { flush(); drag.current = null; save(orient(flRef.current)); }
     else dragging.current = false;
     // The click that follows the end of a drag must not pick a tool.
@@ -658,19 +773,23 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
       <button className="pc-name" onClick={openCase} title={$t("Portapenne")}>{pc.name.slice(0, 1).toUpperCase()}</button>
-      {pc.tools.map((t) => <ToolButton key={t.id} t={t} on={t.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(t)} />)}
+      <div ref={strip} className={`pc-tools${sorting ? ' sorting' : ''}`} onScroll={edges} onContextMenu={(e) => e.preventDefault()}
+        onWheel={(e) => { const st = strip.current; if (!st || !scrolls) return; if (fl.vertical) st.scrollTop += e.deltaY || e.deltaX; else st.scrollLeft += e.deltaX || e.deltaY; edges(); }}>
+        {(order ? order.map((id) => pc.tools.find((t) => t.id === id)).filter((t): t is PenTool => !!t) : pc.tools).map((t) =>
+          <ToolButton key={t.id} t={t} tid={t.id} lifted={t.id === sorting} on={t.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(t)} />)}
+      </div>
       {/* The tool picked "al volo" from the bar: shown here while it is in use, it is not part of the case. */}
       {extraT && <span className="pc-temp" title={$t("Strumento al volo")}><ToolButton t={extraT} on={extraT.id === tool.id} ink={ink} left={!!fl.vertical} dir={tips} onClick={() => tap(extraT)} /></span>}
-      <button className="pen-btn add" onClick={openAdd} title={$t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
+      <button className={`pen-btn add${pc.tools.length >= MAX_CASE_TOOLS ? ' full' : ''}`} onClick={openAdd} title={pc.tools.length >= MAX_CASE_TOOLS ? caseFullMsg() : $t("Aggiungi")} aria-label={$t("Aggiungi strumento")}><Plus size={18} /></button>
       <button className="pen-btn small" onClick={() => save({ ...fl, collapsed: true })} title={$t("Riduci")} aria-label={$t("Riduci portapenne")}><Minimize2 size={15} /></button>
     </div>
   );
 }
 
-function ToolButton({ t, on, onClick, ink, left, dir }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean; dir?: 'up' | 'down' | 'left' | 'right' }) {
+function ToolButton({ t, on, onClick, ink, left, dir, tid, lifted }: { t: PenTool; on: boolean; onClick: () => void; ink?: string; left?: boolean; dir?: 'up' | 'down' | 'left' | 'right'; tid?: string; lifted?: boolean }) {
   const color = t.color === 'ink' ? ink ?? 'var(--ink-auto, var(--text))' : t.color;
   return (
-    <button className={on ? 'pen-btn art on' : 'pen-btn art'} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? $t(' — tocca di nuovo per le opzioni') : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
+    <button data-tid={tid} className={`pen-btn art${on ? ' on' : ''}${lifted ? ' lifted' : ''}`} onClick={onClick} title={`${kindLabel(t.kind)} ${fmtSize(t)}${on ? $t(' — tocca di nuovo per le opzioni') : ''}`} aria-label={kindLabel(t.kind)} style={{ '--ink': color } as React.CSSProperties}>
       <PenArt kind={t.kind} color={t.color} ink={ink} left={left} dir={dir} />
       {t.kind !== 'lasso' && t.kind !== 'laser' && <SizeDot mm={t.sizeMode === 'screen' ? (t.px ?? 3) / 3.8 : t.mm} color={t.color} ink={ink} eraser={t.kind === 'eraser'} />}
     </button>
@@ -1034,7 +1153,7 @@ function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: 
   return (
     <div className="opts">
       {!noInk && tool.kind !== 'shapes' && <StrokePreview tool={tool} />}
-      {extra && <div className="extra-row"><span className="muted small">{$t("Strumento al volo: non è nel portapenne.")}</span><button className="chip" onClick={() => keepExtra()}><Plus size={14} /> {$t("Aggiungi al portapenne")}</button></div>}
+      {extra && <div className="extra-row"><span className="muted small">{$t("Strumento al volo: non è nel portapenne.")}</span><button className="chip" onClick={() => { if (!keepExtra()) void import('../dialogs').then((d) => d.toast(caseFullMsg())); }}><Plus size={14} /> {$t("Aggiungi al portapenne")}</button></div>}
       {/* 1.9.02: the four most used kinds (and the current one) in one row; the others one tap away. */}
       {!shared && (() => {
         const pickKind = (k: Kind) => set({ kind: k, pressure: PRESSURE_KINDS.has(k) ? (tool.pressure || k === 'brush' || k === 'calligraphy') : false, eraseMode: tool.eraseMode ?? 'area' });
@@ -1179,7 +1298,7 @@ function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: 
       )}
 
       <div className="opts-foot">
-        {!shared && <button className="text-btn" onClick={() => { const c = currentCase(); const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> {inCase ? $t("Duplica") : $t("Copia nel portapenne")}</button>}
+        {!shared && <button className="text-btn" onClick={() => { const c = currentCase(); if (caseFull(c)) { void import('../dialogs').then((d) => d.toast(caseFullMsg())); return; } const copy = { ...tool, id: Math.random().toString(36).slice(2, 10) }; updateCase({ ...c, tools: [...c.tools, copy] }); selectTool(copy.id); }}><Copy size={15} /> {inCase ? $t("Duplica") : $t("Copia nel portapenne")}</button>}
         {canDelete && inCase && <button className="text-btn danger" onClick={() => { const k = kindLabel(tool.kind); removeTool(tool.id); onRemoved?.(); void import('../dialogs').then((d) => d.toast($t("{0} tolta dal portapenne", [k]))); }}><Trash2 size={15} /> {$t("Togli dal portapenne")}</button>}
       </div>
     </div>
@@ -1224,6 +1343,21 @@ function CaseEditor({ pc }: { pc: PenCase }) {
         <div className="row case-actions">
           <button className="text-btn" onClick={rename}>{$t("Rinomina “{0}”", [pc.name])}</button>
           {st.cases.length > 1 && <button className="text-btn danger" onClick={remove}>{$t("Elimina")}</button>}
+        </div>
+      </div>
+      {/* 1.9.08 (Ia): the order of the tools, also without dragging them on the case (hold a tool there and move it). */}
+      <div>
+        <p className="set-sub">{$t("Strumenti ({0} di {1})", [String(pc.tools.length), String(MAX_CASE_TOOLS)])}</p>
+        <p className="set-hint">{$t("Per cambiare l’ordine tieni premuto uno strumento nel portapenne e trascinalo, oppure usa le frecce.")}</p>
+        <div className="case-order">
+          {pc.tools.map((t, i) => (
+            <div key={t.id} className="case-order-row" data-tid={t.id}>
+              <span className="case-order-dot" style={{ background: t.kind === 'eraser' ? 'transparent' : t.color === 'ink' ? 'var(--ink-auto, var(--text))' : t.color }} />
+              <span className="case-order-name">{kindLabel(t.kind)} <span className="muted small">{fmtSize(t)}</span></span>
+              <button className="icon small" onClick={() => moveTool(t.id, i - 1)} disabled={i === 0} aria-label={$t("Sposta prima")} title={$t("Sposta prima")}><ArrowUp size={15} /></button>
+              <button className="icon small" onClick={() => moveTool(t.id, i + 1)} disabled={i === pc.tools.length - 1} aria-label={$t("Sposta dopo")} title={$t("Sposta dopo")}><ArrowDown size={15} /></button>
+            </div>
+          ))}
         </div>
       </div>
       {/* The S Pen key exists only on Android tablets and phones. */}
@@ -1314,6 +1448,13 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <div className="row ins-quick">
         <button className="btn" onClick={() => { onDone(); dispatchEvent(new Event('rec-start')); }}><Mic size={16} /> {$t("Registra audio")}</button>
         <button className="btn" onClick={() => file.current?.click()}><ImageIcon size={16} /> {$t("Immagine")}</button>
+        <button className="btn" onClick={() => { onDone(); startTextBox(); }}><Type size={16} /> {$t("Casella di testo")}</button>
+      </div>
+      <p className="panel-label">{block.format === 'infinite' ? $t("Sotto il foglio") : $t("Blocchi dopo questa pagina")}</p>
+      <div className="row ins-between" style={{ gap: 8, flexWrap: 'wrap' }}>
+        {([['text', Type, $t("Testo")], ['checklist', ListChecks, $t("Checklist")], ['table', SheetIcon, $t("Tabella")], ['code', Code2, $t("Codice")]] as const).map(([k, Icon, l]) => (
+          <button key={k} className="btn" onClick={() => { onDone(); dispatchEvent(new CustomEvent('insert-between', { detail: { kind: k, ink: block.id, page: pageId } })); }}><Icon size={16} /> {l}</button>
+        ))}
       </div>
       {block.format !== 'infinite' && <>
         <p className="panel-label">{$t("Pagina")}</p>
@@ -1325,17 +1466,13 @@ function InsertPanel({ block, onDone }: { block: InkBlock; onDone: () => void })
       <p className="panel-label">{$t("Promemoria")}</p>
       <div className="mark-kinds ins-marks">
         {MARK_KINDS.map((k) => (
-          <button key={k.id} onClick={() => send({ item: { id: id(), type: 'mark', mark: k.id, text: '', x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE } })}><i style={{ background: k.color }} /> {k.label}</button>
+          <button key={k.id} onClick={() => send({ item: { id: id(), type: 'mark', mark: k.id, text: '', x: 0, y: 0, w: MARK_SIZE, h: MARK_SIZE } })}><MarkIcon kind={k.id} size={14} color={k.color} /> {k.label}</button>
         ))}
       </div>
       <p className="panel-label">{$t("Post-it")}</p>
       <div className="sw-row">
         {STICKY_COLORS.map((c) => <button key={c} className="sw" style={{ background: c, width: 38, height: 38, borderRadius: 6 }} aria-label={$t("Post-it")}
           onClick={async () => { const t = await ask($t("Testo del post-it"), ''); send({ item: { id: id(), type: 'sticky', color: c, text: t ?? '', x: 0, y: 0, w: 180, h: 140 } }); }} />)}
-      </div>
-      <p className="panel-label">{$t("Adesivi")}</p>
-      <div className="stickers">
-        {STICKERS.map((st) => <button key={st.id} className="sticker" title={st.label} aria-label={st.label} onClick={() => send({ item: { id: id(), type: 'sticker', sticker: st.id, x: 0, y: 0, w: 90, h: 90 } })}><img src={st.src} alt="" /></button>)}
       </div>
       <p className="panel-label">{$t("Collegamenti")}</p>
       <div className="row">

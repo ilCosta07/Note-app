@@ -242,15 +242,38 @@ export function pickExtra(kind: Kind) {
   setTools({ extra: nt, toolId: nt.id, prevToolId: tools.toolId });
   return nt;
 }
-/** The tool picked "al volo" goes into the pen case. */
-export function keepExtra() {
-  const x = tools.extra;
-  if (!x) return;
+/**
+ * 1.9.08 (Ia): at most 15 tools in a pen case (eraser, lasso and Shapes are in the bar and do not count).
+ * A case that already had more (made before the limit) keeps them all: only adding is stopped.
+ */
+export const MAX_CASE_TOOLS = 15;
+export const caseFull = (c: PenCase = currentCase()) => c.tools.length >= MAX_CASE_TOOLS;
+export const caseFullMsg = () => $t("Il portapenne ha già {0} strumenti: togline uno per aggiungerne un altro.", [String(MAX_CASE_TOOLS)]);
+/** Moves a tool of the current pen case to another place (the order the person wants). */
+export function moveTool(id: string, to: number) {
   const c = currentCase();
-  setTools({ cases: tools.cases.map((y) => (y.id === c.id ? { ...c, tools: [...c.tools, x] } : y)), extra: null });
+  const from = c.tools.findIndex((x) => x.id === id);
+  if (from < 0) return;
+  const j = Math.min(Math.max(0, to), c.tools.length - 1);
+  if (j === from) return;
+  const ts = [...c.tools];
+  const [x] = ts.splice(from, 1);
+  ts.splice(j, 0, x);
+  updateCase({ ...c, tools: ts });
 }
-export function addTool(kind: Kind = 'pen') {
+/** The tool picked "al volo" goes into the pen case (false when the case is full). */
+export function keepExtra(): boolean {
+  const x = tools.extra;
+  if (!x) return false;
   const c = currentCase();
+  if (caseFull(c)) return false;
+  setTools({ cases: tools.cases.map((y) => (y.id === c.id ? { ...c, tools: [...c.tools, x] } : y)), extra: null });
+  return true;
+}
+/** A new tool at the end of the pen case, selected; null when the case is full. */
+export function addTool(kind: Kind = 'pen'): PenTool | null {
+  const c = currentCase();
+  if (caseFull(c)) return null;
   const nt = t(kind, kind === 'highlighter' ? '#ffeb3b' : 'ink', kind === 'highlighter' || kind === 'tape' ? 5 : kind === 'eraser' ? 5 : 0.4);
   if (kind === 'eraser') nt.eraseMode = 'area';
   updateCase({ ...c, tools: [...c.tools, nt] });

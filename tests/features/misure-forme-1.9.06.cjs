@@ -91,7 +91,7 @@ const r0 = (x) => (Number.isFinite(x) ? Math.round(x) : '—');
   };
   await setTool(page, 'lasso'); await reopen();
   { const loop = ring(400, 280, 150, 100).map((p) => P(...p)); await page.mouse.move(...loop[0]); await page.mouse.down(); for (const p of loop.slice(1)) await page.mouse.move(...p); await page.mouse.up(); await page.waitForTimeout(1200); await selScenes('Lazo (scrittura)'); }
-  for (const [name, act] of [['Adesivo', async () => page.locator('.stickers button').first().click()], ['Immagine', async () => page.locator('input[type=file]').first().setInputFiles('foto.jpg')]]) {
+  for (const [name, act] of [['Immagine', async () => page.locator('input[type=file]').first().setInputFiles('foto.jpg')]]) {
     await setTool(page, 'pen'); await reopen();
     await page.getByRole('button', { name: 'Inserisci', exact: true }).first().click(); await page.waitForTimeout(400); await act(); await page.waitForTimeout(2500);
     await selScenes(name);

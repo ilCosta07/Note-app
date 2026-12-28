@@ -186,10 +186,28 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
       const x = p[i * 3], y = p[i * 3 + 1];
       ctx.quadraticCurveTo(x, y, (x + p[i * 3 + 3]) / 2, (y + p[i * 3 + 4]) / 2);
     }
-    ctx.lineTo(p[(n - 1) * 3], p[(n - 1) * 3 + 1]);
-    if (s.shape?.kind === 'polygon') ctx.lineJoin = 'miter';
+    // A closed figure ends where it started: the path is closed, so that corner is joined like all the others
+    // (before, the two ends met there with their caps: a round corner among sharp ones, a notch with the highlighter).
+    const closed = closedShape(s);
+    if (closed) ctx.closePath(); else ctx.lineTo(p[(n - 1) * 3], p[(n - 1) * 3 + 1]);
+    if (s.shape?.kind === 'polygon') { ctx.lineJoin = 'miter'; ctx.miterLimit = MITER; }
+    // Arrow heads drawn with a flat tip (highlighter) looked cut off: round ends there.
+    if (s.shape?.arrow) ctx.lineCap = 'round';
     if (s.fill && (s.shape?.kind === 'polygon' || s.shape?.kind === 'ellipse')) {
-      const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (s.fill === 'solid' ? 1 : 0.22); ctx.fill(); ctx.globalAlpha = a0;
+      const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * (s.fill === 'solid' ? 1 : 0.22);
+      // See-through outline (highlighter, lighter colour): the filling stops where the outline begins, or the
+      // inner half of the outline is coloured twice and the edge looks like two stripes.
+      const inner = s.outline !== false && closed && a0 < 1 ? insetLoop(p, ctx.lineWidth / 2) : null;
+      if (inner && !inner.length) { /* nothing inside the outline */ }
+      else if (inner) {
+        ctx.beginPath(); ctx.moveTo(inner[0], inner[1]);
+        for (let i = 2; i < inner.length; i += 2) ctx.lineTo(inner[i], inner[i + 1]);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+        for (let i = 1; i < n; i++) ctx.lineTo(p[i * 3], p[i * 3 + 1]);
+        ctx.closePath();
+      } else ctx.fill();
+      ctx.globalAlpha = a0;
       // Only the filling: the outline is left out.
       if (s.outline === false) { ctx.restore(); return; }
     }
@@ -207,6 +225,44 @@ export function drawStroke(ctx: CanvasRenderingContext2D, s: Stroke, auto?: stri
   ctx.restore();
 }
 
+/** Corners of figures are sharp up to this point (an angle of about 11°); sharper ones are cut flat. */
+const MITER = 10;
+/** A figure whose outline goes back to where it started (polygon, circle, oval). */
+export function closedShape(s: Stroke) {
+  const k = s.shape?.kind, p = s.pts, n = p.length;
+  if (k === 'ellipse') return n >= 9;
+  if (k !== 'polygon' || n < 9) return false;
+  return Math.abs(p[0] - p[n - 3]) < 0.02 && Math.abs(p[1] - p[n - 2]) < 0.02;
+}
+/** The closed outline p (x, y, pressure) moved inwards by d: where the inner edge of a line of width 2d runs. */
+export function insetLoop(p: number[], d: number): number[] | null {
+  const q: number[] = [];
+  for (let i = 0; i < p.length; i += 3) { const x = p[i], y = p[i + 1]; if (!q.length || Math.hypot(x - q[q.length - 2], y - q[q.length - 1]) > 1e-3) q.push(x, y); }
+  if (q.length > 2 && Math.hypot(q[0] - q[q.length - 2], q[1] - q[q.length - 1]) < 1e-3) q.length -= 2;
+  const m = q.length / 2;
+  if (m < 3) return null;
+  let area = 0;
+  for (let i = 0; i < m; i++) { const j = (i + 1) % m; area += q[i * 2] * q[j * 2 + 1] - q[j * 2] * q[i * 2 + 1]; }
+  if (Math.abs(area) < 1e-6) return null;
+  const sg = area > 0 ? 1 : -1; // inwards is to the left of each side when the outline turns that way
+  const out: number[] = [];
+  for (let i = 0; i < m; i++) {
+    const a = (i - 1 + m) % m, b = (i + 1) % m;
+    const e1x = q[i * 2] - q[a * 2], e1y = q[i * 2 + 1] - q[a * 2 + 1], e2x = q[b * 2] - q[i * 2], e2y = q[b * 2 + 1] - q[i * 2 + 1];
+    const l1 = Math.hypot(e1x, e1y), l2 = Math.hypot(e2x, e2y);
+    const n1x = (-e1y / l1) * sg, n1y = (e1x / l1) * sg, n2x = (-e2y / l2) * sg, n2y = (e2x / l2) * sg;
+    // The two sides moved in by d meet at the corner moved along the bisector by d / cos(half the turn).
+    let bx = n1x + n2x, by = n1y + n2y;
+    const bl = Math.hypot(bx, by);
+    if (bl < 1e-6) { bx = n1x; by = n1y; } else { bx /= bl; by /= bl; }
+    const cos = Math.max(0.1, bx * n1x + by * n1y);
+    out.push(q[i * 2] + (bx * d) / cos, q[i * 2 + 1] + (by * d) / cos);
+  }
+  // A small figure with a wide line: the outline covers it all, nothing is left to fill.
+  let a2 = 0;
+  for (let i = 0; i < m; i++) { const j = (i + 1) % m; a2 += out[i * 2] * out[j * 2 + 1] - out[j * 2] * out[i * 2 + 1]; }
+  return a2 * area <= 0 || Math.abs(a2) > Math.abs(area) ? [] : out;
+}
 export const PRESSURE_KINDS = new Set<string>(['pen', 'fountain', 'calligraphy', 'brush', 'pencil']);
 export function width(s: Stroke, pressure: number, usePressure: boolean) {
   if (!usePressure) return s.size;
@@ -285,7 +341,8 @@ export function strokeBox(s: Stroke) {
       const x = s.pts[i], y = s.pts[i + 1];
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
-    const m = s.size * 1.5 + 1;
+    // Sharp corners of a figure reach out further than the line's width (up to MITER / 2 widths).
+    const m = (s.shape?.kind === 'polygon' ? s.size * (MITER / 2) : s.size * 1.5) + 1;
     b = [x0 - m, y0 - m, x1 + m, y1 + m];
     boxes.set(s, b);
   }

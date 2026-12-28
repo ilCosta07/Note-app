@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 // 1.9.07: the Android back key. Before, the app had no handler and Android closed it: open tabs and Annulla/Ripeti
 // were lost. Now back closes what is on top (a window, a menu, a panel), then goes back one screen; on the first screen
 // the app only goes to the background (it never closes), like the Home key.
@@ -25,4 +26,12 @@ export function backKey(depth: () => number, goBack: () => void): boolean {
   for (let i = handlers.length - 1; i >= 0; i--) if (handlers[i]()) return true;
   if (depth() > 1) { goBack(); return true; }
   return false;
+}
+
+/** 1.9.08: a window or panel drawn on its own (not a sheet with a backdrop) closes with the back key, like its
+ *  close button. Without it, back moved the screen underneath or sent the app to the background. */
+export function useBackClose(close: () => void, on = true) {
+  const r = useRef(close);
+  r.current = close;
+  useEffect(() => (on ? onBackKey(() => { r.current(); return true; }) : undefined), [on]);
 }

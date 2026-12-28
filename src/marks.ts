@@ -27,3 +27,26 @@ export function noteMarks(n: Note): MarkRef[] {
   return out;
 }
 export const openMarks = (n: Note) => noteMarks(n).filter((m) => !m.item.done).length;
+
+/** When a reminder is due, in words: "Oggi 20:00", "Domani 09:00", "Lun 18 dic 09:00". */
+export function whenLabel(at: number, now = Date.now()): string {
+  const d = new Date(at), t = new Date(now);
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(t)) / 86_400_000);
+  const hm = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  if (diff === 0) return `${$t("Oggi")} ${hm}`;
+  if (diff === 1) return `${$t("Domani")} ${hm}`;
+  if (diff === -1) return `${$t("Ieri")} ${hm}`;
+  return `${d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' })} ${hm}`;
+}
+export const isLate = (m: PageItem, now = Date.now()) => !m.done && !!m.at && m.at < now;
+/** Ready-made times for a reminder: in one hour, tonight, tomorrow morning, next Monday. */
+export function quickTimes(now = Date.now()): { label: string; at: number }[] {
+  const at = (days: number, h: number) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const out = [{ label: $t("Tra un’ora"), at: Math.ceil((now + 3_600_000) / 300_000) * 300_000 }];
+  if (at(0, 20) > now + 600_000) out.push({ label: $t("Stasera alle 20"), at: at(0, 20) });
+  out.push({ label: $t("Domani alle 9"), at: at(1, 9) });
+  const mon = (8 - new Date(now).getDay()) % 7 || 7;
+  out.push({ label: $t("Lunedì alle 9"), at: at(mon, 9) });
+  return out;
+}

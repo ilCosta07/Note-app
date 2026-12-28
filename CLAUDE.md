@@ -13,6 +13,12 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 - Per i sottocompiti di ricerca e test scegliere modelli più economici.
 - **Un push su `main` è una release** (GitHub Actions `android.yml` compila APK + Windows, `APP_VERSION` = versione). Lavorare su `dev` (verifica `android-check.yml`), poi unire in `main` quando l'utente vuole pubblicare.
 
+## Stato al 21 dicembre 2026
+- **Debug completo 1.9.08** su `dev` con PR #63–#69 (ramo `claude/project-thread-ep8tat`, PR verso `dev`): 9 finestre che non si chiudevano col tasto Indietro (aiuto `useBackClose` in `src/backkey.ts`). Rapporto `docs/Debug-1.9.08.md`; prove `tests/features/giro-completo-1.9.08.cjs` (ogni pulsante e ogni voce di menu, con Indietro) e `funzioni-1.9.08.cjs`. `base.cjs` accetta `PORT`.
+
+## Stato al 28 dicembre 2026
+- **1.9.08** (release da `dev` → `main`): PR #63–#73 (schede della home, promemoria e ricerca, portapenne max 15 con ordine, parallelogramma e rombo, forme con l'evidenziatore, lazo tra le pagine e Incolla, pagine come immagini finite, tasto Indietro, scorciatoie, gomma per zone, caselle di testo e blocchi tra le pagine, «Solo se la lettura è sicura»). `FEATURES_VERSION='1.9.08'`. Rapporto `docs/Debug-1.9.08.md`.
+
 ## Stato al 15 dicembre 2026
 - **1.9.07** (release da `dev` → `main`): PR #55–#60 (freccia indietro, correzioni dei giri novizio/esperto, scala unica `src/armonia.css`, caselle/slider/lazo, home uniforme, portapenne) + scorrevolezza (riconoscimento in sottofondo che aspetta la quiete `waitQuiet` in `hwindex.ts`, miniature PDF in coda con cache in `PageNav.tsx`, `content-visibility` sulle pagine lontane) e correzioni del secondo giro (cestino con Annulla, casetta che torna alla cartella, «+» del portapenne che chiede lo strumento, ricerca che perdona un errore, elenchi automatici, Interrogami con «non lo so»). `FEATURES_VERSION='1.9.07'`. Prove `tests/features/grafica-1.9.07.cjs`, `correzioni-1.9.07.cjs`, misure di fluidità `tests/perf/`.
 
@@ -46,5 +52,5 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 
 ## Test
 - Build di prova: `npx vite build --mode test --outDir <cartella>` servita con `vite preview` (le prove usano mock: `__hwMock`, `__gemmaMock`, `__sttMock`, `__liveMock`, `__wordAsk`).
-- Negli script di prova impostare in localStorage `newsOn='0'` (le Novità non coprono mai la pagina, qualunque sia la versione), `newsSeen='1.9.07'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
+- Negli script di prova impostare in localStorage `newsOn='0'` (le Novità non coprono mai la pagina, qualunque sia la versione), `newsSeen='1.9.08'`, `tourList/tourNote/fingerChosen/onboarded='1'`, `quoteOn='0'`, `lang='it'`.
 - `npx tsc --noEmit -p .` prima di ogni commit.

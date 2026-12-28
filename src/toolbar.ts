@@ -32,6 +32,7 @@ export const TOOL_GROUPS: { name: string; tools: ToolInfo[] }[] = [
   ] },
   { name: $t("Inserisci"), tools: [
     { id: 'insert', label: $t("Inserisci"), short: $t("Inserisci"), group: '' },
+    { id: 'textbox', label: $t("Casella di testo"), short: $t("Testo"), group: '' },
     { id: 'record', label: $t("Registra audio"), short: $t("Registra"), group: '' },
     { id: 'link', label: $t("Link"), short: $t("Link"), group: '' },
     { id: 'plane', label: $t("Piano cartesiano"), short: $t("Grafico"), group: '' },

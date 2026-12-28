@@ -11,7 +11,7 @@ exports.open = async (opts = {}) => {
     for (const k in s) if (s[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, s[k]);
     globalThis.__hwMock = (n) => { const p = globalThis.__plan || {}; const v = p[n]; return Array.isArray(v) ? (v.length > 1 ? v.shift() : v[0]) : v ?? 'abc'; };
   }, [opts.ls, process.env.NEWS || '1.9.03']);
-  await page.goto('http://localhost:4199/');
+  await page.goto('http://localhost:' + (process.env.PORT || 4199) + '/');
   await page.waitForTimeout(2000);
   return { browser, page, errors };
 };

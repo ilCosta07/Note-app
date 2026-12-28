@@ -9,6 +9,7 @@ import { groupLines, pdfWords } from '../textrec';
 import { scrollerOf } from '../scroll';
 import { $t } from '../i18n';
 import { TextIn } from './TextField';
+import { useBackClose } from '../backkey';
 
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Hit =
@@ -113,6 +114,9 @@ export function matchLines(texts: string[], lines: Stroke[][]): number[] | null 
   return out;
 }
 
+const hasHighlights = () => typeof CSS !== 'undefined' && !!(CSS as any).highlights && typeof (window as any).Highlight === 'function';
+const clearHit = () => { if (hasHighlights()) (CSS as any).highlights.delete('find-hit'); };
+
 async function findAll(note: Note, q: string): Promise<Hit[]> {
   const needle = fold(q.trim());
   if (!needle) return [];
@@ -131,6 +135,8 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
       const base = pageSize(b.format, b.landscape, b.custom);
       for (const [pi, p] of b.pages.entries()) {
         const pw = p.w ?? base.w, unitsW = pw + (p.ext?.r ?? 0);
+        // 1.9.08: text boxes and sticky notes: the whole box.
+        for (const it of p.items ?? []) if (it.type === 'sticky' && it.text && fold(it.text).includes(needle)) hits.push({ kind: 'ink', block: b.id, page: pi, unitsW, what: 'hw', box: { x0: it.x, y0: it.y, x1: it.x + it.w, y1: it.y + it.h } });
         // Imported PDF: its own words, with their places.
         if (p.bg && p.text && fold(p.text).includes(needle)) {
           const words = await pdfWords(p.bg.file, p.bg.page, pw).catch(() => []);
@@ -176,7 +182,7 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
   }
   // Typed text: straight in the page (text blocks, checklists, tables, code).
   if (root) {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('.ink-pages, .bar, .find-bar, .ink-topbar, button, .tabs, textarea, pre[aria-hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest((n.parentElement.closest('.between-gap') ? '' : '.ink-pages, ') + '.bar, .find-bar, .ink-topbar, button, .tabs, textarea, pre[aria-hidden]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
       const ft = fold(n.data);
       let at = ft.indexOf(needle);
@@ -205,6 +211,7 @@ async function findAll(note: Note, q: string): Promise<Hit[]> {
 }
 
 export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) {
+  useBackClose(onClose);
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [i, setI] = useState(0);
@@ -215,7 +222,7 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     input.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     addEventListener('keydown', esc);
-    return () => { removeEventListener('keydown', esc); mark.current?.remove(); };
+    return () => { removeEventListener('keydown', esc); mark.current?.remove(); clearHit(); };
   }, []);
   useEffect(() => {
     let stop = false;
@@ -231,8 +238,8 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
 
   const show = (h: Hit) => {
     mark.current?.remove();
+    clearHit();
     if (h.kind === 'field') {
-      getSelection()?.removeAllRanges();
       // Marked around the field (selecting inside it would take the cursor away from the search).
       h.el.scrollIntoView({ block: 'center' });
       const host = h.el.offsetParent as HTMLElement | null;
@@ -248,10 +255,13 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
       const r = document.createRange();
       try { r.setStart(h.node, h.start); r.setEnd(h.node, h.end); } catch { return; }
       h.el.scrollIntoView({ block: 'center' });
+      // 1.9.08: the word is lit with the page's highlight, not selected: a selection in the text took the focus away
+      // from the search box (the keyboard closed at the first letter typed).
+      if (hasHighlights()) { (CSS as any).highlights.set('find-hit', new (window as any).Highlight(r)); return; }
       const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r);
+      keepFocus();
       return;
     }
-    getSelection()?.removeAllRanges();
     const wrap = document.querySelectorAll<HTMLElement>(`[data-note="${note.id}"] .ink-pages[data-block="${h.block}"] .page-wrap`)[h.page];
     const sheet = wrap?.querySelector<HTMLElement>('.ink-sheet');
     if (!sheet) return;
@@ -280,10 +290,12 @@ export function FindBar({ note, onClose }: { note: Note; onClose: () => void }) 
     sheet.appendChild(m);
     mark.current = m;
   };
+  /** Old browsers without the highlight: the selection took the focus, give it back (no scrolling, the keyboard stays). */
+  const keepFocus = () => { const el = input.current; if (el && document.activeElement !== el) el.focus({ preventScroll: true }); };
   const step = (d: number) => { if (!hits.length) return; const n = (i + d + hits.length) % hits.length; setI(n); show(hits[n]); };
 
   return (
-    <div className="find-bar" role="search">
+    <div className="find-bar" role="search" onPointerDown={(e) => { if ((e.target as Element).closest('button')) e.preventDefault(); }}>
       <TextIn ref={input} className="find-input" value={q} placeholder={$t("Cerca nella nota")} aria-label={$t("Cerca nella nota")}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); step(e.key === 'ArrowUp' || e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') onClose(); }} />

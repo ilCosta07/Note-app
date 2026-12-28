@@ -13,12 +13,14 @@ import { RecBar } from './components/RecPanel';
 import { $t, locale } from './i18n';
 import { lazy, Suspense } from 'react';
 import { backKey } from './backkey';
+import { covered, getKeysOn, penDown } from './shortcuts';
 const Editor = lazy(() => import('./components/Editor'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
 const SecureView = lazy(() => import('./components/SecureView'));
 const AssistPanel = lazy(() => import('./components/AssistPanel'));
 const WhatsNew = lazy(() => import('./components/WhatsNew'));
 const ModelReady = lazy(() => import('./components/ModelReady'));
+const ShortcutsSheet = lazy(() => import('./components/ShortcutsSheet'));
 const CardMaker = lazy(() => import('./components/Deck').then((m) => ({ default: m.CardMaker })));
 
 export type View =
@@ -228,6 +230,38 @@ export default function App() {
     addEventListener('keydown', f);
     return () => removeEventListener('keydown', f);
   }, []);
+  // PC: Ctrl+N a new quick note (in the folder where one is), F1 the list of the shortcuts.
+  const [keysSheet, setKeysSheet] = useState(false);
+  useEffect(() => { const f = () => setKeysSheet(true); addEventListener('open-shortcuts', f); return () => removeEventListener('open-shortcuts', f); }, []);
+  const making = useRef(false);
+  useEffect(() => {
+    const f = async (e: KeyboardEvent) => {
+      const isNew = e.key.toLowerCase() === 'n' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey;
+      const isHelp = e.key === 'F1' && !e.ctrlKey && !e.altKey && !e.metaKey;
+      if ((!isNew && !isHelp) || !getKeysOn() || locked) return;
+      e.preventDefault();
+      if (e.repeat || covered() || penDown()) return;
+      if (isHelp) { setKeysSheet(true); return; }
+      const v = stackRef.current[stackRef.current.length - 1];
+      // In a list the list itself makes it (its folder, its label, the secure folder); the locked secure folder makes none.
+      if (v.name === 'secure' && !document.querySelector('.fab')) return;
+      if ((v.name === 'list' && !v.trash) || v.name === 'secure') { dispatchEvent(new Event('new-ink-note')); return; }
+      if (making.current) return;
+      making.current = true;
+      try {
+        const { db, newNote, saveNote } = await import('./db');
+        const n = newNote('ink');
+        const cur = v.name === 'edit' ? await db.notes.get(v.id) : undefined;
+        if (cur?.folder) n.folder = cur.folder;
+        const sec = v.name === 'edit' && (!!v.secure || !!cur?.secure);
+        if (sec) { n.secure = true; n.encrypt = cur?.encrypt; }
+        await saveNote(n);
+        go({ name: 'edit', id: n.id, ...(sec ? { secure: true } : {}) });
+      } finally { making.current = false; }
+    };
+    addEventListener('keydown', f);
+    return () => removeEventListener('keydown', f);
+  });
   // Other screens can open a part of Settings directly (e.g. "Scegli cosa mettere nella barra").
   useEffect(() => {
     const f = (e: Event) => go({ name: 'settings', section: (e as CustomEvent).detail });
@@ -236,7 +270,7 @@ export default function App() {
   }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = () => setTimerSheet(true); addEventListener('open-timer', f); return () => removeEventListener('open-timer', f); }, []);
   if (locked) return <LockScreen onUnlock={() => setLocked(false)} />;
-  return <><Suspense fallback={<div className="screen" />}>{screen()}</Suspense><RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /><ModelReady /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}<DailyQuote /><Suspense fallback={null}><AssistPanel /></Suspense></>;
+  return <><Suspense fallback={<div className="screen" />}>{screen()}</Suspense><RecBar /><FloatWin /><TimerWidget /><Suspense fallback={null}><CardMaker /><WhatsNew /><ModelReady /></Suspense>{timerSheet && <TimerSheet onClose={() => setTimerSheet(false)} />}{keysSheet && <Suspense fallback={null}><ShortcutsSheet onClose={() => setKeysSheet(false)} /></Suspense>}<DailyQuote /><Suspense fallback={null}><AssistPanel /></Suspense></>;
 
   function screen() {
 

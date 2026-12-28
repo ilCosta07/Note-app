@@ -1,4 +1,6 @@
 // Export a note as a Word document (.docx) or plain text.
+import { isTextBox } from './textbox';
+import { readingOrder } from './between';
 import { AlignmentType, LevelFormat, ShadingType, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import { mindLines, noteText, normInk, type InkBlock, type Note, type TextBlock } from './db';
 import { pagePng } from './exporter';
@@ -28,13 +30,13 @@ function richDocx(b: TextBlock): Paragraph[] {
 }
 
 export function noteTxt(n: Note) {
-  return [n.title, '', noteText(n)].join('\n').trim() + '\n';
+  return [n.title, '', noteText({ ...n, blocks: readingOrder(n.blocks).map((x) => x.b) })].join('\n').trim() + '\n';
 }
 
 export async function noteDocx(n: Note): Promise<Blob> {
   const children: (Paragraph | Table)[] = [];
   if (n.title) children.push(new Paragraph({ text: n.title, heading: HeadingLevel.HEADING_1 }));
-  for (const b of n.blocks) {
+  for (const { b, from } of readingOrder(n.blocks)) {
     if (b.type === 'text') children.push(...richDocx(b));
     else if (b.type === 'checklist') b.items.forEach((i) => children.push(new Paragraph({ children: [new TextRun(`${i.done ? '☑' : '☐'} ${i.text}`)] })));
     else if (b.type === 'code') b.code.split('\n').forEach((t) => children.push(new Paragraph({ children: [new TextRun({ text: t || ' ', font: 'Consolas', size: 19 })] })));
@@ -73,7 +75,7 @@ export async function noteHtml(n: Note): Promise<string> {
   const { blockHtml } = await import('./richmodel');
   const d = getTextDefaults();
   const out: string[] = [];
-  for (const b of n.blocks) {
+  for (const { b, from } of readingOrder(n.blocks)) {
     if (b.type === 'text') out.push(`<div class="t" style="font-family:${esc(fontCss(b.font ?? d.font))};font-size:${b.size ?? d.size}px">${blockHtml(b)}</div>`);
     else if (b.type === 'checklist') out.push(`<ul class="check">${b.items.map((i) => `<li${i.done ? ' class="done"' : ''}>${i.done ? '☑' : '☐'} ${esc(i.text)}</li>`).join('')}</ul>`);
     else if (b.type === 'code') out.push(`<pre><code>${esc(b.code)}</code></pre>`);
@@ -83,7 +85,7 @@ export async function noteHtml(n: Note): Promise<string> {
     else if (b.type === 'web') out.push(`<p>${esc($t("Pagina web:"))} <a href="${esc(b.url)}">${esc(b.title)}</a></p>`);
     else if (b.type === 'ink') {
       const blk = normInk(b as InkBlock);
-      for (let i = 0; i < blk.pages.length; i++) out.push(`<img class="page" alt="${esc($t("Pagina {0}", [i + 1]))}" src="${await blobUrl(await pagePng(blk, i, 1400))}">`);
+      for (let i = 0; i < blk.pages.length; i++) out.push(`<img class="page" alt="${esc($t("Pagina {0}", [from + i + 1]))}" src="${await blobUrl(await pagePng(blk, i, 1400))}">`);
     }
   }
   return `<!doctype html><html lang="${currentLang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(n.title || $t('Nota'))}</title>
@@ -98,7 +100,7 @@ export async function noteMd(n: Note): Promise<string> {
   const { paraMd } = await import('./richmodel');
   const out: string[] = [];
   if (n.title) out.push(`# ${n.title}`);
-  for (const b of n.blocks) {
+  for (const { b, from } of readingOrder(n.blocks)) {
     if (b.type === 'text') {
       // List items stay on consecutive lines; other paragraphs need a blank line between them in Markdown.
       const ps = richParas(b);
@@ -114,7 +116,11 @@ export async function noteMd(n: Note): Promise<string> {
       out.push([row(head), '|' + ' --- |'.repeat(cols), ...(b.header ? b.rows.slice(1) : b.rows).map(row)].join('\n'));
     } else if (b.type === 'link') out.push(b.url ? `[${b.label || b.url}](${b.url})` : `**${b.label || $t("Collegamento a una nota")}**`);
     else if (b.type === 'web') out.push(`[${b.title}](${b.url})`);
-    else if (b.type === 'ink') out.push($t("*({0} pagine scritte a mano: esportale in PDF per vederle)*", [normInk(b as InkBlock).pages.length]));
+    else if (b.type === 'ink') {
+      out.push($t("*({0} pagine scritte a mano: esportale in PDF per vederle)*", [normInk(b as InkBlock).pages.length]));
+      // The text boxes of those pages, as text.
+      for (const p of normInk(b as InkBlock).pages) for (const it of p.items ?? []) if (isTextBox(it) && it.text?.trim()) out.push(it.text.trim());
+    }
   }
   return out.join('\n\n') + '\n';
 }
