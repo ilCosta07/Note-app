@@ -224,3 +224,6 @@ textarea.title { display: block; resize: none; overflow: hidden; font-family: in
   .stats-box.stats-box .sb-close { position: absolute; top: 50%; right: 8px; translate: 0 -50%; }
 }
 .stroke-preview > canvas { display: block; width: 100%; height: 100%; }
+/* Cartella sicura: il titolo intero anche sul telefono; il codice da cambiare al centro del suo foglio. */
+@media (max-width: 640px) { .list-bar .app-title.secure-badge { font-size: var(--fs-lg, 1.0625rem); letter-spacing: -0.01em; padding-inline: 4px; justify-content: flex-start; } }
+.secure-settings > .secret { align-self: center; }

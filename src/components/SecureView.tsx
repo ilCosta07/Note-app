@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Fingerprint, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Fingerprint, ShieldCheck, X } from 'lucide-react';
 import type { View } from '../App';
 import { db, openNote, sealNote, type Note } from '../db';
 import { biometricAvailable, biometricOn, disableBiometric, enableBiometric, unlockWithBiometric, AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
@@ -140,10 +140,14 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="ink-popover secure-settings" style={{ top: 70, right: 8 }}>
-      <div className="panel-head"><b>{$t("Impostazioni cartella sicura")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}>×</button></div>
-      <AccessSettings value={config} onChange={(v) => setSecureConfig({ ...config, ...v })} />
-      <p className="panel-label">{$t("Codice di sblocco")}</p>
+    // 1.9.09: a panel like the others. It was a box as tall as its content and did not scroll: on a tablet lying down the OK
+    // of the new PIN was under the edge of the screen, so the code could not be changed.
+    <div className="sheet-backdrop" onPointerDown={onClose}>
+    <div className="sheet secure-settings" onPointerDown={(e) => e.stopPropagation()}>
+      <div className="sheet-handle" />
+      <div className="panel-head"><b>{$t("Impostazioni cartella sicura")}</b><button className="icon small" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button></div>
+      {/* While the code is being changed only the keypad: it was under the fold. */}
+      {!changing && <><AccessSettings value={config} onChange={(v) => setSecureConfig({ ...config, ...v })} /><p className="panel-label">{$t("Codice di sblocco")}</p></>}
       {changing ? (
         <>
           <p className="small">{first ? $t("Ripeti il nuovo codice") : $t("Nuovo codice")}</p>
@@ -151,11 +155,12 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
           <button className="text-btn" onClick={() => { setChanging(null); setFirst(null); }}>{$t("Annulla")}</button>
         </>
       ) : (
-        <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => setChanging(k.id)}>{$t("Nuovo")} {k.label}</button>)}</div>
+        <div className="row">{KINDS.map((k) => <button key={k.id} className="btn" onClick={() => { setMsg(''); setChanging(k.id); }}>{k.id === 'pin' ? $t("Nuovo PIN") : k.id === 'password' ? $t("Nuova password") : $t("Nuova sequenza")}</button>)}</div>
       )}
       <BioSetting kind={config.kind} />
-      {msg && <p className="toast">{msg}</p>}
-      <button className="btn danger" onClick={reset}>{$t("Elimina cartella sicura")}</button>
+      {msg && <p className="small" role="status">{msg}</p>}
+      {!changing && <button className="btn danger" onClick={reset}>{$t("Elimina cartella sicura")}</button>}
+    </div>
     </div>
   );
 }

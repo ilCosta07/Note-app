@@ -17,6 +17,7 @@ Richiesta di Ia: guardare tutte le funzioni, i tasti, le grafiche e gli usi, ved
 7. **Cartella eliminata ma ancora nell'orario**: gli appunti della lezione nascevano in una cartella che non c'era più.
 8. **Tabelle**: dopo «Riga» o «Colonna» i comandi sparivano; ora il cursore va nella cella nuova.
 9. **Mappe**: Invio dopo l'ultima idea lasciava sempre un riquadro vuoto.
+10. **Cartella sicura: il codice non si poteva cambiare sul tablet in orizzontale.** Il riquadro era alto quanto il suo contenuto e non scorreva: il pulsante OK restava sotto il bordo. Ora è un foglio come gli altri, con il solo tastierino mentre si cambia codice e il tasto Indietro che lo chiude. Sul telefono il titolo «Cartella sicura» non è più tagliato.
 
 ## Grafica
 - 47 difetti corretti nel primo giro (`src/rifinitura.css`, `abovecase.ts`, `itemsthumb.ts`): pulsanti e riquadri più leggeri, niente riquadri dentro riquadri, barre sopra il portapenne invece che sul foglio, comandi della tabella che galleggiano, barra delle forme e del lazo in ordine, titolo lungo a capo, miniature con post-it, immagini e tabelle, colori distinti per materia, plurali giusti, penne e colori scuri visibili nel tema scuro.
@@ -25,6 +26,8 @@ Richiesta di Ia: guardare tutte le funzioni, i tasti, le grafiche e gli usi, ved
 ## Prove
 - Nuove: `usi-1.9.09.cjs`, `grafica-1.9.09.cjs` (15 schermate per 6 formati), `libreria.cjs`.
 - Aggiornate perché la grafica è cambiata: titolo della nota (ora va a capo), preferiti dello zoom su due file sul telefono, firma delle schermate nel giro completo (il titolo dentro il testo contava come cambio di schermata).
+- Falliscono anche su `dev`, senza legami con questo lavoro: un controllo di `pagine-immagini-1.9.08` (che il vecchio modo ricopiava le pagine) e le due prove di lettura di calcoli e frecce a mano, sotto soglia da tempo.
+- `pagine-fluide-1.9.04` va lanciata da sola: con altre prove insieme lo zoom si ferma un pixel più in là e il confronto fallisce.
 
 ## Proposte per Ia (non fatte)
 - Il nome della cartella compare sulla copertina e di nuovo sotto: se ne potrebbe tenere uno solo.

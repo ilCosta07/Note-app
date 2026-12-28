@@ -186,6 +186,16 @@ const T = {
     await vis(p, 'button', { hasText: 'Ripristina' }).last().click(); await wait(p, 400); await vis(p, '.dlg button').last().click(); await wait(p, 1500);
     const z = await one(p, 'n-text'); ok(z.secure && !!z.enc, 'Sicura: ripristinando una versione di prima la nota resta nella cartella sicura, cifrata');
     ok((await p.locator('.title').first().inputValue()) === 'Le leggi della dinamica', 'Sicura: ed è tornata com’era');
+    // Changing the code: the note and its history are encrypted again with the new one.
+    await btn(p, 'Schermata principale').click(); await wait(p, 900);
+    if (!(await p.locator('.card', { hasText: 'Le leggi della dinamica' }).count())) { await openSafe(); if (await p.locator('.secret').count()) await pin('1357'); await wait(p, 500); }
+    await vis(p, 'header button[aria-label="Impostazioni cartella"]').first().click(); await wait(p, 400);
+    await vis(p, '.secure-settings button', { hasText: 'Nuovo PIN' }).click(); await wait(p, 300); await pin('2468'); await pin('2468'); await wait(p, 900);
+    ok(await p.getByText('Codice cambiato').count() === 1, 'Sicura: codice cambiato');
+    await s.home(); await openSafe(); await pin('1357'); ok(await p.getByText('PIN errato').count() === 1, 'Sicura: il PIN vecchio non vale più');
+    await pin('2468'); await wait(p, 600); await p.locator('.card', { hasText: 'Le leggi della dinamica' }).click(); await wait(p, 1200);
+    await btn(p, 'Altre azioni').click(); await btn(p, 'Cronologia versioni').click(); await wait(p, 500); await vis(p, 'button', { hasText: 'Ripristina' }).first().click(); await wait(p, 400); await vis(p, '.dlg button').last().click(); await wait(p, 1500);
+    ok((await p.locator('.title').first().inputValue()) === 'Segreto uno', 'Sicura: dopo il cambio di codice la cronologia si apre ancora (' + await p.locator('.title').first().inputValue() + ')');
   },
   etichette: async (s, p) => {
     await btn(p, 'Seleziona').click(); await p.locator('.card', { hasText: 'Lista della spesa' }).click(); await p.locator('.pick-act', { hasText: 'Etichetta' }).click(); await wait(p, 400);
