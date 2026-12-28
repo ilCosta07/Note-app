@@ -692,7 +692,7 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
     const el = toolsRef.current, sh = el?.closest('.ink-sheet') as HTMLElement | null;
     if (!el || !sh || dragging) return;
     const b = visibleBounds(sh);
-    el.style.maxWidth = `${Math.max(120, Math.min(560, Math.floor(b.x1 - b.x0 - 12)))}px`;
+    el.style.maxWidth = `${Math.max(120, Math.min(740, Math.floor(b.x1 - b.x0 - 12)))}px`;
     const p = placeNear({ x0: Math.min(...xs) * scale, x1: Math.max(...xs) * scale, y0: top * scale, y1: bottom * scale }, el.offsetWidth, el.offsetHeight, b, { align: 'center', gap: rotBelow ? 62 : 22, above: rotBelow ? 30 : 66, avoid: obstacles(sh) });
     setToolsPos((o) => (o && o.left === p.left && o.top === p.top ? o : { left: p.left, top: p.top }));
   });
@@ -757,6 +757,8 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         <span className="shape-label len" style={{ left: e.c[0] * scale, top: e.c[1] * scale }}>{label(mm(e.rx * 2))} × {label(mm(e.ry * 2))}</span>
       ); })()}
       <div className={dragging ? 'shape-tools still' : 'shape-tools'} ref={toolsRef} style={{ left: toolsPos?.left ?? mid * scale, top: toolsPos?.top ?? bottom * scale + 22, transform: 'none' }}>
+        {/* Two tidy rows: what the figure is, then what is shown while it is changed, with «Fine» always at the end. */}
+        {(locks.length > 0 || closed || isEllipse || (sh.kind === 'line' && (sh.arrow || sh.v.length > 2))) && <div className="st-row">
         {locks.length > 0 && (
           <span className="shape-locks" role="group" aria-label={$t("Tipo di figura")}>
             {locks.map((l) => <button key={l.label} className={sh.lock === l.id ? 'on' : ''} aria-pressed={sh.lock === l.id} onClick={() => setLock(l.id)}>{l.label}</button>)}
@@ -776,6 +778,10 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
             <HeadSlider value={sh.headK ?? 1} onChange={(k) => setSh({ ...sh, headK: k })} onDone={() => onCommit(withShape(sh))} />
           </span>
         )}
+        {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}
+        </div>}
+        <div className="st-row">
+        <div className="st-in">
         {closed && (
           <span className="shape-locks" role="group" aria-label={$t("Figura regolare")}>
             <button onClick={() => makeRegular()} title={$t("Tutti i lati e gli angoli uguali ({0} lati)", [handles.length])}>{$t("Regolare")}</button>
@@ -784,7 +790,6 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
             <button disabled={handles.length >= 12} onClick={() => makeRegular(handles.length + 1)} aria-label={$t("Un lato in più")} title={$t("Figura regolare con un lato in più")}>+</button>
           </span>
         )}
-        {sh.kind === 'line' && sh.v.length > 2 && <button onClick={() => { const n = { ...sh, v: [sh.v[0], sh.v[sh.v.length - 1]] }; setSh(n); onCommit(withShape(n)); }}>{$t("Raddrizza")}</button>}
         <button className={measures ? 'on' : ''} aria-pressed={measures} onClick={() => setMeasures(!measures)} title={$t("Mostra le lunghezze dei lati (toccane una per scriverla esatta)")}>{$t("Lati")}</button>
         {!isEllipse && <button className={angles ? 'on' : ''} aria-pressed={angles} onClick={() => setAngles(!angles)} title={$t("Mostra le ampiezze degli angoli (toccane una per scriverla esatta)")}>{$t("Angoli")}</button>}
         <button className={magnet ? 'on' : ''} aria-pressed={magnet} onClick={() => setMagnet(!magnet)} title={$t("Gli spigoli si agganciano a quelli vicini")}><Magnet size={14} /> {$t("Calamita")}</button>
@@ -792,7 +797,9 @@ export function ShapeEditor({ scale, stroke, snapPts = [], snapLines = [], onPre
         {closed && <button className={arcs ? 'on' : ''} aria-pressed={arcs} onClick={() => setArcs(!arcs)} title={$t("Archi degli angoli")}><Radius size={14} /> {$t("Archi")}</button>}
         <button onClick={() => { const n = flipShape(sh, 'h'); setSh(n); onCommit(withShape(n)); }} title={$t("Specchia da sinistra a destra")} aria-label={$t("Specchia da sinistra a destra")}><FlipHorizontal2 size={14} /></button>
         <button onClick={() => { const n = flipShape(sh, 'v'); setSh(n); onCommit(withShape(n)); }} title={$t("Specchia dall’alto in basso")} aria-label={$t("Specchia dall’alto in basso")}><FlipVertical2 size={14} /></button>
+        </div>
         <button className="done" onClick={onClose}>{$t("Fine")}</button>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,229 @@
+/* 1.9.09 — analisi completa a schermo (docs/Analisi-1.9.09.md): rifiniture di grafica, con la scala di armonia.css.
+   Caricato per ultimo. */
+
+:root {
+  /* Maniglie, riquadri e guide di forme e lazo: il colore dell'app (prima un blu fisso, estraneo a ogni tema). */
+  --sel: var(--accent);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+/* Nel tema scuro l'accento è chiaro e il foglio può essere bianco: una tinta di mezzo si vede su tutti e due. */
+:root[data-dark] { --sel: color-mix(in srgb, var(--accent) 72%, #000); }
+
+/* ---- Pulsanti e scelte ---- */
+/* Pulsante normale più leggero: fondo tenue e filo, al posto del blocco grigio pieno. */
+.btn:not(.primary):not(.danger-fill):not(.soft) { background: color-mix(in srgb, var(--text) 3%, var(--surface)); border: 1px solid var(--hair, var(--border)); }
+.btn:not(.primary):not(.danger-fill):hover:not(:disabled) { background: var(--accent-soft); }
+.btn.soft { background: var(--accent-soft); color: var(--accent-ink, var(--accent)); border: 1px solid transparent; font-weight: 600; }
+.btn.quiet:not(.primary) { background: transparent; }
+/* Scelta attiva: tinta tenue dell'app invece della pillola nera, che pesava più del titolo. */
+.chip.on:not(.chips-row .chip):not(.tag-on), [data-dark] .chip.on:not(.chips-row .chip):not(.tag-on) {
+  background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); font-weight: 600;
+}
+.chip.tag-on { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+/* Il fuoco dei campi: il filo dell'accento ovunque (prima un riquadro nero di 2 px nelle aree di testo). */
+textarea:focus-visible, input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible, select:focus-visible { outline: none; }
+.sheet textarea:focus, .dlg textarea:focus, .ce-side textarea:focus, .study-card textarea:focus, .deck-paste:focus,
+.sheet input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, .settings input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:focus { border-color: var(--accent); }
+:root.hi-contrast textarea:focus-visible, :root.hi-contrast input:focus-visible, :root.hi-contrast select:focus-visible { outline: 3px solid var(--accent); }
+
+/* Voci che si aprono (Altri formati, Come si usa, Elenco delle lezioni): la stessa freccina, allineata al testo. */
+.export-more > summary, .how-to > summary, .ttw-list > summary {
+  list-style: none; display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--h-compact); padding: 0; cursor: pointer; color: var(--muted); font-size: var(--fs-sm); font-weight: 600;
+}
+.export-more > summary::-webkit-details-marker, .how-to > summary::-webkit-details-marker, .ttw-list > summary::-webkit-details-marker { display: none; }
+.export-more > summary::before, .how-to > summary::before, .ttw-list > summary::before {
+  content: ''; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; transition: transform 0.15s;
+}
+.export-more[open] > summary::before, .how-to[open] > summary::before, .ttw-list[open] > summary::before { transform: rotate(90deg); }
+.export-more { width: 100%; }
+.export-more[open] > .btn { margin: 0 var(--sp-2) var(--sp-2) 0; }
+
+/* ---- Schermata principale ---- */
+.search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-inline-start: var(--sp-2); background: var(--muted); -webkit-mask: var(--cross) center / contain no-repeat; mask: var(--cross) center / contain no-repeat; cursor: pointer; }
+/* Filtri: aria sotto il filetto; quando non ci stanno tutti sfumano a destra invece di essere tagliati a metà parola. */
+.chips-row { padding-bottom: var(--sp-3); }
+.chips-row .chips { padding-right: var(--sp-5); -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--sp-5)); mask-image: linear-gradient(to left, transparent, #000 var(--sp-5)); }
+.lib-main > main.grid { padding-top: 0; }
+.lib-main > .chips-row + main.grid.as-list { padding-top: 0; }
+/* Anteprima delle note scritte: il testo sfuma in fondo (era tagliato a metà riga); nel tema scuro non è più un riquadro
+   bianco accecante. */
+.card .np-text span { -webkit-mask-image: linear-gradient(to top, transparent, #000 32px); mask-image: linear-gradient(to top, transparent, #000 32px); }
+:root[data-dark] .card .np-text { background: color-mix(in srgb, var(--text) 6%, var(--surface)); color: var(--text); }
+:root[data-dark] .card .np-text span { color: color-mix(in srgb, var(--text) 82%, transparent); }
+/* Stella e puntina: su un tondo pieno, mai sopra le parole dell'anteprima. */
+.card .fav-mark, .card .pin-mark { width: 26px; height: 26px; padding: 0; box-sizing: border-box; top: 12px; right: 12px; border: 1px solid var(--hair, var(--border)); }
+.card .fav-mark + .pin-mark { right: 42px; }
+.grid.as-list .card .fav-mark, .grid.as-list .card .pin-mark { background: transparent; border: 0; }
+/* Vista per giorno: le cartelle sono righe come le note, con la loro icona piccola. */
+.folder-ic { display: none; }
+.grid.as-list .folder-card.look { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: var(--sp-3); min-height: 56px; padding: var(--sp-1) 4px; background: transparent; border: 0; border-bottom: 1px solid var(--hair, var(--border)); border-radius: 0; }
+.grid.as-list .folder-card.look > .nb-cover, .grid.as-list .folder-card.look > .fold { display: none; }
+.grid.as-list .folder-card.look .folder-ic { display: grid; place-items: center; }
+.grid.as-list .folder-card.look .folder-info { display: flex; flex-direction: column; gap: 2px; padding: 0; min-width: 0; }
+.grid.as-list .folder-card.look .folder-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Colonna laterale: ferma allo stesso posto con liste corte e lunghe (scendeva di 8 px). */
+@media (min-width: 1000px) { .lib-side { top: calc(env(safe-area-inset-top) + 61px); height: calc(100vh - 61px); } }
+/* Statistiche sul telefono: tre numeri in fila e la X in alto a destra. */
+@media (max-width: 640px) {
+  .stats-box.stats-box { position: relative; padding-right: 44px; gap: var(--sp-2) var(--sp-3); }
+  .stats-box.stats-box .sb-bars, .stats-box.stats-box > svg:first-child { display: none; }
+  .stats-box.stats-box .sb-num { flex: 1 1 0; min-width: 0; }
+  .stats-box.stats-box .sb-num span { font-size: var(--fs-xs); line-height: 1.25; }
+  .stats-box.stats-box .sb-close { position: absolute; top: 4px; right: 4px; }
+}
+.lesson-now .btn { min-height: var(--h-ctl); }
+
+/* ---- Nota ---- */
+textarea.title { display: block; resize: none; overflow: hidden; font-family: inherit; line-height: 1.15; box-sizing: border-box; color: inherit; }
+.title { font-family: var(--head-font) !important; }
+/* Scheda aperta: il titolo usa lo spazio che c'è (era tagliato a 130 px anche da sola). */
+.tab { max-width: clamp(150px, 26vw, 300px); }
+.tab-title { max-width: none; flex: 1 1 auto; min-width: 0; }
+.tab:only-child { max-width: min(100%, 420px); }
+/* Più aria sopra un titolo nel testo, anche dopo un elenco. */
+.rich-text h1, .rich-text h2, .rich-text h3 { margin: 0.9em 0 0.25em; }
+.rich-text > :is(h1, h2, h3):first-child { margin-top: 0.1em; }
+.rich-text ul, .rich-text ol { margin: 0.35em 0; }
+/* Barra del testo: sempre una riga sola; se lo spazio non basta scorre (sul telefono erano quattro righe). */
+.fmt-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-color: var(--hair, var(--border)); padding: 4px; }
+.fmt-bar::-webkit-scrollbar { display: none; }
+.fmt-bar .fmt-font { max-width: 116px; min-height: 36px; height: 36px; }
+.fmt-bar .fmt-sep { margin: 0 2px; }
+@media (max-width: 1100px) { .fmt-bar { -webkit-mask-image: linear-gradient(to left, transparent, #000 20px); mask-image: linear-gradient(to left, transparent, #000 20px); padding-right: 20px; } }
+/* Tabelle: i comandi galleggiano sotto la tabella mentre la usi, senza lasciare un vuoto quando non servono. */
+.table-block { position: relative; }
+.table-block .table-tools { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; max-width: 100%; box-sizing: border-box; background: var(--surface); border: 1px solid var(--hair, var(--border)); border-radius: var(--r-m); padding: 2px var(--sp-2); box-shadow: 0 4px 14px rgb(0 0 0 / 0.1); }
+/* Barre che compaiono in basso (Incolla, Tocca il punto, Leggi ad alta voce): stessi angoli, sopra il portapenne. */
+.paste-bar, .speak-bar.speak-bar { border-radius: var(--r-l); }
+.paste-bar .paste-go { border-radius: var(--r-m); }
+.speak-bar.speak-bar { max-width: calc(100vw - 16px); box-sizing: border-box; gap: var(--sp-1); }
+.speak-bar.speak-bar .sp-text { flex: 1 1 auto; min-width: 0; }
+.speak-bar.speak-bar > .icon { flex: none; }
+/* Portapenne nel tema scuro: le penne si staccano dal fondo. */
+:root[data-dark] { --pen-body: #7d8a84; --pen-edge: rgb(255 255 255 / 0.28); --pen-metal: #c3ccc8; --pen-wood: #b3a88f; --pen-rubber: #c9bfba; --pen-grip: #4c5651; }
+
+/* Pannelli e fogli: titolo e X restano in vista mentre si scorre. */
+.sheet > .panel-head, .sheet > .sheet-head { position: sticky; top: 0; z-index: 6; background: var(--surface); box-shadow: 0 1px 0 var(--surface); }
+.panel-head > b, .sheet-head > b, .sheet-head > h2, .study-end h2, .deck h2, .dlg h2 { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.panel-head > b > svg, .sheet-head > b > svg { flex: none; }
+.sheet .more-list > button.more-item, .sheet .more-list > div > button.more-item { width: 100%; }
+
+/* Zoom: percentuali sempre su una riga. */
+.zoom-favs { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+.zoom-favs .chip { white-space: nowrap; padding-inline: var(--sp-1); }
+.chip.tile-cust { white-space: normal; text-align: start; justify-content: flex-start; min-height: var(--h-ctl); height: auto; border-radius: var(--r-m); }
+
+/* Livelli: nome su una riga, opacità sotto; sul telefono il nome era scritto in verticale, una lettera per riga. */
+.layer { flex-wrap: wrap; padding: 4px; gap: 2px var(--sp-1); }
+.layer-name { flex: 1 1 120px; color: inherit; font: inherit; font-size: var(--fs-md); padding: 6px 4px; }
+.layer-name small { font-size: var(--fs-xs); }
+@media (max-width: 700px) { .layer .layer-opacity.slider-row { order: 9; flex: 1 1 100%; max-width: none; padding: 0 var(--sp-2) var(--sp-1); box-sizing: border-box; } }
+
+/* Forme e lazo: colore dell'app e barra in due righe ordinate (prima tre o cinque, con «Fine» da solo in fondo). */
+.sel-box { border-color: var(--sel); background: color-mix(in srgb, var(--sel) 5%, transparent); }
+.sel-handle, .shape-handle { border-color: var(--sel); }
+.sel-handle.rotate, .shape-handle.rotate { color: var(--sel); }
+.shape-label { background: var(--sel); }
+.shape-label.turn.ok { background: #2e7d32; }
+.shape-done, .shape-tools button.done { background: var(--accent); color: var(--accent-text); }
+.mag-target { border-color: var(--sel); background: color-mix(in srgb, var(--sel) 6%, transparent); }
+.shape-guides path { stroke: var(--sel); }
+.shape-guides .snap { stroke: var(--sel); fill: color-mix(in srgb, var(--sel) 18%, transparent); }
+.shape-guides .horizon, .shape-guides .guide { stroke: #2e7d32; }
+.shape-tools button.on, .sel-bar button.on { color: var(--accent-ink, var(--accent)); background: var(--accent-soft); font-weight: 600; }
+.shape-tools button.done { font-weight: 600; }
+.sel-ghost-frame { border-color: var(--sel); background: color-mix(in srgb, var(--sel) 6%, transparent); }
+.shape-tools { border-color: var(--hair, var(--border)); }
+.shape-tools button { min-height: var(--h-compact); font-size: var(--fs-sm); padding-inline: 10px; color: var(--text); white-space: nowrap; }
+.shape-tools:has(.st-row) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; }
+.st-row { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.st-row::-webkit-scrollbar, .st-in::-webkit-scrollbar { display: none; }
+.st-row > .shape-locks, .st-row > .shape-head { flex: none; }
+.st-row > .shape-locks:last-child { border-right: 0; margin-right: 0; }
+.st-row + .st-row { border-top: 1px solid var(--hair, var(--border)); margin-top: 4px; padding-top: 4px; overflow: visible; }
+.st-in { display: flex; align-items: center; gap: 2px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.st-row > .done { flex: none; margin-left: var(--sp-2); padding-inline: var(--sp-4); }
+.st-in > button, .st-row > button { flex: none; }
+.line-types button.on, .tile.on, .shape-pick button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Lazo sul telefono: tutto in una riga. */
+@media (max-width: 480px) { .sel-bar { flex-wrap: nowrap; gap: 0; max-width: calc(100vw - 8px); } .sel-bar > button { flex: 1 1 36px; min-width: 32px; width: auto; } .sel-bar button.sel-del { margin-left: 4px; } }
+
+/* ---- Studio ---- */
+.study-main:not(.study-end) { justify-content: center; }
+.study-card { padding: var(--sp-6) var(--sp-5); min-height: min(320px, 42vh); justify-content: center; box-shadow: none; border-color: var(--hair, var(--border)); }
+.study-card .quiz-opts { margin-top: var(--sp-3); }
+.study-show, .study-grades { margin-top: 0; }
+
+/* ---- Orario ---- */
+.ttw { --gut: 52px; }
+.ttw-hours span { right: 8px; }
+.ttw-ev small span { display: inline; }
+@media (max-width: 600px) { .ttw { --gut: 44px; } .ttw-hours span { right: 5px; } .ttw-ev { padding: 4px; } .ttw-ev small span { display: none; } }
+
+/* ---- Nuova nota: i formati tutti nella stessa griglia, alti uguali ---- */
+.ns-formats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+
+/* ---- Impostazioni ---- */
+.settings > .set-group { margin-top: var(--sp-5); margin-bottom: var(--sp-2); }
+.settings > .set-group:first-of-type { margin-top: var(--sp-1); }
+.settings .set-card > .set-sub, .settings .set-card .set-more-body > .set-sub { margin: var(--sp-3) 0 calc(-1 * var(--sp-1)); }
+.settings .set-card > h2 + .set-sub { margin-top: 0; }
+.tool-group { padding: 0; }
+.tool-group > summary { padding-block: 0; }
+
+/* ---- Secondo passaggio a schermo ---- */
+.shape-btn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.zoom-favs .chip { border: 1px solid var(--hair, var(--border)); }
+@media (max-width: 480px) { .zoom-favs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Vista per giorno: miniature, icone e titoli su due sole colonne, con o senza colore della nota. */
+.grid.as-list .card, .grid.as-list .card:not(.c-none) { padding-left: 12px; }
+.grid.as-list .folder-card.look { grid-template-columns: 48px 1fr auto; padding-left: 12px; }
+.opts-foot:empty { display: none; }
+.paste-bar { max-width: calc(100vw - 16px); box-sizing: border-box; }
+.paste-bar .paste-hint { white-space: nowrap; }
+.dlg-choice > b { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.study-card:not(:has(.quiz-opts)) :is(.sc-q, .sc-a) { text-align: center; }
+.thumb { padding: 8px 4px 4px; }
+@media (max-width: 640px) { .stats-box.stats-box { align-items: flex-start; } }
+/* Nei fogli le scelte hanno un filo intorno: senza, sembravano parole sparse invece di pulsanti. */
+.sheet .chip:not(.on):not(.tag-on):not(.tile-cust):not(.danger), .dlg .chip:not(.on) { border: 1px solid var(--hair, var(--border)); }
+.tile:not(.on) { background: color-mix(in srgb, var(--text) 3%, var(--surface)); border-color: var(--hair, var(--border)); }
+.chip.tile-cust { padding-inline: var(--sp-1); }
+@media (max-width: 480px) { .sig-actions .spacer { display: none; } .sig-actions > .btn { flex: 1 1 0; white-space: nowrap; } .sig-actions > .btn:first-of-type { margin-left: 0; } .sig-actions .sw + .btn, .sig-actions .spacer + .btn { flex-basis: 40%; } }
+@media (max-width: 700px) {
+  .st-row:first-child:not(:only-child), .st-in { -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); padding-right: 18px; }
+}
+/* Impostazioni: niente riquadri dentro riquadri; stessi spazi tra i gruppi. */
+.settings .set-menu { margin-bottom: var(--sp-4); }
+.settings .set-card .set-card { border: 0; padding: 0; background: transparent; border-radius: 0; margin: 0; }
+.settings .set-card .set-card + .set-card { border-top: 1px solid var(--hair, var(--border)); padding-top: var(--sp-4); margin-top: var(--sp-1); }
+.set-card:has(> .tool-group) { gap: 0 !important; }
+.set-card:has(> .tool-group) > .set-hint { margin: 0 0 var(--sp-3); }
+.settings .set-card > p.small { margin: 0; }
+.settings .size-presets { margin: 0; flex-wrap: nowrap; }
+.settings .size-presets button { white-space: nowrap; min-width: 0; padding-inline: var(--sp-1); }
+.theme-sample { border-color: var(--hair, var(--border)); background-clip: padding-box; }
+/* Colori scuri su fondo scuro (nero della firma e della penna): un filo chiaro li fa vedere. */
+:root[data-dark] .sw:not(.on), :root[data-dark] .fmt-sw { border: 1px solid rgb(255 255 255 / 0.3); }
+/* Menu «+» con lo schermo basso (telefono in orizzontale): le voci non si schiacciano più una sull'altra, il menu scorre. */
+.fab-menu > * { flex-shrink: 0; }
+/* Testo e pulsanti ingranditi (Aspetto): nessuna scritta esce dal suo riquadro. */
+.tb.zoom { width: auto; white-space: nowrap; }
+.ink-topbar .tb.tb.zoom { flex: none; padding-inline: 4px; font-size: min(0.8125rem, 16px); }
+.zoom-main { gap: clamp(4px, 3vw, 16px); }
+.zoom-num { font-size: min(1.6rem, 32px); min-width: 0; }
+.mp-fn .mp-fn-more { font-size: min(0.8125rem, 14px); padding-inline: 0; }
+@media (max-width: 640px) { .text-large .deck-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .text-large .mp-bar { flex-wrap: wrap; } .text-large .mp-opsel { flex: 1 1 100%; } }
+.themes { grid-template-columns: repeat(auto-fill, minmax(max(92px, 4.2rem), 1fr)); }
+.tiles { grid-template-columns: repeat(auto-fill, minmax(max(84px, 5.25rem), 1fr)); }
+.tb-search { flex-basis: max(190px, 11rem); }
+@media (max-width: 420px) { .mp-opsel select { padding-inline: 8px 0; } .mp-bar { gap: 6px; } }
+@media (min-width: 641px) {
+  .stats-box.stats-box { position: relative; padding-right: 52px; }
+  .stats-box.stats-box .sb-close { position: absolute; top: 50%; right: 8px; translate: 0 -50%; }
+}
+.stroke-preview > canvas { display: block; width: 100%; height: 100%; }
+/* Cartella sicura: il titolo intero anche sul telefono; il codice da cambiare al centro del suo foglio. */
+@media (max-width: 640px) { .list-bar .app-title.secure-badge { font-size: var(--fs-lg, 1.0625rem); letter-spacing: -0.01em; padding-inline: 4px; justify-content: flex-start; } }
+.secure-settings > .secret { align-self: center; }

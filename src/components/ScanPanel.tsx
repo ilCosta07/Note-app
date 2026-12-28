@@ -71,7 +71,7 @@ export default function ScanPanel({ onClose }: { onClose: () => void }) {
       <div className="scan-top">
         <button className="btn" onClick={onClose} aria-label={$t("Chiudi")}><X size={18} /></button>
         <b>{flat ? $t("Pulizia della pagina") : photo ? $t("Sposta gli angoli sul bordo del foglio") : $t("Scansione di fogli")}</b>
-        <button className="btn primary" disabled={!pages.length || !!busy} onClick={() => void finish()}><Check size={16} /> {pages.length ? $t("Fine ({0} pagine)", [pages.length]) : $t("Fine")}</button>
+        <button className="btn primary" disabled={!pages.length || !!busy} onClick={() => void finish()}><Check size={16} /> {pages.length ? $t("Fine ({0} {0|pagina|pagine})", [pages.length]) : $t("Fine")}</button>
       </div>
       <div className="scan-stage">
         {busy ? <p>{busy}</p>

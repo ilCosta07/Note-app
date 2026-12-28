@@ -39,12 +39,15 @@ export function Tabs({ ids, current, currentTitle, onTab, onClose, onSplit }: { 
     if (i != null && i >= 0) opts[i].run();
   };
   useEffect(() => { bar.current?.querySelector('.tab.on')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, [current, ids.length]);
+  // Notes deleted meanwhile (e.g. empty ones removed on leaving) lose their tab.
+  const gone = (id: string, i: number) => { const n = notes[i]; return !!loaded && id !== current && (!n || !!n.deletedAt || !!n.purged); };
+  // 1.9.09: a single tab only repeated the title of the note (and its Chiudi did what the house does).
+  const alone = ids.filter((id, i) => !gone(id, i)).length < 2;
   return (
     <div className="tabs" ref={bar}>
-      {ids.map((id, i) => {
+      {!alone && ids.map((id, i) => {
         const n = notes[i];
-        // Notes deleted meanwhile (e.g. empty ones removed on leaving) lose their tab.
-        if (loaded && id !== current && (!n || n.deletedAt || n.purged)) return null;
+        if (gone(id, i)) return null;
         const title = n ? (n.enc ? $t("Nota privata") : n.title || $t("Senza titolo")) : '…';
         return (
           <span key={id} className={id === current ? 'tab on' : 'tab'}>

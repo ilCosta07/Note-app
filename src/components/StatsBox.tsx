@@ -4,6 +4,7 @@ import { scanNotes } from '../db';
 import { getOrgs } from '../orgs';
 import { setStatsOn, summary, useStudyLog } from '../studylog';
 import { $t } from '../i18n';
+import { toast } from '../dialogs';
 import '../extras.css';
 
 interface Behind { folder: string; name: string; due: number; done: number; deck: string }
@@ -45,15 +46,15 @@ export default function StatsBox() {
     <section className="stats-box" aria-label={$t("Statistiche di studio")}>
       <BarChart3 size={20} aria-hidden />
       {empty ? <span className="sb-behind">{$t("Qui vedrai i giorni di studio di fila, le carte ripassate e i minuti del Timer.")}</span> : <>
-        <div className="sb-num"><b>{s.streak}</b><span>{s.streak === 1 ? $t("giorno di fila") : $t("giorni di fila")}</span></div>
-        <div className="sb-num"><b>{s.week.cards}</b><span>{$t("carte in 7 giorni")}{s.week.cards ? ` · ${pct}% ${$t("giuste")}` : ''}</span></div>
-        <div className="sb-num"><b>{s.week.min}</b><span>{$t("minuti di studio")}</span></div>
+        <div className="sb-num"><b>{s.streak}</b><span>{$t("{0|giorno|giorni} di fila", [s.streak])}</span></div>
+        <div className="sb-num"><b>{s.week.cards}</b><span>{$t("{0|carta|carte} in 7 giorni", [s.week.cards])}{s.week.cards ? ` · ${pct}% ${$t("giuste")}` : ''}</span></div>
+        <div className="sb-num"><b>{s.week.min}</b><span>{$t("{0|minuto|minuti} di studio", [s.week.min])}</span></div>
         <div className="sb-bars" aria-hidden>{s.days.map((d) => <i key={d.key} className={d.cards + d.min ? '' : 'zero'} style={{ height: `${Math.max(6, ((d.cards + d.min) / top) * 100)}%` }} title={d.key} />)}</div>
       </>}
       {!!behind.length && <span className="sb-behind">{$t("Restano indietro:")} {behind.map((b, i) => (
-        <button key={b.folder} onClick={() => dispatchEvent(new CustomEvent('open-link', { detail: { note: b.deck } }))}>{$t("{0} ({1} carte)", [b.name, b.due])}{i < behind.length - 1 ? ',' : ''}</button>
+        <button key={b.folder} onClick={() => dispatchEvent(new CustomEvent('open-link', { detail: { note: b.deck } }))}>{$t("{0} ({1} {1|carta|carte})", [b.name, b.due])}{i < behind.length - 1 ? ',' : ''}</button>
       ))}</span>}
-      <button className="icon sb-close" onClick={() => setStatsOn(false)} aria-label={$t("Nascondi le statistiche")}><X size={16} /></button>
+      <button className="icon sb-close" onClick={() => { setStatsOn(false); toast($t("Statistiche nascoste. Si riaccendono in Impostazioni › Funzioni."), { label: $t("Annulla"), run: () => setStatsOn(true) }); }} aria-label={$t("Nascondi le statistiche")}><X size={16} /></button>
     </section>
   );
 }

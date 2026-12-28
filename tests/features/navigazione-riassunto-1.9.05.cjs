@@ -22,7 +22,7 @@ const orgs = JSON.stringify({ folders: [{ id: 'f1', name: 'Scuola', parent: null
     globalThis.__gemmaCalls = 0;
     globalThis.__gemmaMock = async (q) => { globalThis.__gemmaCalls++; await new Promise((r) => setTimeout(r, globalThis.__gemmaWait || 300)); return globalThis.__gemmaAnswer || 'ok'; };
   }, [orgs]);
-  await page.goto('http://localhost:4199/'); await page.waitForTimeout(1500);
+  await page.goto('http://localhost:' + (process.env.PORT || 4199) + '/'); await page.waitForTimeout(1500);
   const now = Date.now();
   const text = 'L’impero romano nasce nel 27 a.C. con Augusto, primo imperatore. Le province sono governate da proconsoli e propretori. Il senato perde potere. '.repeat(3);
   await page.evaluate(([text, now]) => new Promise((res) => {

@@ -29,6 +29,7 @@ import './look.css';
 import './calm.css';
 import './type.css';
 import './armonia.css';
+import './rifinitura.css';
 
 applyTheme();
 applyAccess();

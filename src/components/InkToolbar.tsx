@@ -1,3 +1,4 @@
+import { getAccess } from '../access';
 import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch, SquarePlus } from 'lucide-react';
 import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
@@ -35,7 +36,8 @@ import { getSignature, useSignature } from '../signature';
 import { SignaturePad, SignaturePreview } from './SignaturePad';
 import { STICKY_COLORS } from './Items';
 import { startTextBox } from '../textbox';
-import { clipboard } from './Selection';
+import { clipboard, getPasteBarOn, setPasteBarOn } from './Selection';
+import { getLassoMode, setLassoMode } from '../geometry';
 import { getLinkOpen, isVideo, linkClipboard, normalizeUrl, setLinkClipboard, setLinkOpen } from '../links';
 import Highlights from './Highlights';
 import { PenTool as PenToolIcon, Calculator, ChartSpline, Check, Highlighter, Globe, Link2, Search, Signature, Type, Sheet as SheetIcon, Code2, ListChecks, TextSelect, PictureInPicture2, Film } from 'lucide-react';
@@ -406,6 +408,11 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
    * nor the tab that shows the bar again: it is pushed just outside them, on the nearest free side.
    */
   /** The free band between the bars that cross the screen (ceiling and floor), and the small bars inside it. */
+  /** Its size on screen: with the interface scaled (Settings → Aspetto) it is drawn bigger than it is laid out. */
+  const shown = () => {
+    const el = box.current, k = getAccess().ui / 100;
+    return { w: (el?.offsetWidth ?? 60) * k, h: (el?.offsetHeight ?? 60) * k };
+  };
   const lanes = () => {
     let top = 4, bottom = innerHeight - 4;
     const small: DOMRect[] = [];
@@ -440,8 +447,10 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
   // Keep it fully on screen (also after expanding, rotating or turning the tablet), and off the bars.
   const clamp = (f: Float): Float => {
     const el = box.current;
-    const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
-    let x = f.x < 0 ? Math.max(4, (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
+    const { w, h } = shown();
+    // Never moved by hand: in the middle of its own note (split screen: before it was across the two notes).
+    const pane = el?.closest('.pane')?.getBoundingClientRect();
+    let x = f.x < 0 ? Math.max(4, pane && pane.width > w + 8 ? pane.left + (pane.width - w) / 2 : (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
     let y = f.y < 0 ? Math.max(4, innerHeight - h - 16) : Math.min(Math.max(4, f.y), Math.max(4, innerHeight - h - 4));
     [x, y] = avoidBars(x, y, w, h);
     // Half a pixel of tolerance: a position that changes by a hair at each drawing would redraw forever.
@@ -470,7 +479,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     if (c !== fl) setFl(c);
   });
   useEffect(() => {
-    const onResize = () => setFl((f) => clamp(f));
+    const onResize = () => setFl((f) => clamp(loadFloat().x < 0 ? { ...f, x: -1 } : f));
     // The hand was chosen (Settings or first launch): the pen case moved to the free hand's side.
     const onReset = () => setFl(clamp(loadFloat()));
     addEventListener('resize', onResize);
@@ -478,7 +487,10 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     // The bar was shown, hidden or moved to another side: step out of its way.
     const obs = new MutationObserver(() => { if (!dragging.current) setFl((f) => clamp(f)); });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => { removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); obs.disconnect(); };
+    const pane = box.current?.closest('.pane');
+    const ro = pane && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (!dragging.current && loadFloat().x < 0) onResize(); }) : null;
+    if (pane) ro?.observe(pane);
+    return () => { ro?.disconnect(); removeEventListener('resize', onResize); removeEventListener('pencase-reset', onReset); obs.disconnect(); };
   }, []);
   const save = (f: Float) => { flRef.current = f; setFl(f); saveFloat(f); };
   useEffect(() => {
@@ -540,7 +552,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     let turn: Float | null = null;
     const now = performance.now();
     if (!f0.collapsed && now - (d.turned ?? 0) > 350) {
-      const el0 = box.current, w0 = el0?.offsetWidth ?? 60, h0 = el0?.offsetHeight ?? 60, push = 32, far = 150;
+      const { w: w0, h: h0 } = shown(), push = 32, far = 150;
       const wx = cx - d.dx, wy = cy - d.dy;
       // Pushed on = the finger is near that edge AND past where the case can follow (both: on a phone the case is
       // almost as wide as the screen, so a small move sideways is already "past").
@@ -566,7 +578,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     if (turn) {
       if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
       d.turned = now;
-      const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
+      const { w, h } = shown();
       // Sizes swap: hold it by the same place along its length.
       const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
       const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
@@ -768,7 +780,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     );
   }
   return (
-    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}${flRef.current.y > innerHeight / 2 ? ' low' : ''}${flRef.current.x > innerWidth / 2 ? ' right' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
@@ -886,7 +898,7 @@ function LayersPanel({ block, onChange }: { block: InkBlock; onChange: (b: InkBl
   const remove = async (id: string) => {
     if (layers.length === 1) return;
     const n = counts.get(id) ?? 0;
-    if (n && !(await confirmAsk($t("Eliminare il livello e i suoi {0} tratti?", [n])))) return;
+    if (n && !(await confirmAsk($t("Eliminare il livello e {0|il suo tratto|i suoi {0} tratti}?", [n])))) return;
     const left = layers.filter((l) => l.id !== id);
     onChange({ ...block, layers: left, activeLayer: block.activeLayer === id ? left[left.length - 1].id : block.activeLayer,
       pages: block.pages.map((p) => ({ ...p, strokes: p.strokes.filter((s) => (s.layer ?? 'base') !== id) })) });
@@ -1071,6 +1083,25 @@ function FnOptions({ tool, set }: { tool: PenTool; set: (p: Partial<PenTool>) =>
   );
 }
 
+/** The lasso from its own button (before, the panel opened empty): the same choices as in Settings. */
+function LassoOptions() {
+  const [m, setM] = useState(getLassoMode());
+  const [paste, setPaste] = useState(getPasteBarOn());
+  return (
+    <>
+      <div>
+        <p className="set-sub">{$t("Cosa seleziona")}</p>
+        <Seg full value={m} options={[{ id: 'partial', label: $t("Anche ciò che tocca in parte") }, { id: 'full', label: $t("Solo ciò che è dentro") }]} onChange={(v) => { setLassoMode(v); setM(v); }} />
+      </div>
+      <label className="opt">
+        <span className="opt-l"><span>{$t("Tasto Incolla dopo Copia")}</span><small>{$t("Dopo Copia compare «Incolla»: poi tocchi il punto dove metterlo")}</small></span>
+        <input type="checkbox" className="switch" checked={paste} onChange={(e) => { setPasteBarOn(e.target.checked); setPaste(e.target.checked); }} />
+      </label>
+      <p className="muted small">{$t("Fai il giro intorno a ciò che vuoi: si seleziona quando lo chiudi. Un tocco su un’immagine o una forma la seleziona subito.")}</p>
+    </>
+  );
+}
+
 /** What a line drawn with this tool looks like (colour, thickness, pressure). */
 function StrokePreview({ tool }: { tool: PenTool }) {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -1099,7 +1130,8 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     }
     drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size, pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.documentElement).getPropertyValue('--ink-auto').trim() || getComputedStyle(document.body).color);
   });
-  return <canvas ref={cv} className="stroke-preview" aria-hidden />;
+  // The round frame is not the canvas itself: a rounded canvas left dark holes at the round corners of the panel.
+  return <div className="stroke-preview" aria-hidden><canvas ref={cv} /></div>;
 }
 
 /** A tool for this moment only: picked from the bar, used without changing the pen case. */
@@ -1227,6 +1259,7 @@ function ToolEditor({ tool, canDelete, onRemoved }: { tool: PenTool; canDelete: 
       )}
 
       {tool.kind === 'laser' && <LaserOptions />}
+      {tool.kind === 'lasso' && <LassoOptions />}
       {tool.kind !== 'lasso' && tool.kind !== 'laser' && (
         <div>
           <div className="size-head">

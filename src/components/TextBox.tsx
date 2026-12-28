@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, Bold, Check, Italic, Minus, Move, PaintBucket, Plus, Trash2 } from 'lucide-react';
 import type { PageItem } from '../db';
 import { fontCss, FONTS } from '../textfmt';
+import { useAboveCase } from '../abovecase';
 import { BOX_SIZES, FILL_PAD, lineK, rememberStyle, styleOf } from '../textbox';
 import { obstacles, onViewChange, placeNear, visibleBounds } from '../fitbox';
 import { onBackKey } from '../backkey';
@@ -178,9 +179,11 @@ export function TextBoxPlacer() {
     dispatchEvent(new CustomEvent('ink-insert', { detail: { pageId: sh.dataset.page, textBox: true, at: [x, y] } }));
     return true;
   }, () => setArmed(false));
+  const bar = useRef<HTMLDivElement>(null);
+  const bottom = useAboveCase(bar, armed);
   if (!armed) return null;
   return (
-    <div className="paste-bar armed" style={{ bottom: 72 }} role="status" onPointerDown={(e) => e.stopPropagation()}>
+    <div ref={bar} className="paste-bar armed" style={{ bottom }} role="status" onPointerDown={(e) => e.stopPropagation()}>
       <span className="paste-hint">{$t("Tocca il punto dove scrivere")}</span>
       <button className="chip" onClick={() => setArmed(false)}>{$t("Annulla")}</button>
     </div>

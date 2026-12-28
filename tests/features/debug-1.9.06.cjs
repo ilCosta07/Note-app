@@ -18,7 +18,7 @@ async function open(extra = {}) {
     const s = Object.assign({ newsOn: '0', newsSeen: '1.9.05', tourList: '1', tourNote: '1', fingerChosen: '1', onboarded: '1', quoteOn: '0', lang: 'it' }, extra);
     for (const k in s) localStorage.setItem(k, s[k]);
   }, extra);
-  await page.goto('http://localhost:4199/');
+  await page.goto('http://localhost:' + (process.env.PORT || 4199) + '/');
   await page.waitForTimeout(1500);
   return { browser, page, errors };
 }
@@ -44,6 +44,9 @@ const notes = (page) => page.evaluate(() => new Promise((r) => { const q = index
   ok(!!fis && n?.folder === fis.id, 'Sposta → Nuova cartella: cartella creata e nota spostata');
 
   // 3. Una nota senza titolo si chiama con la sua prima riga (schede, recenti, scheda nella lista).
+  // (dalla 1.9.09 le schede ci sono solo con almeno due note aperte)
+  await page.evaluate(() => history.back()); await page.waitForTimeout(800);
+  await click(page, 'Nuova nota'); await click(page, /^Testo Scritto/); await page.keyboard.type('Seconda nota'); await page.waitForTimeout(900);
   const tabs = await page.locator('.tabs .tab-title').allTextContents();
   ok(tabs.some((t) => t.startsWith('Prima riga del testo')), 'la scheda della nota senza titolo mostra la prima riga: ' + JSON.stringify(tabs));
   await page.evaluate(() => history.back()); await page.waitForTimeout(800);

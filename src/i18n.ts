@@ -3,9 +3,12 @@
 // languages (language files, choice in the settings and at the first launch, translation tools)
 // is kept in the branch `archivio/lingue`. How to bring it back: docs/Lingue-archivio.md.
 
-/** The text, with {0}, {1}… filled from args. */
+/** The text, with {0}, {1}… filled from args; {0|carta|carte} is the first word when the number is 1, else the second. */
 export function $t(key: string, args?: unknown[]): string {
-  return args ? key.replace(/\{(\d)\}/g, (_, i: string) => String(args[+i] ?? '')) : key;
+  if (!args) return key;
+  return key
+    .replace(/\{(\d)\|([^|{}]*)\|((?:[^{}]|\{\d\})*)\}/g, (_, i: string, one: string, many: string) => (Number(args[+i]) === 1 ? one : many))
+    .replace(/\{(\d)\}/g, (_, i: string) => String(args[+i] ?? ''));
 }
 
 /** Like $t, but {0}, {1}… become the given pieces (e.g. bold words). */

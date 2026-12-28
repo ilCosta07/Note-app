@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ClipboardPaste, X } from 'lucide-react';
 import { $t } from '../i18n';
 import { haptic } from '../access';
 import { useTapSpot } from '../tapspot';
+import { useAboveCase } from '../abovecase';
 import { clipEmpty, getPasteBarOn, sheetAt } from './Selection';
 
 // 1.9.08: after Copia or Taglia with the lasso, an «Incolla» button at the bottom of the note: tap it, then tap the
@@ -25,7 +26,6 @@ export default function PasteBar() {
   const [, setTick] = useState(0);
   const [armed, setArmed] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
-  const [bottom, setBottom] = useState(16);
   useEffect(() => {
     const f = () => { setTick((n) => n + 1); setArmed(false); };
     addEventListener('ink-clip', f);
@@ -56,24 +56,8 @@ export default function PasteBar() {
   // Ready to paste: the next tap on a page (pen, finger or mouse) chooses the spot; nothing is written with it.
   useTapSpot(armed, (x, y) => { const ok = pasteAt(x, y); if (ok) done(); return ok; }, () => setArmed(false));
 
-  // Just above the tool bar of the note (or at the bottom of the screen).
-  useLayoutEffect(() => {
-    if (!visible) return;
-    const place = () => {
-      // Whatever sits at the bottom in the middle (the tool bar at the bottom, the pen case near the bottom edge…).
-      const w = bar.current?.offsetWidth ?? 220, l = (innerWidth - w) / 2 - 8, rr = l + w + 16;
-      let top = innerHeight - 6;
-      for (const el of Array.from(document.querySelectorAll<HTMLElement>('.pencase, .bottom-nav, .tabbar, .fab'))) {
-        const r = el.getBoundingClientRect();
-        if (r.height && r.top > innerHeight * 0.55 && r.top < top && r.left < rr && r.right > l) top = r.top;
-      }
-      const b = Math.max(16, innerHeight - top + 10);
-      setBottom((o) => (o === b ? o : b));
-    };
-    place();
-    addEventListener('resize', place);
-    return () => removeEventListener('resize', place);
-  });
+  // Just above the tool bar of the note, the pen case… (or at the bottom of the screen).
+  const bottom = useAboveCase(bar, visible);
 
   if (!visible) return null;
   const n = (() => { try { return document.querySelector('.ink-sheet[data-page]') ? 1 : 0; } catch { return 1; } })();

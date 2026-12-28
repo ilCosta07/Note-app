@@ -14,11 +14,12 @@ import { openTarget } from '../links';
 import { gemmaReady } from '../gemma';
 import { imageCards, wordy, type Mask, aiTutor, type TutorTurn, addCloze, aiGrade, ANSWERS, answer, answerText, askText, clozeCards, clozeNumbers, deckOf, deckQuiz, dueList, examPlan, exportCards, isDeck, parseCards, preview, span, stats, today, type Answer, type Card, type CardSource, type CardsBlock, type QuizQuestion } from '../study';
 import { TextIn, TextArea } from './TextField';
+import { plainMath } from '../plainmath';
 
 const tr = (s: string, a?: (string | number)[]) => $t(s, a);
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
 /** Card text with **bold** (the hidden part of a sentence, once shown) and line breaks. */
-const rich = (s: string) => esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<b class="cz">$1</b>').replace(/\n/g, '<br>');
+const rich = (s: string) => esc(plainMath(s)).replace(/\*\*([\s\S]+?)\*\*/g, '<b class="cz">$1</b>').replace(/\n/g, '<br>');
 const DAY = 86_400_000;
 /** Open where a card comes from: the page of the notes, or the moment of the recording. */
 function goSrc(src: CardSource) {
@@ -175,7 +176,7 @@ export function CardEditor({ title, initial, decks, onSave, onClose }: {
               {d.image ? <>
                 <p className="muted small">{$t("Trascina sull’immagine per coprire una parte (es. un nome in uno schema); tocca una copertura per toglierla. Una carta per ogni parte coperta.")}</p>
                 <MaskEditor image={d.image} masks={d.masks ?? []} onChange={(m) => set({ masks: m })} />
-                <div className="row"><button className="btn" onClick={() => imgIn.current?.click()}><ImageIcon size={16} /> {$t("Cambia immagine")}</button><span className="muted small">{$t("{0} parti coperte", [d.masks?.length ?? 0])}</span></div>
+                <div className="row"><button className="btn" onClick={() => imgIn.current?.click()}><ImageIcon size={16} /> {$t("Cambia immagine")}</button><span className="muted small">{$t("{0} {0|parte coperta|parti coperte}", [d.masks?.length ?? 0])}</span></div>
               </> : <button className="btn" onClick={() => imgIn.current?.click()}><ImagePlus size={16} /> {$t("Scegli un’immagine")}</button>}
               <TextIn value={d.front} onChange={(e) => set({ front: e.target.value })} className="ce-caption" placeholder={$t("Domanda (facoltativa), es. “Nomina le parti del cuore”")} aria-label={$t("Domanda")} />
               <input ref={imgIn} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) await storePic(f); }} />
@@ -276,7 +277,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
     const got = parseCards(text);
     if (!got.length) { void notify($t("Non ho trovato carte: serve una carta per riga, domanda e risposta separate da tabulazione, virgola o punto e virgola.")); return; }
     addCards(got.flatMap((g) => (clozeNumbers(g.front).length ? clozeCards(g.front, {}) : [{ id: uid(), kind: 'basic' as const, front: g.front, back: g.back, created: Date.now() }])));
-    toast($t("{0} carte importate", [got.length]));
+    toast($t("{0} {0|carta importata|carte importate}", [got.length]));
   };
 
   const list = useMemo(() => {
@@ -292,7 +293,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
   return (
     <section className="deck">
       {gen && <Suspense fallback={null}><GenPanel title={gen.title} material={gen.material} purpose={gen.purpose} onClose={() => setGen(null)}
-        onCards={(items: GenItem[]) => { const src = gen.from; addCards(items.map(toCard).map((c) => ({ id: uid(), kind: 'basic' as const, front: c.front, back: c.back, created: Date.now(), ...(src ? { src: { note: src.id, label: src.title || $t("Nota") } } : {}) }))); toast($t("{0} carte aggiunte", [items.length])); setGen(null); }}
+        onCards={(items: GenItem[]) => { const src = gen.from; addCards(items.map(toCard).map((c) => ({ id: uid(), kind: 'basic' as const, front: c.front, back: c.back, created: Date.now(), ...(src ? { src: { note: src.id, label: src.title || $t("Nota") } } : {}) }))); toast($t("{0} {0|carta aggiunta|carte aggiunte}", [items.length])); setGen(null); }}
         onQuiz={(items: GenItem[]) => { setQuiz(items.map(toQuiz)); setGen(null); }} /></Suspense>}
       <div className="deck-top">
         <div className="deck-stats">
@@ -310,7 +311,7 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
           <button className="btn" onClick={() => setMode('import')}><Upload size={16} /> {$t("Importa / esporta")}</button>
         </div>
         <label className="deck-exam"><CalendarClock size={16} />
-          <span>{days == null ? $t("Data dell’esame (facoltativa)") : days > 0 ? $t("Esame tra {0} giorni: i ripassi si concentrano prima di quel giorno", [days]) : days === 0 ? $t("L’esame è oggi: in bocca al lupo!") : $t("L’esame è passato")}</span>
+          <span>{days == null ? $t("Data dell’esame (facoltativa)") : days > 0 ? $t("Esame tra {0} {0|giorno|giorni}: i ripassi si concentrano prima di quel giorno", [days]) : days === 0 ? $t("L’esame è oggi: in bocca al lupo!") : $t("L’esame è passato")}</span>
           <input type="date" value={block.exam ? new Date(block.exam).toLocaleDateString('sv-SE') : ''} onChange={(e) => {
             const v = e.target.value, exam = v ? new Date(v + 'T00:00:00').getTime() : undefined;
             // Reviews already planned after the exam are brought to the day before it.
@@ -335,8 +336,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
                 <div className="dc-front" dangerouslySetInnerHTML={{ __html: c.kind === 'cloze' ? rich(c.front.replace(/\{\{c\d+::([\s\S]*?)(?:::[\s\S]*?)?\}\}/g, '**$1**')) : rich(c.front) || (c.kind === 'image' ? '' : `<i>${$t("scritta a mano")}</i>`) }} />
                 {c.kind === 'basic' && <div className="dc-back" dangerouslySetInnerHTML={{ __html: rich(c.back) || (c.backInk ? `<i>${$t("scritta a mano")}</i>` : '') }} />}
                 <div className="dc-meta">
-                  {c.kind === 'cloze' && <span className="chip mini">{$t("{0} parole nascoste", [n])}</span>}
-                  {c.kind === 'image' && <span className="chip mini">{$t("{0} parti coperte", [n])}</span>}
+                  {c.kind === 'cloze' && <span className="chip mini">{$t("{0} {0|parola nascosta|parole nascoste}", [n])}</span>}
+                  {c.kind === 'image' && <span className="chip mini">{$t("{0} {0|parte coperta|parti coperte}", [n])}</span>}
                   {(c.frontInk || c.backInk) && <span className="chip mini"><PenLine size={11} /> {$t("a mano")}</span>}
                   {c.sched && c.sched.due > now && <span className="muted">{$t("tra {0}", [span(c.sched.due, now, tr)])}</span>}
                   {c.off && <span className="muted">{$t("sospesa")}</span>}
@@ -401,8 +402,8 @@ export function DeckView({ note, block, onChange }: { note: Note; block: CardsBl
               <button className="btn primary" disabled={!picked.list.some((p) => p.on)} onClick={() => {
                 const src: CardSource = { note: picked.from.id, label: picked.from.title || $t("Senza titolo") };
                 addCards(picked.list.filter((p) => p.on).map((p) => ({ id: uid(), kind: 'basic' as const, front: p.front, back: p.back, src, created: Date.now() })));
-                toast($t("{0} carte aggiunte", [picked.list.filter((p) => p.on).length])); setPicked(null);
-              }}><Check size={16} /> {$t("Aggiungi {0} carte", [picked.list.filter((p) => p.on).length])}</button>
+                toast($t("{0} {0|carta aggiunta|carte aggiunte}", [picked.list.filter((p) => p.on).length])); setPicked(null);
+              }}><Check size={16} /> {$t("Aggiungi {0} {0|carta|carte}", [picked.list.filter((p) => p.on).length])}</button>
             </div>
           </div>
         </div>
@@ -425,7 +426,7 @@ function ExamPlan({ block, now }: { block: CardsBlock; now: number }) {
           {plan.map((d, i) => (
             <li key={d.day} className={i === 0 ? 'today' : ''}>
               <b>{day(d.day, i)}</b>
-              <span>{d.last ? $t("Ripasso generale: {0} carte, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? (d.reviews === 1 ? $t("1 ripasso") : $t("{0} ripassi", [d.reviews])) : '', d.fresh ? (d.fresh === 1 ? $t("1 carta nuova") : $t("{0} carte nuove", [d.fresh])) : ''].filter(Boolean).join(' · ') || ((block.exam ?? 0) - d.day <= 5 * 864e5 ? $t("Ripasso delle carte più difficili") : $t("Riposo"))}</span>
+              <span>{d.last ? $t("Ripasso generale: {0} {0|carta|carte}, niente di nuovo", [d.reviews || block.cards.filter((c) => !c.off).length]) : [d.reviews ? (d.reviews === 1 ? $t("1 ripasso") : $t("{0} {0|ripasso|ripassi}", [d.reviews])) : '', d.fresh ? (d.fresh === 1 ? $t("1 carta nuova") : $t("{0} {0|carta nuova|carte nuove}", [d.fresh])) : ''].filter(Boolean).join(' · ') || ((block.exam ?? 0) - d.day <= 5 * 864e5 ? $t("Ripasso delle carte più difficili") : $t("Riposo"))}</span>
               {!!d.notes.length && <span className="exam-notes">{$t("Rileggi:")} {d.notes.map((n, k) => <button key={n.id} className="link" onClick={() => goSrc({ note: n.id })}>{n.label || $t("Nota")}{k < d.notes.length - 1 ? ',' : ''}</button>)}</span>}
             </li>
           ))}
@@ -514,7 +515,7 @@ function Review({ block, folder, onChange, onClose }: { block: CardsBlock; folde
         <main className="study-main study-end">
           <GraduationCap size={42} />
           <h2>{$t("Fatto!")}</h2>
-          <p>{$t("{0} carte ripassate. Le prossime arrivano quando stanno per sfuggirti.", [done])}</p>
+          <p>{$t("{0} {0|carta ripassata|carte ripassate}. Le prossime arrivano quando stanno per sfuggirti.", [done])}</p>
           <button className="btn primary" onClick={onClose}>{$t("Chiudi")}</button>
         </main>
       )}
@@ -668,7 +669,7 @@ function Tutor({ block, folder, onChange, onClose }: { block: CardsBlock; folder
       <header className="study-head">
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
         <b className="tutor-title">{$t("Interrogami")}</b>
-        {avg != null && <span className="muted small">{$t("{0} risposte · {1}%", [judged.length, Math.round(avg * 100)])}</span>}
+        {avg != null && <span className="muted small">{$t("{0} {0|risposta|risposte} · {1}%", [judged.length, Math.round(avg * 100)])}</span>}
       </header>
       <div ref={list} className="tutor-list">
         {turns.map((t, i) => {
@@ -740,7 +741,7 @@ export function CardMaker() {
 export async function addCardsTo(pairs: { front: string; back: string }[], src: CardSource | undefined, suggested: string) {
   if (!pairs.length) return;
   const decks = (await db.notes.toArray()).filter((n) => !n.deletedAt && !n.purged && isDeck(n)).sort((a, b) => b.updatedAt - a.updatedAt);
-  const i = await choose($t("In quale mazzo metto le {0} carte?", [pairs.length]), [{ label: $t("Nuovo mazzo"), hint: suggested }, ...decks.map((d) => ({ label: d.title || $t("Mazzo senza titolo") }))]);
+  const i = await choose($t("In quale mazzo metto {0|la carta|le {0} carte}?", [pairs.length]), [{ label: $t("Nuovo mazzo"), hint: suggested }, ...decks.map((d) => ({ label: d.title || $t("Mazzo senza titolo") }))]);
   if (i == null) return;
   let n: Note;
   if (i === 0) { const t = await ask($t("Nome del nuovo mazzo"), suggested); if (t == null) return; n = newDeck(t); }
@@ -751,7 +752,7 @@ export async function addCardsTo(pairs: { front: string; back: string }[], src: 
   await saveNote(n);
   // The deck may be open in the other half of the screen: it shows the new cards (and does not overwrite them).
   dispatchEvent(new CustomEvent('note-updated', { detail: n.id }));
-  toast($t("{0} carte aggiunte a “{1}”", [pairs.length, n.title || $t("Mazzo")]));
+  toast($t("{0} {0|carta aggiunta|carte aggiunte} a “{1}”", [pairs.length, n.title || $t("Mazzo")]));
 }
 
 export function newDeck(title = ''): Note {
