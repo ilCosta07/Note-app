@@ -11,7 +11,7 @@ Richiesta di Ia: guardare tutte le funzioni, i tasti, le grafiche e gli usi, ved
 1. **Cronologia: il testo attuale andava perso.** Ripristinando una versione entro dieci minuti dall'ultima modifica, la versione ripristinata prendeva il posto di quella attuale, che l'app prometteva di tenere (`closeVersion` in `db.ts`).
 2. **Cronologia vuota per note importate, tornate da un backup o arrivate da un altro dispositivo**: la prima modifica non si poteva annullare dopo aver chiuso la nota. Ora si tiene la nota com'era prima (`keepBefore`).
 3. **Note cifrate con vecchie copie leggibili**: cifrando una nota la sua cronologia restava in chiaro sul dispositivo. Ora si cifra anche quella; cambiando codice viene cifrata di nuovo (prima sarebbe rimasta illeggibile).
-4. **Eliminata per sempre, ma non del tutto**: restavano versioni, tratti, PDF, immagini, registrazioni e il nome del file importato. Ora spariscono, ma solo i file che nessun'altra nota, versione, copertina o modello usa (nel dubbio non si tocca niente). I file rimasti da eliminazioni fatte prima di questa versione non vengono toccati.
+4. **Eliminata per sempre, ma non del tutto**: restavano versioni, tratti, PDF, immagini, registrazioni e il nome del file importato. Ora spariscono, ma solo i file che nessun'altra nota, versione, copertina o modello usa (nel dubbio non si tocca niente). I file rimasti da eliminazioni fatte prima si tolgono con «Libera spazio».
 5. **Annulla e cronologia**: una pagina tornata a tratti già tolti dalla cronologia poteva essere salvata senza scrittura in quella versione.
 6. **Ripristinare una versione** non cambia più cartella, colore, segno «fissata» né toglie la nota dalla cartella sicura.
 7. **Cartella eliminata ma ancora nell'orario**: gli appunti della lezione nascevano in una cartella che non c'era più.
@@ -29,7 +29,7 @@ Richiesta di Ia: guardare tutte le funzioni, i tasti, le grafiche e gli usi, ved
 - Falliscono anche su `dev`, senza legami con questo lavoro: un controllo di `pagine-immagini-1.9.08` (che il vecchio modo ricopiava le pagine) e le due prove di lettura di calcoli e frecce a mano, sotto soglia da tempo.
 - `pagine-fluide-1.9.04` va lanciata da sola: con altre prove insieme lo zoom si ferma un pixel più in là e il confronto fallisce.
 
-## Proposte per Ia (non fatte)
-- Il nome della cartella compare sulla copertina e di nuovo sotto: se ne potrebbe tenere uno solo.
-- Con una sola nota aperta la scheda in alto ripete il titolo della nota: si potrebbe mostrare solo con due o più note.
-- «Libera spazio» nelle impostazioni, per i file rimasti da note eliminate con le versioni di prima.
+## Miglioramenti aggiunti (28 dicembre, ok di Ia)
+- **Nome della cartella una volta sola**, sotto la copertina. Chi lo vuole anche sopra accende «Nome anche sulla copertina» in «Modifica cartella» (quaderni e cartelle).
+- **Schede in alto** solo con almeno due note aperte (`Tabs` in `LinkChip.tsx`).
+- **Libera spazio** (Impostazioni > I tuoi dati): conta e, dopo la conferma, toglie i file che nessuna nota, cestino, versione, copertina, modello o registrazione in corso usa, e la cronologia delle note eliminate per sempre (`leftovers` in `db.ts`). Con note cifrate chiuse non tocca niente e non dice perché, per non rivelare la cartella sicura.

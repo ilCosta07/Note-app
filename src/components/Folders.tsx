@@ -27,18 +27,19 @@ export function FolderMark({ f, size = 16 }: { f: Folder; size?: number }) {
     : <svg className="fmark" width={size} height={size * 0.82} viewBox="0 0 17 14" aria-hidden><path d="M1 3a2 2 0 0 1 2-2h3.5l1.5 1.5H14a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill={f.color} /></svg>;
 }
 
-/** A notebook cover (spine, optional band and name) or a folder with sheets peeking out. */
+/** A notebook cover (spine, optional band) or a folder with sheets peeking out. The name is written once, under it
+ *  (1.9.09: it was on the cover too); it is also on the cover only when asked for. */
 export function FolderFace({ f, big }: { f: Folder; big?: boolean }) {
   const cover = useCover(f);
   if (isNotebook(f)) return (
     <div className={'nb-cover' + (f.band === false ? ' noband' : '') + (big ? ' big' : '')} style={cover}>
-      {f.showName !== false && <span className={String(cover.background).includes('url(') ? 'nb-name on-pic' : 'nb-name'} style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
+      {f.showName === true && <span className={String(cover.background).includes('url(') ? 'nb-name on-pic' : 'nb-name'} style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
     </div>
   );
   return (
     <div className={'fold' + (big ? ' big' : '')} style={{ ['--fc' as string]: f.color }}>
       <span className="fold-back" /><span className="fold-sheet a" /><span className="fold-sheet b" />
-      <span className="fold-front" style={f.color ? { color: textOn(f.color) } : undefined}><FolderIcon name={f.icon} size={big ? 20 : 16} /><span className="fold-name">{f.name}</span></span>
+      <span className="fold-front" style={f.color ? { color: textOn(f.color) } : undefined}><FolderIcon name={f.icon} size={big ? 24 : 20} />{f.showName === true && <span className="fold-name">{f.name}</span>}</span>
     </div>
   );
 }
@@ -108,8 +109,8 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
             <button className={f.cover?.startsWith('file:') ? 'cover on own' : 'cover own'} onClick={() => file.current?.click()}>{$t("Foto")}</button>
           </div>
           <label className="switch-row">{$t("Elastico")}<input type="checkbox" className="switch" checked={f.band !== false} onChange={(e) => set({ band: e.target.checked })} /></label>
-          <label className="switch-row">{$t("Nome sulla copertina")}<input type="checkbox" className="switch" checked={f.showName !== false} onChange={(e) => set({ showName: e.target.checked })} /></label>
         </>}
+        <label className="switch-row">{$t("Nome anche sulla copertina")}<input type="checkbox" className="switch" checked={f.showName === true} onChange={(e) => set({ showName: e.target.checked })} /></label>
         <p className="panel-label">{$t("Icona (per materia)")}</p>
         <IconPicker value={f.icon} onPick={(i) => set({ icon: i })} />
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => {

@@ -108,6 +108,43 @@ const T = {
     const f = (await count('files')).map((x) => x.hash);
     ok(f.includes(A), 'Per sempre: il file usato anche da un’altra nota resta'); ok(!f.includes(B), 'Per sempre: il file usato solo da lei va via'); ok(f.includes(C), 'Per sempre: gli altri file non si toccano');
   },
+  spazio: async (s, p) => {
+    const read = (st) => p.evaluate((st) => new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => { const r = q.result.transaction(st).objectStore(st).getAll(); r.onsuccess = () => { q.result.close(); res(r.result.map((x) => x.hash ?? x.noteId)); }; }; }), st);
+    // Used by a note, by the trash, by the history, by the history of a note deleted for good, by a cover, by a recording being saved, by nobody.
+    const H = Object.fromEntries(['nota', 'cestino', 'versione', 'vecchia', 'copertina', 'bozza', 'nessuno'].map((k, i) => [k, String(i + 1).repeat(64)]));
+    const seed = (H, lock) => p.evaluate(([H, lock]) => new Promise((res) => { const q = indexedDB.open('note-app'); q.onsuccess = () => {
+      const tx = q.result.transaction(['notes', 'files', 'versions'], 'readwrite'), st = tx.objectStore('notes'), vs = tx.objectStore('versions');
+      for (const k in H) tx.objectStore('files').put({ hash: H[k], blob: new Blob(['x'.repeat(1000)]), type: 'image/png', size: 600000, uploaded: 0 });
+      st.get('n-ink').onsuccess = (e) => { const n = e.target.result, mk = (id, h, x = {}) => { const c = structuredClone(n); c.id = id; c.blocks.find((b) => b.type === 'ink').pages[0].items = [{ id: id + 'i', type: 'image', file: h, x: 1, y: 1, w: 9, h: 9 }]; return { ...c, ...x }; };
+        st.put(mk('sp-nota', H.nota)); st.put(mk('sp-cestino', H.cestino, { deletedAt: Date.now() }));
+        vs.add({ noteId: 'sp-nota', at: 1, note: mk('sp-nota', H.versione) }); vs.add({ noteId: 'sp-via', at: 1, note: mk('sp-via', H.vecchia) });
+        st.put({ ...n, id: 'sp-via', title: '', blocks: [], purged: true, deletedAt: 1 });
+        if (lock) st.put({ ...n, id: 'sp-cifrata', title: '', blocks: [], secure: true, encrypt: true, enc: { iv: 'AAAA', data: 'AAAA' } }); else st.delete('sp-cifrata'); };
+      tx.oncomplete = () => { q.result.close(); res(); }; }; }), [H, lock]);
+    await p.evaluate(([c, b]) => { const o = JSON.parse(localStorage.getItem('orgs')); o.folders[0].kind = 'notebook'; o.folders[0].cover = 'file:' + c; localStorage.setItem('orgs', JSON.stringify(o)); localStorage.setItem('recDraft', JSON.stringify({ id: 'r', note: 'sp-assente', pieces: [b], mime: 'audio/webm', start: 1, dur: 1 })); }, [H.copertina, H.bozza]);
+    const go = async () => { await s.home(); await p.evaluate((b) => localStorage.setItem('recDraft', JSON.stringify({ id: 'r', note: 'sp-assente', pieces: [b], mime: 'audio/webm', start: 1, dur: 1 })), H.bozza); await setting(s, 'I tuoi dati'); await vis(p, 'button', { hasText: 'Libera spazio' }).last().click(); await wait(p, 700); };
+    await seed(H, true); await go();
+    ok(await p.getByText('non è stato tolto niente').count() === 1 && (await read('files')).includes(H.nessuno), 'Libera spazio: con una nota cifrata chiusa non tocca niente');
+    await seed(H, false); await go();
+    const ask = await p.locator('.dlg').innerText(); ok(/2 file rimasti \(1,2 MB\)/.test(ask), 'Libera spazio: prima dice quanti file e quanto occupano (' + ask.split('\n').find((x) => /file/.test(x)) + ')');
+    await vis(p, '.dlg button', { hasText: 'Annulla' }).last().click(); await wait(p, 400); ok((await read('files')).includes(H.nessuno), 'Libera spazio: con Annulla non toglie niente');
+    await vis(p, 'button', { hasText: 'Libera spazio' }).last().click(); await wait(p, 600); await vis(p, '.dlg button', { hasText: 'Togli' }).last().click(); await wait(p, 900);
+    const f = await read('files');
+    for (const k of ['nota', 'cestino', 'versione', 'copertina', 'bozza']) ok(f.includes(H[k]), 'Libera spazio: resta il file di: ' + k);
+    for (const k of ['nessuno', 'vecchia']) ok(!f.includes(H[k]), 'Libera spazio: va via il file di: ' + k);
+    const v = await read('versions'); ok(!v.includes('sp-via') && v.includes('sp-nota'), 'Libera spazio: va via la cronologia della nota eliminata, non quella delle altre');
+    await vis(p, 'button', { hasText: 'Libera spazio' }).last().click(); await wait(p, 600); ok(await p.getByText('Non c’è niente da togliere').count() === 1, 'Libera spazio: la seconda volta non c’è niente');
+  },
+  ripetizioni: async (s, p) => {
+    await s.home(); const names = await p.locator('.folder-card .folder-info b').allInnerTexts();
+    ok(names.length > 0 && names.every(Boolean) && await p.locator('.folder-card .nb-name, .folder-card .fold-name').count() === 0, `Cartelle: il nome una volta sola (${names.length})`);
+    for (const k of [0, 1]) { await p.locator('.folder-card .folder-more').nth(k).click(); await wait(p, 400); await p.locator('.switch-row', { hasText: 'Nome anche sulla copertina' }).locator('input').check(); await p.locator('.sheet button[aria-label="Chiudi"]').first().click(); await wait(p, 400); }
+    ok(await p.locator('.folder-card .nb-name').count() === 1 && await p.locator('.folder-card .fold-name').count() === 1, 'Cartelle: chi vuole ha il nome anche sulla copertina, di un quaderno e di una cartella');
+    await s.note('n-ink'); ok(await p.locator('.tab').count() === 0, 'Schede: con una nota sola nessuna scheda');
+    await s.note('n-text'); const side = p.locator('.tab'); const n = await side.count();
+    ok(n >= 2, 'Schede: con due note ci sono (' + n + ')');
+    await p.locator('.tab.on .tab-x').click(); await wait(p, 600); ok(await p.locator('.tab').count() === 0 && await p.locator('.screen.editor').count() === 1, 'Schede: chiudendone una resta la nota, senza scheda');
+  },
   orario: async (s, p) => {
     await setting(s, 'Funzioni', 'Orario'); 
     const n0 = JSON.parse(await p.evaluate(() => localStorage.getItem('timetable'))).length;

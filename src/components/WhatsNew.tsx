@@ -1,7 +1,7 @@
 // "Novità": after an update, once, a short list of what is new, each with "Provala" that opens it.
 // Not shown on a fresh install (the tutorial explains everything) nor during the tour; can be turned off.
 import { useEffect, useState } from 'react';
-import { Type, Settings, Keyboard, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon, ListChecks, Layers } from 'lucide-react';
+import { Folder, Type, Settings, Keyboard, MoreVertical, Palette, BookOpen, AudioLines, BookOpenCheck, CalendarClock, Calculator, ClipboardCheck, Columns2, GraduationCap, Magnet, MessageCircleQuestion, Mic, Network, PenLine, Rows2, Search, ShieldCheck, SpellCheck, Sparkles, X, Bell, Volume2, ScanLine, BarChart3, CalendarPlus, HardDriveDownload, Shapes, Image as ImageIcon, ListChecks, Layers } from 'lucide-react';
 import { $t } from '../i18n';
 
 export { FEATURES_VERSION } from '../version';
@@ -22,6 +22,8 @@ const NEWS: Record<string, () => Item[]> = {
     { icon: <Type size={20} />, title: $t("Testo grande e schermi piccoli"), text: $t("Con testo e pulsanti ingranditi, sul telefono e in orizzontale nessuna scritta esce più dal suo posto e il portapenne resta tutto sullo schermo. Il titolo lungo di una nota va a capo.") },
     { icon: <ShieldCheck size={20} />, title: $t("Cronologia più sicura"), text: $t("L’app tiene anche la nota com’era prima della prima modifica, e ripristinando una versione quella attuale resta. Cifrando una nota si cifra anche la sua cronologia; eliminandola per sempre spariscono le vecchie copie e i file che usava solo lei.") },
     { icon: <Rows2 size={20} />, title: $t("Tabelle e mappe più comode"), text: $t("Dopo «Riga» e «Colonna» il cursore è già nella cella nuova. Nelle mappe Invio su un’idea vuota finisce di scrivere, senza lasciare riquadri vuoti.") },
+    { icon: <Folder size={20} />, title: $t("Meno ripetizioni"), text: $t("Il nome di cartelle e quaderni è scritto una volta sola, sotto la copertina (se lo vuoi anche sopra, accendilo in «Modifica cartella»). Le schede in alto compaiono solo quando hai aperto almeno due note.") },
+    { icon: <HardDriveDownload size={20} />, title: $t("Libera spazio"), text: $t("Toglie PDF, immagini e registrazioni rimasti da note eliminate per sempre in passato. Prima ti dice quanti sono e quanto occupano."), go: settings('dati') },
     ...NEWS['1.9.08'](),
   ],
   // 1.9.08: text boxes and blocks between pages, lasso across pages, smoother pages, shapes, shortcuts, safer math.

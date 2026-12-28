@@ -107,6 +107,7 @@ const INDEX: { label: string; keys: string; section: string; card: string }[] = 
   { label: $t("Intelligenza artificiale sul dispositivo"), keys: 'ia ai intelligenza artificiale gemma risolvi esercizi spiegazione calcolatrice modello scarica riassunto quiz chiedi', section: 'ia', card: 'ia' },
   { label: $t("Microfono: voce lontana"), keys: 'microfono registra registrazione sensibilità volume piano debole lontano professore aula voce più chiara', section: 'trascrizione', card: 'microfono' },
   { label: $t("Trascrizione delle registrazioni"), keys: 'audio registrazione lezione testo whisper voce parlato modello scarica sbobinatura lingua', section: 'trascrizione', card: 'trascrizione' },
+  { label: $t("Libera spazio"), keys: 'spazio memoria pieno file rimasti elimina pulisci pdf registrazioni immagini dispositivo', section: 'dati', card: 'spazio' },
   { label: $t("Orario delle lezioni"), keys: 'lezioni materie aula scuola università calendario', section: 'orario', card: 'orario' },
   { label: $t("Promemoria e avvisi"), keys: 'notifiche notifica sveglia promemoria ripasso esame lezione avviso ricorda', section: 'funzioni', card: 'avvisi' },
   { label: $t("Statistiche di studio"), keys: 'statistiche giorni di fila serie carte minuti progressi grafico', section: 'funzioni', card: 'statistiche' },
@@ -250,7 +251,7 @@ export default function SettingsView({ onBack, go, section: asked, focus }: { on
         {section === 'trascrizione' && <TranscribeSettings />}
         {section === 'orario' && <TimetableSettings />}
         {section === 'ia' && <Suspense fallback={null}><AiCard /></Suspense>}
-        {section === 'dati' && <><Account /><AutoBackup /><FileBackup /><SecuritySection go={go} /></>}
+        {section === 'dati' && <><Account /><AutoBackup /><FileBackup /><FreeSpace /><SecuritySection go={go} /></>}
         {section === 'collaudo' && <div className="set-card" id="set-collaudo"><Suspense fallback={null}><Collaudo /></Suspense></div>}
         {section === 'aiuto' && <>
           <Card id="tutorial" title={$t("Tutorial")} hint={$t("Una breve visita guidata: portapenne, barra strumenti, pulsante +.")}>
@@ -770,6 +771,34 @@ function FileBackup() {
         <button className="btn" onClick={exportAll}>{$t("Esporta")}</button>
         <label className="btn">{$t("Importa")}<input type="file" accept="application/json,application/zip,.json,.zip" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importAll(f); }} /></label>
       </div>
+      {msg && <p className="set-msg">{msg}</p>}
+    </Card>
+  );
+}
+
+/** 1.9.09: the files left by notes deleted for good before the app removed them by itself. */
+function FreeSpace() {
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const size = (b: number) => (b >= 1e6 ? $t("{0} MB", [(b / 1e6).toLocaleString(locale(), { maximumFractionDigits: 1 })]) : $t("{0} KB", [Math.max(1, Math.round(b / 1e3))]));
+  const run = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const { rec } = await import('../recorder');
+      if (rec.state !== 'idle') { setMsg($t("Prima ferma la registrazione in corso.")); return; }
+      const { leftovers } = await import('../db');
+      const l = await leftovers();
+      // The same words whether or not a secure folder exists: this page must not tell.
+      if (!l) { setMsg($t("Ora non si può sapere con certezza quali file servono ancora, quindi non è stato tolto niente.")); return; }
+      if (!l.files) { await leftovers(true); setMsg($t("Non c’è niente da togliere: tutti i file servono a qualche nota.")); return; }
+      if (!(await confirmAsk($t("Togliere {0} {0|file rimasto|file rimasti} ({1})? Nessuna nota li usa più, nemmeno nel cestino. Non si può annullare.", [l.files, size(l.bytes)]), { ok: $t("Togli") }))) return;
+      const d = await leftovers(true);
+      setMsg(d ? $t("{0|Tolto|Tolti} {0} file: {1} liberi in più.", [d.files, size(d.bytes)]) : $t("Non è stato tolto niente."));
+    } catch (e) { setMsg($t("Errore: ") + (e instanceof Error ? e.message : String(e))); } finally { setBusy(false); }
+  };
+  return (
+    <Card id="spazio" title={$t("Spazio sul dispositivo")} hint={$t("Toglie PDF, immagini e registrazioni rimasti da note eliminate per sempre. Le note, il cestino e la cronologia non si toccano. Prima ti dice quanto spazio si libera.")}>
+      <button className="btn" disabled={busy} onClick={run}>{$t("Libera spazio")}</button>
       {msg && <p className="set-msg">{msg}</p>}
     </Card>
   );

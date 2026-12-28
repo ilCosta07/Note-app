@@ -418,13 +418,33 @@ function fileRefs(v: unknown, out: Set<string>) {
  *  encrypted note that cannot be read now, or a file still named by another note, a version, a cover or a template. */
 async function dropFilesOf(refs: Set<string>) {
   if (!refs.size) return;
+  const used = await usedFiles();
+  if (used) await db.files.bulkDelete([...refs].filter((h) => !used.has(h)));
+}
+/** Every file named by a note (also in the trash), a version, a cover, a template or a recording in progress;
+ *  null when an encrypted note cannot be read now, so nobody can say which files it uses. */
+async function usedFiles(history: (noteId: string) => boolean = () => true): Promise<Set<string> | null> {
   const used = new Set<string>();
   for (let i = 0; i < localStorage.length; i++) fileRefs(localStorage.getItem(localStorage.key(i)!), used);
   const locked: Note[] = [];
   await db.notes.each((n) => { if (n.enc) locked.push(n); else fileRefs(slimNote(n), used); });
-  await db.versions.each((v) => { if (v.note.enc) locked.push(v.note); else fileRefs(v.note, used); });
-  try { for (const n of locked) fileRefs(await openNote(n), used); } catch { return; }
-  await db.files.bulkDelete([...refs].filter((h) => !used.has(h)));
+  await db.versions.each((v) => { if (!history(v.noteId)) return; if (v.note.enc) locked.push(v.note); else fileRefs(v.note, used); });
+  try { for (const n of locked) fileRefs(await openNote(n), used); } catch { return null; }
+  return used;
+}
+/** What is left on the device of notes deleted for good before 1.9.09: their history and the files no note uses
+ *  any more. Only counted, unless `remove`. Null when it cannot be known for sure (see usedFiles). */
+export async function leftovers(remove = false): Promise<{ files: number; bytes: number } | null> {
+  const alive = new Set<string>();
+  await db.notes.each((n) => { if (!n.purged) alive.add(n.id); });
+  const old = [...new Set([...await db.versions.orderBy('noteId').uniqueKeys(), ...await db.vstrokes.orderBy('noteId').uniqueKeys()] as string[])].filter((id) => !alive.has(id));
+  // A file named only by the history of a deleted note is left over too.
+  const used = await usedFiles((id) => alive.has(id));
+  if (!used) return null;
+  const gone: string[] = []; let bytes = 0;
+  await db.files.each((f) => { if (!used.has(f.hash)) { gone.push(f.hash); bytes += f.size; } });
+  if (remove) { await forgetHistory(old); await db.files.bulkDelete(gone); }
+  return { files: gone.length, bytes };
 }
 /** The versions waiting for a pause are written now (leaving the app, closing the window). */
 export function flushVersions() {
