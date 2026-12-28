@@ -16,12 +16,17 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
-  // 1.9.08: shapes (parallelogram and rhombus, exact figures that are no longer tilted).
+  // 1.9.08: text boxes and blocks between pages, lasso across pages, smoother pages, shapes, shortcuts, safer math.
   '1.9.08': () => [
     { icon: <Shapes size={20} />, title: $t("Parallelogramma e rombo"), text: $t("Nel menu di un quadrilatero ci sono anche «Parallelogramma» e «Rombo»: trascinando gli spigoli la figura resta quella. Un parallelogramma disegnato a mano diventa esatto. «Rettangolo», «Quadrato», i triangoli e «Regolare» non escono più inclinati: una figura quasi dritta diventa dritta, una girata apposta resta girata.") },
     { icon: <Type size={20} />, title: $t("Caselle di testo sulla pagina"), text: $t("Inserisci > «Casella di testo», tocca il punto e scrivi con la tastiera sopra la pagina o il PDF: carattere, grandezza, colore, sfondo e allineamento. Si sposta e si ingrandisce col lazo.") },
     { icon: <Rows2 size={20} />, title: $t("Testo, tabelle e codice tra le pagine"), text: $t("Da Inserisci puoi mettere testo, checklist, tabelle e codice tra una pagina e l’altra, anche nei PDF, e spostarli su e giù. Nel file esportato restano al loro posto.") },
     { icon: <Keyboard size={20} />, title: $t("Scorciatoie da tastiera"), text: $t("Al PC: P penna, E evidenziatore, G gomma, L lazo; Canc elimina ciò che è selezionato, Ctrl+N crea una nota rapida, F1 mostra l’elenco. Si spengono in Impostazioni > Funzioni."), go: settings('funzioni') },
+    { icon: <Columns2 size={20} />, title: $t("Lazo tra le pagine e Incolla"), text: $t("Una selezione si trascina su un’altra pagina o sulla nota aperta accanto, e un solo Annulla la riporta. Dopo Copia compare «Incolla»: toccalo e poi tocca il punto dove metterla, anche in un’altra nota.") },
+    { icon: <Layers size={20} />, title: $t("Pagine più scorrevoli"), text: $t("Le note piene e i PDF lunghi scorrono senza ricopiare le pagine a ogni passo, e la gomma resta leggera anche sulle pagine con migliaia di tratti.") },
+    { icon: <PenLine size={20} />, title: $t("Portapenne ed evidenziatore"), text: $t("Il portapenne tiene fino a 15 strumenti, scorre e si riordina: tieni premuto uno strumento e trascinalo. Le forme fatte con l’evidenziatore hanno angoli uguali e il riempimento senza doppio bordo.") },
+    { icon: <Calculator size={20} />, title: $t("Calcoli: solo se la lettura è sicura"), text: $t("Se nella lettura di un calcolo a mano manca un meno, un esponente o una frazione che si vede nei tratti, l’app non scrive il risultato da sola: ti mostra la lettura da controllare. Si spegne in Impostazioni > Funzioni > Calcoli e tabelle."), go: settings('funzioni') },
+    { icon: <Bell size={20} />, title: $t("Promemoria, ricerca e tasto Indietro"), text: $t("I promemoria hanno orari pronti e si aggiungono in fretta dall’elenco; «Cerca nella nota» tiene aperta la tastiera mentre scrivi; il tasto Indietro di Android chiude anche tutorial, Condividi, scanner e le altre finestre.") },
     ...NEWS['1.9.07'](),
   ],
   // 1.9.07: three rounds on the tablet (beginner, expert, look): smoother, one scale of sizes, more comfortable.
