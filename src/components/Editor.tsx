@@ -48,6 +48,8 @@ import { sanitizeHtml } from '../textfmt';
 import { onBackKey } from '../backkey';
 import { $t, locale } from '../i18n';
 import { TextIn, TextArea } from './TextField';
+import { getOrgs } from '../orgs';
+import { textOn } from '../contrast';
 
 /** One page as it was; entries with the same group are undone together (e.g. "Cancella tutto" on many pages). */
 type UndoEntry = { blockId: string; pageId: string; strokes: Stroke[]; items?: PageItem[]; group?: string };
@@ -981,7 +983,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
               <button onClick={() => setPanel('export')}><Share2 size={20} /><span>{$t("Condividi")}</span></button>
               <button onClick={() => { setPanel('none'); setFind(true); }}><Search size={20} /><span>{$t("Cerca")}</span></button>
               {!note.secure && <button onClick={() => setPanel('move')}><FolderInput size={20} /><span>{$t("Sposta")}</span></button>}
-              <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }} className={note.pinned ? 'on' : ''} aria-pressed={!!note.pinned} title={note.pinned ? $t("Togli da in alto") : $t("Fissa in alto")}><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /><span>{$t("Fissa")}</span></button>
+              <button onClick={() => { update({ pinned: !note.pinned }); setPanel('none'); }} className={note.pinned ? 'on' : ''} aria-pressed={!!note.pinned} title={note.pinned ? $t("Non tenere più in alto") : $t("Fissa in alto")}><Pin size={20} fill={note.pinned ? 'currentColor' : 'none'} /><span>{$t("Fissa")}</span></button>
             </div>
             <p className="note-menu-group">{$t("Organizza")}</p>
             <button onClick={() => setPanel('tags')}><Tag size={18} />{$t("Etichette")}</button>
@@ -1069,7 +1071,9 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       )}
 
       <main className="page" ref={mainRef}>
-        <TextIn className="title" placeholder={$t("Titolo")} value={note.title} onChange={(e) => update({ title: e.target.value })}
+        {/* A long title goes on more lines (on the phone it was cut); Enter goes on to the text, a title has no line breaks. */}
+        <TextArea rows={1} ref={grow} className="title" enterKeyHint="next" placeholder={$t("Titolo")} aria-label={$t("Titolo")} value={note.title}
+          onChange={(e) => { const t = e.target.value.replace(/\s*\n\s*/g, ' '); if (t !== e.target.value) e.target.value = t; grow(e.target); update({ title: t }); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (mainRef.current?.querySelector('.text-block, .check-text') as HTMLElement | null)?.focus(); } }} />
         {note.blocks.map((b, i) => (placeBetween(note.blocks, b) ? null : b.type !== 'ink' && !inTrash && note.blocks.slice(0, i).some((x) => x.type === 'ink' && x.format !== 'infinite') ? movable(b) : drawBlock(b)))}
         {/* One quiet "+ Aggiungi" under the note; the eight kinds of block appear only when asked for (1.9.03). */}
@@ -1177,7 +1181,7 @@ function TagPanel({ tags, onChange }: { tags: string[]; onChange: (t: string[]) 
   return (
     <div className="panel tags">
       {tags.map((t) => (
-        <button key={t} className="chip on" onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
+        <button key={t} className="chip tag-on" style={(() => { const m = getOrgs().tags[t]; return m ? { background: m.color, color: textOn(m.color), borderColor: m.color } : undefined; })()} onClick={() => onChange(tags.filter((x) => x !== t))} title={$t("Rimuovi")}>#{t} <X size={12} /></button>
       ))}
       <TextIn autoFocus placeholder={$t("Nuova etichetta")} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} onBlur={add} />
     </div>

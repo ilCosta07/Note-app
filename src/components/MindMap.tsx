@@ -62,7 +62,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
     const node = block.nodes.find((x) => x.id === id);
     if (!node) return;
     if (node.parent === null) { if (await confirmAsk($t("Eliminare la mappa?"))) onRemove(); return; }
-    if (gone.size > 2 && !(await confirmAsk($t("Eliminare questa idea e le {0} che ne derivano?", [gone.size - 1])))) return;
+    if (gone.size > 2 && !(await confirmAsk($t("Eliminare questa idea e {0|quella che ne deriva|le {0} che ne derivano}?", [gone.size - 1])))) return;
     set(block.nodes.filter((x) => !gone.has(x.id))); setSel(node.parent);
   };
   const cur = block.nodes.find((x) => x.id === sel);
@@ -90,7 +90,7 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
           {block.nodes.map((n) => {
             const p = pos.get(n.id);
             if (!p) return null;
-            const st = { left: p.x, top: p.y, width: W, height: H, borderColor: colorOf(n), ...(n.parent === null ? { background: colorOf(n), color: textOn(colorOf(n)) } : {}) };
+            const st = { left: p.x, top: p.y, width: W, height: H, borderColor: colorOf(n), ...(n.parent === null ? { background: colorOf(n), color: n.color ? textOn(n.color) : 'var(--accent-text, #fff)' } : {}) };
             return editing === n.id ? (
               <TextIn key={n.id} ref={input} autoFocus onFocus={(e) => e.target.select()} className="mind-node edit" style={st} value={n.text} placeholder={n.parent === null ? $t("Argomento centrale") : $t("Idea")}
                 onChange={(e) => set(block.nodes.map((x) => (x.id === n.id ? { ...x, text: e.target.value } : x)))}

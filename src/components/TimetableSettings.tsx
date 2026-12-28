@@ -24,6 +24,20 @@ export const lessonColor = (l: Pick<Lesson, 'subject' | 'color'>) => {
   for (const c of l.subject.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return COLORS[h % COLORS.length];
 };
+/** One colour per subject: two subjects whose name gives the same colour get different ones, while there are free colours. */
+const subjectColors = (lessons: Lesson[]) => {
+  const key = (l: Lesson) => l.subject.trim().toLowerCase();
+  const out = new Map<string, string>();
+  for (const l of lessons) if (l.color && !out.has(key(l))) out.set(key(l), l.color);
+  const used = new Set(out.values());
+  for (const k of [...new Set(lessons.map(key))].sort()) {
+    if (out.has(k)) continue;
+    const at = COLORS.indexOf(lessonColor({ subject: k }));
+    const c = COLORS.map((_, i) => COLORS[(at + i) % COLORS.length]).find((x) => !used.has(x)) ?? COLORS[at];
+    out.set(k, c); used.add(c);
+  }
+  return (l: Lesson) => l.color || out.get(key(l)) || lessonColor(l);
+};
 const newId = () => Math.random().toString(36).slice(2, 10);
 
 export default function TimetableSettings() {
@@ -96,6 +110,7 @@ export default function TimetableSettings() {
   };
   useEffect(() => { if (!weekend && lessons.some((l) => l.day > 5)) setWeekend(true); }, [lessons, weekend]);
 
+  const colorOf = subjectColors(lessons);
   const shown = lessons.map((l) => (ghost && ghost.id === l.id ? ghost : l));
   const sorted = [...lessons].sort((a, b) => a.day - b.day || a.start.localeCompare(b.start));
   const short = (d: string) => d.slice(0, 3);
@@ -119,11 +134,11 @@ export default function TimetableSettings() {
               {shown.filter((l) => l.day === day).map((l) => {
                 const top = (toMin(l.start) - first) / 60 * HOUR, h = Math.max(18, (toMin(l.end) - toMin(l.start)) / 60 * HOUR);
                 return (
-                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: lessonColor(l), color: textOn(lessonColor(l)) }}
+                  <div key={l.id} className={ghost?.id === l.id ? 'ttw-ev dragging' : 'ttw-ev'} style={{ top, height: h, background: colorOf(l), color: textOn(colorOf(l)) }}
                     onPointerDown={(e) => onDown(e, l, 'move')} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter') open(l, false); }}
                     aria-label={`${DAYS[l.day - 1]} ${l.start}–${l.end} · ${l.subject}`}>
                     <b>{l.subject}</b>
-                    <small>{l.start}–{l.end}</small>{l.room && <small>{l.room}</small>}
+                    <small>{l.start}<span>–{l.end}</span></small>{l.room && <small>{l.room}</small>}
                     <span className="ttw-size" onPointerDown={(e) => onDown(e, l, 'size')} aria-hidden />
                   </div>
                 );
@@ -167,7 +182,7 @@ export default function TimetableSettings() {
               {orgs.folders.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
             <div className="ttw-colors" role="group" aria-label={$t("Colore")}>
-              {COLORS.map((c) => <button key={c} className={lessonColor(edit) === c ? 'on' : ''} style={{ background: c }} onClick={() => setEdit({ ...edit, color: c })} aria-label={colorName(c)} title={colorName(c)} />)}
+              {COLORS.map((c) => <button key={c} className={colorOf(edit) === c ? 'on' : ''} style={{ background: c }} onClick={() => setEdit({ ...edit, color: c })} aria-label={colorName(c)} title={colorName(c)} />)}
             </div>
             {toMin(edit.end) <= toMin(edit.start) && <p className="small" style={{ color: 'var(--danger, #c33)' }}>{$t("La fine deve venire dopo l’inizio.")}</p>}
             <div className="ttw-actions">
@@ -195,7 +210,7 @@ function ExportCal() {
     try {
       const { exportCalendar } = await import('../ics');
       const n = await exportCalendar({ lessons, exams, alarmMin: alarm ? 10 : undefined });
-      setMsg(n === 1 ? $t("Pronto: un evento. Aprilo con il calendario per aggiungerlo.") : n ? $t("Pronto: {0} eventi. Aprilo con il calendario per aggiungerli.", [n]) : $t("Non c’è nulla da esportare: aggiungi una lezione o una data d’esame a un mazzo."));
+      setMsg(n === 1 ? $t("Pronto: un evento. Aprilo con il calendario per aggiungerlo.") : n ? $t("Pronto: {0} {0|evento|eventi}. Aprilo con il calendario per aggiungerli.", [n]) : $t("Non c’è nulla da esportare: aggiungi una lezione o una data d’esame a un mazzo."));
     } catch { setMsg($t("Esportazione non riuscita.")); }
   };
   return (

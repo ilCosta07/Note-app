@@ -109,7 +109,7 @@ function CodeEditorBox({ block, onChange, onRemove, autoFocus }: CodeProps) {
         <button className="code-lang" onClick={() => setPick(!pick)} aria-label={$t("Linguaggio")} aria-expanded={pick}>{CODE_LANGS.find((l) => l.id === block.lang)?.label ?? block.lang}<ChevronDown size={15} /></button>
         {!pick && quick.map((l) => <button key={l[0]} className="chip code-quick" onClick={() => { rememberLang(l[0]); onChange({ ...block, lang: l[0] }); }} title={$t("Passa a {0}", [l[1]])}>{l[1]}</button>)}
         <span className="spacer" />
-        {lines > 0 && <span className="code-lines muted small">{lines === 1 ? $t("1 riga") : $t("{0} righe", [lines])}</span>}
+        {lines > 0 && <span className="code-lines muted small">{lines === 1 ? $t("1 riga") : $t("{0} {0|riga|righe}", [lines])}</span>}
         <button className={copied ? 'icon small on' : 'icon small'} onClick={() => { void navigator.clipboard?.writeText(block.code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }); }} title={copied ? $t("Copiato") : $t("Copia codice")} aria-label={copied ? $t("Copiato") : $t("Copia codice")}>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
         <button className="icon small" onClick={async () => (await confirmAsk($t("Eliminare il blocco di codice?"))) && onRemove()} title={$t("Elimina")} aria-label={$t("Elimina blocco")}><Trash2 size={15} /></button>
       </div>

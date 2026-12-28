@@ -357,7 +357,7 @@ function SizeCard() {
     <Card id="dimensioni" title={$t("Grandezza")} hint={$t("Solo su questo dispositivo. Le pagine scritte a mano non cambiano: per quelle c’è lo zoom.")}>
       <p className="small">{$t("Grandezza del testo: {0}", [pct(a.text)])}</p>
       {/* 1.9.07: the usual sizes with one tap (130% took six taps on − / +). */}
-      <div className="seg size-presets" role="group" aria-label={$t("Grandezze pronte")}>
+      <div className="seg full size-presets" role="group" aria-label={$t("Grandezze pronte")}>
         {([[100, $t("Normale")], [115, $t("Grande")], [130, $t("Più grande")], [150, $t("Enorme")]] as const).map(([v, l]) => (
           <button key={v} className={a.text === v ? 'on' : ''} aria-pressed={a.text === v} onClick={() => setAccess({ text: v })}>{l}</button>
         ))}
@@ -622,7 +622,7 @@ function HwCard() {
   return (
     <Card id="hw" title={$t("Scrittura a mano nella ricerca")} hint={eng === 'gemma' ? $t("Quello che scrivi a mano viene letto sul dispositivo dall’IA e si trova con la ricerca delle note.") : $t("Quello che scrivi a mano viene letto sul dispositivo e si trova con la ricerca delle note. La prima volta l’app scarica il riconoscitore (circa 20 MB, serve internet).")}>
       {engineChoice}
-      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} note in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} note in coda", [st.left]) : $t("Pronto") + (st.done ? $t(' · {0} note lette', [st.done]) : '')}</p>
+      <p className="set-hint">{st.state === 'working' ? $t("Sto leggendo la scrittura… ({0} {0|nota|note} in coda)", [st.left]) : st.state === 'error' ? $t("Errore: {0}", [st.msg]) : st.left ? $t("{0} {0|nota|note} in coda", [st.left]) : $t("Pronto") + (st.done ? $t(' · {0} {0|nota letta|note lette}', [st.done]) : '')}</p>
       <Opt label={$t("Prova il riconoscimento")}>
         <button className="btn" onClick={async () => { setTest($t("Provo… (la prima volta scarica il riconoscitore)")); try { const t = await testHw(); setTest(t ? $t("Funziona: ho letto “{0}”", [t]) : $t("Il riconoscitore risponde, ma non ha letto niente")); } catch (e) { setTest($t("Non funziona: ") + (e instanceof Error ? e.message : String(e))); } }}>{$t("Prova")}</button>
       </Opt>
@@ -758,7 +758,7 @@ function FileBackup() {
     try {
       const { importBackupFile } = await import('../backup');
       const r = await importBackupFile(f);
-      setMsg(r.files ? $t("Importate {0} note e {1} file (audio, PDF, immagini).", [r.notes, r.files]) : $t("Importate {0} note.", [r.notes]));
+      setMsg(r.files ? $t("{0|Importata|Importate} {0} {0|nota|note} e {1} file (audio, PDF, immagini).", [r.notes, r.files]) : $t("{0|Importata|Importate} {0} {0|nota|note}.", [r.notes]));
     } catch {
       setMsg($t("File non valido."));
     }

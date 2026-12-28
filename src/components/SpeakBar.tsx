@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { getSpeakPrefs, onSpeak, pauseSpeak, resumeSpeak, setSpeakPrefs, skipSpeak, speakState, stopSpeak } from '../speak';
 import { $t } from '../i18n';
+import { useAboveCase } from '../abovecase';
 import '../extras.css';
 
 const RATES = [0.75, 1, 1.25, 1.5, 1.75];
@@ -11,10 +12,12 @@ export default function SpeakBar() {
   const [, force] = useState(0);
   useEffect(() => onSpeak(() => force((x) => x + 1)), []);
   const s = speakState();
+  const bar = useRef<HTMLDivElement>(null);
+  const bottom = useAboveCase(bar, !!s.pieces.length);
   if (!s.pieces.length) return null;
   const rate = getSpeakPrefs().rate;
   return (
-    <div className="speak-bar" role="region" aria-label={$t("Lettura ad alta voce")}>
+    <div ref={bar} className="speak-bar" style={{ bottom }} role="region" aria-label={$t("Lettura ad alta voce")}>
       <button className="icon" onClick={() => skipSpeak(-1)} aria-label={$t("Frase prima")}><SkipBack size={18} /></button>
       {s.playing
         ? <button className="icon" onClick={pauseSpeak} aria-label={$t("Pausa")}><Pause size={20} /></button>

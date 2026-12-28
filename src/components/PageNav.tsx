@@ -256,9 +256,23 @@ export function PageThumb({ block, page, width = 110 }: { block: InkBlock; page:
     const dpr = window.devicePixelRatio || 1;
     c.width = W * dpr; c.height = h * scale * dpr;
     const ctx = c.getContext('2d')!;
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
-    drawAll(ctx, page.strokes, autoInk(page.paper ?? block.paper), layersFor(block.layers ?? [], page.id).length ? layersFor(block.layers ?? [], page.id) : undefined);
-  }, [page.strokes, block.paper, block.layers, scale, h]);
+    const auto = autoInk(page.paper ?? block.paper), ls = layersFor(block.layers ?? [], page.id);
+    const ink = (k: CanvasRenderingContext2D) => { k.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0); drawAll(k, page.strokes, auto, ls.length ? ls : undefined); };
+    ink(ctx);
+    if (!page.items?.length) return;
+    // Post-its, pictures… under the writing: prepared aside and swapped in when ready, so the thumbnail never blinks.
+    let live = true;
+    void (async () => {
+      const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height;
+      const k = c2.getContext('2d')!;
+      k.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+      await (await import('../itemsthumb')).drawItemsSmall(k, page.items!, auto);
+      if (!live) return;
+      ink(k);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(c2, 0, 0);
+    })();
+    return () => { live = false; };
+  }, [page.strokes, page.items, block.paper, block.layers, scale, h]);
   const size = { width: W, height: h * scale };
   if (page.bg) return (
     <span className="thumb-stack" style={size}>
@@ -326,7 +340,7 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
   };
   const del = async () => {
     if (selected.length >= pages.length) return void notify($t("Non puoi eliminare tutte le pagine."));
-    if (!(await confirmAsk(selected.length === 1 ? $t("Eliminare la pagina selezionata?") : $t("Eliminare {0} pagine?", [selected.length])))) return;
+    if (!(await confirmAsk(selected.length === 1 ? $t("Eliminare la pagina selezionata?") : $t("Eliminare {0} {0|pagina|pagine}?", [selected.length])))) return;
     set(pages.filter((p) => !sel.has(p.id))); setSel(new Set());
   };
   const indexAt = (x: number, y: number) => {
@@ -352,7 +366,7 @@ export function PageGrid({ block, onChange, onClose }: { block: InkBlock; onChan
     <div className="page-grid">
       <header className="bar">
         <button className="icon" onClick={onClose} aria-label={$t("Chiudi")}><X size={22} /></button>
-        <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} selezionate", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} pagine", [pages.length]))}</h1>
+        <h1>{sel.size ? (sel.size === 1 ? $t("1 selezionata") : $t("{0} {0|selezionata|selezionate}", [sel.size])) : (pages.length === 1 ? $t("1 pagina") : $t("{0} {0|pagina|pagine}", [pages.length]))}</h1>
         {sel.size < pages.length && <button className="text-btn" onClick={() => setSel(new Set(pages.map((p) => p.id)))}>{$t("Seleziona tutte")}</button>}
         {sel.size > 0 && <button className="text-btn" onClick={() => setSel(new Set())}>{$t("Annulla selezione")}</button>}
       </header>
@@ -460,7 +474,7 @@ export function InsertPageSheet({ block, onChange, onClose, where = 'after' }: {
             <button className={!sameSize ? 'on' : ''} onClick={() => setSameSize(false)}>{$t("Formato della nota")}</button>
           </div>
         </>}
-        <button className="btn primary ins-go" onClick={go}><FilePlus2 size={16} /> {count === 1 ? $t("Inserisci la pagina") : $t("Inserisci {0} pagine", [count])}</button>
+        <button className="btn primary ins-go" onClick={go}><FilePlus2 size={16} /> {count === 1 ? $t("Inserisci la pagina") : $t("Inserisci {0} {0|pagina|pagine}", [count])}</button>
       </div>
     </div>
   );

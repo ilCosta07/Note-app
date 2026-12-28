@@ -122,7 +122,7 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
     setKey(sec.aes);
     setSecureConfig({ ...config, kind: changing!, salt: sec.salt, verifier: sec.verifier });
     setChanging(null); setFirst(null);
-    setMsg($t("Codice cambiato. {0} note cifrate aggiornate.", [re.length]));
+    setMsg($t("Codice cambiato. {0} {0|nota cifrata aggiornata|note cifrate aggiornate}.", [re.length]));
   };
 
   const reset = async () => {

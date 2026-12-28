@@ -211,7 +211,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
       }
     }
     setBusy('');
-    if (many) toast(failed.length ? $t("Importati {0} file; non riusciti: {1}", [done, failed.join(', ')]) : $t("Importati {0} file", [done]));
+    if (many) toast(failed.length ? $t("{0|Importato|Importati} {0} file; non riusciti: {1}", [done, failed.join(', ')]) : $t("{0|Importato|Importati} {0} file", [done]));
     if (openAfter) go({ name: 'edit', id: openAfter, secure });
   };
 
@@ -290,7 +290,8 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         </aside>
       )}
       <div className="lib-main">
-      {!trash && !secure && !folder && <LessonNow go={go} />}
+      {/* The strips of the home step aside while searching or selecting notes. */}
+      {!trash && !secure && !folder && !q.trim() && !picked && <LessonNow go={go} />}
       {!trash && (
         <div className="chips-row"><div className="chips">
           <button className={!tag && kind === 'all' ? 'chip on' : 'chip'} onClick={() => { setTag(null); setKind('all'); }}>{$t("Tutte")}</button>
@@ -339,7 +340,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         </div>
         </div>
       )}
-      {!trash && !folder && (() => {
+      {!trash && !folder && !q.trim() && !picked && (() => {
         // Flashcards waiting today (a deck's own count also limits the new cards per day).
         const now = Date.now();
         const decks = stored.filter((n) => !n.deletedAt && !n.purged && !!n.secure === secure).map((n) => {
@@ -354,15 +355,15 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
         return (
           <button className="study-banner" onClick={async () => {
             if (decks.length === 1) { go({ name: 'edit', id: decks[0].n.id, secure }); return; }
-            const i = await choose($t("Quale mazzo ripassi?"), decks.map((x) => ({ label: x.n.title || $t("Mazzo senza titolo"), hint: $t("{0} carte", [x.k]) })));
+            const i = await choose($t("Quale mazzo ripassi?"), decks.map((x) => ({ label: x.n.title || $t("Mazzo senza titolo"), hint: $t("{0} {0|carta|carte}", [x.k]) })));
             if (i != null && i >= 0) go({ name: 'edit', id: decks[i].n.id, secure });
           }}>
-            <Layers size={20} /><span><b>{$t("Da studiare oggi: {0} carte", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
+            <Layers size={20} /><span><b>{$t("Da studiare oggi: {0} {0|carta|carte}", [tot])}</b><small>{decks.length === 1 ? decks[0].n.title || $t("Mazzo senza titolo") : $t("in {0} mazzi", [decks.length])}</small></span><ChevronRight size={18} />
           </button>
         );
       })()}
       {/* Statistiche di studio (Impostazioni → Funzioni): only on the home page, once something was studied. */}
-      {!trash && !secure && !folder && !tag && !q.trim() && kind === 'all' && getStatsOn() && <Suspense fallback={null}><StatsBox /></Suspense>}
+      {!trash && !secure && !folder && !tag && !q.trim() && !picked && kind === 'all' && getStatsOn() && <Suspense fallback={null}><StatsBox /></Suspense>}
       {/* "Recenti": the notes worked on last, one tap away (Settings → Aspetto, can be hidden). */}
       {/* Hidden when the list itself already starts with the last modified notes (same order, no filter): it only repeated them. */}
       {!trash && !folder && !q.trim() && getRecentsOn() && !(sort === 'updated' && view !== 'cal' && kind === 'all' && !tag) && (() => {
@@ -439,7 +440,7 @@ export default function NoteList({ trash, secure = false, folder = null, go, onB
           </div>
         </div>
       )}
-      {!trash && (
+      {!trash && !picked && (
         <button className={menu === 'main' ? 'fab open' : 'fab'} onClick={() => setMenu(menu === 'main' ? 'closed' : 'main')} aria-label={$t("Nuova nota")}><Plus size={30} /></button>
       )}
     </div>
@@ -620,8 +621,8 @@ function LessonNow({ go }: { go: (v: { name: 'edit'; id: string }) => void }) {
     <section className="lesson-now" aria-label={$t("Lezione")}>
       <span className="lesson-l"><span className="lesson-ic"><CalendarClock size={18} /></span><span><small>{ln.startsIn ? $t("Prossima lezione") : $t("Lezione in corso")} · {when}</small><b>{lessonLabel(ln.lesson)}</b></span></span>
       <span className="lesson-btns">
-        <button className="chip on" onClick={() => void open(false)}><PenLine size={15} /> {$t("Appunti della lezione")}</button>
-        <button className="chip" onClick={() => void open(true)}><Mic size={15} /> {$t("Registra")}</button>
+        <button className="btn soft" onClick={() => void open(false)}><PenLine size={15} /> {$t("Appunti della lezione")}</button>
+        <button className="btn quiet" onClick={() => void open(true)}><Mic size={15} /> {$t("Registra")}</button>
       </span>
     </section>
   );
@@ -636,42 +637,42 @@ function PickBar({ ids, notes, allTags, trash, onAll, onDone }: { ids: Set<strin
     const fs = getOrgs().folders;
     const label = (id: string) => pathOf(id).map((f) => f.name).join(' › ');
     const opts = [{ label: $t("Schermata principale"), id: '' }, ...fs.map((f) => ({ label: label(f.id), id: f.id })).sort((a, b) => a.label.localeCompare(b.label, locale(), { numeric: true }))];
-    const i = await choose($t("Dove sposto {0} note?", [n]), opts.map((o) => ({ label: o.label })));
+    const i = await choose($t("Dove sposto {0|la nota|le {0} note}?", [n]), opts.map((o) => ({ label: o.label })));
     if (i == null || i < 0) return;
     await each((x) => ({ ...x, folder: opts[i].id || undefined }));
-    toast($t("{0} note spostate in «{1}»", [n, opts[i].label]));
+    toast($t("{0} {0|nota spostata|note spostate} in «{1}»", [n, opts[i].label]));
     onDone();
   };
   const tagIt = async () => {
     // 1.9.07: every tag of the app (not only those already used in this folder).
     const tags = [...allTags].sort((a, b) => a.localeCompare(b, locale()));
-    const i = tags.length ? await choose($t("Quale etichetta metto a {0} note?", [n]), [...tags.map((t) => ({ label: '#' + t })), { label: $t("Nuova etichetta…") }]) : tags.length;
+    const i = tags.length ? await choose($t("Quale etichetta metto a {0} {0|nota|note}?", [n]), [...tags.map((t) => ({ label: '#' + t })), { label: $t("Nuova etichetta…") }]) : tags.length;
     if (i == null || i < 0) return;
     const t = i < tags.length ? tags[i] : (await ask($t("Nome della nuova etichetta")))?.trim().replace(/^#/, '');
     if (!t) return;
     await each((x) => (x.tags.includes(t) ? x : { ...x, tags: [...x.tags, t] }));
-    toast($t("Etichetta «{0}» messa a {1} note", [t, n]));
+    toast($t("Etichetta «{0}» messa a {1} {1|nota|note}", [t, n]));
     onDone();
   };
   const allFav = n > 0 && list.every((x) => x.fav);
   const fav = async () => { await each((x) => ({ ...x, fav: allFav ? undefined : true })); onDone(); };
   const toTrash = async () => {
-    if (!(await confirmAsk($t("Spostare {0} note nel cestino?", [n]), { ok: $t("Sposta nel cestino"), danger: true }))) return;
+    if (!(await confirmAsk($t("Spostare {0} {0|nota|note} nel cestino?", [n]), { ok: $t("Sposta nel cestino"), danger: true }))) return;
     const now = Date.now();
     await each((x) => ({ ...x, deletedAt: now }));
-    toast($t("{0} note nel cestino", [n]), { label: $t("Annulla"), run: () => { for (const x of list) void saveNote({ ...x, deletedAt: null }); } });
+    toast($t("{0} {0|nota|note} nel cestino", [n]), { label: $t("Annulla"), run: () => { for (const x of list) void saveNote({ ...x, deletedAt: null }); } });
     onDone();
   };
-  const restore = async () => { await each((x) => ({ ...x, deletedAt: null })); toast($t("{0} note ripristinate", [n])); onDone(); };
+  const restore = async () => { await each((x) => ({ ...x, deletedAt: null })); toast($t("{0} {0|nota ripristinata|note ripristinate}", [n])); onDone(); };
   const purge = async () => {
-    if (!(await confirmAsk($t("Eliminare definitivamente {0} note? Non si potranno più recuperare.", [n]), { ok: $t("Elimina"), danger: true }))) return;
+    if (!(await confirmAsk($t("Eliminare definitivamente {0} {0|nota|note}? Non si {0|potrà|potranno} più recuperare.", [n]), { ok: $t("Elimina"), danger: true }))) return;
     await purgeNotes(list);
     onDone();
   };
   return (
     <div className="pick-bar" role="toolbar" aria-label={$t("Note selezionate")}>
       <button className="icon" onClick={onDone} aria-label={$t("Fine selezione")} title={$t("Fine selezione")}><X size={20} /></button>
-      <b className="pick-count">{n ? $t("{0} selezionate", [n]) : $t("Tocca le note da selezionare")}</b>
+      <b className="pick-count">{n ? $t("{0} {0|selezionata|selezionate}", [n]) : $t("Tocca le note da selezionare")}</b>
       <button className="chip" onClick={onAll}>{$t("Tutte")}</button>
       {trash ? <>
         <button className="pick-act" disabled={!n} onClick={() => void restore()}><ArrowLeft size={18} /><span>{$t("Ripristina")}</span></button>

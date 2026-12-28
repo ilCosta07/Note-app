@@ -26,7 +26,7 @@ async function makePdf(file, pages) {
     const { browser, page, errors } = await b.open({ ls: { lastScreen: null } });
     await fab(page, 'Testo');
     b.ok(await page.locator('.screen.editor').count() === 1, 'Testo: la nota si apre');
-    await page.locator('input.title').first().fill('Appunti di chimica');
+    await page.locator('.title').first().fill('Appunti di chimica');
     const ed = page.locator('[contenteditable=true]').first();
     await ed.click(); await page.keyboard.type('Il legame covalente condivide elettroni.');
     await page.waitForTimeout(1200);
@@ -68,7 +68,7 @@ async function makePdf(file, pages) {
   {
     const { browser, page, errors } = await b.open({ ls: { lastScreen: null } });
     await fab(page, 'Flashcard');
-    await page.locator('input.title').first().fill('Mazzo di prova');
+    await page.locator('.title').first().fill('Mazzo di prova');
     await page.getByRole('button', { name: 'Carta', exact: true }).click(); await page.waitForTimeout(500);
     const fields = page.locator('.sheet textarea, .sheet [contenteditable=true], .sheet input[type=text]');
     const nf = await fields.count();

@@ -47,6 +47,8 @@ export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: num
   return (
     <article className="folder-card look" onClick={onOpen}>
       <FolderFace f={f} />
+      {/* In the day-by-day list: a small icon, all rows the same. */}
+      <span className="folder-ic" aria-hidden><FolderMark f={f} size={24} /></span>
       <div className="folder-info">
         <b>{f.name}</b>
         <span className="muted small">{count === 1 ? $t("1 nota") : $t("{0} note", [count])}{subs ? ' · ' + (subs === 1 ? $t('1 sezione') : $t('{0} sezioni', [subs])) : ''}</span>
@@ -73,7 +75,7 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     const own = notes.filter((n) => n.folder === f.id);
     const subs = orgs.folders.filter((x) => x.parent === f.id).length;
     const where = f.parent ? $t("nella cartella superiore") : $t("nella schermata principale");
-    const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} sottocartelle", [subs])) : ''].filter(Boolean).join($t(" e "));
+    const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} {0|sottocartella|sottocartelle}", [subs])) : ''].filter(Boolean).join($t(" e "));
     if (!await confirmAsk($t("Eliminare la cartella “{0}”?", [f.name]) + (what ? '\n' + $t("Quello che contiene ({0}) passa {1}: nessuna nota viene eliminata.", [what, where]) : ''))) return;
     for (const n of own) await saveNote({ ...n, folder: f.parent ?? undefined });
     deleteFolder(f.id);
@@ -128,7 +130,7 @@ export function MoveSheet({ note, onMove, onClose }: { note: Note; onMove: (fold
   useOrgs();
   const row = (f: Folder, depth: number): React.ReactNode => (
     <div key={f.id}>
-      <button className={note.folder === f.id ? 'more-item on' : 'more-item'} style={{ paddingLeft: 6 + depth * 18 }} onClick={() => onMove(f.id)}>
+      <button className={note.folder === f.id ? 'more-item on' : 'more-item'} style={{ paddingLeft: 12 + depth * 20 }} onClick={() => onMove(f.id)}>
         <span className="more-ic" style={{ color: f.color }}><FolderIcon name={f.icon} size={18} /></span>{f.name}
       </button>
       {childrenOf(f.id).map((c) => row(c, depth + 1))}
