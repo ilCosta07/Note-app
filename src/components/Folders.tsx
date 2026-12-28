@@ -3,6 +3,7 @@ import { colorName } from './colors';
 import { ChevronRight, Folder as FolderI, FolderPlus, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
 import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, FOLDER_COLOR_NAMES, getOrgs, isNotebook, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
+import { getLessons, setLessons } from '../timetable';
 const fcName = (c: string) => (FOLDER_COLOR_NAMES[c] ? $t(FOLDER_COLOR_NAMES[c]) : colorName(c));
 import FolderIcon, { IconPicker } from './FolderIcon';
 import { useFileUrl } from './Items';
@@ -26,18 +27,19 @@ export function FolderMark({ f, size = 16 }: { f: Folder; size?: number }) {
     : <svg className="fmark" width={size} height={size * 0.82} viewBox="0 0 17 14" aria-hidden><path d="M1 3a2 2 0 0 1 2-2h3.5l1.5 1.5H14a2 2 0 0 1 2 2V11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z" fill={f.color} /></svg>;
 }
 
-/** A notebook cover (spine, optional band and name) or a folder with sheets peeking out. */
+/** A notebook cover (spine, optional band) or a folder with sheets peeking out. The name is written once, under it
+ *  (1.9.09: it was on the cover too); it is also on the cover only when asked for. */
 export function FolderFace({ f, big }: { f: Folder; big?: boolean }) {
   const cover = useCover(f);
   if (isNotebook(f)) return (
     <div className={'nb-cover' + (f.band === false ? ' noband' : '') + (big ? ' big' : '')} style={cover}>
-      {f.showName !== false && <span className={String(cover.background).includes('url(') ? 'nb-name on-pic' : 'nb-name'} style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
+      {f.showName === true && <span className={String(cover.background).includes('url(') ? 'nb-name on-pic' : 'nb-name'} style={String(cover.background).includes('url(') || !f.color ? undefined : { color: textOn(f.color), textShadow: 'none' }}>{f.name}</span>}
     </div>
   );
   return (
     <div className={'fold' + (big ? ' big' : '')} style={{ ['--fc' as string]: f.color }}>
       <span className="fold-back" /><span className="fold-sheet a" /><span className="fold-sheet b" />
-      <span className="fold-front" style={f.color ? { color: textOn(f.color) } : undefined}><FolderIcon name={f.icon} size={big ? 20 : 16} /><span className="fold-name">{f.name}</span></span>
+      <span className="fold-front" style={f.color ? { color: textOn(f.color) } : undefined}><FolderIcon name={f.icon} size={big ? 24 : 20} />{f.showName === true && <span className="fold-name">{f.name}</span>}</span>
     </div>
   );
 }
@@ -47,6 +49,8 @@ export function FolderCard({ f, count, onOpen, onEdit }: { f: Folder; count: num
   return (
     <article className="folder-card look" onClick={onOpen}>
       <FolderFace f={f} />
+      {/* In the day-by-day list: a small icon, all rows the same. */}
+      <span className="folder-ic" aria-hidden><FolderMark f={f} size={24} /></span>
       <div className="folder-info">
         <b>{f.name}</b>
         <span className="muted small">{count === 1 ? $t("1 nota") : $t("{0} note", [count])}{subs ? ' · ' + (subs === 1 ? $t('1 sezione') : $t('{0} sezioni', [subs])) : ''}</span>
@@ -73,9 +77,12 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     const own = notes.filter((n) => n.folder === f.id);
     const subs = orgs.folders.filter((x) => x.parent === f.id).length;
     const where = f.parent ? $t("nella cartella superiore") : $t("nella schermata principale");
-    const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} sottocartelle", [subs])) : ''].filter(Boolean).join($t(" e "));
+    const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} {0|sottocartella|sottocartelle}", [subs])) : ''].filter(Boolean).join($t(" e "));
     if (!await confirmAsk($t("Eliminare la cartella “{0}”?", [f.name]) + (what ? '\n' + $t("Quello che contiene ({0}) passa {1}: nessuna nota viene eliminata.", [what, where]) : ''))) return;
     for (const n of own) await saveNote({ ...n, folder: f.parent ?? undefined });
+    // The lessons of the timetable that kept their notes here follow them (their notes went to a folder that was gone).
+    const less = getLessons();
+    if (less.some((l) => l.folder === f.id)) setLessons(less.map((l) => (l.folder === f.id ? { ...l, folder: f.parent ?? undefined } : l)));
     deleteFolder(f.id);
     onDeleted();
   };
@@ -102,8 +109,8 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
             <button className={f.cover?.startsWith('file:') ? 'cover on own' : 'cover own'} onClick={() => file.current?.click()}>{$t("Foto")}</button>
           </div>
           <label className="switch-row">{$t("Elastico")}<input type="checkbox" className="switch" checked={f.band !== false} onChange={(e) => set({ band: e.target.checked })} /></label>
-          <label className="switch-row">{$t("Nome sulla copertina")}<input type="checkbox" className="switch" checked={f.showName !== false} onChange={(e) => set({ showName: e.target.checked })} /></label>
         </>}
+        <label className="switch-row">{$t("Nome anche sulla copertina")}<input type="checkbox" className="switch" checked={f.showName === true} onChange={(e) => set({ showName: e.target.checked })} /></label>
         <p className="panel-label">{$t("Icona (per materia)")}</p>
         <IconPicker value={f.icon} onPick={(i) => set({ icon: i })} />
         <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => {
@@ -128,7 +135,7 @@ export function MoveSheet({ note, onMove, onClose }: { note: Note; onMove: (fold
   useOrgs();
   const row = (f: Folder, depth: number): React.ReactNode => (
     <div key={f.id}>
-      <button className={note.folder === f.id ? 'more-item on' : 'more-item'} style={{ paddingLeft: 6 + depth * 18 }} onClick={() => onMove(f.id)}>
+      <button className={note.folder === f.id ? 'more-item on' : 'more-item'} style={{ paddingLeft: 12 + depth * 20 }} onClick={() => onMove(f.id)}>
         <span className="more-ic" style={{ color: f.color }}><FolderIcon name={f.icon} size={18} /></span>{f.name}
       </button>
       {childrenOf(f.id).map((c) => row(c, depth + 1))}

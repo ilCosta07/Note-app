@@ -56,7 +56,7 @@ const checks = (page) => page.evaluate(() => {
 // schermata (classe + titolo) | quante finestre o menu sono aperti sopra
 const OVER = '.sheet-backdrop,.fab-backdrop,.note-menu-backdrop,.dlg-backdrop,.fab-menu,.sheet,.dlg,[role=dialog],[role=menu],.popover,.menu,.pop,.panel,.ttw-sheet-back,.quote-back';
 const sig = (page) => page.evaluate((OVER) => {
-  const scr = [...document.querySelectorAll('.screen')].map((e) => e.className + ':' + (e.querySelector('h1,h2,.set-title,.title-input,input[aria-label=Titolo]')?.textContent || e.querySelector('input[aria-label=Titolo]')?.value || '')).join(',');
+  const scr = [...document.querySelectorAll('.screen')].map((e) => e.className + ':' + ([...e.querySelectorAll('h1,h2,.set-title,.title-input')].find((x) => !x.closest('[contenteditable]'))?.textContent || e.querySelector('[aria-label=Titolo]')?.value || '')).join(',');
   const n = [...document.querySelectorAll(OVER)].filter((e) => e.getBoundingClientRect().width > 0).length;
   return scr + '|' + n;
 }, OVER);

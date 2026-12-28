@@ -104,7 +104,7 @@ function Sheet({ req, rest, done }: { req: ImportReq; rest: number; done: (n: Im
       <div ref={box} className="sheet import-sheet" role="dialog" aria-label={$t("Dettagli del file importato")} onPointerDown={(e) => e.stopPropagation()}>
         <div className="sheet-handle" />
         <div className="panel-head"><b><FileDown size={16} style={{ verticalAlign: -2 }} /> {$t("File importato")}</b><button className="icon small" onClick={skip} aria-label={$t("Chiudi")}><X size={18} /></button></div>
-        <p className="muted small" style={{ margin: 0 }}>{req.fileName}{pages ? ` · ${pages === 1 ? $t("1 pagina") : $t("{0} pagine", [pages])}` : ''}{rest > 0 ? ` · ${rest === 1 ? $t("ancora 1 file") : $t("ancora {0} file", [rest])}` : ''}</p>
+        <p className="muted small" style={{ margin: 0 }}>{req.fileName}{pages ? ` · ${pages === 1 ? $t("1 pagina") : $t("{0} {0|pagina|pagine}", [pages])}` : ''}{rest > 0 ? ` · ${rest === 1 ? $t("ancora 1 file") : $t("ancora {0} file", [rest])}` : ''}</p>
         <label className="muted small">{$t("Titolo")}</label>
         <TextIn className="import-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} aria-label={$t("Titolo")} />
         <label className="muted small">{$t("Cartella")}</label>
@@ -131,7 +131,7 @@ function Sheet({ req, rest, done }: { req: ImportReq; rest: number; done: (n: Im
         </div>
         {suggest.length > 0 && <div className="import-tags sugg"><span className="muted small">{$t("Già usate:")}</span>{suggest.map((x) => <button key={x.t} type="button" className="chip" onClick={() => { toggleTag(x.t); setDraft(''); }}>#{x.t}</button>)}</div>}
         <label className="import-fav"><input type="checkbox" checked={fav} onChange={(e) => setFav(e.target.checked)} /> <Star size={14} /> {$t("Metti tra i preferiti")}</label>
-        {rest > 0 && <label className="import-fav import-same"><input type="checkbox" checked={same} onChange={(e) => setSame(e.target.checked)} /> {rest === 1 ? $t("Stessa cartella ed etichette anche per l’altro file") : $t("Stessa cartella ed etichette anche per gli altri {0} file", [rest])}</label>}
+        {rest > 0 && <label className="import-fav import-same"><input type="checkbox" checked={same} onChange={(e) => setSame(e.target.checked)} /> {rest === 1 ? $t("Stessa cartella ed etichette anche per l’altro file") : $t("Stessa cartella ed etichette anche per {0|l’altro file|gli altri {0} file}", [rest])}</label>}
         <div className="row" style={{ gap: 8, marginTop: 4 }}>
           <button className="btn" onClick={skip}>{$t("Salta")}</button>
           <span className="spacer" />

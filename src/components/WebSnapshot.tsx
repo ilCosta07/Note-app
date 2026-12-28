@@ -107,7 +107,7 @@ export default function WebSnapshot({ block, noteId, onRemove }: { block: WebBlo
         await saveNote({ ...note, blocks: [...note.blocks, block2] });
         dispatchEvent(new CustomEvent('note-updated', { detail: noteId }));
       }
-      setBusy($t("Aggiunte {0} pagine da annotare in fondo alla nota.", [block2.pages.length]));
+      setBusy($t("{0|Aggiunta|Aggiunte} {0} {0|pagina|pagine} da annotare in fondo alla nota.", [block2.pages.length]));
     } catch (e) { setBusy($t("Non riesco a convertire questa pagina: ") + (e instanceof Error ? e.message : String(e))); }
   };
 

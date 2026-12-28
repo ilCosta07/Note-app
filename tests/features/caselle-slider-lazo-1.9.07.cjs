@@ -30,15 +30,15 @@ const { open, ok } = require('./base.cjs'); const { seed } = require('./seed.cjs
 
   await page.locator('article.card').first().click(); await page.waitForTimeout(2000);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-  const title = page.locator('input.title');
+  const title = page.locator('.title');
   await title.click(); await title.press('Control+a'); await ime('Lezione di fisica sulle forze');
   ok(await title.inputValue() === 'Lezione di fisica sulle forze', 'titolo della nota scritto con la tastiera che compone, CPU 6x');
   await page.waitForTimeout(2500);
   // Un'altra parte dell'app rilegge la nota mentre si sta ancora scrivendo: prima la rilettura (in ritardo)
   // rimetteva il titolo vecchio e le lettere appena scritte sparivano.
   await page.evaluate(() => {
-    const el = document.querySelector('input.title');
-    const setV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+    const el = document.querySelector('.title');
+    const setV = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set;
     dispatchEvent(new CustomEvent('note-updated', { detail: document.querySelector('[data-note]')?.getAttribute('data-note') }));
     for (const w of [' e', ' e l', ' e le', ' e le leve']) { setV.call(el, el.value.replace(/( e.*)?$/, w)); el.dispatchEvent(new Event('input', { bubbles: true })); }
   });

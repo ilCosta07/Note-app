@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
-import { db, type Note } from './db';
+import { db, forgetHistory, type Note } from './db';
 import { setRemote, uploadPending } from './files';
 import { getTools, hasTool, migrateShared, setTools, type PenCase, type PenTool } from './ink';
 import { getDefaultSheet, setDefaultSheet, type SheetDefaults } from './paper';
@@ -129,6 +129,9 @@ async function pull() {
         else if (row.updated_at === local.updatedAt && local.dirty) await db.notes.update(row.id, { dirty: 0 });
       }
     });
+    // Deleted for good on another device: its earlier versions go away here too.
+    const gone = data.filter((r) => (r.data as Note)?.purged && changed.includes(r.id)).map((r) => r.id as string);
+    if (gone.length) await forgetHistory(gone);
     // A note open on this screen shows the newer copy at once (and its next change is made on it,
     // not on the old copy, which would overwrite what was written on the other device).
     for (const nid of changed) dispatchEvent(new CustomEvent('note-updated', { detail: nid }));

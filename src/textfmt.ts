@@ -19,7 +19,7 @@ import '@fontsource/courier-prime/latin-400-italic.css';
 import { $t } from './i18n';
 
 export const FONTS: { id: string; label: string; css: string }[] = [
-  { id: 'system', label: $t("Standard"), css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
+  { id: 'system', label: $t("Standard"), css: "'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
   { id: 'readable', label: $t("Molto leggibile"), css: "'Atkinson Hyperlegible', system-ui, sans-serif" },
   { id: 'rounded', label: $t("Arrotondato"), css: "'Nunito', system-ui, sans-serif" },
   { id: 'serif', label: $t("Libro"), css: "'Lora', Georgia, serif" },

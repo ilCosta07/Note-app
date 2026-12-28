@@ -57,7 +57,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
           <button className="btn" onClick={() => set({ steps: [...edit.steps, { label: $t("Pausa"), min: 5, kind: 'break' }] })}><Plus size={14} /> {$t("Pausa")}</button>
         </div>
         <label className="gesture-row"><span>{$t("Ripeti la sequenza")}</span><input className="num" type="number" min={1} max={10} value={edit.repeat} onChange={(e) => set({ repeat: Math.max(1, Number(e.target.value)) })} /></label>
-        <p className="muted small">{$t("Totale: {0} minuti", [total(edit)])}</p>
+        <p className="muted small">{$t("Totale: {0} {0|minuto|minuti}", [total(edit)])}</p>
         <div className="row">
           <button className="btn primary" disabled={!edit.steps.length} onClick={() => { save([...seqs.filter((x) => x.id !== edit.id), edit]); go(edit); }}>{$t("Salva e avvia")}</button>
           <button className="btn" disabled={!edit.steps.length} onClick={() => { save([...seqs.filter((x) => x.id !== edit.id), edit]); setEdit(null); }}>{$t("Salva")}</button>
@@ -70,7 +70,7 @@ export function TimerSheet({ onClose }: { onClose: () => void }) {
     <div key={s.id} className="seq">
       <button className="seq-main" onClick={() => go(s)}>
         <b>{s.name}</b>
-        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.label} ${x.min} ${$t("min")}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ${$t("{0} cicli", [String(s.repeat)])}` : ''} · {total(s)} {$t("min")}</span>
+        <span className="muted small">{s.steps.slice(0, 4).map((x) => `${x.label} ${x.min} ${$t("min")}`).join(' · ')}{s.steps.length > 4 ? ' …' : ''}{s.repeat > 1 ? ` · ${$t("{0} {0|ciclo|cicli}", [String(s.repeat)])}` : ''} · {total(s)} {$t("min")}</span>
       </button>
       {!s.preset && <>
         <button className="text-btn" onClick={() => setEdit(s)}>{$t("Modifica")}</button>

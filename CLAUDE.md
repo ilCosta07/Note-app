@@ -16,6 +16,9 @@ Stack: Vite + React + TypeScript, Dexie (IndexedDB 'note-app'), Capacitor (Andro
 ## Stato al 21 dicembre 2026
 - **Debug completo 1.9.08** su `dev` con PR #63–#69 (ramo `claude/project-thread-ep8tat`, PR verso `dev`): 9 finestre che non si chiudevano col tasto Indietro (aiuto `useBackClose` in `src/backkey.ts`). Rapporto `docs/Debug-1.9.08.md`; prove `tests/features/giro-completo-1.9.08.cjs` (ogni pulsante e ogni voce di menu, con Indietro) e `funzioni-1.9.08.cjs`. `base.cjs` accetta `PORT`.
 
+## Stato al 28 dicembre 2026 (sera)
+- **Analisi completa** (ramo `claude/project-thread-hpw6cf`, PR verso `dev`, per la 1.9.09): grafica rifinita in `src/rifinitura.css` (caricato per ultimo), cronologia versioni (`keepBefore`, `closeVersion`, `sealHistory`, `forgetHistory`, `dropFilesOf` in `db.ts`), casi limite con testo ingrandito e schermi piccoli. Novità già scritte in `WhatsNew.tsx` ('1.9.09'); `FEATURES_VERSION` da alzare alla release. Rapporto `docs/Analisi-1.9.09.md`; prove `usi-1.9.09.cjs` e `grafica-1.9.09.cjs` sulla libreria realistica `libreria.cjs`. I plurali si scrivono `$t("{0} {0|carta|carte}", [n])`.
+
 ## Stato al 28 dicembre 2026
 - **1.9.08** (release da `dev` → `main`): PR #63–#73 (schede della home, promemoria e ricerca, portapenne max 15 con ordine, parallelogramma e rombo, forme con l'evidenziatore, lazo tra le pagine e Incolla, pagine come immagini finite, tasto Indietro, scorciatoie, gomma per zone, caselle di testo e blocchi tra le pagine, «Solo se la lettura è sicura»). `FEATURES_VERSION='1.9.08'`. Rapporto `docs/Debug-1.9.08.md`.
 

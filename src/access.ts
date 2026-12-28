@@ -36,6 +36,8 @@ export function applyAccess() {
   r.style.fontSize = cur.text === 100 ? '' : `${cur.text}%`;
   r.style.setProperty('--ui', String(cur.ui / 100));
   r.classList.toggle('ui-scaled', cur.ui !== 100);
+  // Text and controls much bigger (they multiply inside the panels): rows of boxes go from four to two.
+  r.classList.toggle('text-large', cur.text * cur.ui >= 12500);
   r.classList.toggle('hi-contrast', cur.contrast);
   r.classList.toggle('big-touch', cur.big);
   r.classList.toggle('roomy', cur.roomy);

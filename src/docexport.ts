@@ -117,7 +117,7 @@ export async function noteMd(n: Note): Promise<string> {
     } else if (b.type === 'link') out.push(b.url ? `[${b.label || b.url}](${b.url})` : `**${b.label || $t("Collegamento a una nota")}**`);
     else if (b.type === 'web') out.push(`[${b.title}](${b.url})`);
     else if (b.type === 'ink') {
-      out.push($t("*({0} pagine scritte a mano: esportale in PDF per vederle)*", [normInk(b as InkBlock).pages.length]));
+      out.push($t("*({0} {0|pagina scritta|pagine scritte} a mano: {0|esportala|esportale} in PDF per {0|vederla|vederle})*", [normInk(b as InkBlock).pages.length]));
       // The text boxes of those pages, as text.
       for (const p of normInk(b as InkBlock).pages) for (const it of p.items ?? []) if (isTextBox(it) && it.text?.trim()) out.push(it.text.trim());
     }
