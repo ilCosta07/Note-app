@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Fingerprint, ShieldCheck } from 'lucide-react';
 import type { View } from '../App';
-import { db, openNote, sealNote } from '../db';
+import { db, openNote, sealNote, type Note } from '../db';
 import { biometricAvailable, biometricOn, disableBiometric, enableBiometric, unlockWithBiometric, AUTOLOCK, createSecret, getKey, lock, setKey, setSecureConfig, unlock, useSecure, type AutoLock, type SecretKind, type SecureConfig } from '../secure';
 import NoteList from './NoteList';
 import SecretInput from './SecretInput';
@@ -116,9 +116,12 @@ export function SecureSettings({ onClose }: { onClose: () => void }) {
     const oldKey = getKey();
     const sec = await createSecret(changing!, s);
     const notes = (await db.notes.toArray()).filter((n) => n.enc);
-    const re = [];
+    const re: Note[] = [];
     for (const n of notes) { const plain = await openNote(n); setKey(sec.aes); re.push({ ...(await sealNote(plain)), dirty: 1 as const, updatedAt: Date.now() }); setKey(oldKey); }
-    await db.notes.bulkPut(re);
+    // The history too: with the old code its copies could no longer be opened.
+    const old = (await db.versions.toArray()).filter((v) => v.note.enc), vers: typeof old = [];
+    for (const v of old) { try { const plain = await openNote(v.note); setKey(sec.aes); vers.push({ ...v, note: await sealNote({ ...plain, secure: true, encrypt: true }) }); } catch { /* already unreadable */ } setKey(oldKey); }
+    await db.transaction('rw', db.notes, db.versions, async () => { await db.notes.bulkPut(re); await db.versions.bulkPut(vers); });
     setKey(sec.aes);
     setSecureConfig({ ...config, kind: changing!, salt: sec.salt, verifier: sec.verifier });
     setChanging(null); setFirst(null);

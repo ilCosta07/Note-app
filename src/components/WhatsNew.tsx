@@ -16,6 +16,14 @@ const settings = (section: string) => () => dispatchEvent(new CustomEvent('open-
 
 const ask = () => dispatchEvent(new CustomEvent('ai-assist', { detail: { mode: 'ask' } }));
 const NEWS: Record<string, () => Item[]> = {
+  // 1.9.09: the whole app looked at screen by screen (lighter look, big text, small screens) and real uses checked on the saved data.
+  '1.9.09': () => [
+    { icon: <Palette size={20} />, title: $t("Grafica più leggera"), text: $t("Pulsanti e riquadri pesano meno, le barre non coprono più il foglio, le opzioni della penna, del lazo e delle forme sono in ordine; penne e colori scuri si vedono bene anche nel tema scuro.") },
+    { icon: <Type size={20} />, title: $t("Testo grande e schermi piccoli"), text: $t("Con testo e pulsanti ingranditi, sul telefono e in orizzontale nessuna scritta esce più dal suo posto e il portapenne resta tutto sullo schermo. Il titolo lungo di una nota va a capo.") },
+    { icon: <ShieldCheck size={20} />, title: $t("Cronologia più sicura"), text: $t("L’app tiene anche la nota com’era prima della prima modifica, e ripristinando una versione quella attuale resta. Cifrando una nota si cifra anche la sua cronologia; eliminandola per sempre spariscono le vecchie copie e i file che usava solo lei.") },
+    { icon: <Rows2 size={20} />, title: $t("Tabelle e mappe più comode"), text: $t("Dopo «Riga» e «Colonna» il cursore è già nella cella nuova. Nelle mappe Invio su un’idea vuota finisce di scrivere, senza lasciare riquadri vuoti.") },
+    ...NEWS['1.9.08'](),
+  ],
   // 1.9.08: text boxes and blocks between pages, lasso across pages, smoother pages, shapes, shortcuts, safer math.
   '1.9.08': () => [
     { icon: <Shapes size={20} />, title: $t("Parallelogramma e rombo"), text: $t("Nel menu di un quadrilatero ci sono anche «Parallelogramma» e «Rombo»: trascinando gli spigoli la figura resta quella. Un parallelogramma disegnato a mano diventa esatto. «Rettangolo», «Quadrato», i triangoli e «Regolare» non escono più inclinati: una figura quasi dritta diventa dritta, una girata apposta resta girata.") },

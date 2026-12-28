@@ -206,3 +206,21 @@ textarea.title { display: block; resize: none; overflow: hidden; font-family: in
 .theme-sample { border-color: var(--hair, var(--border)); background-clip: padding-box; }
 /* Colori scuri su fondo scuro (nero della firma e della penna): un filo chiaro li fa vedere. */
 :root[data-dark] .sw:not(.on), :root[data-dark] .fmt-sw { border: 1px solid rgb(255 255 255 / 0.3); }
+/* Menu «+» con lo schermo basso (telefono in orizzontale): le voci non si schiacciano più una sull'altra, il menu scorre. */
+.fab-menu > * { flex-shrink: 0; }
+/* Testo e pulsanti ingranditi (Aspetto): nessuna scritta esce dal suo riquadro. */
+.tb.zoom { width: auto; white-space: nowrap; }
+.ink-topbar .tb.tb.zoom { flex: none; padding-inline: 4px; font-size: min(0.8125rem, 16px); }
+.zoom-main { gap: clamp(4px, 3vw, 16px); }
+.zoom-num { font-size: min(1.6rem, 32px); min-width: 0; }
+.mp-fn .mp-fn-more { font-size: min(0.8125rem, 14px); padding-inline: 0; }
+@media (max-width: 640px) { .text-large .deck-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .text-large .mp-bar { flex-wrap: wrap; } .text-large .mp-opsel { flex: 1 1 100%; } }
+.themes { grid-template-columns: repeat(auto-fill, minmax(max(92px, 4.2rem), 1fr)); }
+.tiles { grid-template-columns: repeat(auto-fill, minmax(max(84px, 5.25rem), 1fr)); }
+.tb-search { flex-basis: max(190px, 11rem); }
+@media (max-width: 420px) { .mp-opsel select { padding-inline: 8px 0; } .mp-bar { gap: 6px; } }
+@media (min-width: 641px) {
+  .stats-box.stats-box { position: relative; padding-right: 52px; }
+  .stats-box.stats-box .sb-close { position: absolute; top: 50%; right: 8px; translate: 0 -50%; }
+}
+.stroke-preview > canvas { display: block; width: 100%; height: 100%; }

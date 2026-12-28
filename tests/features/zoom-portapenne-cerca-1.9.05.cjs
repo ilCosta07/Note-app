@@ -28,7 +28,7 @@ async function zoom() {
     const fitH = await page.evaluate(() => [...document.querySelectorAll('.zoom-fit button')].map((b) => b.getBoundingClientRect().height));
     ok(Math.max(...fitH) < 50, name + ': nessuna scritta va a capo nella riga ' + fitH);
     const favs = await page.evaluate(() => [...document.querySelectorAll('.zoom-favs .chip')].map((b) => Math.round(b.getBoundingClientRect().top)));
-    ok(new Set(favs).size === 1, name + ': i preferiti stanno in una riga');
+    ok(new Set(favs).size === (name === 'telefono' ? 2 : 1), name + ': i preferiti stanno in una riga (sul telefono 3 + 3)');
     ok(!(await page.locator('.how-to[open]').count()), name + ': «Come si usa» chiuso');
     await page.locator('.zoom-num input').fill('1600'); await page.waitForTimeout(300);
     ok(await plus_disabled(page), name + ': + spento al 1600%');

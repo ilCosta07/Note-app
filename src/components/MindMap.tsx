@@ -65,6 +65,12 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
     if (gone.size > 2 && !(await confirmAsk($t("Eliminare questa idea e {0|quella che ne deriva|le {0} che ne derivano}?", [gone.size - 1])))) return;
     set(block.nodes.filter((x) => !gone.has(x.id))); setSel(node.parent);
   };
+  /** An idea left without words goes away (1.9.09: Invio after the last one always left an empty box in the map). */
+  const drop = (n: MindNode) => {
+    if (n.text.trim() || n.parent === null || block.nodes.some((x) => x.parent === n.id)) return false;
+    set(block.nodes.filter((x) => x.id !== n.id)); setSel(n.parent); setEditing(null);
+    return true;
+  };
   const cur = block.nodes.find((x) => x.id === sel);
   const colorOf = (n: MindNode) => n.color ?? (n.parent === null ? 'var(--accent, #1f6feb)' : '#64748b');
   return (
@@ -94,11 +100,11 @@ export default function MindMap({ block, onChange, onRemove, autoFocus }: { bloc
             return editing === n.id ? (
               <TextIn key={n.id} ref={input} autoFocus onFocus={(e) => e.target.select()} className="mind-node edit" style={st} value={n.text} placeholder={n.parent === null ? $t("Argomento centrale") : $t("Idea")}
                 onChange={(e) => set(block.nodes.map((x) => (x.id === n.id ? { ...x, text: e.target.value } : x)))}
-                onBlur={() => setEditing(null)}
+                onBlur={(e) => { if (!(e.relatedTarget as HTMLElement | null)?.closest('.mind-tools')) drop(n); setEditing(null); }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Tab') { e.preventDefault(); add(n.id); }
-                  else if (e.key === 'Enter') { e.preventDefault(); if (n.parent !== null) add(n.parent, n.id); else setEditing(null); }
-                  else if (e.key === 'Escape') setEditing(null);
+                  if (e.key === 'Tab') { e.preventDefault(); if (n.text.trim() || n.parent === null) add(n.id); }
+                  else if (e.key === 'Enter') { e.preventDefault(); if (drop(n)) return; if (n.parent !== null) add(n.parent, n.id); else setEditing(null); }
+                  else if (e.key === 'Escape') { drop(n); setEditing(null); }
                 }} />
             ) : (
               <button key={n.id} className={sel === n.id ? 'mind-node on' : 'mind-node'} style={st} onClick={() => { if (sel === n.id) setEditing(n.id); else { setSel(n.id); setEditing(null); } }}

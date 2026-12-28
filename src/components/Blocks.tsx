@@ -135,13 +135,17 @@ function CodeEditorBox({ block, onChange, onRemove, autoFocus }: CodeProps) {
 export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: TableBlock; onChange: (b: TableBlock) => void; onRemove: () => void; autoFocus?: boolean }) {
   const [focus, setFocus] = useState<[number, number] | null>(null);
   const rows = block.rows, cols = rows[0]?.length ?? 0;
+  // 1.9.09: after + Riga and + Colonna the cursor is in the new cell. Before, the buttons took the focus and disappeared
+  // with it: to add a second row the table had to be tapped again.
+  const box = useRef<HTMLDivElement>(null);
+  const go = (r: number, c: number) => requestAnimationFrame(() => box.current?.querySelectorAll('tr')[r]?.querySelectorAll('textarea')[c]?.focus());
   const setCell = (r: number, c: number, v: string) => onChange({ ...block, rows: rows.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) });
-  const addRow = (at = rows.length) => { const n = [...rows]; n.splice(at, 0, Array(cols).fill('')); onChange({ ...block, rows: n }); };
-  const addCol = (at = cols) => onChange({ ...block, rows: rows.map((row) => { const n = [...row]; n.splice(at, 0, ''); return n; }) });
+  const addRow = (at = rows.length) => { const n = [...rows]; n.splice(at, 0, Array(cols).fill('')); onChange({ ...block, rows: n }); go(at, focus?.[1] ?? 0); };
+  const addCol = (at = cols) => { onChange({ ...block, rows: rows.map((row) => { const n = [...row]; n.splice(at, 0, ''); return n; }) }); go(focus?.[0] ?? 0, at); };
   const delRow = (r: number) => rows.length > 1 && onChange({ ...block, rows: rows.filter((_, i) => i !== r) });
   const delCol = (c: number) => cols > 1 && onChange({ ...block, rows: rows.map((row) => row.filter((_, j) => j !== c)) });
   return (
-    <div className="block table-block">
+    <div className="block table-block" ref={box}>
       <div className="table-scroll">
         <table>
           <tbody>
@@ -158,11 +162,11 @@ export function TableEditor({ block, onChange, onRemove, autoFocus }: { block: T
           </tbody>
         </table>
       </div>
-      <div className="table-tools">
+      <div className="table-tools" onMouseDown={(e) => { if ((e.target as HTMLElement).closest('button')) e.preventDefault(); }}>
         <button className="text-btn" onClick={() => addRow(focus ? focus[0] + 1 : rows.length)}><Plus size={14} /> {$t("Riga")}</button>
         <button className="text-btn" onClick={() => addCol(focus ? focus[1] + 1 : cols)}><Plus size={14} /> {$t("Colonna")}</button>
-        {focus && <button className="text-btn" onClick={() => { delRow(focus[0]); setFocus(null); }}><Minus size={14} /> {$t("Riga")}</button>}
-        {focus && <button className="text-btn" onClick={() => { delCol(focus[1]); setFocus(null); }}><Minus size={14} /> {$t("Colonna")}</button>}
+        {focus && <button className="text-btn" onClick={() => { delRow(focus[0]); go(Math.min(focus[0], rows.length - 2), focus[1]); }}><Minus size={14} /> {$t("Riga")}</button>}
+        {focus && <button className="text-btn" onClick={() => { delCol(focus[1]); go(focus[0], Math.min(focus[1], cols - 2)); }}><Minus size={14} /> {$t("Colonna")}</button>}
         <label className="check-opt"><input type="checkbox" checked={!!block.header} onChange={(e) => onChange({ ...block, header: e.target.checked })} />{$t("Intestazione")}</label>
         <span className="spacer" />
         <button className="icon small" onClick={async () => (await confirmAsk($t("Eliminare la tabella?"))) && onRemove()} aria-label={$t("Elimina tabella")}><Trash2 size={15} /></button>

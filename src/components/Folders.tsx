@@ -3,6 +3,7 @@ import { colorName } from './colors';
 import { ChevronRight, Folder as FolderI, FolderPlus, MoreVertical, X } from 'lucide-react';
 import { db, saveNote, type Note } from '../db';
 import { childrenOf, COVERS, deleteFolder, FOLDER_COLORS, FOLDER_COLOR_NAMES, getOrgs, isNotebook, saveFolder, setTagMeta, subtree, useOrgs, type Folder } from '../orgs';
+import { getLessons, setLessons } from '../timetable';
 const fcName = (c: string) => (FOLDER_COLOR_NAMES[c] ? $t(FOLDER_COLOR_NAMES[c]) : colorName(c));
 import FolderIcon, { IconPicker } from './FolderIcon';
 import { useFileUrl } from './Items';
@@ -78,6 +79,9 @@ export function FolderSheet({ folder, notes, onClose, onDeleted }: { folder: Fol
     const what = [own.length ? (own.length === 1 ? $t("1 nota") : $t("{0} note", [own.length])) : '', subs ? (subs === 1 ? $t("1 sottocartella") : $t("{0} {0|sottocartella|sottocartelle}", [subs])) : ''].filter(Boolean).join($t(" e "));
     if (!await confirmAsk($t("Eliminare la cartella “{0}”?", [f.name]) + (what ? '\n' + $t("Quello che contiene ({0}) passa {1}: nessuna nota viene eliminata.", [what, where]) : ''))) return;
     for (const n of own) await saveNote({ ...n, folder: f.parent ?? undefined });
+    // The lessons of the timetable that kept their notes here follow them (their notes went to a folder that was gone).
+    const less = getLessons();
+    if (less.some((l) => l.folder === f.id)) setLessons(less.map((l) => (l.folder === f.id ? { ...l, folder: f.parent ?? undefined } : l)));
     deleteFolder(f.id);
     onDeleted();
   };

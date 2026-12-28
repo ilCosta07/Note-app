@@ -285,6 +285,9 @@ export async function saveNote(note: Note) {
     note = full ? { ...rest, blocks: full.blocks, ...(full.enc ? { enc: full.enc } : {}) } : rest;
   }
   const stored = await sealNote({ ...note, updatedAt: Date.now(), dirty: 1 });
+  if (!lookedAt.has(stored.id)) { lookedAt.add(stored.id); await keepBefore(stored).catch(() => {}); }
+  if (!stored.enc) sealedHistory.delete(stored.id);
+  else if (!sealedHistory.has(stored.id)) await sealHistory(stored.id).catch(() => {});
   await db.notes.put(packNote(stored));
   await keepVersion(stored);
   onLocalChange();
@@ -301,6 +304,8 @@ const lastVer = new Map<string, { id: number; at: number }>();
 const verLater = new Map<string, { timer: number; note: Note }>();
 /** The strokes of a page (the list is replaced, never changed, when the page changes) → where they are stored. */
 const storedStrokes = new WeakMap<Stroke[], string>();
+/** Shared copies removed since: a page that comes back to those strokes (Annulla) is stored again, not pointed at nothing. */
+const droppedStrokes = new Set<string>();
 /** A version as stored: the pages' strokes replaced by a reference to the shared copy. */
 async function packVersion(n: Note): Promise<Note> {
   if (n.enc || !n.blocks.some((b) => b.type === 'ink')) return n;
@@ -311,7 +316,7 @@ async function packVersion(n: Note): Promise<Note> {
     const pack = (strokes: Stroke[]) => {
       let key = storedStrokes.get(strokes);
       // Shared only between versions of the same note (a copied note may hold the same list in memory).
-      if (!key || !key.startsWith(`${n.id}:`)) {
+      if (!key || droppedStrokes.has(key) || !key.startsWith(`${n.id}:`)) {
         key = `${n.id}:${uid()}`; storedStrokes.set(strokes, key);
         // Packed like the note itself (1.9.04): thousands of stroke objects took over 100 ms to store on a tablet.
         const k = strokes.length > 8 ? packStrokes(strokes) : null;
@@ -346,7 +351,7 @@ async function dropUnusedStrokes(noteId: string) {
   });
   const all = await db.vstrokes.where('noteId').equals(noteId).primaryKeys();
   const gone = all.filter((k) => !used.has(k));
-  if (gone.length) await db.vstrokes.bulkDelete(gone);
+  if (gone.length) { for (const k of gone) droppedStrokes.add(k as string); await db.vstrokes.bulkDelete(gone); }
 }
 const updateVersion = async (id: number, n: Note) => { await db.versions.update(id, { note: await packVersion(n) }); await dropUnusedStrokes(n.id); };
 async function keepVersion(n: Note) {
@@ -365,6 +370,61 @@ async function keepVersion(n: Note) {
   lastVer.set(n.id, { id, at: n.updatedAt });
   const all = await db.versions.where('noteId').equals(n.id).primaryKeys();
   if (all.length > VERSIONS_KEPT) { await db.versions.bulkDelete(all.slice(0, all.length - VERSIONS_KEPT)); await dropUnusedStrokes(n.id); }
+}
+/** First change to a note since the app was opened. If the history does not hold it as it was (imported, back from a
+ *  backup, changed on another device), it is kept before being written over: otherwise the first change could not be undone
+ *  once the note was closed. */
+const lookedAt = new Set<string>();
+async function keepBefore(next: Note) {
+  const last = await db.versions.where('noteId').equals(next.id).last();
+  const prev = await db.notes.get(next.id);
+  if (!prev || prev.purged || (next.enc && !prev.enc)) return; // never a readable copy of a note that is now encrypted
+  if (last && prev.updatedAt - last.at < VERSION_EVERY * 1.5) return;
+  if (!prev.enc && !prev.title && !hasInk(prev) && !noteText(prev).trim()) return;
+  await db.versions.add({ noteId: prev.id, at: prev.updatedAt, note: await packVersion(prev) });
+}
+/** Before an old version is put back: the note as it is now is closed in the history, and the next save starts a new
+ *  copy (within the same ten minutes the restored version took its place, and the current text was lost). */
+export async function closeVersion(noteId: string) {
+  const w = verLater.get(noteId), l = lastVer.get(noteId);
+  if (w) { clearTimeout(w.timer); verLater.delete(noteId); if (l) await updateVersion(l.id, w.note); }
+  lastVer.delete(noteId);
+}
+/** Notes whose history is already encrypted like them. */
+const sealedHistory = new Set<string>();
+/** A note that becomes encrypted takes its history with it (1.9.09: the earlier copies stayed readable on the device). */
+async function sealHistory(noteId: string) {
+  for (const v of await db.versions.where('noteId').equals(noteId).toArray()) {
+    if (v.note.enc) continue;
+    await db.versions.update(v.id!, { note: await sealNote({ ...(await fullVersion(v.note)), secure: true, encrypt: true }) });
+  }
+  await dropUnusedStrokes(noteId);
+  sealedHistory.add(noteId);
+}
+/** The history goes away with a note deleted for good (1.9.09: before, its copies stayed on the device for ever). */
+export async function forgetHistory(ids: string[]) {
+  for (const id of ids) { const w = verLater.get(id); if (w) clearTimeout(w.timer); verLater.delete(id); lastVer.delete(id); sealedHistory.delete(id); lookedAt.delete(id); }
+  await db.versions.where('noteId').anyOf(ids).delete();
+  await db.vstrokes.where('noteId').anyOf(ids).delete();
+}
+/** The files (PDF, pictures, recordings) named anywhere in a value: they are known by their 64-digit fingerprint. */
+function fileRefs(v: unknown, out: Set<string>) {
+  if (typeof v === 'string') { if (v.length >= 64) for (const m of v.match(/\b[0-9a-f]{64}\b/g) ?? []) out.add(m); return; }
+  if (!v || typeof v !== 'object') return;
+  if (Array.isArray(v)) { if (typeof v[0] !== 'number') for (const x of v) fileRefs(x, out); return; }
+  for (const k in v) if (k !== 'strokes' && k !== 'packed') fileRefs((v as Record<string, unknown>)[k], out);
+}
+/** The files only the deleted notes used are removed from the device. Nothing is touched when it cannot be sure: an
+ *  encrypted note that cannot be read now, or a file still named by another note, a version, a cover or a template. */
+async function dropFilesOf(refs: Set<string>) {
+  if (!refs.size) return;
+  const used = new Set<string>();
+  for (let i = 0; i < localStorage.length; i++) fileRefs(localStorage.getItem(localStorage.key(i)!), used);
+  const locked: Note[] = [];
+  await db.notes.each((n) => { if (n.enc) locked.push(n); else fileRefs(slimNote(n), used); });
+  await db.versions.each((v) => { if (v.note.enc) locked.push(v.note); else fileRefs(v.note, used); });
+  try { for (const n of locked) fileRefs(await openNote(n), used); } catch { return; }
+  await db.files.bulkDelete([...refs].filter((h) => !used.has(h)));
 }
 /** The versions waiting for a pause are written now (leaving the app, closing the window). */
 export function flushVersions() {
@@ -406,12 +466,15 @@ export async function openNote(n: Note): Promise<Note> {
 
 /** Delete for good, leaving a small marker so other devices delete it too. */
 export async function purgeNotes(notes: Note[]) {
-  const now = Date.now();
+  const now = Date.now(), ids = notes.map((n) => n.id), refs = new Set<string>();
+  for (const n of await db.notes.bulkGet(ids)) { if (n) try { fileRefs(await openNote(n), refs); } catch { /* encrypted and locked: its files stay */ } }
   // Only an empty marker is kept (so other devices delete the note too): no title, content, tags or encrypted data.
   await db.notes.bulkPut(notes.map((n) => {
-    const { enc: _e, secure: _s, encrypt: _c, slim: _l, ...rest } = n;
+    const { enc: _e, secure: _s, encrypt: _c, slim: _l, src: _f, ...rest } = n;
     return { ...rest, title: '', blocks: [], tags: [], color: 'none' as const, pinned: false, purged: true, deletedAt: n.deletedAt ?? now, updatedAt: now, dirty: 1 as const };
   }));
+  await forgetHistory(ids);
+  await dropFilesOf(refs).catch(() => {});
   onLocalChange();
 }
 

@@ -1,3 +1,4 @@
+import { getAccess } from '../access';
 import { FilePlus2, Mic, LockOpen as Unlock, Palette, Move, TextSearch, SquarePlus } from 'lucide-react';
 import { getGestures, setGestures } from '../gestures';
 import { useRecorder } from '../recorder';
@@ -407,6 +408,11 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
    * nor the tab that shows the bar again: it is pushed just outside them, on the nearest free side.
    */
   /** The free band between the bars that cross the screen (ceiling and floor), and the small bars inside it. */
+  /** Its size on screen: with the interface scaled (Settings → Aspetto) it is drawn bigger than it is laid out. */
+  const shown = () => {
+    const el = box.current, k = getAccess().ui / 100;
+    return { w: (el?.offsetWidth ?? 60) * k, h: (el?.offsetHeight ?? 60) * k };
+  };
   const lanes = () => {
     let top = 4, bottom = innerHeight - 4;
     const small: DOMRect[] = [];
@@ -441,7 +447,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
   // Keep it fully on screen (also after expanding, rotating or turning the tablet), and off the bars.
   const clamp = (f: Float): Float => {
     const el = box.current;
-    const w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
+    const { w, h } = shown();
     // Never moved by hand: in the middle of its own note (split screen: before it was across the two notes).
     const pane = el?.closest('.pane')?.getBoundingClientRect();
     let x = f.x < 0 ? Math.max(4, pane && pane.width > w + 8 ? pane.left + (pane.width - w) / 2 : (innerWidth - w) / 2) : Math.min(Math.max(4, f.x), Math.max(4, innerWidth - w - 4));
@@ -546,7 +552,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     let turn: Float | null = null;
     const now = performance.now();
     if (!f0.collapsed && now - (d.turned ?? 0) > 350) {
-      const el0 = box.current, w0 = el0?.offsetWidth ?? 60, h0 = el0?.offsetHeight ?? 60, push = 32, far = 150;
+      const { w: w0, h: h0 } = shown(), push = 32, far = 150;
       const wx = cx - d.dx, wy = cy - d.dy;
       // Pushed on = the finger is near that edge AND past where the case can follow (both: on a phone the case is
       // almost as wide as the screen, so a small move sideways is already "past").
@@ -572,7 +578,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     if (turn) {
       if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
       d.turned = now;
-      const el = box.current, w = el?.offsetWidth ?? 60, h = el?.offsetHeight ?? 60;
+      const { w, h } = shown();
       // Sizes swap: hold it by the same place along its length.
       const along = f0.vertical ? d.dy / Math.max(1, h) : d.dx / Math.max(1, w);
       const across = f0.vertical ? d.dx / Math.max(1, w) : d.dy / Math.max(1, h);
@@ -774,7 +780,7 @@ function PenCaseFloat({ pc, tool, ink, openTool, openCase, openAdd }: { pc: PenC
     );
   }
   return (
-    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}${flRef.current.y > innerHeight / 2 ? ' low' : ''}${flRef.current.x > innerWidth / 2 ? ' right' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
+    <div ref={box} className={`pencase${fl.vertical ? ' vertical' : ''} tips-${tips}${scrolls ? ' scrolls' : ''}`} style={{ left: flRef.current.x, top: flRef.current.y }}
       onPointerDown={caseDown} onPointerMove={caseMove} onPointerUp={caseUp} onPointerCancel={caseUp}
       onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation(); noClick.current = false; } }}>
       <span className="grip" onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(false)} title={$t("Trascina")}><GripVertical size={16} /></span>
@@ -1124,7 +1130,8 @@ function StrokePreview({ tool }: { tool: PenTool }) {
     }
     drawStroke(ctx, { tool: tool.kind as DrawKind, color: tool.color, size, pressure: tool.pressure, opacity: tool.opacity, cap: tool.cap, dash: tool.dash, pts }, getComputedStyle(document.documentElement).getPropertyValue('--ink-auto').trim() || getComputedStyle(document.body).color);
   });
-  return <canvas ref={cv} className="stroke-preview" aria-hidden />;
+  // The round frame is not the canvas itself: a rounded canvas left dark holes at the round corners of the panel.
+  return <div className="stroke-preview" aria-hidden><canvas ref={cv} /></div>;
 }
 
 /** A tool for this moment only: picked from the bar, used without changing the pen case. */

@@ -16,7 +16,7 @@ const DeckView = lazy(() => import('./Deck').then((m) => ({ default: m.DeckView 
 const MathPanel = lazy(() => import('./MathPanel'));
 import { canSpeak, speak } from '../speak';
 import { undoGroupNow } from '../undogroup';
-import { compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
+import { closeVersion, compactInk, convertFormat, flushVersions, openNote, db, firstLine, hasInk, newInkBlock, normInk, noteText, purgeNotes, saveNote, uid, type Block, type ChecklistBlock, type InkBlock as InkBlockT, type Note, type PageItem } from '../db';
 import { scrollerOf } from '../scroll';
 import { releaseZoomGate, zoomGate, clampZoom, getZoomPrefs } from '../zoom';
 import type { Stroke } from '../ink';
@@ -1029,7 +1029,7 @@ export default function Editor({ id, onBack, pane = 'main', tabs = [], onTab, on
       {panel === 'marks' && <MarksList note={note} pageId={currentInk?.pages[Math.min(curPageInfo.page, currentInk.pages.length - 1)]?.id} onClose={() => setPanel('none')} onToggle={(pageId, id) => {
         update({ blocks: note.blocks.map((b) => (b.type !== 'ink' ? b : { ...b, pages: b.pages.map((p) => (p.id !== pageId ? p : { ...p, items: (p.items ?? []).map((i) => (i.id === id ? { ...i, done: !i.done } : i)) })) })) });
       }} />}
-      {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={async (v) => { await flush(); setNote({ ...v }); pending.current = { ...v }; void flush(); setPanel('none'); }} />}
+      {panel === 'history' && <History noteId={note.id} onClose={() => setPanel('none')} onRestore={async (v) => { await flush(); await closeVersion(note.id); const back = { ...note, title: v.title, blocks: v.blocks, tags: v.tags }; setNote(back); pending.current = back; void flush(); setPanel('none'); }} />}
       {panel === 'move' && <MoveSheet note={note} onMove={(folder) => { update({ folder }); setPanel('none'); }} onClose={() => setPanel('none')} />}
       {panel === 'export' && (
         <div className="panel">
